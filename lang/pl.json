@@ -929,7 +929,10 @@
     "state_no_endpoint": "Podaj adres punktu końcowego zgodnego z OpenAI w ustawieniach.",
     "state_no_key": "Podaj swój klucz API w ustawieniach.",
     "api_key_placeholder": "Klucz API (przechowywany lokalnie, nigdy niepokazywany)",
-    "api_key_saved": "Klucz zapisany; wpisz nowy, aby go zastąpić"
+    "api_key_saved": "Klucz zapisany; wpisz nowy, aby go zastąpić",
+    "new_chat": "Nowa rozmowa",
+    "settings": "Ustawienia",
+    "empty_chat": "Napisz pierwsze pytanie o kod."
   },
   "env": {
     "field": "Dana",

@@ -929,7 +929,10 @@
     "state_no_endpoint": "Geef de URL van het OpenAI-compatibele eindpunt op in de instellingen.",
     "state_no_key": "Geef je API-sleutel op in de instellingen.",
     "api_key_placeholder": "API-sleutel (lokaal opgeslagen, nooit getoond)",
-    "api_key_saved": "Sleutel opgeslagen; typ een nieuwe om hem te vervangen"
+    "api_key_saved": "Sleutel opgeslagen; typ een nieuwe om hem te vervangen",
+    "new_chat": "Nieuw gesprek",
+    "settings": "Instellingen",
+    "empty_chat": "Schrijf je eerste vraag over de code."
   },
   "env": {
     "field": "Gegeven",

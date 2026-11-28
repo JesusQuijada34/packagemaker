@@ -929,7 +929,10 @@
     "state_no_endpoint": "Indiquez l'URL du point de terminaison compatible OpenAI dans les paramètres.",
     "state_no_key": "Indiquez votre clé d'API dans les paramètres.",
     "api_key_placeholder": "Clé d'API (stockée en local, jamais affichée)",
-    "api_key_saved": "Clé enregistrée ; saisissez-en une nouvelle pour la remplacer"
+    "api_key_saved": "Clé enregistrée ; saisissez-en une nouvelle pour la remplacer",
+    "new_chat": "Nouvelle conversation",
+    "settings": "Réglages",
+    "empty_chat": "Écrivez votre première question sur le code."
   },
   "env": {
     "field": "Donnée",

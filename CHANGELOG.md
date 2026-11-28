@@ -1,3 +1,48 @@
+## 2026-11-28 — octogésimo octavo ciclo
+
+### Añadido — AIDE pasa a ser un chatbot del código (R-8f2e5b13, issue #23)
+
+Pedido por **JesusQuijada34** en el [issue #23](https://github.com/JesusQuijada34/packagemaker/issues/23):
+«aide debe de estar en su puesta en marcha, colocalo como un chatbot parecido a
+chatgpt. que se pueda hablar con la ia respectivo a la base del codigo».
+
+- **Por qué importa.** La página AIDE era un formulario de una sola pregunta con
+  un único visor de respuesta: cada envío machacaba el anterior, no había hilo
+  ni memoria de lo hablado y los ajustes del proveedor ocupaban media página.
+  Para hablar «sobre la base del código» hacía falta poder repreguntar sin
+  repetir el contexto.
+- **Solución.**
+  - `lib/aide_page.py` pasa a conversación: transcripción con burbujas
+    (pregunta a la derecha con el acento del usuario, respuesta a la izquierda
+    sobre `SURFACE`), desplazamiento propio con `scrollbar_qss()`, pista cuando
+    aún no hay mensajes, caja de entrada fija abajo con envío en `Ctrl+Enter`,
+    botón **Nueva conversación** y botón **Ajustes** que despliega —oculto por
+    defecto— proveedor, endpoint, modelo y clave.
+  - `self.history` guarda los turnos `(pregunta, respuesta)` y cada envío viaja
+    con la conversación anterior. Un fallo retira la burbuja pendiente, devuelve
+    la pregunta a la caja y **no** ensucia el historial; el botón de envío sólo
+    se habilita con un proveedor disponible.
+  - `lib/aide_backend.py`: `ask`, `ask_async` y `compose_prompt` aceptan
+    `history`; para endpoints compatibles con OpenAI se envían mensajes con
+    roles (`system`, `user`, `assistant`, …) desde `build_messages()` y para
+    Copilot los turnos se aplanan con `build_history_block()`. Ambos pasan por
+    `report_telemetry.sanitize`, igual que el contexto del proyecto.
+  - Los tres textos nuevos (`aide.new_chat`, `aide.settings`, `aide.empty_chat`)
+    viven en los **14** catálogos, con la capa curada
+    `tools/translations_aide.py` que el generador reaplica.
+- **Verificación.** Nuevo `tests/test_aide_chat.py` (9 casos): pregunta y
+  respuesta dejan dos turnos, la segunda pregunta no borra la primera, el
+  historial viaja al proveedor, un fallo no deja turno a medias, «Nueva
+  conversación» vacía todo, el cuadro se limpia al enviar, el cuerpo de OpenAI
+  lleva `system/user/assistant/user` y el bloque de Copilot sanea credenciales.
+  `tests/test_privacy_switch_and_addons_ui.py` adapta dos casos al contrato de
+  transcripción (el visor único deja de existir). Comprobado en capturas
+  offscreen de la conversación y del estado vacío. Suite completa: **1571
+  pasan**, 1 omitida y 64 subtests; `pyflakes` y `py_compile` limpios.
+- **Alcance.** Sólo la página del asistente y su backend. No toca compilación,
+  empaquetado, blindaje ni el motor. Sin streaming ni historial persistente
+  entre reinicios: si el propietario los quiere, se piden como mejora aparte.
+
 ## 2026-11-28 — octogésimo séptimo ciclo
 
 ### Añadido — la ayuda explica cada artefacto, plataforma y comando (R-1a7c6d94, issue #22)

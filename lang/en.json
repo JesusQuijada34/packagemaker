@@ -929,7 +929,10 @@
     "state_no_endpoint": "Set the OpenAI-compatible endpoint URL in Settings.",
     "state_no_key": "Set your API key in Settings.",
     "api_key_placeholder": "API key (stored locally, never shown)",
-    "api_key_saved": "Saved key; type a new one to replace it"
+    "api_key_saved": "Saved key; type a new one to replace it",
+    "new_chat": "New conversation",
+    "settings": "Settings",
+    "empty_chat": "Write your first question about the code."
   },
   "env": {
     "field": "Field",

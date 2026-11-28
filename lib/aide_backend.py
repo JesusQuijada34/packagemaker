@@ -27,7 +27,7 @@ import json
 import urllib.error
 import urllib.request
 from dataclasses import dataclass, field
-from typing import Callable, Dict, Optional
+from typing import Callable, Dict, Optional, Sequence, Tuple
 
 from lib.report_telemetry import sanitize
 
@@ -173,10 +173,57 @@ def build_context_block(files: Optional[Dict[str, str]] = None) -> str:
     return "\n".join(parts)
 
 
+#: Turno de la conversación: (pregunta del usuario, respuesta de AIDE).
+Turn = Tuple[str, str]
+
+
+def build_history_block(history: Optional[Sequence[Turn]] = None) -> str:
+    """Convierte la conversación previa en texto para los proveedores sin roles.
+
+    Copilot recibe un único prompt, así que los turnos se aplanan igual que el
+    contexto y pasan por el mismo saneado.
+    """
+    if not history:
+        return ""
+    lines = ["Conversación anterior (más antigua primero):"]
+    for question, reply in history:
+        lines.append(f"Usuario: {sanitize(str(question))}")
+        lines.append(f"AIDE: {sanitize(str(reply))}")
+    return "\n".join(lines)
+
+
+def build_messages(
+    message: str,
+    files: Optional[Dict[str, str]] = None,
+    app_version: str = "",
+    history: Optional[Sequence[Turn]] = None,
+) -> list:
+    """Mensajes con roles para un endpoint compatible con OpenAI."""
+    system = "\n\n".join(
+        block
+        for block in (build_system_prompt(app_version), build_context_block(files))
+        if block
+    )
+    messages = [{"role": "system", "content": system}]
+    for question, reply in history or ():
+        messages.append({"role": "user", "content": sanitize(str(question))})
+        messages.append({"role": "assistant", "content": sanitize(str(reply))})
+    messages.append({"role": "user", "content": message})
+    return messages
+
+
 def compose_prompt(
-    message: str, files: Optional[Dict[str, str]] = None, app_version: str = ""
+    message: str,
+    files: Optional[Dict[str, str]] = None,
+    app_version: str = "",
+    history: Optional[Sequence[Turn]] = None,
 ) -> str:
-    blocks = [build_system_prompt(app_version), build_context_block(files), message]
+    blocks = [
+        build_system_prompt(app_version),
+        build_context_block(files),
+        build_history_block(history),
+        message,
+    ]
     return "\n\n".join(block for block in blocks if block)
 
 
@@ -186,6 +233,7 @@ def ask(
     files: Optional[Dict[str, str]] = None,
     app_version: str = "",
     settings: Optional[Dict[str, object]] = None,
+    history: Optional[Sequence[Turn]] = None,
     timeout: float = 120.0,
 ) -> Answer:
     """Envía la consulta al proveedor configurado y devuelve su respuesta."""
@@ -195,21 +243,29 @@ def ask(
     if not state.ok:
         return Answer(False, error=state.reason, provider=provider)
 
-    prompt = compose_prompt(message, files, app_version)
     if provider == "openai":
-        return _ask_openai(prompt, settings, timeout=timeout)
+        messages = build_messages(message, files, app_version, history)
+        return _ask_openai(message, settings, timeout=timeout, messages=messages)
+    prompt = compose_prompt(message, files, app_version, history)
     return _ask_copilot(prompt, settings, timeout=timeout)
 
 
 def _ask_openai(
-    prompt: str, settings: Dict[str, object], *, timeout: float
+    prompt: str,
+    settings: Dict[str, object],
+    *,
+    timeout: float,
+    messages: Optional[list] = None,
 ) -> Answer:
     endpoint = str(settings.get("endpoint") or "").rstrip("/")
     if not endpoint.endswith("/chat/completions"):
         endpoint = f"{endpoint}/chat/completions"
     model = str(settings.get("model") or DEFAULT_MODEL)
     payload = json.dumps(
-        {"model": model, "messages": [{"role": "user", "content": prompt}]}
+        {
+            "model": model,
+            "messages": messages or [{"role": "user", "content": prompt}],
+        }
     ).encode("utf-8")
     request = urllib.request.Request(
         endpoint,
@@ -315,12 +371,15 @@ def ask_async(
     *,
     files: Optional[Dict[str, str]] = None,
     app_version: str = "",
+    history: Optional[Sequence[Turn]] = None,
 ) -> None:
     """Lanza ``ask`` en un hilo daemon y entrega el resultado en *on_done*."""
     import threading
 
     def _worker() -> None:
-        answer = ask(message, files=files, app_version=app_version)
+        answer = ask(
+            message, files=files, app_version=app_version, history=history
+        )
         try:
             on_done(answer)
         except Exception:

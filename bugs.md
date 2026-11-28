@@ -1,17 +1,16 @@
 # Cola de bugs y reportes — Influent Package Maker
 
-Última actualización: 2026-11-28 (ciclo 87: sin respuestas nuevas del
+Última actualización: 2026-11-28 (ciclo 88: sin respuestas nuevas del
 propietario en `CONFIRM.MD` ni reportes nuevos; los cinco bugs abiertos siguen
 bloqueados por decisiones suyas o por falta de evidencia de Windows, así que el
-ciclo atiende la mejora **R-1a7c6d94** —la ayuda no explica cada artefacto ni
-cada botón, issue #22—, reportada por él. La página Ayuda pasa de cuatro temas a
-nueve: añade interfaz, artefactos del proyecto, nombres canónicos y plataformas,
-entorno aislado de compilación y comandos sin ventana, con textos propios en los
-14 catálogos y buscador por título y cuerpo. Siguen pendientes los casos
-bloqueados: **R-6d1e4a83** espera el desglose real de Windows, **R-7e3a1b95**
-está bloqueado por la coreografía de Q-032, **R-6c2e4d91** espera Q-038,
-**R-7f2b9c41** espera Q-034 y **R-2f9b7c14** espera Q-036. El issue #27 (cuenta
-externa) sigue preparado, sin push, hasta que lo revise el propietario.
+ciclo atiende la mejora **R-8f2e5b13** —AIDE debe ser un chatbot de la base del
+código, issue #23—, reportada por él. La página AIDE pasa de formulario de una
+sola pregunta a conversación: transcripción con burbujas, historial de turnos que
+viaja al proveedor, «Nueva conversación» y ajustes plegados. Siguen pendientes
+los casos bloqueados: **R-6d1e4a83** espera el desglose real de Windows,
+**R-7e3a1b95** está bloqueado por la coreografía de Q-032, **R-6c2e4d91** espera
+Q-038, **R-7f2b9c41** espera Q-034 y **R-2f9b7c14** espera Q-036. El issue #27
+(cuenta externa) sigue preparado, sin push, hasta que lo revise el propietario.
 Fuente: [issue #4 — Backlog de Reportes Técnicos](https://github.com/JesusQuijada34/packagemaker/issues/4),
 [issue #11](https://github.com/JesusQuijada34/packagemaker/issues/11),
 [issue #13](https://github.com/JesusQuijada34/packagemaker/issues/13),
@@ -35,7 +34,6 @@ viven en `CONFIRM.MD`, que es la única autoridad para responderlas.
 | R-2f9b7c14 | Bug — el tema claro no se aplica al contenido (issue #18) | Alta | Diagnosticado; alcance en Q-036 |
 | R-6d1e4a83 | Bug — arranque con tirones: 10,3 s en la fase «ventana» (issue #19) | Alta | Mitigado en parte (ciclo 84); falta desglose de Windows |
 | R-7f2b9c41 | Bug — el updater de los proyectos no puede instalar un `.iflapp` | Alta | Pendiente de decisión (Q-034) |
-| R-8f2e5b13 | Mejora — AIDE como chatbot de la base de código (issue #23) | Media | Pendiente |
 | R-4c8a2f61 | Mejora — pestañas con color invertido por tema (issue #20) | Media | Depende de Q-036 |
 | R-5a7d2f16 | Mejora — fondo translúcido y colores de pestañas por tema | Media | Aplicada en parte (sidebar, R-8f4b2d61); falta superficie/texto de pestañas (Q-036) |
 | R-3c8e4b72 | Mejora — faltan ajustes en Configuración | Baja | Pendiente (mejora sin pregunta) |
@@ -47,13 +45,14 @@ viven en `CONFIRM.MD`, que es la única autoridad para responderlas.
 | R-9c3f5a28 | Cambio de engine — librería de paneles y pestañas (issue #14) | Media | Aprobado Q-028; pendiente de implementación |
 | R-3b7e2d94 | Cambio de engine — addons en `lib/addons/` y DLL (issue #14) | Media | Aprobado Q-031; pendiente de implementación |
 
-**16 entradas en la cola**: 5 bugs (R-6d1e4a83
+**15 entradas en la cola**: 5 bugs (R-6d1e4a83
 mitigado en parte, a la espera del desglose de Windows; R-7e3a1b95 bloqueado por
-la coreografía de Q-032), 4 mejoras, 1 tarea de documentación externa y 6
+la coreografía de Q-032), 3 mejoras, 1 tarea de documentación externa y 6
 cambios de engine (5 aprobados y pendientes, más R-7c4b9e36 que espera Q-037).
-R-1a7c6d94 (temas de ayuda, issue #22) se retira de la cola en este mismo ciclo:
-implementada, probada e integrada; su ficha pasa a `docs/bugs_resueltos.md` y al
-changelog. R-3d6a8f25 (instancia única) se retiró en el ciclo 86.
+R-8f2e5b13 (AIDE como chatbot, issue #23) se retira de la cola en este mismo
+ciclo: implementada, probada e integrada; su ficha pasa a
+`docs/bugs_resueltos.md` y al changelog. R-1a7c6d94 (temas de ayuda) se retiró
+en el ciclo 87.
 Q-013 sigue «aplicada en parte»: la consulta y el aviso de parches ya están en
 `main`; la descarga y la aplicación siguen pendientes. El reparto de Q-013/Q-026
 no cambia: el tema claro y las pestañas dependen del alcance que fije el
@@ -98,8 +97,9 @@ Q-019 (entorno aislado) y Q-032 (splash dentro de la ventana).
 - **Descripción:** al arrancar, la ventana se oculta primero y luego «salta» el
   splash, en vez de que el splash sea lo primero que se ve. El resto de
   síntomas del issue (titlebar y pantalla completa) se corrigió como
-  **R-4b8e2c76** (ciclo 83); AIDE como chatbot se sigue en **R-8f2e5b13**
-  (issue #23); el gesto de maximizar antes del tercer clic es **R-6c2e4d91**.
+  **R-4b8e2c76** (ciclo 83); AIDE como chatbot quedó resuelto en
+  **R-8f2e5b13** (ciclo 88, issue #23); el gesto de maximizar antes del tercer
+  clic es **R-6c2e4d91**.
 - **Pasos para reproducirlo:** arrancar la aplicación en Windows y observar la
   secuencia de ventana y splash (reporte de `v3.2.7-26.05-20.13`, commit
   `a1e52d2`, que ya incluye el splash dentro de la ventana de Q-032).
@@ -240,18 +240,6 @@ Q-019 (entorno aislado) y Q-032 (splash dentro de la ventana).
 - **Estado:** Pendiente. El propio propietario la condiciona a que bajen los
   bugs; no entra en un ciclo con bugs de prioridad alta abiertos.
 
-### R-8f2e5b13 — AIDE como chatbot de la base de código (issue #23)
-
-- **Usuario:** JesusQuijada34 (issue #23).
-- **Fecha del reporte:** 2026-11-28
-- **Prioridad:** Media.
-- **Descripción:** AIDE debe ser un chatbot tipo ChatGPT para hablar con la IA
-  sobre la base del código, no una pestaña con fondo detrás del texto.
-- **Estado:** pendiente. El backend, la clave y el contexto ya se configuran
-  (Q-029); falta la interfaz de conversación. Se separa del bug visual de #17.
-- **Solución aplicada:** ninguna todavía.
-- **Commit / fecha de resolución:** —
-
 ### R-4c8a2f61 — Pestañas con color invertido por tema (issue #20)
 
 - **Usuario:** JesusQuijada34 (issue #20).
@@ -346,7 +334,7 @@ al ciclo anterior.
 
 ## Periodo de observación y release
 
-- **Cola:** 16 entradas (ver Resumen). R-6d1e4a83 queda **mitigado en parte**
+- **Cola:** 15 entradas (ver Resumen). R-6d1e4a83 queda **mitigado en parte**
   en el ciclo 84 (i18n, QSS y `git rev-parse` ya no repiten trabajo, y la fase
   «ventana» emite su desglose) pero no se cierra sin el reporte de Windows.
   R-7e3a1b95 queda **bloqueado** por el orden aprobado en Q-032. R-6c2e4d91
@@ -357,6 +345,21 @@ al ciclo anterior.
 - **Release:** no se prepara. Hay cambios de engine de prioridad alta pendientes
   de implementación, bugs de prioridad alta recién reportados y no ha pasado el
   periodo sin reportes nuevos.
+- **Nuevo en el ciclo 88:** **R-8f2e5b13** (AIDE como chatbot, issue #23) queda
+  implementada, probada y archivada. `lib/aide_page.py` pasa de formulario de
+  una sola pregunta a conversación: transcripción con burbujas (pregunta a la
+  derecha con el acento del usuario, respuesta a la izquierda sobre `SURFACE`),
+  desplazamiento propio, pista de estado vacío, envío con `Ctrl+Enter`,
+  **Nueva conversación** y **Ajustes** plegados. Cada turno queda en
+  `history` y viaja al proveedor: `aide_backend.build_messages()` manda roles
+  `system`/`user`/`assistant` a los endpoints compatibles con OpenAI y
+  `build_history_block()` aplana los turnos para Copilot, ambos saneados. Un
+  fallo retira la burbuja pendiente, devuelve la pregunta a la caja y no
+  ensucia el historial. Sólo toca la página del asistente y su backend: no toca
+  compilación, empaquetado, blindaje ni el motor. Pruebas:
+  `tests/test_aide_chat.py` (9 casos) y las dos de
+  `tests/test_privacy_switch_and_addons_ui.py` adaptadas al contrato de
+  transcripción.
 - **Nuevo en el ciclo 87:** **R-1a7c6d94** (temas de ayuda, issue #22) queda
   implementada, probada y archivada. `lib/help_page.py` pasa de cuatro temas a
   nueve: añade **interfaz** (sidebar, barra de acciones, barra de estado y

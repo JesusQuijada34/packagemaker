@@ -929,7 +929,10 @@
     "state_no_endpoint": "Indique o URL do endpoint compatível com OpenAI nas definições.",
     "state_no_key": "Indique a sua chave de API nas definições.",
     "api_key_placeholder": "Chave de API (guardada localmente, nunca mostrada)",
-    "api_key_saved": "Chave salva; digite outra para substituí-la"
+    "api_key_saved": "Chave salva; digite outra para substituí-la",
+    "new_chat": "Nova conversa",
+    "settings": "Configurações",
+    "empty_chat": "Escreva sua primeira pergunta sobre o código."
   },
   "env": {
     "field": "Dado",

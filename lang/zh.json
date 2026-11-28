@@ -929,7 +929,10 @@
     "state_no_endpoint": "请在设置中填写兼容 OpenAI 的端点 URL。",
     "state_no_key": "请在设置中填写你的 API 密钥。",
     "api_key_placeholder": "API 密钥（本地保存，不会显示）",
-    "api_key_saved": "密钥已保存；输入新的密钥可替换"
+    "api_key_saved": "密钥已保存；输入新的密钥可替换",
+    "new_chat": "新对话",
+    "settings": "设置",
+    "empty_chat": "写下你关于代码的第一个问题。"
   },
   "env": {
     "field": "项目",

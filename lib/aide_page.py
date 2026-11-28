@@ -1,28 +1,32 @@
 # -*- coding: utf-8 -*-
-"""Página AIDE: asistente que responde sobre el repositorio con la cuenta del usuario.
+"""Página AIDE: chatbot que responde sobre el repositorio con la cuenta del usuario.
 
-El usuario escribe una petición, opcionalmente adjunta contexto del proyecto y
-recibe una respuesta. El backend (``lib/aide_backend.py``) decide si usa
-Copilot con el SDK oficial o un endpoint compatible con OpenAI. Cuando ningún
-proveedor está disponible, la página lo dice en claro en vez de fingir que
-funciona.
+El usuario conversa: cada pregunta y cada respuesta se quedan en la
+transcripción, y los turnos anteriores viajan al proveedor para que AIDE no
+pierda el hilo. El backend (``lib/aide_backend.py``) decide si usa Copilot con
+el SDK oficial o un endpoint compatible con OpenAI. Cuando ningún proveedor está
+disponible, la página lo dice en claro en vez de fingir que funciona.
 
 Todo el color sale de ``lib/design_tokens`` y todo el texto de ``tr()``.
 """
 
 from __future__ import annotations
 
-from typing import Dict, Optional
+from typing import Dict, List, Optional, Tuple
 
 try:
-    from PyQt6.QtCore import pyqtSignal
+    from PyQt6.QtCore import Qt, pyqtSignal
+    from PyQt6.QtGui import QKeySequence, QShortcut
     from PyQt6.QtWidgets import (
         QCheckBox,
         QComboBox,
+        QFrame,
+        QHBoxLayout,
         QLabel,
         QLineEdit,
         QPlainTextEdit,
         QPushButton,
+        QScrollArea,
         QVBoxLayout,
         QWidget,
     )
@@ -42,7 +46,20 @@ except ImportError:  # pragma: no cover - entorno sin Qt (CLI headless)
 
 
 from lib import aide_backend
-from lib.design_tokens import CONTENT_PADDING
+from lib.design_tokens import (
+    ACCENT,
+    BORDER,
+    CARD_RADIUS,
+    CONTENT_PADDING,
+    FONT_STACK,
+    SURFACE,
+    TEXT,
+    TEXT_DIM,
+    TEXT_SOFT,
+    active_accent,
+    scrollbar_qss,
+    with_alpha,
+)
 from lib.i18n import tr
 
 
@@ -51,11 +68,99 @@ def _t(key: str, **kwargs) -> str:
     return text.format(**kwargs) if kwargs else text
 
 
+#: Acento calculado una vez (preferencia del usuario → token). Igual que el
+#: resto de páginas: el QSS nunca escribe el acento literal.
+ACCENT_COLOR = active_accent() or ACCENT
+
+BUBBLE_MAX_WIDTH = 560
+
+
+def _bubble_qss(role: str) -> str:
+    """Estilo de la burbuja: acento suave para el usuario, superficie para AIDE."""
+    if role == "user":
+        background = with_alpha(ACCENT_COLOR, 0.22)
+        border = with_alpha(ACCENT_COLOR, 0.45)
+        color = TEXT
+    else:
+        background = SURFACE
+        border = BORDER
+        color = TEXT_SOFT
+    return (
+        f"QLabel{{background:{background};border:1px solid {border};"
+        f"border-radius:{CARD_RADIUS}px;color:{color};"
+        f"padding:10px 14px;font-size:13px;font-family:{FONT_STACK};}}"
+    )
+
+
+class _Transcript(QWidget):
+    """Pila de burbujas con una pista cuando aún no hay conversación."""
+
+    def __init__(self, placeholder: str, parent=None):
+        super().__init__(parent)
+        self.setStyleSheet("background:transparent;")
+        self._layout = QVBoxLayout(self)
+        self._layout.setContentsMargins(0, 0, 0, 0)
+        self._layout.setSpacing(10)
+        self._bubbles: List["QLabel"] = []
+        self._rows: List["QWidget"] = []
+
+        self.placeholder = QLabel(placeholder)
+        self.placeholder.setWordWrap(True)
+        self.placeholder.setStyleSheet(f"color:{TEXT_DIM};font-size:13px;")
+        self._layout.addWidget(self.placeholder)
+        self._layout.addStretch(1)
+
+    def add(self, role: str, text: str) -> "QLabel":
+        bubble = QLabel(text)
+        bubble.setWordWrap(True)
+        bubble.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        bubble.setStyleSheet(_bubble_qss(role))
+        bubble.setMaximumWidth(BUBBLE_MAX_WIDTH)
+
+        row = QWidget()
+        row.setStyleSheet("background:transparent;")
+        line = QHBoxLayout(row)
+        line.setContentsMargins(0, 0, 0, 0)
+        if role == "user":
+            line.addStretch(1)
+            line.addWidget(bubble)
+        else:
+            line.addWidget(bubble)
+            line.addStretch(1)
+
+        # El último hueco es el ``stretch``: las burbujas van siempre encima.
+        self._layout.insertWidget(self._layout.count() - 1, row)
+        self._rows.append(row)
+        self._bubbles.append(bubble)
+        self.placeholder.setVisible(False)
+        return bubble
+
+    def count(self) -> int:
+        return len(self._bubbles)
+
+    def plain_text(self) -> str:
+        return "\n\n".join(bubble.text() for bubble in self._bubbles)
+
+    def remove_last(self) -> None:
+        if not self._rows:
+            return
+        row = self._rows.pop()
+        self._bubbles.pop()
+        self._layout.removeWidget(row)
+        row.setParent(None)
+        row.deleteLater()
+        self.placeholder.setVisible(not self._bubbles)
+
+    def clear(self) -> None:
+        while self._rows:
+            self.remove_last()
+
+
 class AidePage(QWidget):
     """Página del asistente AIDE."""
 
     # ``ask_async`` responde desde un hilo daemon y Qt sólo permite tocar
-    # widgets desde el hilo de la GUI. El backend entrega aquí y el sinal
+    # widgets desde el hilo de la GUI. El backend entrega aquí y la señal
     # cruza al hilo correcto por conexión en cola.
     answered = pyqtSignal(object)
 
@@ -63,6 +168,9 @@ class AidePage(QWidget):
         super().__init__(parent)
         self._settings = aide_backend.get_settings()
         self._busy = False
+        self._pending_question = ""
+        self._pending_bubble = None
+        self.history: List[Tuple[str, str]] = []
         self.answered.connect(self._on_answer)
 
         layout = QVBoxLayout(self)
@@ -70,11 +178,33 @@ class AidePage(QWidget):
             CONTENT_PADDING, CONTENT_PADDING, CONTENT_PADDING, CONTENT_PADDING
         )
 
-        from lib.page_action_bar import install_page_action_bar
+        from lib.page_action_bar import install_page_action_bar, make_action_button
 
+        self.settings_button = make_action_button(_t("aide.settings"), "secondary")
+        self.settings_button.setCheckable(True)
+        self.settings_button.toggled.connect(self._toggle_settings)
+        self.clear_button = make_action_button(_t("aide.new_chat"), "secondary")
+        self.clear_button.clicked.connect(self.clear_conversation)
         self.action_bar, self.bar_title = install_page_action_bar(
-            layout, _t("sidebar.aide")
+            layout,
+            _t("sidebar.aide"),
+            [self.settings_button, self.clear_button],
         )
+
+        self.status = QLabel("")
+        self.status.setWordWrap(True)
+        layout.addWidget(self.status)
+
+        self.settings_panel = QFrame()
+        self.settings_panel.setObjectName("AideSettings")
+        self.settings_panel.setStyleSheet(
+            f"QFrame#AideSettings{{background:{SURFACE};border:1px solid {BORDER};"
+            f"border-radius:{CARD_RADIUS}px;}}"
+        )
+        self.settings_panel.setVisible(False)
+        settings_layout = QVBoxLayout(self.settings_panel)
+        settings_layout.setContentsMargins(14, 12, 14, 12)
+        settings_layout.setSpacing(8)
 
         self.provider_combo = QComboBox()
         self.provider_combo.addItem(_t("aide.provider_copilot"), "copilot")
@@ -83,14 +213,14 @@ class AidePage(QWidget):
         if index >= 0:
             self.provider_combo.setCurrentIndex(index)
         self.provider_combo.currentIndexChanged.connect(self._on_provider_changed)
-        layout.addWidget(self.provider_combo)
+        settings_layout.addWidget(self.provider_combo)
 
         # Credenciales del endpoint propio: sin estos campos la opción OpenAI
         # era inalcanzable (el backend siempre respondía «sin URL» / «sin clave»).
         self.endpoint_input = QLineEdit(str(self._settings.get("endpoint") or ""))
         self.endpoint_input.setPlaceholderText("https://api.example.com/v1")
         self.endpoint_input.editingFinished.connect(self._on_credentials_changed)
-        layout.addWidget(self.endpoint_input)
+        settings_layout.addWidget(self.endpoint_input)
 
         self.key_input = QLineEdit()
         # Nunca se reescribe la clave guardada en el widget: sólo se envía si el
@@ -98,35 +228,49 @@ class AidePage(QWidget):
         self.key_input.setEchoMode(QLineEdit.EchoMode.Password)
         self.key_input.setPlaceholderText(_t("aide.api_key_placeholder"))
         self.key_input.editingFinished.connect(self._on_credentials_changed)
-        layout.addWidget(self.key_input)
+        settings_layout.addWidget(self.key_input)
 
         self.model_input = QLineEdit(str(self._settings.get("model") or ""))
         self.model_input.setPlaceholderText(aide_backend.DEFAULT_MODEL)
         self.model_input.editingFinished.connect(self._on_credentials_changed)
-        layout.addWidget(self.model_input)
+        settings_layout.addWidget(self.model_input)
 
-        self.status = QLabel("")
-        self.status.setWordWrap(True)
-        layout.addWidget(self.status)
+        layout.addWidget(self.settings_panel)
+
+        self.scroll = QScrollArea()
+        self.scroll.setWidgetResizable(True)
+        self.scroll.setFrameShape(QFrame.Shape.NoFrame)
+        self.scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.scroll.setStyleSheet(
+            "QScrollArea{background:transparent;border:none;}" + scrollbar_qss()
+        )
+        # Sin esto el viewport pinta el color base de la paleta y deja una banda
+        # distinta del resto de la página (mismo defecto que issue #10).
+        self.scroll.viewport().setAutoFillBackground(False)
+        self.scroll.viewport().setStyleSheet("background:transparent;")
+        self.transcript = _Transcript(_t("aide.empty_chat"))
+        self.scroll.setWidget(self.transcript)
+        layout.addWidget(self.scroll, 1)
 
         self.prompt_input = QPlainTextEdit()
         self.prompt_input.setPlaceholderText(_t("aide.placeholder"))
-        self.key_input.setPlaceholderText(_t("aide.api_key_placeholder"))
-        self.prompt_input.setMinimumHeight(90)
+        self.prompt_input.setFixedHeight(76)
         layout.addWidget(self.prompt_input)
 
+        actions = QHBoxLayout()
         self.context_check = QCheckBox(_t("aide.attach_context"))
         self.context_check.setChecked(bool(self._settings.get("send_context")))
         self.context_check.toggled.connect(self._on_context_toggled)
-        layout.addWidget(self.context_check)
+        actions.addWidget(self.context_check)
+        actions.addStretch(1)
 
         self.send_button = QPushButton(_t("aide.send"))
         self.send_button.clicked.connect(self._on_send)
-        layout.addWidget(self.send_button)
+        actions.addWidget(self.send_button)
+        layout.addLayout(actions)
 
-        self.answer_view = QPlainTextEdit()
-        self.answer_view.setReadOnly(True)
-        layout.addWidget(self.answer_view)
+        self._send_shortcut = QShortcut(QKeySequence("Ctrl+Return"), self)
+        self._send_shortcut.activated.connect(self._on_send)
 
         self._refresh_state()
 
@@ -136,10 +280,16 @@ class AidePage(QWidget):
         state = aide_backend.availability(self._settings)
         if state.ok:
             self.status.setText(_t("aide.ready"))
-            self.send_button.setEnabled(not self._busy)
         else:
             self.status.setText(_t(f"aide.state_{state.reason}"))
-            self.send_button.setEnabled(False)
+        self._update_send_enabled()
+
+    def _update_send_enabled(self) -> None:
+        state = aide_backend.availability(self._settings)
+        self.send_button.setEnabled(state.ok and not self._busy)
+
+    def _toggle_settings(self, checked: bool) -> None:
+        self.settings_panel.setVisible(bool(checked))
 
     def _on_provider_changed(self, _index: int) -> None:
         provider = self.provider_combo.currentData()
@@ -189,7 +339,15 @@ class AidePage(QWidget):
         )
         self._refresh_state()
 
-    # --- envío ----------------------------------------------------------
+    # --- conversación ---------------------------------------------------
+    def clear_conversation(self) -> None:
+        """Vacía la transcripción y el hilo que viaja al proveedor."""
+        self.transcript.clear()
+        self.history.clear()
+        self._pending_question = ""
+        self._pending_bubble = None
+        self._refresh_state()
+
     def _project_root(self) -> str:
         try:
             from lib.pm_data import get_pm_data
@@ -205,11 +363,16 @@ class AidePage(QWidget):
         return aide_backend.collect_project_context(root) if root else None
 
     def _on_send(self) -> None:
+        if self._busy:
+            return
         message = self.prompt_input.toPlainText().strip()
         if not message:
             self.status.setText(_t("aide.empty_prompt"))
             return
         self._busy = True
+        self._pending_question = message
+        self._pending_bubble = self.transcript.add("user", message)
+        self.prompt_input.clear()
         self.send_button.setEnabled(False)
         self.status.setText(_t("aide.thinking"))
         aide_backend.ask_async(
@@ -217,23 +380,34 @@ class AidePage(QWidget):
             self.answered.emit,
             files=self._collect_files(),
             app_version=_t("app.version"),
+            history=list(self.history),
         )
 
     def _on_answer(self, answer: aide_backend.Answer) -> None:
         self._busy = False
-        self.send_button.setEnabled(True)
         if answer.ok:
-            self.answer_view.setPlainText(answer.text)
+            self.transcript.add("assistant", answer.text)
+            if self._pending_question:
+                self.history.append((self._pending_question, answer.text))
             self.status.setText(
                 _t("aide.answer_from", provider=answer.provider, model=answer.model)
             )
         else:
+            # Un fallo no deja un turno a medias en el hilo: se retira la
+            # pregunta para que reintentar no duplique burbujas.
+            if self._pending_bubble is not None:
+                self.transcript.remove_last()
+            if self._pending_question:
+                self.prompt_input.setPlainText(self._pending_question)
             reason = f"aide.state_{answer.error}"
             translated = tr(reason)
             if translated != reason:
                 self.status.setText(translated)
             else:
                 self.status.setText(_t("aide.error", error=answer.error))
+        self._pending_question = ""
+        self._pending_bubble = None
+        self._update_send_enabled()
 
     # --- i18n -----------------------------------------------------------
     def retranslate(self) -> None:
@@ -241,8 +415,11 @@ class AidePage(QWidget):
         self.provider_combo.setItemText(0, _t("aide.provider_copilot"))
         self.provider_combo.setItemText(1, _t("aide.provider_openai"))
         self.prompt_input.setPlaceholderText(_t("aide.placeholder"))
+        self.transcript.placeholder.setText(_t("aide.empty_chat"))
         self.context_check.setText(_t("aide.attach_context"))
         self.send_button.setText(_t("aide.send"))
+        self.settings_button.setText(_t("aide.settings"))
+        self.clear_button.setText(_t("aide.new_chat"))
         self.key_input.setPlaceholderText(
             _t("aide.api_key_saved")
             if self._settings.get("api_key")

@@ -929,7 +929,10 @@
     "state_no_endpoint": "Ayarlarda OpenAI uyumlu uç nokta adresini belirtin.",
     "state_no_key": "Ayarlarda API anahtarınızı belirtin.",
     "api_key_placeholder": "API anahtarı (yerelde saklanır, asla gösterilmez)",
-    "api_key_saved": "Anahtar kaydedildi; değiştirmek için yenisini yazın"
+    "api_key_saved": "Anahtar kaydedildi; değiştirmek için yenisini yazın",
+    "new_chat": "Yeni sohbet",
+    "settings": "Ayarlar",
+    "empty_chat": "Kod hakkındaki ilk sorunuzu yazın."
   },
   "env": {
     "field": "Veri",

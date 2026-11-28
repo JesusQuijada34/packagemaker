@@ -929,7 +929,10 @@
     "state_no_endpoint": "Indica l'URL dell'endpoint compatibile con OpenAI nelle impostazioni.",
     "state_no_key": "Indica la tua chiave API nelle impostazioni.",
     "api_key_placeholder": "Chiave API (salvata in locale, mai mostrata)",
-    "api_key_saved": "Chiave salvata; scrivine una nuova per sostituirla"
+    "api_key_saved": "Chiave salvata; scrivine una nuova per sostituirla",
+    "new_chat": "Nuova conversazione",
+    "settings": "Impostazioni",
+    "empty_chat": "Scrivi la tua prima domanda sul codice."
   },
   "env": {
     "field": "Dato",

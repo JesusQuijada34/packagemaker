@@ -929,7 +929,10 @@
     "state_no_endpoint": "설정에서 OpenAI 호환 엔드포인트 URL을 지정하세요.",
     "state_no_key": "설정에서 API 키를 지정하세요.",
     "api_key_placeholder": "API 키(로컬에 저장되며 표시되지 않음)",
-    "api_key_saved": "키가 저장되었습니다. 바꾸려면 새 키를 입력하세요"
+    "api_key_saved": "키가 저장되었습니다. 바꾸려면 새 키를 입력하세요",
+    "new_chat": "새 대화",
+    "settings": "설정",
+    "empty_chat": "코드에 대한 첫 질문을 입력하세요."
   },
   "env": {
     "field": "항목",

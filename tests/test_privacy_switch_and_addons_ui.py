@@ -201,7 +201,7 @@ def test_answer_is_shown_on_success(qt_app, isolated_store):
         page._on_answer(
             aide_backend.Answer(True, text="respuesta", provider="copilot", model="m")
         )
-        assert page.answer_view.toPlainText() == "respuesta"
+        assert "respuesta" in page.transcript.plain_text()
         assert "copilot" in page.status.text()
     finally:
         page.deleteLater()
@@ -260,16 +260,21 @@ def test_answer_from_worker_thread_reaches_the_gui(qt_app, isolated_store, monke
     )
     page = AidePage()
     try:
+        # Un proveedor disponible: el botón sólo se habilita si se puede enviar.
+        page.provider_combo.setCurrentIndex(page.provider_combo.findData("openai"))
+        page.endpoint_input.setText("https://api.example.com/v1")
+        page.key_input.setText("sk-1")
+        page._on_credentials_changed()
         page.prompt_input.setPlainText("hola")
         page._on_send()
         for _ in range(200):
             qt_app.processEvents()
-            if page.answer_view.toPlainText() == "desde el hilo":
+            if "desde el hilo" in page.transcript.plain_text():
                 break
             import time
 
             time.sleep(0.01)
-        assert page.answer_view.toPlainText() == "desde el hilo"
+        assert "desde el hilo" in page.transcript.plain_text()
         assert page.send_button.isEnabled()
     finally:
         page.deleteLater()

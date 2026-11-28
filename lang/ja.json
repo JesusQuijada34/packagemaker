@@ -929,7 +929,10 @@
     "state_no_endpoint": "設定で OpenAI 互換エンドポイントの URL を指定してください。",
     "state_no_key": "設定で API キーを指定してください。",
     "api_key_placeholder": "API キー（ローカルに保存され、表示されません）",
-    "api_key_saved": "キーは保存済みです。変更するには新しいキーを入力してください"
+    "api_key_saved": "キーは保存済みです。変更するには新しいキーを入力してください",
+    "new_chat": "新しい会話",
+    "settings": "設定",
+    "empty_chat": "コードについて最初の質問を入力してください。"
   },
   "env": {
     "field": "項目",

@@ -929,7 +929,10 @@
     "state_no_endpoint": "Geben Sie die URL des OpenAI-kompatiblen Endpunkts in den Einstellungen an.",
     "state_no_key": "Geben Sie Ihren API-Schlüssel in den Einstellungen an.",
     "api_key_placeholder": "API-Schlüssel (lokal gespeichert, nie angezeigt)",
-    "api_key_saved": "Schlüssel gespeichert; zum Ersetzen einen neuen eingeben"
+    "api_key_saved": "Schlüssel gespeichert; zum Ersetzen einen neuen eingeben",
+    "new_chat": "Neue Unterhaltung",
+    "settings": "Einstellungen",
+    "empty_chat": "Schreiben Sie Ihre erste Frage zum Code."
   },
   "env": {
     "field": "Angabe",

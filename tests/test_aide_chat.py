@@ -1,0 +1,232 @@
+# -*- coding: utf-8 -*-
+"""AIDE como chatbot de la base del código (R-8f2e5b13, issue #23).
+
+El reporte pedía «un chatbot parecido a chatgpt» donde se pueda hablar con la
+IA sobre el código. Antes la página era un formulario de una sola pregunta con
+una única respuesta: cada envío machacaba la anterior y no había conversación.
+
+Estas pruebas fijan el contrato nuevo: cada pregunta y cada respuesta quedan en
+la transcripción, la conversación viaja al proveedor en los turnos siguientes y
+un fallo no ensucia el historial.
+"""
+
+import json
+import sys
+from pathlib import Path
+from unittest import mock
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+pytest.importorskip("PyQt6.QtWidgets")
+
+from PyQt6.QtWidgets import QApplication  # noqa: E402
+
+import lib.i18n as i18n  # noqa: E402
+from lib import pm_data  # noqa: E402
+
+_APP = None
+
+
+def _ensure_app():
+    """Qt aborta el proceso si la QApplication se recolecta a mitad de test."""
+    global _APP
+    if _APP is None:
+        _APP = QApplication.instance() or QApplication(sys.argv)
+    return _APP
+
+
+@pytest.fixture(scope="session")
+def qt_app():
+    app = _ensure_app()
+    i18n.i18n.initialize(app, "es")
+    return app
+
+
+@pytest.fixture()
+def isolated_store(tmp_path, monkeypatch):
+    monkeypatch.setattr(pm_data, "_data_dir", lambda: tmp_path)
+    store = pm_data.PMDataStore(path=tmp_path / "pm.data")
+    monkeypatch.setattr(pm_data, "_store", store)
+    return store
+
+
+def _make_page():
+    from lib.aide_page import AidePage
+
+    return AidePage()
+
+
+def _answer(text="", ok=True, error="", provider="copilot", model="m"):
+    from lib import aide_backend
+
+    return aide_backend.Answer(ok, text=text, error=error, provider=provider, model=model)
+
+
+# --- transcripción ----------------------------------------------------------
+def test_question_and_answer_become_two_turns(qt_app, isolated_store):
+    page = _make_page()
+    try:
+        page.prompt_input.setPlainText("¿dónde se compila?")
+        page._on_send()
+        assert page.transcript.count() == 1, "la pregunta debe quedar visible"
+        page._on_answer(_answer("en lib/compilers.py"))
+        assert page.transcript.count() == 2
+        assert page.history == [("¿dónde se compila?", "en lib/compilers.py")]
+        text = page.transcript.plain_text()
+        assert "¿dónde se compila?" in text
+        assert "lib/compilers.py" in text
+    finally:
+        page.deleteLater()
+
+
+def test_second_question_does_not_erase_the_first(qt_app, isolated_store):
+    """El fallo original: la respuesta nueva sustituía la anterior."""
+    page = _make_page()
+    try:
+        page.prompt_input.setPlainText("primera")
+        page._on_send()
+        page._on_answer(_answer("respuesta uno"))
+        page.prompt_input.setPlainText("segunda")
+        page._on_send()
+        page._on_answer(_answer("respuesta dos"))
+        text = page.transcript.plain_text()
+        assert "primera" in text and "respuesta uno" in text
+        assert "segunda" in text and "respuesta dos" in text
+    finally:
+        page.deleteLater()
+
+
+def test_follow_up_carries_the_conversation_to_the_provider(
+    qt_app, isolated_store, monkeypatch
+):
+    from lib import aide_backend
+
+    calls = []
+    monkeypatch.setattr(
+        aide_backend,
+        "ask_async",
+        lambda message, on_done, **kwargs: calls.append((message, kwargs)),
+    )
+    page = _make_page()
+    try:
+        page.prompt_input.setPlainText("uno")
+        page._on_send()
+        page._on_answer(_answer("respuesta uno"))
+        page.prompt_input.setPlainText("dos")
+        page._on_send()
+
+        assert calls[0][1]["history"] == []
+        assert calls[1][1]["history"] == [("uno", "respuesta uno")]
+    finally:
+        page.deleteLater()
+
+
+def test_failed_answer_leaves_the_history_clean(qt_app, isolated_store):
+    page = _make_page()
+    try:
+        page.prompt_input.setPlainText("¿y el blindaje?")
+        page._on_send()
+        page._on_answer(_answer(ok=False, error="sin red"))
+
+        assert page.history == []
+        assert page.transcript.count() == 0
+        # La pregunta vuelve al cuadro para reintentar sin reescribirla.
+        assert page.prompt_input.toPlainText() == "¿y el blindaje?"
+        assert "sin red" in page.status.text()
+    finally:
+        page.deleteLater()
+
+
+def test_clear_starts_a_new_conversation(qt_app, isolated_store):
+    page = _make_page()
+    try:
+        page.prompt_input.setPlainText("hola")
+        page._on_send()
+        page._on_answer(_answer("buenas"))
+        page.clear_conversation()
+
+        assert page.history == []
+        assert page.transcript.count() == 0
+        # Sin proveedor configurado el envío sigue deshabilitado, como antes.
+        assert not page.send_button.isEnabled()
+    finally:
+        page.deleteLater()
+
+
+def test_send_clears_the_prompt_box(qt_app, isolated_store, monkeypatch):
+    from lib import aide_backend
+
+    monkeypatch.setattr(aide_backend, "ask_async", lambda *a, **k: None)
+    page = _make_page()
+    try:
+        page.prompt_input.setPlainText("pregunta")
+        page._on_send()
+        assert page.prompt_input.toPlainText() == ""
+    finally:
+        page.deleteLater()
+
+
+# --- transporte -------------------------------------------------------------
+class _FakeResponse:
+    def __init__(self, payload):
+        self._payload = payload
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *args):
+        return False
+
+    def read(self):
+        return self._payload
+
+
+def test_openai_request_carries_the_history_as_messages():
+    from lib import aide_backend
+
+    captured = {}
+
+    def fake_urlopen(request, timeout=None):
+        captured["body"] = json.loads(request.data.decode("utf-8"))
+        return _FakeResponse(b'{"choices": [{"message": {"content": "ok"}}]}')
+
+    with mock.patch.object(aide_backend.urllib.request, "urlopen", fake_urlopen):
+        answer = aide_backend.ask(
+            "tercera",
+            settings={
+                "provider": "openai",
+                "endpoint": "https://x/v1",
+                "api_key": "k",
+                "model": "m",
+            },
+            history=[("uno", "respuesta uno")],
+        )
+
+    assert answer.ok
+    messages = captured["body"]["messages"]
+    assert [m["role"] for m in messages] == ["system", "user", "assistant", "user"]
+    assert messages[1]["content"] == "uno"
+    assert messages[2]["content"] == "respuesta uno"
+    assert messages[3]["content"] == "tercera"
+
+
+def test_copilot_prompt_includes_previous_turns():
+    from lib import aide_backend
+
+    prompt = aide_backend.compose_prompt("segunda", history=[("primera", "respuesta")])
+    assert "primera" in prompt
+    assert "respuesta" in prompt
+    assert prompt.rindex("segunda") > prompt.rindex("respuesta")
+
+
+def test_history_block_is_sanitised():
+    from lib import aide_backend
+
+    secret = "ghp_" + "a" * 36
+    block = aide_backend.build_history_block([(f"token={secret}", "fin")])
+    assert secret not in block
+    assert "fin" in block
