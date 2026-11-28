@@ -1,3 +1,40 @@
+## 2026-11-28 — octogésimo noveno ciclo
+
+### Corregido — el asistente de MoonFix decía la versión vacía y no seguía el idioma
+
+Auditoría interna del asistente de reparación, en la línea del reporte de
+**JesusQuijada34** sobre las traducciones incompletas (`bugs.txt`: «las
+traducciones están incompletas y la mayoría de la interfaz está en español al
+cambiar de idioma»).
+
+- **Qué pasaba.**
+  - La ficha de una incidencia `dirty_version` se componía con
+    `issue.get('val')`, pero `lib/project_diagnostics.check_project_issues()`
+    guarda la versión en la clave `old`: el asistente mostraba «Versión '' no
+    normalizada» sin decir qué versión había que corregir (R-7a5d3e18).
+  - Casi todos los textos del asistente estaban escritos en español dentro del
+    código —título, intro, lista de incidencias, etiquetas de los campos,
+    «Pendiente», pantalla final y mensajes de verificación de GitHub—, así que
+    al poner la interfaz en inglés la ventana seguía mezclando ambos idiomas
+    (R-9d2c4f61).
+- **Solución.**
+  - `lib/moonFixWizard.py`: nuevo `describe_issue()` con `_ISSUE_TEXT_KEYS`
+    traduce cada tipo de incidencia y lee la versión sucia de `old`; el resto de
+    textos pasan por `tr()` con claves `wizard.*`.
+  - 32 claves nuevas en los 14 catálogos. `tools/translations_wizard.py`
+    (`WIZARD_CURATED`) aporta las traducciones de los 12 idiomas no ingleses y
+    `tools/generate_lang_files.py` las aplica como última capa, igual que las
+    capas de ayuda, AIDE, extensiones y updater; regenerar los catálogos no
+    pierde ninguna traducción.
+- **Verificación.** Nuevo `tests/test_moonfix_wizard.py` (3 casos): la ficha
+  muestra «1.0-Danenone» en lugar de la versión vacía, el asistente en inglés no
+  deja ningún texto español y ningún catálogo no inglés conserva el texto
+  español de estas claves. Los dos primeros casos fallan con el código
+  anterior. Suite completa: **1574 pasan**, 1 omitida y 64 subtests;
+  `pyflakes` y `py_compile` limpios.
+- **Alcance.** Sólo la ventana de MoonFix y los catálogos. No toca compilación,
+  empaquetado, blindaje ni el motor.
+
 ## 2026-11-28 — octogésimo octavo ciclo
 
 ### Añadido — AIDE pasa a ser un chatbot del código (R-8f2e5b13, issue #23)

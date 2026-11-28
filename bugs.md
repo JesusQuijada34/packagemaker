@@ -1,16 +1,18 @@
 # Cola de bugs y reportes — Influent Package Maker
 
-Última actualización: 2026-11-28 (ciclo 88: sin respuestas nuevas del
+Última actualización: 2026-11-28 (ciclo 89: sin respuestas nuevas del
 propietario en `CONFIRM.MD` ni reportes nuevos; los cinco bugs abiertos siguen
 bloqueados por decisiones suyas o por falta de evidencia de Windows, así que el
-ciclo atiende la mejora **R-8f2e5b13** —AIDE debe ser un chatbot de la base del
-código, issue #23—, reportada por él. La página AIDE pasa de formulario de una
-sola pregunta a conversación: transcripción con burbujas, historial de turnos que
-viaja al proveedor, «Nueva conversación» y ajustes plegados. Siguen pendientes
-los casos bloqueados: **R-6d1e4a83** espera el desglose real de Windows,
-**R-7e3a1b95** está bloqueado por la coreografía de Q-032, **R-6c2e4d91** espera
-Q-038, **R-7f2b9c41** espera Q-034 y **R-2f9b7c14** espera Q-036. El issue #27
-(cuenta externa) sigue preparado, sin push, hasta que lo revise el propietario.
+ciclo atiende dos defectos internos del asistente de MoonFix —la ficha de una
+versión sucia decía la versión vacía y la ventana no seguía el idioma elegido,
+ambos en la línea del reporte del propietario sobre las traducciones
+incompletas—. Corregidos, probados e integrados en el mismo ciclo: se archivan
+en `docs/bugs_resueltos.md` y en el changelog, no entran en esta cola. Siguen
+pendientes los casos bloqueados: **R-6d1e4a83** espera el desglose real de
+Windows, **R-7e3a1b95** está bloqueado por la coreografía de Q-032,
+**R-6c2e4d91** espera Q-038, **R-7f2b9c41** espera Q-034 y **R-2f9b7c14** espera
+Q-036. El issue #27 (cuenta externa) sigue preparado, sin push, hasta que lo
+revise el propietario.
 Fuente: [issue #4 — Backlog de Reportes Técnicos](https://github.com/JesusQuijada34/packagemaker/issues/4),
 [issue #11](https://github.com/JesusQuijada34/packagemaker/issues/11),
 [issue #13](https://github.com/JesusQuijada34/packagemaker/issues/13),

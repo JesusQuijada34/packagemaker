@@ -89,6 +89,32 @@ class FixedProxy:
     def text(self): return self.v
     def setText(self, t): self.v = t
 
+#: Clave de traducción de cada incidencia de ``lib.project_diagnostics``.
+_ISSUE_TEXT_KEYS = {
+    "invalid_package": "wizard.issue_invalid_package",
+    "missing_dir": "wizard.issue_missing_dir",
+    "missing_xml": "wizard.issue_missing_xml",
+    "missing_script": "wizard.issue_missing_script",
+    "missing_icon": "wizard.issue_missing_icon",
+    "missing_logo": "wizard.issue_missing_logo",
+    "missing_icon_updater": "wizard.issue_missing_icon_updater",
+    "dirty_version": "wizard.issue_dirty_version",
+    "missing_splash": "wizard.issue_missing_splash",
+    "missing_splash_setup": "wizard.issue_missing_splash_setup",
+    "missing_readme": "wizard.issue_missing_readme",
+    "missing_license": "wizard.issue_missing_license",
+    "corrupt_xml": "wizard.issue_corrupt_xml",
+}
+
+
+def describe_issue(issue):
+    """Texto traducido de una incidencia; la versión sucia vive en ``old``."""
+    key = _ISSUE_TEXT_KEYS.get(issue.get("type", ""))
+    if not key:
+        return str(issue.get("desc") or issue.get("type") or "")
+    return tr(key).format(path=issue.get("path", ""), version=issue.get("old", ""))
+
+
 class MoonFixWizard(QDialog):
     """Asistente de reparación estilo Setup que procesa múltiples proyectos en una sola ventana."""
     def __init__(self, parent, projects_with_issues):
@@ -208,7 +234,7 @@ class MoonFixWizard(QDialog):
         t_icon.setStyleSheet("font-size: 18px;")
         t_layout.addWidget(t_icon)
         
-        self.t_title = QLabel("MoonFix Setup Wizard")
+        self.t_title = QLabel(tr("wizard.window_title"))
         self.t_title.setStyleSheet("color: white; font-weight: bold; font-family: 'Segoe UI'; font-size: 13px;")
         t_layout.addWidget(self.t_title)
         t_layout.addStretch()
@@ -251,7 +277,7 @@ class MoonFixWizard(QDialog):
         nav_layout.addWidget(self.lbl_step)
         nav_layout.addStretch()
         
-        self.btn_next = QPushButton("Empezar")
+        self.btn_next = QPushButton(tr("wizard.start"))
         self.btn_next.setObjectName("uwp_next")
         self.btn_next.setFixedSize(100, 32)
         self.btn_next.setCursor(Qt.CursorShape.PointingHandCursor)
@@ -270,10 +296,7 @@ class MoonFixWizard(QDialog):
         title.setStyleSheet("font-size: 26px; font-weight: bold; color: white; font-family: 'Segoe UI Variable Display';")
         layout.addWidget(title)
 
-        desc = QLabel(
-            f"Se han detectado <b>{len(self.projects)}</b> proyectos que requieren atención inmediata.\n\n"
-            "MoonFix corregirá automáticamente las claves inválidas y normalizará las versiones."
-        )
+        desc = QLabel(tr("wizard.intro").format(count=len(self.projects)))
         desc.setStyleSheet(f"color: {TEXT_SOFT}; font-size: 14px; line-height: 1.5;")
         desc.setWordWrap(True)
         layout.addWidget(desc)
@@ -446,24 +469,13 @@ class MoonFixWizard(QDialog):
         i_layout.setContentsMargins(15, 10, 15, 10)
         i_layout.setSpacing(4)
         
-        i_title = QLabel("INCONSISTENCIAS")
+        i_title = QLabel(tr("wizard.issues_title"))
         i_title.setStyleSheet(f"color: {WARNING}; font-size: 9px; font-weight: bold; letter-spacing: 1.5px; font-family: 'Segoe UI Variable Text';")
         i_layout.addWidget(i_title)
         
         # Restore full issue list for "learning"
         for issue in proj_data["issues"]:
-            desc = issue.get("desc", issue.get("type", "Error"))
-            if issue["type"] == "missing_dir": desc = f"Falta directorio: {issue['path']}"
-            elif issue["type"] == "missing_xml": desc = "Archivo details.xml ausente"
-            elif issue["type"] == "missing_script": desc = "Script principal no encontrado"
-            elif issue["type"] == "missing_icon": desc = "Icono de app (*.ico) faltante"
-            elif issue["type"] == "missing_logo": desc = "Logotipo product_logo.png faltante"
-            elif issue["type"] == "missing_icon_updater": desc = "Icono de updater (*.ico) faltante"
-            elif issue["type"] == "dirty_version": desc = f"Versión '{issue.get('val','')}' no normalizada"
-            elif issue["type"] == "missing_splash": desc = "Splash PNG faltante"
-            elif issue["type"] == "missing_splash_setup": desc = "Banner de Setup faltante"
-            
-            i_lbl = QLabel(f"• {desc}")
+            i_lbl = QLabel(f"• {describe_issue(issue)}")
             i_lbl.setStyleSheet(f"color: {TEXT_SOFT}; font-size: 11px; font-family: 'Segoe UI Variable Text';")
             i_lbl.setWordWrap(True)
             i_layout.addWidget(i_lbl)
@@ -512,9 +524,9 @@ class MoonFixWizard(QDialog):
         """
 
         fields_def = [
-            ("publisher", "Organización:"), ("app", "ID Interno (Slug):"), 
-            ("name", "Nombre Público:"), ("version", "Versión:"), 
-            ("author", "Autor (GitHub):"), ("platform", "Plataforma Base:")
+            ("publisher", "wizard.field_publisher"), ("app", "wizard.field_app"),
+            ("name", "wizard.field_name"), ("version", "wizard.field_version"),
+            ("author", "wizard.field_author"), ("platform", "wizard.field_platform")
         ]
 
         current_row = 0
@@ -527,7 +539,7 @@ class MoonFixWizard(QDialog):
             
             if key == "platform":
                 if should_show:
-                    lbl = QLabel(label_text)
+                    lbl = QLabel(tr(label_text))
                     lbl.setStyleSheet(f"color: {TEXT_ALT}; font-weight: 500;")
                     form_layout.addWidget(lbl, current_row, 0)
                     
@@ -563,7 +575,7 @@ class MoonFixWizard(QDialog):
                 continue
 
             if should_show:
-                lbl = QLabel(label_text)
+                lbl = QLabel(tr(label_text))
                 lbl.setStyleSheet(f"color: {TEXT_ALT}; font-weight: 500;")
                 edit = QLineEdit(value)
                 edit.setFixedHeight(30)
@@ -639,7 +651,7 @@ class MoonFixWizard(QDialog):
         gh_btn = QPushButton(tr("wizard.verify_github"))
         gh_btn.setFixedHeight(30)
         gh_btn.setStyleSheet(f"QPushButton {{ background: {SURFACE_ELEVATED}; color: white; border-radius: 5px; font-size: 11px; }}")
-        gh_status = QLabel("Pendiente")
+        gh_status = QLabel(tr("wizard.pending"))
         gh_status.setStyleSheet(f"color: {TEXT_FAINT}; font-size: 10px;")
         def verify_gh(idx=index, status_lbl=gh_status):
             user = self.results[idx]["inputs"]["author"].text().strip()
@@ -667,11 +679,11 @@ class MoonFixWizard(QDialog):
         icon.setStyleSheet("font-size: 60px;")
         layout.addWidget(icon)
 
-        title = QLabel("Ecosistema Sanado")
+        title = QLabel(tr("wizard.done_title"))
         title.setStyleSheet("font-size: 24px; font-weight: bold; color: white;")
         layout.addWidget(title)
 
-        self.done_desc = QLabel("Se han procesado todos los proyectos exitosamente y sus configuraciones han sido normalizadas.")
+        self.done_desc = QLabel(tr("wizard.done_desc"))
         self.done_desc.setStyleSheet(f"color: {TEXT_ALT}; font-size: 15px;")
         self.done_desc.setWordWrap(True)
         self.done_desc.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -886,20 +898,20 @@ def verificar_github_username(username):
         req.add_header('User-Agent', 'Mozilla/5.0')
         with urllib.request.urlopen(req, timeout=10) as response:
             if response.status == 200:
-                return True, "Username válido"
+                return True, tr("wizard.github_valid")
             else:
-                return False, f"Username no encontrado (código: {response.status})"
+                return False, tr("wizard.github_not_found").format(code=response.status)
     except urllib.error.HTTPError as e:
         if e.code == 404:
-            return False, "El username no existe en GitHub"
+            return False, tr("wizard.github_unknown")
         if e.code in (403, 429):
-            return True, f"No se pudo verificar por límite de GitHub ({e.code}), se permite el username"
-        return False, f"Error al verificar: {e.code}"
+            return True, tr("wizard.github_rate_limited").format(code=e.code)
+        return False, tr("wizard.github_check_failed").format(error=e.code)
     except urllib.error.URLError:
         # Si no hay internet, se permite el username
-        return True, "Conexión a internet no disponible, se permite el username"
+        return True, tr("wizard.github_offline")
     except Exception as e:
-        return False, f"Error inesperado: {str(e)}"
+        return False, tr("wizard.github_unexpected").format(error=str(e))
 
 
 def detectar_modo_sistema():

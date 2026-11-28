@@ -1177,3 +1177,56 @@ compilación.
 **Release.** No se prepara: siguen los cambios de engine aprobados pendientes,
 cuatro bugs de prioridad alta sin resolver y el periodo sin reportes nuevos sin
 cumplir.
+
+## Octogésimo noveno ciclo (2026-11-28) — asistente de MoonFix: versión vacía e idioma
+
+**Triaje.** Sin reportes nuevos en los issues #4 y #10–#27 y sin respuestas
+nuevas en `CONFIRM.MD`: el último commit que toca el archivo es `9015f6b`
+(mantenimiento del ciclo 88) y el último del propietario sigue siendo `0addecb`
+(Q-032, ya aplicada). Los cinco bugs abiertos siguen bloqueados por sus
+decisiones (Q-034, Q-036, Q-038) o por falta de evidencia de Windows
+(R-6d1e4a83, R-7e3a1b95). Se atienden dos defectos internos del asistente de
+MoonFix, en la línea del reporte del propietario sobre las traducciones
+incompletas de `bugs.txt`.
+
+**Síntoma 1 (R-7a5d3e18).** La ficha de una incidencia `dirty_version` decía
+«Versión '' no normalizada»: la versión aparecía vacía.
+
+**Reproducción.** Construir el asistente con
+`{"type": "dirty_version", "old": "1.0-Danenone"}` y leer las etiquetas de la
+página del proyecto; el texto queda sin la versión.
+
+**Causa raíz.** `lib/moonFixWizard.py` leía `issue.get('val')`, pero
+`lib/project_diagnostics.check_project_issues()` guarda la versión en `old`.
+
+**Síntoma 2 (R-9d2c4f61).** Con la interfaz en inglés el asistente mezclaba
+ambos idiomas: «INCONSISTENCIAS», «Pendiente», «Ecosistema Sanado»,
+«Organización:», «Falta directorio: …» y «Versión … no normalizada» seguían en
+español.
+
+**Causa raíz.** Esos textos estaban escritos literalmente en el código (no
+pasaban por `tr()`); las claves `wizard.*` existentes sólo cubrían la
+navegación.
+
+**Solución.** `describe_issue()` con `_ISSUE_TEXT_KEYS` traduce cada tipo de
+incidencia y lee la versión de `old`; el resto de textos pasan por `tr()`. Se
+añaden 32 claves `wizard.*` a los 14 catálogos y `tools/translations_wizard.py`
+(`WIZARD_CURATED`) aporta los 12 idiomas no ingleses, aplicado por
+`tools/generate_lang_files.py` como última capa.
+
+**Pruebas.** Nuevo `tests/test_moonfix_wizard.py`: la versión sucia se muestra,
+el asistente en inglés no deja texto español y ningún catálogo no inglés
+conserva el texto español de estas claves. Los dos primeros casos fallan con el
+código anterior. Suite completa en verde (1574 pasan, 1 omitida) y `pyflakes` y
+`py_compile` limpios.
+
+**Pendiente.** Siguen bloqueados Q-034 (updater y `.iflapp`), Q-036 (superficie
+y texto de las pestañas), Q-038 (segundo gesto de la titlebar) y la evidencia de
+Windows de R-6d1e4a83 y R-7e3a1b95; el issue #27 (cuenta externa) espera la
+revisión del propietario. El resto del asistente no se toca: la descripción que
+MoonFix escribe en `details.xml` sigue siendo un valor fijo, y cambiarla
+alteraría el resultado de una reparación, así que se propone aparte si el
+propietario lo quiere.
+
+**Release.** No se prepara: quedan cambios de engine aprobados pendientes,
+cinco bugs abiertos y el periodo sin reportes nuevos sin cumplir.

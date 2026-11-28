@@ -409,6 +409,7 @@ def main() -> None:
     from tools.translations_help import HELP_CURATED
     from tools.translations_updates import UPDATES_CURATED
     from tools.translations_aide import AIDE_CURATED
+    from tools.translations_wizard import WIZARD_CURATED
 
     source = json.loads((LANG_DIR / "es.json").read_text(encoding="utf-8"))
     fallback = json.loads((LANG_DIR / "en.json").read_text(encoding="utf-8"))
@@ -423,6 +424,7 @@ def main() -> None:
         merged = _deep_merge(merged, _nest(HELP_CURATED.get(code, {})))
         merged = _deep_merge(merged, _nest(UPDATES_CURATED.get(code, {})))
         merged = _deep_merge(merged, _nest(AIDE_CURATED.get(code, {})))
+        merged = _deep_merge(merged, _nest(WIZARD_CURATED.get(code, {})))
         merged["_meta"] = overlay["_meta"]
         out = LANG_DIR / f"{code}.json"
         out.write_text(
