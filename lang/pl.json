@@ -864,13 +864,33 @@
         "title": "Tworzenie projektu",
         "body": "W sekcji Utwórz projekt wybierasz publishera, nazwę, wersję i platformę. Ostateczna nazwa podlega prawu kanonicznemu publisher.app.vX.x-YY.MM-HH.MM-Platform, a folder powstaje z obowiązkowych szablonów: details.xml, version.res, autorun, .storedetail i config/settings.json. Sprawdź podgląd przed potwierdzeniem, bo późniejsza zmiana nazwy wymaga też poprawy metadanych."
       },
+      "interface": {
+        "title": "Poznanie interfejsu",
+        "body": "Pasek boczny grupuje strony: Utwórz, Kompiluj, Ustawienia, MoonFix, Raporty, Pomoc, AIDE i Informacje; przycisk w nagłówku zwija go do ikon. Każda strona otwiera się własnym paskiem akcji: tytuł po lewej, a przyciski działające na zaznaczeniu po prawej. U góry pasek tytułu przesuwa okno i potrójnym gestem przechodzi na pełny ekran; u dołu pasek stanu pokazuje postęp i błędy."
+      },
+      "artifacts": {
+        "title": "Co zawiera projekt",
+        "body": "Każdy projekt powstaje z details.xml (wydawca, aplikacja, wersja i autor), version.res (numer wersji), autorun i autorun.bat (programy startowe), .storedetail (stan edytora), updater.py (aktualizator projektu), config/settings.json (opcje uruchomienia) i znacznikiem .container w każdym podfolderze. Kompilacja dodaje pakiet .iflapp, utwardzony plik binarny .blindkpkg i, na żądanie, instalator .run."
+      },
+      "naming": {
+        "title": "Nazwy kanoniczne i platformy",
+        "body": "Każdy publiczny artefakt nazywa się wydawca.aplikacja.vX.x[.z]-RR.MM-GG.MM-Platforma. Wydawca zachowuje wielkie litery, nazwa aplikacji przechodzi na małe litery, a data to data pakowania. Istnieją tylko trzy platformy: Danenone dla Linuksa, Knosthalij dla Windows i AlphaCube dla wielu; aliasy Linux i Windows są normalizowane. Folder niezgodny ze wzorcem jest odrzucany."
+      },
       "build": {
         "title": "Kompilacja pakietu",
         "body": "Zbuduj pakiet tworzy kontener .iflapp z otwartego projektu. Domyślnym backendem jest Nuitka; gdy go brak, używany jest PyInstaller, a w ostateczności zipapp, więc zawsze istnieje droga kompilacji. Każdy projekt kompiluje się w osobnym, izolowanym środowisku w build/pm-sandbox, chyba że Ustawienia → Sieć są w trybie oszczędzania. Gotowy pakiet zostaje w dist."
       },
+      "sandbox": {
+        "title": "Kompilacja w izolowanym środowisku",
+        "body": "Każdy projekt kompiluje się we własnym środowisku pod build/pm-sandbox: tworzone jest środowisko wirtualne, instalowane są zależności projektu i kompilatora, a budowa przebiega osobno. Karta Ustawienia → Sieć wybiera między „bez ograniczeń”, które pozwala na pobieranie, a „użyciem mierzonym”, które kompiluje wbudowanym silnikiem. Jeśli środowisko zawiedzie, przejmuje je wbudowany silnik."
+      },
       "harden": {
         "title": "Ochrona pliku binarnego",
         "body": "Ochrona dodaje warstwy: strip i upx zmniejszają rozmiar, checksum i integrity wykrywają manipulacje, a sign pieczętuje zawartość przez HMAC-SHA256. compile-only zostawia tylko bytecode, a rename-symbols zaciera nazwy. Włączaj tylko potrzebne: upx i rename-symbols mogą psuć programy czytające własny kod."
+      },
+      "cli": {
+        "title": "Praca bez okna",
+        "body": "Polecenia terminala nigdy nie otwierają interfejsu i działają także przy otwartym oknie: --list-compilers, --list-hardening, --list-fonts, --inspect ze ścieżką pakietu, --create i --compile. Utworzenie projektu wymaga --force, aby nadpisać istniejący. Na maszynie bez ekranu --tui otwiera aplikację w trybie tekstowym. Wszystkie polecenia przyjmują --help."
       },
       "report": {
         "title": "Zgłaszanie błędu",

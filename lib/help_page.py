@@ -1,10 +1,11 @@
 # -*- coding: utf-8 -*-
 """Página de ayuda global de la aplicación (Q-021, issue #11).
 
-Una sola página con los temas de todas las áreas —crear, compilar, blindar y
-reportar— y un buscador que filtra por título y cuerpo. Los textos viven en
-``lang/*.json`` bajo ``help.*`` para que se traduzcan como el resto de la
-interfaz; aquí sólo se decide qué temas hay y cómo se pintan.
+Una sola página con los temas de todas las áreas —crear, interfaz, artefactos,
+nombres, compilar, aislar, blindar, comandos y reportar— y un buscador que
+filtra por título y cuerpo. Los textos viven en ``lang/*.json`` bajo ``help.*``
+para que se traduzcan como el resto de la interfaz; aquí sólo se decide qué
+temas hay y cómo se pintan.
 
 Todo el color sale de ``lib/design_tokens``.
 """
@@ -46,7 +47,17 @@ from lib.i18n import tr
 from lib.page_action_bar import install_page_action_bar
 
 #: Temas de la ayuda, en el orden en que aparecen.
-TOPIC_IDS: Tuple[str, ...] = ("start", "build", "harden", "report")
+TOPIC_IDS: Tuple[str, ...] = (
+    "start",
+    "interface",
+    "artifacts",
+    "naming",
+    "build",
+    "sandbox",
+    "harden",
+    "cli",
+    "report",
+)
 
 
 class HelpPage(QWidget):

@@ -864,13 +864,33 @@
         "title": "Create a project",
         "body": "In Create Project you choose publisher, name, version and platform. The final name follows the canonical law publisher.app.vX.x-YY.MM-HH.MM-Platform and the folder is created with the required templates: details.xml, version.res, autorun, .storedetail and config/settings.json. Check the preview before confirming, because renaming later also forces the metadata to be fixed."
       },
+      "interface": {
+        "title": "Getting around the interface",
+        "body": "The sidebar groups the pages: Create, Build, Settings, MoonFix, Reports, Help, AIDE and About; the header button shrinks it to icons. Every page opens with its own action bar: the title on the left and the buttons that act on the selection on the right. Up top, the title bar moves the window and, with a triple gesture, enters full screen; at the bottom, the status bar reports progress and errors."
+      },
+      "artifacts": {
+        "title": "What a project contains",
+        "body": "Every project starts with details.xml (publisher, application, version and author), version.res (version number), autorun and autorun.bat (launchers), .storedetail (editor state), updater.py (project updater), config/settings.json (run options) and a .container marker in every subfolder. Building adds the .iflapp package, the hardened .blindkpkg binary and, if you ask for it, the .run installer."
+      },
+      "naming": {
+        "title": "Canonical names and platforms",
+        "body": "Every public artifact is named publisher.app.vX.x[.z]-YY.MM-HH.MM-Platform. The publisher keeps its capitalisation, the application name is lowercased and the date is the packaging date. Only three platforms exist: Danenone for Linux, Knosthalij for Windows and AlphaCube for several; the Linux and Windows aliases are normalised. A folder that does not follow the pattern is rejected."
+      },
       "build": {
         "title": "Build a package",
         "body": "Build Package creates an .iflapp container from the open project. The default backend is Nuitka; if it is missing, PyInstaller is used and, as a last resort, zipapp, so there is always a build path. Each project builds in its own isolated environment under build/pm-sandbox, unless Settings → Network is set to metered use. The final package is left in dist."
       },
+      "sandbox": {
+        "title": "Building in an isolated environment",
+        "body": "Every project builds in its own environment under build/pm-sandbox: a virtual environment is created, the project and compiler dependencies are installed and the build runs separately. The Settings → Network card chooses between “no restriction”, which allows downloads, and “metered use”, which builds with the embedded engine. If the environment fails, the embedded engine takes over."
+      },
       "harden": {
         "title": "Harden the binary",
         "body": "Hardening adds layers to the package: strip and upx reduce size, checksum and integrity detect tampering, and sign seals the content with HMAC-SHA256. compile-only keeps only the bytecode and rename-symbols obfuscates the names. Enable only what you need: upx and rename-symbols can break programs that read their own code."
+      },
+      "cli": {
+        "title": "Working without the window",
+        "body": "Terminal commands never open the interface and keep working while a window is open: --list-compilers, --list-hardening, --list-fonts, --inspect with the path to a package, --create and --compile. Creating a project needs --force to overwrite an existing one. On a machine without a screen, --tui opens the application in text mode. Every command accepts --help."
       },
       "report": {
         "title": "Report a bug",

@@ -864,13 +864,33 @@
         "title": "Proje oluştur",
         "body": "Proje Oluştur bölümünde publisher, ad, sürüm ve platform seçilir. Son ad, kurallı yasaya publisher.app.vX.x-YY.MM-HH.MM-Platform uyar ve klasör zorunlu şablonlarla oluşturulur: details.xml, version.res, autorun, .storedetail ve config/settings.json. Onaylamadan önce önizlemeyi denetleyin; sonradan yeniden adlandırmak üst verilerin de düzeltilmesini gerektirir."
       },
+      "interface": {
+        "title": "Arayüzü tanıma",
+        "body": "Kenar çubuğu sayfaları toplar: Oluştur, Derle, Ayarlar, MoonFix, Raporlar, Yardım, AIDE ve Hakkında; başlıktaki düğme çubuğu simgelere daraltır. Her sayfa kendi eylem çubuğuyla açılır: solda başlık, sağda seçim üzerinde çalışan düğmeler. Üstte başlık çubuğu pencereyi taşır ve üçlü hareketle tam ekrana geçer; altta durum çubuğu ilerlemeyi ve hataları bildirir."
+      },
+      "artifacts": {
+        "title": "Bir proje neler içerir",
+        "body": "Her proje details.xml (yayıncı, uygulama, sürüm ve yazar), version.res (sürüm numarası), autorun ve autorun.bat (başlatıcılar), .storedetail (düzenleyici durumu), updater.py (proje güncelleyici), config/settings.json (çalışma seçenekleri) ve her alt klasörde bir .container işaretiyle doğar. Derleme; .iflapp paketini, sağlamlaştırılmış .blindkpkg ikili dosyasını ve isterseniz .run kurucusunu ekler."
+      },
+      "naming": {
+        "title": "Kurallı adlar ve platformlar",
+        "body": "Her genel artefakt yayinci.uygulama.vX.x[.z]-YY.AA-SS.DD-Platform adını taşır. Yayıncı büyük harflerini korur, uygulama adı küçük harfe döner ve tarih paketleme tarihidir. Yalnızca üç platform vardır: Linux için Danenone, Windows için Knosthalij ve birkaçı için AlphaCube; Linux ve Windows takma adları normalleştirilir. Kalıba uymayan klasör reddedilir."
+      },
       "build": {
         "title": "Paket derle",
         "body": "Paket Oluştur, açık projeden bir .iflapp kapsayıcısı üretir. Varsayılan arka uç Nuitka'dır; yoksa PyInstaller ve son çare olarak zipapp kullanılır, böylece her zaman bir derleme yolu vardır. Her proje build/pm-sandbox altındaki kendi yalıtılmış ortamında derlenir; Ayarlar → Ağ ölçülü kullanımda değilse. Son paket dist içinde kalır."
       },
+      "sandbox": {
+        "title": "Yalıtılmış ortamda derleme",
+        "body": "Her proje build/pm-sandbox altında kendi ortamında derlenir: bir sanal ortam oluşturulur, proje ve derleyici bağımlılıkları kurulur ve derleme ayrı yürür. Ayarlar → Ağ kartı, indirmelere izin veren «kısıtlama yok» ile gömülü motorla derleyen «ölçülü kullanım» arasında seçim yapar. Ortam başarısız olursa gömülü motor devreye girer."
+      },
       "harden": {
         "title": "İkili dosyayı koru",
         "body": "Koruma pakete katman ekler: strip ve upx boyutu küçültür, checksum ve integrity kurcalamayı saptar, sign içeriği HMAC-SHA256 ile mühürler. compile-only yalnızca bayt kodunu bırakır ve rename-symbols adları gizler. Yalnızca gerekeni açın: upx ve rename-symbols kendi kodunu okuyan programları bozabilir."
+      },
+      "cli": {
+        "title": "Pencere olmadan çalışma",
+        "body": "Uçbirim komutları arayüzü asla açmaz ve pencere açıkken de çalışır: --list-compilers, --list-hardening, --list-fonts, bir paketin yoluyla --inspect, --create ve --compile. Proje oluşturmak, var olanın üzerine yazmak için --force gerektirir. Ekransız bir makinede --tui uygulamayı metin modunda açar. Tüm komutlar --help kabul eder."
       },
       "report": {
         "title": "Hata bildir",

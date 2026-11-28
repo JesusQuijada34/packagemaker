@@ -129,6 +129,43 @@ def test_search_filters_by_title_and_body(page):
     assert page.visible_topic_ids() == list(TOPIC_IDS)
 
 
+def test_reference_topics_explain_artifacts_and_commands(page):
+    """Issue #22: cada artefacto y cada botón deben estar documentados."""
+    cases = {
+        "autorun.bat": ["artifacts"],
+        "AlphaCube": ["naming"],
+        "entorno virtual": ["sandbox"],
+        "--list-compilers": ["cli"],
+        "triple gesto": ["interface"],
+    }
+    for needle, expected in cases.items():
+        page.search_input.setText(needle)
+        assert page.visible_topic_ids() == expected, needle
+    page.search_input.clear()
+
+
+def test_help_texts_are_translated_in_every_catalog():
+    """La ayuda no puede caer al inglés: issue #22 afecta a todos los idiomas."""
+    from lib.help_page import TOPIC_IDS
+
+    catalogs = {
+        path.stem: _flat(json.loads(path.read_text(encoding="utf-8")))
+        for path in sorted((ROOT / "lang").glob("*.json"))
+    }
+    english = catalogs["en"]
+    keys = [
+        f"help.topics.{topic_id}.{field}"
+        for topic_id in TOPIC_IDS
+        for field in ("title", "body")
+    ]
+    untranslated = {
+        name: [key for key in keys if flat.get(key) == english[key]]
+        for name, flat in catalogs.items()
+        if name not in ("en", "es")
+    }
+    assert all(not missing for missing in untranslated.values()), untranslated
+
+
 def test_search_without_matches_shows_the_empty_state(page):
     page.search_input.setText("zzzz-no-existe")
     assert page.visible_topic_ids() == []

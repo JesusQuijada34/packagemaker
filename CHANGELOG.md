@@ -1,3 +1,44 @@
+## 2026-11-28 — octogésimo séptimo ciclo
+
+### Añadido — la ayuda explica cada artefacto, plataforma y comando (R-1a7c6d94, issue #22)
+
+Pedido por **JesusQuijada34** en el [issue #22](https://github.com/JesusQuijada34/packagemaker/issues/22):
+«faltan mas subjetos de ayuda, no toda la interfaz esta apoyada con documentacion
+dentro de la aplicacion, no se explica ningun concepto de nada ya que hay
+usuarios que dicen que esta resumida la ayuda y es imposible de adivinar que
+significa cada aterfacto o boton».
+
+- **Por qué importa.** La página Ayuda sólo tenía cuatro temas (crear, compilar,
+  blindar y reportar). No había una sola línea sobre qué es `details.xml`,
+  `version.res`, `autorun`, `.storedetail` o `updater.py`, qué plataformas
+  existen ni qué hace el entorno aislado de compilación; el usuario nuevo tenía
+  que adivinar qué significaba cada archivo y cada botón.
+- **Solución.** `lib/help_page.py` pasa de cuatro a nueve temas: **interfaz**
+  (páginas del sidebar, barra de acciones, barra de estado y gestos de la
+  titlebar), **artefactos** (cada archivo de la estructura obligatoria y las
+  salidas `.iflapp`, `.blindkpkg` y `.run`), **nombres** (ley canónica
+  `publisher.app.vX.x[.z]-YY.MM-HH.MM-Plataforma` y las tres plataformas), **entorno aislado**
+  (`build/pm-sandbox` y los modos «sin restricción» y «uso medido») y
+  **comandos** (CLI headless, `--force` al crear y `--tui`). El buscador sigue
+  filtrando por título y cuerpo, así que «autorun.bat», «AlphaCube», «entorno
+  virtual», «--list-compilers» o «triple gesto» llevan directo a su tema.
+- **Traducciones.** Los textos viven en `help.topics.*` de los **14** catálogos.
+  Los no ingleses se añaden en `tools/translations_help.py` (`HELP_CURATED`), que
+  `tools/generate_lang_files.py` importa y aplica como última capa, igual que
+  `translations_aide` y `translations_extension`; regenerar los catálogos no
+  pierde ninguna traducción.
+- **Verificación.** `tests/test_help_page.py` gana dos casos:
+  `test_reference_topics_explain_artifacts_and_commands` (cada consulta nueva
+  selecciona sólo su tema, incluidos los filtros antiguos de «Nuitka» y
+  «HMAC») y `test_help_texts_are_translated_in_every_catalog` (ningún catálogo
+  no inglés repite el texto inglés). Comprobado además en offscreen: los nueve
+  temas se construyen con su título y su cuerpo. Suite completa: 1562 pasan, 1
+  omitida; `pyflakes` y `py_compile` limpios.
+- **Alcance.** Sólo contenido: `lib/help_page.py`, `lang/*.json` y
+  `tools/translations_help.py` (+ el import del generador). No toca compilación,
+  empaquetado, blindaje ni el motor. Los cuatro temas originales conservan su
+  identificador y su texto.
+
 ## 2026-11-28 — octogésimo sexto ciclo
 
 ### Añadido — instancia única: el segundo arranque se rechaza (R-3d6a8f25, issue #25)

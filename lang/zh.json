@@ -864,13 +864,33 @@
         "title": "创建项目",
         "body": "在“创建项目”中选择 publisher、名称、版本和平台。最终名称遵循规范 publisher.app.vX.x-YY.MM-HH.MM-Platform，文件夹会使用必需模板创建：details.xml、version.res、autorun、.storedetail 和 config/settings.json。确认前请检查预览，之后重命名还需同步修改元数据。"
       },
+      "interface": {
+        "title": "认识界面",
+        "body": "侧边栏集中了各个页面：创建、编译、设置、MoonFix、报告、帮助、AIDE 和关于；标题栏按钮可把它折叠成图标。每个页面都有顶部的操作栏：左侧是标题，右侧是对选中项生效的按钮。上方标题栏可移动窗口，三次手势进入全屏；下方状态栏显示进度和错误。"
+      },
+      "artifacts": {
+        "title": "项目包含什么",
+        "body": "每个项目都有 details.xml（发布者、应用、版本和作者）、version.res（版本号）、autorun 与 autorun.bat（启动器）、.storedetail（编辑器状态）、updater.py（项目更新器）、config/settings.json（运行选项），每个子文件夹还有一个 .container 标记。编译后会生成 .iflapp 包、加固后的 .blindkpkg 二进制文件，如需还会有 .run 安装程序。"
+      },
+      "naming": {
+        "title": "规范名称与平台",
+        "body": "所有公开产物的名称都是 发布者.应用.vX.x[.z]-YY.MM-HH.MM-平台。发布者保留大小写，应用名改为小写，日期是打包日期。平台只有三个：Linux 用 Danenone，Windows 用 Knosthalij，多平台用 AlphaCube；Linux 和 Windows 别名会被规范化。不符合该格式的文件夹会被拒绝。"
+      },
       "build": {
         "title": "编译软件包",
         "body": "“构建软件包”会从当前项目生成 .iflapp 容器。默认后端是 Nuitka；若不可用则使用 PyInstaller，最后回退到 zipapp，因此始终有可用的编译方式。每个项目都在 build/pm-sandbox 下的独立环境中编译，除非“设置 → 网络”选择了计量使用模式。最终软件包保存在 dist 中。"
       },
+      "sandbox": {
+        "title": "在隔离环境中编译",
+        "body": "每个项目都在 build/pm-sandbox 下的独立环境中编译：先创建虚拟环境，安装项目和编译器的依赖，然后单独构建。设置 → 网络卡片可选择允许下载的“无限制”或使用内置引擎构建的“按量使用”。如果环境准备失败，就改用内置引擎。"
+      },
       "harden": {
         "title": "加固二进制文件",
         "body": "加固会为软件包增加多层防护：strip 和 upx 减小体积，checksum 和 integrity 检测篡改，sign 使用 HMAC-SHA256 封签内容。compile-only 只保留字节码，rename-symbols 混淆名称。只启用需要的项：upx 和 rename-symbols 可能破坏会读取自身代码的程序。"
+      },
+      "cli": {
+        "title": "不用窗口工作",
+        "body": "终端命令不会打开界面，窗口开着时也能用：--list-compilers、--list-hardening、--list-fonts、带包路径的 --inspect、--create 和 --compile。创建项目时用 --force 覆盖已有项目。没有屏幕的机器上，--tui 以文本模式启动。所有命令都接受 --help。"
       },
       "report": {
         "title": "报告错误",

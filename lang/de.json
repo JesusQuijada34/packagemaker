@@ -864,13 +864,33 @@
         "title": "Ein Projekt erstellen",
         "body": "In Projekt erstellen wählst du Publisher, Namen, Version und Plattform. Der endgültige Name folgt dem kanonischen Gesetz publisher.app.vX.x-YY.MM-HH.MM-Platform und der Ordner wird mit den Pflichtvorlagen angelegt: details.xml, version.res, autorun, .storedetail und config/settings.json. Prüfe die Vorschau vor dem Bestätigen, denn ein späteres Umbenennen erfordert auch die Korrektur der Metadaten."
       },
+      "interface": {
+        "title": "Die Oberfläche kennenlernen",
+        "body": "Die Seitenleiste bündelt die Seiten: Erstellen, Kompilieren, Einstellungen, MoonFix, Berichte, Hilfe, AIDE und Über; die Schaltfläche in der Kopfzeile blendet sie auf Symbole zusammen. Jede Seite öffnet mit ihrer eigenen Aktionsleiste: Titel links und die Schaltflächen für die Auswahl rechts. Oben verschiebt die Titelleiste das Fenster und wechselt mit einer Dreifachgeste in den Vollbildmodus; unten meldet die Statusleiste Fortschritt und Fehler."
+      },
+      "artifacts": {
+        "title": "Was ein Projekt enthält",
+        "body": "Jedes Projekt startet mit details.xml (Herausgeber, Anwendung, Version und Autor), version.res (Versionsnummer), autorun und autorun.bat (Starter), .storedetail (Editorzustand), updater.py (Projektaktualisierung), config/settings.json (Laufzeitoptionen) und einer .container-Markierung in jedem Unterordner. Beim Kompilieren entstehen das Paket .iflapp, die gehärtete Binärdatei .blindkpkg und, auf Wunsch, der Installer .run."
+      },
+      "naming": {
+        "title": "Kanonische Namen und Plattformen",
+        "body": "Jedes öffentliche Artefakt heißt herausgeber.anwendung.vX.x[.z]-JJ.MM-HH.MM-Plattform. Der Herausgeber behält seine Großschreibung, der Anwendungsname wird kleingeschrieben und das Datum ist das der Paketierung. Es gibt nur drei Plattformen: Danenone für Linux, Knosthalij für Windows und AlphaCube für mehrere; die Aliasse Linux und Windows werden normalisiert. Ein Ordner, der dem Muster nicht folgt, wird abgelehnt."
+      },
       "build": {
         "title": "Ein Paket kompilieren",
         "body": "Paket bauen erzeugt einen .iflapp-Container aus dem geöffneten Projekt. Das Standard-Backend ist Nuitka; fehlt es, wird PyInstaller und zuletzt zipapp verwendet, sodass immer ein Kompilierweg existiert. Jedes Projekt kompiliert in seiner eigenen isolierten Umgebung unter build/pm-sandbox, außer Einstellungen → Netzwerk steht auf gemessener Nutzung. Das fertige Paket bleibt in dist."
       },
+      "sandbox": {
+        "title": "Kompilieren in einer isolierten Umgebung",
+        "body": "Jedes Projekt kompiliert in seiner eigenen Umgebung unter build/pm-sandbox: Eine virtuelle Umgebung wird angelegt, die Abhängigkeiten von Projekt und Compiler werden installiert und der Bau läuft getrennt. Die Karte Einstellungen → Netzwerk wählt zwischen „ohne Einschränkung“, das Downloads erlaubt, und „gemessene Nutzung“, das mit der eingebetteten Engine baut. Scheitert die Umgebung, übernimmt die eingebettete Engine."
+      },
       "harden": {
         "title": "Die Binärdatei härten",
         "body": "Die Härtung fügt dem Paket Schichten hinzu: strip und upx verkleinern, checksum und integrity erkennen Manipulationen und sign versiegelt den Inhalt mit HMAC-SHA256. compile-only behält nur den Bytecode und rename-symbols verschleiert die Namen. Aktiviere nur, was du brauchst: upx und rename-symbols können Programme brechen, die ihren eigenen Code lesen."
+      },
+      "cli": {
+        "title": "Arbeiten ohne Fenster",
+        "body": "Terminalbefehle öffnen die Oberfläche nie und funktionieren auch bei offenem Fenster: --list-compilers, --list-hardening, --list-fonts, --inspect mit dem Pfad zu einem Paket, --create und --compile. Zum Erstellen eines Projekts ist --force nötig, um ein vorhandenes zu überschreiben. Auf einem Rechner ohne Bildschirm öffnet --tui die Anwendung im Textmodus. Alle Befehle akzeptieren --help."
       },
       "report": {
         "title": "Einen Fehler melden",

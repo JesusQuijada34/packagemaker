@@ -1134,3 +1134,46 @@ informativo (A), enfocar la ventana existente (B) o dejarlo como está (C).
 **Release.** No se prepara: siguen los cambios de engine aprobados pendientes,
 cuatro bugs de prioridad alta sin resolver y el periodo sin reportes nuevos sin
 cumplir.
+
+## Octogésimo séptimo ciclo (2026-11-28) — ayuda completa (R-1a7c6d94, issue #22)
+
+**Triaje.** Sin reportes nuevos desde el issue #27 y sin respuestas del
+propietario en `CONFIRM.MD` (el último commit del archivo es `0416a97`, de
+mantenimiento; el último del propietario sigue siendo `0addecb`, que marcó
+Q-032 y ya está aplicada). Los cinco bugs abiertos siguen bloqueados:
+R-6d1e4a83 espera el desglose de Windows; R-7e3a1b95, el orden que fija Q-032;
+R-6c2e4d91, Q-038; R-7f2b9c41, Q-034; y R-2f9b7c14, Q-036. Se atiende una
+mejora del propietario que no depende de ninguna decisión pendiente.
+
+**Decisión (marco del CEO).** Impacto medio y riesgo casi nulo: el issue #22
+dice que la ayuda está resumida y que no se puede adivinar qué es cada artefacto
+ni cada botón. Frente a escribir tooltips en cada widget (muchas claves nuevas y
+riesgo de tocar la interfaz), se amplía la página de ayuda existente, que es
+contenido puro y ya tiene buscador.
+
+**Causa raíz.** `TOPIC_IDS` de `lib/help_page.py` sólo declaraba cuatro temas
+(crear, compilar, blindar y reportar): no había ni un tema sobre la estructura
+del proyecto, la ley de nombres, el entorno aislado, el CLI o la propia ventana.
+
+**Solución.** Cinco temas nuevos en la misma página: `interface`, `artifacts`,
+`naming`, `sandbox` y `cli`, con títulos y cuerpos en `help.topics.*` de los 14
+catálogos. Los textos no ingleses viven en `tools/translations_help.py`
+(`HELP_CURATED`), que `tools/generate_lang_files.py` importa y aplica como última
+capa, igual que las traducciones de AIDE y extensiones; así regenerar los
+catálogos no pierde ninguna traducción. El buscador sigue filtrando por título y
+cuerpo, de modo que «autorun.bat», «AlphaCube», «entorno virtual»,
+«--list-compilers» o «triple gesto» llevan directo a su tema.
+
+**Pruebas.** `tests/test_help_page.py` añade dos casos:
+`test_reference_topics_explain_artifacts_and_commands` (cada consulta nueva
+selecciona sólo su tema) y `test_help_texts_are_translated_in_every_catalog`
+(ningún catálogo no inglés repite el texto inglés). Los cuatro casos antiguos
+siguen pasando, incluido el que exige que «Nuitka» sólo aparezca en el tema de
+compilación.
+
+**Pendiente.** Siguen bloqueados Q-034, Q-036, Q-037, Q-038 y Q-039. El issue #27
+(cuenta externa) espera revisión del propietario; no se modifica el README.
+
+**Release.** No se prepara: siguen los cambios de engine aprobados pendientes,
+cuatro bugs de prioridad alta sin resolver y el periodo sin reportes nuevos sin
+cumplir.

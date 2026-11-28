@@ -864,13 +864,33 @@
         "title": "Créer un projet",
         "body": "Dans Créer un projet, vous choisissez le publisher, le nom, la version et la plateforme. Le nom final suit la loi canonique publisher.app.vX.x-YY.MM-HH.MM-Platform et le dossier est créé avec les modèles obligatoires : details.xml, version.res, autorun, .storedetail et config/settings.json. Vérifiez l'aperçu avant de confirmer : renommer ensuite oblige aussi à corriger les métadonnées."
       },
+      "interface": {
+        "title": "Parcourir l'interface",
+        "body": "La barre latérale regroupe les pages : Créer, Compiler, Paramètres, MoonFix, Rapports, Aide, AIDE et À propos ; le bouton de l'en-tête la réduit à des icônes. Chaque page s'ouvre avec sa barre d'actions : le titre à gauche et les boutons qui agissent sur la sélection à droite. En haut, la barre de titre déplace la fenêtre et, par un triple geste, passe en plein écran ; en bas, la barre d'état indique la progression et les erreurs."
+      },
+      "artifacts": {
+        "title": "Ce que contient un projet",
+        "body": "Chaque projet démarre avec details.xml (éditeur, application, version et auteur), version.res (numéro de version), autorun et autorun.bat (lanceurs), .storedetail (état de l'éditeur), updater.py (mise à jour du projet), config/settings.json (options d'exécution) et un marqueur .container dans chaque sous-dossier. La compilation ajoute le paquet .iflapp, le binaire blindé .blindkpkg et, si vous le demandez, l'installeur .run."
+      },
+      "naming": {
+        "title": "Noms canoniques et plateformes",
+        "body": "Chaque artefact public se nomme éditeur.application.vX.x[.z]-AA.MM-HH.MM-Plateforme. L'éditeur garde ses majuscules, le nom de l'application passe en minuscules et la date est celle du conditionnement. Il n'existe que trois plateformes : Danenone pour Linux, Knosthalij pour Windows et AlphaCube pour plusieurs ; les alias Linux et Windows sont normalisés. Un dossier qui ne suit pas le modèle est rejeté."
+      },
       "build": {
         "title": "Compiler un paquet",
         "body": "Construire le paquet génère un conteneur .iflapp à partir du projet ouvert. Le backend par défaut est Nuitka ; s'il manque, PyInstaller est utilisé et, en dernier recours, zipapp, il existe donc toujours une voie de compilation. Chaque projet compile dans son propre environnement isolé sous build/pm-sandbox, sauf si Configuration → Réseau est en usage mesuré. Le paquet final reste dans dist."
       },
+      "sandbox": {
+        "title": "Compiler dans un environnement isolé",
+        "body": "Chaque projet compile dans son propre environnement sous build/pm-sandbox : un environnement virtuel est créé, les dépendances du projet et du compilateur sont installées et la compilation s'exécute à part. La carte Paramètres → Réseau choisit entre « sans restriction », qui autorise les téléchargements, et « usage mesuré », qui compile avec le moteur intégré. Si l'environnement échoue, le moteur intégré prend le relais."
+      },
       "harden": {
         "title": "Protéger le binaire",
         "body": "Le blindage ajoute des couches au paquet : strip et upx réduisent la taille, checksum et integrity détectent les manipulations et sign scelle le contenu avec HMAC-SHA256. compile-only ne garde que le bytecode et rename-symbols obscurcit les noms. N'activez que le nécessaire : upx et rename-symbols peuvent casser les programmes qui lisent leur propre code."
+      },
+      "cli": {
+        "title": "Travailler sans la fenêtre",
+        "body": "Les commandes du terminal n'ouvrent jamais l'interface et fonctionnent même avec une fenêtre ouverte : --list-compilers, --list-hardening, --list-fonts, --inspect avec le chemin d'un paquet, --create et --compile. Créer un projet exige --force pour écraser un projet existant. Sur une machine sans écran, --tui ouvre l'application en mode texte. Toutes les commandes acceptent --help."
       },
       "report": {
         "title": "Signaler un bug",

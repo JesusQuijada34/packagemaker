@@ -1,21 +1,17 @@
 # Cola de bugs y reportes — Influent Package Maker
 
-Última actualización: 2026-11-28 (ciclo 86: no hay respuestas nuevas del
+Última actualización: 2026-11-28 (ciclo 87: sin respuestas nuevas del
 propietario en `CONFIRM.MD` ni reportes nuevos; los cinco bugs abiertos siguen
 bloqueados por decisiones suyas o por falta de evidencia de Windows, así que el
-ciclo atiende la mejora **R-3d6a8f25** —instancia única, issue #25—, que él
-mismo reportó. El programa ahora rechaza el segundo arranque con un bloqueo del
-sistema operativo sobre un archivo: dos ventanas reescribían el mismo
-`data/pm.data` (la última en guardar descartaba los ajustes de la otra) y
-compartían la carpeta de build del proyecto. El bloqueo lo libera el kernel al
-morir el proceso, así que un cierre forzado no deja la aplicación bloqueada.
-Verificado con pruebas de procesos reales y con dos arranques manuales. Siguen
-pendientes los casos bloqueados: **R-6d1e4a83** espera el desglose real de
-Windows, **R-7e3a1b95** está bloqueado por la coreografía de Q-032,
-**R-6c2e4d91** espera Q-038, **R-7f2b9c41** espera Q-034 y **R-2f9b7c14**
-espera Q-036. Se añade **Q-039** (qué debe hacer el segundo arranque en un
-ejecutable sin consola). El issue #27 (cuenta externa) sigue preparado, sin
-push, hasta que lo revise el propietario.
+ciclo atiende la mejora **R-1a7c6d94** —la ayuda no explica cada artefacto ni
+cada botón, issue #22—, reportada por él. La página Ayuda pasa de cuatro temas a
+nueve: añade interfaz, artefactos del proyecto, nombres canónicos y plataformas,
+entorno aislado de compilación y comandos sin ventana, con textos propios en los
+14 catálogos y buscador por título y cuerpo. Siguen pendientes los casos
+bloqueados: **R-6d1e4a83** espera el desglose real de Windows, **R-7e3a1b95**
+está bloqueado por la coreografía de Q-032, **R-6c2e4d91** espera Q-038,
+**R-7f2b9c41** espera Q-034 y **R-2f9b7c14** espera Q-036. El issue #27 (cuenta
+externa) sigue preparado, sin push, hasta que lo revise el propietario.
 Fuente: [issue #4 — Backlog de Reportes Técnicos](https://github.com/JesusQuijada34/packagemaker/issues/4),
 [issue #11](https://github.com/JesusQuijada34/packagemaker/issues/11),
 [issue #13](https://github.com/JesusQuijada34/packagemaker/issues/13),
@@ -39,7 +35,6 @@ viven en `CONFIRM.MD`, que es la única autoridad para responderlas.
 | R-2f9b7c14 | Bug — el tema claro no se aplica al contenido (issue #18) | Alta | Diagnosticado; alcance en Q-036 |
 | R-6d1e4a83 | Bug — arranque con tirones: 10,3 s en la fase «ventana» (issue #19) | Alta | Mitigado en parte (ciclo 84); falta desglose de Windows |
 | R-7f2b9c41 | Bug — el updater de los proyectos no puede instalar un `.iflapp` | Alta | Pendiente de decisión (Q-034) |
-| R-1a7c6d94 | Mejora — faltan temas de ayuda y explicar cada artefacto (issue #22) | Media | Pendiente |
 | R-8f2e5b13 | Mejora — AIDE como chatbot de la base de código (issue #23) | Media | Pendiente |
 | R-4c8a2f61 | Mejora — pestañas con color invertido por tema (issue #20) | Media | Depende de Q-036 |
 | R-5a7d2f16 | Mejora — fondo translúcido y colores de pestañas por tema | Media | Aplicada en parte (sidebar, R-8f4b2d61); falta superficie/texto de pestañas (Q-036) |
@@ -52,12 +47,13 @@ viven en `CONFIRM.MD`, que es la única autoridad para responderlas.
 | R-9c3f5a28 | Cambio de engine — librería de paneles y pestañas (issue #14) | Media | Aprobado Q-028; pendiente de implementación |
 | R-3b7e2d94 | Cambio de engine — addons en `lib/addons/` y DLL (issue #14) | Media | Aprobado Q-031; pendiente de implementación |
 
-**17 entradas en la cola**: 5 bugs (R-6d1e4a83
+**16 entradas en la cola**: 5 bugs (R-6d1e4a83
 mitigado en parte, a la espera del desglose de Windows; R-7e3a1b95 bloqueado por
-la coreografía de Q-032), 5 mejoras, 1 tarea de documentación externa y 6
+la coreografía de Q-032), 4 mejoras, 1 tarea de documentación externa y 6
 cambios de engine (5 aprobados y pendientes, más R-7c4b9e36 que espera Q-037).
-R-3d6a8f25 (instancia única) se retira de la cola en este mismo ciclo:
-implementada, probada e integrada.
+R-1a7c6d94 (temas de ayuda, issue #22) se retira de la cola en este mismo ciclo:
+implementada, probada e integrada; su ficha pasa a `docs/bugs_resueltos.md` y al
+changelog. R-3d6a8f25 (instancia única) se retiró en el ciclo 86.
 Q-013 sigue «aplicada en parte»: la consulta y el aviso de parches ya están en
 `main`; la descarga y la aplicación siguen pendientes. El reparto de Q-013/Q-026
 no cambia: el tema claro y las pestañas dependen del alcance que fije el
@@ -244,18 +240,6 @@ Q-019 (entorno aislado) y Q-032 (splash dentro de la ventana).
 - **Estado:** Pendiente. El propio propietario la condiciona a que bajen los
   bugs; no entra en un ciclo con bugs de prioridad alta abiertos.
 
-### R-1a7c6d94 — Faltan temas de ayuda y explicar cada artefacto (issue #22)
-
-- **Usuario:** JesusQuijada34 (issue #22).
-- **Fecha del reporte:** 2026-11-28
-- **Prioridad:** Media.
-- **Descripción:** la ayuda está resumida y no explica qué significa cada
-  artefacto ni cada botón; hay usuarios que no pueden adivinarlo.
-- **Estado:** pendiente. Es contenido, no motor: exige temas nuevos en
-  `lib/help_page.py` y claves en los 14 catálogos de `lang/`.
-- **Solución aplicada:** ninguna todavía.
-- **Commit / fecha de resolución:** —
-
 ### R-8f2e5b13 — AIDE como chatbot de la base de código (issue #23)
 
 - **Usuario:** JesusQuijada34 (issue #23).
@@ -362,7 +346,7 @@ al ciclo anterior.
 
 ## Periodo de observación y release
 
-- **Cola:** 17 entradas (ver Resumen). R-6d1e4a83 queda **mitigado en parte**
+- **Cola:** 16 entradas (ver Resumen). R-6d1e4a83 queda **mitigado en parte**
   en el ciclo 84 (i18n, QSS y `git rev-parse` ya no repiten trabajo, y la fase
   «ventana» emite su desglose) pero no se cierra sin el reporte de Windows.
   R-7e3a1b95 queda **bloqueado** por el orden aprobado en Q-032. R-6c2e4d91
@@ -373,6 +357,18 @@ al ciclo anterior.
 - **Release:** no se prepara. Hay cambios de engine de prioridad alta pendientes
   de implementación, bugs de prioridad alta recién reportados y no ha pasado el
   periodo sin reportes nuevos.
+- **Nuevo en el ciclo 87:** **R-1a7c6d94** (temas de ayuda, issue #22) queda
+  implementada, probada y archivada. `lib/help_page.py` pasa de cuatro temas a
+  nueve: añade **interfaz** (sidebar, barra de acciones, barra de estado y
+  gestos de la titlebar), **artefactos** (cada archivo de la estructura y las
+  salidas `.iflapp`/`.blindkpkg`/`.run`), **nombres** (ley canónica y las tres
+  plataformas), **entorno aislado** (`build/pm-sandbox` y los modos de red) y
+  **comandos** (CLI headless y `--tui`). Los textos viven en `help.topics.*` de
+  los 14 catálogos, con `tools/translations_help.py` como capa curada que el
+  generador reaplica, y el buscador filtra por título y cuerpo. Pruebas:
+  `tests/test_help_page.py::test_reference_topics_explain_artifacts_and_commands`
+  y `::test_help_texts_are_translated_in_every_catalog`. No toca compilación,
+  empaquetado, blindaje ni el motor: sólo contenido y su catálogo.
 - **Nuevo en el ciclo 86:** **R-3d6a8f25** (instancia única, issue #25) queda
   implementada, probada y archivada: `lib/single_instance.py` toma un bloqueo del
   sistema operativo (`flock`/`msvcrt.locking`) sobre un archivo con el PID del

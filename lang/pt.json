@@ -864,13 +864,33 @@
         "title": "Criar um projeto",
         "body": "Em Criar Projeto escolhes o publisher, o nome, a versão e a plataforma. O nome final segue a lei canónica publisher.app.vX.x-YY.MM-HH.MM-Platforma e a pasta é criada com os modelos obrigatórios: details.xml, version.res, autorun, .storedetail e config/settings.json. Revê a pré-visualização antes de confirmar, porque renomear depois obriga a corrigir também os metadados."
       },
+      "interface": {
+        "title": "Conhecer a interface",
+        "body": "A barra lateral reúne as páginas: Criar, Compilar, Configurações, MoonFix, Relatórios, Ajuda, AIDE e Sobre; o botão do cabeçalho reduz a barra a ícones. Cada página abre com a sua barra de ações: o título à esquerda e os botões que atuam sobre a seleção à direita. Em cima, a barra de título move a janela e, com um gesto triplo, entra em ecrã inteiro; em baixo, a barra de estado informa o progresso e os erros."
+      },
+      "artifacts": {
+        "title": "O que contém um projeto",
+        "body": "Cada projeto nasce com details.xml (editor, aplicação, versão e autor), version.res (número de versão), autorun e autorun.bat (lançadores), .storedetail (estado do editor), updater.py (atualização do projeto), config/settings.json (opções de execução) e um marcador .container em cada subpasta. A compilação acrescenta o pacote .iflapp, o binário blindado .blindkpkg e, se o pedir, o instalador .run."
+      },
+      "naming": {
+        "title": "Nomes canónicos e plataformas",
+        "body": "Todo o artefacto público chama-se editor.aplicacao.vX.x[.z]-AA.MM-HH.MM-Plataforma. O editor conserva as maiúsculas, o nome da aplicação passa a minúsculas e a data é a da empacotagem. Só existem três plataformas: Danenone para Linux, Knosthalij para Windows e AlphaCube para várias; os alias Linux e Windows são normalizados. Uma pasta que não siga o padrão é rejeitada."
+      },
       "build": {
         "title": "Compilar um pacote",
         "body": "Construir Pacote gera um contentor .iflapp a partir do projeto aberto. O backend predefinido é o Nuitka; se faltar, usa-se o PyInstaller e, em último caso, o zipapp, por isso há sempre uma via de compilação. Cada projeto compila no seu próprio ambiente isolado dentro de build/pm-sandbox, salvo se Configuração → Rede estiver em uso medido. O pacote final fica em dist."
       },
+      "sandbox": {
+        "title": "Compilar num ambiente isolado",
+        "body": "Cada projeto compila no seu próprio ambiente dentro de build/pm-sandbox: cria-se um ambiente virtual, instalam-se as dependências do projeto e do compilador e a compilação corre em separado. O cartão Configurações → Rede escolhe entre «sem restrição», que permite transferências, e «uso medido», que compila com o motor incorporado. Se o ambiente falhar, o motor incorporado assume."
+      },
       "harden": {
         "title": "Blindar o binário",
         "body": "O blindamento acrescenta camadas ao pacote: strip e upx reduzem o tamanho, checksum e integrity detetam manipulações e sign sela o conteúdo com HMAC-SHA256. compile-only deixa apenas o bytecode e rename-symbols ofusca os nomes. Ativa apenas o que precisares: upx e rename-symbols podem quebrar programas que leem o próprio código."
+      },
+      "cli": {
+        "title": "Trabalhar sem janela",
+        "body": "Os comandos de terminal nunca abrem a interface e continuam a funcionar com uma janela aberta: --list-compilers, --list-hardening, --list-fonts, --inspect com o caminho de um pacote, --create e --compile. Criar um projeto exige --force para substituir um existente. Num computador sem ecrã, --tui abre a aplicação em modo texto. Todos os comandos aceitam --help."
       },
       "report": {
         "title": "Reportar uma falha",

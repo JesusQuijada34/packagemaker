@@ -864,13 +864,33 @@
         "title": "Een project maken",
         "body": "In Project maken kies je publisher, naam, versie en platform. De uiteindelijke naam volgt de canonieke wet publisher.app.vX.x-YY.MM-HH.MM-Platform en de map wordt aangemaakt met de verplichte sjablonen: details.xml, version.res, autorun, .storedetail en config/settings.json. Controleer de voorbeeldweergave voordat je bevestigt, want later hernoemen vereist ook het bijwerken van de metadata."
       },
+      "interface": {
+        "title": "De interface leren kennen",
+        "body": "De zijbalk groepeert de pagina's: Aanmaken, Compileren, Instellingen, MoonFix, Rapporten, Help, AIDE en Over; de knop in de koptekst klapt hem in tot pictogrammen. Elke pagina opent met een eigen actiebalk: de titel links en de knoppen die op de selectie werken rechts. Boven verplaatst de titelbalk het venster en gaat met een drievoudige beweging naar volledig scherm; onder meldt de statusbalk voortgang en fouten."
+      },
+      "artifacts": {
+        "title": "Wat een project bevat",
+        "body": "Elk project begint met details.xml (uitgever, toepassing, versie en auteur), version.res (versienummer), autorun en autorun.bat (starters), .storedetail (toestand van de editor), updater.py (bijwerken van het project), config/settings.json (uitvoeropties) en een .container-markering in elke submap. Bij het compileren komen het pakket .iflapp, het geharde binaire bestand .blindkpkg en, op verzoek, de installer .run."
+      },
+      "naming": {
+        "title": "Canonieke namen en platformen",
+        "body": "Elk openbaar artefact heet uitgever.toepassing.vX.x[.z]-JJ.MM-UU.MM-Platform. De uitgever behoudt zijn hoofdletters, de naam van de toepassing wordt kleine letters en de datum is die van het verpakken. Er bestaan maar drie platformen: Danenone voor Linux, Knosthalij voor Windows en AlphaCube voor meerdere; de aliassen Linux en Windows worden genormaliseerd. Een map die niet aan het patroon voldoet, wordt geweigerd."
+      },
       "build": {
         "title": "Een pakket bouwen",
         "body": "Pakket bouwen maakt een .iflapp-container van het geopende project. De standaardbackend is Nuitka; ontbreekt die, dan wordt PyInstaller gebruikt en als laatste zipapp, dus er is altijd een bouwroute. Elk project bouwt in zijn eigen geïsoleerde omgeving onder build/pm-sandbox, tenzij Instellingen → Netwerk op gemeten gebruik staat. Het definitieve pakket blijft in dist."
       },
+      "sandbox": {
+        "title": "Compileren in een geïsoleerde omgeving",
+        "body": "Elk project compileert in zijn eigen omgeving onder build/pm-sandbox: er wordt een virtuele omgeving gemaakt, de afhankelijkheden van project en compiler worden geïnstalleerd en de build loopt apart. De kaart Instellingen → Netwerk kiest tussen ‘geen beperking’, dat downloads toestaat, en ‘gemeten gebruik’, dat met de ingebouwde engine bouwt. Mislukt de omgeving, dan neemt de ingebouwde engine het over."
+      },
       "harden": {
         "title": "Het binaire bestand beveiligen",
         "body": "Beveiliging voegt lagen toe: strip en upx verkleinen, checksum en integrity detecteren manipulatie en sign verzegelt de inhoud met HMAC-SHA256. compile-only laat alleen bytecode over en rename-symbols versluiert de namen. Schakel alleen in wat je nodig hebt: upx en rename-symbols kunnen programma's breken die hun eigen code lezen."
+      },
+      "cli": {
+        "title": "Werken zonder venster",
+        "body": "Terminalopdrachten openen nooit de interface en blijven werken terwijl een venster open is: --list-compilers, --list-hardening, --list-fonts, --inspect met het pad naar een pakket, --create en --compile. Voor het aanmaken van een project is --force nodig om een bestaand project te overschrijven. Op een machine zonder scherm opent --tui de toepassing in tekstmodus. Alle opdrachten accepteren --help."
       },
       "report": {
         "title": "Een fout melden",
