@@ -28,7 +28,7 @@ tirones (10.3 s en fuente)» mientras el cuerpo del mismo issue mostraba
   [#19](https://github.com/JesusQuijada34/packagemaker/issues/19), que es el
   reporte que originó el caso.
 
-**Commit:** pendiente (ciclo 95, `main`).
+**Commit:** `ea4eb9e` (ciclo 95, `main`).
 
 ## 2026-11-29 — nonagésimo cuarto ciclo
 
