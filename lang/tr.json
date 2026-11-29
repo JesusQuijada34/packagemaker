@@ -200,7 +200,15 @@
     "invalid_username": "Hata: {message}. Geçerli ve mevcut bir GitHub kullanıcı adı girin.",
     "templates_missing": "Proje şablonları bulunamadı (src/templates). PackageMaker'ı yeniden kurun veya src/templates dahil olacak şekilde derleyin.",
     "downloading_icon": "Simge indiriliyor...",
-    "project_created": "Proje şurada oluşturuldu: {folder}/ (sha256: {sha256})"
+    "project_created": "Proje şurada oluşturuldu: {folder}/ (sha256: {sha256})",
+    "existing_project_title": "Proje zaten var",
+    "existing_project_message": "'{folder}' klasörü zaten var.\nÜzerine yazmak istiyor musunuz?",
+    "created_title": "✅ Proje oluşturuldu",
+    "created_message": "'{name}' projesi şurada oluşturuldu:\n\n{path}\n\nOluşturulan dosyalar:\n• details.xml (biçimlendirilmiş)\n• {script}\n• Tam klasör yapısı",
+    "existing_file_title": "Dosya zaten var",
+    "existing_file_message": "'{name}.mexf' dosyası zaten var.\nÜzerine yazmak istiyor musunuz?",
+    "file_created_title": "✅ Dosya oluşturuldu",
+    "file_created_message": "MEXF dosyası oluşturuldu:\n\n{path}"
   },
   "common": {
     "cancel": "İptal",

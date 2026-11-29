@@ -200,7 +200,15 @@
     "invalid_username": "Fout: {message}. Voer een geldige, bestaande GitHub-gebruikersnaam in.",
     "templates_missing": "Projectsjablonen niet gevonden (src/templates). Installeer PackageMaker opnieuw of compileer met src/templates.",
     "downloading_icon": "Pictogram downloaden...",
-    "project_created": "Project aangemaakt in: {folder}/ (sha256: {sha256})"
+    "project_created": "Project aangemaakt in: {folder}/ (sha256: {sha256})",
+    "existing_project_title": "Project bestaat al",
+    "existing_project_message": "De map '{folder}' bestaat al.\nWil je deze overschrijven?",
+    "created_title": "✅ Project aangemaakt",
+    "created_message": "Project '{name}' is aangemaakt in:\n\n{path}\n\nAangemaakte bestanden:\n• details.xml (opgemaakt)\n• {script}\n• Volledige mappenstructuur",
+    "existing_file_title": "Bestand bestaat al",
+    "existing_file_message": "Het bestand '{name}.mexf' bestaat al.\nWil je het overschrijven?",
+    "file_created_title": "✅ Bestand aangemaakt",
+    "file_created_message": "MEXF-bestand is aangemaakt:\n\n{path}"
   },
   "common": {
     "cancel": "Annuleren",

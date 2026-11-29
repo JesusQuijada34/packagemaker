@@ -1,3 +1,43 @@
+## 2026-11-29 — nonagésimo octavo ciclo
+
+### Corregido — los avisos del asistente de creación seguían en español (R-4c9e1a72)
+
+Auditoría de las cadenas de interfaz que no pasan por el catálogo, en la línea
+del reporte de **JesusQuijada34** sobre las traducciones incompletas
+(`bugs.txt`: «las traducciones están incompletas y la mayoría de la interfaz
+está en español al cambiar de idioma») y de la mejora aprobada **Q-020**.
+
+- **Qué pasaba.** `PackageTodoGUI._ejecutarCreacionProyecto()` y
+  `_ejecutarCreacionMexf()` abrían los avisos de sobrescritura y de éxito con
+  el texto en duro: «Proyecto Existente», «La carpeta … ya existe. ¿Deseas
+  sobrescribirla?», «✅ Proyecto Creado», «Archivo Existente», «El archivo … ya
+  existe. ¿Deseas sobrescribirlo?» y «✅ Archivo Creado». Con la interfaz en
+  inglés, el asistente de creación mostraba esos diálogos en español.
+- **Solución.** Nuevas claves `create.existing_project_title`,
+  `create.existing_project_message`, `create.created_title`,
+  `create.created_message`, `create.existing_file_title`,
+  `create.existing_file_message`, `create.file_created_title` y
+  `create.file_created_message` en `lang/es.json` y `lang/en.json`, con las
+  doce capas curadas de `tools/translations_curated.py` y la regeneración de
+  `lang/*.json`. Los diálogos usan `tr(...)` y `.format(...)`; el título del
+  error de normalización reutiliza `common.error`. Los textos por defecto que
+  se escriben dentro de `details.xml` y del `.mexf` no cambian: son datos del
+  proyecto, no interfaz.
+- **Verificación.** Tres casos nuevos en
+  `tests/test_create_project_overwrite_guard.py` (interfaz en inglés, sin
+  caché ni red): el aviso de sobrescritura dice «Existing Project» y «already
+  exists», el de éxito dice «✅ Project Created» y «created successfully», y
+  los dos avisos del asistente MEXF también salen traducidos. Los tres fallan
+  con el código anterior. Suite completa: **1598 pasan**, 1 omitida y 64
+  subtests; `pyflakes` y `py_compile` limpios.
+- **Alcance.** Sólo `packagemaker.py`, los catálogos, la capa curada y la
+  prueba. No toca compilación, empaquetado, blindaje ni el motor.
+
+- **Issue.** Mejora Q-020 (traducir toda la interfaz al cambiar de idioma), ya
+  aprobada por el propietario.
+
+**Commit:** pendiente de publicar en este ciclo.
+
 ## 2026-11-29 — nonagésimo séptimo ciclo
 
 ### Corregido — la cabecera del explorador del editor decía «Sin proyecto» en todos los idiomas (R-3f7a9c21) y las etiquetas del editor seguían en inglés (R-1d4a7f36)

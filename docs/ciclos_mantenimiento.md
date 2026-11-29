@@ -1505,3 +1505,49 @@ pasan**, 1 omitida y 64 subtests; `pyflakes` y `py_compile` limpios.
 (5 bugs, 3 mejoras, 1 tarea externa y 6 cambios de engine). No se prepara
 release: hay cambios de engine aprobados y sin implementar, y no ha pasado el
 periodo sin reportes nuevos.
+
+## Nonagésimo octavo ciclo — 2026-11-29
+
+**Triaje.** Sin respuestas nuevas del propietario en `CONFIRM.MD` (su último
+commit sobre el archivo sigue siendo `0addecb`, verificado con la API de GitHub)
+ni reportes externos nuevos. Los cinco bugs abiertos siguen bloqueados
+(R-6d1e4a83 espera el desglose de Windows; R-7e3a1b95, la coreografía de Q-032;
+R-6c2e4d91, Q-038; R-2f9b7c14, Q-036; y R-7f2b9c41, Q-034). El issue #27 sigue
+preparado sin push.
+
+**Decisión (marco del CEO).** Impacto bajo pero real —los avisos del asistente
+de creación se veían en español con la interfaz en otro idioma—, riesgo casi
+nulo (ocho claves de catálogo y sustituciones mecánicas) y sin decisión
+pendiente: cae dentro de Q-020, ya aprobada. Se descarta traducir el editor
+completo porque el propietario lo considera «unusable» y pide retirarlo en
+`bugs.txt` (Fase 3); no se invierte ahí hasta que decida.
+
+**Reproducción y causa raíz.** `PackageTodoGUI._ejecutarCreacionProyecto()`
+abría el aviso de sobrescritura con `"Proyecto Existente"` y
+`f"La carpeta '{folder_name}' ya existe.\n¿Deseas sobrescribirla?"`, y el de
+éxito con `"✅ Proyecto Creado"` y un mensaje en español; el error de
+normalización usaba `"Error"`. `_ejecutarCreacionMexf()` repetía el patrón con
+`"Archivo Existente"`, `"✅ Archivo Creado"` y sus mensajes. Ninguna de esas
+cadenas pasaba por `tr()`, así que el asistente se quedaba en español en los
+catorce idiomas. Los dos métodos son alcanzables desde el CLI en modo GUI
+(`create_project` y `create_mexf` de `lib/cliHandler.py`).
+
+**Corrección y pruebas.** Ocho claves nuevas en el grupo `create.*` de
+`lang/es.json` y `lang/en.json` (`existing_project_title`,
+`existing_project_message`, `created_title`, `created_message`,
+`existing_file_title`, `existing_file_message`, `file_created_title` y
+`file_created_message`), con las doce capas curadas en
+`tools/translations_curated.py` y la regeneración de `lang/*.json` con
+`python -m tools.generate_lang_files` (ocho líneas por fichero). Los diálogos
+usan `tr(...)` y `.format(...)`; el título del error de normalización reutiliza
+`common.error`. Los textos por defecto que se escriben dentro de `details.xml`
+y del `.mexf` no cambian porque son datos del proyecto, no interfaz. Tres casos
+nuevos en `tests/test_create_project_overwrite_guard.py`, con la interfaz en
+inglés sin caché ni red: sobrescritura, éxito y los dos avisos MEXF; los tres
+fallan con el código anterior. Suite completa: **1598 pasan**, 1 omitida y 64
+subtests; `pyflakes` y `py_compile` limpios.
+
+**Pendiente.** Q-033 a Q-039 siguen sin respuesta. La cola sigue en 15 entradas
+(5 bugs, 3 mejoras, 1 tarea externa y 6 cambios de engine). No se prepara
+release: hay cambios de engine aprobados y sin implementar, y no ha pasado el
+periodo sin reportes nuevos.

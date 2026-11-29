@@ -200,7 +200,15 @@
     "invalid_username": "Errore: {message}. Inserisci un nome utente GitHub valido ed esistente.",
     "templates_missing": "Modelli di progetto non trovati (src/templates). Reinstalla PackageMaker o compilalo con src/templates incluso.",
     "downloading_icon": "Download dell'icona...",
-    "project_created": "Progetto creato in: {folder}/ (sha256: {sha256})"
+    "project_created": "Progetto creato in: {folder}/ (sha256: {sha256})",
+    "existing_project_title": "Progetto esistente",
+    "existing_project_message": "La cartella '{folder}' esiste già.\nVuoi sovrascriverla?",
+    "created_title": "✅ Progetto creato",
+    "created_message": "Progetto '{name}' creato correttamente in:\n\n{path}\n\nFile creati:\n• details.xml (formattato)\n• {script}\n• Struttura completa delle cartelle",
+    "existing_file_title": "File esistente",
+    "existing_file_message": "Il file '{name}.mexf' esiste già.\nVuoi sovrascriverlo?",
+    "file_created_title": "✅ File creato",
+    "file_created_message": "File MEXF creato correttamente:\n\n{path}"
   },
   "common": {
     "cancel": "Annulla",

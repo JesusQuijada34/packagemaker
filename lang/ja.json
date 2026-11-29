@@ -200,7 +200,15 @@
     "invalid_username": "エラー: {message}。存在する有効な GitHub ユーザー名を入力してください。",
     "templates_missing": "プロジェクトテンプレートが見つかりません (src/templates)。PackageMaker を再インストールするか、src/templates を含めてビルドしてください。",
     "downloading_icon": "アイコンをダウンロード中...",
-    "project_created": "プロジェクトを作成しました: {folder}/ (sha256: {sha256})"
+    "project_created": "プロジェクトを作成しました: {folder}/ (sha256: {sha256})",
+    "existing_project_title": "プロジェクトが存在します",
+    "existing_project_message": "フォルダ '{folder}' は既に存在します。\n上書きしますか？",
+    "created_title": "✅ プロジェクトを作成しました",
+    "created_message": "プロジェクト '{name}' を作成しました:\n\n{path}\n\n作成されたファイル:\n• details.xml（整形済み）\n• {script}\n• 完全なフォルダ構造",
+    "existing_file_title": "ファイルが存在します",
+    "existing_file_message": "ファイル '{name}.mexf' は既に存在します。\n上書きしますか？",
+    "file_created_title": "✅ ファイルを作成しました",
+    "file_created_message": "MEXF ファイルを作成しました:\n\n{path}"
   },
   "common": {
     "cancel": "キャンセル",

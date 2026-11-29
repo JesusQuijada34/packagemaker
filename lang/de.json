@@ -200,7 +200,15 @@
     "invalid_username": "Fehler: {message}. Bitte geben Sie einen gültigen, existierenden GitHub-Benutzernamen ein.",
     "templates_missing": "Projektvorlagen nicht gefunden (src/templates). Installieren Sie PackageMaker neu oder kompilieren Sie es mit src/templates.",
     "downloading_icon": "Symbol wird heruntergeladen...",
-    "project_created": "Projekt erstellt in: {folder}/ (sha256: {sha256})"
+    "project_created": "Projekt erstellt in: {folder}/ (sha256: {sha256})",
+    "existing_project_title": "Projekt vorhanden",
+    "existing_project_message": "Der Ordner '{folder}' existiert bereits.\nMöchten Sie ihn überschreiben?",
+    "created_title": "✅ Projekt erstellt",
+    "created_message": "Projekt '{name}' erfolgreich erstellt unter:\n\n{path}\n\nErstellte Dateien:\n• details.xml (formatiert)\n• {script}\n• Vollständige Ordnerstruktur",
+    "existing_file_title": "Datei vorhanden",
+    "existing_file_message": "Die Datei '{name}.mexf' existiert bereits.\nMöchten Sie sie überschreiben?",
+    "file_created_title": "✅ Datei erstellt",
+    "file_created_message": "MEXF-Datei erfolgreich erstellt:\n\n{path}"
   },
   "common": {
     "cancel": "Abbrechen",

@@ -200,7 +200,15 @@
     "invalid_username": "Ошибка: {message}. Укажите действующее имя пользователя GitHub.",
     "templates_missing": "Шаблоны проекта не найдены (src/templates). Переустановите PackageMaker или соберите его с включённым src/templates.",
     "downloading_icon": "Загрузка значка...",
-    "project_created": "Проект создан в: {folder}/ (sha256: {sha256})"
+    "project_created": "Проект создан в: {folder}/ (sha256: {sha256})",
+    "existing_project_title": "Проект уже существует",
+    "existing_project_message": "Папка '{folder}' уже существует.\nПерезаписать её?",
+    "created_title": "✅ Проект создан",
+    "created_message": "Проект '{name}' успешно создан в:\n\n{path}\n\nСозданные файлы:\n• details.xml (отформатирован)\n• {script}\n• Полная структура папок",
+    "existing_file_title": "Файл уже существует",
+    "existing_file_message": "Файл '{name}.mexf' уже существует.\nПерезаписать его?",
+    "file_created_title": "✅ Файл создан",
+    "file_created_message": "Файл MEXF успешно создан:\n\n{path}"
   },
   "common": {
     "cancel": "Отмена",

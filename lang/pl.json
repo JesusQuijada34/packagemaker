@@ -200,7 +200,15 @@
     "invalid_username": "Błąd: {message}. Podaj prawidłową, istniejącą nazwę użytkownika GitHub.",
     "templates_missing": "Nie znaleziono szablonów projektu (src/templates). Zainstaluj ponownie PackageMaker lub skompiluj go z dołączonym src/templates.",
     "downloading_icon": "Pobieranie ikony...",
-    "project_created": "Projekt utworzony w: {folder}/ (sha256: {sha256})"
+    "project_created": "Projekt utworzony w: {folder}/ (sha256: {sha256})",
+    "existing_project_title": "Projekt już istnieje",
+    "existing_project_message": "Folder '{folder}' już istnieje.\nCzy chcesz go nadpisać?",
+    "created_title": "✅ Projekt utworzony",
+    "created_message": "Projekt '{name}' został utworzony w:\n\n{path}\n\nUtworzone pliki:\n• details.xml (sformatowany)\n• {script}\n• Pełna struktura folderów",
+    "existing_file_title": "Plik już istnieje",
+    "existing_file_message": "Plik '{name}.mexf' już istnieje.\nCzy chcesz go nadpisać?",
+    "file_created_title": "✅ Plik utworzony",
+    "file_created_message": "Plik MEXF został utworzony:\n\n{path}"
   },
   "common": {
     "cancel": "Anuluj",

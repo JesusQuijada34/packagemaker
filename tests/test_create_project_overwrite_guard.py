@@ -95,3 +95,88 @@ def test_new_project_is_created_without_asking(tmp_path, monkeypatch):
 
     assert (tmp_path / FOLDER / "demo.py").is_file()
     assert [call["mode"] for call in calls] == ["success"]
+
+
+_APP = None
+
+
+def _app():
+    global _APP
+    from PyQt6.QtWidgets import QApplication
+
+    if QApplication.instance() is None:
+        _APP = QApplication([])
+    return QApplication.instance()
+
+
+@pytest.fixture()
+def english_ui(monkeypatch):
+    """Interfaz en inglés sin red: ni caché de traducción ni traducción automática."""
+    import lib.i18n as i18n_module
+    import lib.pm_data as pm_data
+
+    class _EmptyStore:
+        def get_translation_cache(self, lang):
+            return {}
+
+        def set_translation_cache_entry(self, *args, **kwargs):
+            return None
+
+        def save(self):
+            return True
+
+    previous = i18n_module.i18n.get_current_lang()
+    monkeypatch.setattr(pm_data, "get_pm_data", lambda: _EmptyStore())
+    monkeypatch.setattr(i18n_module.i18n, "_auto_translate", False)
+    monkeypatch.setattr(i18n_module.i18n, "_translator", None)
+    i18n_module.i18n.initialize(_app(), "en")
+    try:
+        yield
+    finally:
+        i18n_module.i18n.load_translation(previous)
+
+
+def test_overwrite_warning_follows_the_language(tmp_path, monkeypatch, english_ui):
+    """Con la interfaz en inglés, el aviso de sobrescritura no puede estar en español."""
+    calls = _answers(monkeypatch, 0)
+    (tmp_path / FOLDER).mkdir()
+
+    _create(tmp_path)
+
+    assert calls[0]["title"] == "Existing Project"
+    assert "already exists" in calls[0]["message"]
+    assert "sobrescribir" not in calls[0]["message"]
+    assert FOLDER in calls[0]["message"]
+
+
+def test_success_dialog_follows_the_language(tmp_path, monkeypatch, english_ui):
+    """El aviso de proyecto creado también sale del catálogo."""
+    calls = _answers(monkeypatch, 0)
+
+    _create(tmp_path)
+
+    assert calls[0]["title"] == "✅ Project Created"
+    assert "created successfully" in calls[0]["message"]
+    assert "creado exitosamente" not in calls[0]["message"]
+    assert "demo.py" in calls[0]["message"]
+
+
+def _create_mexf(folder, name):
+    pm.PackageTodoGUI._ejecutarCreacionMexf(object(), str(folder), name, "", _Dialog())
+
+
+def test_mexf_dialogs_follow_the_language(tmp_path, monkeypatch, english_ui):
+    """El asistente de archivos MEXF usa las mismas claves traducidas."""
+    calls = _answers(monkeypatch, 0)
+    (tmp_path / "demo.mexf").write_text("{}", encoding="utf-8")
+
+    _create_mexf(tmp_path, "demo")
+    assert calls[0]["title"] == "Existing File"
+    assert "already exists" in calls[0]["message"]
+    assert "sobrescribirlo" not in calls[0]["message"]
+
+    calls.clear()
+    _create_mexf(tmp_path, "otro")
+    assert calls[0]["title"] == "✅ File Created"
+    assert "created successfully" in calls[0]["message"]
+    assert "creado exitosamente" not in calls[0]["message"]

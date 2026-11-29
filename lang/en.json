@@ -200,7 +200,15 @@
     "invalid_username": "Error: {message}. Please provide a valid GitHub username that exists.",
     "templates_missing": "Project templates were not found (src/templates). Reinstall PackageMaker or build it with src/templates included.",
     "downloading_icon": "Downloading icon...",
-    "project_created": "Project created in: {folder}/ (sha256: {sha256})"
+    "project_created": "Project created in: {folder}/ (sha256: {sha256})",
+    "existing_project_title": "Existing Project",
+    "existing_project_message": "The folder '{folder}' already exists.\nDo you want to overwrite it?",
+    "created_title": "✅ Project Created",
+    "created_message": "Project '{name}' created successfully at:\n\n{path}\n\nFiles created:\n• details.xml (formatted)\n• {script}\n• Full folder structure",
+    "existing_file_title": "Existing File",
+    "existing_file_message": "The file '{name}.mexf' already exists.\nDo you want to overwrite it?",
+    "file_created_title": "✅ File Created",
+    "file_created_message": "MEXF file created successfully:\n\n{path}"
   },
   "common": {
     "cancel": "Cancel",

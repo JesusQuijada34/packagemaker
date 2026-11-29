@@ -1,15 +1,15 @@
 # Cola de bugs y reportes — Influent Package Maker
 
-Última actualización: 2026-11-29 (ciclo 97: sin respuestas nuevas del
+Última actualización: 2026-11-29 (ciclo 98: sin respuestas nuevas del
 propietario en `CONFIRM.MD` —su último commit sigue siendo `0addecb`— y sin
 reportes externos nuevos; los cinco bugs abiertos siguen bloqueados por
 decisiones suyas o por falta de evidencia de Windows. El ciclo corrigió
-**R-3f7a9c21** y cerró la mejora **R-1d4a7f36**: la cabecera del explorador del
-editor escribía «Sin proyecto» en duro y `editor.project`/`editor.no_project`
-seguían en inglés en los doce idiomas. Ahora el panel usa la clave y los catorce
-catálogos están traducidos; sólo cambian `pmCodeEditor.py`,
-`tools/translations_curated.py`, `lang/*.json` y una prueba nueva. Se archiva en
-`docs/bugs_resueltos.md` y en el changelog, no entra en esta cola.
+**R-4c9e1a72**: el asistente de creación de proyectos y de archivos MEXF abría
+sus avisos de sobrescritura y de éxito con texto español en duro, así que con la
+interfaz en otro idioma esos diálogos no se traducían. Ahora usan ocho claves
+`create.*` en los catorce catálogos; sólo cambian `packagemaker.py`,
+`tools/translations_curated.py`, `lang/*.json` y la prueba del asistente. Se
+archiva en `docs/bugs_resueltos.md` y en el changelog, no entra en esta cola.
 Siguen pendientes los casos bloqueados:
 **R-6d1e4a83** espera el desglose real de Windows, **R-7e3a1b95** está
 bloqueado por la coreografía de Q-032, **R-6c2e4d91** espera Q-038,
@@ -315,6 +315,7 @@ al ciclo anterior.
 
 | ID | Título | Prioridad | Corregido | Prueba de regresión |
 |---|---|---|---|---|
+| R-4c9e1a72 | Los avisos del asistente de creación seguían en español | Baja | ciclo 98, 2026-11-29 | `tests/test_create_project_overwrite_guard.py::test_overwrite_warning_follows_the_language`, `::test_success_dialog_follows_the_language`, `::test_mexf_dialogs_follow_the_language` |
 | R-3f7a9c21 | La cabecera del explorador del editor decía «Sin proyecto» en todos los idiomas | Baja | ciclo 97, 2026-11-29, commit `f64c65f` | `tests/test_editor_file_explorer_i18n.py` |
 | R-6a1f3d82 | El diálogo «Abrir con…» sólo se traducía con la traducción automática activada | Media | ciclo 96, 2026-11-29, commit `d703aaa` | `tests/test_openwith_dialog_i18n.py` |
 | R-4b7c2e19 | El título del reporte de tirones nombraba la primera fase medida, no la más lenta (issue #19) | Media | ciclo 95, 2026-11-29, commit `ea4eb9e` | `tests/test_startup_timing.py::TestStartupLagReport::test_title_names_the_slowest_phase_not_the_first` |
@@ -353,6 +354,19 @@ al ciclo anterior.
 - **Release:** no se prepara. Hay cambios de engine de prioridad alta pendientes
   de implementación, bugs de prioridad alta recién reportados y no ha pasado el
   periodo sin reportes nuevos.
+- **Nuevo en el ciclo 98:** **R-4c9e1a72** queda corregido, probado y
+  archivado sin tocar el motor. `_ejecutarCreacionProyecto()` y
+  `_ejecutarCreacionMexf()` abrían los avisos de sobrescritura y de éxito con
+  texto español en duro («Proyecto Existente», «✅ Proyecto Creado», «Archivo
+  Existente», «✅ Archivo Creado» y sus mensajes), así que con la interfaz en
+  otro idioma el asistente de creación no se traducía. Ocho claves `create.*`
+  en los catorce catálogos, con la capa curada de
+  `tools/translations_curated.py`; los datos que se escriben en `details.xml`
+  y en el `.mexf` no cambian. Pruebas:
+  `tests/test_create_project_overwrite_guard.py::test_overwrite_warning_follows_the_language`,
+  `::test_success_dialog_follows_the_language` y
+  `::test_mexf_dialogs_follow_the_language` (las tres fallan con el código
+  anterior).
 - **Nuevo en el ciclo 97:** **R-3f7a9c21** y la mejora **R-1d4a7f36** quedan
   corregidos, probados y archivados sin tocar el motor.
   `pmCodeEditor.FileExplorer.set_project_path()` escribía «Sin proyecto» en
@@ -407,32 +421,6 @@ al ciclo anterior.
   `tests/test_startup_timing.py::TestStartupLagReportLanguage` (3 casos) y
   `tests/test_report_extension.py::AutomaticReportLanguageTest` (3 casos);
   cinco de las seis fallan con el código anterior.
-- **Nuevo en el ciclo 90:** **R-4e9b7c21** y **R-6f1a8d42** quedan corregidos,
-  probados y archivados sin tocar el motor. El primero devuelve el marcador
-  `{error}` a `updater.error` en los 12 idiomas no ingleses (con su capa curada
-  en `tools/translations_curated.py`), de modo que el estado del updater vuelve
-  a mostrar el mensaje real. El segundo recorta el separador de las etiquetas de
-  campo: `build_validation` ya no produce «Versión::» y el asistente de MoonFix
-  ya no enseña la clave `version` en el aviso de campo obligatorio. Pruebas:
-  `tests/test_i18n_curated.py` (paridad de marcadores), `tests/test_build_validation.py`
-  y `tests/test_moonfix_wizard.py`. Además se respondió al issue #27 (cuenta
-  externa) que no existe versión para Android; la mejora del README sigue
-  esperando la revisión del propietario.
-- **Nuevo en el ciclo 88:** **R-8f2e5b13** (AIDE como chatbot, issue #23) queda
-  implementada, probada y archivada. `lib/aide_page.py` pasa de formulario de
-  una sola pregunta a conversación: transcripción con burbujas (pregunta a la
-  derecha con el acento del usuario, respuesta a la izquierda sobre `SURFACE`),
-  desplazamiento propio, pista de estado vacío, envío con `Ctrl+Enter`,
-  **Nueva conversación** y **Ajustes** plegados. Cada turno queda en
-  `history` y viaja al proveedor: `aide_backend.build_messages()` manda roles
-  `system`/`user`/`assistant` a los endpoints compatibles con OpenAI y
-  `build_history_block()` aplana los turnos para Copilot, ambos saneados. Un
-  fallo retira la burbuja pendiente, devuelve la pregunta a la caja y no
-  ensucia el historial. Sólo toca la página del asistente y su backend: no toca
-  compilación, empaquetado, blindaje ni el motor. Pruebas:
-  `tests/test_aide_chat.py` (9 casos) y las dos de
-  `tests/test_privacy_switch_and_addons_ui.py` adaptadas al contrato de
-  transcripción.
 - **Nuevo en el ciclo 87:** **R-1a7c6d94** (temas de ayuda, issue #22) queda
   implementada, probada y archivada. `lib/help_page.py` pasa de cuatro temas a
   nueve: añade **interfaz** (sidebar, barra de acciones, barra de estado y

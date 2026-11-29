@@ -200,7 +200,15 @@
     "invalid_username": "خطأ: {message}. يرجى إدخال اسم مستخدم GitHub صالح وموجود.",
     "templates_missing": "لم يتم العثور على قوالب المشروع (src/templates). أعد تثبيت PackageMaker أو ابنِه مع تضمين src/templates.",
     "downloading_icon": "جارٍ تنزيل الأيقونة...",
-    "project_created": "تم إنشاء المشروع في: {folder}/ (sha256: {sha256})"
+    "project_created": "تم إنشاء المشروع في: {folder}/ (sha256: {sha256})",
+    "existing_project_title": "المشروع موجود بالفعل",
+    "existing_project_message": "المجلد '{folder}' موجود بالفعل.\nهل تريد استبداله؟",
+    "created_title": "✅ تم إنشاء المشروع",
+    "created_message": "تم إنشاء المشروع '{name}' بنجاح في:\n\n{path}\n\nالملفات التي تم إنشاؤها:\n• details.xml (منسّق)\n• {script}\n• بنية المجلدات الكاملة",
+    "existing_file_title": "الملف موجود بالفعل",
+    "existing_file_message": "الملف '{name}.mexf' موجود بالفعل.\nهل تريد استبداله؟",
+    "file_created_title": "✅ تم إنشاء الملف",
+    "file_created_message": "تم إنشاء ملف MEXF بنجاح:\n\n{path}"
   },
   "common": {
     "cancel": "إلغاء",

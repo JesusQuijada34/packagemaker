@@ -200,7 +200,15 @@
     "invalid_username": "오류: {message}. 존재하는 유효한 GitHub 사용자 이름을 입력하세요.",
     "templates_missing": "프로젝트 템플릿을 찾을 수 없습니다 (src/templates). PackageMaker를 재설치하거나 src/templates를 포함해 빌드하세요.",
     "downloading_icon": "아이콘 다운로드 중...",
-    "project_created": "프로젝트 생성됨: {folder}/ (sha256: {sha256})"
+    "project_created": "프로젝트 생성됨: {folder}/ (sha256: {sha256})",
+    "existing_project_title": "프로젝트가 이미 있습니다",
+    "existing_project_message": "'{folder}' 폴더가 이미 있습니다.\n덮어쓸까요?",
+    "created_title": "✅ 프로젝트 생성됨",
+    "created_message": "'{name}' 프로젝트가 생성되었습니다:\n\n{path}\n\n생성된 파일:\n• details.xml(서식 적용)\n• {script}\n• 전체 폴더 구조",
+    "existing_file_title": "파일이 이미 있습니다",
+    "existing_file_message": "'{name}.mexf' 파일이 이미 있습니다.\n덮어쓸까요?",
+    "file_created_title": "✅ 파일 생성됨",
+    "file_created_message": "MEXF 파일이 생성되었습니다:\n\n{path}"
   },
   "common": {
     "cancel": "취소",

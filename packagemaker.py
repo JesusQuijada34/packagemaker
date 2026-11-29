@@ -3752,7 +3752,7 @@ class PackageTodoGUI(QMainWindow):
                     pub, app_id, version_base, "Knosthalij", timestamp
                 )
             except ValueError as exc:
-                LeviathanDialog.launch(self, "Error", str(exc), mode="error")
+                LeviathanDialog.launch(self, tr("common.error"), str(exc), mode="error")
                 return
             rutaProyecto = os.path.join(rutaBase, folder_name)
 
@@ -3762,8 +3762,8 @@ class PackageTodoGUI(QMainWindow):
             if os.path.exists(rutaProyecto):
                 respuesta = LeviathanDialog.launch(
                     self,
-                    "Proyecto Existente",
-                    f"La carpeta '{folder_name}' ya existe.\n¿Deseas sobrescribirla?",
+                    tr("create.existing_project_title"),
+                    tr("create.existing_project_message").format(folder=folder_name),
                     mode="question"
                 )
                 if respuesta != 1:  # No aceptado
@@ -3791,8 +3791,12 @@ class PackageTodoGUI(QMainWindow):
 
             LeviathanDialog.launch(
                 self,
-                "✅ Proyecto Creado",
-                f"Proyecto '{nombreProyecto}' creado exitosamente en:\n\n{rutaProyecto}\n\nArchivos creados:\n• details.xml (formateado)\n• {archivoPrincipal}\n• Estructura de carpetas completa",
+                tr("create.created_title"),
+                tr("create.created_message").format(
+                    name=nombreProyecto,
+                    path=rutaProyecto,
+                    script=archivoPrincipal,
+                ),
                 mode="success",
             )
 
@@ -4759,8 +4763,8 @@ class PackageTodoGUI(QMainWindow):
             if os.path.exists(rutaMexf):
                 respuesta = LeviathanDialog.launch(
                     self,
-                    "Archivo Existente",
-                    f"El archivo '{nombreArchivo}.mexf' ya existe.\n¿Deseas sobrescribirlo?",
+                    tr("create.existing_file_title"),
+                    tr("create.existing_file_message").format(name=nombreArchivo),
                     mode="question"
                 )
                 if respuesta != 1:  # No aceptado
@@ -4798,8 +4802,8 @@ class PackageTodoGUI(QMainWindow):
 
             LeviathanDialog.launch(
                 self,
-                "✅ Archivo Creado",
-                f"Archivo MEXF creado exitosamente:\n\n{rutaMexf}",
+                tr("create.file_created_title"),
+                tr("create.file_created_message").format(path=rutaMexf),
                 mode="success"
             )
 

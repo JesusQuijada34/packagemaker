@@ -200,7 +200,15 @@
     "invalid_username": "错误：{message}。请提供有效且存在的 GitHub 用户名。",
     "templates_missing": "未找到项目模板 (src/templates)。请重新安装 PackageMaker 或包含 src/templates 进行构建。",
     "downloading_icon": "正在下载图标...",
-    "project_created": "项目已创建于：{folder}/ (sha256: {sha256})"
+    "project_created": "项目已创建于：{folder}/ (sha256: {sha256})",
+    "existing_project_title": "项目已存在",
+    "existing_project_message": "文件夹 '{folder}' 已存在。\n是否要覆盖？",
+    "created_title": "✅ 项目已创建",
+    "created_message": "项目 '{name}' 已成功创建于:\n\n{path}\n\n已创建的文件:\n• details.xml（已格式化）\n• {script}\n• 完整的文件夹结构",
+    "existing_file_title": "文件已存在",
+    "existing_file_message": "文件 '{name}.mexf' 已存在。\n是否要覆盖？",
+    "file_created_title": "✅ 文件已创建",
+    "file_created_message": "MEXF 文件已成功创建:\n\n{path}"
   },
   "common": {
     "cancel": "取消",
