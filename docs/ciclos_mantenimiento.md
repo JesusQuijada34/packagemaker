@@ -1610,3 +1610,49 @@ Q-038 B y Q-039 B quedan aprobadas y sin implementar. La cola baja a 14
 entradas (4 bugs, 3 mejoras, 1 tarea externa y 6 cambios de engine). No se
 prepara release: hay cambios de engine aprobados y sin implementar, y no ha
 pasado el periodo sin reportes nuevos.
+
+## Centésimo ciclo — 2026-11-29
+
+**Triaje.** Sin reportes nuevos (los issues #4 y #10–#27 siguen en el estado
+del ciclo 99) ni respuestas nuevas del propietario: su último commit sobre
+`CONFIRM.MD` sigue siendo `501e5e0`. La cola tenía tres bugs, y dos de ellos ya
+tenían opción aprobada. Se elige **R-6c2e4d91** (Q-038 B): es un cambio pequeño,
+localizado y verificable en offscreen, mientras Q-036 A (R-2f9b7c14) es un
+cambio visual amplio que merece su propio ciclo y Q-037 sigue bloqueada sin la
+3.2.6.
+
+**Reproducción y causa raíz.**
+- **R-6c2e4d91.** El doble clic de la titlebar llamaba a `toggle_maximize()`
+  desde `WindowManagerBridge._wire_titlebar()` en el acto. La secuencia real de
+  Qt para un triple clic es pulsación, doble clic y pulsación: el doble clic
+  maximizaba y sólo después el filtro de `ImmersiveTitleBar` contaba el tercer
+  gesto y entraba en inmersivo, de ahí el maximizado intermedio del reporte.
+- La prueba existente `test_double_click_toggles_the_window` fijaba justo ese
+  comportamiento (una llamada inmediata), así que se sustituye por las dos
+  pruebas del contrato aprobado.
+
+**Corrección y pruebas.**
+- `WindowManagerBridge` gana `DOUBLE_CLICK_MAXIMIZE_DELAY_MS = 300`,
+  `schedule_maximize()`, `cancel_pending_maximize()` y
+  `_apply_pending_maximize()`; `install()` publica el puente en
+  `window._pm_wm_bridge` e `ImmersiveTitleBar.enter()` cancela el temporizador
+  cuando llega el tercer gesto. El temporizador tampoco maximiza si el modo
+  inmersivo ya está activo.
+- `tests/test_window_manager_bridge.py::ImmersiveDoubleClickTests`:
+  `test_double_click_defers_the_maximize` y
+  `test_third_gesture_cancels_the_deferred_maximize`. Ambas fallan con el código
+  anterior; la segunda se comprobó además mutando la cancelación (el
+  temporizador quedaba vivo y maximizaba al salir del inmersivo).
+- Suite completa: **1605 pasan**, 1 omitida y 64 subtests; `pyflakes` y
+  `py_compile` limpios. El entorno perdió `pytest`, `PyQt6`, las libs de Qt y
+  `PyYAML`; se restauraron con `lib/requirements-dev.txt` y
+  `libegl1 libgl1 libxkbcommon-x11-0`. Sin `PyYAML` fallaban 97 pruebas de
+  `.mexf` y addons por una carencia del entorno, no del código.
+
+**Pendiente.** Q-036 A (R-2f9b7c14, cambio visual amplio), Q-037 (sólo rastreo
+por fields, bloqueada sin la 3.2.6) y Q-039 B (traer al frente la ventana ya
+abierta) quedan aprobadas y sin implementar. La cola baja a 13 entradas
+(3 bugs, 3 mejoras, 1 tarea externa y 6 cambios de engine). Queda pendiente la
+verificación visual en Windows de R-6c2e4d91. No se prepara release: hay
+cambios de engine aprobados y sin implementar, y no ha pasado el periodo sin
+reportes nuevos.

@@ -203,3 +203,10 @@ Repo: `https://github.com/JesusQuijada34/packagemaker.git`, rama de trabajo `mai
 - `create_project_from_templates` valida `templates_available()` **antes** de
   crear la carpeta: sin plantillas (p. ej. bundle sin `src/templates`) lanza
   `FileNotFoundError` en vez de dejar un proyecto vacío.
+- **Doble clic de la titlebar** (Q-038 B, R-6c2e4d91):
+  `WindowManagerBridge.schedule_maximize()` difiere el maximizado
+  `DOUBLE_CLICK_MAXIMIZE_DELAY_MS` (300 ms) y `ImmersiveTitleBar.enter()` lo
+  cancela vía `window._pm_wm_bridge`. La secuencia de Qt para un triple clic es
+  pulsación → doble clic → pulsación: no devuelvas el `toggle_maximize()`
+  inmediato ni quites la cancelación, o reaparece el maximizado intermedio
+  antes de la pantalla completa.

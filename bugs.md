@@ -1,17 +1,14 @@
 # Cola de bugs y reportes — Influent Package Maker
 
-Última actualización: 2026-11-29 (ciclo 99: el propietario respondió siete
-preguntas en `CONFIRM.MD` —commit `501e5e0`, autoría verificada con la API de
-GitHub—: Q-033 `SÍ`, Q-034 A, Q-035 A, Q-036 A, Q-037 sólo rastreo por fields,
-Q-038 B y Q-039 B. Este ciclo aplica **Q-033**, **Q-034 A** y **Q-035 A** (con
-Q-018) y deja Q-036 A, Q-037, Q-038 B y Q-039 B aprobadas y pendientes.
-**R-7f2b9c41** queda resuelto: cada proyecto recibe `iflapp_format.py`, el mismo
-lector de biblioteca estándar que usa PackageMaker, y `updater.py --install`
-acepta `.iflapp` v2 (con `--password` si está cifrado) además del ZIP histórico.
+Última actualización: 2026-11-29 (ciclo 100: sin reportes nuevos ni respuestas
+nuevas en `CONFIRM.MD` —el último commit del propietario sobre el archivo sigue
+siendo `501e5e0`—. Se aplica **Q-038 B** y **R-6c2e4d91** se retira de la cola:
+el maximizado del doble clic de la titlebar espera 300 ms y el tercer gesto lo
+cancela, así que no hay maximizado intermedio antes de la pantalla completa.
 **R-7c4b9e36** sigue bloqueado: Q-037 aprueba sólo el rastreo por fields y falta
-la 3.2.6. Los demás bugs siguen bloqueados por evidencia de Windows o por la
-coreografía de Q-032. El issue #27 (cuenta externa) sigue preparado, sin push,
-hasta que lo revise el propietario.
+la 3.2.6. **R-2f9b7c14** (Q-036 A) sigue pendiente en un ciclo propio por ser
+un cambio visual amplio. El issue #27 (cuenta externa) sigue preparado, sin
+push, hasta que lo revise el propietario.
 Fuente: [issue #4 — Backlog de Reportes Técnicos](https://github.com/JesusQuijada34/packagemaker/issues/4),
 [issue #11](https://github.com/JesusQuijada34/packagemaker/issues/11),
 [issue #13](https://github.com/JesusQuijada34/packagemaker/issues/13),
@@ -31,7 +28,6 @@ viven en `CONFIRM.MD`, que es la única autoridad para responderlas.
 | ID | Tipo | Prioridad | Estado |
 |---|---|---|---|
 | R-7e3a1b95 | Bug — el splash no aparece primero: la ventana se pinta antes (issue #17) | Alta | Bloqueado: orden de Q-032; falta captura de Windows |
-| R-6c2e4d91 | Bug — la titlebar se maximiza en el segundo gesto del triple clic (issue #17) | Media | Aprobado Q-038 B; pendiente de implementación |
 | R-2f9b7c14 | Bug — el tema claro no se aplica al contenido (issue #18) | Alta | Aprobado Q-036 A; pendiente de implementación |
 | R-6d1e4a83 | Bug — arranque con tirones: 10,3 s en la fase «ventana» (issue #19) | Alta | Mitigado en parte (ciclo 84); falta desglose de Windows |
 | R-4c8a2f61 | Mejora — pestañas con color invertido por tema (issue #20) | Media | Aprobado Q-036 A; pendiente de implementación |
@@ -45,20 +41,21 @@ viven en `CONFIRM.MD`, que es la única autoridad para responderlas.
 | R-9c3f5a28 | Cambio de engine — librería de paneles y pestañas (issue #14) | Media | Aprobado Q-028; pendiente de implementación |
 | R-3b7e2d94 | Cambio de engine — addons en `lib/addons/` y DLL (issue #14) | Media | Aprobado Q-031; pendiente de implementación |
 
-**14 entradas en la cola**: 4 bugs (R-6d1e4a83 mitigado en parte, a la espera
+**13 entradas en la cola**: 3 bugs (R-6d1e4a83 mitigado en parte, a la espera
 del desglose de Windows; R-7e3a1b95 bloqueado por la coreografía de Q-032;
-R-6c2e4d91 y R-2f9b7c14 con la opción ya aprobada y pendientes de implementar),
+R-2f9b7c14 con la opción Q-036 A aprobada y pendiente de implementar),
 3 mejoras, 1 tarea de documentación externa y 6 cambios de engine (5 aprobados y
 pendientes, más R-7c4b9e36, que sólo tiene aprobado el rastreo por fields).
-R-7f2b9c41 (el updater no instalaba `.iflapp`) se retira en este mismo ciclo:
-resuelto con Q-034 A y probado. Q-018 y Q-035 se archivan con Q-035 A aplicada;
-Q-033 se archiva como ajuste de alcance de Q-012 (sin hilo de guardado). Q-013
+R-6c2e4d91 (la titlebar se maximizaba antes del tercer gesto) se retira en este
+mismo ciclo: resuelto con Q-038 B y probado. Q-013
 sigue «aplicada en parte»: la consulta y el aviso de parches ya están en `main`;
 la descarga y la aplicación siguen pendientes. Q-026 queda aplicada en parte
 (sidebar) y Q-036 A fija el resto, pendiente de implementación. Siguen
 archivados Q-029 (AIDE en Configuración), Q-030 (perfil como extensión), Q-022
-(addons), Q-021 (ayuda), Q-027 (splash mínimo), Q-019 (entorno aislado) y Q-032
-(splash dentro de la ventana).
+(addons), Q-021 (ayuda), Q-027 (splash mínimo), Q-019 (entorno aislado), Q-032
+(splash dentro de la ventana), Q-033 (alcance de Q-012), Q-034 A (updater con
+`.iflapp`), Q-035 A (build headless con metadatos válidos) y Q-038 B (doble clic
+diferido de la titlebar).
 
 ## Bugs pendientes
 
@@ -72,7 +69,7 @@ archivados Q-029 (AIDE en Configuración), Q-030 (perfil como extensión), Q-022
   síntomas del issue (titlebar y pantalla completa) se corrigió como
   **R-4b8e2c76** (ciclo 83); AIDE como chatbot quedó resuelto en
   **R-8f2e5b13** (ciclo 88, issue #23); el gesto de maximizar antes del tercer
-  clic es **R-6c2e4d91**.
+  clic se corrigió como **R-6c2e4d91** (ciclo 100, Q-038 B).
 - **Pasos para reproducirlo:** arrancar la aplicación en Windows y observar la
   secuencia de ventana y splash (reporte de `v3.2.7-26.05-20.13`, commit
   `a1e52d2`, que ya incluye el splash dentro de la ventana de Q-032).
@@ -99,26 +96,6 @@ archivados Q-029 (AIDE en Configuración), Q-030 (perfil como extensión), Q-022
   ciclo 84.
 - **Solución aplicada:** ninguna todavía (no se toca sin evidencia).
 - **Commit / fecha de resolución:** —
-
-### R-6c2e4d91 — La titlebar se maximiza en el segundo gesto del triple clic (issue #17)
-
-- **Usuario:** JesusQuijada34 (issue #17).
-- **Fecha del reporte:** 2026-11-28
-- **Prioridad:** Media.
-- **Descripción:** «antes de tocar 3 veces, ya se maximiza sin esperar por el
-  transponedor». El doble clic en la titlebar maximiza (comportamiento nativo de
-  Windows) y el tercer gesto entra en modo inmersivo, así que el usuario ve un
-  maximizado intermedio. No está claro si espera conservar el doble clic o
-  retrasarlo hasta confirmar que no hay un tercer gesto.
-- **Pasos para reproducirlo:** tres clics seguidos sobre la titlebar y observar
-  el maximizado que ocurre tras el segundo.
-- **Estado:** aprobado con la **opción B** (Q-038, 2026-11-29, commit
-  `501e5e0`): retrasar ~300 ms el maximizado del doble clic para confirmar que
-  no llega un tercer gesto. Pendiente de implementación y de verificación
-  visual en Windows.
-- **Solución aplicada:** ninguna todavía.
-- **Commit / fecha de resolución:** —
-
 
 ### R-2f9b7c14 — El tema claro no se aplica al contenido (issue #18)
 
@@ -319,18 +296,26 @@ al ciclo anterior.
 
 ## Periodo de observación y release
 
-- **Cola:** 14 entradas (ver Resumen). R-6d1e4a83 queda **mitigado en parte**
+- **Cola:** 13 entradas (ver Resumen). R-6d1e4a83 queda **mitigado en parte**
   en el ciclo 84 (i18n, QSS y `git rev-parse` ya no repiten trabajo, y la fase
   «ventana» emite su desglose) pero no se cierra sin el reporte de Windows.
-  R-7e3a1b95 queda **bloqueado** por el orden aprobado en Q-032. R-6c2e4d91
-  (Q-038 B) y R-2f9b7c14 (Q-036 A) ya tienen opción aprobada y esperan
-  implementación; R-7c4b9e36 (issue #26) sólo tiene aprobado el rastreo por
+  R-7e3a1b95 queda **bloqueado** por el orden aprobado en Q-032. R-2f9b7c14
+  (Q-036 A) tiene opción aprobada y espera un ciclo propio por ser un cambio
+  visual amplio; R-7c4b9e36 (issue #26) sólo tiene aprobado el rastreo por
   fields y sigue bloqueado sin la 3.2.6. R-4d9e2b61 (Q-019) y R-7b2c9e51
   (Q-027) siguen en observación tras verificarse con arranques y compilaciones
   reales.
 - **Release:** no se prepara. Hay cambios de engine de prioridad alta pendientes
   de implementación, bugs de prioridad alta recién reportados y no ha pasado el
   periodo sin reportes nuevos.
+- **Nuevo en el ciclo 100:** **R-6c2e4d91** queda corregido, probado y
+  archivado con la **opción B** de Q-038. El maximizado del doble clic de la
+  titlebar se difiere 300 ms (`DOUBLE_CLICK_MAXIMIZE_DELAY_MS`); si llega el
+  tercer gesto, `ImmersiveTitleBar.enter()` cancela el temporizador y se entra
+  directo en modo inmersivo, sin maximizado intermedio. Pruebas:
+  `tests/test_window_manager_bridge.py::ImmersiveDoubleClickTests::test_double_click_defers_the_maximize`
+  y `::test_third_gesture_cancels_the_deferred_maximize` (ambas fallan con el
+  código anterior). Queda pendiente la verificación visual en Windows.
 - **Nuevo en el ciclo 99:** **R-7f2b9c41** queda corregido, probado y
   archivado con la **opción A** de Q-034. Cada proyecto nuevo (y cada
   reparación que lo eche en falta) recibe `iflapp_format.py`, el mismo lector

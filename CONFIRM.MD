@@ -1,28 +1,26 @@
 # Confirmaciones del propietario — Influent Package Maker
 
-- **Última revisión:** 2026-11-29 (nonagésimo noveno ciclo)
-- **Último commit de `CONFIRM.MD` procesado en este ciclo:** `501e5e0`
-  (2026-11-29, 17:33 UTC, autor `JesusQuijada34
+- **Última revisión:** 2026-11-29 (centésimo ciclo)
+- **Último commit de `CONFIRM.MD` procesado en este ciclo:** `629beaf`
+  (2026-11-29, autor `openhands-agent`; sólo actualizaba la cabecera del ciclo
+  99, sin respuestas nuevas). La última respuesta del propietario sigue siendo
+  el commit `501e5e0` (2026-11-29, autor `JesusQuijada34
   <jesusquijada34.gh@gmail.com>`; `author.login = JesusQuijada34` verificado
-  con la API de GitHub, y el commit sólo toca este archivo). Trae siete
-  respuestas: Q-033 `[x] SÍ`, Q-034 `[X, A] SÍ`, Q-035 `[X, A] SÍ`,
-  Q-036 `[X, A] SÍ`, Q-037 `[X, Solo el rastreo de proyectos basado en los
-  fields] SÍ`, Q-038 `[X, B] SÍ` y Q-039 `[X, B] SÍ`. En este ciclo se aplican
-  **Q-033**, **Q-034 A** y **Q-035 A** (con Q-018); las otras cuatro quedan
-  aprobadas y pendientes de implementación.
+  con la API de GitHub), que sólo toca este archivo. En este ciclo se aplica
+  **Q-038 B** (R-6c2e4d91) y se archiva en el Historial.
 - **Commits anteriores procesados:** `f64c65f` (ciclo 97, autor
   `openhands-agent`; sólo cabecera) y `0addecb` (2026-11-26,
   `JesusQuijada34`), que marcó Q-032 y ya está aplicada.
 - **Único aprobador:** JesusQuijada34 (GitHub `JesusQuijada34`)
-- **Estado:** **0 preguntas pendientes de respuesta**. Quedan 4 aprobaciones
+- **Estado:** **0 preguntas pendientes de respuesta**. Quedan 3 aprobaciones
   nuevas por implementar (Q-036 A, Q-037 —sólo el rastreo de proyectos basado
-  en los fields—, Q-038 B y Q-039 B) más el backlog ya aprobado en ciclos
+  en los fields— y Q-039 B) más el backlog ya aprobado en ciclos
   anteriores: Q-007/F-002, Q-008/F-003 (en parte), Q-011/F-004, Q-012/F-005
   (sólo barra marquee y PushBox desde Q-033), Q-013/F-006 (en parte), Q-020,
   Q-023, Q-024, Q-025, Q-026/Q-036, Q-028 y Q-031; Q-014 sigue aplazada por el
   propietario. Archivadas en el Historial: Q-001…Q-006, Q-009, Q-010, Q-015,
   Q-016, Q-017, Q-018, Q-019, Q-021, Q-022, Q-027, Q-029, Q-030, Q-032, Q-033,
-  Q-034 y Q-035; 0 rechazadas.
+  Q-034, Q-035 y Q-038; 0 rechazadas.
 
 Cómo responder: marca exactamente una casilla por bloque (`[x] SÍ` o `[ ] NO`)
 con un commit normal (sin force push). Solo se aplican las respuestas cuyo
@@ -345,33 +343,6 @@ no respondidas. El detalle técnico de cada punto vive en `bugs.md`
 - **Respuesta del propietario (JesusQuijada34):** `[X, Solo el rastreo de proyectos basado en los fields] SÍ`  `[ ] NO`
 - **Estado:** aprobada **sólo** para el rastreo de proyectos basado en los fields el 2026-11-29 (commit `501e5e0`, autoría verificada con la API de GitHub). Sigue bloqueada: hace falta la versión 3.2.6 o sus módulos de rastreo y una traza del fallo; el método de compilación no se sustituye.
 
-### Q-038 — El doble clic de la titlebar maximiza antes del tercer gesto
-- **Tipo:** cambio de engine
-- **Fecha:** 2026-11-28
-- **Qué se propone:** en el issue #17 dices que «antes de tocar 3 veces, ya se
-  maximiza sin esperar por el transponedor». Hoy el doble clic en la titlebar
-  maximiza o restaura (comportamiento nativo de Windows) y el tercer gesto
-  seguido entra en modo inmersivo, así que se ve un maximizado intermedio.
-  Hay dos caminos:
-  - **A)** Mantener el doble clic nativo: el tercer gesto suma el modo
-    inmersivo sobre la ventana ya maximizada (comportamiento actual).
-  - **B)** Retrasar el maximizado del doble clic ~300 ms para confirmar que no
-    llega un tercer gesto: con tres clics se entra directo en inmersivo, pero
-    el doble clic deja de responder al instante (se percibe como lentitud).
-  Indica la opción (`A` o `B`) junto a la marca.
-- **Comportamiento actual:** el doble clic maximiza/restaura al instante; el
-  tercer clic entra en modo inmersivo a continuación.
-- **Archivos/componentes afectados:** `lib/immersive_titlebar.py` (racha de
-  clics y temporizador de confirmación) y `lib/window_manager_bridge.py`
-  (doble clic de la titlebar); prueba `tests/test_startup_sequence.py`
-  (`TestTitleBarGestureLimit`).
-- **Riesgo y efectos secundarios:** **B** cambia la respuesta del doble clic en
-  toda la aplicación (maximizar deja de ser inmediato) y puede sentirse como un
-  tirón; **A** no corrige la percepción del reporte. Ninguna de las dos toca
-  compilación, empaquetado ni blindaje.
-- **Respuesta del propietario (JesusQuijada34):** `[X, B] SÍ`  `[ ] NO`
-- **Estado:** aprobada con la **opción B** (retrasar ~300 ms el maximizado del doble clic) el 2026-11-29 (commit `501e5e0`, autoría verificada con la API de GitHub); pendiente de implementación y de verificación visual en Windows.
-
 ### Q-039 — Cómo avisa del segundo arranque la instancia única (issue #25)
 - **Tipo:** mejora
 - **Fecha:** 2026-11-28
@@ -475,6 +446,33 @@ implementen tal como se describen. Sin esta marca no se modifica el engine.
 ---
 
 ## Historial
+
+### Q-038 — El doble clic de la titlebar maximiza antes del tercer gesto
+- **Tipo:** cambio de engine
+- **Fecha:** 2026-11-28
+- **Qué se propone:** en el issue #17 dices que «antes de tocar 3 veces, ya se
+  maximiza sin esperar por el transponedor». Hoy el doble clic en la titlebar
+  maximiza o restaura (comportamiento nativo de Windows) y el tercer gesto
+  seguido entra en modo inmersivo, así que se ve un maximizado intermedio.
+  Hay dos caminos:
+  - **A)** Mantener el doble clic nativo: el tercer gesto suma el modo
+    inmersivo sobre la ventana ya maximizada (comportamiento actual).
+  - **B)** Retrasar el maximizado del doble clic ~300 ms para confirmar que no
+    llega un tercer gesto: con tres clics se entra directo en inmersivo, pero
+    el doble clic deja de responder al instante (se percibe como lentitud).
+  Indica la opción (`A` o `B`) junto a la marca.
+- **Comportamiento actual:** el doble clic maximiza/restaura al instante; el
+  tercer clic entra en modo inmersivo a continuación.
+- **Archivos/componentes afectados:** `lib/immersive_titlebar.py` (racha de
+  clics y temporizador de confirmación) y `lib/window_manager_bridge.py`
+  (doble clic de la titlebar); prueba `tests/test_startup_sequence.py`
+  (`TestTitleBarGestureLimit`).
+- **Riesgo y efectos secundarios:** **B** cambia la respuesta del doble clic en
+  toda la aplicación (maximizar deja de ser inmediato) y puede sentirse como un
+  tirón; **A** no corrige la percepción del reporte. Ninguna de las dos toca
+  compilación, empaquetado ni blindaje.
+- **Respuesta del propietario (JesusQuijada34):** `[X, B] SÍ`  `[ ] NO`
+- **Estado:** aprobada con la **opción B** (retrasar ~300 ms el maximizado del doble clic) el 2026-11-29 (commit `501e5e0`, autoría verificada con la API de GitHub) e **implementada** el 2026-11-29 en el ciclo 100 (commit `4a9ad0e`, R-6c2e4d91): el `QTimer` del puente de ventanas difiere el maximizado y `ImmersiveTitleBar.enter()` lo cancela cuando llega el tercer gesto. Verificado con `tests/test_window_manager_bridge.py`; queda pendiente la comprobación visual en Windows.
 
 ### Q-018 — El build del CLI no valida `details.xml` y adivina la versión
 - **Tipo:** cambio de engine (comportamiento del build headless)

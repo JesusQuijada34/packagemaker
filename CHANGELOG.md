@@ -1,3 +1,32 @@
+## 2026-11-29 — centésimo ciclo
+
+### Corregido — el doble clic de la titlebar maximizaba antes del tercer gesto (R-6c2e4d91, Q-038 B)
+
+Reportado por **JesusQuijada34** en el issue #17 («antes de tocar 3 veces, ya
+se maximiza sin esperar por el transponedor»). Commit `4a9ad0e`.
+
+- **Qué pasaba.** El doble clic en la barra de título maximizaba o restauraba
+  al instante. Como el tercer clic seguido entra en modo inmersivo, el usuario
+  veía un maximizado intermedio antes de la pantalla completa.
+- **Solución.** `WindowManagerBridge` difiere el maximizado del doble clic con
+  `DOUBLE_CLICK_MAXIMIZE_DELAY_MS = 300` ms y un `QTimer` de un solo disparo.
+  Si dentro de esa ventana llega el tercer gesto, `ImmersiveTitleBar.enter()`
+  cancela el temporizador a través de `window._pm_wm_bridge` y entra directo en
+  inmersivo; el temporizador tampoco maximiza si el modo inmersivo ya está
+  activo. Un doble clic normal sigue maximizando y restaurando, ahora con los
+  ~300 ms de espera que el propietario aceptó en Q-038 B.
+- **Verificación.** `tests/test_window_manager_bridge.py`:
+  `test_double_click_defers_the_maximize` (no maximiza antes de la espera y sí
+  después) y `test_third_gesture_cancels_the_deferred_maximize` (el tercer gesto
+  anula el temporizador y salir del inmersivo antes de la espera no maximiza).
+  Ambas fallan con el código anterior; la segunda se comprobó además mutando la
+  cancelación. Suite completa: **1605 pasan**, 1 omitida y 64 subtests;
+  `pyflakes` y `py_compile` limpios.
+- **Alcance.** `lib/window_manager_bridge.py`, `lib/immersive_titlebar.py` y la
+  prueba. No toca compilación, empaquetado ni blindaje. Queda pendiente la
+  verificación visual en Windows. Q-038 se archiva en `CONFIRM.MD` (Historial)
+  con la opción B aplicada.
+
 ## 2026-11-29 — nonagésimo noveno ciclo
 
 ### Aprobado — siete respuestas del propietario en `CONFIRM.MD` (commit `501e5e0`)
