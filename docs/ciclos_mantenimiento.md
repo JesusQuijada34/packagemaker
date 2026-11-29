@@ -1268,6 +1268,11 @@ completa: 1579 pasan, 1 omitida, 64 subtests; `pyflakes` y `py_compile` limpios.
 QSS que quitar sin cambiar la construcción de páginas, así que no se toca nada
 más; la confirmación sigue dependiendo del reporte de Windows.
 
+**Issue.** Comentario de verificación en el issue #19 (el reporte que originó
+el caso): parte corregida documentada y rendimiento real (10,32 s en `ventana`
+en un equipo de 2 núcleos) dejado abierto, sin cerrar el issue, porque aquí no
+hay forma de reproducirlo.
+
 **Pendiente.** Q-034, Q-036, Q-037 y Q-038 siguen sin respuesta; el issue #27
 (cuenta externa) espera la revisión del propietario. No se prepara release.
 

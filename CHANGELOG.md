@@ -48,6 +48,13 @@ pero no el texto que redactan los reportes automáticos.
   la capa curada, el generador y las pruebas. No toca compilación, empaquetado,
   blindaje ni el motor.
 
+- **Issue.** Comentario de verificación en el
+  [#19](https://github.com/JesusQuijada34/packagemaker/issues/19), que es el
+  reporte que originó el caso: se documenta la parte corregida (texto y nombres
+  de fase en el idioma activo) y se deja abierto el problema de rendimiento
+  real (10,32 s en `ventana` en un equipo de 2 núcleos), que no puede
+  reproducirse aquí.
+
 **Commit:** `75af230` (ciclo 94, `main`).
 
 ## 2026-11-29 — nonagésimo tercer ciclo
