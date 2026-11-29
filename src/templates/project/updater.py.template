@@ -18,6 +18,13 @@ import threading
 import xml.etree.ElementTree as ET
 from datetime import datetime
 
+# Lector del contenedor .iflapp: se copia junto al proyecto y sólo usa la
+# biblioteca estándar. Sin él, --install quedaría limitado a los ZIP históricos.
+try:
+    import iflapp_format as iflapp_reader
+except ImportError:
+    iflapp_reader = None
+
 # requests con fallback a urllib
 try:
     import requests
@@ -215,8 +222,8 @@ def _sync_templates(extracted_dir, target):
         except Exception as e:
             log(f"[TEMPLATE SYNC] Error: {e}")
 
-def install_archive(archive_path, target=".", app_name=None, status=None):
-    """Instala un paquete ``.zip`` sobre *target*.
+def install_archive(archive_path, target=".", app_name=None, status=None, password=None):
+    """Instala un paquete ``.iflapp`` o ``.zip`` sobre *target*.
 
     Devuelve ``(ok, mensaje)``. No sobrescribe el updater que está en
     ejecución y deja el paquete intacto: la extracción ocurre en un
@@ -226,14 +233,18 @@ def install_archive(archive_path, target=".", app_name=None, status=None):
     target = os.path.abspath(target)
     ext_dir = tempfile.mkdtemp(prefix="updater_extract_")
     try:
-        if not zipfile.is_zipfile(archive_path):
-            return False, (
-                "el paquete no es un .zip; los contenedores .iflapp se "
-                "instalan con el updater de PackageMaker"
-            )
-        if status: status("Descomprimiendo actualización...")
-        with zipfile.ZipFile(archive_path, "r") as z:
-            z.extractall(ext_dir)
+        if iflapp_reader is not None and iflapp_reader.is_iflapp_v2(archive_path):
+            if status: status("Descomprimiendo actualización...")
+            try:
+                iflapp_reader.extract_iflapp(archive_path, ext_dir, password=password)
+            except Exception as exc:
+                return False, f"el paquete .iflapp no se pudo extraer: {exc}"
+        elif zipfile.is_zipfile(archive_path):
+            if status: status("Descomprimiendo actualización...")
+            with zipfile.ZipFile(archive_path, "r") as z:
+                z.extractall(ext_dir)
+        else:
+            return False, "el paquete no es un .iflapp ni un .zip válido"
 
         if app_name:
             if status: status("Cerrando aplicación principal...")
@@ -492,18 +503,19 @@ def main(argv=None):
         epilog="""
 Ejemplos:
   updater.py --check                              Verificar si hay versión nueva
-  updater.py --install paquete.zip                Instalar un paquete .zip aquí
+  updater.py --install paquete.iflapp             Instalar un paquete .iflapp aquí
   updater.py --install paquete.zip --target DIR   Instalar en otro directorio
   updater.py --silent                             Actualizar sin interfaz (0/1)
 
-Esta plantilla extrae paquetes .zip; los contenedores .iflapp se instalan con
-el updater de PackageMaker.
+Acepta contenedores .iflapp v2 (con --password si están cifrados) y los ZIP
+históricos.
 """,
     )
     parser.add_argument("--check", action="store_true", help="Verificar si hay actualizaciones disponibles")
     parser.add_argument("--silent", action="store_true", help="Ejecutar sin interfaz gráfica")
-    parser.add_argument("--install", metavar="FILE", help="Instalar un paquete .zip")
+    parser.add_argument("--install", metavar="FILE", help="Instalar un paquete .iflapp o .zip")
     parser.add_argument("--target", metavar="DIR", help="Directorio destino (por defecto, el actual)")
+    parser.add_argument("--password", metavar="PASS", help="Contraseña del paquete .iflapp cifrado")
     parser.add_argument("--version", action="store_true", help="Mostrar la versión del updater")
     parser.add_argument("--accept-license", action="store_true", help="Compatibilidad: esta plantilla no exige licencia")
     parser.add_argument("--no-cache", action="store_true", help="Compatibilidad: esta plantilla no usa caché")
@@ -514,7 +526,9 @@ el updater de PackageMaker.
         return 0
 
     if args.install:
-        ok, msg = install_archive(args.install, args.target or os.getcwd())
+        ok, msg = install_archive(
+            args.install, args.target or os.getcwd(), password=args.password
+        )
         print(f"{'OK' if ok else 'ERROR'}: {msg}")
         return 0 if ok else 1
 
@@ -543,7 +557,7 @@ el updater de PackageMaker.
         destino = os.path.join(work_dir, resultado["nombre"] or "update.zip")
         try:
             _download(resultado["url"], destino)
-            ok, msg = install_archive(destino, os.getcwd())
+            ok, msg = install_archive(destino, os.getcwd(), password=args.password)
         except Exception as e:
             log(traceback.format_exc())
             ok, msg = False, str(e)

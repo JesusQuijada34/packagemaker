@@ -1,0 +1,126 @@
+# -*- coding: utf-8 -*-
+"""Q-034 (opción A): el updater de los proyectos instala contenedores ``.iflapp``.
+
+La plantilla sólo sabía extraer ZIP, mientras que las releases de PackageMaker
+son contenedores ``.iflapp`` v2, así que una actualización nunca se aplicaba
+(R-7f2b9c41). Ahora cada proyecto recibe el mismo lector de biblioteca estándar
+que usa PackageMaker y el updater lo emplea en ``--install``.
+"""
+
+from __future__ import annotations
+
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from lib.blindcubeEngine.iflapp_format import pack_iflapp  # noqa: E402
+from lib.makeselfEngine.template_engine import (  # noqa: E402
+    create_project_from_templates,
+    templates_available,
+)
+
+pytestmark = pytest.mark.skipif(
+    not templates_available(),
+    reason="sin plantillas de proyecto (bundle sin src/templates)",
+)
+
+TIMEOUT = 60
+VERSION = "v1.0-26.11-10.05"
+IDENTITY = {
+    "publisher": "Influent",
+    "app": "demo",
+    "version": VERSION,
+    "platform": "Danenone",
+}
+
+
+def _project(tmp_path: Path) -> Path:
+    target = tmp_path / f"influent.demo.{VERSION}-Danenone"
+    create_project_from_templates(
+        target,
+        publisher="Influent",
+        app_id="demo",
+        name="Demo",
+        author="JesusQuijada34",
+        platform="Danenone",
+        version_base="1.0",
+        description="Demo",
+        timestamp="26.11-10.05",
+    )
+    return target
+
+
+def _run(project: Path, *args: str) -> subprocess.CompletedProcess:
+    return subprocess.run(
+        [sys.executable, str(project / "updater.py"), *args],
+        cwd=project,
+        capture_output=True,
+        text=True,
+        timeout=TIMEOUT,
+    )
+
+
+def test_project_ships_the_reader_used_by_packagemaker(tmp_path: Path):
+    project = _project(tmp_path)
+    copied = project / "iflapp_format.py"
+    assert copied.is_file()
+    assert copied.read_bytes() == (
+        ROOT / "lib" / "blindcubeEngine" / "iflapp_format.py"
+    ).read_bytes()
+
+
+def test_install_iflapp_package(tmp_path: Path):
+    project = _project(tmp_path)
+    package = tmp_path / "demo.iflapp"
+    pack_iflapp(project, package, identity=IDENTITY)
+    target = tmp_path / "installed"
+
+    result = _run(project, "--install", str(package), "--target", str(target))
+
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "OK:" in result.stdout
+    assert (target / "details.xml").is_file()
+    assert (target / "updater.py").is_file()
+    assert (target / "iflapp_format.py").is_file()
+
+
+def test_install_encrypted_iflapp_needs_the_password(tmp_path: Path):
+    project = _project(tmp_path)
+    package = tmp_path / "demo.iflapp"
+    pack_iflapp(project, package, identity=IDENTITY, password="s3cret")
+    target = tmp_path / "installed"
+
+    rejected = _run(project, "--install", str(package), "--target", str(target))
+    assert rejected.returncode == 1
+    assert "ERROR:" in rejected.stdout
+    assert not (target / "details.xml").exists()
+
+    accepted = _run(
+        project,
+        "--install",
+        str(package),
+        "--target",
+        str(target),
+        "--password",
+        "s3cret",
+    )
+    assert accepted.returncode == 0, accepted.stdout + accepted.stderr
+    assert (target / "details.xml").is_file()
+
+
+def test_install_rejects_corrupt_iflapp(tmp_path: Path):
+    project = _project(tmp_path)
+    package = tmp_path / "broken.iflapp"
+    package.write_bytes(b"IFLAPP2\x00\x00" + b"\x00" * 64)
+
+    result = _run(project, "--install", str(package))
+
+    assert result.returncode == 1
+    assert "ERROR:" in result.stdout
+    assert ".iflapp" in result.stdout

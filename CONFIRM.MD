@@ -1,26 +1,28 @@
 # Confirmaciones del propietario — Influent Package Maker
 
-- **Última revisión:** 2026-11-29 (nonagésimo octavo ciclo)
-- **Último commit de `CONFIRM.MD` procesado en este ciclo:** `f64c65f`
-  (2026-11-29, 14:17 UTC, autor `openhands-agent`, mantenimiento del ciclo 97;
-  sólo actualizó la cabecera, no aporta respuestas). El clon de trabajo es un
-  *graft* superficial (un solo commit visible), así que `git log -- CONFIRM.MD`
-  no puede demostrar si algún commit posterior tocó el archivo; el contenido
-  sigue sin marcas nuevas. El último commit **del propietario** sigue siendo
-  `0addecb` (2026-11-26, 21:40 (-04:00), autor `JesusQuijada34
-  <jesusquijada34.gh@gmail.com>`, autoría verificada con la API de GitHub), que
-  marcó **Q-032** como `[X] SÍ` y ya está aplicada y archivada; la consulta
-  `commits?author=JesusQuijada34` no devuelve ningún commit suyo posterior. En
-  este ciclo no hay marcas nuevas, así que no se aplica ninguna respuesta.
-- **Commit anterior procesado:** `26d058e`
-  (mantenimiento del ciclo 90, autor `openhands`; no aporta respuestas).
-  Último commit **del propietario** anterior: `71e50f7` (2026-11-26, autor
-  `JesusQuijada34`, autoría verificada), que marcó **Q-016** como
-  `[X, la B] SÍ` —la opción B: `create` exige `--force` para sobrescribir—,
-  aplicada en el sexagésimo primer ciclo.
-- **Último commit anterior del propietario:** `73dcdcd` (2026-11-26). Aprobó Q-015, Q-017, Q-018, Q-019, Q-020 y Q-021…Q-031, más las confirmaciones finales `F-001`…`F-006`, varias con instrucciones adicionales.
+- **Última revisión:** 2026-11-29 (nonagésimo noveno ciclo)
+- **Último commit de `CONFIRM.MD` procesado en este ciclo:** `501e5e0`
+  (2026-11-29, 17:33 UTC, autor `JesusQuijada34
+  <jesusquijada34.gh@gmail.com>`; `author.login = JesusQuijada34` verificado
+  con la API de GitHub, y el commit sólo toca este archivo). Trae siete
+  respuestas: Q-033 `[x] SÍ`, Q-034 `[X, A] SÍ`, Q-035 `[X, A] SÍ`,
+  Q-036 `[X, A] SÍ`, Q-037 `[X, Solo el rastreo de proyectos basado en los
+  fields] SÍ`, Q-038 `[X, B] SÍ` y Q-039 `[X, B] SÍ`. En este ciclo se aplican
+  **Q-033**, **Q-034 A** y **Q-035 A** (con Q-018); las otras cuatro quedan
+  aprobadas y pendientes de implementación.
+- **Commits anteriores procesados:** `f64c65f` (ciclo 97, autor
+  `openhands-agent`; sólo cabecera) y `0addecb` (2026-11-26,
+  `JesusQuijada34`), que marcó Q-032 y ya está aplicada.
 - **Único aprobador:** JesusQuijada34 (GitHub `JesusQuijada34`)
-- **Estado:** 7 preguntas pendientes de respuesta (Q-039, cómo avisa del segundo arranque la instancia única; Q-033, alcance restante de Q-012; Q-034, cómo instalar un `.iflapp` desde el updater de plantilla; Q-035, qué opción de Q-018 se aplica; Q-036, si se invierte también la superficie y el texto de las pestañas de Q-026, con la evidencia nueva de los issues #18, #20 y #21; Q-037, si se porta el método de compilación y rastreo de la 3.2.6 del issue #26; y Q-038, si el doble clic de la titlebar debe seguir maximizando antes del tercer gesto del modo inmersivo). El ciclo 98 corrige los avisos del asistente de creación de proyectos y de archivos MEXF sin tocar el motor: **R-4c9e1a72** (los títulos y mensajes de sobrescritura y de éxito se escribían en español en duro; ahora usan ocho claves `create.*` de los 14 catálogos); sólo cambian `packagemaker.py`, los catálogos, `tools/translations_curated.py` y su prueba. El ciclo 97 corrige la cabecera del explorador del editor (**R-3f7a9c21**) y traduce las etiquetas `editor.project`/`editor.no_project` (**R-1d4a7f36**) sin tocar el motor: sólo cambian `pmCodeEditor.py`, `tools/translations_curated.py`, los `lang/*.json` y una prueba nueva. El ciclo 96 corrige el diálogo «Abrir con…» sin tocar el motor: **R-6a1f3d82** (sus seis etiquetas llegaban a `tr()` como texto español y no existían en `lang/es.json`, así que sólo se veían traducidas cuando la traducción automática por red estaba activa; ahora usan el grupo `openwith.*` de los 14 catálogos, con las doce capas curadas, y reutilizan `common.cancel`/`common.error`); sólo cambian el diálogo, los catálogos, `tools/translations_curated.py` y su prueba. El ciclo 95 corrige el título del reporte de tirones sin tocar el motor: **R-4b7c2e19** (nombraba la primera fase medida —«fuente», 1,22 s— en lugar de la más lenta —«ventana», 10,32 s—, que es como llegó el issue #19; ahora `max(lags, key=lambda phase: phase.seconds)` elige la fase y de ella salen nombre y segundos); sólo cambian `lib/startup_timing.py` y su prueba. El ciclo 94 corrige el texto de los reportes automáticos sin tocar el motor: **R-9e7a4c25** (el issue de tirones del arranque, el de una excepción y el aviso de Qt se redactaban en español aunque la interfaz estuviera en otro idioma; ahora `startup.lag_*`, `startup.phase.*`, `crash.*` e `issue.uncaught*` salen del catálogo, con `report_telemetry.context_label()` como única fuente del mapa de contextos y la huella intacta); sólo cambian `lib/startup_timing.py`, `lib/crash_capture.py`, `lib/github_issue_reporter.py`, `lib/report_telemetry.py`, los 14 catálogos y las pruebas. El ciclo 93 corrige el formato del issue del reporte sin tocar el motor: **R-5b8d1c74** (los encabezados, la nota final, el comentario de repetición y el título de respaldo se escribían en español, y `app_version`/`os_version` decían «desconocida»; ahora `_label()` resuelve claves `issue.*` y `report_telemetry._display()` traduce el marcador sin alterar `fingerprint()`); sólo cambian `lib/github_issue_reporter.py`, `lib/report_telemetry.py`, los catálogos y su prueba. El ciclo 92 corrige un valor de la tabla del entorno del reporte sin tocar el motor: **R-4d7a2b93** (el tipo de distribución se escribía «código fuente» o «congelada» en español aunque la interfaz estuviera en otro idioma; ahora `report_telemetry._distribution_label()` resuelve `env.distribution_source`/`env.distribution_frozen` en los 14 catálogos); sólo cambian `lib/report_telemetry.py`, los catálogos y su prueba. El ciclo 91 corrige un defecto de la retraducción en vivo sin tocar el motor: **R-2c8e1f74** (al retraducir, una etiqueta construida con `tr(...).format(...)` pasaba a su plantilla cruda —la página Acerca de mostraba «Versión {version}»—; ahora `live_i18n.translated_text()` conserva el valor interpolado); sólo cambian `lib/live_i18n.py` y su prueba. El ciclo 90 corrige dos defectos de los mensajes traducidos sin tocar el motor: **R-4e9b7c21** (el estado del updater perdía el detalle del error en 12 idiomas) y **R-6f1a8d42** (dos avisos de validación mostraban la etiqueta con dos puntos dobles o la clave cruda del formulario); sólo cambian 12 catálogos, `tools/translations_curated.py`, `lib/blindcubeEngine/build_validation.py` y `lib/moonFixWizard.py`. El ciclo 89 corrige dos defectos del asistente de MoonFix sin tocar el motor: **R-7a5d3e18** (la ficha de una versión sucia mostraba la versión vacía porque leía `val` en vez de `old`) y **R-9d2c4f61** (la ventana no seguía el idioma elegido); sólo cambian `lib/moonFixWizard.py`, las 32 claves `wizard.*` de los 14 catálogos y `tools/translations_wizard.py`. El ciclo 88 convierte la página AIDE en un chatbot del repositorio (**R-8f2e5b13**, issue #23) sin tocar el motor: transcripción con burbujas, historial de turnos que viaja al proveedor, «Nueva conversación» y ajustes plegados; sólo cambian `lib/aide_page.py`, `lib/aide_backend.py` y los catálogos. El ciclo 87 amplía la ayuda de la aplicación con cinco temas nuevos (**interfaz**, **artefactos**, **nombres**, **entorno aislado** y **comandos**) en los 14 catálogos, sin tocar el motor: es contenido de `lib/help_page.py` y de `lang/*.json`. El ciclo 86 implementa **R-3d6a8f25** (instancia única, issue #25) sin tocar el motor: `lib/single_instance.py` toma un bloqueo del sistema operativo sobre un archivo (liberado por el kernel al morir el proceso) y `main()` lo exige al abrir la GUI o la TUI, nunca en los comandos del CLI. El ciclo 85 corrige **R-9b5d3e72** (borde del sidebar invisible en tema oscuro, issue #21) sin tocar el motor: sólo tokens y QSS del marco. El ciclo 84 mitigó en parte **R-6d1e4a83** (arranque con tirones, issue #19): el catálogo i18n se aplana una vez, los QSS se leen una vez y `git rev-parse` se consulta una vez por sesión; la fase «ventana» emite ahora `ventana_paginas`, `ventana_tema` y `ventana_landing` para el próximo reporte de Windows. El ciclo 83 corrige **R-4b8e2c76** (modo inmersivo: revelado de la titlebar, icono de salir y cobertura de la barra de tareas, issue #17) sin tocar el motor. El ciclo 82 corrige **R-5e9c1d87** (perfil duplicado y recuento de repositorios, issue #24) y registra los issues #17–#27. El ciclo 81 aplica **Q-029**: los campos del asistente (proveedor, endpoint, modelo, clave y contexto) ya se configuran en Configuración → AIDE, compartiendo almacén con la página. El ciclo 80 aplicó **Q-032**: el splash deja de ser una ventana propia a pantalla completa y pasa a ser un overlay hijo del área de contenido de la ventana principal, con el marco visible desde el primer fotograma y sin abrir ni cerrar ventanas adicionales. Quedan 11 aprobadas pendientes de implementación (Q-007, Q-011…Q-014, Q-018, Q-020, Q-023…Q-025, Q-028, Q-031, con confirmación final `F-002`, `F-004`, `F-005` y `F-006`; de Q-011 sólo queda pendiente la verificación en Windows del snap a media pantalla y Q-020 queda aplicada en parte); Q-026 queda aplicada en parte (sidebar) y el resto espera Q-036; Q-018 está aprobada pero **no se aplica** hasta elegir opción (Q-035); Q-008/F-003 aplicada en parte (splash de nivel superior, ahora sustituido por Q-032 en el arranque); Q-004/F-001, Q-015, Q-016, Q-017, Q-019, Q-021, Q-022, Q-027, Q-029, Q-030 y Q-032 aplicadas y archivadas; 11 aprobadas y aplicadas antes; 0 rechazadas.
+- **Estado:** **0 preguntas pendientes de respuesta**. Quedan 4 aprobaciones
+  nuevas por implementar (Q-036 A, Q-037 —sólo el rastreo de proyectos basado
+  en los fields—, Q-038 B y Q-039 B) más el backlog ya aprobado en ciclos
+  anteriores: Q-007/F-002, Q-008/F-003 (en parte), Q-011/F-004, Q-012/F-005
+  (sólo barra marquee y PushBox desde Q-033), Q-013/F-006 (en parte), Q-020,
+  Q-023, Q-024, Q-025, Q-026/Q-036, Q-028 y Q-031; Q-014 sigue aplazada por el
+  propietario. Archivadas en el Historial: Q-001…Q-006, Q-009, Q-010, Q-015,
+  Q-016, Q-017, Q-018, Q-019, Q-021, Q-022, Q-027, Q-029, Q-030, Q-032, Q-033,
+  Q-034 y Q-035; 0 rechazadas.
 
 Cómo responder: marca exactamente una casilla por bloque (`[x] SÍ` o `[ ] NO`)
 con un commit normal (sin force push). Solo se aplican las respuestas cuyo
@@ -108,6 +110,7 @@ no respondidas. El detalle técnico de cada punto vive en `bugs.md`
   R-9e2b4d17.)
 - **Respuesta del propietario (JesusQuijada34):** `[x] SÍ`  `[ ] NO`
 - **Estado:** aprobada el 2026-11-25 (commit `bba72d6`) y confirmada en **F-005** el 2026-11-26 (commit `73dcdcd`). El congelado que la motivaba (R-7c4a1e95) está corregido en el ciclo 69 sin hilo de escritura: `set_qss()` ya no reinstala hojas idénticas y el guardado baja de ~120 ms a ~5 ms. Quedan pendientes la barra marquee permanente y las notificaciones nativas (PushBox); el alcance restante se confirma en **Q-033**.
+- **Nota del ciclo 99 (Q-033 aplicada):** la parte de rendimiento queda cubierta **sin** hilo de escritura (R-7c4a1e95); del alcance de Q-012 sólo siguen pendientes la barra marquee permanente y las notificaciones nativas (PushBox).
 
 ### Q-013 — Actualizaciones silenciosas de parches de seguridad
 - **Tipo:** cambio de engine
@@ -143,31 +146,7 @@ no respondidas. El detalle técnico de cada punto vive en `bugs.md`
 - **Nota del propietario (commit `bba72d6`):** «si, reemplazando por completo el recuadro del sidebar"Contexto"»
 - **Estado:** aprobada el 2026-11-25 (commit `bba72d6`), pero **aplazada por el propietario** en `bugs.txt`: «lo de los eventos y ads no va todavia, queda como feature pendiente despues de que este libre, sin reportes, un release estable funcionando». No se implementa hasta que lo reactive; no requiere confirmación final nueva.
 
-### Q-018 — El build del CLI no valida `details.xml` y adivina la versión
-- **Tipo:** cambio de engine (comportamiento del build headless)
-- **Fecha:** 2026-11-25
-- **Qué se propone:** la interfaz bloquea la creación y la compilación con
-  `validate_build_fields`, pero `packagemaker.py --buildthis` no valida
-  `details.xml`. Auditado en el cuadragésimo noveno ciclo: con
-  `<version></version>` el build **termina con éxito**, empaqueta
-  `Influent.demo.v1.0-…` (el motor cae a `v1.0` en silencio) y deja dentro del
-  paquete un `details.xml` con la versión vacía, con lo que el `updater.py` del
-  paquete compara contra una versión vacía. Se propone aplicar la misma puerta
-  estricta en el build headless: `[ERROR]` + código 1, o —si se prefiere no
-  romper scripts— un aviso `[WARN]` y seguir compilando con la versión
-  normalizada. Indica en la respuesta cuál de las dos opciones quieres.
-- **Archivos/componentes afectados:** `lib/cliHandler.py` (rama de build),
-  `packagemaker.py` (`--buildthis`), `lib/blindcubeEngine/BuildThread.py`,
-  `lib/blindcubeEngine/build_validation.py`, `tests/test_build_validation.py`.
-- **Riesgo y efectos secundarios:** cambia el resultado de un comando existente;
-  los scripts que compilan proyectos con metadatos incompletos dejarían de
-  funcionar (opción dura) o seguirían funcionando con un aviso (opción blanda).
-  No toca el nombre canónico ni las plantillas. Riesgo medio.
-- **Respuesta del propietario (JesusQuijada34):** `[x] SÍ`  `[ ] NO`
-- **Estado:** aprobada el 2026-11-26 (commit `73dcdcd`, autoría verificada); pendiente de implementación.
-
 ### Q-020 — Traducir toda la interfaz al cambiar de idioma
-
 - **Tipo:** cambio de engine (UI)
 - **Fecha:** 2026-11-25
 - **Qué se propone:** el reporte del propietario confirma que al cambiar de
@@ -197,7 +176,6 @@ no respondidas. El detalle técnico de cada punto vive en `bugs.md`
   clave y lo retraduce en el sitio; `apply_ui_language()` lo invoca al final.
   El bug R-8a3f1c72 queda resuelto con esta implementación.
 - **Estado:** aprobada el 2026-11-26 (commit `73dcdcd`); la opción A ya se aplicó sin reconstruir páginas (ciclos 58 y 59) y falta completar los textos que siguen sin traducir.
-
 
 ### Q-023 — Conectar proyectos a repositorios de GitHub y extensión CloudCube
 - **Tipo:** cambio de engine
@@ -263,6 +241,7 @@ no respondidas. El detalle técnico de cada punto vive en `bugs.md`
 - **Estado:** aprobada el 2026-11-26 (commit `73dcdcd`, autoría verificada);
   aplicada en parte en el ciclo 75 (sidebar); superficie/texto de pestañas a la
   espera de Q-036.
+- **Nota del ciclo 99:** Q-036 quedó respondida con la **opción A** el 2026-11-29 (commit `501e5e0`): hay que invertir también la superficie de las pestañas y refactorizar los ~40 estilos de texto; pendiente de implementación.
 
 ### Q-028 — Librería de paneles y pestañas verticales con action bar propia
 - **Tipo:** cambio de engine
@@ -303,64 +282,6 @@ no respondidas. El detalle técnico de cada punto vive en `bugs.md`
 - **Nota del propietario (commit `73dcdcd`):** «eso si, tienes razon, porque pueden meter virus de extraccion de datos y fuga, se puede comprometer el programa, tienes que sandboxear las dlls que tienen codigo sospechoso y restringir llamadas a exposiciones de llaves y credenciales del sistema, por ejemplo saber la api de una persona y enviarla a un servidor, debes de ser cuidadoso hasta con los disfraces, de igual se haran parches a la base de datos impulsada por usuarios, para mantener la base limpia y fuerte frente a codigos maliciosos, o tambien ayudarse de un antivirus, aunque antivirus no sabe la base exacta de una fuga de datos»
 - **Estado:** aprobada el 2026-11-26 (commit `73dcdcd`) con la instrucción de sandboxear las DLL sospechosas y restringir el acceso a claves y credenciales del sistema; pendiente de implementación.
 
-
-### Q-033 — Alcance restante de Q-012 sin hilo de guardado (R-7c4a1e95)
-- **Tipo:** mejora (ajuste de alcance de Q-012)
-- **Fecha:** 2026-11-27
-- **Qué se propone:** Q-012 incluía mover el guardado de ajustes a un hilo
-  aparte. La medición del ciclo 69 muestra que `PMDataStore.save()` tarda
-  **0,5 ms** y guardar una ruta **1,7 ms**: el bloqueo de ~120 ms era
-  `set_qss()` reinstalando hojas idénticas, ya corregido en R-7c4a1e95
-  (`tests/test_settings_save_repolish.py`). Se propone dar por cubierta la parte
-  de rendimiento de Q-012 **sin** añadir un hilo de escritura (evita las carreras
-  sobre `pm.data` que la propia ficha advertía) y dejar pendientes sólo la barra
-  marquee permanente y las notificaciones nativas (PushBox).
-- **Archivos/componentes afectados:** ninguno nuevo; se retiraría del alcance de
-  Q-012 el guardado en `packagemaker.py` y `lib/pm_data.py`.
-- **Riesgo y efectos secundarios:** ninguno funcional. Mantener el hilo no
-  aporta latencia perceptible y conserva el riesgo de escritura concurrente.
-- **Respuesta del propietario (JesusQuijada34):** `[x] SÍ`  `[ ] NO`
-
-
-### Q-034 — Cómo instalar un `.iflapp` desde el updater de los proyectos
-- **Tipo:** cambio de engine (plantillas y empaquetado)
-- **Fecha:** 2026-11-27
-- **Qué se propone:** el `updater.py` de la plantilla sólo extrae `.zip`; las
-  releases de PackageMaker son contenedores `.iflapp` v2, así que el updater
-  nunca ha podido aplicar una actualización (R-7f2b9c41). Elige una opción:
-  - **A)** copiar a cada proyecto un lector del contenedor, de biblioteca
-    estándar, generado desde `lib/blindcubeEngine/iflapp_format.py` (como ya se
-    hace con `lib/splash_bootloader.py`) y con una prueba que compare ambos.
-  - **B)** dejar `.zip` como único formato y documentar que las actualizaciones
-    se aplican con el updater de PackageMaker.
-  - **C)** que la plantilla invoque el instalador de PackageMaker si está
-    disponible y, si no, avise con un mensaje claro.
-- **Archivos/componentes afectados:** `src/templates/project/updater.py.template`,
-  `lib/blindcubeEngine/iflapp_format.py`, `lib/makeselfEngine/templates.py`,
-  `lib/blindcubeEngine/BuildThread.py`, `tests/`.
-- **Riesgo y efectos secundarios:** la opción A duplica dentro de cada proyecto
-  código sensible (verificación HMAC y descifrado), con el riesgo de que
-  divergan; la C depende de que PackageMaker esté instalado en la máquina; la B
-  no arregla nada, sólo documenta la limitación. Riesgo medio.
-- **Respuesta del propietario (JesusQuijada34):** `[X, A] SÍ`  `[ ] NO` (indica A, B o C en una nota)
-
-### Q-035 — Q-018: ¿bloqueo duro o aviso en el build headless?
-- **Tipo:** aclaración de una aprobación existente (Q-018)
-- **Fecha:** 2026-11-27
-- **Qué se propone:** Q-018 quedó marcada `[x] SÍ`, pero su ficha ofrecía dos
-  opciones y no se indicó cuál; no se aplica una aprobación ambigua. Elige:
-  - **A (duro):** `--buildthis` aborta con `[ERROR]` y código 1 si
-    `details.xml` no pasa `validate_build_fields`.
-  - **B (blando):** avisa en stderr con `[WARN]`, normaliza la versión y sigue
-    compilando (no rompe scripts existentes).
-- **Archivos/componentes afectados:** `lib/cliHandler.py`,
-  `packagemaker.py` (`--buildthis`),
-  `lib/blindcubeEngine/build_validation.py`, `tests/test_build_validation.py`.
-- **Riesgo y efectos secundarios:** la opción A rompe los scripts que compilan
-  proyectos con metadatos incompletos; la B deja pasar paquetes con metadatos
-  corregidos en silencio. Riesgo medio.
-- **Respuesta del propietario (JesusQuijada34):** `[X, A] SÍ`  `[ ] NO` (indica A o B en una nota)
-
 ### Q-036 — Q-026: ¿se invierte también la superficie y el texto de las pestañas?
 - **Tipo:** aclaración de una aprobación existente (Q-026)
 - **Fecha:** 2026-11-27
@@ -395,6 +316,7 @@ no respondidas. El detalle técnico de cada punto vive en `bugs.md`
   la opción C ya descartada. Para arreglar el #18 hay que hacer A (o dejar B y
   cerrar el #18 como «no aplicable»); confirma cuál.
 - **Respuesta del propietario (JesusQuijada34):** `[X, A] SÍ`  `[ ] NO` (indica A, B o C en una nota)
+- **Estado:** aprobada con la **opción A** el 2026-11-29 (commit `501e5e0`, autoría verificada con la API de GitHub); pendiente de implementación en un ciclo propio por ser un cambio visual amplio.
 
 ### Q-037 — Portar el método de compilación y rastreo de proyectos de la 3.2.6 (issue #26)
 - **Tipo:** cambio de engine
@@ -421,6 +343,7 @@ no respondidas. El detalle técnico de cada punto vive en `bugs.md`
   fallo no se puede reproducir ni comparar. Requiere que el propietario adjunte
   la versión 3.2.6 (o los módulos exactos) y el error observado.
 - **Respuesta del propietario (JesusQuijada34):** `[X, Solo el rastreo de proyectos basado en los fields] SÍ`  `[ ] NO`
+- **Estado:** aprobada **sólo** para el rastreo de proyectos basado en los fields el 2026-11-29 (commit `501e5e0`, autoría verificada con la API de GitHub). Sigue bloqueada: hace falta la versión 3.2.6 o sus módulos de rastreo y una traza del fallo; el método de compilación no se sustituye.
 
 ### Q-038 — El doble clic de la titlebar maximiza antes del tercer gesto
 - **Tipo:** cambio de engine
@@ -447,7 +370,7 @@ no respondidas. El detalle técnico de cada punto vive en `bugs.md`
   tirón; **A** no corrige la percepción del reporte. Ninguna de las dos toca
   compilación, empaquetado ni blindaje.
 - **Respuesta del propietario (JesusQuijada34):** `[X, B] SÍ`  `[ ] NO`
-
+- **Estado:** aprobada con la **opción B** (retrasar ~300 ms el maximizado del doble clic) el 2026-11-29 (commit `501e5e0`, autoría verificada con la API de GitHub); pendiente de implementación y de verificación visual en Windows.
 
 ### Q-039 — Cómo avisa del segundo arranque la instancia única (issue #25)
 - **Tipo:** mejora
@@ -487,6 +410,7 @@ La regla de mantenimiento exige una confirmación final, indicando exactamente
 qué comportamiento cambiará, antes de tocar el engine. Estos cinco puntos ya
 tienen tu `SÍ` del commit `bba72d6`; marca `SÍ` sólo si quieres que se
 implementen tal como se describen. Sin esta marca no se modifica el engine.
+- **Estado:** aprobada con la **opción B** (traer al frente la ventana ya abierta mediante un canal entre procesos) el 2026-11-29 (commit `501e5e0`, autoría verificada con la API de GitHub); pendiente de implementación y de prueba en Windows.
 
 ### F-002 — Q-007: reorganizar `lib/` por motores y renombrar a GlassCube
 
@@ -551,6 +475,122 @@ implementen tal como se describen. Sin esta marca no se modifica el engine.
 ---
 
 ## Historial
+
+### Q-018 — El build del CLI no valida `details.xml` y adivina la versión
+- **Tipo:** cambio de engine (comportamiento del build headless)
+- **Fecha:** 2026-11-25
+- **Qué se propone:** la interfaz bloquea la creación y la compilación con
+  `validate_build_fields`, pero `packagemaker.py --buildthis` no valida
+  `details.xml`. Auditado en el cuadragésimo noveno ciclo: con
+  `<version></version>` el build **termina con éxito**, empaqueta
+  `Influent.demo.v1.0-…` (el motor cae a `v1.0` en silencio) y deja dentro del
+  paquete un `details.xml` con la versión vacía, con lo que el `updater.py` del
+  paquete compara contra una versión vacía. Se propone aplicar la misma puerta
+  estricta en el build headless: `[ERROR]` + código 1, o —si se prefiere no
+  romper scripts— un aviso `[WARN]` y seguir compilando con la versión
+  normalizada. Indica en la respuesta cuál de las dos opciones quieres.
+- **Archivos/componentes afectados:** `lib/cliHandler.py` (rama de build),
+  `packagemaker.py` (`--buildthis`), `lib/blindcubeEngine/BuildThread.py`,
+  `lib/blindcubeEngine/build_validation.py`, `tests/test_build_validation.py`.
+- **Riesgo y efectos secundarios:** cambia el resultado de un comando existente;
+  los scripts que compilan proyectos con metadatos incompletos dejarían de
+  funcionar (opción dura) o seguirían funcionando con un aviso (opción blanda).
+  No toca el nombre canónico ni las plantillas. Riesgo medio.
+- **Respuesta del propietario (JesusQuijada34):** `[x] SÍ`  `[ ] NO`
+- **Decisión:** aprobada el 2026-11-26 (commit `73dcdcd`, autoría verificada);
+  la opción se fijó en **Q-035 A** (bloqueo duro) el 2026-11-29 (commit
+  `501e5e0`, autoría verificada con la API de GitHub).
+- **Aplicada:** nonagésimo noveno ciclo (2026-11-29) — `lib/cliHandler.py`
+  (`_validate_compiler_metadata`) y `tests/test_build_validation.py`.
+- **Resultado:** las dos rutas headless (`--buildthis` y `compile`) llaman a
+  `validate_build_fields` antes de crear el compilador. Un campo vacío, una
+  versión sin números o un formato inválido imprimen
+  `[ERROR] Metadatos de proyecto no válidos:` con el detalle y salen con
+  código 1 sin compilar nada.
+- **Sin cambios de motor:** no toca compilación, empaquetado ni blindaje; sólo
+  la puerta de validación del CLI.
+
+### Q-033 — Alcance restante de Q-012 sin hilo de guardado (R-7c4a1e95)
+- **Tipo:** mejora (ajuste de alcance de Q-012)
+- **Fecha:** 2026-11-27
+- **Qué se propone:** Q-012 incluía mover el guardado de ajustes a un hilo
+  aparte. La medición del ciclo 69 muestra que `PMDataStore.save()` tarda
+  **0,5 ms** y guardar una ruta **1,7 ms**: el bloqueo de ~120 ms era
+  `set_qss()` reinstalando hojas idénticas, ya corregido en R-7c4a1e95
+  (`tests/test_settings_save_repolish.py`). Se propone dar por cubierta la parte
+  de rendimiento de Q-012 **sin** añadir un hilo de escritura (evita las carreras
+  sobre `pm.data` que la propia ficha advertía) y dejar pendientes sólo la barra
+  marquee permanente y las notificaciones nativas (PushBox).
+- **Archivos/componentes afectados:** ninguno nuevo; se retiraría del alcance de
+  Q-012 el guardado en `packagemaker.py` y `lib/pm_data.py`.
+- **Riesgo y efectos secundarios:** ninguno funcional. Mantener el hilo no
+  aporta latencia perceptible y conserva el riesgo de escritura concurrente.
+- **Respuesta del propietario (JesusQuijada34):** `[x] SÍ`  `[ ] NO`
+- **Decisión:** aprobada el 2026-11-29 (commit `501e5e0`, autoría verificada con
+  la API de GitHub).
+- **Aplicada:** nonagésimo noveno ciclo (2026-11-29) — sólo documentación
+  (`CONFIRM.MD`, `bugs.md`, `CHANGELOG.md`).
+- **Resultado:** la parte de rendimiento de Q-012 queda cubierta por
+  R-7c4a1e95 **sin** hilo de escritura; del alcance de Q-012 sólo siguen
+  pendientes la barra marquee permanente y las notificaciones nativas
+  (PushBox). No se añade ningún hilo sobre `pm.data`.
+
+### Q-034 — Cómo instalar un `.iflapp` desde el updater de los proyectos
+- **Tipo:** cambio de engine (plantillas y empaquetado)
+- **Fecha:** 2026-11-27
+- **Qué se propone:** el `updater.py` de la plantilla sólo extrae `.zip`; las
+  releases de PackageMaker son contenedores `.iflapp` v2, así que el updater
+  nunca ha podido aplicar una actualización (R-7f2b9c41). Elige una opción:
+  - **A)** copiar a cada proyecto un lector del contenedor, de biblioteca
+    estándar, generado desde `lib/blindcubeEngine/iflapp_format.py` (como ya se
+    hace con `lib/splash_bootloader.py`) y con una prueba que compare ambos.
+  - **B)** dejar `.zip` como único formato y documentar que las actualizaciones
+    se aplican con el updater de PackageMaker.
+  - **C)** que la plantilla invoque el instalador de PackageMaker si está
+    disponible y, si no, avise con un mensaje claro.
+- **Archivos/componentes afectados:** `src/templates/project/updater.py.template`,
+  `lib/blindcubeEngine/iflapp_format.py`, `lib/makeselfEngine/templates.py`,
+  `lib/blindcubeEngine/BuildThread.py`, `tests/`.
+- **Riesgo y efectos secundarios:** la opción A duplica dentro de cada proyecto
+  código sensible (verificación HMAC y descifrado), con el riesgo de que
+  divergan; la C depende de que PackageMaker esté instalado en la máquina; la B
+  no arregla nada, sólo documenta la limitación. Riesgo medio.
+- **Respuesta del propietario (JesusQuijada34):** `[X, A] SÍ`  `[ ] NO` (indica A, B o C en una nota)
+- **Decisión:** aprobada con la **opción A** (`[X, A] SÍ`) el 2026-11-29
+  (commit `501e5e0`, autoría verificada con la API de GitHub).
+- **Aplicada:** nonagésimo noveno ciclo (2026-11-29) — `lib/makeselfEngine/templates.py`,
+  `src/templates/project/updater.py.template` y
+  `tests/test_template_updater_iflapp.py`.
+- **Resultado:** cada proyecto nuevo (y cada reparación que lo eche en falta)
+  recibe `iflapp_format.py`, el mismo lector de biblioteca estándar con el que
+  PackageMaker empaqueta y verifica los contenedores, así que cabecera, firma y
+  cifrado no pueden divergir. `updater.py --install` acepta `.iflapp` v2 (con
+  `--password` si está cifrado) y conserva el ZIP histórico; un contenedor
+  corrupto se rechaza con `ERROR` y código 1. Cuatro pruebas nuevas ejecutan el
+  updater real de un proyecto creado con las plantillas.
+- **Sin cambios de motor:** no toca la compilación ni el blindaje; sólo el
+  updater que se copia a los proyectos.
+
+### Q-035 — Q-018: ¿bloqueo duro o aviso en el build headless?
+- **Tipo:** aclaración de una aprobación existente (Q-018)
+- **Fecha:** 2026-11-27
+- **Qué se propone:** Q-018 quedó marcada `[x] SÍ`, pero su ficha ofrecía dos
+  opciones y no se indicó cuál; no se aplica una aprobación ambigua. Elige:
+  - **A (duro):** `--buildthis` aborta con `[ERROR]` y código 1 si
+    `details.xml` no pasa `validate_build_fields`.
+  - **B (blando):** avisa en stderr con `[WARN]`, normaliza la versión y sigue
+    compilando (no rompe scripts existentes).
+- **Archivos/componentes afectados:** `lib/cliHandler.py`,
+  `packagemaker.py` (`--buildthis`),
+  `lib/blindcubeEngine/build_validation.py`, `tests/test_build_validation.py`.
+- **Riesgo y efectos secundarios:** la opción A rompe los scripts que compilan
+  proyectos con metadatos incompletos; la B deja pasar paquetes con metadatos
+  corregidos en silencio. Riesgo medio.
+- **Respuesta del propietario (JesusQuijada34):** `[X, A] SÍ`  `[ ] NO` (indica A o B en una nota)
+- **Decisión:** aprobada con la **opción A** (`[X, A] SÍ`) el 2026-11-29
+  (commit `501e5e0`, autoría verificada con la API de GitHub).
+- **Aplicada:** nonagésimo noveno ciclo (2026-11-29) — ver **Q-018** en este
+  mismo Historial.
 
 ### Q-032 — Splash dentro de la ventana principal, estilo UWP (issue #15)
 - **Decisión:** aprobada el 2026-11-26 (commit `0addecb`, autoría verificada con

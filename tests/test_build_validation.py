@@ -80,6 +80,34 @@ def test_canonical_version_normalizes_to_base_for_the_build():
     assert ProjectNameFormatter.normalize_version_base("3.2.7-26.05-20.13") == "3.2.7"
 
 
+class _Compiler:
+    def __init__(self, **metadata):
+        self.metadata = metadata
+
+
+def test_headless_build_aborts_on_invalid_metadata(capsys):
+    """Q-035 (opción A): el build del CLI no compila metadatos inválidos."""
+    from lib.cliHandler import _validate_compiler_metadata
+
+    compiler = _Compiler(publisher="Influent", app="demo", version="1.0-26.11")
+    with pytest.raises(SystemExit) as ctx:
+        _validate_compiler_metadata(compiler, "Linux")
+    assert ctx.value.code == 1
+    assert "[ERROR] Metadatos de proyecto no válidos" in capsys.readouterr().out
+
+
+def test_headless_build_accepts_canonical_metadata():
+    from lib.cliHandler import _validate_compiler_metadata
+
+    compiler = _Compiler(
+        publisher="Influent",
+        app="demo",
+        version="v1.0-26.11-22.00",
+        platform="Danenone",
+    )
+    _validate_compiler_metadata(compiler, "Linux")
+
+
 @pytest.mark.parametrize("version", ["abc", "uno", "1.x", "v", "-1"])
 def test_non_numeric_versions_are_rejected(version):
     assert fields(validate("influent", "mycoolapp", version)) == ["version"]

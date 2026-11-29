@@ -1,20 +1,17 @@
 # Cola de bugs y reportes — Influent Package Maker
 
-Última actualización: 2026-11-29 (ciclo 98: sin respuestas nuevas del
-propietario en `CONFIRM.MD` —su último commit sigue siendo `0addecb`— y sin
-reportes externos nuevos; los cinco bugs abiertos siguen bloqueados por
-decisiones suyas o por falta de evidencia de Windows. El ciclo corrigió
-**R-4c9e1a72**: el asistente de creación de proyectos y de archivos MEXF abría
-sus avisos de sobrescritura y de éxito con texto español en duro, así que con la
-interfaz en otro idioma esos diálogos no se traducían. Ahora usan ocho claves
-`create.*` en los catorce catálogos; sólo cambian `packagemaker.py`,
-`tools/translations_curated.py`, `lang/*.json` y la prueba del asistente. Se
-archiva en `docs/bugs_resueltos.md` y en el changelog, no entra en esta cola.
-Siguen pendientes los casos bloqueados:
-**R-6d1e4a83** espera el desglose real de Windows, **R-7e3a1b95** está
-bloqueado por la coreografía de Q-032, **R-6c2e4d91** espera Q-038,
-**R-2f9b7c14** espera Q-036 y **R-7f2b9c41** espera Q-034. El issue #27
-(cuenta externa) sigue preparado, sin push, hasta que lo revise el propietario.
+Última actualización: 2026-11-29 (ciclo 99: el propietario respondió siete
+preguntas en `CONFIRM.MD` —commit `501e5e0`, autoría verificada con la API de
+GitHub—: Q-033 `SÍ`, Q-034 A, Q-035 A, Q-036 A, Q-037 sólo rastreo por fields,
+Q-038 B y Q-039 B. Este ciclo aplica **Q-033**, **Q-034 A** y **Q-035 A** (con
+Q-018) y deja Q-036 A, Q-037, Q-038 B y Q-039 B aprobadas y pendientes.
+**R-7f2b9c41** queda resuelto: cada proyecto recibe `iflapp_format.py`, el mismo
+lector de biblioteca estándar que usa PackageMaker, y `updater.py --install`
+acepta `.iflapp` v2 (con `--password` si está cifrado) además del ZIP histórico.
+**R-7c4b9e36** sigue bloqueado: Q-037 aprueba sólo el rastreo por fields y falta
+la 3.2.6. Los demás bugs siguen bloqueados por evidencia de Windows o por la
+coreografía de Q-032. El issue #27 (cuenta externa) sigue preparado, sin push,
+hasta que lo revise el propietario.
 Fuente: [issue #4 — Backlog de Reportes Técnicos](https://github.com/JesusQuijada34/packagemaker/issues/4),
 [issue #11](https://github.com/JesusQuijada34/packagemaker/issues/11),
 [issue #13](https://github.com/JesusQuijada34/packagemaker/issues/13),
@@ -34,63 +31,36 @@ viven en `CONFIRM.MD`, que es la única autoridad para responderlas.
 | ID | Tipo | Prioridad | Estado |
 |---|---|---|---|
 | R-7e3a1b95 | Bug — el splash no aparece primero: la ventana se pinta antes (issue #17) | Alta | Bloqueado: orden de Q-032; falta captura de Windows |
-| R-6c2e4d91 | Bug — la titlebar se maximiza en el segundo gesto del triple clic (issue #17) | Media | Pendiente de decisión (Q-038) |
-| R-2f9b7c14 | Bug — el tema claro no se aplica al contenido (issue #18) | Alta | Diagnosticado; alcance en Q-036 |
+| R-6c2e4d91 | Bug — la titlebar se maximiza en el segundo gesto del triple clic (issue #17) | Media | Aprobado Q-038 B; pendiente de implementación |
+| R-2f9b7c14 | Bug — el tema claro no se aplica al contenido (issue #18) | Alta | Aprobado Q-036 A; pendiente de implementación |
 | R-6d1e4a83 | Bug — arranque con tirones: 10,3 s en la fase «ventana» (issue #19) | Alta | Mitigado en parte (ciclo 84); falta desglose de Windows |
-| R-7f2b9c41 | Bug — el updater de los proyectos no puede instalar un `.iflapp` | Alta | Pendiente de decisión (Q-034) |
-| R-4c8a2f61 | Mejora — pestañas con color invertido por tema (issue #20) | Media | Depende de Q-036 |
-| R-5a7d2f16 | Mejora — fondo translúcido y colores de pestañas por tema | Media | Aplicada en parte (sidebar, R-8f4b2d61); falta superficie/texto de pestañas (Q-036) |
+| R-4c8a2f61 | Mejora — pestañas con color invertido por tema (issue #20) | Media | Aprobado Q-036 A; pendiente de implementación |
+| R-5a7d2f16 | Mejora — fondo translúcido y colores de pestañas por tema | Media | Aplicada en parte (sidebar, R-8f4b2d61); superficie/texto aprobados en Q-036 A |
 | R-3c8e4b72 | Mejora — faltan ajustes en Configuración | Baja | Pendiente (mejora sin pregunta) |
 | R-0b8d2c47 | Documentación — README con capturas e instalación (issue #27) | Baja | Reporte externo; espera revisión del propietario |
-| R-7c4b9e36 | Cambio de engine — método de compilación y rastreo de la 3.2.6 (issue #26) | Alta | Pendiente de aprobación (Q-037) |
+| R-7c4b9e36 | Cambio de engine — método de compilación y rastreo de la 3.2.6 (issue #26) | Alta | Q-037 aprueba sólo el rastreo por fields; bloqueado sin la 3.2.6 |
 | R-9a4e2c83 | Cambio de engine — GitHub y CloudCube (issue #11) | Media | Aprobado Q-023; pendiente de implementación |
 | R-5f1b8d24 | Cambio de engine — updater como extensión (issue #11) | Media | Aprobado Q-024; pendiente de implementación |
 | R-8e6a3c15 | Cambio de engine — Leviathan y action bar como control (issue #11) | Media | Aprobado Q-025; pendiente de implementación |
 | R-9c3f5a28 | Cambio de engine — librería de paneles y pestañas (issue #14) | Media | Aprobado Q-028; pendiente de implementación |
 | R-3b7e2d94 | Cambio de engine — addons en `lib/addons/` y DLL (issue #14) | Media | Aprobado Q-031; pendiente de implementación |
 
-**15 entradas en la cola**: 5 bugs (R-6d1e4a83
-mitigado en parte, a la espera del desglose de Windows; R-7e3a1b95 bloqueado por
-la coreografía de Q-032), 3 mejoras, 1 tarea de documentación externa y 6
-cambios de engine (5 aprobados y pendientes, más R-7c4b9e36 que espera Q-037).
-R-1d4a7f36 (etiquetas del editor sin traducir) se retira en este mismo ciclo:
-resuelta y probada junto con R-3f7a9c21. R-8f2e5b13 (AIDE como chatbot,
-issue #23) se retiró en el ciclo 96 y R-1a7c6d94 (temas de ayuda) en el 87.
-Q-013 sigue «aplicada en parte»: la consulta y el aviso de parches ya están en
-`main`; la descarga y la aplicación siguen pendientes. El reparto de Q-013/Q-026
-no cambia: el tema claro y las pestañas dependen del alcance que fije el
-propietario en Q-036. Siguen archivados Q-029 (AIDE en Configuración), Q-030
-(perfil como extensión), Q-022 (addons), Q-021 (ayuda), Q-027 (splash mínimo),
-Q-019 (entorno aislado) y Q-032 (splash dentro de la ventana).
+**14 entradas en la cola**: 4 bugs (R-6d1e4a83 mitigado en parte, a la espera
+del desglose de Windows; R-7e3a1b95 bloqueado por la coreografía de Q-032;
+R-6c2e4d91 y R-2f9b7c14 con la opción ya aprobada y pendientes de implementar),
+3 mejoras, 1 tarea de documentación externa y 6 cambios de engine (5 aprobados y
+pendientes, más R-7c4b9e36, que sólo tiene aprobado el rastreo por fields).
+R-7f2b9c41 (el updater no instalaba `.iflapp`) se retira en este mismo ciclo:
+resuelto con Q-034 A y probado. Q-018 y Q-035 se archivan con Q-035 A aplicada;
+Q-033 se archiva como ajuste de alcance de Q-012 (sin hilo de guardado). Q-013
+sigue «aplicada en parte»: la consulta y el aviso de parches ya están en `main`;
+la descarga y la aplicación siguen pendientes. Q-026 queda aplicada en parte
+(sidebar) y Q-036 A fija el resto, pendiente de implementación. Siguen
+archivados Q-029 (AIDE en Configuración), Q-030 (perfil como extensión), Q-022
+(addons), Q-021 (ayuda), Q-027 (splash mínimo), Q-019 (entorno aislado) y Q-032
+(splash dentro de la ventana).
 
 ## Bugs pendientes
-
-### R-7f2b9c41 — El updater de los proyectos no puede instalar un `.iflapp`
-
-- **Usuario:** auditoría interna de mantenimiento (ciclo 70, al implementar
-  Q-017); no hay reporte externo.
-- **Fecha del reporte:** 2026-11-27
-- **Prioridad:** Alta.
-- **Descripción:** el `updater.py` que se copia a cada proyecto descarga el
-  artefacto de la release y lo trata como un ZIP. Las releases de PackageMaker
-  son contenedores `.iflapp` v2 (cabecera `IFLAPP2\0`), así que la extracción
-  falla siempre y el updater nunca ha podido aplicar una actualización.
-- **Pasos para reproducirlo:** crear un proyecto con las plantillas, generar un
-  paquete con `pack_iflapp()` y ejecutar
-  `python updater.py --install <paquete>.iflapp`; responde
-  `ERROR: el paquete no es un .zip …` y código 1.
-- **Evidencia:** el contenedor empieza por `IFLAPP2\x00\x00` y
-  `zipfile.ZipFile()` lanza `BadZipFile: File is not a zip file`; el mismo
-  fallo tenía el antiguo `InstallerWorker` al descomprimir la descarga.
-- **Causa raíz:** la plantilla no incluye lector del contenedor `.iflapp` y
-  `lib/blindcubeEngine/iflapp_format.py` no se copia a los proyectos, así que
-  no puede leer la carga útil (TAR + LZMA, opcionalmente cifrada).
-- **Estado:** pendiente de decisión del propietario (**Q-034** en
-  `CONFIRM.MD`): lector embebido en la plantilla, delegar en el updater de
-  PackageMaker o dejar `.zip` como único formato documentado.
-- **Solución aplicada:** ninguna todavía. El CLI de Q-017 ya informa del
-  formato no soportado en vez de fallar con un traceback.
-- **Commit / fecha de resolución:** —
 
 ### R-7e3a1b95 — El splash no aparece primero (issue #17)
 
@@ -142,8 +112,10 @@ Q-019 (entorno aislado) y Q-032 (splash dentro de la ventana).
   retrasarlo hasta confirmar que no hay un tercer gesto.
 - **Pasos para reproducirlo:** tres clics seguidos sobre la titlebar y observar
   el maximizado que ocurre tras el segundo.
-- **Estado:** pendiente de la decisión del propietario (**Q-038** en
-  `CONFIRM.MD`): mantener el doble clic nativo o retrasar el maximizado.
+- **Estado:** aprobado con la **opción B** (Q-038, 2026-11-29, commit
+  `501e5e0`): retrasar ~300 ms el maximizado del doble clic para confirmar que
+  no llega un tercer gesto. Pendiente de implementación y de verificación
+  visual en Windows.
 - **Solución aplicada:** ninguna todavía.
 - **Commit / fecha de resolución:** —
 
@@ -165,8 +137,10 @@ Q-019 (entorno aislado) y Q-032 (splash dentro de la ventana).
   los títulos invisibles (visto en captura).
 - **Causa raíz:** dos capas de estilo sin tema: la superficie del stack y los
   estilos de página en línea.
-- **Estado:** diagnosticado; el alcance (qué superficies y textos se invierten)
-  se decide en **Q-036**. No se toca hasta la respuesta del propietario.
+- **Estado:** aprobado con la **opción A** (Q-036, 2026-11-29, commit
+  `501e5e0`): invertir la superficie de las pestañas y refactorizar los ~40
+  estilos de texto a tokens por tema. Pendiente de implementación en un ciclo
+  propio por ser un cambio visual amplio.
 - **Solución aplicada:** ninguna todavía.
 - **Commit / fecha de resolución:** —
 
@@ -220,10 +194,11 @@ Q-019 (entorno aislado) y Q-032 (splash dentro de la ventana).
   transparencia (0,3–0,5) combinado con el blur; sidebar blanco translúcido y
   pestañas gris claro con texto gris en modo claro, invertido en oscuro.
 - **Estado:** **Aplicada en parte** (Q-026). El sidebar ya pinta su fondo
-  translúcido por tema con el arreglo R-8f4b2d61. La inversión de la superficie
-  de las pestañas queda pendiente de Q-036: los ~40 estilos de
-  `lib/fluent_theme.py` llevan `color:white` y una superficie clara dejaría el
-  texto invisible (comprobado en captura offscreen).
+  translúcido por tema con el arreglo R-8f4b2d61. Q-036 quedó aprobada con la
+  **opción A** el 2026-11-29 (commit `501e5e0`): falta invertir la superficie de
+  las pestañas y refactorizar los ~40 estilos de `lib/fluent_theme.py` que
+  llevan `color:white` (una superficie clara sin ese cambio deja el texto
+  invisible).
 - **Archivos:** `lib/design_tokens.py`, `source/qss/*`, `lib/fluent_theme.py`,
   `packagemaker.py`, `tests/`.
 - **Solución aplicada:** `SIDEBAR_BG = rgba(28,28,30,0.45)`,
@@ -250,8 +225,8 @@ Q-019 (entorno aislado) y Q-032 (splash dentro de la ventana).
 - **Prioridad:** Media.
 - **Descripción:** si el sidebar es blanco en modo claro, las pestañas deben
   ser blancas con texto oscuro; en oscuro, al contrario.
-- **Estado:** depende de **Q-036**, que fija el alcance de la inversión de
-  superficie y texto (R-5a7d2f16).
+- **Estado:** aprobado con la **opción A** de **Q-036** (2026-11-29, commit
+  `501e5e0`); pendiente de implementación junto con R-5a7d2f16.
 - **Solución aplicada:** ninguna todavía.
 - **Commit / fecha de resolución:** —
 
@@ -279,10 +254,10 @@ bloque `Q-xxx` de `CONFIRM.MD`; aquí queda el índice.
 |---|---|---|---|---|
 | 3 | Q-007 / F-002 | Reorganización de `lib/` y renombrado a GlassCube | Aprobado; pendiente | alto |
 | 4 | Q-008 / F-003 (R-4f8a2c60) | Coreografía de splash y ventanas | Aprobado en parte; pendiente | medio-alto |
-| 8 | Q-012 / F-005 | Tareas en segundo plano y barra marquee | Aprobado; pendiente (el congelado de R-7c4a1e95 ya está corregido) | alto |
+| 8 | Q-012 / F-005 | Tareas en segundo plano y barra marquee | Aprobado en parte: Q-033 retira el hilo de guardado; quedan marquee y PushBox | alto |
 | 9 | Q-013 / F-006 | Actualizaciones silenciosas de parches | **Aplicada en parte** (etapa 1: vigilancia y aviso, ciclo 79); falta descargar y aplicar el parche | alto |
 | 10 | Q-014 | Eventos del sidebar y temas de temporada | Aprobado, pero **aplazado por el propietario** hasta tener un release estable sin reportes | medio |
-| 13 | Q-018 | El build del CLI no valida `details.xml` | Aprobado; pendiente de elegir opción (Q-035) | medio |
+| 13 | Q-018 / Q-035 | El build del CLI no valida `details.xml` | **Aplicado** (opción A, ciclo 99); archivado | medio |
 | 14 | Q-019 (R-4d9e2b61) | Entorno aislado de compilación | **Aplicado** (ciclo 72); R-4d9e2b61 en observación | alto |
 | 15 | Q-020 | Traducción completa al cambiar de idioma | Aprobado; aplicado en parte | medio-alto |
 | 16 | Q-023 (R-9a4e2c83) | Conectar proyectos a GitHub y extensión CloudCube | Aprobado; pendiente | alto |
@@ -291,7 +266,7 @@ bloque `Q-xxx` de `CONFIRM.MD`; aquí queda el índice.
 | 19 | Q-027 (R-7b2c9e51) | Duración mínima del splash y reporte de tirones | **Aplicado** (ciclo 73); R-7b2c9e51 en observación | medio |
 | 20 | Q-028 (R-9c3f5a28) | Librería de paneles y pestañas verticales | Aprobado; pendiente | alto |
 | 23 | Q-031 (R-3b7e2d94) | Addons empaquetados en `lib/addons/` y addons DLL | Aprobado; pendiente | alto |
-| 24 | Q-037 (R-7c4b9e36) | Portar el método de compilación y rastreo de la 3.2.6 | **Pendiente de aprobación** (issue #26) | alto |
+| 24 | Q-037 (R-7c4b9e36) | Portar el método de compilación y rastreo de la 3.2.6 | Aprobado **sólo el rastreo por fields**; bloqueado sin la 3.2.6 | alto |
 
 Ya implementados y verificados: splash dentro de la ventana principal, estilo
 UWP (Q-032, ciclo 80), perfil de GitHub como extensión y panel de
@@ -315,6 +290,7 @@ al ciclo anterior.
 
 | ID | Título | Prioridad | Corregido | Prueba de regresión |
 |---|---|---|---|---|
+| R-7f2b9c41 | El updater de los proyectos no podía instalar un `.iflapp` (Q-034 A) | Alta | ciclo 99, 2026-11-29 | `tests/test_template_updater_iflapp.py` (4 casos) |
 | R-4c9e1a72 | Los avisos del asistente de creación seguían en español | Baja | ciclo 98, 2026-11-29, commit `27227ca` | `tests/test_create_project_overwrite_guard.py::test_overwrite_warning_follows_the_language`, `::test_success_dialog_follows_the_language`, `::test_mexf_dialogs_follow_the_language` |
 | R-3f7a9c21 | La cabecera del explorador del editor decía «Sin proyecto» en todos los idiomas | Baja | ciclo 97, 2026-11-29, commit `f64c65f` | `tests/test_editor_file_explorer_i18n.py` |
 | R-6a1f3d82 | El diálogo «Abrir con…» sólo se traducía con la traducción automática activada | Media | ciclo 96, 2026-11-29, commit `d703aaa` | `tests/test_openwith_dialog_i18n.py` |
@@ -343,17 +319,29 @@ al ciclo anterior.
 
 ## Periodo de observación y release
 
-- **Cola:** 15 entradas (ver Resumen). R-6d1e4a83 queda **mitigado en parte**
+- **Cola:** 14 entradas (ver Resumen). R-6d1e4a83 queda **mitigado en parte**
   en el ciclo 84 (i18n, QSS y `git rev-parse` ya no repiten trabajo, y la fase
   «ventana» emite su desglose) pero no se cierra sin el reporte de Windows.
   R-7e3a1b95 queda **bloqueado** por el orden aprobado en Q-032. R-6c2e4d91
-  espera Q-038; R-7f2b9c41 espera Q-034; el tema claro (R-2f9b7c14, issue #18)
-  espera Q-036; R-7c4b9e36 (issue #26) espera Q-037. R-4d9e2b61 (Q-019) y
-  R-7b2c9e51 (Q-027) siguen en observación tras verificarse con arranques y
-  compilaciones reales.
+  (Q-038 B) y R-2f9b7c14 (Q-036 A) ya tienen opción aprobada y esperan
+  implementación; R-7c4b9e36 (issue #26) sólo tiene aprobado el rastreo por
+  fields y sigue bloqueado sin la 3.2.6. R-4d9e2b61 (Q-019) y R-7b2c9e51
+  (Q-027) siguen en observación tras verificarse con arranques y compilaciones
+  reales.
 - **Release:** no se prepara. Hay cambios de engine de prioridad alta pendientes
   de implementación, bugs de prioridad alta recién reportados y no ha pasado el
   periodo sin reportes nuevos.
+- **Nuevo en el ciclo 99:** **R-7f2b9c41** queda corregido, probado y
+  archivado con la **opción A** de Q-034. Cada proyecto nuevo (y cada
+  reparación que lo eche en falta) recibe `iflapp_format.py`, el mismo lector
+  de biblioteca estándar con el que PackageMaker empaqueta y verifica los
+  contenedores; `updater.py --install` acepta `.iflapp` v2 (con `--password` si
+  está cifrado) y conserva el ZIP histórico. También se aplica **Q-035 A**
+  (Q-018): las dos rutas headless (`--buildthis` y `compile`) abortan con
+  `[ERROR]` y código 1 si `details.xml` no pasa `validate_build_fields`. **Q-033**
+  se archiva como ajuste de alcance de Q-012, sin hilo de guardado. Pruebas:
+  `tests/test_template_updater_iflapp.py` (4 casos que ejecutan el updater real)
+  y `tests/test_build_validation.py::test_headless_build_aborts_on_invalid_metadata`.
 - **Nuevo en el ciclo 98:** **R-4c9e1a72** queda corregido, probado y
   archivado sin tocar el motor. `_ejecutarCreacionProyecto()` y
   `_ejecutarCreacionMexf()` abrían los avisos de sobrescritura y de éxito con

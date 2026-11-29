@@ -118,9 +118,31 @@ def _safe_publisher(publisher):
 
 
 def _validate_compiler_metadata(compiler, target_platform):
-    """Comprueba la ley de nombres con los metadatos ya leídos del proyecto."""
+    """Comprueba los campos estrictos y la ley de nombres del proyecto.
+
+    Q-035 (opción A): el build headless aborta con código 1 si ``details.xml``
+    no pasa ``validate_build_fields``. Antes sólo se juzgaba la forma del
+    nombre canónico, así que una versión sin números llegaba al compilador.
+    """
     platform = "Knosthalij" if target_platform == "Windows" else "Danenone"
     metadata = getattr(compiler, "metadata", None) or {}
+
+    from lib.blindcubeEngine.build_validation import (
+        format_errors,
+        validate_build_fields,
+    )
+
+    errors = validate_build_fields(
+        metadata.get("publisher", ""),
+        metadata.get("app", ""),
+        metadata.get("version", ""),
+        metadata.get("platform") or platform,
+    )
+    if errors:
+        print("[ERROR] Metadatos de proyecto no válidos:")
+        print(format_errors(errors))
+        sys.exit(1)
+
     _canonical_folder_or_exit(
         metadata.get("publisher", ""),
         metadata.get("app", ""),

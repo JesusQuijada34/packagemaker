@@ -1551,3 +1551,62 @@ subtests; `pyflakes` y `py_compile` limpios.
 (5 bugs, 3 mejoras, 1 tarea externa y 6 cambios de engine). No se prepara
 release: hay cambios de engine aprobados y sin implementar, y no ha pasado el
 periodo sin reportes nuevos.
+
+## Nonagésimo noveno ciclo — 2026-11-29
+
+**Triaje.** El run lo dispara un push a `main` de `JesusQuijada34`
+(`501e5e0`, «Actualizar CONFIRM.MD», autoría verificada con la API de GitHub;
+no es un push del bot). El commit sólo toca `CONFIRM.MD` y trae siete
+respuestas: Q-033 `SÍ`, Q-034 A, Q-035 A, Q-036 A, Q-037 sólo rastreo por
+fields, Q-038 B y Q-039 B. No hay issues ni reportes externos nuevos; la cola
+sigue con los casos bloqueados por evidencia de Windows o por decisiones ya
+respondidas.
+
+**Decisión (marco del CEO).** Se eligen las tres respuestas de menor riesgo y
+mayor valor verificable: Q-034 A (el updater de cada proyecto nunca pudo
+aplicar una release, prioridad alta, autocontenido y comprobable con el updater
+real), Q-035 A (el build headless compilaba con metadatos inválidos, cambio
+pequeño con prueba directa) y Q-033 (ajuste de alcance sin código). Q-036 A es
+un cambio visual amplio que exige verificación en Windows; Q-038 B y Q-039 B
+tocan gestos y un canal entre procesos que no se pueden validar aquí; Q-037
+sigue bloqueada sin la 3.2.6. Las cuatro quedan aprobadas y para ciclos
+posteriores.
+
+**Reproducción y causa raíz.**
+- **R-7f2b9c41.** `updater.py --install <paquete>.iflapp` respondía «el paquete
+  no es un .zip» porque `install_archive()` sólo conocía `zipfile`; las
+  releases son contenedores `.iflapp` v2 (`IFLAPP2\0` + cabecera JSON + payload
+  TAR/LZMA). El proyecto no llevaba ningún lector del contenedor.
+- **Q-018.** Las dos rutas headless (`--buildthis` y `compile`) llamaban a
+  `_validate_compiler_metadata()`, que sólo comprobaba el nombre canónico; una
+  versión vacía o sin números llegaba al compilador, que caía a `v1.0` en
+  silencio.
+
+**Corrección y pruebas.**
+- **Q-034 A.** `lib/makeselfEngine/templates.py` copia al proyecto
+  `iflapp_format.py` —el mismo módulo de biblioteca estándar con el que
+  PackageMaker empaqueta y verifica— en la creación y en la reparación cuando
+  falta; `src/templates/project/updater.py.template` lo importa y
+  `install_archive()` extrae `.iflapp` v2 (con `--password` opcional),
+  conservando el ZIP histórico. Un contenedor corrupto se rechaza con `ERROR`
+  y código 1. Cuatro casos nuevos en `tests/test_template_updater_iflapp.py`
+  ejecutan el updater real de un proyecto creado con las plantillas (paridad
+  byte a byte del lector, instalación normal, cifrada y corrupta); se actualiza
+  `test_install_rejects_corrupt_iflapp_container`, que fijaba el contrato
+  anterior.
+- **Q-035 A.** `_validate_compiler_metadata()` llama a `validate_build_fields`
+  antes de crear el compilador y aborta con `[ERROR] Metadatos de proyecto no
+  válidos:` y código 1. Dos casos nuevos en `tests/test_build_validation.py`.
+- **Q-033.** Sólo documentación: Q-012 queda sin hilo de guardado; del alcance
+  original sólo siguen pendientes la barra marquee y PushBox.
+- `tests/test_confirm_channel.py` acepta la anotación del propietario dentro de
+  la casilla (`[X, A] SÍ`) y cuenta sólo la línea de respuesta, no las
+  menciones en línea.
+- Suite completa: **1604 pasan**, 1 omitida y 64 subtests; `pyflakes` y
+  `py_compile` limpios.
+
+**Pendiente.** Q-036 A, Q-037 (sólo rastreo por fields, bloqueada sin la 3.2.6),
+Q-038 B y Q-039 B quedan aprobadas y sin implementar. La cola baja a 14
+entradas (4 bugs, 3 mejoras, 1 tarea externa y 6 cambios de engine). No se
+prepara release: hay cambios de engine aprobados y sin implementar, y no ha
+pasado el periodo sin reportes nuevos.

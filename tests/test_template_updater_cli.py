@@ -144,7 +144,7 @@ def test_install_zip_replaces_project_files(tmp_path: Path):
     assert '"version": 2' in (project / "config" / "settings.json").read_text(encoding="utf-8")
 
 
-def test_install_rejects_non_zip_container(tmp_path: Path):
+def test_install_rejects_corrupt_iflapp_container(tmp_path: Path):
     project = _project(tmp_path)
     package = tmp_path / "demo.iflapp"
     package.write_bytes(b"IFLAPP2\x00\x00" + b"\x00" * 64)
@@ -152,7 +152,7 @@ def test_install_rejects_non_zip_container(tmp_path: Path):
     result = _run(project, ["--install", str(package)])
     assert result.returncode == 1
     assert "ERROR:" in result.stdout
-    assert "no es un .zip" in result.stdout
+    assert ".iflapp" in result.stdout
 
 
 def test_no_arguments_without_pyqt6_exits_instead_of_hanging(tmp_path: Path):

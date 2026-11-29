@@ -8,6 +8,7 @@ queda como fachada de compatibilidad que reexporta desde aquí.
 
 import hashlib
 import re
+import shutil
 import sys
 import time
 import xml.etree.ElementTree as ET
@@ -86,6 +87,30 @@ def write_template(output_path: Path, relative_path: str, variables: Dict[str, s
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text(render_template(relative_path, variables), encoding="utf-8")
     return output_path
+
+
+IFLAPP_READER_FILENAME = "iflapp_format.py"
+
+
+def _iflapp_reader_source() -> Path:
+    return Path(__file__).resolve().parent.parent / "blindcubeEngine" / IFLAPP_READER_FILENAME
+
+
+def _copy_iflapp_reader(project_path: Path, *, overwrite: bool = False) -> Optional[str]:
+    """Copia el lector ``.iflapp`` que usa el updater del proyecto (Q-034).
+
+    Es el mismo módulo de biblioteca estándar con el que PackageMaker empaqueta
+    y verifica los contenedores, así que cabecera, firma y cifrado no pueden
+    divergir.
+    """
+    source = _iflapp_reader_source()
+    target = Path(project_path) / IFLAPP_READER_FILENAME
+    if target.exists() and not overwrite:
+        return None
+    if not source.is_file():
+        return None
+    shutil.copy2(source, target)
+    return str(target.relative_to(project_path))
 
 
 def save_pretty_xml_from_string(xml_content: str, filepath: Path) -> bool:
@@ -306,6 +331,10 @@ def create_project_from_templates(
         write_template(out_path, rel_template, variables)
         created.append(str(out_path.relative_to(project_path)))
 
+    reader = _copy_iflapp_reader(project_path, overwrite=True)
+    if reader:
+        created.append(reader)
+
     (project_path / "assets" / ".assets-container").touch(exist_ok=True)
     (project_path / "app" / ".app-container").touch(exist_ok=True)
     _make_executable(project_path / "autorun")
@@ -415,6 +444,10 @@ def repair_project_from_templates(
         if not out_path.exists():
             write_template(out_path, rel_template, variables)
             repaired.append(str(out_path.relative_to(project_path)))
+
+    reader = _copy_iflapp_reader(project_path)
+    if reader:
+        repaired.append(reader)
 
     autorun_path = project_path / "autorun"
     if autorun_path.is_file():

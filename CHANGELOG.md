@@ -1,3 +1,78 @@
+## 2026-11-29 — nonagésimo noveno ciclo
+
+### Aprobado — siete respuestas del propietario en `CONFIRM.MD` (commit `501e5e0`)
+
+El propietario (`JesusQuijada34`, autoría verificada con la API de GitHub)
+respondió siete preguntas en un commit que sólo toca `CONFIRM.MD`: **Q-033**
+`SÍ`, **Q-034 A** (lector `.iflapp` en el updater de plantilla), **Q-035 A**
+(bloqueo duro del build headless), **Q-036 A** (invertir superficie y texto de
+las pestañas), **Q-037** sólo el rastreo de proyectos basado en los fields,
+**Q-038 B** (retrasar ~300 ms el maximizado del doble clic) y **Q-039 B**
+(traer al frente la ventana ya abierta). En este ciclo se aplican Q-033,
+Q-034 A y Q-035 A (con Q-018); Q-036 A, Q-037, Q-038 B y Q-039 B quedan
+aprobadas y pendientes de implementación.
+
+**Verificación del ciclo.** Suite completa: **1604 pasan**, 1 omitida y 64
+subtests; `pyflakes` y `py_compile` limpios.
+
+### Corregido — el updater de los proyectos no podía instalar un `.iflapp` (R-7f2b9c41, Q-034 A)
+
+Auditoría interna de mantenimiento (ciclo 70), al implementar Q-017; no hay
+reporte externo.
+
+- **Qué pasaba.** El `updater.py` que se copia a cada proyecto descargaba el
+  artefacto de la release y lo trataba como ZIP. Las releases de PackageMaker
+  son contenedores `.iflapp` v2 (cabecera `IFLAPP2\0`), así que
+  `zipfile.ZipFile()` lanzaba `BadZipFile` y una actualización nunca se
+  aplicaba: `updater.py --install <paquete>.iflapp` respondía que el paquete no
+  era un `.zip` y salía con código 1.
+- **Solución.** `create_project_from_templates()` y
+  `repair_project_from_templates()` copian al proyecto `iflapp_format.py`, el
+  mismo módulo de biblioteca estándar con el que PackageMaker empaqueta y
+  verifica los contenedores (así cabecera, firma HMAC y cifrado no pueden
+  divergir). `install_archive()` detecta el formato, extrae el `.iflapp` v2 con
+  ese lector —contraseña opcional con `--password`— y conserva el ZIP
+  histórico; un contenedor corrupto se rechaza con `ERROR` y código 1. El
+  epílogo y la ayuda del updater ya no dicen que los `.iflapp` se instalan con
+  el updater de PackageMaker.
+- **Verificación.** `tests/test_template_updater_iflapp.py` (cuatro casos que
+  ejecutan el updater real de un proyecto creado con las plantillas): paridad
+  byte a byte del lector copiado, instalación de un `.iflapp` normal,
+  instalación de uno cifrado (rechazo sin contraseña y éxito con ella) y
+  rechazo de un contenedor corrupto. Se actualiza
+  `tests/test_template_updater_cli.py::test_install_rejects_corrupt_iflapp_container`,
+  que fijaba el comportamiento anterior (todo `.iflapp` era «no es un .zip»).
+- **Alcance.** `lib/makeselfEngine/templates.py`,
+  `src/templates/project/updater.py.template` y las pruebas. No toca la
+  compilación ni el blindaje; sólo el updater que se copia a los proyectos.
+
+### Corregido — el build headless compilaba con `details.xml` inválido (Q-018 / Q-035 A)
+
+- **Qué pasaba.** La interfaz bloqueaba la creación y la compilación con
+  `validate_build_fields`, pero las rutas headless (`--buildthis` y `compile`)
+  sólo comprobaban la forma del nombre canónico. Con `<version></version>` el
+  build terminaba con éxito, empaquetaba `Influent.demo.v1.0-…` (el motor caía
+  a `v1.0` en silencio) y dejaba dentro del paquete un `details.xml` con la
+  versión vacía, con lo que el `updater.py` del paquete comparaba contra una
+  versión vacía.
+- **Solución.** `_validate_compiler_metadata()` llama a `validate_build_fields`
+  antes de crear el compilador. Un campo vacío, una versión sin números o un
+  formato inválido imprimen `[ERROR] Metadatos de proyecto no válidos:` con el
+  detalle y salen con código 1 sin compilar nada.
+- **Verificación.** `tests/test_build_validation.py::test_headless_build_aborts_on_invalid_metadata`
+  y `::test_headless_build_accepts_canonical_metadata`.
+- **Alcance.** `lib/cliHandler.py` y la prueba. No toca el nombre canónico ni
+  las plantillas.
+
+### Documentado — alcance restante de Q-012 sin hilo de guardado (Q-033)
+
+Aprobado por el propietario el 2026-11-29. La parte de rendimiento de Q-012
+queda cubierta por R-7c4a1e95 **sin** añadir un hilo de escritura sobre
+`pm.data`; del alcance de Q-012 sólo siguen pendientes la barra marquee
+permanente y las notificaciones nativas (PushBox). Sin cambios de código.
+
+- **Issue.** Q-033 (ajuste de alcance de Q-012), aprobada por el propietario.
+
 ## 2026-11-29 — nonagésimo octavo ciclo
 
 ### Corregido — los avisos del asistente de creación seguían en español (R-4c9e1a72)
