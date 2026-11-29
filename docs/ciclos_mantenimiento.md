@@ -1308,3 +1308,43 @@ limpios.
 
 **Pendiente.** Q-034, Q-036, Q-037 y Q-038 siguen sin respuesta; el issue #27
 (cuenta externa) espera la revisión del propietario. No se prepara release.
+
+## Nonagésimo tercer ciclo — 2026-11-29
+
+**Triaje.** Sin respuestas nuevas del propietario en `CONFIRM.MD` (su último
+commit sobre el archivo sigue siendo `0addecb`, del 2026-11-26) y sin reportes
+externos nuevos. Los cinco bugs abiertos siguen bloqueados: R-6d1e4a83 espera
+el desglose de Windows, R-7e3a1b95 el orden de Q-032, R-6c2e4d91 Q-038,
+R-7f2b9c41 Q-034 y R-2f9b7c14 Q-036. Se elige un defecto interno de la misma
+línea del reporte del propietario sobre las traducciones incompletas
+(`bugs.txt`), no un cambio de motor.
+
+**Decisión (marco del CEO).** Impacto medio —el texto aparece en cada issue que
+abre la aplicación—, riesgo casi nulo y sin decisión pendiente: es el formato
+del informe, no la superficie de las pestañas (Q-036) ni el motor.
+
+**Reproducción y causa raíz.** Con la interfaz en inglés,
+`github_issue_reporter.build_issue_body()` devolvía «## Descripción», «## Traza»
+y «## Entorno», `<summary>Archivos adjuntos</summary>` y la nota final en
+español, mientras la tabla del entorno ya salía en inglés: el issue mezclaba
+dos idiomas. `create_issue()` tenía el mismo problema en el comentario de
+deduplicación («Ocurrió de nuevo.») y en el título de respaldo («Reporte sin
+título»). Además, `report_telemetry._app_version()` y `_os_version()` devolvían
+«desconocida» como valor visible.
+
+**Corrección y pruebas.** Nuevo `_label()` en `lib/github_issue_reporter.py`
+que resuelve siete claves `issue.*` con respaldo en español si no hay catálogo.
+`report_telemetry._display()` traduce el marcador `_UNKNOWN` sólo al componer la
+tabla, así que `fingerprint()` —que usa `_app_version()` en crudo— no cambia con
+el idioma y la deduplicación sigue estable. Claves `issue.*` y `env.unknown` en
+los 14 catálogos, con `tools/translations_issue.py` como capa curada que el
+generador reaplica. Pruebas:
+`tests/test_report_extension.py::test_body_headings_follow_the_interface_language`
+y `::test_unknown_environment_value_follows_the_interface_language` (ambas
+fallan con el código anterior). Suite completa: **1582 pasan**, 1 omitida y 64
+subtests; `pyflakes` y `py_compile` limpios.
+
+**Pendiente.** Q-034, Q-036, Q-037 y Q-038 siguen sin respuesta; el issue #27
+(cuenta externa) espera la revisión del propietario. No se prepara release: hay
+cambios de engine aprobados y sin implementar, y no ha pasado el periodo sin
+reportes nuevos.

@@ -1,3 +1,42 @@
+## 2026-11-29 — nonagésimo tercer ciclo
+
+### Corregido — el texto del issue de reporte seguía en español con otra interfaz (R-5b8d1c74)
+
+Auditoría interna de los textos del reporte, en la línea del reporte de
+**JesusQuijada34** sobre las traducciones incompletas (`bugs.txt`: «las
+traducciones están incompletas y la mayoría de la interfaz está en español al
+cambiar de idioma»).
+
+- **Qué pasaba.** `lib/github_issue_reporter.build_issue_body()` componía el
+  cuerpo del issue con encabezados y nota final literales en español («##
+  Descripción», «## Traza», «## Entorno», `<summary>Archivos adjuntos</summary>`
+  y «_Reporte enviado desde la aplicación con la cuenta de GitHub del
+  usuario._»). La tabla del entorno ya se traducía, así que con la interfaz en
+  inglés el issue quedaba a medias entre dos idiomas. El comentario de
+  deduplicación («Ocurrió de nuevo.») y el título de respaldo («Reporte sin
+  título») tenían el mismo problema, y los respaldos de `app_version` y
+  `os_version` escribían «desconocida».
+- **Solución.** Nuevo `_label()` en `lib/github_issue_reporter.py` que resuelve
+  siete claves `issue.*` (descripción, traza, entorno, adjuntos, repetición,
+  título y nota final) con respaldo en español si el catálogo no está
+  disponible. En `lib/report_telemetry.py`, `_display()` traduce el marcador
+  interno `_UNKNOWN` sólo al componer la tabla, de modo que `fingerprint()`
+  —que usa `_app_version()` en crudo— no cambia con el idioma y la
+  deduplicación de fallos repetidos sigue estable. Las claves `issue.*` y
+  `env.unknown` están en los 14 catálogos, con la capa curada
+  `tools/translations_issue.py` que `tools/generate_lang_files.py` reaplica.
+- **Verificación.** Nuevo
+  `tests/test_report_extension.py::test_body_headings_follow_the_interface_language`
+  (en; falla con el código anterior porque devolvía «## Descripción») y
+  `::test_unknown_environment_value_follows_the_interface_language`. Suite
+  completa: **1582 pasan**, 1 omitida y 64 subtests; `pyflakes` y `py_compile`
+  limpios.
+- **Alcance.** Sólo `lib/github_issue_reporter.py`, `lib/report_telemetry.py`,
+  los 14 catálogos, la capa curada, el generador y las pruebas. No toca
+  compilación, empaquetado, blindaje ni el motor.
+
+**Commit:** `f11fb99` (ciclo 93, `main`).
+
 ## 2026-11-29 — nonagésimo segundo ciclo
 
 ### Corregido — la tabla del entorno del reporte mostraba el tipo de distribución en español (R-4d7a2b93)
