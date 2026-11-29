@@ -239,7 +239,7 @@ class EditorCard(QFrame):
         text_layout.addWidget(self.name_label)
 
         if self.is_default:
-            self.status_label = QLabel(tr("Predeterminado"))
+            self.status_label = QLabel(tr("openwith.default"))
             self.status_label.setFont(QFont("Segoe UI Variable Small", 9))
             self.status_label.setStyleSheet("color: #A0A0A0; background: transparent;")
             text_layout.addWidget(self.status_label)
@@ -334,7 +334,7 @@ class OpenWithDialog(QDialog):
         self._check_project_config()
 
     def _setup_ui(self):
-        self.setWindowTitle(tr("Abrir con..."))
+        self.setWindowTitle(tr("openwith.title"))
         self.setFixedSize(520, 600)
         self.setWindowFlags(Qt.WindowType.Dialog | Qt.WindowType.FramelessWindowHint)
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
@@ -358,13 +358,13 @@ class OpenWithDialog(QDialog):
         header_layout = QVBoxLayout()
         header_layout.setSpacing(4)
         
-        title = QLabel(tr("Abrir con..."))
+        title = QLabel(tr("openwith.title"))
         title.setFont(QFont("Segoe UI Variable Display", 20, QFont.Weight.DemiBold))
         title.setStyleSheet("color: white; border: none;")
         header_layout.addWidget(title)
 
         if self.project_name:
-            subtitle = QLabel(f'{tr("Proyecto")}: "{self.project_name}"')
+            subtitle = QLabel(f'{tr("openwith.project")}: "{self.project_name}"')
             subtitle.setFont(QFont("Segoe UI Variable Text", 10))
             subtitle.setStyleSheet("color: #A0A0A0; border: none;")
             header_layout.addWidget(subtitle)
@@ -413,9 +413,9 @@ class OpenWithDialog(QDialog):
         actions_layout = QHBoxLayout()
         actions_layout.setSpacing(8)
         
-        self.btn_cancel = QPushButton(tr("Cancelar"))
-        self.btn_once = QPushButton(tr("Solo una vez"))
-        self.btn_always = QPushButton(tr("Siempre"))
+        self.btn_cancel = QPushButton(tr("common.cancel"))
+        self.btn_once = QPushButton(tr("openwith.once"))
+        self.btn_always = QPushButton(tr("openwith.always"))
         
         for btn in [self.btn_cancel, self.btn_once, self.btn_always]:
             btn.setFixedHeight(32)
@@ -510,7 +510,7 @@ class OpenWithDialog(QDialog):
                 exe_path = self.project_config.get_editor_path(editor_name)
                 if exe_path and check_executable_exists(exe_path):
                     self.btn_edit_project.setVisible(True)
-                    self.btn_edit_project.setText(f"{tr('Editar con')} {editor_name}")
+                    self.btn_edit_project.setText(f"{tr('openwith.edit_with')} {editor_name}")
         except (OSError, AttributeError):
             pass
 
@@ -522,7 +522,7 @@ class OpenWithDialog(QDialog):
             if exe_path and launch_editor_or_default(exe_path, self.project_path):
                 self.accept()
         except Exception as e:
-            QMessageBox.warning(self, tr("Error"), f"{tr('Error al abrir el proyecto')}: {e}")
+            QMessageBox.warning(self, tr("common.error"), f"{tr('openwith.error_open')}: {e}")
 
     def _on_accept(self, action: str):
         self.result_action = action

@@ -262,6 +262,15 @@
     "select_original_file": "Seleccionar archivo original",
     "select_new_file": "Seleccionar archivo nuevo"
   },
+  "openwith": {
+    "title": "Abrir con…",
+    "default": "Predeterminado",
+    "project": "Proyecto",
+    "once": "Solo una vez",
+    "always": "Siempre",
+    "edit_with": "Editar con",
+    "error_open": "Error al abrir el proyecto"
+  },
   "updater": {
     "title": "Actualizador de PackageMaker",
     "application": "Aplicación",

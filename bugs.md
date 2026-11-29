@@ -1,17 +1,15 @@
 # Cola de bugs y reportes — Influent Package Maker
 
-Última actualización: 2026-11-29 (ciclo 95: sin respuestas nuevas del
+Última actualización: 2026-11-29 (ciclo 96: sin respuestas nuevas del
 propietario en `CONFIRM.MD` —su último commit sobre el archivo sigue siendo
 `0addecb`— y sin reportes externos nuevos; los cinco bugs abiertos siguen
 bloqueados por decisiones suyas o por falta de evidencia de Windows. El ciclo
-corrigió **R-4b7c2e19**, detectado en el propio issue #19: el título del
-reporte automático de tirones nombraba la primera fase medida en lugar de la
-más lenta. El issue llegó como «[auto] Arranque con tirones (10.3 s en fuente)»
-mientras el cuerpo mostraba «- ventana: 10.32 s»; `startup_lag_report()`
-calculaba los segundos con `max(...)` pero tomaba el nombre de `lags[0]`, y
-`StartupTimeline` guarda las fases en orden cronológico. Corregido, probado e
-integrado en el mismo ciclo: se archiva en `docs/bugs_resueltos.md` y en el
-changelog, no entra en esta cola.
+corrigió **R-6a1f3d82**, detectado al auditar las cadenas de interfaz que no
+pasan por el catálogo: el diálogo «Abrir con…» llamaba a `tr()` con el texto
+español en lugar de una clave, y esas seis cadenas no existían en
+`lang/es.json`, así que sólo se veían traducidas cuando la traducción automática
+(red) estaba disponible. Corregido, probado e integrado en el mismo ciclo: se
+archiva en `docs/bugs_resueltos.md` y en el changelog, no entra en esta cola.
 Siguen pendientes los casos bloqueados:
 **R-6d1e4a83** espera el desglose real de Windows, **R-7e3a1b95** está
 bloqueado por la coreografía de Q-032, **R-6c2e4d91** espera Q-038,
@@ -43,6 +41,7 @@ viven en `CONFIRM.MD`, que es la única autoridad para responderlas.
 | R-4c8a2f61 | Mejora — pestañas con color invertido por tema (issue #20) | Media | Depende de Q-036 |
 | R-5a7d2f16 | Mejora — fondo translúcido y colores de pestañas por tema | Media | Aplicada en parte (sidebar, R-8f4b2d61); falta superficie/texto de pestañas (Q-036) |
 | R-3c8e4b72 | Mejora — faltan ajustes en Configuración | Baja | Pendiente (mejora sin pregunta) |
+| R-1d4a7f36 | Mejora — «Project» del editor sin traducir en los 12 idiomas | Baja | Pendiente (i18n, Q-020) |
 | R-0b8d2c47 | Documentación — README con capturas e instalación (issue #27) | Baja | Reporte externo; espera revisión del propietario |
 | R-7c4b9e36 | Cambio de engine — método de compilación y rastreo de la 3.2.6 (issue #26) | Alta | Pendiente de aprobación (Q-037) |
 | R-9a4e2c83 | Cambio de engine — GitHub y CloudCube (issue #11) | Media | Aprobado Q-023; pendiente de implementación |
@@ -51,9 +50,9 @@ viven en `CONFIRM.MD`, que es la única autoridad para responderlas.
 | R-9c3f5a28 | Cambio de engine — librería de paneles y pestañas (issue #14) | Media | Aprobado Q-028; pendiente de implementación |
 | R-3b7e2d94 | Cambio de engine — addons en `lib/addons/` y DLL (issue #14) | Media | Aprobado Q-031; pendiente de implementación |
 
-**15 entradas en la cola**: 5 bugs (R-6d1e4a83
+**16 entradas en la cola**: 5 bugs (R-6d1e4a83
 mitigado en parte, a la espera del desglose de Windows; R-7e3a1b95 bloqueado por
-la coreografía de Q-032), 3 mejoras, 1 tarea de documentación externa y 6
+la coreografía de Q-032), 4 mejoras, 1 tarea de documentación externa y 6
 cambios de engine (5 aprobados y pendientes, más R-7c4b9e36 que espera Q-037).
 R-8f2e5b13 (AIDE como chatbot, issue #23) se retira de la cola en este mismo
 ciclo: implementada, probada e integrada; su ficha pasa a
@@ -214,6 +213,24 @@ Q-019 (entorno aislado) y Q-032 (splash dentro de la ventana).
 
 ## Mejoras pendientes
 
+### R-1d4a7f36 — «Project» del editor sin traducir en los doce idiomas
+
+- **Usuario:** JesusQuijada34 (`bugs.txt`: traducciones incompletas; Q-020).
+- **Fecha del reporte:** 2026-11-29 (detectado al auditar R-6a1f3d82)
+- **Prioridad:** Baja.
+- **Descripción:** `editor.project` y `editor.project_header` valen «Project»
+  en los doce idiomas no ingleses. Se ve en la cabecera del editor
+  (`editor.project_header`) y el valor llegaba al diálogo «Abrir con…» por la
+  búsqueda por texto; ese diálogo ya usa su propia clave `openwith.project`
+  (R-6a1f3d82).
+- **Estado:** pendiente. Es sólo dato de catálogo, sin riesgo, pero toca dos
+  claves que se muestran en varias vistas del editor: entra en un ciclo propio
+  con captura de la cabecera antes y después.
+- **Archivos:** `lang/*.json`, `tools/translations_curated.py`,
+  `tests/test_i18n_curated.py`.
+- **Solución aplicada:** ninguna todavía.
+- **Commit / fecha de resolución:** —
+
 ### R-5a7d2f16 — Fondo blanco/negro translúcido sobre el blur
 
 - **Usuario:** JesusQuijada34 (`bugs.txt` y issue #11)
@@ -318,6 +335,7 @@ al ciclo anterior.
 
 | ID | Título | Prioridad | Corregido | Prueba de regresión |
 |---|---|---|---|---|
+| R-6a1f3d82 | El diálogo «Abrir con…» sólo se traducía con la traducción automática activada | Media | ciclo 96, 2026-11-29 | `tests/test_openwith_dialog_i18n.py` |
 | R-4b7c2e19 | El título del reporte de tirones nombraba la primera fase medida, no la más lenta (issue #19) | Media | ciclo 95, 2026-11-29, commit `ea4eb9e` | `tests/test_startup_timing.py::TestStartupLagReport::test_title_names_the_slowest_phase_not_the_first` |
 | R-9e7a4c25 | Los reportes automáticos se redactaban en español con otra interfaz | Media | ciclo 94, 2026-11-29, commit `75af230` | `tests/test_startup_timing.py::TestStartupLagReportLanguage`, `tests/test_report_extension.py::AutomaticReportLanguageTest` |
 | R-5b8d1c74 | El texto del issue de reporte seguía en español con otra interfaz | Media | ciclo 93, 2026-11-29 | `tests/test_report_extension.py::test_body_headings_follow_the_interface_language`, `::test_unknown_environment_value_follows_the_interface_language` |
@@ -343,7 +361,7 @@ al ciclo anterior.
 
 ## Periodo de observación y release
 
-- **Cola:** 15 entradas (ver Resumen). R-6d1e4a83 queda **mitigado en parte**
+- **Cola:** 16 entradas (ver Resumen). R-6d1e4a83 queda **mitigado en parte**
   en el ciclo 84 (i18n, QSS y `git rev-parse` ya no repiten trabajo, y la fase
   «ventana» emite su desglose) pero no se cierra sin el reporte de Windows.
   R-7e3a1b95 queda **bloqueado** por el orden aprobado en Q-032. R-6c2e4d91
@@ -354,6 +372,16 @@ al ciclo anterior.
 - **Release:** no se prepara. Hay cambios de engine de prioridad alta pendientes
   de implementación, bugs de prioridad alta recién reportados y no ha pasado el
   periodo sin reportes nuevos.
+- **Nuevo en el ciclo 96:** **R-6a1f3d82** queda corregido, probado,
+  archivado y en observación sin tocar el motor. El diálogo «Abrir con…»
+  (`lib/.walkcube/openWithDialog.py`) pasaba a `tr()` el texto español en vez de
+  una clave; como esas seis cadenas no existen en `lang/es.json`, el diálogo se
+  quedaba en español en todos los idiomas y sólo parecía traducido cuando la
+  traducción automática por red estaba activa y disponible. Ahora usa el grupo
+  `openwith.*` (siete claves en los catorce catálogos, con las doce capas
+  curadas) y reutiliza `common.cancel` y `common.error`. Prueba:
+  `tests/test_openwith_dialog_i18n.py`, que construye el diálogo en inglés sin
+  caché ni red y falla con el código anterior.
 - **Nuevo en el ciclo 95:** **R-4b7c2e19** queda corregido, probado,
   archivado y en observación sin tocar el motor. El título del reporte
   automático de tirones nombraba una fase distinta de la más lenta: el issue #19

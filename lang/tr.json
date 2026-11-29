@@ -262,6 +262,15 @@
     "select_original_file": "Orijinal dosyayı seç",
     "select_new_file": "Yeni dosyayı seç"
   },
+  "openwith": {
+    "title": "Birlikte aç…",
+    "default": "Varsayılan",
+    "project": "Proje",
+    "once": "Sadece bir kez",
+    "always": "Her zaman",
+    "edit_with": "Birlikte düzenle",
+    "error_open": "Proje açılamadı"
+  },
   "updater": {
     "title": "PackageMaker Updater",
     "application": "Application",

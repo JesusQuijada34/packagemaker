@@ -262,6 +262,15 @@
     "select_original_file": "元のファイルを選択",
     "select_new_file": "新しいファイルを選択"
   },
+  "openwith": {
+    "title": "アプリで開く…",
+    "default": "既定",
+    "project": "プロジェクト",
+    "once": "今回のみ",
+    "always": "常に",
+    "edit_with": "次で編集",
+    "error_open": "プロジェクトを開けませんでした"
+  },
   "updater": {
     "title": "PackageMaker Updater",
     "application": "Application",

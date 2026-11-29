@@ -8331,3 +8331,120 @@ _UPDATER_ERROR = {
 }
 for _code, _text in _UPDATER_ERROR.items():
     CURATED.setdefault(_code, {})["updater.error"] = _text
+
+#: Diálogo «Abrir con…» (R-6a1f3d82). Sus etiquetas llegaban a ``tr()`` como
+#: texto español y no existían como valor del catálogo, así que sólo se veían
+#: traducidas cuando la traducción automática (red) estaba disponible.
+_OPENWITH = {
+    "fr": {
+        "title": "Ouvrir avec…",
+        "default": "Par défaut",
+        "project": "Projet",
+        "once": "Une seule fois",
+        "always": "Toujours",
+        "edit_with": "Modifier avec",
+        "error_open": "Impossible d'ouvrir le projet",
+    },
+    "de": {
+        "title": "Öffnen mit…",
+        "default": "Standard",
+        "project": "Projekt",
+        "once": "Nur einmal",
+        "always": "Immer",
+        "edit_with": "Bearbeiten mit",
+        "error_open": "Projekt konnte nicht geöffnet werden",
+    },
+    "it": {
+        "title": "Apri con…",
+        "default": "Predefinito",
+        "project": "Progetto",
+        "once": "Solo una volta",
+        "always": "Sempre",
+        "edit_with": "Modifica con",
+        "error_open": "Impossibile aprire il progetto",
+    },
+    "pt": {
+        "title": "Abrir com…",
+        "default": "Padrão",
+        "project": "Projeto",
+        "once": "Apenas uma vez",
+        "always": "Sempre",
+        "edit_with": "Editar com",
+        "error_open": "Não foi possível abrir o projeto",
+    },
+    "nl": {
+        "title": "Openen met…",
+        "default": "Standaard",
+        "project": "Project",
+        "once": "Eenmalig",
+        "always": "Altijd",
+        "edit_with": "Bewerken met",
+        "error_open": "Kan het project niet openen",
+    },
+    "pl": {
+        "title": "Otwórz za pomocą…",
+        "default": "Domyślny",
+        "project": "Projekt",
+        "once": "Tylko raz",
+        "always": "Zawsze",
+        "edit_with": "Edytuj za pomocą",
+        "error_open": "Nie można otworzyć projektu",
+    },
+    "tr": {
+        "title": "Birlikte aç…",
+        "default": "Varsayılan",
+        "project": "Proje",
+        "once": "Sadece bir kez",
+        "always": "Her zaman",
+        "edit_with": "Birlikte düzenle",
+        "error_open": "Proje açılamadı",
+    },
+    "ru": {
+        "title": "Открыть с помощью…",
+        "default": "По умолчанию",
+        "project": "Проект",
+        "once": "Только один раз",
+        "always": "Всегда",
+        "edit_with": "Изменить с помощью",
+        "error_open": "Не удалось открыть проект",
+    },
+    "ja": {
+        "title": "アプリで開く…",
+        "default": "既定",
+        "project": "プロジェクト",
+        "once": "今回のみ",
+        "always": "常に",
+        "edit_with": "次で編集",
+        "error_open": "プロジェクトを開けませんでした",
+    },
+    "ko": {
+        "title": "다음으로 열기…",
+        "default": "기본값",
+        "project": "프로젝트",
+        "once": "한 번만",
+        "always": "항상",
+        "edit_with": "다음으로 편집",
+        "error_open": "프로젝트를 열 수 없습니다",
+    },
+    "zh": {
+        "title": "打开方式…",
+        "default": "默认",
+        "project": "项目",
+        "once": "仅此一次",
+        "always": "始终",
+        "edit_with": "使用以下方式编辑",
+        "error_open": "无法打开项目",
+    },
+    "ar": {
+        "title": "فتح باستخدام…",
+        "default": "افتراضي",
+        "project": "مشروع",
+        "once": "مرة واحدة فقط",
+        "always": "دائمًا",
+        "edit_with": "تحرير باستخدام",
+        "error_open": "تعذّر فتح المشروع",
+    },
+}
+for _code, _texts in _OPENWITH.items():
+    for _name, _text in _texts.items():
+        CURATED.setdefault(_code, {})[f"openwith.{_name}"] = _text

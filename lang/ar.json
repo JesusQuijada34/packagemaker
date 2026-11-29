@@ -262,6 +262,15 @@
     "select_original_file": "اختر الملف الأصلي",
     "select_new_file": "اختر الملف الجديد"
   },
+  "openwith": {
+    "title": "فتح باستخدام…",
+    "default": "افتراضي",
+    "project": "مشروع",
+    "once": "مرة واحدة فقط",
+    "always": "دائمًا",
+    "edit_with": "تحرير باستخدام",
+    "error_open": "تعذّر فتح المشروع"
+  },
   "updater": {
     "title": "PackageMaker Updater",
     "application": "Application",

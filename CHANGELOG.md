@@ -1,3 +1,46 @@
+## 2026-11-29 — nonagésimo sexto ciclo
+
+### Corregido — el diálogo «Abrir con…» sólo se traducía con la traducción automática activada (R-6a1f3d82)
+
+Auditoría de las cadenas de interfaz que no pasan por el catálogo, en la línea
+del reporte de **JesusQuijada34** sobre las traducciones incompletas
+(`bugs.txt`: «las traducciones están incompletas y la mayoría de la interfaz
+está en español al cambiar de idioma») y de la mejora aprobada **Q-020**.
+
+- **Qué pasaba.** `lib/.walkcube/openWithDialog.py` llamaba a `tr()` con el
+  **texto español** en lugar de una clave: `tr("Abrir con...")`,
+  `tr("Predeterminado")`, `tr("Solo una vez")`, `tr("Siempre")`,
+  `tr("Editar con")` y `tr("Error al abrir el proyecto")`. `tr()` resuelve una
+  cadena que no es clave buscando ese mismo texto como valor del catálogo
+  español, y ninguna de esas seis cadenas existe en `lang/es.json`: el diálogo
+  se quedaba en español en todos los idiomas. Con la traducción automática
+  activada y red disponible parecía traducido (se pedía a Google en el acto y
+  el resultado se guardaba en `data/pm.data`), pero sin conexión volvía al
+  español. «Proyecto», «Cancelar» y «Error» funcionaban por coincidencia con
+  valores de `editor.project`, `common.cancel` y `common.error`.
+- **Solución.** Nuevo grupo `openwith.*` (`title`, `default`, `project`,
+  `once`, `always`, `edit_with`, `error_open`) en `lang/es.json` y
+  `lang/en.json`, con las doce capas curadas de
+  `tools/translations_curated.py`; el diálogo usa esas claves y reutiliza
+  `common.cancel` y `common.error`. El texto pasa a «Abrir con…», igual que el
+  botón que abre el diálogo. «Project» es también la palabra neerlandesa, así
+  que `openwith.project` se documenta como cognado en `tests/test_i18n_curated.py`.
+- **Verificación.** Nueva prueba `tests/test_openwith_dialog_i18n.py` (4 casos):
+  construye el diálogo con la interfaz en inglés, sin caché de traducción y sin
+  traducción automática, y exige el título, los tres botones, el distintivo
+  «Default» y «Edit with»/«Project:» en inglés; además comprueba que las siete
+  claves existen y están traducidas en los 14 catálogos. Las cuatro pruebas
+  fallan con el código anterior. Suite completa: **1593 pasan**, 1 omitida y 64
+  subtests; `pyflakes` y `py_compile` limpios.
+- **Alcance.** Sólo el diálogo, los catálogos, la capa curada y las pruebas. No
+  toca compilación, empaquetado, blindaje ni el motor.
+
+- **Issue.** Mejora Q-020 (traducir toda la interfaz al cambiar de idioma), ya
+  aprobada por el propietario; el diálogo se abre desde el IDE de proyectos
+  (`lib/iflapp_ide_dialog.py`, «Abrir con…»).
+
+**Commit:** pendiente de publicar en `main` (ciclo 96).
+
 ## 2026-11-29 — nonagésimo quinto ciclo
 
 ### Corregido — el título del reporte de tirones nombraba una fase distinta de la más lenta (R-4b7c2e19)

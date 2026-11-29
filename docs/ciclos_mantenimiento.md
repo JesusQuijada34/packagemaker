@@ -1425,3 +1425,44 @@ subtests; `pyflakes` y `py_compile` limpios.
 externa) espera la revisión del propietario. No se prepara release: hay cambios
 de engine aprobados y sin implementar, y no ha pasado el periodo sin reportes
 nuevos.
+
+## Nonagésimo sexto ciclo — 2026-11-29
+
+**Triaje.** Sin respuestas nuevas del propietario en `CONFIRM.MD` (su último
+commit sobre el archivo sigue siendo `0addecb`) ni reportes externos nuevos. Los
+cinco bugs abiertos siguen bloqueados (R-6d1e4a83 espera el desglose de Windows;
+R-7e3a1b95, la coreografía de Q-032; R-6c2e4d91, Q-038; R-2f9b7c14, Q-036; y
+R-7f2b9c41, Q-034). El issue #27 sigue preparado sin push.
+
+**Decisión (marco del CEO).** Impacto medio —el diálogo «Abrir con…» se abre
+desde el IDE de proyectos y quedaba en español en cualquier idioma—, riesgo casi
+nulo (claves de catálogo y una sustitución mecánica de literales) y sin decisión
+pendiente: cae dentro de Q-020, ya aprobada. Un solo caso por ciclo.
+
+**Reproducción y causa raíz.** `lib/.walkcube/openWithDialog.py` llamaba a
+`tr()` con el texto español en lugar de una clave. `tr()` resuelve una cadena
+que no es clave buscando ese mismo texto como valor del catálogo español
+(`lib/i18n.py`, `translate()`), y «Abrir con...», «Predeterminado», «Solo una
+vez», «Siempre», «Editar con» y «Error al abrir el proyecto» no existen en
+`lang/es.json`. Reproducido con la interfaz en inglés y sin caché ni red
+(`_auto_translate = False`): el título salía «Abrir con...» y los botones «Solo
+una vez» y «Siempre». Con red y traducción automática activada el diálogo se veía
+en inglés porque cada `tr()` fallido pedía la traducción a Google y la guardaba
+en `data/pm.data`; sin conexión volvía al español. Esa dependencia oculta es lo
+que hacía pasar la prueba de cambio de idioma.
+
+**Corrección y pruebas.** Nuevo grupo `openwith.*` (siete claves) en
+`lang/es.json` y `lang/en.json`, con las doce capas de
+`tools/translations_curated.py` y la regeneración de `lang/*.json` con
+`python -m tools.generate_lang_files`. El diálogo usa las claves y reutiliza
+`common.cancel` y `common.error`. Nueva prueba
+`tests/test_openwith_dialog_i18n.py` (cuatro casos) que construye el diálogo en
+inglés sin caché ni red y exige título, botones, distintivo y subtítulo; las
+cuatro fallan con el código anterior. Suite completa: **1593 pasan**, 1 omitida
+y 64 subtests; `pyflakes` y `py_compile` limpios.
+
+**Pendiente.** Q-033 a Q-039 siguen sin respuesta. Nuevo caso de baja prioridad
+en la cola, R-1d4a7f36: `editor.project` y `editor.project_header` siguen
+valiendo «Project» en los doce idiomas. No se prepara release: hay cambios de
+engine aprobados y sin implementar, y no ha pasado el periodo sin reportes
+nuevos.

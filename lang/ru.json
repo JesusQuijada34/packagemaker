@@ -262,6 +262,15 @@
     "select_original_file": "Выбрать исходный файл",
     "select_new_file": "Выбрать новый файл"
   },
+  "openwith": {
+    "title": "Открыть с помощью…",
+    "default": "По умолчанию",
+    "project": "Проект",
+    "once": "Только один раз",
+    "always": "Всегда",
+    "edit_with": "Изменить с помощью",
+    "error_open": "Не удалось открыть проект"
+  },
   "updater": {
     "title": "PackageMaker Updater",
     "application": "Application",

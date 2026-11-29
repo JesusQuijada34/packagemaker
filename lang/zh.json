@@ -262,6 +262,15 @@
     "select_original_file": "选择原始文件",
     "select_new_file": "选择新文件"
   },
+  "openwith": {
+    "title": "打开方式…",
+    "default": "默认",
+    "project": "项目",
+    "once": "仅此一次",
+    "always": "始终",
+    "edit_with": "使用以下方式编辑",
+    "error_open": "无法打开项目"
+  },
   "updater": {
     "title": "PackageMaker Updater",
     "application": "Application",

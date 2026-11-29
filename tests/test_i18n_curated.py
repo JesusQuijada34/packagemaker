@@ -83,6 +83,8 @@ _IDENTICAL_BY_DESIGN = {
     # neerlandés. Son las palabras propias de esos idiomas.
     "config.section_account",
     "profile.repositories",
+    # «Project» es también la palabra neerlandesa del diálogo «Abrir con…».
+    "openwith.project",
     # Cognados reales (Version/System/Name/Project/No) y el nombre del
     # intérprete, que no se traduce.
     "tui.about_python",

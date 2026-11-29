@@ -262,6 +262,15 @@
     "select_original_file": "Wybierz plik oryginalny",
     "select_new_file": "Wybierz nowy plik"
   },
+  "openwith": {
+    "title": "Otwórz za pomocą…",
+    "default": "Domyślny",
+    "project": "Projekt",
+    "once": "Tylko raz",
+    "always": "Zawsze",
+    "edit_with": "Edytuj za pomocą",
+    "error_open": "Nie można otworzyć projektu"
+  },
   "updater": {
     "title": "PackageMaker Updater",
     "application": "Application",

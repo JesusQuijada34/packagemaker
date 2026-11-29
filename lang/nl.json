@@ -262,6 +262,15 @@
     "select_original_file": "Origineel bestand selecteren",
     "select_new_file": "Nieuw bestand selecteren"
   },
+  "openwith": {
+    "title": "Openen met…",
+    "default": "Standaard",
+    "project": "Project",
+    "once": "Eenmalig",
+    "always": "Altijd",
+    "edit_with": "Bewerken met",
+    "error_open": "Kan het project niet openen"
+  },
   "updater": {
     "title": "PackageMaker Updater",
     "application": "Application",
