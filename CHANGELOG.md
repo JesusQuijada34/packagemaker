@@ -36,6 +36,8 @@ cambiar de idioma»).
 - **Alcance.** Catálogos, mensajes de validación y asistente. No toca
   compilación, empaquetado, blindaje ni el motor.
 
+**Commit:** `26d058e` (ciclo 90, `main`).
+
 ## 2026-11-28 — octogésimo noveno ciclo
 
 ### Corregido — el asistente de MoonFix decía la versión vacía y no seguía el idioma
