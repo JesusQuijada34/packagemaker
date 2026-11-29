@@ -1230,3 +1230,44 @@ propietario lo quiere.
 
 **Release.** No se prepara: quedan cambios de engine aprobados pendientes,
 cinco bugs abiertos y el periodo sin reportes nuevos sin cumplir.
+
+---
+
+## Nonagésimo primer ciclo — 2026-11-29
+
+**Triaje.** Sin respuestas nuevas del propietario en `CONFIRM.MD` (su último
+commit sobre el archivo sigue siendo `0addecb`, del 2026-11-27) y sin reportes
+externos nuevos. Los cinco bugs abiertos siguen bloqueados: R-6d1e4a83 espera
+el desglose de Windows, R-7e3a1b95 el orden de Q-032, R-6c2e4d91 Q-038,
+R-7f2b9c41 Q-034 y R-2f9b7c14 Q-036. Se elige un defecto interno de la línea
+del reporte del propietario sobre las traducciones incompletas (`bugs.txt`), no
+un cambio de motor.
+
+**Reproducción y causa raíz.** En la ventana real offscreen, tras
+`apply_ui_language()` la etiqueta de versión de Acerca de mostraba
+«Versión {version}» (y «Version {version}» en inglés). `retranslate_widget()`
+resolvía la clave y escribía `tr(key)` sin volver a rellenar los marcadores: un
+texto construido con `tr(...).format(...)` se degradaba a su plantilla. El test
+existente no lo veía porque comparaba el texto antes y después del cambio. Como
+`main()` llama a `apply_ui_language()` después de construir la ventana, el
+defecto aparecía en el propio arranque.
+
+**Corrección y pruebas.** `live_i18n.template_index()` guarda ahora el nombre de
+cada marcador junto a su grupo de captura; `translated_text()` recupera esos
+valores y los reinyecta en la plantilla del idioma nuevo (grupos numerados, sin
+depender del orden entre idiomas) y deja el widget intacto si el relleno falla.
+`retranslate_widget()` usa el mismo camino para textos, combos y pestañas.
+Pruebas nuevas en `tests/test_live_language_switch.py`: la plantilla conserva
+«3.2.7-26.05-20.13» al pasar de español a inglés y ningún texto visible
+conserva llaves en es, en, fr ni ja. Ambas fallan con el código anterior. Suite
+completa: 1579 pasan, 1 omitida, 64 subtests; `pyflakes` y `py_compile` limpios.
+
+**Arranque (issue #19).** Se enumeraron las llamadas a subproceso de la fase
+«ventana»: `git rev-parse` (2 ms, ya cacheado por el ciclo 84) y `xdg-settings`
+(38 ms, detector de navegador del landing). No hay repeticiones de i18n ni de
+QSS que quitar sin cambiar la construcción de páginas, así que no se toca nada
+más; la confirmación sigue dependiendo del reporte de Windows.
+
+**Pendiente.** Q-034, Q-036, Q-037 y Q-038 siguen sin respuesta; el issue #27
+(cuenta externa) espera la revisión del propietario. No se prepara release.
+

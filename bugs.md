@@ -1,20 +1,21 @@
 # Cola de bugs y reportes — Influent Package Maker
 
-Última actualización: 2026-11-29 (ciclo 90: sin respuestas nuevas del
+Última actualización: 2026-11-29 (ciclo 91: sin respuestas nuevas del
 propietario en `CONFIRM.MD` —su último commit sobre el archivo sigue siendo
 `0addecb`— y sin reportes externos nuevos; los cinco bugs abiertos siguen
 bloqueados por decisiones suyas o por falta de evidencia de Windows. El ciclo
-atendió dos defectos internos de los mensajes traducidos, en la línea del
-reporte del propietario sobre las traducciones incompletas: el estado del
-updater perdía el detalle del error en 12 idiomas (**R-4e9b7c21**) y dos avisos
-de validación mostraban la etiqueta con dos puntos dobles o la clave cruda del
-formulario (**R-6f1a8d42**). Corregidos, probados e integrados en el mismo
-ciclo: se archivan en `docs/bugs_resueltos.md` y en el changelog, no entran en
-esta cola. Siguen pendientes los casos bloqueados: **R-6d1e4a83** espera el
-desglose real de Windows, **R-7e3a1b95** está bloqueado por la coreografía de
-Q-032, **R-6c2e4d91** espera Q-038, **R-7f2b9c41** espera Q-034 y
-**R-2f9b7c14** espera Q-036. El issue #27 (cuenta externa) sigue preparado, sin
-push, hasta que lo revise el propietario.
+corrigió **R-2c8e1f74**, un defecto interno de la retraducción en vivo, en la
+línea del reporte del propietario sobre las traducciones incompletas: al
+retraducir una etiqueta construida con `tr(...).format(...)`, `live_i18n`
+instalaba la plantilla cruda y perdía el valor, de modo que la página Acerca de
+mostraba «Versión {version}» en cualquier idioma (y desde el propio arranque,
+porque `main()` llama a `apply_ui_language()`). Corregido, probado e integrado
+en el mismo ciclo: se archiva en `docs/bugs_resueltos.md` y en el changelog, no
+entra en esta cola. Siguen pendientes los casos bloqueados: **R-6d1e4a83**
+espera el desglose real de Windows, **R-7e3a1b95** está bloqueado por la
+coreografía de Q-032, **R-6c2e4d91** espera Q-038, **R-7f2b9c41** espera Q-034
+y **R-2f9b7c14** espera Q-036. El issue #27 (cuenta externa) sigue preparado,
+sin push, hasta que lo revise el propietario.
 Fuente: [issue #4 — Backlog de Reportes Técnicos](https://github.com/JesusQuijada34/packagemaker/issues/4),
 [issue #11](https://github.com/JesusQuijada34/packagemaker/issues/11),
 [issue #13](https://github.com/JesusQuijada34/packagemaker/issues/13),
@@ -349,6 +350,20 @@ al ciclo anterior.
 - **Release:** no se prepara. Hay cambios de engine de prioridad alta pendientes
   de implementación, bugs de prioridad alta recién reportados y no ha pasado el
   periodo sin reportes nuevos.
+- **Nuevo en el ciclo 91:** **R-2c8e1f74** queda corregido, probado,
+  archivado y en observación sin tocar el motor. El bug: `retranslate_widget()`
+  escribía la plantilla del catálogo en vez de su traducción ya interpolada, así
+  que «Versión 3.2.7-26.05-20.13» pasaba a «Versión {version}» (y «Version
+  {version}» en inglés) en cualquier retraducción; como `main()` llama a
+  `apply_ui_language()` tras construir la ventana, la página Acerca de nacía con
+  el marcador a la vista. Nuevo `live_i18n.translated_text()`: recupera los
+  valores interpolados con el índice de plantillas y los reinyecta en la
+  plantilla del idioma nuevo; `key_for()` conserva su contrato. Pruebas:
+  `tests/test_live_language_switch.py::test_retranslation_keeps_interpolated_values`
+  y `::test_no_visible_text_keeps_unresolved_placeholders` (ambas fallan con el
+  código anterior). También se midió el arranque por subproceso: dos llamadas a
+  subproceso (2 ms `git rev-parse` ya cacheado y 38 ms `xdg-settings` del
+  detector de navegador del landing) y ninguna repetición de i18n/QSS.
 - **Nuevo en el ciclo 90:** **R-4e9b7c21** y **R-6f1a8d42** quedan corregidos,
   probados y archivados sin tocar el motor. El primero devuelve el marcador
   `{error}` a `updater.error` en los 12 idiomas no ingleses (con su capa curada

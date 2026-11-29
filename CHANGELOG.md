@@ -1,3 +1,42 @@
+## 2026-11-29 — nonagésimo primer ciclo
+
+### Corregido — retraducir borraba los valores interpolados («Versión {version}») (R-2c8e1f74)
+
+Auditoría interna de la retraducción en vivo, en la línea del reporte de
+**JesusQuijada34** sobre las traducciones incompletas (`bugs.txt`: «las
+traducciones están incompletas y la mayoría de la interfaz está en español al
+cambiar de idioma»).
+
+- **Qué pasaba.** `lib/live_i18n.retranslate_widget()` resolvía la clave de un
+  texto y escribía `tr(key)` tal cual. Para un widget construido con
+  `tr("about.version").format(version=...)` eso significaba sustituir
+  «Versión 3.2.7-26.05-20.13» por la plantilla cruda «Versión {version}»; en
+  inglés quedaba «Version {version}». Como `main()` llama a
+  `apply_ui_language()` justo después de crear la ventana, la página **Acerca
+  de** nacía con el marcador a la vista en el propio arranque, no sólo al
+  cambiar de idioma. El test de «textos sin traducir» no lo veía porque
+  comparaba el texto antes y después del cambio y el marcador sí cambiaba.
+- **Solución.** Nuevo `lib/live_i18n.translated_text()`: el índice de plantillas
+  guarda ahora, por cada coincidencia, el nombre de sus marcadores y el valor
+  capturado (grupos numerados, sin depender del orden entre idiomas). Al
+  retraducir se recuperan esos valores y se reinyectan con
+  `tr(key).format(**valores)`; si la plantilla destino no puede rellenarse, el
+  widget se deja intacto en vez de mostrar llaves. `key_for()` conserva su
+  contrato y `retranslate_widget()` aplica el mismo camino a textos, ítems de
+  combo y pestañas.
+- **Verificación.**
+  `tests/test_live_language_switch.py::test_retranslation_keeps_interpolated_values`
+  (es → «Versión 3.2.7-…», en → «Version 3.2.7-…») y
+  `::test_no_visible_text_keeps_unresolved_placeholders` (ningún texto visible
+  conserva `{marcador}` en es, en, fr y ja); ambas fallan con el código
+  anterior. Barrido de los 14 idiomas en la ventana real offscreen sin
+  excepciones y suite completa: **1579 pasan**, 1 omitida y 64 subtests;
+  `pyflakes` y `py_compile` limpios.
+- **Alcance.** Sólo `lib/live_i18n.py` y su prueba. No toca compilación,
+  empaquetado, blindaje ni el motor.
+
+**Commit:** `d1f8798` (ciclo 91, `main`).
+
 ## 2026-11-29 — nonagésimo ciclo
 
 ### Corregido — el updater se quedaba sin el detalle del error y dos avisos mostraban etiquetas ilegibles (R-4e9b7c21, R-6f1a8d42)
