@@ -1,3 +1,35 @@
+## 2026-11-29 — nonagésimo quinto ciclo
+
+### Corregido — el título del reporte de tirones nombraba una fase distinta de la más lenta (R-4b7c2e19)
+
+Auditoría interna del reporte automático del arranque, a partir del propio
+issue #19 de **JesusQuijada34**: el título llegó como «[auto] Arranque con
+tirones (10.3 s en fuente)» mientras el cuerpo del mismo issue mostraba
+«- ventana: 10.32 s» como la fase más lenta.
+
+- **Qué pasaba.** `lib/startup_timing.startup_lag_report()` calculaba el tiempo
+  con `max(...)` sobre las fases que superan el umbral, pero el nombre de la
+  fase lo tomaba de `lags[0]`, es decir, de la **primera fase medida** y no de
+  la más lenta. Como `StartupTimeline` guarda las fases en orden cronológico,
+  «fuente» (1,22 s) salía en el título junto a los 10,3 s que en realidad
+  consumía «ventana».
+- **Solución.** `max(lags, key=lambda phase: phase.seconds)` da la fase más
+  lenta y de ella salen tanto los segundos como el nombre; el resto del
+  reporte (cuerpo, huella, entorno) no cambia.
+- **Verificación.** Nueva prueba
+  `tests/test_startup_timing.py::TestStartupLagReport::test_title_names_the_slowest_phase_not_the_first`,
+  que falla con el código anterior (el título decía «10.3 s en idioma de la
+  interfase»). Suite completa: **1589 pasan**, 1 omitida y 64 subtests;
+  `pyflakes` y `py_compile` limpios.
+- **Alcance.** Sólo `lib/startup_timing.py` y su prueba. No toca compilación,
+  empaquetado, blindaje ni el motor.
+
+- **Issue.** Comentario de verificación en el
+  [#19](https://github.com/JesusQuijada34/packagemaker/issues/19), que es el
+  reporte que originó el caso.
+
+**Commit:** pendiente (ciclo 95, `main`).
+
 ## 2026-11-29 — nonagésimo cuarto ciclo
 
 ### Corregido — los reportes automáticos se redactaban en español con otra interfaz (R-9e7a4c25)

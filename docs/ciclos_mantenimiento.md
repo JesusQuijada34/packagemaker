@@ -1392,3 +1392,36 @@ anterior. Suite completa: **1588 pasan**, 1 omitida y 64 subtests; `pyflakes` y
 cambios de engine aprobados y sin implementar, y no ha pasado el periodo sin
 reportes nuevos. `bugs.md` baja a ~36 KB al mover a esta bitácora los resúmenes
 de los ciclos 91–93, que ya viven en `CHANGELOG.md`.
+
+## Nonagésimo quinto ciclo — 2026-11-29
+
+**Triaje.** Sin respuestas nuevas del propietario en `CONFIRM.MD` (su último
+commit sobre el archivo sigue siendo `0addecb`) ni reportes externos nuevos. Los
+cinco bugs abiertos siguen bloqueados (R-6d1e4a83 espera el desglose de Windows;
+R-7e3a1b95, la coreografía de Q-032; R-6c2e4d91, Q-038; R-2f9b7c14, Q-036; y
+R-7f2b9c41, Q-034), así que no hay bug accionable de la cola en esta máquina.
+
+**Decisión (marco del CEO).** Impacto medio —el título es lo primero que ve el
+propietario de cada reporte automático y nombraba una fase que no era la que se
+llevaba el tiempo—, riesgo casi nulo (una línea, sin efecto en el cuerpo del
+reporte ni en la huella) y sin decisión pendiente. Un solo caso por ciclo.
+
+**Reproducción y causa raíz.** El issue #19 llegó como «[auto] Arranque con
+tirones (10.3 s en fuente)» mientras su cuerpo listaba «- ventana: 10.32 s» como
+la fase más lenta. `lib/startup_timing.startup_lag_report()` calculaba los
+segundos con `max(...)` sobre las fases que superan el umbral, pero el nombre lo
+tomaba de `lags[0]`; `StartupTimeline` guarda las fases en orden cronológico, así
+que el título nombraba la primera fase lenta medida, no la mayor. Reproducido en
+esta máquina con un cronómetro falso: «10.3 s en idioma de la interfaz» frente a
+«ventana: 10.32 s» en el cuerpo.
+
+**Corrección y pruebas.** `slowest = max(lags, key=lambda phase: phase.seconds)`
+elige la fase y de ella salen nombre y segundos. Nueva prueba
+`tests/test_startup_timing.py::TestStartupLagReport::test_title_names_the_slowest_phase_not_the_first`,
+que falla con el código anterior. Suite completa: **1589 pasan**, 1 omitida y 64
+subtests; `pyflakes` y `py_compile` limpios.
+
+**Pendiente.** Q-033 a Q-039 siguen sin respuesta; el issue #27 (cuenta
+externa) espera la revisión del propietario. No se prepara release: hay cambios
+de engine aprobados y sin implementar, y no ha pasado el periodo sin reportes
+nuevos.

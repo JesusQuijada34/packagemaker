@@ -274,12 +274,12 @@ def startup_lag_report(
         lines.extend(["", errors_heading])
         lines.extend(f"- {error}" for error in pending)
 
-    slowest = max((phase.seconds for phase in lags), default=0.0)
     if lags:
+        slowest = max(lags, key=lambda phase: phase.seconds)
         title = _report_text(
             "startup.lag_title_slow",
             "[auto] Arranque con tirones ({seconds} s en {phase})",
-        ).format(seconds=f"{slowest:.1f}", phase=_phase_label(lags[0].name))
+        ).format(seconds=f"{slowest.seconds:.1f}", phase=_phase_label(slowest.name))
     else:
         title = _report_text(
             "startup.lag_title_ready",

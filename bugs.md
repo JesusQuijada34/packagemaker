@@ -1,19 +1,17 @@
 # Cola de bugs y reportes — Influent Package Maker
 
-Última actualización: 2026-11-29 (ciclo 94: sin respuestas nuevas del
+Última actualización: 2026-11-29 (ciclo 95: sin respuestas nuevas del
 propietario en `CONFIRM.MD` —su último commit sobre el archivo sigue siendo
 `0addecb`— y sin reportes externos nuevos; los cinco bugs abiertos siguen
 bloqueados por decisiones suyas o por falta de evidencia de Windows. El ciclo
-corrigió **R-9e7a4c25**, en la misma línea del reporte del propietario sobre las
-traducciones incompletas: los reportes que redacta la aplicación se escribían
-en español aunque la interfaz estuviera en otro idioma. `startup_lag_report()`
-componía el título y el cuerpo del issue de tirones («[auto] Arranque con
-tirones», «El arranque de Package Maker sufrió tirones.», «Espera mínima del
-splash: …», «Fases más lentas:» …) y los nombres de fase salían con su clave
-interna; `crash_capture` encolaba «Excepción no controlada durante …» y «Aviso
-crítico de Qt:», con el contexto «hilo N»; y `report_exception()` describía el
-issue en vivo en español. Corregido, probado e integrado en el mismo ciclo: se
-archiva en `docs/bugs_resueltos.md` y en el changelog, no entra en esta cola.
+corrigió **R-4b7c2e19**, detectado en el propio issue #19: el título del
+reporte automático de tirones nombraba la primera fase medida en lugar de la
+más lenta. El issue llegó como «[auto] Arranque con tirones (10.3 s en fuente)»
+mientras el cuerpo mostraba «- ventana: 10.32 s»; `startup_lag_report()`
+calculaba los segundos con `max(...)` pero tomaba el nombre de `lags[0]`, y
+`StartupTimeline` guarda las fases en orden cronológico. Corregido, probado e
+integrado en el mismo ciclo: se archiva en `docs/bugs_resueltos.md` y en el
+changelog, no entra en esta cola.
 Siguen pendientes los casos bloqueados:
 **R-6d1e4a83** espera el desglose real de Windows, **R-7e3a1b95** está
 bloqueado por la coreografía de Q-032, **R-6c2e4d91** espera Q-038,
@@ -320,6 +318,7 @@ al ciclo anterior.
 
 | ID | Título | Prioridad | Corregido | Prueba de regresión |
 |---|---|---|---|---|
+| R-4b7c2e19 | El título del reporte de tirones nombraba la primera fase medida, no la más lenta (issue #19) | Media | ciclo 95, 2026-11-29 | `tests/test_startup_timing.py::TestStartupLagReport::test_title_names_the_slowest_phase_not_the_first` |
 | R-9e7a4c25 | Los reportes automáticos se redactaban en español con otra interfaz | Media | ciclo 94, 2026-11-29, commit `75af230` | `tests/test_startup_timing.py::TestStartupLagReportLanguage`, `tests/test_report_extension.py::AutomaticReportLanguageTest` |
 | R-5b8d1c74 | El texto del issue de reporte seguía en español con otra interfaz | Media | ciclo 93, 2026-11-29 | `tests/test_report_extension.py::test_body_headings_follow_the_interface_language`, `::test_unknown_environment_value_follows_the_interface_language` |
 | R-4b8e2c76 | Modo inmersivo: la titlebar no se revelaba, el icono de salir era inalcanzable y la ventana no cubría la barra de tareas (issue #17) | Alta | ciclo 83, 2026-11-28 | `tests/test_immersive_fullscreen.py` |
@@ -355,6 +354,17 @@ al ciclo anterior.
 - **Release:** no se prepara. Hay cambios de engine de prioridad alta pendientes
   de implementación, bugs de prioridad alta recién reportados y no ha pasado el
   periodo sin reportes nuevos.
+- **Nuevo en el ciclo 95:** **R-4b7c2e19** queda corregido, probado,
+  archivado y en observación sin tocar el motor. El título del reporte
+  automático de tirones nombraba una fase distinta de la más lenta: el issue #19
+  llegó como «[auto] Arranque con tirones (10.3 s en fuente)» cuando el cuerpo
+  del mismo issue decía «- ventana: 10.32 s». `startup_lag_report()` calculaba
+  los segundos con `max(...)` sobre las fases lentas pero tomaba el nombre de
+  `lags[0]` (la primera fase medida, porque `StartupTimeline` guarda el orden
+  cronológico). Ahora `max(lags, key=...)` elige la fase y de ella salen nombre
+  y segundos; el cuerpo, la huella y el entorno no cambian. Prueba:
+  `tests/test_startup_timing.py::TestStartupLagReport::test_title_names_the_slowest_phase_not_the_first`,
+  que falla con el código anterior.
 - **Nuevo en el ciclo 94:** **R-9e7a4c25** queda corregido, probado,
   archivado y en observación sin tocar el motor. El bug: los tres reportes que
   redacta la aplicación se escribían en español con la interfaz en otro idioma.

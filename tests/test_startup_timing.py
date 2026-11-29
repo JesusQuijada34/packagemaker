@@ -204,6 +204,14 @@ class TestStartupLagReport:
         assert "Interfaz lista en: 7.25 s" in entry["description"]
         assert "Espera mínima del splash: 5.00 s" in entry["description"]
 
+    def test_title_names_the_slowest_phase_not_the_first(self):
+        """R-4b7c2e19: el título tomaba ``lags[0]`` (orden de medida)."""
+        timeline = self._timeline(
+            [("idioma_ui", 2.93), ("fuente", 1.22), ("ventana", 10.32)]
+        )
+        entry = startup_lag_report(timeline, minimum=5.0, ready=16.21)
+        assert entry["title"] == "[auto] Arranque con tirones (10.3 s en ventana)"
+
     def test_remaining_errors_are_included(self):
         timeline = self._timeline([("ventana", 1.0)])
         entry = startup_lag_report(
