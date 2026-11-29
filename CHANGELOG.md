@@ -48,7 +48,7 @@ pero no el texto que redactan los reportes automáticos.
   la capa curada, el generador y las pruebas. No toca compilación, empaquetado,
   blindaje ni el motor.
 
-**Commit:** (este ciclo, `main`).
+**Commit:** `75af230` (ciclo 94, `main`).
 
 ## 2026-11-29 — nonagésimo tercer ciclo
 
