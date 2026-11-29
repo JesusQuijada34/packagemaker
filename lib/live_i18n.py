@@ -20,8 +20,10 @@ import re
 from pathlib import Path
 from typing import Dict, Iterator, List, Optional, Tuple
 
+from lib.i18n import tr
+
 _INDEX_CACHE: Optional[Dict[str, str]] = None
-_TEMPLATE_CACHE: Optional[List[Tuple["re.Pattern[str]", str]]] = None
+_TEMPLATE_CACHE: Optional[List[Tuple["re.Pattern[str]", str, Tuple[str, ...]]]] = None
 
 
 def _lang_dir() -> Path:
@@ -96,17 +98,19 @@ def invalidate_cache() -> None:
 _PLACEHOLDER = re.compile(r"\{[A-Za-z_][A-Za-z0-9_]*\}")
 
 
-def template_index() -> List[Tuple["re.Pattern[str]", str]]:
+def template_index() -> List[Tuple["re.Pattern[str]", str, Tuple[str, ...]]]:
     """Plantillas de traducción (``Versión {version}``) listas para comparar.
 
     Los textos construidos con ``tr(...).format(...)`` no aparecen tal cual en
-    los ficheros de idioma, así que se indexan como expresión regular.
+    los ficheros de idioma, así que se indexan como expresión regular. Cada
+    grupo captura el valor interpolado junto al nombre del marcador: al
+    retraducir hay que volver a rellenarlo, no basta con instalar la plantilla.
     """
     global _TEMPLATE_CACHE
     if _TEMPLATE_CACHE is not None:
         return _TEMPLATE_CACHE
 
-    entries: List[Tuple[re.Pattern[str], str]] = []
+    entries: List[Tuple[re.Pattern[str], str, Tuple[str, ...]]] = []
     seen = set()
     canonical = _canonical_keys()
     for path in sorted(_lang_dir().glob("*.json")):
@@ -121,15 +125,31 @@ def template_index() -> List[Tuple["re.Pattern[str]", str]]:
             if not _PLACEHOLDER.search(text) or (key, text) in seen:
                 continue
             seen.add((key, text))
-            pattern = "".join(
-                ".+?" if _PLACEHOLDER.fullmatch(part) else re.escape(part)
-                for part in re.split(r"(\{[A-Za-z_][A-Za-z0-9_]*\})", text)
-            )
-            entries.append((re.compile(f"^{pattern}$", re.DOTALL), key))
+            names: List[str] = []
+            parts: List[str] = []
+            for part in re.split(r"(\{[A-Za-z_][A-Za-z0-9_]*\})", text):
+                if not part:
+                    continue
+                if _PLACEHOLDER.fullmatch(part):
+                    names.append(part[1:-1])
+                    parts.append("(.+?)")
+                else:
+                    parts.append(re.escape(part))
+            pattern = re.compile(f"^{''.join(parts)}$", re.DOTALL)
+            entries.append((pattern, key, tuple(names)))
     # Las plantillas más largas primero: "Versión {version}" antes que "{x}".
     entries.sort(key=lambda item: -len(item[0].pattern))
     _TEMPLATE_CACHE = entries
     return entries
+
+
+def _template_match(text: str) -> Tuple[Optional[str], Dict[str, str]]:
+    """Clave y valores interpolados de ``text`` si encaja con una plantilla."""
+    for pattern, key, names in template_index():
+        match = pattern.match(text)
+        if match:
+            return key, dict(zip(names, match.groups()))
+    return None, {}
 
 
 def key_for(text: str) -> Optional[str]:
@@ -142,10 +162,44 @@ def key_for(text: str) -> Optional[str]:
         found = index.get(" ".join(text.split()))
     if found is not None:
         return found
-    for pattern, key in template_index():
-        if pattern.match(text):
-            return key
-    return None
+    key, _values = _template_match(text)
+    return key
+
+
+def translated_text(text: str) -> Optional[str]:
+    """Traducción de ``text`` conservando los valores de sus marcadores.
+
+    Un texto construido con ``tr(...).format(...)`` no es igual a la plantilla
+    del catálogo: retraducirlo instalando ``tr(key)`` a secas cambiaba
+    «Versión 3.2.7-26.05-20.13» por «Versión {version}» (y el arranque llama a
+    ``apply_ui_language()``, así que la página Acerca de nacía rota). Aquí se
+    recuperan los valores del texto actual y se reinyectan en la plantilla del
+    idioma nuevo.
+
+    Devuelve ``None`` cuando el texto no es una traducción conocida o la
+    plantilla destino no puede rellenarse; en ese caso el widget no se toca.
+    """
+    if not text:
+        return None
+    index = reverse_index()
+    key = index.get(text)
+    if key is None:
+        key = index.get(" ".join(text.split()))
+    if key is not None:
+        target = tr(key)
+        return target or None
+    key, values = _template_match(text)
+    if key is None:
+        return None
+    template = tr(key)
+    if not template:
+        return None
+    if not values:
+        return template
+    try:
+        return template.format(**values)
+    except (KeyError, IndexError, ValueError):
+        return None
 
 
 def _real_attr(widget, name: str) -> bool:
@@ -218,42 +272,34 @@ def _tab_items(widget) -> List[Tuple[int, str]]:
 
 def retranslate_widget(widget) -> int:
     """Retraduce un widget. Devuelve cuántos textos cambiaron."""
-    from lib.i18n import tr
-
     changed = 0
     for _name, getter, setter in _text_slots(widget):
         try:
             current = getter()
         except (RuntimeError, AttributeError):
             return changed  # widget C++ destruido o atributo falso
-        key = key_for(current)
-        if key is None:
+        target = translated_text(current)
+        if target is None or target == current:
             continue
-        target = tr(key)
-        if target and target != current:
-            setter(target)
-            changed += 1
+        setter(target)
+        changed += 1
 
     from PyQt6.QtWidgets import QComboBox
 
     if isinstance(widget, QComboBox):
         for i, current in _combo_items(widget):
-            key = key_for(current)
-            if key is None:
+            target = translated_text(current)
+            if target is None or target == current:
                 continue
-            target = tr(key)
-            if target and target != current:
-                widget.setItemText(i, target)
-                changed += 1
+            widget.setItemText(i, target)
+            changed += 1
 
     for i, current in _tab_items(widget):
-        key = key_for(current)
-        if key is None:
+        target = translated_text(current)
+        if target is None or target == current:
             continue
-        target = tr(key)
-        if target and target != current:
-            widget.setTabText(i, target)
-            changed += 1
+        widget.setTabText(i, target)
+        changed += 1
 
     return changed
 

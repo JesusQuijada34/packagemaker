@@ -88,6 +88,12 @@ def _visible_texts(win):
     return {k: v for k, v in texts.items() if v}
 
 
+def _placeholder_texts(win):
+    """Textos visibles que aún muestran un marcador sin rellenar ``{algo}``."""
+    pattern = re.compile(r"\{[A-Za-z_][A-Za-z0-9_]*\}")
+    return sorted(t for t in _visible_texts(win).values() if pattern.search(t))
+
+
 def _untranslated(win):
     """Textos que siguen en español tras cambiar a inglés."""
     import lib.i18n as i18n
@@ -159,6 +165,45 @@ def test_pages_keep_the_users_typed_text(window):
     i18n.i18n.load_translation("en")
     window.apply_ui_language()
     assert field.text() == "mi empresa S.L."
+
+
+def test_retranslation_keeps_interpolated_values():
+    """Retraducir una plantilla no puede borrar el valor ya interpolado.
+
+    ``main()`` llama a ``apply_ui_language()`` tras crear la ventana, así que la
+    etiqueta «Versión 3.2.7-…» de Acerca de se convertía en «Versión {version}»
+    en el propio arranque (R-2c8e1f74).
+    """
+    from lib.i18n import i18n, tr
+    from lib.live_i18n import retranslate_widget, translated_text
+
+    previous = i18n.get_current_lang()
+    try:
+        i18n.load_translation("es")
+        label = QLabel(tr("about.version").format(version="3.2.7-26.05-20.13"))
+        retranslate_widget(label)
+        assert label.text() == "Versión 3.2.7-26.05-20.13"
+
+        i18n.load_translation("en")
+        retranslate_widget(label)
+        assert label.text() == "Version 3.2.7-26.05-20.13"
+        assert translated_text("texto que no es una traducción") is None
+    finally:
+        i18n.load_translation(previous)
+
+
+def test_no_visible_text_keeps_unresolved_placeholders(window):
+    """Ningún texto visible debe quedar con ``{marcador}`` sin rellenar."""
+    import lib.i18n as i18n
+
+    previous = i18n.i18n.get_current_lang()
+    try:
+        for code in ("es", "en", "fr", "ja"):
+            i18n.i18n.load_translation(code)
+            window.apply_ui_language()
+            assert _placeholder_texts(window) == [], code
+    finally:
+        i18n.i18n.load_translation(previous)
 
 
 def test_reverse_index_resolves_every_language():
