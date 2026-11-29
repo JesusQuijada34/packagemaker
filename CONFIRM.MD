@@ -319,7 +319,7 @@ no respondidas. El detalle técnico de cada punto vive en `bugs.md`
   Q-012 el guardado en `packagemaker.py` y `lib/pm_data.py`.
 - **Riesgo y efectos secundarios:** ninguno funcional. Mantener el hilo no
   aporta latencia perceptible y conserva el riesgo de escritura concurrente.
-- **Respuesta del propietario (JesusQuijada34):** `[ ] SÍ`  `[ ] NO`
+- **Respuesta del propietario (JesusQuijada34):** `[x] SÍ`  `[ ] NO`
 
 
 ### Q-034 — Cómo instalar un `.iflapp` desde el updater de los proyectos
@@ -342,7 +342,7 @@ no respondidas. El detalle técnico de cada punto vive en `bugs.md`
   código sensible (verificación HMAC y descifrado), con el riesgo de que
   divergan; la C depende de que PackageMaker esté instalado en la máquina; la B
   no arregla nada, sólo documenta la limitación. Riesgo medio.
-- **Respuesta del propietario (JesusQuijada34):** `[ ] SÍ`  `[ ] NO` (indica A, B o C en una nota)
+- **Respuesta del propietario (JesusQuijada34):** `[X, A] SÍ`  `[ ] NO` (indica A, B o C en una nota)
 
 ### Q-035 — Q-018: ¿bloqueo duro o aviso en el build headless?
 - **Tipo:** aclaración de una aprobación existente (Q-018)
@@ -359,7 +359,7 @@ no respondidas. El detalle técnico de cada punto vive en `bugs.md`
 - **Riesgo y efectos secundarios:** la opción A rompe los scripts que compilan
   proyectos con metadatos incompletos; la B deja pasar paquetes con metadatos
   corregidos en silencio. Riesgo medio.
-- **Respuesta del propietario (JesusQuijada34):** `[ ] SÍ`  `[ ] NO` (indica A o B en una nota)
+- **Respuesta del propietario (JesusQuijada34):** `[X, A] SÍ`  `[ ] NO` (indica A o B en una nota)
 
 ### Q-036 — Q-026: ¿se invierte también la superficie y el texto de las pestañas?
 - **Tipo:** aclaración de una aprobación existente (Q-026)
@@ -394,7 +394,7 @@ no respondidas. El detalle técnico de cada punto vive en `bugs.md`
   títulos de página (`color:white`) desaparecen. Es exactamente el escenario de
   la opción C ya descartada. Para arreglar el #18 hay que hacer A (o dejar B y
   cerrar el #18 como «no aplicable»); confirma cuál.
-- **Respuesta del propietario (JesusQuijada34):** `[ ] SÍ`  `[ ] NO` (indica A, B o C en una nota)
+- **Respuesta del propietario (JesusQuijada34):** `[X, A] SÍ`  `[ ] NO` (indica A, B o C en una nota)
 
 ### Q-037 — Portar el método de compilación y rastreo de proyectos de la 3.2.6 (issue #26)
 - **Tipo:** cambio de engine
@@ -420,7 +420,7 @@ no respondidas. El detalle técnico de cada punto vive en `bugs.md`
   garantías del entorno aislado; sin el código de la 3.2.6 ni una traza del
   fallo no se puede reproducir ni comparar. Requiere que el propietario adjunte
   la versión 3.2.6 (o los módulos exactos) y el error observado.
-- **Respuesta del propietario (JesusQuijada34):** `[ ] SÍ`  `[ ] NO`
+- **Respuesta del propietario (JesusQuijada34):** `[X, Solo el rastreo de proyectos basado en los fields] SÍ`  `[ ] NO`
 
 ### Q-038 — El doble clic de la titlebar maximiza antes del tercer gesto
 - **Tipo:** cambio de engine
@@ -446,7 +446,7 @@ no respondidas. El detalle técnico de cada punto vive en `bugs.md`
   toda la aplicación (maximizar deja de ser inmediato) y puede sentirse como un
   tirón; **A** no corrige la percepción del reporte. Ninguna de las dos toca
   compilación, empaquetado ni blindaje.
-- **Respuesta del propietario (JesusQuijada34):** `[ ] SÍ`  `[ ] NO`
+- **Respuesta del propietario (JesusQuijada34):** `[X, B] SÍ`  `[ ] NO`
 
 
 ### Q-039 — Cómo avisa del segundo arranque la instancia única (issue #25)
@@ -477,7 +477,7 @@ no respondidas. El detalle técnico de cada punto vive en `bugs.md`
   modo TUI no está); **B** es el mayor cambio (IPC, hilo de escucha, cierre del
   canal) y debe probarse en Windows; **C** no cambia nada. Ninguna toca
   compilación, empaquetado ni blindaje.
-- **Respuesta del propietario (JesusQuijada34):** `[ ] SÍ`  `[ ] NO` (indica A, B o C en una nota)
+- **Respuesta del propietario (JesusQuijada34):** `[X, B] SÍ`  `[ ] NO` (indica A, B o C en una nota)
 
 ---
 
