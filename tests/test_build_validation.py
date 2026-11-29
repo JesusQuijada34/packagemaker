@@ -108,6 +108,22 @@ def test_messages_are_human_readable():
     assert "{" not in text and "}" not in text
 
 
+def test_field_labels_do_not_repeat_the_separator():
+    """``build.version`` ya termina en «:», así que el aviso mostraba «Versión::».
+
+    La etiqueta se interpola dentro de ``build.validation_empty`` (``{field}:
+    …``); el resto de etiquetas no llevan dos puntos propios.
+    """
+    from lib.blindcubeEngine.build_validation import format_errors
+    from lib.i18n import tr
+
+    text = format_errors(validate("influent", "mycoolapp", ""))
+    label = tr("build.version").rstrip(":： ").strip()
+    assert f"{label}: " in text
+    assert "::" not in text and "：：" not in text
+    assert text.count(label) == 1
+
+
 def test_build_action_does_not_inherit_ghost_values():
     """``build_package_action`` ya no cae a ``mycoolapp``/``influent``."""
     source = (ROOT / "packagemaker.py").read_text(encoding="utf-8")

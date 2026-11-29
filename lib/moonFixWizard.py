@@ -115,6 +115,29 @@ def describe_issue(issue):
     return tr(key).format(path=issue.get("path", ""), version=issue.get("old", ""))
 
 
+#: Etiqueta visible de cada campo editable del asistente.
+_FIELD_TEXT_KEYS = {
+    "publisher": "wizard.field_publisher",
+    "app": "wizard.field_app",
+    "name": "wizard.field_name",
+    "version": "wizard.field_version",
+    "author": "wizard.field_author",
+    "platform": "wizard.field_platform",
+}
+
+
+def field_label(key):
+    """Etiqueta traducida del campo, sin los dos puntos del formulario.
+
+    El aviso ``wizard.required_field_msg`` ya entrecomilla el valor, y las
+    etiquetas de ``wizard.field_*`` terminan en «:». Interpolar la clave cruda
+    dejaba mensajes como «El campo 'version' es obligatorio».
+    """
+    translation_key = _FIELD_TEXT_KEYS.get(key)
+    label = tr(translation_key) if translation_key else str(key)
+    return label.rstrip(":： ").strip()
+
+
 class MoonFixWizard(QDialog):
     """Asistente de reparación estilo Setup que procesa múltiples proyectos en una sola ventana."""
     def __init__(self, parent, projects_with_issues):
@@ -523,11 +546,7 @@ class MoonFixWizard(QDialog):
             QRadioButton::indicator:hover {{ border: 2px solid rgba(255,255,255,0.5); }}
         """
 
-        fields_def = [
-            ("publisher", "wizard.field_publisher"), ("app", "wizard.field_app"),
-            ("name", "wizard.field_name"), ("version", "wizard.field_version"),
-            ("author", "wizard.field_author"), ("platform", "wizard.field_platform")
-        ]
+        fields_def = list(_FIELD_TEXT_KEYS.items())
 
         current_row = 0
         for key, label_text in fields_def:
@@ -716,7 +735,7 @@ class MoonFixWizard(QDialog):
             for k, edit in inputs.items():
                 if k.startswith("extra_"): continue # Skip asset validation here
                 if not edit.text().strip():
-                    LeviathanDialog.launch(self, tr("wizard.required_title"), tr("wizard.required_field_msg").format(field=k), mode="warning")
+                    LeviathanDialog.launch(self, tr("wizard.required_title"), tr("wizard.required_field_msg").format(field=field_label(k)), mode="warning")
                     return
             
             # Apply fixes for this project

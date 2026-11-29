@@ -1,3 +1,41 @@
+## 2026-11-29 — nonagésimo ciclo
+
+### Corregido — el updater se quedaba sin el detalle del error y dos avisos mostraban etiquetas ilegibles (R-4e9b7c21, R-6f1a8d42)
+
+Auditoría interna de los mensajes traducidos, continuación del reporte de
+**JesusQuijada34** sobre las traducciones incompletas (`bugs.txt`: «las
+traducciones están incompletas y la mayoría de la interfaz está en español al
+cambiar de idioma»).
+
+- **Qué pasaba.**
+  - `updater.error` sólo conservaba el marcador `{error}` en `es` y `en`. Los
+    otros doce catálogos decían sólo «Error» (o su equivalente), y las tres
+    ventanas de `lib/coreUpdater/windows.py` llaman a
+    `tr("updater.error").format(error=msg)`: el estado mostraba el rótulo sin el
+    mensaje y `str.format` descartaba el argumento sin avisar, así que el
+    diagnóstico se perdía en silencio (R-4e9b7c21).
+  - `lib/blindcubeEngine/build_validation.py` interpolaba `build.version`
+    («Versión:») dentro de `build.validation_empty` («{field}: …») y el aviso
+    salía como «Versión:: el campo no puede estar vacío». En el asistente de
+    MoonFix, `go_next` pasaba la clave cruda del formulario a
+    `wizard.required_field_msg`, así que el aviso decía «El campo 'version' es
+    obligatorio» en cualquier idioma (R-6f1a8d42).
+- **Solución.**
+  - Los doce catálogos recuperan el marcador con una traducción propia y
+    `tools/translations_curated.py` gana `_UPDATER_ERROR`, para que regenerar
+    `lang/` no lo pierda.
+  - Nuevo `_label()` en `build_validation` y `_FIELD_TEXT_KEYS`/`field_label()`
+    en `lib/moonFixWizard.py`: resuelven `wizard.field_*`, quitan el separador
+    «:»/«：» y dejan la etiqueta entre las comillas del mensaje.
+- **Verificación.** Nuevas pruebas de paridad de marcadores en
+  `tests/test_i18n_curated.py`, de etiqueta en `tests/test_build_validation.py`
+  y de `field_label()` en `tests/test_moonfix_wizard.py`; las tres fallan con el
+  código anterior. Renderizado manual de `updater.error` en los 14 idiomas
+  (`Erreur : boom`, `Fehler: boom`, `错误：boom`…). Suite completa: **1577
+  pasan**, 1 omitida y 64 subtests; `pyflakes` y `py_compile` limpios.
+- **Alcance.** Catálogos, mensajes de validación y asistente. No toca
+  compilación, empaquetado, blindaje ni el motor.
+
 ## 2026-11-28 — octogésimo noveno ciclo
 
 ### Corregido — el asistente de MoonFix decía la versión vacía y no seguía el idioma

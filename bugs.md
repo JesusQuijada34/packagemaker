@@ -1,18 +1,20 @@
 # Cola de bugs y reportes — Influent Package Maker
 
-Última actualización: 2026-11-28 (ciclo 89: sin respuestas nuevas del
-propietario en `CONFIRM.MD` ni reportes nuevos; los cinco bugs abiertos siguen
-bloqueados por decisiones suyas o por falta de evidencia de Windows, así que el
-ciclo atiende dos defectos internos del asistente de MoonFix —la ficha de una
-versión sucia decía la versión vacía y la ventana no seguía el idioma elegido,
-ambos en la línea del reporte del propietario sobre las traducciones
-incompletas—. Corregidos, probados e integrados en el mismo ciclo: se archivan
-en `docs/bugs_resueltos.md` y en el changelog, no entran en esta cola. Siguen
-pendientes los casos bloqueados: **R-6d1e4a83** espera el desglose real de
-Windows, **R-7e3a1b95** está bloqueado por la coreografía de Q-032,
-**R-6c2e4d91** espera Q-038, **R-7f2b9c41** espera Q-034 y **R-2f9b7c14** espera
-Q-036. El issue #27 (cuenta externa) sigue preparado, sin push, hasta que lo
-revise el propietario.
+Última actualización: 2026-11-29 (ciclo 90: sin respuestas nuevas del
+propietario en `CONFIRM.MD` —su último commit sobre el archivo sigue siendo
+`0addecb`— y sin reportes externos nuevos; los cinco bugs abiertos siguen
+bloqueados por decisiones suyas o por falta de evidencia de Windows. El ciclo
+atendió dos defectos internos de los mensajes traducidos, en la línea del
+reporte del propietario sobre las traducciones incompletas: el estado del
+updater perdía el detalle del error en 12 idiomas (**R-4e9b7c21**) y dos avisos
+de validación mostraban la etiqueta con dos puntos dobles o la clave cruda del
+formulario (**R-6f1a8d42**). Corregidos, probados e integrados en el mismo
+ciclo: se archivan en `docs/bugs_resueltos.md` y en el changelog, no entran en
+esta cola. Siguen pendientes los casos bloqueados: **R-6d1e4a83** espera el
+desglose real de Windows, **R-7e3a1b95** está bloqueado por la coreografía de
+Q-032, **R-6c2e4d91** espera Q-038, **R-7f2b9c41** espera Q-034 y
+**R-2f9b7c14** espera Q-036. El issue #27 (cuenta externa) sigue preparado, sin
+push, hasta que lo revise el propietario.
 Fuente: [issue #4 — Backlog de Reportes Técnicos](https://github.com/JesusQuijada34/packagemaker/issues/4),
 [issue #11](https://github.com/JesusQuijada34/packagemaker/issues/11),
 [issue #13](https://github.com/JesusQuijada34/packagemaker/issues/13),
@@ -347,6 +349,17 @@ al ciclo anterior.
 - **Release:** no se prepara. Hay cambios de engine de prioridad alta pendientes
   de implementación, bugs de prioridad alta recién reportados y no ha pasado el
   periodo sin reportes nuevos.
+- **Nuevo en el ciclo 90:** **R-4e9b7c21** y **R-6f1a8d42** quedan corregidos,
+  probados y archivados sin tocar el motor. El primero devuelve el marcador
+  `{error}` a `updater.error` en los 12 idiomas no ingleses (con su capa curada
+  en `tools/translations_curated.py`), de modo que el estado del updater vuelve
+  a mostrar el mensaje real. El segundo recorta el separador de las etiquetas de
+  campo: `build_validation` ya no produce «Versión::» y el asistente de MoonFix
+  ya no enseña la clave `version` en el aviso de campo obligatorio. Pruebas:
+  `tests/test_i18n_curated.py` (paridad de marcadores), `tests/test_build_validation.py`
+  y `tests/test_moonfix_wizard.py`. Además se respondió al issue #27 (cuenta
+  externa) que no existe versión para Android; la mejora del README sigue
+  esperando la revisión del propietario.
 - **Nuevo en el ciclo 88:** **R-8f2e5b13** (AIDE como chatbot, issue #23) queda
   implementada, probada y archivada. `lib/aide_page.py` pasa de formulario de
   una sola pregunta a conversación: transcripción con burbujas (pregunta a la

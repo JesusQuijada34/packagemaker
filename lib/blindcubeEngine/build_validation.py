@@ -20,6 +20,16 @@ from typing import List, Optional
 from lib.i18n import tr
 from lib.projectNameFormatter import ProjectNameFormatter
 
+
+def _label(key: str) -> str:
+    """Etiqueta de un campo sin el separador que añade el propio mensaje.
+
+    ``build.version`` es «Versión:» mientras que ``build.field_company`` es
+    «Fabricante»; interpolarlas tal cual producía «Versión:: el campo…».
+    """
+    return tr(key).rstrip(":： ").strip()
+
+
 _SEGMENT = re.compile(r"^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$")
 # Se acepta ``1`` y ``v2`` porque el campo es libre y
 # ``normalize_version_base`` completa el componente menor; lo que se bloquea es
@@ -42,7 +52,7 @@ class FieldError:
 
 
 def _segment_error(field: str, value: str, *, label_key: str) -> Optional[FieldError]:
-    label = tr(label_key)
+    label = _label(label_key)
     # La ley de nombres translitera los acentos (``Jesús`` → ``Jesus``); la
     # puerta estricta debe juzgar el mismo valor que producirá el formatter, o
     # rechazará fabricantes y nombres internos que sí son válidos.
@@ -80,7 +90,7 @@ def validate_build_fields(
         errors.append(
             FieldError(
                 "version",
-                tr("build.validation_empty").format(field=tr("build.version")),
+                tr("build.validation_empty").format(field=_label("build.version")),
             )
         )
     elif not _VERSION.fullmatch(candidate):

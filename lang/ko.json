@@ -270,7 +270,7 @@
     "author": "Author",
     "publisher": "Publisher",
     "read_error": "Could not read details.xml",
-    "error": "Error",
+    "error": "오류: {error}",
     "check_updates": "Check for Updates",
     "update_now": "Update Now",
     "exit": "Exit",

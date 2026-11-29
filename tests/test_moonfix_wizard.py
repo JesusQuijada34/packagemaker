@@ -204,3 +204,21 @@ def test_every_wizard_string_is_translated_in_every_language():
         if same_as_spanish:
             stuck[path.stem] = same_as_spanish
     assert stuck == {}, stuck
+
+
+def test_required_field_warning_uses_the_translated_label():
+    """El aviso de campo obligatorio interpolaba la clave cruda (``version``).
+
+    La etiqueta visible vive en ``wizard.field_*`` y termina en dos puntos; el
+    mensaje ``wizard.required_field_msg`` ya añade las comillas, así que la
+    etiqueta se recorta antes de interpolarla.
+    """
+    from lib.i18n import tr
+    from lib.moonFixWizard import field_label
+
+    label = field_label("version")
+    assert label == tr("wizard.field_version").rstrip(":： ").strip()
+    assert not label.endswith((":", "："))
+    assert label != "version"
+    # Una clave desconocida no debe romper ni perder información.
+    assert field_label("campo_raro") == "campo_raro"

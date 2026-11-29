@@ -177,6 +177,31 @@ class CuratedTranslationTests(unittest.TestCase):
             keys = set(_load(code))
             self.assertFalse(base - keys, f"{code}.json carece de claves: {sorted(base - keys)}")
 
+    def test_every_catalog_keeps_the_placeholders_of_the_source(self):
+        """Una traducción no puede perder los ``{marcadores}`` de la fuente.
+
+        ``updater.error`` decía sólo «Error» en doce idiomas: el estado del
+        updater llamaba a ``tr(...).format(error=msg)`` y el detalle se perdía
+        sin error visible, porque ``str.format`` ignora argumentos sobrantes.
+        """
+        source = _load("es")
+        placeholder = re.compile(r"\{([a-zA-Z_][a-zA-Z0-9_]*)\}")
+        offenders = {}
+        for code in _NON_ENGLISH:
+            catalog = _load(code)
+            for key, text in source.items():
+                if not isinstance(text, str) or key not in catalog:
+                    continue
+                expected = set(placeholder.findall(text))
+                if not expected or not isinstance(catalog[key], str):
+                    continue
+                actual = set(placeholder.findall(catalog[key]))
+                if actual != expected:
+                    offenders.setdefault(code, []).append(
+                        (key, sorted(expected), sorted(actual))
+                    )
+        self.assertEqual(offenders, {}, f"marcadores perdidos: {offenders}")
+
     def test_curated_module_covers_the_regression(self):
         from tools.translations_curated import CURATED
 

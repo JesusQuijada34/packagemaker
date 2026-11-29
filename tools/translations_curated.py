@@ -8311,3 +8311,23 @@ _PROFILE_UI = {'fr': {'sidebar.profile': 'Profil',
         'config.account_hint': 'يظهر الملف الكامل في إضافة الملف الشخصي في الشريط الجانبي.'}}
 for _code, _values in _PROFILE_UI.items():
     CURATED.setdefault(_code, {}).update(_values)
+
+#: El estado del updater interpolaba ``{error}`` y doce catálogos decían sólo
+#: «Error»: el detalle se perdía sin aviso porque ``str.format`` ignora los
+#: argumentos sobrantes (R-4e9b7c21).
+_UPDATER_ERROR = {
+    "fr": "Erreur : {error}",
+    "de": "Fehler: {error}",
+    "it": "Errore: {error}",
+    "pt": "Erro: {error}",
+    "nl": "Fout: {error}",
+    "pl": "Błąd: {error}",
+    "tr": "Hata: {error}",
+    "ru": "Ошибка: {error}",
+    "ja": "エラー: {error}",
+    "ko": "오류: {error}",
+    "zh": "错误：{error}",
+    "ar": "خطأ: {error}",
+}
+for _code, _text in _UPDATER_ERROR.items():
+    CURATED.setdefault(_code, {})["updater.error"] = _text
