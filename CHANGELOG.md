@@ -39,7 +39,7 @@ está en español al cambiar de idioma») y de la mejora aprobada **Q-020**.
   aprobada por el propietario; el diálogo se abre desde el IDE de proyectos
   (`lib/iflapp_ide_dialog.py`, «Abrir con…»).
 
-**Commit:** pendiente de publicar en `main` (ciclo 96).
+**Commit:** `d703aaa` (ciclo 96, `main`).
 
 ## 2026-11-29 — nonagésimo quinto ciclo
 
