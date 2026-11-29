@@ -242,8 +242,8 @@
     "scan": "診断"
   },
   "editor": {
-    "project": "Project",
-    "no_project": "No project",
+    "project": "プロジェクト",
+    "no_project": "プロジェクトなし",
     "metrics_title": "コードメトリックス",
     "select_interpreter": "Python インタープリタを選択",
     "project_header": "プロジェクト",

@@ -242,8 +242,8 @@
     "scan": "تشخيص"
   },
   "editor": {
-    "project": "Project",
-    "no_project": "No project",
+    "project": "المشروع",
+    "no_project": "لا يوجد مشروع",
     "metrics_title": "مقاييس الكود",
     "select_interpreter": "اختيار مفسر Python",
     "project_header": "المشروع",

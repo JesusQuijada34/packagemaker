@@ -8448,3 +8448,22 @@ _OPENWITH = {
 for _code, _texts in _OPENWITH.items():
     for _name, _text in _texts.items():
         CURATED.setdefault(_code, {})[f"openwith.{_name}"] = _text
+
+#: Etiquetas del explorador del editor (R-1d4a7f36 / R-3f7a9c21).
+_EDITOR_LABELS = {
+    "fr": {"project": "Projet", "no_project": "Aucun projet"},
+    "de": {"project": "Projekt", "no_project": "Kein Projekt"},
+    "it": {"project": "Progetto", "no_project": "Nessun progetto"},
+    "pt": {"project": "Projeto", "no_project": "Nenhum projeto"},
+    "nl": {"project": "Project", "no_project": "Geen project"},
+    "pl": {"project": "Projekt", "no_project": "Brak projektu"},
+    "tr": {"project": "Proje", "no_project": "Proje yok"},
+    "ru": {"project": "Проект", "no_project": "Нет проекта"},
+    "ja": {"project": "プロジェクト", "no_project": "プロジェクトなし"},
+    "ko": {"project": "프로젝트", "no_project": "프로젝트 없음"},
+    "zh": {"project": "项目", "no_project": "无项目"},
+    "ar": {"project": "المشروع", "no_project": "لا يوجد مشروع"},
+}
+for _code, _texts in _EDITOR_LABELS.items():
+    for _name, _text in _texts.items():
+        CURATED.setdefault(_code, {})[f"editor.{_name}"] = _text

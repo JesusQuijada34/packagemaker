@@ -727,7 +727,7 @@ class FileExplorer(QWidget):
             self.tree.setRootIndex(self.model.index(path))
             self.tree.expandToDepth(1)
         else:
-            self.header.setText("Sin proyecto")
+            self.header.setText(tr("editor.no_project"))
             self.tree.setRootIndex(QModelIndex())
     
     def get_project_path(self):

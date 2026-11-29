@@ -243,7 +243,7 @@
   },
   "editor": {
     "project": "Project",
-    "no_project": "No project",
+    "no_project": "Geen project",
     "metrics_title": "Codemetrieken",
     "select_interpreter": "Python-interpreter selecteren",
     "project_header": "Project",

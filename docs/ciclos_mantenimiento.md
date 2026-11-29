@@ -1466,3 +1466,42 @@ en la cola, R-1d4a7f36: `editor.project` y `editor.project_header` siguen
 valiendo «Project» en los doce idiomas. No se prepara release: hay cambios de
 engine aprobados y sin implementar, y no ha pasado el periodo sin reportes
 nuevos.
+
+## Nonagésimo séptimo ciclo — 2026-11-29
+
+**Triaje.** Sin respuestas nuevas del propietario en `CONFIRM.MD` (su último
+commit sobre el archivo sigue siendo `0addecb`, verificado con la API de GitHub)
+ni reportes externos nuevos. Los cinco bugs abiertos siguen bloqueados
+(R-6d1e4a83 espera el desglose de Windows; R-7e3a1b95, la coreografía de Q-032;
+R-6c2e4d91, Q-038; R-2f9b7c14, Q-036; y R-7f2b9c41, Q-034). El issue #27 sigue
+preparado sin push.
+
+**Decisión (marco del CEO).** Impacto bajo pero real —la cabecera del explorador
+del editor se veía en español en los catorce idiomas—, riesgo casi nulo (una
+clave de catálogo y una sustitución mecánica) y sin decisión pendiente: cae
+dentro de Q-020, ya aprobada. Se cierra además la mejora R-1d4a7f36, que pedía
+traducir `editor.project`/`editor.project_header`.
+
+**Reproducción y causa raíz.** `pmCodeEditor.FileExplorer.set_project_path()`
+escribía `self.header.setText("Sin proyecto")` en duro en la rama sin proyecto.
+La clave `editor.no_project` existía en `lang/es.json` y `lang/en.json`, pero no
+se usaba y valía «No project» en los doce catálogos no ingleses; `editor.project`
+también seguía en inglés (sin uso actual). `editor.project_header` ya estaba
+traducido, así que la nota anterior de R-1d4a7f36 era imprecisa en ese punto.
+Reproducido con la interfaz en inglés y sin caché ni red: la cabecera decía
+«Sin proyecto».
+
+**Corrección y pruebas.** El panel usa `tr("editor.no_project")`. Nuevo bloque
+`_EDITOR_LABELS` en `tools/translations_curated.py` con las dos claves en los
+doce idiomas y regeneración de `lang/*.json` con
+`python -m tools.generate_lang_files` (dos líneas por fichero; una en neerlandés,
+donde «Project» es cognado). Nueva prueba
+`tests/test_editor_file_explorer_i18n.py` (dos casos): construye el explorador en
+inglés sin caché ni red y exige «No project», y comprueba las dos claves en los
+catorce catálogos; ambos fallan con el código anterior. Suite completa: **1595
+pasan**, 1 omitida y 64 subtests; `pyflakes` y `py_compile` limpios.
+
+**Pendiente.** Q-033 a Q-039 siguen sin respuesta. La cola baja a 15 entradas
+(5 bugs, 3 mejoras, 1 tarea externa y 6 cambios de engine). No se prepara
+release: hay cambios de engine aprobados y sin implementar, y no ha pasado el
+periodo sin reportes nuevos.

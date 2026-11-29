@@ -1,3 +1,38 @@
+## 2026-11-29 — nonagésimo séptimo ciclo
+
+### Corregido — la cabecera del explorador del editor decía «Sin proyecto» en todos los idiomas (R-3f7a9c21) y las etiquetas del editor seguían en inglés (R-1d4a7f36)
+
+Auditoría interna de las cadenas de interfaz que no pasan por el catálogo, en la
+línea del reporte de **JesusQuijada34** sobre las traducciones incompletas
+(`bugs.txt`: «las traducciones están incompletas y la mayoría de la interfaz
+está en español al cambiar de idioma») y de la mejora aprobada **Q-020**.
+
+- **Qué pasaba.** `pmCodeEditor.FileExplorer.set_project_path()` escribía
+  `self.header.setText("Sin proyecto")` con el texto español en duro cuando no
+  había proyecto, así que la cabecera del explorador se veía en español en los
+  catorce idiomas. Además, `editor.project` y `editor.no_project` valían
+  «Project»/«No project» en los doce catálogos no ingleses: la clave existía
+  pero sin traducir. `editor.project_header` ya estaba traducido; «Project» en
+  neerlandés es cognado, no una traducción perdida.
+- **Solución.** El panel usa `tr("editor.no_project")`. Nuevo bloque
+  `_EDITOR_LABELS` en `tools/translations_curated.py` con las dos claves en los
+  doce idiomas, aplicado como última capa por `tools/generate_lang_files.py`, y
+  regeneración de `lang/*.json` (dos líneas por fichero; una en neerlandés,
+  donde `editor.project` sigue siendo «Project»). `editor.project` queda
+  traducido para futuros usos aunque hoy no lo llame ningún widget.
+- **Verificación.** Nueva prueba `tests/test_editor_file_explorer_i18n.py`
+  (2 casos): con la interfaz en inglés, sin caché ni red, un explorador vacío
+  debe mostrar «No project» (falla con «Sin proyecto»), y las dos claves del
+  editor están traducidas en los catorce catálogos. Suite completa: **1595
+  pasan**, 1 omitida y 64 subtests; `pyflakes` y `py_compile` limpios.
+- **Alcance.** Sólo el panel del editor, los catálogos, la capa curada y la
+  prueba. No toca compilación, empaquetado, blindaje ni el motor.
+
+- **Issue.** Mejora Q-020 (traducir toda la interfaz al cambiar de idioma), ya
+  aprobada por el propietario.
+
+**Commit:** pendiente de publicar (ciclo 97, `main`).
+
 ## 2026-11-29 — nonagésimo sexto ciclo
 
 ### Corregido — el diálogo «Abrir con…» sólo se traducía con la traducción automática activada (R-6a1f3d82)

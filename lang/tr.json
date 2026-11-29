@@ -242,8 +242,8 @@
     "scan": "Teşhis et"
   },
   "editor": {
-    "project": "Project",
-    "no_project": "No project",
+    "project": "Proje",
+    "no_project": "Proje yok",
     "metrics_title": "Kod metrikleri",
     "select_interpreter": "Python yorumlayıcısı seç",
     "project_header": "Proje",

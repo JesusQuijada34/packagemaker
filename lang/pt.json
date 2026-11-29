@@ -242,8 +242,8 @@
     "scan": "Diagnosticar"
   },
   "editor": {
-    "project": "Project",
-    "no_project": "No project",
+    "project": "Projeto",
+    "no_project": "Nenhum projeto",
     "metrics_title": "Métricas do código",
     "select_interpreter": "Selecionar interpretador Python",
     "project_header": "Projeto",

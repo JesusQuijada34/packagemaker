@@ -242,8 +242,8 @@
     "scan": "诊断"
   },
   "editor": {
-    "project": "Project",
-    "no_project": "No project",
+    "project": "项目",
+    "no_project": "无项目",
     "metrics_title": "代码指标",
     "select_interpreter": "选择 Python 解释器",
     "project_header": "项目",

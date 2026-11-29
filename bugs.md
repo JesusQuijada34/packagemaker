@@ -1,15 +1,15 @@
 # Cola de bugs y reportes — Influent Package Maker
 
-Última actualización: 2026-11-29 (ciclo 96: sin respuestas nuevas del
-propietario en `CONFIRM.MD` —su último commit sobre el archivo sigue siendo
-`0addecb`— y sin reportes externos nuevos; los cinco bugs abiertos siguen
-bloqueados por decisiones suyas o por falta de evidencia de Windows. El ciclo
-corrigió **R-6a1f3d82**, detectado al auditar las cadenas de interfaz que no
-pasan por el catálogo: el diálogo «Abrir con…» llamaba a `tr()` con el texto
-español en lugar de una clave, y esas seis cadenas no existían en
-`lang/es.json`, así que sólo se veían traducidas cuando la traducción automática
-(red) estaba disponible. Corregido, probado e integrado en el mismo ciclo: se
-archiva en `docs/bugs_resueltos.md` y en el changelog, no entra en esta cola.
+Última actualización: 2026-11-29 (ciclo 97: sin respuestas nuevas del
+propietario en `CONFIRM.MD` —su último commit sigue siendo `0addecb`— y sin
+reportes externos nuevos; los cinco bugs abiertos siguen bloqueados por
+decisiones suyas o por falta de evidencia de Windows. El ciclo corrigió
+**R-3f7a9c21** y cerró la mejora **R-1d4a7f36**: la cabecera del explorador del
+editor escribía «Sin proyecto» en duro y `editor.project`/`editor.no_project`
+seguían en inglés en los doce idiomas. Ahora el panel usa la clave y los catorce
+catálogos están traducidos; sólo cambian `pmCodeEditor.py`,
+`tools/translations_curated.py`, `lang/*.json` y una prueba nueva. Se archiva en
+`docs/bugs_resueltos.md` y en el changelog, no entra en esta cola.
 Siguen pendientes los casos bloqueados:
 **R-6d1e4a83** espera el desglose real de Windows, **R-7e3a1b95** está
 bloqueado por la coreografía de Q-032, **R-6c2e4d91** espera Q-038,
@@ -41,7 +41,6 @@ viven en `CONFIRM.MD`, que es la única autoridad para responderlas.
 | R-4c8a2f61 | Mejora — pestañas con color invertido por tema (issue #20) | Media | Depende de Q-036 |
 | R-5a7d2f16 | Mejora — fondo translúcido y colores de pestañas por tema | Media | Aplicada en parte (sidebar, R-8f4b2d61); falta superficie/texto de pestañas (Q-036) |
 | R-3c8e4b72 | Mejora — faltan ajustes en Configuración | Baja | Pendiente (mejora sin pregunta) |
-| R-1d4a7f36 | Mejora — «Project» del editor sin traducir en los 12 idiomas | Baja | Pendiente (i18n, Q-020) |
 | R-0b8d2c47 | Documentación — README con capturas e instalación (issue #27) | Baja | Reporte externo; espera revisión del propietario |
 | R-7c4b9e36 | Cambio de engine — método de compilación y rastreo de la 3.2.6 (issue #26) | Alta | Pendiente de aprobación (Q-037) |
 | R-9a4e2c83 | Cambio de engine — GitHub y CloudCube (issue #11) | Media | Aprobado Q-023; pendiente de implementación |
@@ -50,14 +49,13 @@ viven en `CONFIRM.MD`, que es la única autoridad para responderlas.
 | R-9c3f5a28 | Cambio de engine — librería de paneles y pestañas (issue #14) | Media | Aprobado Q-028; pendiente de implementación |
 | R-3b7e2d94 | Cambio de engine — addons en `lib/addons/` y DLL (issue #14) | Media | Aprobado Q-031; pendiente de implementación |
 
-**16 entradas en la cola**: 5 bugs (R-6d1e4a83
+**15 entradas en la cola**: 5 bugs (R-6d1e4a83
 mitigado en parte, a la espera del desglose de Windows; R-7e3a1b95 bloqueado por
-la coreografía de Q-032), 4 mejoras, 1 tarea de documentación externa y 6
+la coreografía de Q-032), 3 mejoras, 1 tarea de documentación externa y 6
 cambios de engine (5 aprobados y pendientes, más R-7c4b9e36 que espera Q-037).
-R-8f2e5b13 (AIDE como chatbot, issue #23) se retira de la cola en este mismo
-ciclo: implementada, probada e integrada; su ficha pasa a
-`docs/bugs_resueltos.md` y al changelog. R-1a7c6d94 (temas de ayuda) se retiró
-en el ciclo 87.
+R-1d4a7f36 (etiquetas del editor sin traducir) se retira en este mismo ciclo:
+resuelta y probada junto con R-3f7a9c21. R-8f2e5b13 (AIDE como chatbot,
+issue #23) se retiró en el ciclo 96 y R-1a7c6d94 (temas de ayuda) en el 87.
 Q-013 sigue «aplicada en parte»: la consulta y el aviso de parches ya están en
 `main`; la descarga y la aplicación siguen pendientes. El reparto de Q-013/Q-026
 no cambia: el tema claro y las pestañas dependen del alcance que fije el
@@ -213,24 +211,6 @@ Q-019 (entorno aislado) y Q-032 (splash dentro de la ventana).
 
 ## Mejoras pendientes
 
-### R-1d4a7f36 — «Project» del editor sin traducir en los doce idiomas
-
-- **Usuario:** JesusQuijada34 (`bugs.txt`: traducciones incompletas; Q-020).
-- **Fecha del reporte:** 2026-11-29 (detectado al auditar R-6a1f3d82)
-- **Prioridad:** Baja.
-- **Descripción:** `editor.project` y `editor.project_header` valen «Project»
-  en los doce idiomas no ingleses. Se ve en la cabecera del editor
-  (`editor.project_header`) y el valor llegaba al diálogo «Abrir con…» por la
-  búsqueda por texto; ese diálogo ya usa su propia clave `openwith.project`
-  (R-6a1f3d82).
-- **Estado:** pendiente. Es sólo dato de catálogo, sin riesgo, pero toca dos
-  claves que se muestran en varias vistas del editor: entra en un ciclo propio
-  con captura de la cabecera antes y después.
-- **Archivos:** `lang/*.json`, `tools/translations_curated.py`,
-  `tests/test_i18n_curated.py`.
-- **Solución aplicada:** ninguna todavía.
-- **Commit / fecha de resolución:** —
-
 ### R-5a7d2f16 — Fondo blanco/negro translúcido sobre el blur
 
 - **Usuario:** JesusQuijada34 (`bugs.txt` y issue #11)
@@ -335,6 +315,7 @@ al ciclo anterior.
 
 | ID | Título | Prioridad | Corregido | Prueba de regresión |
 |---|---|---|---|---|
+| R-3f7a9c21 | La cabecera del explorador del editor decía «Sin proyecto» en todos los idiomas | Baja | ciclo 97, 2026-11-29 | `tests/test_editor_file_explorer_i18n.py` |
 | R-6a1f3d82 | El diálogo «Abrir con…» sólo se traducía con la traducción automática activada | Media | ciclo 96, 2026-11-29, commit `d703aaa` | `tests/test_openwith_dialog_i18n.py` |
 | R-4b7c2e19 | El título del reporte de tirones nombraba la primera fase medida, no la más lenta (issue #19) | Media | ciclo 95, 2026-11-29, commit `ea4eb9e` | `tests/test_startup_timing.py::TestStartupLagReport::test_title_names_the_slowest_phase_not_the_first` |
 | R-9e7a4c25 | Los reportes automáticos se redactaban en español con otra interfaz | Media | ciclo 94, 2026-11-29, commit `75af230` | `tests/test_startup_timing.py::TestStartupLagReportLanguage`, `tests/test_report_extension.py::AutomaticReportLanguageTest` |
@@ -361,7 +342,7 @@ al ciclo anterior.
 
 ## Periodo de observación y release
 
-- **Cola:** 16 entradas (ver Resumen). R-6d1e4a83 queda **mitigado en parte**
+- **Cola:** 15 entradas (ver Resumen). R-6d1e4a83 queda **mitigado en parte**
   en el ciclo 84 (i18n, QSS y `git rev-parse` ya no repiten trabajo, y la fase
   «ventana» emite su desglose) pero no se cierra sin el reporte de Windows.
   R-7e3a1b95 queda **bloqueado** por el orden aprobado en Q-032. R-6c2e4d91
@@ -372,6 +353,18 @@ al ciclo anterior.
 - **Release:** no se prepara. Hay cambios de engine de prioridad alta pendientes
   de implementación, bugs de prioridad alta recién reportados y no ha pasado el
   periodo sin reportes nuevos.
+- **Nuevo en el ciclo 97:** **R-3f7a9c21** y la mejora **R-1d4a7f36** quedan
+  corregidos, probados y archivados sin tocar el motor.
+  `pmCodeEditor.FileExplorer.set_project_path()` escribía «Sin proyecto» en
+  duro, así que la cabecera del explorador se veía en español en los catorce
+  idiomas; además `editor.project` y `editor.no_project` seguían en inglés en
+  los doce catálogos no ingleses (`editor.project_header` ya estaba traducido;
+  «Project» en neerlandés es cognado). El panel usa ahora
+  `tr("editor.no_project")` y `_EDITOR_LABELS` en
+  `tools/translations_curated.py` aporta las dos claves a los doce idiomas, con
+  la regeneración de `lang/*.json`. Prueba:
+  `tests/test_editor_file_explorer_i18n.py` (2 casos; ambos fallan con el
+  código anterior).
 - **Nuevo en el ciclo 96:** **R-6a1f3d82** queda corregido, probado,
   archivado y en observación sin tocar el motor. El diálogo «Abrir con…»
   (`lib/.walkcube/openWithDialog.py`) pasaba a `tr()` el texto español en vez de
