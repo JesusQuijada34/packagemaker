@@ -1271,3 +1271,40 @@ más; la confirmación sigue dependiendo del reporte de Windows.
 **Pendiente.** Q-034, Q-036, Q-037 y Q-038 siguen sin respuesta; el issue #27
 (cuenta externa) espera la revisión del propietario. No se prepara release.
 
+
+---
+
+## Nonagésimo segundo ciclo — 2026-11-29
+
+**Triaje.** Sin respuestas nuevas del propietario en `CONFIRM.MD` (su último
+commit sobre el archivo sigue siendo `0addecb`, del 2026-11-26) y sin reportes
+externos nuevos. Los cinco bugs abiertos siguen bloqueados: R-6d1e4a83 espera
+el desglose de Windows, R-7e3a1b95 el orden de Q-032, R-6c2e4d91 Q-038,
+R-7f2b9c41 Q-034 y R-2f9b7c14 Q-036. Se elige un defecto interno de la línea
+del reporte del propietario sobre las traducciones incompletas (`bugs.txt`), no
+un cambio de motor.
+
+**Decisión (marco del CEO).** Impacto medio —el dato viaja en todo informe
+enviado a GitHub—, riesgo casi nulo y sin decisión pendiente: es un texto de la
+tabla del entorno. No se toca la superficie ni el texto de las pestañas
+(Q-036) ni ningún comportamiento del motor.
+
+**Reproducción y causa raíz.** Con la ventana real offscreen y la interfaz en
+inglés, la tabla del entorno mostraba «Distribution → código fuente»:
+`report_telemetry.collect_environment()` escribía el valor de `distribution`
+literalmente («congelada» si el programa está empaquetado o «código fuente» en
+ejecución desde el código) y sólo la etiqueta pasaba por `tr()`. El test que
+comprobaba la tabla miraba únicamente las etiquetas, así que el valor quedaba
+sin cubrir.
+
+**Corrección y pruebas.** Nuevo `_distribution_label()` en
+`lib/report_telemetry.py`, con respaldo en español si el catálogo no está
+disponible; dos claves por idioma (`env.distribution_source` y
+`env.distribution_frozen`) en los 14 catálogos. Nuevo
+`tests/test_report_extension.py::test_environment_distribution_value_follows_the_interface_language`
+(en, fr, ja y la rama empaquetada; falla con el código anterior). Suite
+completa: **1580 pasan**, 1 omitida y 64 subtests; `pyflakes` y `py_compile`
+limpios.
+
+**Pendiente.** Q-034, Q-036, Q-037 y Q-038 siguen sin respuesta; el issue #27
+(cuenta externa) espera la revisión del propietario. No se prepara release.

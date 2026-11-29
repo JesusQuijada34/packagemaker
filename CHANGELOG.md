@@ -1,3 +1,38 @@
+## 2026-11-29 — nonagésimo segundo ciclo
+
+### Corregido — la tabla del entorno del reporte mostraba el tipo de distribución en español (R-4d7a2b93)
+
+Auditoría interna de los textos del reporte, en la línea del reporte de
+**JesusQuijada34** sobre las traducciones incompletas (`bugs.txt`: «las
+traducciones están incompletas y la mayoría de la interfaz está en español al
+cambiar de idioma»).
+
+- **Qué pasaba.** `lib/report_telemetry.collect_environment()` escribía el valor
+  de `distribution` literalmente: «congelada» si el programa está empaquetado o
+  «código fuente» cuando corre desde el código. La etiqueta de la fila sí se
+  traducía (`env.distribution`), así que con la interfaz en inglés la tabla
+  mostraba «Distribution → código fuente» y el cuerpo del issue enviado a
+  GitHub llevaba la palabra en español. Era el único valor de la tabla que
+  quedaba sin traducir.
+- **Solución.** Nuevo `_distribution_label()`: elige `env.distribution_frozen` o
+  `env.distribution_source`, con respaldo en español si el catálogo no está
+  disponible (igual que el resto de etiquetas del entorno). Las dos claves
+  nuevas están en los 14 catálogos: es «código fuente»/«congelada», en «source
+  code»/«frozen», fr «code source»/«figée», de «Quellcode»/«eingefroren», it
+  «codice sorgente»/«congelata», pt «código-fonte»/«congelada», nl «broncode»/
+  «bevroren», pl «kod źródłowy»/«zamrożona», tr «kaynak kodu»/«dondurulmuş»,
+  ru «исходный код»/«замороженная», zh «源代码»/«已冻结», ja «ソースコード»/
+  «固定済み», ko «소스 코드»/«고정됨» y ar «شيفرة المصدر»/«مجمّدة».
+- **Verificación.** Nuevo
+  `tests/test_report_extension.py::test_environment_distribution_value_follows_the_interface_language`
+  (en/fr/ja y la rama empaquetada; falla con el código anterior porque `en`
+  devolvía «código fuente»). Higiene de catálogos, capa curada y pruebas del
+  reporte en verde; suite completa y `pyflakes`/`py_compile` limpios.
+- **Alcance.** Sólo `lib/report_telemetry.py`, los 14 catálogos y la prueba. No
+  toca compilación, empaquetado, blindaje ni el motor.
+
+**Commit:** `cf49312` (ciclo 92, `main`).
+
 ## 2026-11-29 — nonagésimo primer ciclo
 
 ### Corregido — retraducir borraba los valores interpolados («Versión {version}») (R-2c8e1f74)

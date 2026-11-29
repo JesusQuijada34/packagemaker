@@ -1,21 +1,20 @@
 # Cola de bugs y reportes — Influent Package Maker
 
-Última actualización: 2026-11-29 (ciclo 91: sin respuestas nuevas del
+Última actualización: 2026-11-29 (ciclo 92: sin respuestas nuevas del
 propietario en `CONFIRM.MD` —su último commit sobre el archivo sigue siendo
 `0addecb`— y sin reportes externos nuevos; los cinco bugs abiertos siguen
 bloqueados por decisiones suyas o por falta de evidencia de Windows. El ciclo
-corrigió **R-2c8e1f74**, un defecto interno de la retraducción en vivo, en la
-línea del reporte del propietario sobre las traducciones incompletas: al
-retraducir una etiqueta construida con `tr(...).format(...)`, `live_i18n`
-instalaba la plantilla cruda y perdía el valor, de modo que la página Acerca de
-mostraba «Versión {version}» en cualquier idioma (y desde el propio arranque,
-porque `main()` llama a `apply_ui_language()`). Corregido, probado e integrado
-en el mismo ciclo: se archiva en `docs/bugs_resueltos.md` y en el changelog, no
-entra en esta cola. Siguen pendientes los casos bloqueados: **R-6d1e4a83**
-espera el desglose real de Windows, **R-7e3a1b95** está bloqueado por la
-coreografía de Q-032, **R-6c2e4d91** espera Q-038, **R-7f2b9c41** espera Q-034
-y **R-2f9b7c14** espera Q-036. El issue #27 (cuenta externa) sigue preparado,
-sin push, hasta que lo revise el propietario.
+corrigió **R-4d7a2b93**, en la línea del reporte del propietario sobre las
+traducciones incompletas: `report_telemetry.collect_environment()` escribía el
+valor de `distribution` literalmente en español («código fuente»/«congelada»),
+así que con la interfaz en inglés la tabla del entorno mostraba «Distribution →
+código fuente» y el issue llevaba la palabra en español. Corregido, probado e
+integrado en el mismo ciclo: se archiva en `docs/bugs_resueltos.md` y en el
+changelog, no entra en esta cola. Siguen pendientes los casos bloqueados:
+**R-6d1e4a83** espera el desglose real de Windows, **R-7e3a1b95** está
+bloqueado por la coreografía de Q-032, **R-6c2e4d91** espera Q-038,
+**R-7f2b9c41** espera Q-034 y **R-2f9b7c14** espera Q-036. El issue #27
+(cuenta externa) sigue preparado, sin push, hasta que lo revise el propietario.
 Fuente: [issue #4 — Backlog de Reportes Técnicos](https://github.com/JesusQuijada34/packagemaker/issues/4),
 [issue #11](https://github.com/JesusQuijada34/packagemaker/issues/11),
 [issue #13](https://github.com/JesusQuijada34/packagemaker/issues/13),
@@ -350,6 +349,16 @@ al ciclo anterior.
 - **Release:** no se prepara. Hay cambios de engine de prioridad alta pendientes
   de implementación, bugs de prioridad alta recién reportados y no ha pasado el
   periodo sin reportes nuevos.
+- **Nuevo en el ciclo 92:** **R-4d7a2b93** queda corregido, probado,
+  archivado y en observación sin tocar el motor. El bug: el valor de
+  `distribution` de la tabla del entorno se escribía literalmente en español
+  («código fuente» o «congelada»), así que con la interfaz en inglés la fila
+  decía «Distribution → código fuente» y el issue enviado a GitHub llevaba la
+  palabra en español. Nuevo `report_telemetry._distribution_label()`, que
+  resuelve `env.distribution_source`/`env.distribution_frozen` en los 14
+  catálogos con respaldo en español. Prueba:
+  `tests/test_report_extension.py::test_environment_distribution_value_follows_the_interface_language`
+  (falla con el código anterior).
 - **Nuevo en el ciclo 91:** **R-2c8e1f74** queda corregido, probado,
   archivado y en observación sin tocar el motor. El bug: `retranslate_widget()`
   escribía la plantilla del catálogo en vez de su traducción ya interpolada, así
