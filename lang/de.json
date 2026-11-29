@@ -977,7 +977,8 @@
     "distribution_source": "Quellcode",
     "distribution_frozen": "eingefroren",
     "cpu_count": "CPU-Kerne",
-    "language": "Sprache"
+    "language": "Sprache",
+    "unknown": "unbekannt"
   },
   "updates": {
     "check_now": "Jetzt prüfen",
@@ -988,5 +989,14 @@
     "unavailable": "Prüfung nicht möglich: {error}",
     "unknown": "Ihr Commit konnte nicht ermittelt werden; der neueste ist {sha}",
     "metered": "Im getakteten Modus deaktiviert"
+  },
+  "issue": {
+    "description": "Beschreibung",
+    "trace": "Fehlerverlauf",
+    "environment": "Umgebung",
+    "attachments": "Angehängte Dateien",
+    "occurred_again": "Es ist erneut aufgetreten.",
+    "untitled": "Bericht ohne Titel",
+    "footer": "Bericht aus der Anwendung mit dem GitHub-Konto des Benutzers gesendet."
   }
 }

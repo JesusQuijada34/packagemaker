@@ -977,7 +977,8 @@
     "distribution_source": "شيفرة المصدر",
     "distribution_frozen": "مجمّدة",
     "cpu_count": "أنوية المعالج",
-    "language": "اللغة"
+    "language": "اللغة",
+    "unknown": "غير معروف"
   },
   "updates": {
     "check_now": "تحقق الآن",
@@ -988,5 +989,14 @@
     "unavailable": "تعذّر الفحص: {error}",
     "unknown": "تعذّر تحديد التزام الخاص بك؛ الأحدث هو {sha}",
     "metered": "معطّل في وضع الاستخدام المقنَّن"
+  },
+  "issue": {
+    "description": "الوصف",
+    "trace": "تتبّع الخطأ",
+    "environment": "البيئة",
+    "attachments": "الملفات المرفقة",
+    "occurred_again": "تكرّرت المشكلة.",
+    "untitled": "تقرير بلا عنوان",
+    "footer": "أُرسل التقرير من التطبيق باستخدام حساب GitHub الخاص بالمستخدم."
   }
 }

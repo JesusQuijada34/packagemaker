@@ -977,7 +977,8 @@
     "distribution_source": "source code",
     "distribution_frozen": "frozen",
     "cpu_count": "CPU cores",
-    "language": "Language"
+    "language": "Language",
+    "unknown": "unknown"
   },
   "updates": {
     "check_now": "Check now",
@@ -988,5 +989,14 @@
     "unavailable": "Could not check: {error}",
     "unknown": "Your commit could not be determined; the latest is {sha}",
     "metered": "Disabled in metered mode"
+  },
+  "issue": {
+    "description": "Description",
+    "trace": "Traceback",
+    "environment": "Environment",
+    "attachments": "Attached files",
+    "occurred_again": "It happened again.",
+    "untitled": "Untitled report",
+    "footer": "Report sent from the application with the user's GitHub account."
   }
 }

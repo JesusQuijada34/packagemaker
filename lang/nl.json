@@ -977,7 +977,8 @@
     "distribution_source": "broncode",
     "distribution_frozen": "bevroren",
     "cpu_count": "CPU-kernen",
-    "language": "Taal"
+    "language": "Taal",
+    "unknown": "onbekend"
   },
   "updates": {
     "check_now": "Nu controleren",
@@ -988,5 +989,14 @@
     "unavailable": "Kon niet controleren: {error}",
     "unknown": "Je commit kon niet worden bepaald; de nieuwste is {sha}",
     "metered": "Uitgeschakeld in databesparingsmodus"
+  },
+  "issue": {
+    "description": "Beschrijving",
+    "trace": "Fouttracering",
+    "environment": "Omgeving",
+    "attachments": "Bijgevoegde bestanden",
+    "occurred_again": "Het is opnieuw gebeurd.",
+    "untitled": "Rapport zonder titel",
+    "footer": "Rapport verzonden vanuit de toepassing met het GitHub-account van de gebruiker."
   }
 }

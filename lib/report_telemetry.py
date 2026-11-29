@@ -25,6 +25,11 @@ _SECRET_RE = re.compile(r"(?i)\b(token|password|passwd|secret|api[_-]?key)\b(\s*
 
 _MAX_TEXT_CHARS = 20000
 
+#: Valor interno cuando un dato no se puede leer. Se traduce sólo al mostrarlo:
+#: ``fingerprint`` usa ``_app_version()`` en crudo y un texto cambiante por
+#: idioma rompería la deduplicación de fallos repetidos.
+_UNKNOWN = "desconocida"
+
 #: El commit no cambia mientras la aplicación corre, pero el panel de Reportes
 #: llama a ``collect_environment()`` en cada refresco (y al construirse). Sin
 #: memoizar, cada refresco lanzaba ``git rev-parse`` y en Windows ese proceso
@@ -55,9 +60,9 @@ def _app_version() -> str:
     try:
         from lib.cliHandler import __version__
 
-        return str(__version__ or "desconocida")
+        return str(__version__ or _UNKNOWN)
     except Exception:
-        return "desconocida"
+        return _UNKNOWN
 
 
 def _git_commit() -> str:
@@ -102,7 +107,7 @@ def _os_version() -> str:
                 continue
         return platform.release()
     except Exception:
-        return "desconocida"
+        return _UNKNOWN
 
 
 def _is_frozen() -> bool:
@@ -135,6 +140,13 @@ def _distribution_label() -> str:
     return _env_label("distribution_source", "código fuente")
 
 
+def _display(value: str) -> str:
+    """Traduce el marcador interno de dato desconocido para la tabla."""
+    if value == _UNKNOWN:
+        return _env_label("unknown", _UNKNOWN)
+    return value
+
+
 def collect_environment() -> Dict[str, Any]:
     """Instantánea del entorno para adjuntar al reporte.
 
@@ -146,12 +158,12 @@ def collect_environment() -> Dict[str, Any]:
     except Exception:
         cpu_count = 0
     return {
-        "app_version": _app_version(),
+        "app_version": _display(_app_version()),
         "commit": _git_commit(),
         "python_version": platform.python_version(),
         "python_implementation": platform.python_implementation(),
         "os": platform.system(),
-        "os_version": _os_version(),
+        "os_version": _display(_os_version()),
         "architecture": platform.machine(),
         "qt_version": _qt_version(),
         "distribution": _distribution_label(),

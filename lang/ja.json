@@ -977,7 +977,8 @@
     "distribution_source": "ソースコード",
     "distribution_frozen": "固定済み",
     "cpu_count": "CPU コア数",
-    "language": "言語"
+    "language": "言語",
+    "unknown": "不明"
   },
   "updates": {
     "check_now": "今すぐ確認",
@@ -988,5 +989,14 @@
     "unavailable": "確認できませんでした: {error}",
     "unknown": "あなたのコミットを特定できません。最新は {sha} です",
     "metered": "従量制モードでは無効です"
+  },
+  "issue": {
+    "description": "説明",
+    "trace": "スタックトレース",
+    "environment": "環境",
+    "attachments": "添付ファイル",
+    "occurred_again": "再び発生しました。",
+    "untitled": "無題のレポート",
+    "footer": "ユーザーの GitHub アカウントでアプリから送信されたレポートです。"
   }
 }

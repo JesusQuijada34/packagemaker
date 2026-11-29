@@ -977,7 +977,8 @@
     "distribution_source": "源代码",
     "distribution_frozen": "已冻结",
     "cpu_count": "CPU 核心数",
-    "language": "语言"
+    "language": "语言",
+    "unknown": "未知"
   },
   "updates": {
     "check_now": "立即检查",
@@ -988,5 +989,14 @@
     "unavailable": "无法检查：{error}",
     "unknown": "无法确定你的提交；最新的是 {sha}",
     "metered": "计量模式下已停用"
+  },
+  "issue": {
+    "description": "描述",
+    "trace": "堆栈跟踪",
+    "environment": "环境",
+    "attachments": "附件",
+    "occurred_again": "问题再次发生。",
+    "untitled": "无标题报告",
+    "footer": "此报告通过用户的 GitHub 账户从应用发送。"
   }
 }

@@ -18,6 +18,7 @@ if str(ROOT) not in sys.path:
 from lib import (  # noqa: E402
     crash_capture,
     github_issue_reporter,
+    i18n,
     report_queue,
     report_telemetry,
 )
@@ -60,6 +61,13 @@ class TelemetrySanitizeTest(unittest.TestCase):
 
 
 class IssueBodyTest(unittest.TestCase):
+    def setUp(self):
+        self._previous_lang = i18n.i18n._current_lang
+        i18n.i18n._current_lang = "es"
+
+    def tearDown(self):
+        i18n.i18n._current_lang = self._previous_lang
+
     def test_body_includes_environment_and_sanitizes_description(self):
         report = github_issue_reporter.Report(
             title="Fallo",
@@ -72,6 +80,41 @@ class IssueBodyTest(unittest.TestCase):
         self.assertNotIn("/home/jesus", body)
         self.assertNotIn("token=abc", body)
         self.assertIn("Archivos adjuntos", body)
+
+    def test_body_headings_follow_the_interface_language(self):
+        """Con la interfaz en inglés el issue no debe mezclar español."""
+        i18n.i18n._current_lang = "en"
+        report = github_issue_reporter.Report(
+            title="Crash",
+            description="details",
+            traceback_text="Traceback (most recent call last): ...",
+            attachments=[("log.txt", "x")],
+        )
+        body = github_issue_reporter.build_issue_body(report)
+        for expected in (
+            "## Description",
+            "## Traceback",
+            "## Environment",
+            "Attached files",
+            "Report sent from the application",
+        ):
+            self.assertIn(expected, body)
+        for spanish in (
+            "## Descripción",
+            "## Traza",
+            "## Entorno",
+            "Archivos adjuntos",
+            "Reporte enviado desde",
+        ):
+            self.assertNotIn(spanish, body)
+
+    def test_unknown_environment_value_follows_the_interface_language(self):
+        i18n.i18n._current_lang = "en"
+        self.assertEqual(report_telemetry._display(report_telemetry._UNKNOWN), "unknown")
+        i18n.i18n._current_lang = "es"
+        self.assertEqual(
+            report_telemetry._display(report_telemetry._UNKNOWN), "desconocida"
+        )
 
     def test_fingerprint_marker_is_present(self):
         report = github_issue_reporter.Report(

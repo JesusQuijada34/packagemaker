@@ -977,7 +977,8 @@
     "distribution_source": "kaynak kodu",
     "distribution_frozen": "dondurulmuş",
     "cpu_count": "İşlemci çekirdeği",
-    "language": "Dil"
+    "language": "Dil",
+    "unknown": "bilinmiyor"
   },
   "updates": {
     "check_now": "Şimdi denetle",
@@ -988,5 +989,14 @@
     "unavailable": "Denetlenemedi: {error}",
     "unknown": "Commit'iniz belirlenemedi; en son {sha}",
     "metered": "Ölçülü kullanım modunda devre dışı"
+  },
+  "issue": {
+    "description": "Açıklama",
+    "trace": "Hata izi",
+    "environment": "Ortam",
+    "attachments": "Ekli dosyalar",
+    "occurred_again": "Tekrar oluştu.",
+    "untitled": "Başlıksız rapor",
+    "footer": "Rapor, kullanıcının GitHub hesabıyla uygulamadan gönderildi."
   }
 }

@@ -977,7 +977,8 @@
     "distribution_source": "código fuente",
     "distribution_frozen": "congelada",
     "cpu_count": "Núcleos de CPU",
-    "language": "Idioma"
+    "language": "Idioma",
+    "unknown": "desconocida"
   },
   "updates": {
     "check_now": "Comprobar ahora",
@@ -988,5 +989,14 @@
     "unavailable": "No se pudo comprobar: {error}",
     "unknown": "No se pudo saber tu commit; el último es {sha}",
     "metered": "Desactivado en modo de uso medido"
+  },
+  "issue": {
+    "description": "Descripción",
+    "trace": "Traza",
+    "environment": "Entorno",
+    "attachments": "Archivos adjuntos",
+    "occurred_again": "Ocurrió de nuevo.",
+    "untitled": "Reporte sin título",
+    "footer": "Reporte enviado desde la aplicación con la cuenta de GitHub del usuario."
   }
 }

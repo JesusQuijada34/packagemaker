@@ -977,7 +977,8 @@
     "distribution_source": "kod źródłowy",
     "distribution_frozen": "zamrożona",
     "cpu_count": "Rdzenie procesora",
-    "language": "Język"
+    "language": "Język",
+    "unknown": "nieznana"
   },
   "updates": {
     "check_now": "Sprawdź teraz",
@@ -988,5 +989,14 @@
     "unavailable": "Nie udało się sprawdzić: {error}",
     "unknown": "Nie udało się ustalić Twojego commita; najnowszy to {sha}",
     "metered": "Wyłączone w trybie oszczędzania danych"
+  },
+  "issue": {
+    "description": "Opis",
+    "trace": "Ślad stosu",
+    "environment": "Środowisko",
+    "attachments": "Załączone pliki",
+    "occurred_again": "Wystąpiło ponownie.",
+    "untitled": "Raport bez tytułu",
+    "footer": "Raport wysłany z aplikacji przy użyciu konta GitHub użytkownika."
   }
 }

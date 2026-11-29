@@ -28,6 +28,7 @@ from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Tuple
 
 from lib import report_telemetry
+from lib.i18n import tr
 
 REPO = "JesusQuijada34/packagemaker"
 API_ROOT = "https://api.github.com"
@@ -134,11 +135,21 @@ def _request(
         raise RuntimeError("GitHub devolvió una respuesta que no es JSON") from exc
 
 
+def _label(key: str, fallback: str) -> str:
+    """Texto del issue en el idioma activo; sin catálogo usa el español."""
+    try:
+        translated = tr(key)
+        return fallback if translated == key else translated
+    except Exception:
+        return fallback
+
+
 def _attachment_block(attachments: List[Tuple[str, str]]) -> str:
     """Adjuntos en un bloque plegable (GitHub no acepta ficheros por API)."""
     if not attachments:
         return ""
-    parts = ["<details><summary>Archivos adjuntos</summary>", ""]
+    summary = _label("issue.attachments", "Archivos adjuntos")
+    parts = [f"<details><summary>{summary}</summary>", ""]
     for name, content in attachments[:MAX_ATTACHMENTS]:
         safe_name = re.sub(r"[^\w.\-]", "_", name)[:80] or "adjunto.txt"
         body = report_telemetry.sanitize(content)[:MAX_ATTACHMENT_BYTES]
@@ -155,19 +166,22 @@ def _attachment_block(attachments: List[Tuple[str, str]]) -> str:
 def build_issue_body(report: Report) -> str:
     """Cuerpo del issue: descripción, entorno y adjuntos, todo saneado."""
     environment = report.environment or report_telemetry.collect_environment()
-    sections = ["## Descripción", "", report_telemetry.sanitize(report.description) or "—"]
+    description_heading = _label("issue.description", "Descripción")
+    trace_heading = _label("issue.trace", "Traza")
+    environment_heading = _label("issue.environment", "Entorno")
+    sections = [f"## {description_heading}", "", report_telemetry.sanitize(report.description) or "—"]
 
     if report.traceback_text:
         sections += [
             "",
-            "## Traza",
+            f"## {trace_heading}",
             "",
             f"{_FENCE}python",
             report_telemetry.sanitize(report.traceback_text),
             _FENCE,
         ]
 
-    sections += ["", "## Entorno", "", report_telemetry.environment_markdown(environment)]
+    sections += ["", f"## {environment_heading}", "", report_telemetry.environment_markdown(environment)]
 
     if report.fingerprint:
         sections += ["", f"<!-- pm-fingerprint: {report.fingerprint} -->"]
@@ -176,12 +190,11 @@ def build_issue_body(report: Report) -> str:
     if attachments:
         sections += ["", attachments]
 
-    sections += [
-        "",
-        "---",
-        "",
-        "_Reporte enviado desde la aplicación con la cuenta de GitHub del usuario._",
-    ]
+    footer = _label(
+        "issue.footer",
+        "Reporte enviado desde la aplicación con la cuenta de GitHub del usuario.",
+    )
+    sections += ["", "---", "", f"_{footer}_"]
     return "\n".join(sections)
 
 
@@ -234,17 +247,19 @@ def create_issue(report: Report, *, token: str = "") -> Result:
     if report.fingerprint:
         existing = find_open_issue(token, report.fingerprint)
         if existing:
+            again = _label("issue.occurred_again", "Ocurrió de nuevo.")
             comment = (
-                f"Ocurrió de nuevo.\n\n{report_telemetry.environment_markdown(report.environment or {})}"
+                f"{again}\n\n{report_telemetry.environment_markdown(report.environment or {})}"
                 if report.environment
-                else "Ocurrió de nuevo."
+                else again
             )
             result = comment_on_issue(token, existing, comment)
             result.deduplicated = True
             return result
 
     payload = {
-        "title": report_telemetry.sanitize(report.title)[:240] or "Reporte sin título",
+        "title": report_telemetry.sanitize(report.title)[:240]
+        or _label("issue.untitled", "Reporte sin título"),
         "body": body,
         "labels": _labels_for(report),
     }
