@@ -148,6 +148,7 @@ class ImmersiveTitleBar:
 
     def enter(self) -> None:
         window, titlebar = self.window, self.titlebar
+        self._cancel_pending_maximize()
         self._ensure_maximized()
         window._pm_immersive = True
         _set_stays_on_top(window, True)
@@ -168,6 +169,13 @@ class ImmersiveTitleBar:
         self._swap_max_button(immersive=False)
         if titlebar is not None:
             self._set_titlebar_hidden(False)
+
+    def _cancel_pending_maximize(self) -> None:
+        """Un tercer gesto anula el maximizado diferido del doble clic."""
+        bridge = getattr(self.window, "_pm_wm_bridge", None)
+        cancel = getattr(bridge, "cancel_pending_maximize", None)
+        if callable(cancel):
+            cancel()
 
     def _ensure_maximized(self) -> None:
         """Pantalla completa exige que la ventana ocupe la pantalla.

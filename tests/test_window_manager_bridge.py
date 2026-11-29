@@ -411,14 +411,14 @@ class ImmersiveDoubleClickTests(unittest.TestCase):
         return window, titlebar, calls
 
     @staticmethod
-    def _double_click(titlebar):
-        from PyQt6.QtCore import QEvent, QPointF
+    def _send(titlebar, etype):
+        from PyQt6.QtCore import QPointF
         from PyQt6.QtGui import QMouseEvent
         from PyQt6.QtWidgets import QApplication
 
         local = QPointF(5.0, 5.0)
         event = QMouseEvent(
-            QEvent.Type.MouseButtonDblClick,
+            etype,
             local,
             QPointF(titlebar.mapToGlobal(local.toPoint())),
             Qt.MouseButton.LeftButton,
@@ -427,10 +427,46 @@ class ImmersiveDoubleClickTests(unittest.TestCase):
         )
         QApplication.sendEvent(titlebar, event)
 
-    def test_double_click_toggles_the_window(self):
+    @classmethod
+    def _double_click(cls, titlebar):
+        from PyQt6.QtCore import QEvent
+
+        cls._send(titlebar, QEvent.Type.MouseButtonDblClick)
+
+    def test_double_click_defers_the_maximize(self):
+        """Q-038 B: el maximizado espera por si llega un tercer gesto."""
+        from PyQt6.QtTest import QTest
+
         _window, titlebar, calls = self._window()
         self._double_click(titlebar)
+        self.assertEqual(calls, [])
+        QTest.qWait(window_manager_bridge.DOUBLE_CLICK_MAXIMIZE_DELAY_MS + 120)
         self.assertEqual(calls, ["toggle"])
+
+    def test_third_gesture_cancels_the_deferred_maximize(self):
+        """El tercer clic entra en inmersivo sin un maximizado intermedio."""
+        from PyQt6.QtCore import QEvent
+        from PyQt6.QtTest import QTest
+
+        from lib.immersive_titlebar import install_immersive_titlebar
+
+        window, titlebar, calls = self._window()
+        controller = install_immersive_titlebar(window, titlebar)
+        bridge = window._pm_wm_bridge
+        try:
+            self._send(titlebar, QEvent.Type.MouseButtonPress)
+            self._double_click(titlebar)
+            self.assertIsNotNone(bridge._pending_maximize)
+            self._send(titlebar, QEvent.Type.MouseButtonPress)
+            self.assertTrue(window._pm_immersive)
+            self.assertIsNone(bridge._pending_maximize)
+            # Salir del inmersivo antes de la espera no debe maximizar después.
+            controller.exit()
+            calls.clear()
+            QTest.qWait(window_manager_bridge.DOUBLE_CLICK_MAXIMIZE_DELAY_MS + 120)
+            self.assertEqual(calls, [])
+        finally:
+            controller.exit()
 
     def test_double_click_in_fullscreen_does_not_toggle(self):
         window, titlebar, calls = self._window()

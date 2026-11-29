@@ -50,6 +50,10 @@ RESIZE_MARGIN = 6
 TITLEBAR_GRAB_HEIGHT = 24
 # Distancia (px) que hay que arrastrar la titlebar maximizada para restaurarla.
 DRAG_START_DISTANCE = 4
+# Espera (ms) antes de maximizar por doble clic (Q-038 B). Si dentro de este
+# margen llega un tercer gesto, se cancela el maximizado intermedio y se entra
+# directamente en modo inmersivo.
+DOUBLE_CLICK_MAXIMIZE_DELAY_MS = 300
 
 
 def detect_resize_edges(pos: QPoint, rect: QRect, margin: int = RESIZE_MARGIN):
@@ -125,6 +129,7 @@ class WindowManagerBridge(QObject):
         self.titlebar = titlebar
         self._hover_edges = None
         self._pending_drag: Optional[QPoint] = None
+        self._pending_maximize = None
         self._enabled = PYQT6_AVAILABLE
 
     def _position_over_titlebar(self, pos: QPoint) -> bool:
@@ -161,6 +166,9 @@ class WindowManagerBridge(QObject):
             except (RuntimeError, AttributeError):
                 pass
             self._wire_titlebar()
+        # El controlador inmersivo consulta este atributo para cancelar el
+        # maximizado diferido del doble clic cuando llega el tercer gesto.
+        self.window._pm_wm_bridge = self
 
     def _wire_titlebar(self) -> None:
         titlebar = self.titlebar
@@ -192,10 +200,40 @@ class WindowManagerBridge(QObject):
                     # tercero sale del modo inmersivo. Restaurar aquí dejaba una
                     # ventana normal sin barra de título.
                     return
-                self.toggle_maximize()
+                self.schedule_maximize()
 
         titlebar.mousePressEvent = on_press
         titlebar.mouseDoubleClickEvent = on_double
+
+    def schedule_maximize(self) -> None:
+        """Maximiza por doble clic tras la ventana de confirmación de Q-038 B."""
+        self.cancel_pending_maximize()
+        from PyQt6.QtCore import QTimer
+
+        parent = self.window if isinstance(self.window, QObject) else None
+        timer = QTimer(parent)
+        timer.setSingleShot(True)
+        timer.timeout.connect(self._apply_pending_maximize)
+        self._pending_maximize = timer
+        timer.start(DOUBLE_CLICK_MAXIMIZE_DELAY_MS)
+
+    def cancel_pending_maximize(self) -> None:
+        """Descarta el maximizado diferido: llegó un tercer gesto."""
+        timer = self._pending_maximize
+        self._pending_maximize = None
+        if timer is None:
+            return
+        try:
+            timer.stop()
+            timer.deleteLater()
+        except RuntimeError:
+            pass
+
+    def _apply_pending_maximize(self) -> None:
+        self.cancel_pending_maximize()
+        if getattr(self.window, "_pm_immersive", False):
+            return
+        self.toggle_maximize()
 
     # -- acciones nativas --------------------------------------------
     def is_maximized(self) -> bool:
