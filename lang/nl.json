@@ -974,6 +974,8 @@
     "os_version": "Versie van het systeem",
     "architecture": "Architectuur",
     "distribution": "Distributie",
+    "distribution_source": "broncode",
+    "distribution_frozen": "bevroren",
     "cpu_count": "CPU-kernen",
     "language": "Taal"
   },

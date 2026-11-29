@@ -974,6 +974,8 @@
     "os_version": "Betriebssystemversion",
     "architecture": "Architektur",
     "distribution": "Verteilung",
+    "distribution_source": "Quellcode",
+    "distribution_frozen": "eingefroren",
     "cpu_count": "CPU-Kerne",
     "language": "Sprache"
   },

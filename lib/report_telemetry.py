@@ -128,6 +128,13 @@ def _ui_language() -> str:
         return ""
 
 
+def _distribution_label() -> str:
+    """Tipo de distribución en el idioma activo, con respaldo en español."""
+    if _is_frozen():
+        return _env_label("distribution_frozen", "congelada")
+    return _env_label("distribution_source", "código fuente")
+
+
 def collect_environment() -> Dict[str, Any]:
     """Instantánea del entorno para adjuntar al reporte.
 
@@ -147,7 +154,7 @@ def collect_environment() -> Dict[str, Any]:
         "os_version": _os_version(),
         "architecture": platform.machine(),
         "qt_version": _qt_version(),
-        "distribution": "congelada" if _is_frozen() else "código fuente",
+        "distribution": _distribution_label(),
         "cpu_count": cpu_count,
         "language": _ui_language(),
     }

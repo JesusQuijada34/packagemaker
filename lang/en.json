@@ -974,6 +974,8 @@
     "os_version": "OS version",
     "architecture": "Architecture",
     "distribution": "Distribution",
+    "distribution_source": "source code",
+    "distribution_frozen": "frozen",
     "cpu_count": "CPU cores",
     "language": "Language"
   },

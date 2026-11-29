@@ -974,6 +974,8 @@
     "os_version": "系统版本",
     "architecture": "架构",
     "distribution": "分发方式",
+    "distribution_source": "源代码",
+    "distribution_frozen": "已冻结",
     "cpu_count": "CPU 核心数",
     "language": "语言"
   },

@@ -974,6 +974,8 @@
     "os_version": "إصدار النظام",
     "architecture": "المعمارية",
     "distribution": "طريقة التوزيع",
+    "distribution_source": "شيفرة المصدر",
+    "distribution_frozen": "مجمّدة",
     "cpu_count": "أنوية المعالج",
     "language": "اللغة"
   },

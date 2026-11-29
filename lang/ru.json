@@ -974,6 +974,8 @@
     "os_version": "Версия системы",
     "architecture": "Архитектура",
     "distribution": "Сборка",
+    "distribution_source": "исходный код",
+    "distribution_frozen": "замороженная",
     "cpu_count": "Ядра процессора",
     "language": "Язык"
   },

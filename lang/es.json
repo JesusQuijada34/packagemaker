@@ -974,6 +974,8 @@
     "os_version": "Versión del SO",
     "architecture": "Arquitectura",
     "distribution": "Distribución",
+    "distribution_source": "código fuente",
+    "distribution_frozen": "congelada",
     "cpu_count": "Núcleos de CPU",
     "language": "Idioma"
   },

@@ -974,6 +974,8 @@
     "os_version": "OS バージョン",
     "architecture": "アーキテクチャ",
     "distribution": "配布形態",
+    "distribution_source": "ソースコード",
+    "distribution_frozen": "固定済み",
     "cpu_count": "CPU コア数",
     "language": "言語"
   },

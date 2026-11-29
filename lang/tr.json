@@ -974,6 +974,8 @@
     "os_version": "İşletim sistemi sürümü",
     "architecture": "Mimari",
     "distribution": "Dağıtım",
+    "distribution_source": "kaynak kodu",
+    "distribution_frozen": "dondurulmuş",
     "cpu_count": "İşlemci çekirdeği",
     "language": "Dil"
   },

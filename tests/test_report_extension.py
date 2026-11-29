@@ -329,6 +329,35 @@ def test_environment_table_follows_the_interface_language(_qt_app):
         i18n_mod.i18n.load_translation(original)
 
 
+def test_environment_distribution_value_follows_the_interface_language(_qt_app):
+    """El valor de «distribution» también se traduce, no sólo su etiqueta.
+
+    ``collect_environment()`` escribía ``"código fuente"``/``"congelada"``
+    literalmente en español: con la interfaz en inglés la tabla del entorno
+    mostraba «Distribution | código fuente» y el cuerpo del issue llevaba la
+    palabra en español (reporte del propietario, traducciones incompletas).
+    """
+    import lib.i18n as i18n_mod
+
+    if i18n_mod.i18n._app is None:
+        i18n_mod.i18n.initialize(_qt_app, "es")
+    original = i18n_mod.i18n.get_current_lang()
+    try:
+        expected = {"en": "source code", "fr": "code source", "ja": "ソースコード"}
+        for code, translated in expected.items():
+            i18n_mod.i18n.load_translation(code)
+            env = report_telemetry.collect_environment()
+            table = report_telemetry.environment_markdown(env)
+            assert env["distribution"] == translated, (code, env["distribution"])
+            assert "código fuente" not in table, code
+
+        i18n_mod.i18n.load_translation("en")
+        with mock.patch.object(report_telemetry, "_is_frozen", return_value=True):
+            assert report_telemetry.collect_environment()["distribution"] == "frozen"
+    finally:
+        i18n_mod.i18n.load_translation(original)
+
+
 def test_environment_table_reports_the_active_language(_qt_app):
     """El propio entorno debe decir en qué idioma ve la app el usuario."""
     import lib.i18n as i18n_mod

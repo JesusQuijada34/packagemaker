@@ -974,6 +974,8 @@
     "os_version": "Versão do sistema",
     "architecture": "Arquitetura",
     "distribution": "Distribuição",
+    "distribution_source": "código-fonte",
+    "distribution_frozen": "congelada",
     "cpu_count": "Núcleos de CPU",
     "language": "Idioma"
   },
