@@ -834,7 +834,28 @@
   },
   "startup": {
     "internal_error_title": "Error interno",
-    "internal_error_body": "Package Maker no pudo completar el arranque."
+    "internal_error_body": "Package Maker no pudo completar el arranque.",
+    "lag_intro": "El arranque de Package Maker sufrió tirones.",
+    "lag_minimum": "Espera mínima del splash: {seconds} s",
+    "lag_ready": "Interfaz lista en: {seconds} s",
+    "lag_phases": "Fases más lentas:",
+    "lag_errors": "Errores restantes del arranque:",
+    "lag_title_slow": "[auto] Arranque con tirones ({seconds} s en {phase})",
+    "lag_title_ready": "[auto] Arranque lento: interfaz lista en {seconds} s",
+    "phase": {
+      "ventana": "ventana",
+      "ventana_paginas": "ventana: páginas",
+      "ventana_tema": "ventana: tema",
+      "ventana_landing": "ventana: landing",
+      "estilos": "estilos",
+      "fuente": "fuente",
+      "idioma": "idioma",
+      "idioma_ui": "idioma de la interfaz",
+      "verificacion": "verificación",
+      "compuerta": "compuerta",
+      "show": "mostrar",
+      "splash_visible": "splash visible"
+    }
   },
   "sysinfo": {
     "app_version": "Versión de la aplicación",
@@ -997,6 +1018,18 @@
     "attachments": "Archivos adjuntos",
     "occurred_again": "Ocurrió de nuevo.",
     "untitled": "Reporte sin título",
-    "footer": "Reporte enviado desde la aplicación con la cuenta de GitHub del usuario."
+    "footer": "Reporte enviado desde la aplicación con la cuenta de GitHub del usuario.",
+    "uncaught": "La aplicación capturó una excepción no controlada.",
+    "uncaught_context": "La aplicación capturó una excepción no controlada durante {context}."
+  },
+  "crash": {
+    "uncaught": "Excepción no controlada durante {where}.\n\n{kind}: {message}",
+    "qt_warning": "Aviso crítico de Qt:",
+    "where": {
+      "startup": "el arranque",
+      "interface": "la interfaz",
+      "build": "la compilación",
+      "thread": "el hilo {name}"
+    }
   }
 }

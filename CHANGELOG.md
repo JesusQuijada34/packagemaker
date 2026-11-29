@@ -1,3 +1,55 @@
+## 2026-11-29 — nonagésimo cuarto ciclo
+
+### Corregido — los reportes automáticos se redactaban en español con otra interfaz (R-9e7a4c25)
+
+Auditoría interna de los textos del reporte, en la línea del reporte de
+**JesusQuijada34** sobre las traducciones incompletas (`bugs.txt`: «las
+traducciones están incompletas y la mayoría de la interfaz está en español al
+cambiar de idioma») y de los ciclos 90–93, que corrigieron el marco del issue
+pero no el texto que redactan los reportes automáticos.
+
+- **Qué pasaba.** Con la interfaz en inglés, los tres reportes que la aplicación
+  redacta sola seguían escribiéndose en español:
+  - `lib/startup_timing.startup_lag_report()` componía el título
+    («[auto] Arranque con tirones (10.3 s en fuente)») y el cuerpo («El arranque
+    de Package Maker sufrió tirones.», «Espera mínima del splash: …»,
+    «Interfaz lista en: …», «Fases más lentas:», «Errores restantes del
+    arranque:») en español, y los nombres de fase salían con su clave interna
+    (`ventana`, `idioma_ui`, `fuente`). Es el issue #19 tal como llegó al
+    repositorio.
+  - `lib/crash_capture` encolaba «Excepción no controlada durante {contexto}» y
+    «Aviso crítico de Qt:», y el contexto de un hilo secundario era «hilo N».
+  - `lib/github_issue_reporter.report_exception()` describía el issue en vivo
+    con «La aplicación capturó una excepción no controlada durante …».
+- **Solución.** Nuevos textos traducidos en los tres módulos, con respaldo en
+  español si el catálogo no está cargado (un fallo puede ocurrir antes de la
+  interfaz): siete claves `startup.lag_*`, doce `startup.phase.*` (nombre
+  legible de cada fase), `crash.uncaught`, `crash.qt_warning`,
+  `crash.where.*`, `issue.uncaught` e `issue.uncaught_context`. El mapa de
+  contextos vive una sola vez en `lib/report_telemetry.context_label()` (y
+  `thread_context()` para el hilo), que también usa el issue en vivo, de modo que
+  ambos caminos escriben el mismo texto. La huella no cambia con el idioma: el
+  título traducido nunca entra en `fingerprint()` y el de tirones sigue
+  derivándose de los nombres internos de fase, así que la deduplicación de
+  fallos repetidos se mantiene. Los 27 valores nuevos están en los 14 catálogos,
+  con la capa curada `REPORT_CURATED` de `tools/translations_issue.py`
+  reaplicada por `tools/generate_lang_files.py`.
+- **Verificación.** Nuevas pruebas
+  `tests/test_startup_timing.py::TestStartupLagReportLanguage` (3 casos: título,
+  cuerpo y nombre de fase en inglés; aviso de retraso con los errores restantes;
+  huella idéntica en `en` y `es`) y las tres de
+  `tests/test_report_extension.py::AutomaticReportLanguageTest` (descripción
+  encolada de una excepción, aviso de Qt y contexto de hilo, y descripción del
+  issue en vivo). Cinco de las seis fallan con el código anterior —la restante,
+  la de la huella, es una salvaguarda—. Suite completa: **1588 pasan**, 1
+  omitida y 64 subtests; `pyflakes` y `py_compile` limpios.
+- **Alcance.** Sólo `lib/startup_timing.py`, `lib/crash_capture.py`,
+  `lib/github_issue_reporter.py`, `lib/report_telemetry.py`, los 14 catálogos,
+  la capa curada, el generador y las pruebas. No toca compilación, empaquetado,
+  blindaje ni el motor.
+
+**Commit:** (este ciclo, `main`).
+
 ## 2026-11-29 — nonagésimo tercer ciclo
 
 ### Corregido — el texto del issue de reporte seguía en español con otra interfaz (R-5b8d1c74)

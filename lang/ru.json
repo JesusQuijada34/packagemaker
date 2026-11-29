@@ -834,7 +834,28 @@
   },
   "startup": {
     "internal_error_title": "Внутренняя ошибка",
-    "internal_error_body": "Package Maker не удалось завершить запуск."
+    "internal_error_body": "Package Maker не удалось завершить запуск.",
+    "lag_intro": "Запуск Package Maker прошёл с рывками.",
+    "lag_minimum": "Минимальное ожидание splash: {seconds} с",
+    "lag_ready": "Интерфейс готов за {seconds} с",
+    "lag_phases": "Самые медленные этапы:",
+    "lag_errors": "Оставшиеся ошибки запуска:",
+    "lag_title_slow": "[auto] Запуск с рывками ({seconds} с на этапе «{phase}»)",
+    "lag_title_ready": "[auto] Медленный запуск: интерфейс готов за {seconds} с",
+    "phase": {
+      "ventana": "окно",
+      "ventana_paginas": "окно: страницы",
+      "ventana_tema": "окно: тема",
+      "ventana_landing": "окно: приветствие",
+      "estilos": "стили",
+      "fuente": "шрифт",
+      "idioma": "язык",
+      "idioma_ui": "язык интерфейса",
+      "verificacion": "проверка",
+      "compuerta": "заслонка",
+      "show": "показ",
+      "splash_visible": "splash виден"
+    }
   },
   "sysinfo": {
     "app_version": "Версия приложения",
@@ -997,6 +1018,18 @@
     "attachments": "Прикреплённые файлы",
     "occurred_again": "Проблема повторилась.",
     "untitled": "Отчёт без названия",
-    "footer": "Отчёт отправлен из приложения с учётной записью GitHub пользователя."
+    "footer": "Отчёт отправлен из приложения с учётной записью GitHub пользователя.",
+    "uncaught": "Приложение перехватило необработанное исключение.",
+    "uncaught_context": "Приложение перехватило необработанное исключение во время {context}."
+  },
+  "crash": {
+    "uncaught": "Необработанное исключение во время {where}.\n\n{kind}: {message}",
+    "qt_warning": "Критическое предупреждение Qt:",
+    "where": {
+      "startup": "запуска",
+      "interface": "работы интерфейса",
+      "build": "сборки",
+      "thread": "потока {name}"
+    }
   }
 }

@@ -834,7 +834,28 @@
   },
   "startup": {
     "internal_error_title": "Błąd wewnętrzny",
-    "internal_error_body": "Package Maker nie mógł dokończyć uruchamiania."
+    "internal_error_body": "Package Maker nie mógł dokończyć uruchamiania.",
+    "lag_intro": "Uruchomienie Package Maker przebiegało z zacięciami.",
+    "lag_minimum": "Minimalny czas splash: {seconds} s",
+    "lag_ready": "Interfejs gotowy w: {seconds} s",
+    "lag_phases": "Najwolniejsze etapy:",
+    "lag_errors": "Pozostałe błędy uruchamiania:",
+    "lag_title_slow": "[auto] Uruchomienie z zacięciami ({seconds} s w {phase})",
+    "lag_title_ready": "[auto] Wolne uruchomienie: interfejs gotowy w {seconds} s",
+    "phase": {
+      "ventana": "okno",
+      "ventana_paginas": "okno: strony",
+      "ventana_tema": "okno: motyw",
+      "ventana_landing": "okno: ekran startowy",
+      "estilos": "style",
+      "fuente": "czcionka",
+      "idioma": "język",
+      "idioma_ui": "język interfejsu",
+      "verificacion": "weryfikacja",
+      "compuerta": "brama",
+      "show": "wyświetlanie",
+      "splash_visible": "splash widoczny"
+    }
   },
   "sysinfo": {
     "app_version": "Wersja aplikacji",
@@ -997,6 +1018,18 @@
     "attachments": "Załączone pliki",
     "occurred_again": "Wystąpiło ponownie.",
     "untitled": "Raport bez tytułu",
-    "footer": "Raport wysłany z aplikacji przy użyciu konta GitHub użytkownika."
+    "footer": "Raport wysłany z aplikacji przy użyciu konta GitHub użytkownika.",
+    "uncaught": "Aplikacja przechwyciła nieobsłużony wyjątek.",
+    "uncaught_context": "Aplikacja przechwyciła nieobsłużony wyjątek podczas {context}."
+  },
+  "crash": {
+    "uncaught": "Nieobsłużony wyjątek podczas {where}.\n\n{kind}: {message}",
+    "qt_warning": "Krytyczne ostrzeżenie Qt:",
+    "where": {
+      "startup": "uruchamiania",
+      "interface": "pracy interfejsu",
+      "build": "kompilacji",
+      "thread": "wątku {name}"
+    }
   }
 }

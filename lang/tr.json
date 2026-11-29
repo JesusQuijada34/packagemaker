@@ -834,7 +834,28 @@
   },
   "startup": {
     "internal_error_title": "Dahili hata",
-    "internal_error_body": "Package Maker başlatmayı tamamlayamadı."
+    "internal_error_body": "Package Maker başlatmayı tamamlayamadı.",
+    "lag_intro": "Package Maker açılışı takılmalarla geçti.",
+    "lag_minimum": "Minimum splash beklemesi: {seconds} s",
+    "lag_ready": "Arayüz {seconds} s içinde hazır",
+    "lag_phases": "En yavaş aşamalar:",
+    "lag_errors": "Kalan açılış hataları:",
+    "lag_title_slow": "[auto] Takılmalı açılış ({phase}: {seconds} s)",
+    "lag_title_ready": "[auto] Yavaş açılış: arayüz {seconds} s içinde hazır",
+    "phase": {
+      "ventana": "pencere",
+      "ventana_paginas": "pencere: sayfalar",
+      "ventana_tema": "pencere: tema",
+      "ventana_landing": "pencere: giriş",
+      "estilos": "stiller",
+      "fuente": "yazı tipi",
+      "idioma": "dil",
+      "idioma_ui": "arayüz dili",
+      "verificacion": "doğrulama",
+      "compuerta": "kapı",
+      "show": "gösterim",
+      "splash_visible": "splash görünür"
+    }
   },
   "sysinfo": {
     "app_version": "Uygulama sürümü",
@@ -997,6 +1018,18 @@
     "attachments": "Ekli dosyalar",
     "occurred_again": "Tekrar oluştu.",
     "untitled": "Başlıksız rapor",
-    "footer": "Rapor, kullanıcının GitHub hesabıyla uygulamadan gönderildi."
+    "footer": "Rapor, kullanıcının GitHub hesabıyla uygulamadan gönderildi.",
+    "uncaught": "Uygulama işlenmeyen bir istisna yakaladı.",
+    "uncaught_context": "Uygulama {context} sırasında işlenmeyen bir istisna yakaladı."
+  },
+  "crash": {
+    "uncaught": "{where} sırasında işlenmeyen bir istisna oluştu.\n\n{kind}: {message}",
+    "qt_warning": "Kritik Qt uyarısı:",
+    "where": {
+      "startup": "başlatma",
+      "interface": "arayüz",
+      "build": "derleme",
+      "thread": "{name} iş parçacığı"
+    }
   }
 }

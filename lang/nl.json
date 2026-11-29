@@ -834,7 +834,28 @@
   },
   "startup": {
     "internal_error_title": "Interne fout",
-    "internal_error_body": "Package Maker kon de start niet voltooien."
+    "internal_error_body": "Package Maker kon de start niet voltooien.",
+    "lag_intro": "Het opstarten van Package Maker verliep schokkerig.",
+    "lag_minimum": "Minimale splash-wachttijd: {seconds} s",
+    "lag_ready": "Interface klaar in: {seconds} s",
+    "lag_phases": "Traagste fasen:",
+    "lag_errors": "Resterende opstartfouten:",
+    "lag_title_slow": "[auto] Schokkerig opstarten ({seconds} s in {phase})",
+    "lag_title_ready": "[auto] Traag opstarten: interface klaar in {seconds} s",
+    "phase": {
+      "ventana": "venster",
+      "ventana_paginas": "venster: pagina's",
+      "ventana_tema": "venster: thema",
+      "ventana_landing": "venster: startpagina",
+      "estilos": "stijlen",
+      "fuente": "lettertype",
+      "idioma": "taal",
+      "idioma_ui": "interfacetaal",
+      "verificacion": "verificatie",
+      "compuerta": "poort",
+      "show": "weergave",
+      "splash_visible": "splash zichtbaar"
+    }
   },
   "sysinfo": {
     "app_version": "Applicatieversie",
@@ -997,6 +1018,18 @@
     "attachments": "Bijgevoegde bestanden",
     "occurred_again": "Het is opnieuw gebeurd.",
     "untitled": "Rapport zonder titel",
-    "footer": "Rapport verzonden vanuit de toepassing met het GitHub-account van de gebruiker."
+    "footer": "Rapport verzonden vanuit de toepassing met het GitHub-account van de gebruiker.",
+    "uncaught": "De toepassing heeft een onbehandelde uitzondering opgevangen.",
+    "uncaught_context": "De toepassing heeft een onbehandelde uitzondering opgevangen tijdens {context}."
+  },
+  "crash": {
+    "uncaught": "Onbehandelde uitzondering tijdens {where}.\n\n{kind}: {message}",
+    "qt_warning": "Kritieke Qt-waarschuwing:",
+    "where": {
+      "startup": "het opstarten",
+      "interface": "de interface",
+      "build": "de build",
+      "thread": "de thread {name}"
+    }
   }
 }

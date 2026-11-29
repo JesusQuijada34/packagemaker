@@ -834,7 +834,28 @@
   },
   "startup": {
     "internal_error_title": "Erro interno",
-    "internal_error_body": "O Package Maker não conseguiu concluir a inicialização."
+    "internal_error_body": "O Package Maker não conseguiu concluir a inicialização.",
+    "lag_intro": "A inicialização do Package Maker teve engasgos.",
+    "lag_minimum": "Espera mínima do splash: {seconds} s",
+    "lag_ready": "Interface pronta em: {seconds} s",
+    "lag_phases": "Fases mais lentas:",
+    "lag_errors": "Erros restantes da inicialização:",
+    "lag_title_slow": "[auto] Inicialização com engasgos ({seconds} s em {phase})",
+    "lag_title_ready": "[auto] Inicialização lenta: interface pronta em {seconds} s",
+    "phase": {
+      "ventana": "janela",
+      "ventana_paginas": "janela: páginas",
+      "ventana_tema": "janela: tema",
+      "ventana_landing": "janela: boas-vindas",
+      "estilos": "estilos",
+      "fuente": "fonte",
+      "idioma": "idioma",
+      "idioma_ui": "idioma da interface",
+      "verificacion": "verificação",
+      "compuerta": "portão",
+      "show": "exibição",
+      "splash_visible": "splash visível"
+    }
   },
   "sysinfo": {
     "app_version": "Versão do aplicativo",
@@ -997,6 +1018,18 @@
     "attachments": "Arquivos anexados",
     "occurred_again": "Ocorreu novamente.",
     "untitled": "Relatório sem título",
-    "footer": "Relatório enviado a partir da aplicação com a conta GitHub do utilizador."
+    "footer": "Relatório enviado a partir da aplicação com a conta GitHub do utilizador.",
+    "uncaught": "O aplicativo capturou uma exceção não tratada.",
+    "uncaught_context": "O aplicativo capturou uma exceção não tratada durante {context}."
+  },
+  "crash": {
+    "uncaught": "Exceção não tratada durante {where}.\n\n{kind}: {message}",
+    "qt_warning": "Aviso crítico do Qt:",
+    "where": {
+      "startup": "a inicialização",
+      "interface": "a interface",
+      "build": "a compilação",
+      "thread": "a thread {name}"
+    }
   }
 }

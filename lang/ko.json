@@ -834,7 +834,28 @@
   },
   "startup": {
     "internal_error_title": "내부 오류",
-    "internal_error_body": "Package Maker가 시작을 완료하지 못했습니다."
+    "internal_error_body": "Package Maker가 시작을 완료하지 못했습니다.",
+    "lag_intro": "Package Maker 시작 중 끊김이 발생했습니다.",
+    "lag_minimum": "스플래시 최소 대기 시간: {seconds}초",
+    "lag_ready": "인터페이스 준비 완료: {seconds}초",
+    "lag_phases": "가장 느린 단계:",
+    "lag_errors": "남은 시작 오류:",
+    "lag_title_slow": "[auto] 시작 시 끊김 ({phase}에서 {seconds}초)",
+    "lag_title_ready": "[auto] 느린 시작: 인터페이스 준비 {seconds}초",
+    "phase": {
+      "ventana": "창",
+      "ventana_paginas": "창: 페이지",
+      "ventana_tema": "창: 테마",
+      "ventana_landing": "창: 시작 화면",
+      "estilos": "스타일",
+      "fuente": "글꼴",
+      "idioma": "언어",
+      "idioma_ui": "인터페이스 언어",
+      "verificacion": "검증",
+      "compuerta": "게이트",
+      "show": "표시",
+      "splash_visible": "스플래시 표시"
+    }
   },
   "sysinfo": {
     "app_version": "앱 버전",
@@ -997,6 +1018,18 @@
     "attachments": "첨부 파일",
     "occurred_again": "다시 발생했습니다.",
     "untitled": "제목 없는 보고서",
-    "footer": "사용자의 GitHub 계정으로 앱에서 보낸 보고서입니다."
+    "footer": "사용자의 GitHub 계정으로 앱에서 보낸 보고서입니다.",
+    "uncaught": "애플리케이션이 처리되지 않은 예외를 포착했습니다.",
+    "uncaught_context": "애플리케이션이 {context} 중 처리되지 않은 예외를 포착했습니다."
+  },
+  "crash": {
+    "uncaught": "{where} 중 처리되지 않은 예외가 발생했습니다.\n\n{kind}: {message}",
+    "qt_warning": "Qt 심각한 경고:",
+    "where": {
+      "startup": "시작",
+      "interface": "인터페이스",
+      "build": "빌드",
+      "thread": "스레드 {name}"
+    }
   }
 }

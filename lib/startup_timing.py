@@ -29,6 +29,22 @@ LAG_THRESHOLD_SECONDS = 0.5
 ENV_OVERRIDE = "PM_SPLASH_MIN_SECONDS"
 
 
+def _report_text(key: str, fallback: str) -> str:
+    """Texto del reporte en el idioma activo; sin catálogo usa el español."""
+    try:
+        from lib.i18n import tr
+
+        translated = tr(key)
+    except Exception:
+        return fallback
+    return fallback if translated == key else translated
+
+
+def _phase_label(name: str) -> str:
+    """Nombre legible de una fase; una fase desconocida conserva su clave."""
+    return _report_text(f"startup.phase.{name}", name)
+
+
 def available_ram_mb() -> Optional[int]:
     """RAM física en MB, o ``None`` si el sistema no la expone."""
     try:
@@ -110,7 +126,7 @@ class Phase:
     seconds: float
 
     def describe(self) -> str:
-        return f"{self.name}: {self.seconds:.2f} s"
+        return f"{_phase_label(self.name)}: {self.seconds:.2f} s"
 
 
 class StartupTimeline:
@@ -231,22 +247,44 @@ def startup_lag_report(
     if not lags and not overdue:
         return None
 
-    lines = ["El arranque de Package Maker sufrió tirones.", ""]
-    lines.append(f"Espera mínima del splash: {expected:.2f} s")
-    lines.append(f"Interfaz lista en: {measured:.2f} s")
+    lines = [
+        _report_text(
+            "startup.lag_intro", "El arranque de Package Maker sufrió tirones."
+        ),
+        "",
+    ]
+    lines.append(
+        _report_text(
+            "startup.lag_minimum", "Espera mínima del splash: {seconds} s"
+        ).format(seconds=f"{expected:.2f}")
+    )
+    lines.append(
+        _report_text(
+            "startup.lag_ready", "Interfaz lista en: {seconds} s"
+        ).format(seconds=f"{measured:.2f}")
+    )
     lines.append("")
-    lines.append("Fases más lentas:")
+    lines.append(_report_text("startup.lag_phases", "Fases más lentas:"))
     lines.extend(f"- {line}" for line in timeline.report_lines())
     pending = [str(error) for error in errors if str(error).strip()]
     if pending:
-        lines.extend(["", "Errores restantes del arranque:"])
+        errors_heading = _report_text(
+            "startup.lag_errors", "Errores restantes del arranque:"
+        )
+        lines.extend(["", errors_heading])
         lines.extend(f"- {error}" for error in pending)
 
     slowest = max((phase.seconds for phase in lags), default=0.0)
     if lags:
-        title = f"[auto] Arranque con tirones ({slowest:.1f} s en {lags[0].name})"
+        title = _report_text(
+            "startup.lag_title_slow",
+            "[auto] Arranque con tirones ({seconds} s en {phase})",
+        ).format(seconds=f"{slowest:.1f}", phase=_phase_label(lags[0].name))
     else:
-        title = f"[auto] Arranque lento: interfaz lista en {measured:.1f} s"
+        title = _report_text(
+            "startup.lag_title_ready",
+            "[auto] Arranque lento: interfaz lista en {seconds} s",
+        ).format(seconds=f"{measured:.1f}")
     return {
         "title": title[:240],
         "description": report_telemetry.sanitize("\n".join(lines)),

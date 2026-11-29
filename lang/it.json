@@ -834,7 +834,28 @@
   },
   "startup": {
     "internal_error_title": "Errore interno",
-    "internal_error_body": "Package Maker non ha potuto completare l'avvio."
+    "internal_error_body": "Package Maker non ha potuto completare l'avvio.",
+    "lag_intro": "L'avvio di Package Maker ha avuto scatti.",
+    "lag_minimum": "Attesa minima dello splash: {seconds} s",
+    "lag_ready": "Interfaccia pronta in: {seconds} s",
+    "lag_phases": "Fasi più lente:",
+    "lag_errors": "Errori di avvio rimanenti:",
+    "lag_title_slow": "[auto] Avvio a scatti ({seconds} s in {phase})",
+    "lag_title_ready": "[auto] Avvio lento: interfaccia pronta in {seconds} s",
+    "phase": {
+      "ventana": "finestra",
+      "ventana_paginas": "finestra: pagine",
+      "ventana_tema": "finestra: tema",
+      "ventana_landing": "finestra: benvenuto",
+      "estilos": "stili",
+      "fuente": "carattere",
+      "idioma": "lingua",
+      "idioma_ui": "lingua dell'interfaccia",
+      "verificacion": "verifica",
+      "compuerta": "cancello",
+      "show": "visualizzazione",
+      "splash_visible": "splash visibile"
+    }
   },
   "sysinfo": {
     "app_version": "Versione dell'applicazione",
@@ -997,6 +1018,18 @@
     "attachments": "File allegati",
     "occurred_again": "Si è verificato di nuovo.",
     "untitled": "Segnalazione senza titolo",
-    "footer": "Segnalazione inviata dall'applicazione con l'account GitHub dell'utente."
+    "footer": "Segnalazione inviata dall'applicazione con l'account GitHub dell'utente.",
+    "uncaught": "L'applicazione ha catturato un'eccezione non gestita.",
+    "uncaught_context": "L'applicazione ha catturato un'eccezione non gestita durante {context}."
+  },
+  "crash": {
+    "uncaught": "Eccezione non gestita durante {where}.\n\n{kind}: {message}",
+    "qt_warning": "Avviso critico di Qt:",
+    "where": {
+      "startup": "l'avvio",
+      "interface": "l'interfaccia",
+      "build": "la compilazione",
+      "thread": "il thread {name}"
+    }
   }
 }

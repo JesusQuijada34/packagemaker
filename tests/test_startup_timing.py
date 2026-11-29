@@ -340,3 +340,59 @@ class TestSplashWindowPacing:
 
         assert finished, "el splash no llegó a cerrarse"
         assert finished[0] >= 0.35
+
+
+class TestStartupLagReportLanguage:
+    """R-9e7a4c25: el reporte automático sigue el idioma de la interfaz.
+
+    El título y el cuerpo del issue de tirones se escribían en español aunque
+    la interfaz estuviera en inglés, así que el issue llegaba a GitHub mezclado
+    con el resto de la aplicación.
+    """
+
+    def _timeline(self, phases):
+        clock = FakeClock()
+        timeline = StartupTimeline.start(clock=clock)
+        for name, seconds in phases:
+            clock.advance(seconds)
+            timeline.mark(name)
+        return timeline
+
+    @pytest.fixture(autouse=True)
+    def _english(self):
+        from lib import i18n
+
+        previous = i18n.i18n._current_lang
+        i18n.i18n._current_lang = "en"
+        yield
+        i18n.i18n._current_lang = previous
+
+    def test_slow_phase_report_is_written_in_english(self):
+        timeline = self._timeline([("ventana", 2.5)])
+        entry = startup_lag_report(timeline, minimum=5.0, ready=7.25)
+        assert entry["title"] == "[auto] Startup with stutters (2.5 s in window)"
+        assert "Package Maker started with stutters." in entry["description"]
+        assert "Minimum splash wait: 5.00 s" in entry["description"]
+        assert "Interface ready in: 7.25 s" in entry["description"]
+        assert "Slowest phases:" in entry["description"]
+        assert "- window: 2.50 s" in entry["description"]
+        for spanish in ("Arranque", "Espera mínima", "ventana"):
+            assert spanish not in entry["title"]
+            assert spanish not in entry["description"]
+
+    def test_overdue_report_and_errors_follow_the_language(self):
+        timeline = self._timeline([("ventana", 0.2)])
+        entry = startup_lag_report(
+            timeline, minimum=5.0, ready=7.25, errors=["details.xml roto"]
+        )
+        assert entry["title"] == "[auto] Slow startup: interface ready in 7.2 s"
+        assert "Remaining startup errors:" in entry["description"]
+
+    def test_fingerprint_does_not_depend_on_the_language(self):
+        from lib import i18n
+
+        timeline = self._timeline([("ventana", 1.0)])
+        english = startup_lag_report(timeline, minimum=0.1)["fingerprint"]
+        i18n.i18n._current_lang = "es"
+        spanish = startup_lag_report(timeline, minimum=0.1)["fingerprint"]
+        assert english == spanish

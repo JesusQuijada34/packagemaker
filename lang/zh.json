@@ -834,7 +834,28 @@
   },
   "startup": {
     "internal_error_title": "内部错误",
-    "internal_error_body": "Package Maker 无法完成启动。"
+    "internal_error_body": "Package Maker 无法完成启动。",
+    "lag_intro": "Package Maker 启动时出现卡顿。",
+    "lag_minimum": "启动画面最短等待时间：{seconds} 秒",
+    "lag_ready": "界面就绪用时：{seconds} 秒",
+    "lag_phases": "最慢的阶段：",
+    "lag_errors": "剩余的启动错误：",
+    "lag_title_slow": "[auto] 启动卡顿（{phase} 用时 {seconds} 秒）",
+    "lag_title_ready": "[auto] 启动缓慢：界面就绪用时 {seconds} 秒",
+    "phase": {
+      "ventana": "窗口",
+      "ventana_paginas": "窗口：页面",
+      "ventana_tema": "窗口：主题",
+      "ventana_landing": "窗口：着陆页",
+      "estilos": "样式",
+      "fuente": "字体",
+      "idioma": "语言",
+      "idioma_ui": "界面语言",
+      "verificacion": "验证",
+      "compuerta": "闸门",
+      "show": "显示",
+      "splash_visible": "启动画面可见"
+    }
   },
   "sysinfo": {
     "app_version": "应用程序版本",
@@ -997,6 +1018,18 @@
     "attachments": "附件",
     "occurred_again": "问题再次发生。",
     "untitled": "无标题报告",
-    "footer": "此报告通过用户的 GitHub 账户从应用发送。"
+    "footer": "此报告通过用户的 GitHub 账户从应用发送。",
+    "uncaught": "应用程序捕获到未处理的异常。",
+    "uncaught_context": "应用程序在{context}期间捕获到未处理的异常。"
+  },
+  "crash": {
+    "uncaught": "在{where}期间捕获到未处理的异常。\n\n{kind}: {message}",
+    "qt_warning": "Qt 严重警告：",
+    "where": {
+      "startup": "启动",
+      "interface": "界面",
+      "build": "构建",
+      "thread": "线程 {name}"
+    }
   }
 }

@@ -834,7 +834,28 @@
   },
   "startup": {
     "internal_error_title": "Erreur interne",
-    "internal_error_body": "Package Maker n'a pas pu terminer le démarrage."
+    "internal_error_body": "Package Maker n'a pas pu terminer le démarrage.",
+    "lag_intro": "Le démarrage de Package Maker a subi des saccades.",
+    "lag_minimum": "Attente minimale du splash : {seconds} s",
+    "lag_ready": "Interface prête en : {seconds} s",
+    "lag_phases": "Phases les plus lentes :",
+    "lag_errors": "Erreurs de démarrage restantes :",
+    "lag_title_slow": "[auto] Démarrage saccadé ({seconds} s en {phase})",
+    "lag_title_ready": "[auto] Démarrage lent : interface prête en {seconds} s",
+    "phase": {
+      "ventana": "fenêtre",
+      "ventana_paginas": "fenêtre : pages",
+      "ventana_tema": "fenêtre : thème",
+      "ventana_landing": "fenêtre : accueil",
+      "estilos": "styles",
+      "fuente": "police",
+      "idioma": "langue",
+      "idioma_ui": "langue de l'interface",
+      "verificacion": "vérification",
+      "compuerta": "porte",
+      "show": "affichage",
+      "splash_visible": "splash visible"
+    }
   },
   "sysinfo": {
     "app_version": "Version de l'application",
@@ -997,6 +1018,18 @@
     "attachments": "Fichiers joints",
     "occurred_again": "Le problème s'est reproduit.",
     "untitled": "Rapport sans titre",
-    "footer": "Rapport envoyé depuis l'application avec le compte GitHub de l'utilisateur."
+    "footer": "Rapport envoyé depuis l'application avec le compte GitHub de l'utilisateur.",
+    "uncaught": "L'application a capturé une exception non gérée.",
+    "uncaught_context": "L'application a capturé une exception non gérée pendant {context}."
+  },
+  "crash": {
+    "uncaught": "Exception non gérée pendant {where}.\n\n{kind} : {message}",
+    "qt_warning": "Avertissement critique de Qt :",
+    "where": {
+      "startup": "le démarrage",
+      "interface": "l'interface",
+      "build": "la compilation",
+      "thread": "le fil {name}"
+    }
   }
 }

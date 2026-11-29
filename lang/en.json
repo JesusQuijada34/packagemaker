@@ -834,7 +834,28 @@
   },
   "startup": {
     "internal_error_title": "Internal error",
-    "internal_error_body": "Package Maker could not complete startup."
+    "internal_error_body": "Package Maker could not complete startup.",
+    "lag_intro": "Package Maker started with stutters.",
+    "lag_minimum": "Minimum splash wait: {seconds} s",
+    "lag_ready": "Interface ready in: {seconds} s",
+    "lag_phases": "Slowest phases:",
+    "lag_errors": "Remaining startup errors:",
+    "lag_title_slow": "[auto] Startup with stutters ({seconds} s in {phase})",
+    "lag_title_ready": "[auto] Slow startup: interface ready in {seconds} s",
+    "phase": {
+      "ventana": "window",
+      "ventana_paginas": "window: pages",
+      "ventana_tema": "window: theme",
+      "ventana_landing": "window: landing",
+      "estilos": "styles",
+      "fuente": "font",
+      "idioma": "language",
+      "idioma_ui": "interface language",
+      "verificacion": "verification",
+      "compuerta": "gate",
+      "show": "show",
+      "splash_visible": "splash visible"
+    }
   },
   "sysinfo": {
     "app_version": "Application version",
@@ -997,6 +1018,18 @@
     "attachments": "Attached files",
     "occurred_again": "It happened again.",
     "untitled": "Untitled report",
-    "footer": "Report sent from the application with the user's GitHub account."
+    "footer": "Report sent from the application with the user's GitHub account.",
+    "uncaught": "The application captured an unhandled exception.",
+    "uncaught_context": "The application captured an unhandled exception during {context}."
+  },
+  "crash": {
+    "uncaught": "Uncaught exception during {where}.\n\n{kind}: {message}",
+    "qt_warning": "Qt critical warning:",
+    "where": {
+      "startup": "startup",
+      "interface": "the interface",
+      "build": "the build",
+      "thread": "thread {name}"
+    }
   }
 }

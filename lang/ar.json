@@ -834,7 +834,28 @@
   },
   "startup": {
     "internal_error_title": "خطأ داخلي",
-    "internal_error_body": "لم يتمكن Package Maker من إكمال بدء التشغيل."
+    "internal_error_body": "لم يتمكن Package Maker من إكمال بدء التشغيل.",
+    "lag_intro": "شهد تشغيل Package Maker تقطعًا.",
+    "lag_minimum": "الحد الأدنى لانتظار شاشة البداية: {seconds} ث",
+    "lag_ready": "الواجهة جاهزة خلال: {seconds} ث",
+    "lag_phases": "أبطأ المراحل:",
+    "lag_errors": "أخطاء التشغيل المتبقية:",
+    "lag_title_slow": "[auto] تشغيل متقطع ({seconds} ث في {phase})",
+    "lag_title_ready": "[auto] تشغيل بطيء: الواجهة جاهزة خلال {seconds} ث",
+    "phase": {
+      "ventana": "النافذة",
+      "ventana_paginas": "النافذة: الصفحات",
+      "ventana_tema": "النافذة: السمة",
+      "ventana_landing": "النافذة: صفحة البداية",
+      "estilos": "الأنماط",
+      "fuente": "الخط",
+      "idioma": "اللغة",
+      "idioma_ui": "لغة الواجهة",
+      "verificacion": "التحقق",
+      "compuerta": "البوابة",
+      "show": "العرض",
+      "splash_visible": "شاشة البداية ظاهرة"
+    }
   },
   "sysinfo": {
     "app_version": "إصدار التطبيق",
@@ -997,6 +1018,18 @@
     "attachments": "الملفات المرفقة",
     "occurred_again": "تكرّرت المشكلة.",
     "untitled": "تقرير بلا عنوان",
-    "footer": "أُرسل التقرير من التطبيق باستخدام حساب GitHub الخاص بالمستخدم."
+    "footer": "أُرسل التقرير من التطبيق باستخدام حساب GitHub الخاص بالمستخدم.",
+    "uncaught": "التقط التطبيق استثناءً غير معالَج.",
+    "uncaught_context": "التقط التطبيق استثناءً غير معالَج أثناء {context}."
+  },
+  "crash": {
+    "uncaught": "استثناء غير معالَج أثناء {where}.\n\n{kind}: {message}",
+    "qt_warning": "تحذير Qt حرج:",
+    "where": {
+      "startup": "بدء التشغيل",
+      "interface": "الواجهة",
+      "build": "البناء",
+      "thread": "الخيط {name}"
+    }
   }
 }

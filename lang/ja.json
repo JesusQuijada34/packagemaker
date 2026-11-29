@@ -834,7 +834,28 @@
   },
   "startup": {
     "internal_error_title": "内部エラー",
-    "internal_error_body": "Package Maker は起動を完了できませんでした。"
+    "internal_error_body": "Package Maker は起動を完了できませんでした。",
+    "lag_intro": "Package Maker の起動でカクつきが発生しました。",
+    "lag_minimum": "スプラッシュの最小待機時間: {seconds} 秒",
+    "lag_ready": "インターフェースの準備完了: {seconds} 秒",
+    "lag_phases": "遅いフェーズ:",
+    "lag_errors": "残っている起動エラー:",
+    "lag_title_slow": "[auto] 起動時のカクつき（{phase}：{seconds} 秒）",
+    "lag_title_ready": "[auto] 起動が遅い: インターフェースの準備に {seconds} 秒",
+    "phase": {
+      "ventana": "ウィンドウ",
+      "ventana_paginas": "ウィンドウ: ページ",
+      "ventana_tema": "ウィンドウ: テーマ",
+      "ventana_landing": "ウィンドウ: ランディング",
+      "estilos": "スタイル",
+      "fuente": "フォント",
+      "idioma": "言語",
+      "idioma_ui": "インターフェースの言語",
+      "verificacion": "検証",
+      "compuerta": "ゲート",
+      "show": "表示",
+      "splash_visible": "スプラッシュ表示"
+    }
   },
   "sysinfo": {
     "app_version": "アプリのバージョン",
@@ -997,6 +1018,18 @@
     "attachments": "添付ファイル",
     "occurred_again": "再び発生しました。",
     "untitled": "無題のレポート",
-    "footer": "ユーザーの GitHub アカウントでアプリから送信されたレポートです。"
+    "footer": "ユーザーの GitHub アカウントでアプリから送信されたレポートです。",
+    "uncaught": "アプリケーションが未処理の例外を捕捉しました。",
+    "uncaught_context": "アプリケーションが{context}中に未処理の例外を捕捉しました。"
+  },
+  "crash": {
+    "uncaught": "{where}中に未処理の例外が発生しました。\n\n{kind}: {message}",
+    "qt_warning": "Qt の重大な警告:",
+    "where": {
+      "startup": "起動",
+      "interface": "インターフェース",
+      "build": "ビルド",
+      "thread": "スレッド {name}"
+    }
   }
 }

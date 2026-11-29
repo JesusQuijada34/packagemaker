@@ -172,15 +172,42 @@ def collect_environment() -> Dict[str, Any]:
     }
 
 
-def _env_label(key: str, fallback: str) -> str:
-    """Traduce una etiqueta del entorno; sin i18n usa el español."""
+def _report_label(key: str, fallback: str) -> str:
+    """Traduce una etiqueta de reporte; sin catálogo usa el español."""
     try:
         from lib.i18n import tr
 
-        translated = tr(f"env.{key}")
-        return fallback if translated == f"env.{key}" else translated
+        translated = tr(key)
     except Exception:
         return fallback
+    return fallback if translated == key else translated
+
+
+def _env_label(key: str, fallback: str) -> str:
+    """Traduce una etiqueta del entorno; sin i18n usa el español."""
+    return _report_label(f"env.{key}", fallback)
+
+
+#: Contextos conocidos de captura: el texto con el que se leen en el reporte.
+_CONTEXT_KEYS = {
+    "arranque": ("crash.where.startup", "el arranque"),
+    "interfaz": ("crash.where.interface", "la interfaz"),
+    "build": ("crash.where.build", "la compilación"),
+}
+
+
+def context_label(context: str) -> str:
+    """Contexto legible de un reporte; uno desconocido se deja tal cual."""
+    entry = _CONTEXT_KEYS.get(str(context or ""))
+    if entry is None:
+        return str(context or "")
+    key, fallback = entry
+    return _report_label(key, fallback)
+
+
+def thread_context(name: str) -> str:
+    """Contexto de un fallo en un hilo secundario, ya traducido."""
+    return _report_label("crash.where.thread", "el hilo {name}").format(name=name)
 
 
 def environment_markdown(environment: Dict[str, Any]) -> str:

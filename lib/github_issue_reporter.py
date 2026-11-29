@@ -292,13 +292,19 @@ def report_exception(
     name = getattr(exc_type, "__name__", str(exc_type))
     message = report_telemetry.sanitize(str(exc_value))
     environment = report_telemetry.collect_environment()
+    if context:
+        description = _label(
+            "issue.uncaught_context",
+            "La aplicación capturó una excepción no controlada durante {context}.",
+        ).format(context=report_telemetry.context_label(context))
+    else:
+        description = _label(
+            "issue.uncaught", "La aplicación capturó una excepción no controlada."
+        )
 
     report = Report(
         title=f"[auto] {name}: {message}"[:240],
-        description=(
-            f"La aplicación capturó una excepción no controlada"
-            f"{' durante ' + context if context else ''}."
-        ),
+        description=description,
         kind="bug",
         labels=[LABEL_AUTO],
         environment=environment,

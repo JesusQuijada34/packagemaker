@@ -1348,3 +1348,42 @@ subtests; `pyflakes` y `py_compile` limpios.
 (cuenta externa) espera la revisión del propietario. No se prepara release: hay
 cambios de engine aprobados y sin implementar, y no ha pasado el periodo sin
 reportes nuevos.
+
+## Nonagésimo cuarto ciclo — 2026-11-29
+
+**Triaje.** Sin respuestas nuevas del propietario en `CONFIRM.MD` (su último
+commit sobre el archivo sigue siendo `0addecb`) ni reportes externos nuevos; los
+cinco bugs abiertos siguen bloqueados por decisiones suyas o por falta de
+evidencia de Windows, así que no hay bug accionable en esta máquina.
+
+**Decisión (marco del CEO).** Impacto medio —cada reporte automático que abre la
+aplicación llega al repositorio en un idioma distinto del que ve el usuario—,
+riesgo casi nulo (sólo texto) y sin decisión pendiente: no toca el motor ni la
+superficie de las pestañas (Q-036). Se elige un solo caso por ciclo.
+
+**Reproducción y causa raíz.** Con `_current_lang = "en"`,
+`startup_lag_report()` devolvía «[auto] Arranque con tirones (2.5 s en ventana)»
+y un cuerpo íntegro en español; `crash_capture` encolaba «Excepción no
+controlada durante arranque.» y «Aviso crítico de Qt:»; y
+`report_exception()` describía el issue en vivo con «La aplicación capturó una
+excepción no controlada…». Es el issue #19 tal como llegó al repositorio.
+
+**Corrección y pruebas.** Textos de los tres módulos resueltos por catálogo con
+respaldo en español: `startup.lag_*`, `startup.phase.*` (nombre legible de cada
+fase), `crash.uncaught`, `crash.qt_warning`, `crash.where.*`, `issue.uncaught` e
+`issue.uncaught_context`. El mapa de contextos vive una sola vez en
+`report_telemetry.context_label()` y `thread_context()`; la huella sigue
+derivándose de los nombres internos de fase, así que no cambia con el idioma y
+la deduplicación se mantiene (probado en `en` y `es`). Capa curada
+`REPORT_CURATED` en `tools/translations_issue.py`, reaplicada por
+`tools/generate_lang_files.py`; los 14 catálogos ganan 27 claves sin perder
+ninguna. Pruebas nuevas: `TestStartupLagReportLanguage` (3 casos) y
+`AutomaticReportLanguageTest` (3 casos); cinco de las seis fallan con el código
+anterior. Suite completa: **1588 pasan**, 1 omitida y 64 subtests; `pyflakes` y
+`py_compile` limpios.
+
+**Pendiente.** Q-034, Q-036, Q-037 y Q-038 siguen sin respuesta; el issue #27
+(cuenta externa) espera la revisión del propietario. No se prepara release: hay
+cambios de engine aprobados y sin implementar, y no ha pasado el periodo sin
+reportes nuevos. `bugs.md` baja a ~36 KB al mover a esta bitácora los resúmenes
+de los ciclos 91–93, que ya viven en `CHANGELOG.md`.

@@ -834,7 +834,28 @@
   },
   "startup": {
     "internal_error_title": "Interner Fehler",
-    "internal_error_body": "Package Maker konnte den Start nicht abschließen."
+    "internal_error_body": "Package Maker konnte den Start nicht abschließen.",
+    "lag_intro": "Der Start von Package Maker lief mit Rucklern.",
+    "lag_minimum": "Minimale Splash-Wartezeit: {seconds} s",
+    "lag_ready": "Oberfläche bereit in: {seconds} s",
+    "lag_phases": "Langsamste Phasen:",
+    "lag_errors": "Verbleibende Startfehler:",
+    "lag_title_slow": "[auto] Start mit Rucklern ({seconds} s in {phase})",
+    "lag_title_ready": "[auto] Langsamer Start: Oberfläche bereit in {seconds} s",
+    "phase": {
+      "ventana": "Fenster",
+      "ventana_paginas": "Fenster: Seiten",
+      "ventana_tema": "Fenster: Design",
+      "ventana_landing": "Fenster: Startseite",
+      "estilos": "Stile",
+      "fuente": "Schrift",
+      "idioma": "Sprache",
+      "idioma_ui": "Oberflächensprache",
+      "verificacion": "Prüfung",
+      "compuerta": "Sperre",
+      "show": "Anzeige",
+      "splash_visible": "Splash sichtbar"
+    }
   },
   "sysinfo": {
     "app_version": "Anwendungsversion",
@@ -997,6 +1018,18 @@
     "attachments": "Angehängte Dateien",
     "occurred_again": "Es ist erneut aufgetreten.",
     "untitled": "Bericht ohne Titel",
-    "footer": "Bericht aus der Anwendung mit dem GitHub-Konto des Benutzers gesendet."
+    "footer": "Bericht aus der Anwendung mit dem GitHub-Konto des Benutzers gesendet.",
+    "uncaught": "Die Anwendung hat eine unbehandelte Ausnahme abgefangen.",
+    "uncaught_context": "Die Anwendung hat eine unbehandelte Ausnahme während {context} abgefangen."
+  },
+  "crash": {
+    "uncaught": "Unbehandelte Ausnahme während {where}.\n\n{kind}: {message}",
+    "qt_warning": "Kritische Qt-Warnung:",
+    "where": {
+      "startup": "des Starts",
+      "interface": "der Oberfläche",
+      "build": "des Builds",
+      "thread": "des Threads {name}"
+    }
   }
 }

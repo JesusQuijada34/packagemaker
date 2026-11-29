@@ -1,21 +1,23 @@
 # Cola de bugs y reportes — Influent Package Maker
 
-Última actualización: 2026-11-29 (ciclo 93: sin respuestas nuevas del
+Última actualización: 2026-11-29 (ciclo 94: sin respuestas nuevas del
 propietario en `CONFIRM.MD` —su último commit sobre el archivo sigue siendo
 `0addecb`— y sin reportes externos nuevos; los cinco bugs abiertos siguen
 bloqueados por decisiones suyas o por falta de evidencia de Windows. El ciclo
-corrigió **R-5b8d1c74**, en la misma línea del reporte del propietario sobre las
-traducciones incompletas: `lib/github_issue_reporter.build_issue_body()` escribía
-los encabezados y la nota del issue en español («## Descripción», «## Traza»,
-«## Entorno», «Archivos adjuntos»), el comentario de deduplicación («Ocurrió de
-nuevo.») y el título de respaldo («Reporte sin título») también, y los respaldos
-de `app_version`/`os_version` decían «desconocida»; con la interfaz en inglés el
-issue quedaba a medias entre dos idiomas. Corregido, probado e integrado en el
-mismo ciclo: se archiva en `docs/bugs_resueltos.md` y en el changelog, no entra
-en esta cola. Siguen pendientes los casos bloqueados:
+corrigió **R-9e7a4c25**, en la misma línea del reporte del propietario sobre las
+traducciones incompletas: los reportes que redacta la aplicación se escribían
+en español aunque la interfaz estuviera en otro idioma. `startup_lag_report()`
+componía el título y el cuerpo del issue de tirones («[auto] Arranque con
+tirones», «El arranque de Package Maker sufrió tirones.», «Espera mínima del
+splash: …», «Fases más lentas:» …) y los nombres de fase salían con su clave
+interna; `crash_capture` encolaba «Excepción no controlada durante …» y «Aviso
+crítico de Qt:», con el contexto «hilo N»; y `report_exception()` describía el
+issue en vivo en español. Corregido, probado e integrado en el mismo ciclo: se
+archiva en `docs/bugs_resueltos.md` y en el changelog, no entra en esta cola.
+Siguen pendientes los casos bloqueados:
 **R-6d1e4a83** espera el desglose real de Windows, **R-7e3a1b95** está
 bloqueado por la coreografía de Q-032, **R-6c2e4d91** espera Q-038,
-**R-7f2b9c41** espera Q-034 y **R-2f9b7c14** espera Q-036. El issue #27
+**R-2f9b7c14** espera Q-036 y **R-7f2b9c41** espera Q-034. El issue #27
 (cuenta externa) sigue preparado, sin push, hasta que lo revise el propietario.
 Fuente: [issue #4 — Backlog de Reportes Técnicos](https://github.com/JesusQuijada34/packagemaker/issues/4),
 [issue #11](https://github.com/JesusQuijada34/packagemaker/issues/11),
@@ -318,6 +320,7 @@ al ciclo anterior.
 
 | ID | Título | Prioridad | Corregido | Prueba de regresión |
 |---|---|---|---|---|
+| R-9e7a4c25 | Los reportes automáticos se redactaban en español con otra interfaz | Media | ciclo 94, 2026-11-29 | `tests/test_startup_timing.py::TestStartupLagReportLanguage`, `tests/test_report_extension.py::AutomaticReportLanguageTest` |
 | R-5b8d1c74 | El texto del issue de reporte seguía en español con otra interfaz | Media | ciclo 93, 2026-11-29 | `tests/test_report_extension.py::test_body_headings_follow_the_interface_language`, `::test_unknown_environment_value_follows_the_interface_language` |
 | R-4b8e2c76 | Modo inmersivo: la titlebar no se revelaba, el icono de salir era inalcanzable y la ventana no cubría la barra de tareas (issue #17) | Alta | ciclo 83, 2026-11-28 | `tests/test_immersive_fullscreen.py` |
 | R-5e9c1d87 | Perfil duplicado (avatar y «Salir» dos veces) y recuento de repositorios perdido (issue #24) | Alta | ciclo 82, 2026-11-28 | `tests/test_profile_page.py::test_profile_page_draws_a_single_identity_and_logout`, `::test_profile_extras_survive_the_store_round_trip` |
@@ -352,46 +355,27 @@ al ciclo anterior.
 - **Release:** no se prepara. Hay cambios de engine de prioridad alta pendientes
   de implementación, bugs de prioridad alta recién reportados y no ha pasado el
   periodo sin reportes nuevos.
-- **Nuevo en el ciclo 93:** **R-5b8d1c74** queda corregido, probado,
-  archivado y en observación sin tocar el motor. El bug: el cuerpo del issue
-  que abre la aplicación se componía con encabezados y nota final literales en
-  español («## Descripción», «## Traza», «## Entorno», «Archivos adjuntos» y la
-  nota de autoría), y el comentario de deduplicación («Ocurrió de nuevo.») y el
-  título de respaldo («Reporte sin título») también; los respaldos de
-  `app_version`/`os_version` decían «desconocida». Con la interfaz en inglés el
-  issue quedaba a medias entre dos idiomas. Nuevo `_label()` en
-  `lib/github_issue_reporter.py` sobre siete claves `issue.*` (con respaldo en
-  español si no hay catálogo) y `report_telemetry._display()`, que traduce el
-  marcador `_UNKNOWN` sólo al mostrar para que `fingerprint()` no cambie con el
-  idioma. Capa curada `tools/translations_issue.py` con los 12 idiomas no
-  ingleses, reaplicada por `tools/generate_lang_files.py`. Pruebas:
-  `tests/test_report_extension.py::test_body_headings_follow_the_interface_language`
-  y `::test_unknown_environment_value_follows_the_interface_language` (ambas
-  fallan con el código anterior).
-- **Nuevo en el ciclo 92:** **R-4d7a2b93** queda corregido, probado,
-  archivado y en observación sin tocar el motor. El bug: el valor de
-  `distribution` de la tabla del entorno se escribía literalmente en español
-  («código fuente» o «congelada»), así que con la interfaz en inglés la fila
-  decía «Distribution → código fuente» y el issue enviado a GitHub llevaba la
-  palabra en español. Nuevo `report_telemetry._distribution_label()`, que
-  resuelve `env.distribution_source`/`env.distribution_frozen` en los 14
-  catálogos con respaldo en español. Prueba:
-  `tests/test_report_extension.py::test_environment_distribution_value_follows_the_interface_language`
-  (falla con el código anterior).
-- **Nuevo en el ciclo 91:** **R-2c8e1f74** queda corregido, probado,
-  archivado y en observación sin tocar el motor. El bug: `retranslate_widget()`
-  escribía la plantilla del catálogo en vez de su traducción ya interpolada, así
-  que «Versión 3.2.7-26.05-20.13» pasaba a «Versión {version}» (y «Version
-  {version}» en inglés) en cualquier retraducción; como `main()` llama a
-  `apply_ui_language()` tras construir la ventana, la página Acerca de nacía con
-  el marcador a la vista. Nuevo `live_i18n.translated_text()`: recupera los
-  valores interpolados con el índice de plantillas y los reinyecta en la
-  plantilla del idioma nuevo; `key_for()` conserva su contrato. Pruebas:
-  `tests/test_live_language_switch.py::test_retranslation_keeps_interpolated_values`
-  y `::test_no_visible_text_keeps_unresolved_placeholders` (ambas fallan con el
-  código anterior). También se midió el arranque por subproceso: dos llamadas a
-  subproceso (2 ms `git rev-parse` ya cacheado y 38 ms `xdg-settings` del
-  detector de navegador del landing) y ninguna repetición de i18n/QSS.
+- **Nuevo en el ciclo 94:** **R-9e7a4c25** queda corregido, probado,
+  archivado y en observación sin tocar el motor. El bug: los tres reportes que
+  redacta la aplicación se escribían en español con la interfaz en otro idioma.
+  `lib/startup_timing.startup_lag_report()` componía el título («[auto] Arranque
+  con tirones (10.3 s en fuente)») y el cuerpo («El arranque de Package Maker
+  sufrió tirones.», «Espera mínima del splash: …», «Interfaz lista en: …»,
+  «Fases más lentas:», «Errores restantes del arranque:»), y los nombres de fase
+  salían con su clave interna (`ventana`, `idioma_ui`, `fuente`);
+  `lib/crash_capture` encolaba «Excepción no controlada durante …» y «Aviso
+  crítico de Qt:», con el contexto «hilo N»; y
+  `lib/github_issue_reporter.report_exception()` describía el issue en vivo en
+  español. Nuevas claves `startup.lag_*`, `startup.phase.*`, `crash.uncaught`,
+  `crash.qt_warning`, `crash.where.*`, `issue.uncaught` e
+  `issue.uncaught_context` en los 14 catálogos, con respaldo en español si el
+  catálogo no está cargado; el mapa de contextos vive una sola vez en
+  `report_telemetry.context_label()`/`thread_context()`. La huella no cambia con
+  el idioma, así que la deduplicación de fallos repetidos sigue intacta. Capa
+  curada `REPORT_CURATED` en `tools/translations_issue.py`. Pruebas:
+  `tests/test_startup_timing.py::TestStartupLagReportLanguage` (3 casos) y
+  `tests/test_report_extension.py::AutomaticReportLanguageTest` (3 casos);
+  cinco de las seis fallan con el código anterior.
 - **Nuevo en el ciclo 90:** **R-4e9b7c21** y **R-6f1a8d42** quedan corregidos,
   probados y archivados sin tocar el motor. El primero devuelve el marcador
   `{error}` a `updater.error` en los 12 idiomas no ingleses (con su capa curada

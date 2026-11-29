@@ -25,6 +25,23 @@ _context = "arranque"
 _handlers: list = []
 
 
+def _report_text(key: str, fallback: str) -> str:
+    """Texto del reporte en el idioma activo; sin catálogo usa el español."""
+    try:
+        from lib.i18n import tr
+
+        translated = tr(key)
+    except Exception:
+        return fallback
+    return fallback if translated == key else translated
+
+
+def qt_warning_description(text: str) -> str:
+    """Descripción del reporte de un aviso crítico de Qt, ya traducida."""
+    head = _report_text("crash.qt_warning", "Aviso crítico de Qt:")
+    return f"{head}\n\n{text}"
+
+
 def set_context(context: str) -> None:
     """Etiqueta el momento actual (``arranque``, ``interfaz``, ``build``…)."""
     global _context
@@ -82,9 +99,13 @@ def capture(exc_type: type, exc_value: BaseException, exc_tb, *, where: str = ""
         report_queue.enqueue(
             {
                 "title": info["title"],
-                "description": (
-                    f"Excepción no controlada durante {where}.\n\n"
-                    f"{info['kind']}: {info['message']}"
+                "description": _report_text(
+                    "crash.uncaught",
+                    "Excepción no controlada durante {where}.\n\n{kind}: {message}",
+                ).format(
+                    where=report_telemetry.context_label(where),
+                    kind=info["kind"],
+                    message=info["message"],
                 ),
                 "kind": info["kind"],
                 "fingerprint": info["fingerprint"],
@@ -109,7 +130,7 @@ def _thread_excepthook(args) -> None:
         args.exc_type,
         args.exc_value,
         args.exc_traceback,
-        where=f"hilo {getattr(args.thread, 'name', '?')}",
+        where=report_telemetry.thread_context(getattr(args.thread, "name", "?")),
     )
     threading.__excepthook__(args)
 
@@ -147,7 +168,7 @@ def _install_qt_handler() -> None:
                 report_queue.enqueue(
                     {
                         "title": f"[qt] {text}"[:240],
-                        "description": f"Aviso crítico de Qt:\n\n{text}",
+                        "description": qt_warning_description(text),
                         "kind": "QtMessage",
                         "fingerprint": report_telemetry.fingerprint("QtMessage", text),
                         "environment": report_telemetry.collect_environment(),

@@ -416,3 +416,62 @@ def test_environment_table_reports_the_active_language(_qt_app):
         assert "言語" in report_telemetry.environment_markdown(env)
     finally:
         i18n_mod.i18n.load_translation(original)
+
+
+class AutomaticReportLanguageTest(unittest.TestCase):
+    """R-9e7a4c25: los reportes automáticos siguen el idioma de la interfaz.
+
+    El issue de una excepción y la descarga de un aviso de Qt se redactaban en
+    español, así que con la interfaz en inglés el reporte llegaba mezclado.
+    """
+
+    def setUp(self):
+        self._previous = i18n.i18n._current_lang
+        i18n.i18n._current_lang = "en"
+
+    def tearDown(self):
+        i18n.i18n._current_lang = self._previous
+
+    def test_queued_crash_description_is_written_in_english(self):
+        entries = []
+        with (
+            mock.patch.object(report_queue, "already_sent", return_value=False),
+            mock.patch.object(
+                report_queue,
+                "enqueue",
+                side_effect=lambda entry: entries.append(entry) or True,
+            ),
+            mock.patch.object(crash_capture, "auto_report_enabled", return_value=False),
+        ):
+            crash_capture.capture(ValueError, ValueError("boom"), None, where="arranque")
+        self.assertEqual(len(entries), 1)
+        description = entries[0]["description"]
+        self.assertTrue(description.startswith("Uncaught exception during startup."))
+        self.assertIn("ValueError: boom", description)
+        self.assertNotIn("Excepción", description)
+
+    def test_qt_warning_and_thread_context_are_written_in_english(self):
+        self.assertEqual(
+            crash_capture.qt_warning_description("QWidgetWindow error"),
+            "Qt critical warning:\n\nQWidgetWindow error",
+        )
+        self.assertEqual(report_telemetry.thread_context("watch"), "thread watch")
+
+    def test_live_report_exception_is_written_in_english(self):
+        captured = {}
+
+        def _fake_create_issue(report, token=""):
+            captured["report"] = report
+            return github_issue_reporter.Result(ok=True, issue_number=1)
+
+        with mock.patch.object(
+            github_issue_reporter, "create_issue", side_effect=_fake_create_issue
+        ):
+            github_issue_reporter.report_exception(
+                ValueError, ValueError("boom"), None, context="startup"
+            )
+        description = captured["report"].description
+        self.assertEqual(
+            description,
+            "The application captured an unhandled exception during startup.",
+        )
