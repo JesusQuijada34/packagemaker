@@ -31,7 +31,7 @@ está en español al cambiar de idioma») y de la mejora aprobada **Q-020**.
 - **Issue.** Mejora Q-020 (traducir toda la interfaz al cambiar de idioma), ya
   aprobada por el propietario.
 
-**Commit:** pendiente de publicar (ciclo 97, `main`).
+**Commit:** `f64c65f` (ciclo 97, `main`).
 
 ## 2026-11-29 — nonagésimo sexto ciclo
 
