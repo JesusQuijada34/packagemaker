@@ -1,12 +1,11 @@
 # Cola de bugs y reportes — Influent Package Maker
 
-Última actualización: 2026-11-30 (ciclo 106: se publica en `main` la
-mitigación final de **R-6d1e4a83** para los issues **#19**, **#29** y **#30**:
-el arranque construye sólo la página que se ve y las demás se crean al abrirlas,
-así que el tramo `ventana: páginas` (4,69 s en el equipo del reporte) deja de
-pagar las nueve páginas. El caso pasa a `docs/bugs_en_observacion.md` hasta que
-el próximo reporte `StartupLag` lo confirme. Siguen abiertos **R-7e3a1b95**
-(bloqueado por Q-032) y **R-7c4b9e36** (bloqueado por la 3.2.6).
+Última actualización: 2026-11-30 (ciclo 107: se aplica **Q-039 B** —el segundo
+arranque trae al frente la ventana ya abierta— y se corrige el aislamiento del
+test de la vigilancia de parches. No hay reportes nuevos ni respuestas nuevas en
+`CONFIRM.MD`. **R-6d1e4a83** sigue en observación hasta el próximo reporte
+`StartupLag`; siguen abiertos **R-7e3a1b95** (bloqueado por Q-032) y
+**R-7c4b9e36** (bloqueado por la 3.2.6).
 Fuente: [issue #4 — Backlog de Reportes Técnicos](https://github.com/JesusQuijada34/packagemaker/issues/4),
 [issue #11](https://github.com/JesusQuijada34/packagemaker/issues/11),
 [issue #13](https://github.com/JesusQuijada34/packagemaker/issues/13),
@@ -50,7 +49,8 @@ Siguen archivados Q-029 (AIDE en Configuración), Q-030 (perfil como extensión)
 Q-022 (addons), Q-021 (ayuda), Q-027 (splash mínimo), Q-019 (entorno aislado),
 Q-032 (splash dentro de la ventana), Q-033 (alcance de Q-012), Q-034 A (updater
 con `.iflapp`), Q-035 A (build headless con metadatos válidos), Q-038 B (doble
-clic diferido de la titlebar) y Q-036 A (superficie y texto de las pestañas).
+clic diferido de la titlebar), Q-036 A (superficie y texto de las pestañas) y
+Q-039 B (el segundo arranque activa la ventana viva, ciclo 107).
 
 ## Bugs pendientes
 
@@ -129,7 +129,9 @@ bloque `Q-xxx` de `CONFIRM.MD`; aquí queda el índice.
 | 23 | Q-031 (R-3b7e2d94) | Addons empaquetados en `lib/addons/` y addons DLL | Aprobado; pendiente | alto |
 | 24 | Q-037 (R-7c4b9e36) | Portar el método de compilación y rastreo de la 3.2.6 | Aprobado **sólo el rastreo por fields**; bloqueado sin la 3.2.6 | alto |
 
-Ya implementados y verificados: splash dentro de la ventana principal, estilo
+Ya implementados y verificados: la activación de la instancia viva (Q-039 B,
+ciclo 107: el segundo arranque trae al frente la ventana abierta por un canal
+local), splash dentro de la ventana principal, estilo
 UWP (Q-032, ciclo 80), perfil de GitHub como extensión y panel de
 cuenta (Q-030, ciclo 78), aislamiento BlindCube/FlatCube y `.blindkpkg`
 (Q-005), pruebas previas y diálogo `.env` (Q-006), rediseño de UI (Q-009),
@@ -159,6 +161,17 @@ contexto saneado—; sólo queda trasladar sus campos a Configuración.
   repositorio (`scripts/ci_build.py`) ya funciona con la corrección de
   R-8a3d6e15, pero siguen pendientes cambios de engine de prioridad alta y el
   periodo sin reportes nuevos.
+- **Nuevo en el ciclo 107:** se aplica **Q-039 B** (issue #25), aprobada en
+  `CONFIRM.MD` con la opción B. La primera instancia escucha un `QLocalServer`
+  cuyo nombre sale de la ruta del cerrojo; el segundo arranque envía `activate`
+  y sale, y `PackageTodoGUI.bring_to_front()` restaura, muestra, sube y enfoca la
+  ventana. Sin Qt se conserva el aviso por `stderr`. Commit `2648c23`; prueba
+  `tests/test_single_instance_activation.py` (6 casos, incluido un proceso
+  aparte y la ventana real). También se aísla el fixture de
+  `tests/test_patch_watch_ui.py` para que el hilo de arranque no compita con el
+  test manual (commit `e1f48c8`). Suite completa: 1.632 pasan, 1 omitida y 64
+  subtests; `pyflakes` y `py_compile` limpios. Queda pendiente la prueba en un
+  ejecutable de Windows.
 - **Nuevo en el ciclo 106:** se publica en `main` (commit `e8c4e19`) la
   mitigación que cierra el tramo que faltaba de **R-6d1e4a83** (issues #19,
   #29 y #30). El arranque construye sólo la primera página; el resto ocupa un

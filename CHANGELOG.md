@@ -1,3 +1,50 @@
+## 2026-11-30 — El segundo arranque trae al frente la ventana ya abierta (Q-039 B, issue #25)
+
+Aprobado por **JesusQuijada34** con la **opción B** en `CONFIRM.MD` (commit
+`501e5e0`, autoría verificada). Commit `2648c23`. Es una mejora de la
+experiencia de arranque, sin cambio de comportamiento del motor, así que se
+publica sin confirmación nueva.
+
+- **Qué pasaba.** `lib/single_instance.py` ya impedía abrir dos instancias, pero
+  el segundo arranque sólo escribía el aviso por `stderr` y salía con código 0.
+  En un ejecutable de Windows sin consola ese texto no se ve, así que al hacer
+  doble clic otra vez el usuario sólo notaba que «no pasaba nada».
+- **Solución.** La primera instancia escucha un canal local
+  (`QLocalServer`) cuyo nombre se deriva de la ruta del cerrojo, así que dos
+  usuarios o instalaciones no se mezclan. El segundo arranque envía `activate`
+  antes de salir y `PackageTodoGUI.bring_to_front()` restaura la ventana si
+  estaba minimizada, la muestra, la sube y la enfoca. Sin Qt se conserva el
+  aviso por `stderr` y el comportamiento anterior.
+- **Archivos.** `lib/single_instance.py` (`activation_name()`,
+  `start_activation_server()`, `notify_running_instance()` y el aviso en
+  `claim_or_exit()`), `packagemaker.py` (`install_activation_server()`,
+  `bring_to_front()` y la llamada al construir la ventana) y la prueba nueva.
+- **Verificación.** `tests/test_single_instance_activation.py` (6 casos): el
+  nombre del canal sigue la carpeta del cerrojo, el servidor llama al callback,
+  un proceso aparte activa al primero, la ventana real pasa de oculta a visible
+  y `claim_or_exit()` avisa antes de salir. Suite completa: 1.632 pasan,
+  1 omitida y 64 subtests; `pyflakes` y `py_compile` limpios. Queda pendiente
+  la prueba en un ejecutable de Windows.
+
+## 2026-11-30 — La suite de la vigilancia de parches ya no depende del orden
+
+Corrección interna de mantenimiento (sin reporte externo). Commit `e1f48c8`.
+Sólo cambia una prueba; no toca el código de la aplicación.
+
+- **Qué pasaba.** El fixture de `tests/test_patch_watch_ui.py` habilitaba la
+  vigilancia antes de construir la ventana, así que el arranque lanzaba su
+  propia consulta si `should_check` lo permitía. Ese hilo competía con el que
+  lanza el test manual: cuando seguía vivo, `_check_patches_now()` no abría uno
+  nuevo y el estado real (`up_to_date`) acababa encima del esperado
+  (`available`). El test pasaba aislado y fallaba en la suite completa según el
+  orden y la velocidad de la red.
+- **Solución.** El fixture bloquea `should_check` y sustituye
+  `check_for_patch` por un estado fijo antes de crear la ventana; los tests que
+  prueban el arranque o el trabajador siguen sobrescribiéndolos. La suite deja
+  de salir a la red y de depender del orden.
+- **Verificación.** Suite completa: 1.632 pasan, 1 omitida y 64 subtests
+  (antes 1.625 pasaban y este caso fallaba de forma intermitente).
+
 ## 2026-11-30 — El arranque construye sólo la página que se ve (R-6d1e4a83, issues #19, #29 y #30)
 
 Reportado por **JesusQuijada34** en los

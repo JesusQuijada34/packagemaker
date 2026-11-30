@@ -1656,3 +1656,51 @@ abierta) quedan aprobadas y sin implementar. La cola baja a 13 entradas
 verificación visual en Windows de R-6c2e4d91. No se prepara release: hay
 cambios de engine aprobados y sin implementar, y no ha pasado el periodo sin
 reportes nuevos.
+
+## Centésimo séptimo ciclo — 2026-11-30
+
+**Triaje.** Sin reportes nuevos: los issues #29 y #30 son los reportes
+`StartupLag` del 2026-11-30 a las 02:57, anteriores a las mitigaciones de los
+ciclos 105 y 106, y ya tienen respuesta; el issue #10 se cerró y se reabrió 32
+segundos después sin comentario nuevo. Sin respuestas nuevas en `CONFIRM.MD`
+(el último commit del propietario sigue siendo `501e5e0`). De la cola, el único
+bug (R-7e3a1b95) sigue bloqueado por Q-032 y R-7c4b9e36 por la 3.2.6. Se elige
+**Q-039 B**, una mejora aprobada, pequeña y verificable en offscreen. Además, la
+suite base fallaba de forma intermitente en `test_patch_watch_ui`; se corrige el
+aislamiento de su fixture en el mismo ciclo.
+
+**Reproducción y causa raíz.**
+- **Q-039 B.** El cerrojo de `lib/single_instance.py` ya rechazaba el segundo
+  arranque, pero `claim_or_exit()` sólo escribía por `stderr`; en un ejecutable
+  de Windows sin consola el usuario no veía nada. Faltaba el canal entre
+  procesos que eligió el propietario (opción B).
+- **Test intermitente.** El fixture de `tests/test_patch_watch_ui.py` quitaba el
+  interruptor `PM_PATCH_CHECK` antes de construir la ventana, así que el
+  arranque lanzaba una consulta real si `should_check` lo permitía. Ese hilo
+  competía con el que lanza el test manual: si seguía vivo, `_check_patches_now()`
+  no abría otro y el estado real (`up_to_date`) acababa encima del esperado
+  (`available`). Aislado pasaba; en la suite completa fallaba según el orden.
+
+**Corrección y pruebas.**
+- `lib/single_instance.py`: `activation_name()` deriva el nombre del canal de la
+  ruta del cerrojo; `start_activation_server(callback)` escucha con
+  `QLocalServer` y llama al callback; `notify_running_instance()` envía
+  `activate`; `claim_or_exit()` avisa por el canal antes de salir.
+- `packagemaker.py`: `PackageTodoGUI.install_activation_server()` (idempotente y
+  sólo con la guarda activa) y `bring_to_front()` restauran, muestran, suben y
+  enfocan la ventana; `main()` lo instala al crear la ventana.
+- `tests/test_single_instance_activation.py` (6 casos): nombre del canal,
+  callback, proceso aparte, ventana real y `claim_or_exit`. Sin Qt se mantiene el
+  aviso por `stderr`.
+- `tests/test_patch_watch_ui.py`: el fixture bloquea `should_check` y fija
+  `check_for_patch` antes de crear la ventana.
+- Suite completa: **1.632 pasan**, 1 omitida y 64 subtests; `pyflakes` y
+  `py_compile` limpios. La suite base tenía 1.625 pasan y el caso intermitente
+  fallaba; ahora pasa de forma determinista.
+
+**Pendiente.** Q-037 (sólo el rastreo por fields) sigue bloqueada sin la 3.2.6;
+R-7e3a1b95 espera la captura de Windows y la coreografía de Q-032; R-6d1e4a83
+sigue en observación hasta el próximo `StartupLag`. Queda pendiente probar
+Q-039 B en un ejecutable de Windows. No se prepara release: hay cambios de
+engine aprobados y sin implementar, y no ha pasado el periodo sin reportes
+nuevos.

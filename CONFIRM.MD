@@ -1,27 +1,27 @@
 # Confirmaciones del propietario — Influent Package Maker
 
-- **Última revisión:** 2026-11-30 (centésimo sexto ciclo; sin respuestas nuevas; Q-040 sigue anulada por instrucción del propietario: los bugs reproducibles se publican sin confirmación)
+- **Última revisión:** 2026-11-30 (centésimo séptimo ciclo; sin respuestas nuevas; se aplica Q-039 B, ya aprobada, y se archiva; Q-040 sigue anulada por instrucción del propietario: los bugs reproducibles se publican sin confirmación)
 - **Último commit de `CONFIRM.MD` procesado en este ciclo:** `1e54f4f`
   (2026-11-30, autor `openhands`; sólo tocaba la cabecera del ciclo 105, sin
   respuestas nuevas). La última respuesta del propietario sigue siendo el commit
   `501e5e0` (2026-11-29, autor `JesusQuijada34 <jesusquijada34.gh@gmail.com>`;
   `author.login = JesusQuijada34` verificado con la API de GitHub), que sólo
-  toca este archivo. En este ciclo no hay respuestas nuevas ni se archiva
-  ninguna pregunta.
+  toca este archivo. En este ciclo no hay respuestas nuevas; se implementa
+  Q-039 B (aprobada en `501e5e0`) y se mueve al Historial.
 - **Commits anteriores procesados:** `f9117a9` y `629beaf` (ciclos 104 y 99,
   autor `openhands-agent`; sólo cabecera), `f64c65f` (ciclo 97, autor
   `openhands-agent`; sólo cabecera) y `0addecb` (2026-11-26,
   `JesusQuijada34`), que marcó Q-032 y ya está aplicada.
 - **Único aprobador:** JesusQuijada34 (GitHub `JesusQuijada34`)
-- **Estado:** **0 preguntas pendientes de respuesta**. Q-040 queda anulada (ver Historial). Quedan 2
-  aprobaciones nuevas por implementar (Q-037 —sólo el rastreo de proyectos
-  basado en los fields— y Q-039 B) más el backlog ya aprobado en ciclos
+- **Estado:** **0 preguntas pendientes de respuesta**. Q-040 queda anulada (ver Historial). Queda 1
+  aprobación nueva por implementar (Q-037 —sólo el rastreo de proyectos
+  basado en los fields—) más el backlog ya aprobado en ciclos
   anteriores: Q-007/F-002, Q-008/F-003 (en parte), Q-011/F-004, Q-012/F-005
   (sólo barra marquee y PushBox desde Q-033), Q-013/F-006 (en parte), Q-020,
   Q-023, Q-024, Q-025, Q-028 y Q-031; Q-014 sigue aplazada por el propietario.
   Archivadas en el Historial: Q-001…Q-006, Q-009, Q-010, Q-015, Q-016, Q-017,
   Q-018, Q-019, Q-021, Q-022, Q-026, Q-027, Q-029, Q-030, Q-032, Q-033, Q-034,
-  Q-035, Q-036 y Q-038; 0 rechazadas.
+  Q-035, Q-036, Q-038 y Q-039; 0 rechazadas.
 
 Cómo responder: marca exactamente una casilla por bloque (`[x] SÍ` o `[ ] NO`)
 con un commit normal (sin force push). Solo se aplican las respuestas cuyo
@@ -286,36 +286,6 @@ no respondidas. El detalle técnico de cada punto vive en `bugs.md`
 - **Respuesta del propietario (JesusQuijada34):** `[X, Solo el rastreo de proyectos basado en los fields] SÍ`  `[ ] NO`
 - **Estado:** aprobada **sólo** para el rastreo de proyectos basado en los fields el 2026-11-29 (commit `501e5e0`, autoría verificada con la API de GitHub). Sigue bloqueada: hace falta la versión 3.2.6 o sus módulos de rastreo y una traza del fallo; el método de compilación no se sustituye.
 
-### Q-039 — Cómo avisa del segundo arranque la instancia única (issue #25)
-- **Tipo:** mejora
-- **Fecha:** 2026-11-28
-- **Qué se propone:** el ciclo 86 ya limita el programa a una instancia
-  (`lib/single_instance.py`). Lo que falta decidir es **cómo se avisa** cuando
-  alguien abre una segunda: hoy se escribe por `stderr` («Influent Package Maker
-  ya está en ejecución (PID N)…») y el proceso sale con código 0. En un
-  ejecutable de Windows sin consola ese texto no se ve, así que el usuario sólo
-  nota que «no pasa nada» al hacer doble clic otra vez. Opciones:
-  - **A)** Diálogo informativo modal con el aviso y un botón «Aceptar» (aparece
-    una ventana pequeña que hay que cerrar).
-  - **B)** Enfocar y traer al frente la ventana que ya está abierta, sin cursor
-    de espera ni texto (lo más cómodo, pero exige un canal entre procesos:
-    socket local o `QLocalServer`).
-  - **C)** Dejarlo como está: aviso sólo por `stderr`, silencio total en el
-    ejecutable compilado (estado actual del ciclo 86).
-  Indica la opción (`A`, `B` o `C`) junto a la marca.
-- **Comportamiento actual:** el segundo arranque se rechaza y avisa por
-  `stderr`; en el ejecutable sin consola no se ve ningún aviso.
-- **Archivos/componentes afectados:** `lib/single_instance.py`
-  (`claim_or_exit`/`already_running_message`) y quizá `packagemaker.py`
-  (crear la `QApplication` mínima para el diálogo o abrir el canal entre
-  procesos); pruebas en `tests/test_single_instance.py`.
-- **Riesgo y efectos secundarios:** **A** añade una ventana que puede molestar
-  a quien lanza el programa desde un script (y exige que exista Qt, que en el
-  modo TUI no está); **B** es el mayor cambio (IPC, hilo de escucha, cierre del
-  canal) y debe probarse en Windows; **C** no cambia nada. Ninguna toca
-  compilación, empaquetado ni blindaje.
-- **Respuesta del propietario (JesusQuijada34):** `[X, B] SÍ`  `[ ] NO` (indica A, B o C en una nota)
-
 ---
 
 ## Confirmación final de cambios de engine aprobados
@@ -324,7 +294,6 @@ La regla de mantenimiento exige una confirmación final, indicando exactamente
 qué comportamiento cambiará, antes de tocar el engine. Estos cinco puntos ya
 tienen tu `SÍ` del commit `bba72d6`; marca `SÍ` sólo si quieres que se
 implementen tal como se describen. Sin esta marca no se modifica el engine.
-- **Estado:** aprobada con la **opción B** (traer al frente la ventana ya abierta mediante un canal entre procesos) el 2026-11-29 (commit `501e5e0`, autoría verificada con la API de GitHub); pendiente de implementación y de prueba en Windows.
 
 ### F-002 — Q-007: reorganizar `lib/` por motores y renombrar a GlassCube
 
@@ -389,6 +358,26 @@ implementen tal como se describen. Sin esta marca no se modifica el engine.
 ---
 
 ## Historial
+
+### Q-039 — Cómo avisa del segundo arranque la instancia única (issue #25)
+- **Tipo:** mejora
+- **Fecha:** 2026-11-28
+- **Qué se propone:** el ciclo 86 ya limita el programa a una instancia
+  (`lib/single_instance.py`). Faltaba decidir cómo avisar del segundo arranque:
+  **A)** diálogo modal, **B)** traer al frente la ventana abierta por un canal
+  entre procesos o **C)** dejarlo en el aviso por `stderr`.
+- **Respuesta del propietario (JesusQuijada34):** `[X, B] SÍ`  `[ ] NO` (indica A, B o C en una nota)
+- **Decisión:** aprobada con la **opción B** el 2026-11-29 (commit `501e5e0`,
+  autoría verificada con la API de GitHub) e **implementada** el 2026-11-30 en
+  el ciclo 107 (commit `2648c23`). `lib/single_instance.py` añade
+  `activation_name()`, `start_activation_server()` y
+  `notify_running_instance()`; `claim_or_exit()` avisa por el canal antes de
+  salir y `PackageTodoGUI.install_activation_server()` escucha y llama a
+  `bring_to_front()`. El nombre del canal se deriva de la ruta del cerrojo, así
+  que dos usuarios o instalaciones no se mezclan; sin Qt se conserva el aviso
+  por `stderr`. Verificado con `tests/test_single_instance_activation.py`
+  (6 casos: nombre del canal, callback, proceso aparte, ventana real y
+  `claim_or_exit`). Queda pendiente la prueba en un ejecutable de Windows.
 
 ### Q-036 — Q-026: ¿se invierte también la superficie y el texto de las pestañas?
 - **Tipo:** aclaración de una aprobación existente (Q-026)
