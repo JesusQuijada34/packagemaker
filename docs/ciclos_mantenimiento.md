@@ -1846,3 +1846,57 @@ siguen en observación hasta el próximo `StartupLag`; el método de compilació
 la 3.2.6 (Q-037) sigue bloqueado sin la versión o la traza. No se prepara
 release: quedan cambios de engine aprobados y sin implementar y no ha pasado el
 periodo sin reportes nuevos.
+
+## Centésimo duodécimo ciclo — 2026-11-30
+
+**Triaje.** Sin reportes nuevos ni respuestas nuevas en `CONFIRM.MD` (0
+preguntas pendientes). Los issues #19, #29 y #30 siguen siendo reportes
+`StartupLag` ya respondidos y anteriores a las mitigaciones de los ciclos 105,
+106 y 110; los issues #4, #10, #11, #14, #17 y #26 son el backlog de engine
+aprobado o bloqueado. No hay pull requests abiertos. `bugs.md` no tiene bugs
+abiertos ni mejoras pendientes: sólo R-7e3a1b95 (bloqueado) y los cambios de
+engine aprobados. Suite de partida: **1.661 pasan**, 1 omitida y 64 subtests;
+`pyflakes` y `py_compile` limpios.
+
+**Bug elegido (CLI, categoría 2).** Siguiendo la línea del ciclo 111, al probar
+el CLI de extremo a extremo aparecieron dos fallos de la misma familia en
+posiciones opuestas:
+
+- `python packagemaker.py --platform Linux create …` creaba la carpeta
+  `…-Knosthalij` en Linux: el `--platform` global se perdía.
+- `python packagemaker.py compile --compiler zipapp …` abortaba con
+  `error: unrecognized arguments: --compiler zipapp`.
+
+**Causa raíz.** argparse aplica los defaults del subparser sobre el mismo
+namespace, así que el `default='win'` y el `default=False` que el subparser
+`create` daba a `--platform` y `--headless` pisaban el valor que ya había leído
+el parser principal. En sentido contrario, los ocho flags del build sólo se
+registraban en el grupo global, de modo que el subcomando `compile` no los
+aceptaba.
+
+**Corrección y pruebas.**
+- `lib/cliHandler.py`: nuevo `_add_build_arguments()` que registra `--output`,
+  `--platform`, `--compiler`, `--engine`, `--password`, `--no-sandbox`,
+  `--dropper` y `--harden` en el grupo global y en el subcomando `compile`; en
+  el subcomando con `default=argparse.SUPPRESS` para que un flag ausente no
+  borre el valor del parser principal. `create`/`compile`/`moonfix` aceptan
+  `--headless` con el mismo criterio y `create` conserva su default de Windows
+  cuando no se pide plataforma.
+- `tests/test_cli_subcommand_flag_placement.py` (8 casos; 4 fallan con el código
+  anterior): flags del build después de `compile`, flags globales que sobreviven
+  a los defaults del subparser, valores por defecto, `--platform` antes y
+  después de `create`, y `--headless` en las tres posiciones.
+- Prueba de extremo a extremo: `--platform Linux create …` produjo
+  `Acme.plattest.v1.0.0-26.11-20.08-Danenone` (antes `-Knosthalij`) y
+  `compile --compiler zipapp --output /tmp/pmout --no-sandbox …` escribió el
+  `.iflapp` con código 0; `--inspect` mostró `platform Danenone`.
+
+**Cierre.** R-8b1d4e62 archivado en `docs/bugs_resueltos.md` (218 entradas) y en
+`CHANGELOG.md`. No era una entrada de `bugs.md`, así que la cola no cambia de
+tamaño: sigue sólo con lo pendiente.
+
+**Pendiente.** R-7e3a1b95 espera la captura de Windows; R-6d1e4a83 y R-4f9c2b71
+siguen en observación hasta el próximo `StartupLag`; el método de compilación de
+la 3.2.6 (Q-037) sigue bloqueado sin la versión o la traza. No se prepara
+release: quedan cambios de engine aprobados y sin implementar y no ha pasado el
+periodo sin reportes nuevos.

@@ -209,6 +209,28 @@ class CLIHandler:
         )
         self._setup_arguments()
 
+    def _add_build_arguments(self, target, *, suppress_defaults=False):
+        """Flags del build compartidos por el parser global y el subcomando `compile`.
+
+        En el subcomando se registran con ``SUPPRESS`` para que un flag ausente no
+        pise el valor que ya leyó el parser principal: así ``--compiler zipapp
+        compile ...`` y ``compile --compiler zipapp ...`` hacen lo mismo.
+        """
+        def default(value):
+            return argparse.SUPPRESS if suppress_defaults else value
+
+        target.add_argument('--output', metavar='PATH', default=default(None), help='Directorio externo para el artefacto `.iflapp`')
+        target.add_argument('--platform', choices=['Linux', 'Windows'], default=default(None), help='Plataforma objetivo; por defecto se detecta el sistema actual')
+        target.add_argument('--compiler', choices=self._compiler_choices, default=default(None), help='Backend de compilación (por defecto: nuitka)')
+        target.add_argument('--engine', choices=self._engine_choices, default=default(None), help='Motor de compilación explícito (flatcube v1 legacy o blindcube v2 estándar)')
+        target.add_argument('--password', metavar='PASS', default=default(None), help='Cifrar el payload del .iflapp con esta contraseña')
+        target.add_argument('--no-sandbox', action='store_true', default=default(False), help='Desactivar la verificación en sandbox virtualizado')
+        target.add_argument('--dropper', action='store_true', default=default(False), help='Generar además un dropper autoextraíble (.run)')
+        target.add_argument(
+            '--harden', metavar='METHODS', default=default(None),
+            help='Métodos de blindaje separados por comas: strip,upx,checksum,anti-debug,obfuscate,resource,sign,integrity,compile-only,rename-symbols (por defecto: todos)'
+        )
+
     def _setup_arguments(self):
         # === Opciones de Modo ===
         mode_group = self.parser.add_argument_group('Opciones de Modo')
@@ -222,6 +244,19 @@ class CLIHandler:
         info_group.add_argument('--app-version', action='store_true', help='Mostrar la versión de la aplicación')
         info_group.add_argument('--version-update', action='store_true', help='Actualizar la versión usando la lógica del updater')
 
+        try:
+            from lib.blindcubeEngine.compilers import backend_names as _backend_names
+
+            self._compiler_choices = _backend_names()
+        except Exception:
+            self._compiler_choices = ['nuitka', 'pyinstaller']
+        try:
+            from lib.engines import compiler_engines as _compiler_engines
+
+            self._engine_choices = [e.id for e in _compiler_engines()]
+        except Exception:
+            self._engine_choices = ['flatcube', 'blindcube']
+
         # === Subparsers modernos ===
         subparsers = self.parser.add_subparsers(dest='command', help='Comandos principales')
 
@@ -231,9 +266,11 @@ class CLIHandler:
         create_parser.add_argument('--author', default='Unknown', help='Autor del proyecto (ej: "GitHub")')
         create_parser.add_argument('--publisher', help='Publisher o empresa del proyecto (ej: "Tesla-Inc")')
         create_parser.add_argument('--version', default='1.0.0', help='Versión del proyecto (ej: "1.0")')
-        create_parser.add_argument('--platform', default='win', choices=['win', 'linux', 'all'], help='Plataforma objetivo: win, linux, all')
+        # SUPPRESS: con un default propio el subparser pisaba el `--platform` y el
+        # `--headless` que ya había leído el parser principal.
+        create_parser.add_argument('--platform', default=argparse.SUPPRESS, choices=['win', 'linux', 'all'], help='Plataforma objetivo: win, linux, all')
         create_parser.add_argument('--description', default='Proyecto creado con Influent Package Maker', help='Descripción para details.xml')
-        create_parser.add_argument('--headless', action='store_true', help='Crear el proyecto sin abrir la UI')
+        create_parser.add_argument('--headless', action='store_true', default=argparse.SUPPRESS, help='Crear el proyecto sin abrir la UI')
         create_parser.add_argument('--force', action='store_true', help='Sobrescribir la carpeta canónica si el proyecto ya existe')
 
         compile_parser = subparsers.add_parser('compile', help='Compilar un proyecto en la ruta predeterminada')
@@ -244,6 +281,8 @@ class CLIHandler:
         compile_parser.add_argument('--version', default='1.0.0', help='Versión del proyecto (ej: "1.0")')
         compile_parser.add_argument('--optimize', action='store_true', help='Optimizar binarios después de compilar')
         compile_parser.add_argument('--scripts', help='Lista de scripts a compilar manualmente, separada por comas')
+        compile_parser.add_argument('--headless', action='store_true', default=argparse.SUPPRESS, help='Compilar sin abrir la UI')
+        self._add_build_arguments(compile_parser, suppress_defaults=True)
 
         repair_parser = subparsers.add_parser('moonfix', aliases=['repair'], help='Reparar un proyecto con MoonFix')
         repair_parser.add_argument('--name', required=True, help='Nombre del proyecto (ej: "Mi App")')
@@ -251,6 +290,7 @@ class CLIHandler:
         repair_parser.add_argument('--author', default='Unknown', help='Autor del proyecto (ej: "GitHub")')
         repair_parser.add_argument('--publisher', help='Publisher o empresa del proyecto (ej: "Tesla-Inc")')
         repair_parser.add_argument('--version', default='1.0.0', help='Versión del proyecto (ej: "1.0")')
+        repair_parser.add_argument('--headless', action='store_true', default=argparse.SUPPRESS, help='Reparar sin abrir la UI')
 
         # === Shell Integration (declarada en .mexf) ===
         shell_group = self.parser.add_argument_group('Integración con Shell')
@@ -269,29 +309,7 @@ class CLIHandler:
         # === Build This ===
         buildthis_group = self.parser.add_argument_group('Build This')
         buildthis_group.add_argument('--buildthis', nargs='?', const='.', metavar='PATH', help='Compilar el proyecto en la carpeta actual o en la ruta especificada')
-        buildthis_group.add_argument('--output', metavar='PATH', help='Directorio externo para el artefacto `.iflapp`')
-        buildthis_group.add_argument('--platform', choices=['Linux', 'Windows'], help='Plataforma objetivo; por defecto se detecta el sistema actual')
-        try:
-            from lib.blindcubeEngine.compilers import backend_names as _backend_names
-
-            _compiler_choices = _backend_names()
-        except Exception:
-            _compiler_choices = ['nuitka', 'pyinstaller']
-        buildthis_group.add_argument('--compiler', choices=_compiler_choices, help='Backend de compilación (por defecto: nuitka)')
-        try:
-            from lib.engines import compiler_engines as _compiler_engines
-
-            _engine_choices = [e.id for e in _compiler_engines()]
-        except Exception:
-            _engine_choices = ['flatcube', 'blindcube']
-        buildthis_group.add_argument('--engine', choices=_engine_choices, help='Motor de compilación explícito (flatcube v1 legacy o blindcube v2 estándar)')
-        buildthis_group.add_argument('--password', metavar='PASS', help='Cifrar el payload del .iflapp con esta contraseña')
-        buildthis_group.add_argument('--no-sandbox', action='store_true', help='Desactivar la verificación en sandbox virtualizado')
-        buildthis_group.add_argument('--dropper', action='store_true', help='Generar además un dropper autoextraíble (.run)')
-        buildthis_group.add_argument(
-            '--harden', metavar='METHODS',
-            help='Métodos de blindaje separados por comas: strip,upx,checksum,anti-debug,obfuscate,resource,sign,integrity,compile-only,rename-symbols (por defecto: todos)'
-        )
+        self._add_build_arguments(buildthis_group)
 
         # === Inspección de paquetes ===
         inspect_group = self.parser.add_argument_group('Inspección de paquetes')
@@ -424,7 +442,9 @@ class CLIHandler:
         
         # === Subparsers modernos ===
         if getattr(args, 'command', None) == 'create':
-            target_platform = self._normalize_project_platform(getattr(args, 'platform', None))
+            # Sin `--platform` el proyecto se crea para Windows, como antes de
+            # que el subparser usara SUPPRESS.
+            target_platform = self._normalize_project_platform(getattr(args, 'platform', None) or 'win')
             return (
                 'create_project',
                 {

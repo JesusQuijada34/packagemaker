@@ -1,3 +1,34 @@
+## 2026-11-30 — Los flags del CLI valen antes o después del subcomando (R-8b1d4e62)
+
+Corrección del CLI. No cambia el motor, el formato del paquete ni el método de
+compilación; sólo hace que los flags documentados se lean en las dos posiciones.
+
+- **Qué pasaba.** Dos fallos de la misma familia, opuestos entre sí.
+  `python packagemaker.py --platform Linux create ...` creaba un proyecto
+  **Knosthalij (Windows)**: el subparser `create` redefinía `--platform` con su
+  default `'win'`, y argparse aplica los defaults del subparser sobre el mismo
+  namespace, así que pisaba el valor que ya había leído el parser principal (lo
+  mismo con `--headless`). En el otro sentido,
+  `python packagemaker.py compile --compiler zipapp ...` abortaba con
+  `error: unrecognized arguments: --compiler zipapp`, porque los flags del build
+  sólo existían en el parser global y el subcomando no los aceptaba.
+- **Solución.** `_add_build_arguments()` registra los ocho flags del build
+  (`--output`, `--platform`, `--compiler`, `--engine`, `--password`,
+  `--no-sandbox`, `--dropper`, `--harden`) en el grupo global y en el subcomando
+  `compile`; en el subcomando van con `default=argparse.SUPPRESS`, de modo que un
+  flag ausente no borra el valor del parser principal. Los subparsers
+  `create`/`compile`/`moonfix` aceptan `--headless` con el mismo criterio y
+  `create` conserva su default de Windows cuando no se pide plataforma.
+- **Archivos.** `lib/cliHandler.py`, `tests/test_cli_subcommand_flag_placement.py`.
+- **Verificación.** `tests/test_cli_subcommand_flag_placement.py` (8 casos; 4
+  fallan con el código anterior): flags del build después de `compile`, flags
+  globales que sobreviven a los defaults del subparser, valores por defecto,
+  `--platform` antes/después de `create` y `--headless` en las tres posiciones.
+  De extremo a extremo: `--platform Linux create ...` produjo la carpeta
+  `Acme.plattest.v1.0.0-26.11-20.08-Danenone` (antes `-Knosthalij`) y
+  `compile --compiler zipapp --output /tmp/pmout --no-sandbox ...` escribió el
+  `.iflapp` con código 0, inspeccionado con `--inspect` (`platform Danenone`).
+
 ## 2026-11-30 — El subcomando `compile` ya respeta el backend, la salida y el motor pedidos (R-6b2f4d18)
 
 Corrección del CLI. No cambia el motor, el formato del paquete ni el método de

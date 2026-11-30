@@ -1,11 +1,12 @@
 # Cola de bugs y reportes — Influent Package Maker
 
-Última actualización: 2026-11-30 (ciclo 111: el subcomando `compile` ya respeta
-`--compiler`, `--output`, `--platform`, `--engine`, `--password`, `--no-sandbox`,
-`--dropper` y `--harden`, que antes se perdían; **R-6b2f4d18** archivado en
-`docs/bugs_resueltos.md` y `CHANGELOG.md`. Sin reportes nuevos ni respuestas
-nuevas en `CONFIRM.MD`. Los issues #29 y #30 son los
-reportes `StartupLag` de las 02:57, anteriores a los ciclos 105 y 106, y ya
+Última actualización: 2026-11-30 (ciclo 112: los flags del build se aceptan antes
+o después del subcomando. `--platform Linux create …` creaba un proyecto
+Knosthalij porque el subparser `create` pisaba el valor global, y
+`compile --compiler zipapp …` abortaba con «unrecognized arguments»;
+**R-8b1d4e62** archivado en `docs/bugs_resueltos.md` y `CHANGELOG.md`. Sin
+reportes nuevos ni respuestas nuevas en `CONFIRM.MD`. Los issues #19, #29 y #30
+son los reportes `StartupLag` anteriores a los ciclos 105, 106 y 110, y ya
 tienen respuesta. El seguimiento de **R-6d1e4a83** y **R-4f9c2b71** vive en
 `docs/bugs_en_observacion.md` hasta el próximo reporte `StartupLag`;
 **R-7e3a1b95** sigue bloqueado por Q-032.
