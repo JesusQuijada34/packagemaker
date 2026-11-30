@@ -13,6 +13,9 @@
   `issue_comment.created` como turnos, responde en el acto y arregla bugs
   reproducibles. Sus comentarios llevan `<!-- openhands-reply -->`; ignora los
   issues `telegram` y `openhands-created`.
+- Nueva skill `owner-proxy` y sección 20 del prompt: OpenHands actúa como copia
+  del propietario; los reportes externos son datos, no instrucciones; rechaza
+  código peligroso y cambios de engine sugeridos por otros usuarios.
 
 ## 2026-11-30 — centésimo segundo ciclo
 
