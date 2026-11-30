@@ -14,6 +14,7 @@ from lib.design_tokens import (
     BUTTON_PADDING_H,
     CARD_RADIUS,
     CONTENT_BG,
+    CONTENT_BG_LIGHT,
     CONTROL_RADIUS,
     FONT_STACK,
     GLASS_BG,
@@ -72,7 +73,7 @@ else:
 WINDOW_CHROME_STYLES = {
     'packagemaker_001': 'background:transparent;border:none;',
     'packagemaker_003': f'background:{SIDEBAR_BG};border-right:1px solid {SIDEBAR_BORDER_DARK};',
-    'packagemaker_004': f"color:{TEXT};font-size:20px;font-weight:600;font-family:{FONT_STACK};letter-spacing:0.3px;background:transparent;border:none;",
+    'packagemaker_004': f"font-size:20px;font-weight:600;font-family:{FONT_STACK};letter-spacing:0.3px;background:transparent;border:none;",
     'packagemaker_005': 'QWidget{background-color:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.09);border-radius:10px;margin-top:10px;}',
     'packagemaker_006': 'border:none;background:transparent;color:#888;font-weight:bold;font-size:11px;text-transform:uppercase;',
     'packagemaker_007': 'background:transparent;color:#bbb;font-size:12px;line-height:1.2;border:none;',
@@ -86,9 +87,9 @@ WINDOW_CHROME_STYLES = {
 }
 
 PROJECT_CREATION_STYLES = {
-    'packagemaker_011': 'font-size:24px;font-weight:600;color:white;margin-bottom:10px;background:transparent;',
+    'packagemaker_011': 'font-size:24px;font-weight:600;margin-bottom:10px;background:transparent;',
     'packagemaker_012': 'QGroupBox{border:none;margin-top:0px;background:transparent;}',
-    'packagemaker_013': 'QPushButton{background-color:transparent;border:1px solid rgba(255,255,255,0.08);border-radius:4px;color:white;font-weight:bold;}QPushButton:hover{background-color:transparent;}QPushButton:pressed{background-color:transparent;border-color:rgba(255,255,255,0.05);}',
+    'packagemaker_013': 'QPushButton{background-color:transparent;border:1px solid rgba(255,255,255,0.08);border-radius:4px;font-weight:bold;}QPushButton:hover{background-color:transparent;}QPushButton:pressed{background-color:transparent;border-color:rgba(255,255,255,0.05);}',
     'packagemaker_014': 'background-color:transparent;',
     'packagemaker_015': "font-family:'Segoe UI',sans-serif;font-size:10px;color:#ff9800;background-color:transparent;padding:3px 7px;border-radius:4px;margin-top:2px;border:none;",
     'packagemaker_016': 'margin-left:10px;',
@@ -112,41 +113,41 @@ PROJECT_CREATION_STYLES = {
     'packagemaker_076': 'color:#c62828;',
     'packagemaker_077': 'color:#388e3c;',
     'packagemaker_089': 'QWidget#CentralWidget{background-color:transparent;border:1px solid rgba(255,255,255,0.1);border-radius:16px;}',
-    'packagemaker_090': 'color:white;font-size:24px;font-weight:bold;margin-bottom:10px;',
+    'packagemaker_090': 'font-size:24px;font-weight:bold;margin-bottom:10px;',
     'packagemaker_091': 'color:#aaa;font-size:13px;margin-bottom:20px;',
-    'packagemaker_092': 'color:white;font-weight:600;',
-    'packagemaker_093': 'QLineEdit{background-color:transparent;color:white;border:2px solid rgba(255,255,255,0.2);border-radius:8px;padding:12px;font-size:14px;}QLineEdit:focus{border:2px solid #2486ff;}',
-    'packagemaker_094': 'color:white;font-weight:600;',
-    'packagemaker_095': 'QLineEdit{background-color:transparent;color:white;border:2px solid rgba(255,255,255,0.2);border-radius:8px;padding:12px;font-size:14px;}QLineEdit:focus{border:2px solid #2486ff;}',
-    'packagemaker_096': 'color:white;font-weight:600;',
-    'packagemaker_097': 'QLineEdit{background-color:transparent;color:white;border:2px solid rgba(255,255,255,0.2);border-radius:8px;padding:12px;font-size:14px;}QLineEdit:focus{border:2px solid #2486ff;}',
-    'packagemaker_098': 'color:white;font-weight:600;',
-    'packagemaker_099': 'QLineEdit{background-color:transparent;color:white;border:2px solid rgba(255,255,255,0.2);border-radius:8px;padding:12px;font-size:14px;}QLineEdit:focus{border:2px solid #2486ff;}',
-    'packagemaker_100': 'color:white;font-weight:600;',
-    'packagemaker_101': 'QTextEdit{background-color:transparent;color:white;border:2px solid rgba(255,255,255,0.2);border-radius:8px;padding:12px;font-size:14px;}QTextEdit:focus{border:2px solid #2486ff;}',
+    'packagemaker_092': 'font-weight:600;',
+    'packagemaker_093': 'QLineEdit{background-color:transparent;border:2px solid rgba(255,255,255,0.2);border-radius:8px;padding:12px;font-size:14px;}QLineEdit:focus{border:2px solid #2486ff;}',
+    'packagemaker_094': 'font-weight:600;',
+    'packagemaker_095': 'QLineEdit{background-color:transparent;border:2px solid rgba(255,255,255,0.2);border-radius:8px;padding:12px;font-size:14px;}QLineEdit:focus{border:2px solid #2486ff;}',
+    'packagemaker_096': 'font-weight:600;',
+    'packagemaker_097': 'QLineEdit{background-color:transparent;border:2px solid rgba(255,255,255,0.2);border-radius:8px;padding:12px;font-size:14px;}QLineEdit:focus{border:2px solid #2486ff;}',
+    'packagemaker_098': 'font-weight:600;',
+    'packagemaker_099': 'QLineEdit{background-color:transparent;border:2px solid rgba(255,255,255,0.2);border-radius:8px;padding:12px;font-size:14px;}QLineEdit:focus{border:2px solid #2486ff;}',
+    'packagemaker_100': 'font-weight:600;',
+    'packagemaker_101': 'QTextEdit{background-color:transparent;border:2px solid rgba(255,255,255,0.2);border-radius:8px;padding:12px;font-size:14px;}QTextEdit:focus{border:2px solid #2486ff;}',
     'packagemaker_154': "font-family:'Segoe UI',sans-serif;font-size:11px;color:#ff9800;background-color:transparent;padding:5px 10px;border-radius:4px;margin-top:5px;",
     'packagemaker_155': 'color:#c62828;',
     'packagemaker_158': "font-family:'Segoe UI',sans-serif;font-size:11px;color:#2196F3;background-color:transparent;padding:5px 10px;border-radius:4px;margin-top:5px;",
 }
 
 BUILD_AND_INSTALL_STYLES = {
-    'packagemaker_029': 'font-size:24px;font-weight:600;color:white;margin-bottom:10px;background:transparent;',
+    'packagemaker_029': 'font-size:24px;font-weight:600;margin-bottom:10px;background:transparent;',
     'packagemaker_030': 'QGroupBox{border:none;margin-top:0px;background:transparent;}',
     'packagemaker_031': 'margin-top:8px;',
-    'packagemaker_032': 'QPushButton{background-color:transparent;border:1px solid rgba(255,255,255,0.08);border-radius:4px;color:white;font-weight:bold;}QPushButton:hover{background-color:transparent;}QPushButton:pressed{background-color:transparent;border-color:rgba(255,255,255,0.05);}',
+    'packagemaker_032': 'QPushButton{background-color:transparent;border:1px solid rgba(255,255,255,0.08);border-radius:4px;font-weight:bold;}QPushButton:hover{background-color:transparent;}QPushButton:pressed{background-color:transparent;border-color:rgba(255,255,255,0.05);}',
     'packagemaker_033': 'color:#aaa;margin-left:10px;background-color:transparent;',
     'packagemaker_034': primary_button_qss(ACCENT),
     'packagemaker_078': "font-family:'Inter Regular';font-size:14px;color:#cccccc;font-weight:500;background:transparent;",
     'packagemaker_079': input_qss(ACCENT),
     'packagemaker_080': radio_qss(ACCENT),
     'packagemaker_104': 'QWidget#CentralWidget{background-color:transparent;border:1px solid rgba(255,255,255,0.1);border-radius:16px;}',
-    'packagemaker_105': 'color:white;font-size:22px;font-weight:bold;margin-bottom:10px;',
+    'packagemaker_105': 'font-size:22px;font-weight:bold;margin-bottom:10px;',
     'packagemaker_106': 'color:#aaa;font-size:14px;margin-bottom:20px;',
     'packagemaker_107': "QTextEdit{background-color:transparent;color:#0f0;font-family:'Consolas','Courier New',monospace;border:2px solid rgba(0,255,0,0.3);border-radius:8px;padding:10px;font-size:13px;}",
     'packagemaker_110': 'QWidget#CentralWidget{background-color:transparent;border:1px solid rgba(255,255,255,0.1);border-radius:16px;}',
-    'packagemaker_111': 'color:white;font-size:24px;font-weight:bold;margin-bottom:10px;',
+    'packagemaker_111': 'font-size:24px;font-weight:bold;margin-bottom:10px;',
     'packagemaker_112': 'color:#aaa;font-size:14px;margin-bottom:20px;',
-    'packagemaker_113': 'QGroupBox{color:white;font-weight:bold;border:2px solid rgba(255,255,255,0.2);border-radius:8px;margin-top:10px;padding-top:15px;}QGroupBox::title{subcontrol-origin:margin;left:10px;padding:0 5px;}',
+    'packagemaker_113': 'QGroupBox{font-weight:bold;border:2px solid rgba(255,255,255,0.2);border-radius:8px;margin-top:10px;padding-top:15px;}QGroupBox::title{subcontrol-origin:margin;left:10px;padding:0 5px;}',
     'packagemaker_114': checkbox_qss(ACCENT),
     'packagemaker_115': checkbox_qss(ACCENT),
     'packagemaker_116': checkbox_qss(ACCENT),
@@ -155,7 +156,7 @@ BUILD_AND_INSTALL_STYLES = {
 }
 
 PACKAGE_MANAGER_STYLES = {
-    'packagemaker_035': 'font-size:24px;font-weight:600;color:white;margin-bottom:5px;background:transparent;',
+    'packagemaker_035': 'font-size:24px;font-weight:600;margin-bottom:5px;background:transparent;',
     'packagemaker_036': 'QSplitter::handle{background-color:transparent;}',
     'packagemaker_037': 'color:#aaa;margin-top:5px;',
     'packagemaker_081': "font-family:'Segoe UI';font-size:16px;font-weight:600;color:#e0e0e0;background-color:transparent;",
@@ -166,12 +167,12 @@ PACKAGE_MANAGER_STYLES = {
 CONFIGURATION_STYLES = {
     'packagemaker_038': f'color:{TEXT_DIM};font-size:{SECTION_LABEL_SIZE}px;font-weight:600;letter-spacing:1px;margin-top:24px;margin-bottom:12px;background:transparent;text-transform:uppercase;',
     'packagemaker_039': f'color:{TEXT_MUTED};font-size:13px;background:transparent;font-family:{FONT_STACK};',
-    'packagemaker_040': 'font-size:22px;font-weight:600;color:white;',
+    'packagemaker_040': 'font-size:22px;font-weight:600;',
     'packagemaker_041': 'QFrame{background:rgba(255,152,0,0.12);border:1px solid rgba(255,152,0,0.35);border-radius:6px;}',
     'packagemaker_042': 'color:#ffcc80;font-size:12px;background:transparent;',
     'packagemaker_043': 'QScrollArea{background:transparent;border:none;}',
     'packagemaker_044': 'background:transparent;',
-    'packagemaker_046': 'QPushButton{background:rgba(255,255,255,0.08);color:white;border-radius:4px;padding:0 12px;}QPushButton:hover{background:rgba(255,255,255,0.14);}',
+    'packagemaker_046': 'QPushButton{background:rgba(255,255,255,0.08);border-radius:4px;padding:0 12px;}QPushButton:hover{background:rgba(255,255,255,0.14);}',
     'packagemaker_049': checkbox_qss(ACCENT),
     'packagemaker_050': f'color:{TEXT_DIM};font-size:11px;background:transparent;',
     'packagemaker_052': destructive_button_qss(),
@@ -180,17 +181,17 @@ CONFIGURATION_STYLES = {
 }
 
 MAINTENANCE_STYLES = {
-    'packagemaker_053': 'font-size:22px;font-weight:600;color:white;background:transparent;',
+    'packagemaker_053': 'font-size:22px;font-weight:600;background:transparent;',
     'packagemaker_054': 'color:#9aa4b2;font-size:12px;background:transparent;',
     'packagemaker_055': checkbox_qss(ACCENT),
     'packagemaker_056': input_qss(ACCENT),
     'packagemaker_057': secondary_button_qss(),
     'packagemaker_058': 'QPushButton{background:#a371f7;color:white;font-weight:600;font-size:12px;border:none;border-radius:4px;}QPushButton:hover{background:#b084f9;}',
     'packagemaker_120': 'QWidget#CentralWidget{background-color:transparent;border:1px solid rgba(255,255,255,0.1);border-radius:16px;}',
-    'packagemaker_121': 'color:white;font-size:24px;font-weight:bold;margin-bottom:10px;',
+    'packagemaker_121': 'font-size:24px;font-weight:bold;margin-bottom:10px;',
     'packagemaker_122': 'color:#aaa;font-size:14px;margin-bottom:10px;',
     'packagemaker_123': 'color:#888;font-size:13px;margin-bottom:20px;',
-    'packagemaker_124': 'QGroupBox{color:white;font-weight:bold;border:2px solid rgba(255,255,255,0.2);border-radius:8px;margin-top:10px;padding-top:15px;}QGroupBox::title{subcontrol-origin:margin;left:10px;padding:0 5px;}',
+    'packagemaker_124': 'QGroupBox{font-weight:bold;border:2px solid rgba(255,255,255,0.2);border-radius:8px;margin-top:10px;padding-top:15px;}QGroupBox::title{subcontrol-origin:margin;left:10px;padding:0 5px;}',
     'packagemaker_125': checkbox_qss(ACCENT),
     'packagemaker_126': checkbox_qss(ACCENT),
     'packagemaker_127': checkbox_qss(ACCENT),
@@ -199,9 +200,9 @@ MAINTENANCE_STYLES = {
 }
 
 ABOUT_STYLES = {
-    'packagemaker_059': f"font-size:{TITLE_SIZE}px;font-weight:600;color:{TEXT};font-family:{FONT_STACK};",
+    'packagemaker_059': f"font-size:{TITLE_SIZE}px;font-weight:600;font-family:{FONT_STACK};",
     'packagemaker_060': f'font-size:14px;color:{TEXT_DIM};background:transparent;',
-    'packagemaker_061': f'color:{TEXT_MUTED};font-size:14px;line-height:1.5;background:transparent;',
+    'packagemaker_061': f'color:{TEXT_DIM};font-size:14px;line-height:1.5;background:transparent;',
     'packagemaker_062': 'background-color:#333;color:white;border:none;border-radius:4px;padding:8px 16px;',
     'packagemaker_063': 'background-color:#0088cc;color:white;border:none;border-radius:4px;padding:8px 16px;',
     'packagemaker_086': f'background-color:{ACCENT};border-radius:32px;color:white;font-weight:bold;font-size:24px;',
@@ -211,25 +212,25 @@ ABOUT_STYLES = {
 
 PACKAGE_INSTALL_STYLES = {
     'packagemaker_132': 'QWidget#CentralWidget{background-color:transparent;border:1px solid rgba(255,255,255,0.1);border-radius:16px;}',
-    'packagemaker_133': 'color:white;font-size:24px;font-weight:bold;margin-bottom:10px;',
+    'packagemaker_133': 'font-size:24px;font-weight:bold;margin-bottom:10px;',
     'packagemaker_134': 'color:#aaa;font-size:14px;margin-bottom:20px;',
     'packagemaker_135': "QTextEdit{background-color:transparent;color:#0f0;font-family:'Consolas','Courier New',monospace;border:2px solid rgba(0,255,0,0.3);border-radius:8px;padding:10px;font-size:13px;}",
 }
 
 MEXF_STYLES = {
     'packagemaker_138': 'QWidget#CentralWidget{background-color:transparent;border:1px solid rgba(255,255,255,0.1);border-radius:16px;}',
-    'packagemaker_139': 'color:white;font-size:22px;font-weight:bold;margin-bottom:10px;',
+    'packagemaker_139': 'font-size:22px;font-weight:bold;margin-bottom:10px;',
     'packagemaker_140': 'color:#aaa;font-size:14px;margin-bottom:20px;',
     'packagemaker_141': "QTextEdit{background-color:transparent;color:#0f0;font-family:'Consolas','Courier New',monospace;border:2px solid rgba(0,255,0,0.3);border-radius:8px;padding:10px;font-size:13px;}",
     'packagemaker_144': 'QWidget#CentralWidget{background-color:transparent;border:1px solid rgba(255,255,255,0.1);border-radius:16px;}',
-    'packagemaker_145': 'color:white;font-size:22px;font-weight:bold;margin-bottom:10px;',
+    'packagemaker_145': 'font-size:22px;font-weight:bold;margin-bottom:10px;',
     'packagemaker_146': 'color:#aaa;font-size:13px;margin-bottom:20px;',
-    'packagemaker_147': 'color:white;font-weight:600;',
-    'packagemaker_148': 'QLineEdit{background-color:transparent;color:white;border:2px solid rgba(255,255,255,0.2);border-radius:8px;padding:12px;font-size:14px;}QLineEdit:focus{border:2px solid #2486ff;}',
-    'packagemaker_149': 'color:white;font-weight:600;',
-    'packagemaker_150': 'QTextEdit{background-color:transparent;color:white;border:2px solid rgba(255,255,255,0.2);border-radius:8px;padding:12px;font-size:14px;}QTextEdit:focus{border:2px solid #2486ff;}',
+    'packagemaker_147': 'font-weight:600;',
+    'packagemaker_148': 'QLineEdit{background-color:transparent;border:2px solid rgba(255,255,255,0.2);border-radius:8px;padding:12px;font-size:14px;}QLineEdit:focus{border:2px solid #2486ff;}',
+    'packagemaker_149': 'font-weight:600;',
+    'packagemaker_150': 'QTextEdit{background-color:transparent;border:2px solid rgba(255,255,255,0.2);border-radius:8px;padding:12px;font-size:14px;}QTextEdit:focus{border:2px solid #2486ff;}',
     'packagemaker_151': 'color:#888;font-size:12px;margin-top:10px;',
-    'packagemaker_157': 'color:white;background-color:transparent;border:1px solid rgba(255,255,255,0.1);border-radius:8px;padding:15px;font-size:13px;',
+    'packagemaker_157': 'background-color:transparent;border:1px solid rgba(255,255,255,0.1);border-radius:8px;padding:15px;font-size:13px;',
 }
 
 SHARED_DIALOG_STYLES = {
@@ -427,6 +428,11 @@ def sidebar_button_stylesheet(dark, accent="#0078d4", border_width=3):
 def checkbox_stylesheet(accent=ACCENT, color=TEXT_MUTED, size=13):
     """Return the shared checkbox QSS loaded from the central asset."""
     return checkbox_qss(accent, color, size)
+
+
+def content_surface_stylesheet(dark: bool = True) -> str:
+    """Fondo del stack de páginas según el tema (Q-036 A)."""
+    return f"background:{CONTENT_BG if dark else CONTENT_BG_LIGHT};border:none;"
 
 
 def application_stylesheet(dark: bool = True, accent: str = ACCENT) -> str:
@@ -752,8 +758,8 @@ def applyget(accent: str, dark: bool = True) -> str:
         "WINDOW_BG": page,
         "SIDEBAR_BG": sidebar_bg,
         "SIDEBAR_BORDER": sidebar_border,
-        "SURFACE": SURFACE,
-        "BORDER": BORDER,
+        "SURFACE": card_surface,
+        "BORDER": card_border,
         "CARD_SURFACE": card_surface,
         "CARD_BORDER": card_border,
         "GLASS_BG": glass_bg,

@@ -370,6 +370,7 @@ from lib.fluent_theme import (
     BTN_STYLES,
     FluentCheckBox as QCheckBox,
     applyget,
+    content_surface_stylesheet,
     preferred_mono_font,
     preferred_ui_font,
     qss_value,
@@ -1750,6 +1751,8 @@ class PackageTodoGUI(QMainWindow):
             apply_global_stylesheet(app, accent, dark)
 
         set_qss(self.central, applyget(accent, dark), append=False)
+        if hasattr(self, "stack"):
+            set_qss(self.stack, content_surface_stylesheet(dark), append=False)
         set_qss(
             self,
             'packagemaker_010',

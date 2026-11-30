@@ -78,7 +78,6 @@ from lib.design_tokens import (
     SIDEBAR_TEXT_GRAY,
     SURFACE_ELEVATED,
     SURFACE_HOVER,
-    TEXT,
     TEXT_DIM,
     TITLE_SIZE,
     with_alpha,
@@ -128,7 +127,7 @@ class SettingsCard(QFrame):
         text_box.setSpacing(1)
         self.title_lbl = QLabel(title, self)
         self.title_lbl.setStyleSheet(
-            f"color:{TEXT};font-family:{FONT_STACK};font-size:13px;"
+            f"font-family:{FONT_STACK};font-size:13px;"
             "font-weight:600;background:transparent;border:none;"
         )
         text_box.addWidget(self.title_lbl)
@@ -248,7 +247,7 @@ class SettingsBackButton(QPushButton):
             "QPushButton#SettingsBackButton {"
             f" background:{with_alpha('#FFFFFF', 0.06)};"
             f" border:1px solid {BORDER}; border-radius:17px;"
-            f" color:{TEXT}; font-family:{FONT_STACK}; font-size:13px;"
+            f" font-family:{FONT_STACK}; font-size:13px;"
             " font-weight:600; padding:0 16px; text-align:left; }"
             "QPushButton#SettingsBackButton:hover {"
             f" background:{with_alpha('#FFFFFF', 0.12)}; }}"
@@ -462,7 +461,7 @@ class SettingsOptionRow(QFrame):
         layout.setSpacing(12)
         self.label_lbl = QLabel(label, self)
         self.label_lbl.setStyleSheet(
-            f"color:{TEXT};font-family:{FONT_STACK};font-size:13px;"
+            f"font-family:{FONT_STACK};font-size:13px;"
             "background:transparent;border:none;"
         )
         layout.addWidget(self.label_lbl, 1)

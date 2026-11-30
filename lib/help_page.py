@@ -36,7 +36,6 @@ except ImportError:  # pragma: no cover - entorno sin Qt (CLI headless)
 
 from lib.design_tokens import (
     CONTENT_PADDING,
-    TEXT,
     TEXT_DIM,
     TEXT_SOFT,
     card_qss,
@@ -138,7 +137,7 @@ class HelpPage(QWidget):
 
         title = QLabel(tr(f"help.topics.{topic_id}.title"))
         title.setWordWrap(True)
-        title.setStyleSheet(f"color:{TEXT};font-size:15px;font-weight:600;")
+        title.setStyleSheet("font-size:15px;font-weight:600;")
         layout.addWidget(title)
 
         body = QLabel(tr(f"help.topics.{topic_id}.body"))

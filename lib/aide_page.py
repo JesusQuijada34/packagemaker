@@ -48,14 +48,11 @@ except ImportError:  # pragma: no cover - entorno sin Qt (CLI headless)
 from lib import aide_backend
 from lib.design_tokens import (
     ACCENT,
-    BORDER,
     CARD_RADIUS,
     CONTENT_PADDING,
     FONT_STACK,
-    SURFACE,
     TEXT,
     TEXT_DIM,
-    TEXT_SOFT,
     active_accent,
     scrollbar_qss,
     with_alpha,
@@ -76,15 +73,15 @@ BUBBLE_MAX_WIDTH = 560
 
 
 def _bubble_qss(role: str) -> str:
-    """Estilo de la burbuja: acento suave para el usuario, superficie para AIDE."""
+    """Estilo de la burbuja: acento para el usuario, superficie para AIDE."""
     if role == "user":
-        background = with_alpha(ACCENT_COLOR, 0.22)
-        border = with_alpha(ACCENT_COLOR, 0.45)
-        color = TEXT
+        background = ACCENT_COLOR
+        border = ACCENT_COLOR
+        color = "#FFFFFF"
     else:
-        background = SURFACE
-        border = BORDER
-        color = TEXT_SOFT
+        background = with_alpha(TEXT, 0.06)
+        border = with_alpha(TEXT, 0.12)
+        color = TEXT_DIM
     return (
         f"QLabel{{background:{background};border:1px solid {border};"
         f"border-radius:{CARD_RADIUS}px;color:{color};"
@@ -198,7 +195,7 @@ class AidePage(QWidget):
         self.settings_panel = QFrame()
         self.settings_panel.setObjectName("AideSettings")
         self.settings_panel.setStyleSheet(
-            f"QFrame#AideSettings{{background:{SURFACE};border:1px solid {BORDER};"
+            f"QFrame#AideSettings{{background:{with_alpha(TEXT, 0.04)};border:1px solid {with_alpha(TEXT, 0.12)};"
             f"border-radius:{CARD_RADIUS}px;}}"
         )
         self.settings_panel.setVisible(False)

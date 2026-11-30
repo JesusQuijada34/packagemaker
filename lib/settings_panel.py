@@ -279,7 +279,7 @@ class SettingsPanel(QWidget):
             for row_index, (key, info) in enumerate(available_fonts_report().items()):
                 name_lbl = QLabel(info["family"])
                 name_lbl.setStyleSheet(
-                    f"color:{TEXT};font-family:'Segoe UI';font-size:12px;background:transparent;"
+                    "font-family:'Segoe UI';font-size:12px;background:transparent;"
                 )
                 state_lbl = QLabel(
                     tr("config.fonts_cached") if info["cached"] else tr("config.fonts_missing")
@@ -403,7 +403,7 @@ class SettingsPanel(QWidget):
         addons_page.add_widget(install_btn)
         self._addons_list = QLabel("")
         self._addons_list.setStyleSheet(
-            f"color:{TEXT};font-size:12px;background:transparent;"
+            "font-size:12px;background:transparent;"
         )
         self._addons_list.setWordWrap(True)
         self.widgets["conf_addons_list"] = self._addons_list
@@ -454,7 +454,7 @@ class SettingsPanel(QWidget):
         self._account_status = QLabel("")
         self._account_status.setWordWrap(True)
         self._account_status.setStyleSheet(
-            f"color:{TEXT};font-size:12px;background:transparent;"
+            "font-size:12px;background:transparent;"
         )
         self.widgets["conf_account_status"] = self._account_status
         account.add_widget(self._account_status)
@@ -665,7 +665,7 @@ class SettingsPanel(QWidget):
         box.setSpacing(10)
         label = QLabel(text)
         label.setMinimumWidth(180)
-        label.setStyleSheet(f"color:{TEXT};font-size:12px;background:transparent;")
+        label.setStyleSheet("font-size:12px;background:transparent;")
         box.addWidget(label)
         box.addWidget(widget, 1)
         return row

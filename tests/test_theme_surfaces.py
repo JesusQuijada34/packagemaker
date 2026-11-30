@@ -123,3 +123,100 @@ def test_sidebar_paints_its_translucent_background(_qt_app):
     finally:
         window.close()
         app.processEvents()
+
+
+# --- Q-036 A / R-2f9b7c14: superficie y texto del contenido por tema --------
+
+
+def test_content_surface_uses_a_light_token_in_light_theme():
+    assert tokens.CONTENT_BG_LIGHT.startswith("rgba(")
+    light = theme.content_surface_stylesheet(False)
+    dark = theme.content_surface_stylesheet(True)
+    assert tokens.CONTENT_BG_LIGHT in light
+    assert tokens.CONTENT_BG not in light
+    assert tokens.CONTENT_BG in dark
+    assert tokens.CONTENT_BG_LIGHT not in dark
+
+
+def test_page_text_styles_do_not_force_white_text():
+    """El texto de página hereda el color del tema, no lo fija en blanco."""
+    surface_keys = [
+        "packagemaker_004",  # título del menú
+        "packagemaker_011",
+        "packagemaker_013",
+        "packagemaker_032",
+        "packagemaker_059",  # título de Acerca de
+        "packagemaker_061",  # cuerpo de Acerca de
+        "packagemaker_090",
+        "packagemaker_092",
+        "packagemaker_093",
+        "packagemaker_094",
+        "packagemaker_095",
+        "packagemaker_096",
+        "packagemaker_097",
+        "packagemaker_098",
+        "packagemaker_099",
+        "packagemaker_100",
+        "packagemaker_101",
+        "packagemaker_105",
+        "packagemaker_111",
+        "packagemaker_113",
+        "packagemaker_121",
+        "packagemaker_124",
+        "packagemaker_133",
+        "packagemaker_139",
+        "packagemaker_145",
+        "packagemaker_147",
+        "packagemaker_148",
+        "packagemaker_149",
+        "packagemaker_150",
+        "packagemaker_157",
+    ]
+    for key in surface_keys:
+        sheet = theme.INLINE_STYLES[key].lower()
+        assert "color:white" not in sheet, key
+        assert "#ffffff" not in sheet, key
+
+
+def test_colored_buttons_keep_white_text():
+    """Los botones con fondo de color sí conservan el texto blanco."""
+    for key in ("packagemaker_027", "packagemaker_058", "packagemaker_069"):
+        assert "color:white" in theme.INLINE_STYLES[key], key
+
+
+def test_applyget_resolves_light_surfaces_in_light_theme():
+    light = theme.applyget("#0078D4", dark=False)
+    dark = theme.applyget("#0078D4", dark=True)
+
+    def lineedit_block(sheet):
+        return sheet.split("QLineEdit, QTextEdit, QPlainTextEdit", 1)[1].split("}", 1)[0]
+
+    assert "background-color: #FFFFFF" in lineedit_block(light)
+    assert tokens.SURFACE in lineedit_block(dark)
+
+
+def test_content_surface_paints_light_and_dark(_qt_app):
+    from PyQt6.QtWidgets import QApplication
+
+    import packagemaker
+
+    app = QApplication.instance() or _qt_app
+    window = packagemaker.PackageTodoGUI()
+    window.resize(1024, 720)
+    window.show()
+    app.processEvents()
+    try:
+        # Sin ``processEvents`` entre medias: el vigilante de tema del sistema
+        # reajustaría ``last_theme_mode`` y volvería a pintar el tema real.
+        window.last_theme_mode = "light"
+        window.apply_theme()
+        light = window.stack.grab().toImage().pixelColor(30, 30)
+        assert light.red() > 200 and light.green() > 200 and light.blue() > 200
+
+        window.last_theme_mode = "dark"
+        window.apply_theme()
+        dark = window.stack.grab().toImage().pixelColor(30, 30)
+        assert dark.red() < 60 and dark.green() < 60 and dark.blue() < 60
+    finally:
+        window.close()
+        app.processEvents()

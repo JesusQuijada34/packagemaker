@@ -51,7 +51,6 @@ from lib.design_tokens import (
     CONTENT_PADDING,
     DANGER_TEXT,
     DIVIDER,
-    TEXT,
     TEXT_DIM,
     TEXT_SOFT,
     WARNING,
@@ -103,7 +102,7 @@ def _environment_html(markdown: str) -> str:
                     f"border-bottom:1px solid {BORDER};text-align:left;"
                 )
             else:
-                color = TEXT if cell_index == 0 else TEXT_SOFT
+                color = TEXT_DIM
                 weight = "600" if cell_index == 0 else "400"
                 style = (
                     f"color:{color};font-size:12px;font-weight:{weight};"
@@ -211,7 +210,7 @@ class ReportPage(QWidget):
         layout.setSpacing(10)
 
         title = QLabel(tr(title_key))
-        title.setStyleSheet(f"color:{TEXT};font-size:15px;font-weight:600;")
+        title.setStyleSheet("font-size:15px;font-weight:600;")
         layout.addWidget(title)
 
         if hint_key:

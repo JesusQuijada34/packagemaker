@@ -39,7 +39,6 @@ except ImportError:  # pragma: no cover - entorno sin Qt (CLI headless)
 
 from lib.design_tokens import (
     CONTENT_PADDING,
-    TEXT,
     TEXT_DIM,
     TEXT_SOFT,
     card_qss,
@@ -179,7 +178,7 @@ class ProfilePage(QWidget):
         self.name_label = QLabel("")
         self.name_label.setObjectName("ProfileName")
         self.name_label.setWordWrap(True)
-        self.name_label.setStyleSheet(f"color:{TEXT};font-size:18px;font-weight:600;")
+        self.name_label.setStyleSheet("font-size:18px;font-weight:600;")
         column.addWidget(self.name_label)
 
         self.login_label = QLabel("")
@@ -230,7 +229,7 @@ class ProfilePage(QWidget):
 
         self.repositories_title = QLabel(tr("profile.repositories"))
         self.repositories_title.setStyleSheet(
-            f"color:{TEXT};font-size:15px;font-weight:600;"
+            "font-size:15px;font-weight:600;"
         )
         layout.addWidget(self.repositories_title)
 

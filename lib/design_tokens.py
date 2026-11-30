@@ -48,6 +48,9 @@ SIDEBAR_BORDER_LIGHT = "#D1D1D6"
 
 TITLEBAR_BG = "rgba(40, 40, 40, 0.85)"
 CONTENT_BG = "rgba(28, 28, 30, 0.82)"
+# Q-036 A (R-2f9b7c14): la superficie del contenido también se invierte con el
+# tema; con ``CONTENT_BG`` fijo el stack seguía oscuro en modo claro.
+CONTENT_BG_LIGHT = "rgba(245, 247, 251, 0.82)"
 
 # Acabado "Liquid Glass" de la tarjeta de login: superficie translúcida con el
 # borde superior iluminado, para que reaccione al fondo del escritorio.
