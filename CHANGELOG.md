@@ -1,3 +1,35 @@
+## 2026-11-30 — El arranque deja de retraducir la interfaz y de compilar plantillas de más (R-6d1e4a83, issues #19, #29 y #30)
+
+Reportado por **JesusQuijada34** en los
+[issues #19](https://github.com/JesusQuijada34/packagemaker/issues/19),
+[#29](https://github.com/JesusQuijada34/packagemaker/issues/29) y
+[#30](https://github.com/JesusQuijada34/packagemaker/issues/30), reportes
+automáticos `StartupLag`. Commit `3b5b213`. Es una mejora de rendimiento sin
+cambio de comportamiento del motor, así que se publica sin confirmación.
+
+- **Qué pasaba.** El issue #29 trae el desglose de Windows: de los 14,76 s de
+  arranque, `idioma de la interfaz` costaba **2,20 s**. La ventana se construye
+  ya con `tr()` en el idioma activo, pero `main()` llama a
+  `apply_ui_language()` y esa primera llamada recorría y retraducía los ~700
+  widgets para dejarlos exactamente igual. Además, `lib/live_i18n.py` compilaba
+  de golpe las **2.129 plantillas** de los catorce catálogos aunque el texto no
+  fuese una plantilla.
+- **Solución.** `PackageTodoGUI` recuerda el idioma con el que se construyó el
+  árbol (`_tree_language`); `apply_ui_language()` sólo recorre el árbol cuando
+  el idioma cambió de verdad. `template_index()` guarda las plantillas como
+  texto y `_template_match()` las compila bajo demanda, después de descartarlas
+  con comprobaciones baratas (prefijo, sufijo y literal más largo).
+- **Verificación.** `tests/test_startup_i18n_performance.py` (4 casos; dos
+  fallan con el código anterior). Medido en offscreen: `apply_ui_language()`
+  pasa de **0,162 s a 0,004 s** y un texto cualquiera compila **0** plantillas
+  en vez de 2.129. La suite completa pasa (1.620 casos, 1 omitido) y `pyflakes`
+  queda limpio. La retraducción real al cambiar de idioma sigue intacta
+  (`tests/test_live_language_switch.py`).
+- **Alcance.** `lib/live_i18n.py`, `packagemaker.py` y su prueba. No toca
+  compilación, empaquetado, blindaje ni el motor. Queda pendiente el tramo
+  `ventana: páginas` (4,69 s en el equipo del reporte), que es construcción de
+  widgets Qt y no se cierra en este ciclo.
+
 ## 2026-11-30 — README con capturas e instalación para macOS, Windows y Linux (R-0b8d2c47, issue #27)
 
 Solicitado por **JoseSuppini34** en el
