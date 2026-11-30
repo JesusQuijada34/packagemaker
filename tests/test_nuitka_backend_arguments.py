@@ -146,6 +146,24 @@ class NuitkaFallbackTests(unittest.TestCase):
         self.assertIsNone(result)
         self.assertIn("FATAL: pyqt6: Error", nk.get_last_error())
 
+class NuitkaDataDestinationTests(unittest.TestCase):
+    """R-4f1c8d27: Nuitka rechaza un destino de datos ``.``."""
+
+    def test_root_destination_uses_the_file_name(self):
+        args = _build_args(add_data=[("/tmp/proj/details.xml", ".")])
+        include = [a for a in args if a.startswith("--include-data-files=")]
+        self.assertEqual(include, ["--include-data-files=/tmp/proj/details.xml=details.xml"])
+        self.assertFalse(any(a.endswith("=.") for a in args))
+
+    def test_empty_destination_uses_the_file_name(self):
+        args = _build_args(add_data=[("/tmp/proj/details.xml", "")])
+        include = [a for a in args if a.startswith("--include-data-files=")]
+        self.assertEqual(include, ["--include-data-files=/tmp/proj/details.xml=details.xml"])
+
+    def test_explicit_destination_is_preserved(self):
+        args = _build_args(add_data=[("/tmp/proj/notes.txt", "docs")])
+        self.assertIn("--include-data-files=/tmp/proj/notes.txt=docs", args)
+
 
 if __name__ == "__main__":
     unittest.main()

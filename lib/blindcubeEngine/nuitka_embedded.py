@@ -149,10 +149,13 @@ class EmbeddedNuitka:
                 args.append(f"--macos-app-icon={icon}")
 
         for src, dst in add_data or []:
+            # Nuitka exige un nombre de destino; ``.`` (raíz del bundle en
+            # PyInstaller) se traduce al nombre del propio fichero.
+            target = dst if dst not in ("", ".") else os.path.basename(os.path.normpath(src))
             if os.path.isdir(src):
-                args.append(f"--include-data-dir={os.path.abspath(src)}={dst}")
+                args.append(f"--include-data-dir={os.path.abspath(src)}={target}")
             else:
-                args.append(f"--include-data-files={os.path.abspath(src)}={dst}")
+                args.append(f"--include-data-files={os.path.abspath(src)}={target}")
 
         for module in hidden_imports or []:
             args.append(f"--include-module={module}")

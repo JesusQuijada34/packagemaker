@@ -373,3 +373,26 @@ class HeaderIdentityFallbackTests(unittest.TestCase):
             text = IflappReader(out).summary()
             self.assertIn("Demo", text)
             self.assertIn("Formato", text)
+
+
+class LargeHeaderTests(unittest.TestCase):
+    """R-8a3d6e15: la cabecera debe ampliarse para proyectos reales."""
+
+    def test_pack_grows_header_for_many_files(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            pkg = root / "pkg"
+            pkg.mkdir()
+            (pkg / "details.xml").write_text(
+                "<app><publisher>Acme</publisher><app>demo</app></app>",
+                encoding="utf-8",
+            )
+            for index in range(120):
+                (pkg / f"file_{index:03d}.txt").write_text("x" * 100, encoding="utf-8")
+            out = root / "many.iflapp"
+            iflapp_format.pack_iflapp(pkg, out, identity={"app": "demo"})
+            self.assertTrue(iflapp_format.verify_iflapp(out)["valid"])
+            header = iflapp_format.read_iflapp_header(out)
+            self.assertGreaterEqual(len(header.manifest), 120)
+            (header_len,) = struct.unpack("<I", out.read_bytes()[8:12])
+            self.assertGreater(header_len, iflapp_format.HEADER_ALIGN)

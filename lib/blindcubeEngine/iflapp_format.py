@@ -445,8 +445,12 @@ def _verify(header: Dict, payload_digest: str, key: bytes) -> bool:
 # --------------------------------------------------------------------------- #
 # Escritura del contenedor
 # --------------------------------------------------------------------------- #
+def _header_payload(header: Dict) -> bytes:
+    return json.dumps(header, sort_keys=True, separators=(",", ":")).encode("utf-8")
+
+
 def _build_header_blob(header: Dict, header_len: int) -> bytes:
-    blob = json.dumps(header, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    blob = _header_payload(header)
     if len(blob) > header_len:
         raise IflappError("La cabecera excede el tamaño reservado.")
     return blob + b" " * (header_len - len(blob))
@@ -548,10 +552,14 @@ def pack_iflapp(
             },
             "manifest": manifest,
         }
-        blob = _build_header_blob(header, header_len)
-        if len(blob) <= header_len:
+        # Reserva 64 caracteres más para la firma hex, que se escribe tras el
+        # bucle; medir el JSON crudo permite ampliar antes de que lance.
+        needed = len(_header_payload(header)) + 64
+        if needed <= header_len:
             break
-        header_len = _align_up(len(blob) + 64, HEADER_ALIGN)
+        header_len = _align_up(needed, HEADER_ALIGN)
+    else:
+        raise IflappError("La cabecera no cabe ni ampliada.")
 
     signature = _sign(header, payload_digest, signing_key)
     header["sections"]["signature"]["value"] = signature["value"]
