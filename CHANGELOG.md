@@ -3,7 +3,7 @@
 ### Mitigado — el arranque repulía las ocho páginas al aplicar el tema (R-6d1e4a83, issues #19, #29 y #30)
 
 Reportado por **JesusQuijada34** en los reportes automáticos `StartupLag` de los
-issues #19, #29 y #30. Sin commit todavía: se publica con este ciclo.
+issues #19, #29 y #30. Commit `8b3a45a`.
 
 - **Qué pasaba.** El issue #29 trae por fin el desglose de Windows que faltaba:
   interfaz lista en 14,76 s, con `ventana: páginas` 4,69 s y `ventana: tema`
