@@ -993,6 +993,13 @@ class PackageTodoGUI(QMainWindow):
         set_qss(self.stack, 'packagemaker_008', append=False)
         self.content_container.setObjectName("ContentContainer")
 
+        # El tema del armazón se instala antes de crear las páginas: cada
+        # widget nuevo nace ya estilado y ``apply_theme`` no tiene que re-pulir
+        # las ocho páginas al final (R-6d1e4a83). El tema no depende de las
+        # páginas; lo único que depende de ellas se completa al final.
+        self.last_theme_mode = system_theme_mode()
+        self.apply_theme()
+
         # Pages: cada addon construye la suya. Un addon que falla no debe
         # impedir abrir la ventana, así que se sustituye por un aviso.
         for addon, _button in self._sidebar_items:
@@ -1045,7 +1052,6 @@ class PackageTodoGUI(QMainWindow):
         self.theme_timer = QTimer()
         self.theme_timer.timeout.connect(self.check_theme_change)
         self.theme_timer.start(1000)
-        self.last_theme_mode = system_theme_mode()
         app_instance = QApplication.instance()
         if app_instance is not None:
             if hasattr(app_instance, "paletteChanged"):
@@ -1679,9 +1685,11 @@ class PackageTodoGUI(QMainWindow):
 
     def _apply_display_mode_by_name(self, display_name: str) -> None:
         apply_display_mode(self, display_name)
-        # Desenfoque y radio son fijos (ver lib/window_chrome.py).
-        apply_personalization_effects(self)
-        self.apply_theme()
+        # Desenfoque y radio son fijos (ver lib/window_chrome.py). El modo de
+        # visualización no toca la paleta, así que basta con refrescar el
+        # chrome: reaplicar el tema re-pulía toda la ventana (~4 s en el
+        # equipo del issue #19).
+        self._refresh_window_corners()
 
     def _window_base_and_radius(self):
         """Fondo y radio de las esquinas según tema y estado de la ventana."""

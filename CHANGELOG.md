@@ -1,3 +1,38 @@
+## 2026-11-30 — centésimo segundo ciclo
+
+### Mitigado — el arranque repulía las ocho páginas al aplicar el tema (R-6d1e4a83, issues #19, #29 y #30)
+
+Reportado por **JesusQuijada34** en los reportes automáticos `StartupLag` de los
+issues #19, #29 y #30. Sin commit todavía: se publica con este ciclo.
+
+- **Qué pasaba.** El issue #29 trae por fin el desglose de Windows que faltaba:
+  interfaz lista en 14,76 s, con `ventana: páginas` 4,69 s y `ventana: tema`
+  4,16 s. El tema se aplicaba **al final** de construir la ventana, cuando las
+  ocho páginas ya existían: cada hoja del armazón (`packagemaker_010`, la
+  superficie del stack y `applyget` sobre el contenido) obligaba a Qt a
+  re-pulir todo el árbol. Además `_apply_display_mode_by_name()` volvía a
+  llamar a `apply_theme()` justo después, así que el arranque pagaba una
+  segunda pasada completa.
+- **Solución.** `PackageTodoGUI.__init__` instala el tema del armazón **antes**
+  de crear las páginas (`self.last_theme_mode` se lee una sola vez, antes del
+  bucle de addons): cada widget nace ya estilado y la llamada final de
+  `apply_theme()` encuentra las hojas idénticas y no re-pule nada; sólo
+  completa lo que depende de las páginas (el acento del panel de ajustes).
+  `_apply_display_mode_by_name()` refresca únicamente el chrome
+  (`_refresh_window_corners()`), porque el modo de visualización no cambia la
+  paleta.
+- **Verificación.** Offscreen, mismo equipo: `ventana_tema` pasa de 0,228–0,253 s
+  a 0,091–0,119 s (−58 %); `ventana_paginas` y `ventana_landing` no cambian.
+  `tests/test_startup_theme_before_pages.py`: la primera página se construye con
+  la superficie del tema ya instalada en el stack y cambiar el modo de
+  visualización no reaplica el tema (ambas fallan con el código anterior). La
+  suite completa y `tests/test_theme_surfaces.py` siguen verdes, así que la
+  apariencia no cambia. Falta la confirmación con el próximo reporte de Windows.
+- **Alcance.** `packagemaker.py` y la prueba nueva. No toca compilación,
+  empaquetado, motor ni QSS.
+- **Issues.** #29 y #30 quedan como evidencia de R-6d1e4a83, que sigue abierto a
+  la espera del nuevo desglose (`ventana: páginas` sigue siendo el tramo mayor).
+
 ## 2026-11-30 — centésimo primer ciclo
 
 ### Corregido — el tema claro no invertía la superficie ni el texto del contenido (R-2f9b7c14, R-4c8a2f61, R-5a7d2f16, Q-036 A)

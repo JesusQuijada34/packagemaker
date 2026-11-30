@@ -1,19 +1,21 @@
 # Cola de bugs y reportes — Influent Package Maker
 
-Última actualización: 2026-11-30 (ciclo 101: sin reportes nuevos ni respuestas
-nuevas en `CONFIRM.MD` —el último commit del propietario sobre el archivo sigue
-siendo `501e5e0`—. Se aplica **Q-036 A**: el tema claro invierte la superficie
-del contenido y el texto hereda el color del tema, así que **R-2f9b7c14**,
-**R-4c8a2f61** y **R-5a7d2f16** se retiran de la cola y quedan probados.
-**R-7c4b9e36** sigue bloqueado: Q-037 aprueba sólo el rastreo por fields y falta
-la 3.2.6. El issue #27 (cuenta externa) sigue preparado, sin push, hasta que lo
-revise el propietario.
+Última actualización: 2026-11-30 (ciclo 102: llegan tres reportes nuevos. Los
+issues **#29** y **#30** son reportes automáticos del propietario con el
+desglose de Windows que faltaba: `ventana: páginas` 4,69 s y `ventana: tema`
+4,16 s. Se corrige la segunda mitad (el tema se instala antes de crear las
+páginas) y **R-6d1e4a83** sigue abierto por la primera. El issue **#28** (cuenta
+externa) destapa dos bugs reales de empaquetado, ambos reproducidos: Nuitka
+recibe un destino de datos `.` y `pack_iflapp()` no amplía la cabecera. Las
+correcciones están probadas pero **no publicadas**: esperan revisión del
+propietario (Q-040). **R-7c4b9e36** sigue bloqueado por la 3.2.6 y el issue #27
+sigue preparado, sin push.
 Fuente: [issue #4 — Backlog de Reportes Técnicos](https://github.com/JesusQuijada34/packagemaker/issues/4),
 [issue #11](https://github.com/JesusQuijada34/packagemaker/issues/11),
 [issue #13](https://github.com/JesusQuijada34/packagemaker/issues/13),
 [issue #14](https://github.com/JesusQuijada34/packagemaker/issues/14),
 [issue #15](https://github.com/JesusQuijada34/packagemaker/issues/15) y
-[issues #17 a #27](https://github.com/JesusQuijada34/packagemaker/issues?q=is%3Aissue+is%3Aopen)
+[issues #17 a #30](https://github.com/JesusQuijada34/packagemaker/issues?q=is%3Aissue+is%3Aopen)
 Rama de trabajo: `main`
 
 Este archivo es la **cola activa**: sólo contiene lo pendiente. Los bugs ya
@@ -27,7 +29,9 @@ viven en `CONFIRM.MD`, que es la única autoridad para responderlas.
 | ID | Tipo | Prioridad | Estado |
 |---|---|---|---|
 | R-7e3a1b95 | Bug — el splash no aparece primero: la ventana se pinta antes (issue #17) | Alta | Bloqueado: orden de Q-032; falta captura de Windows |
-| R-6d1e4a83 | Bug — arranque con tirones: 10,3 s en la fase «ventana» (issue #19) | Alta | Mitigado en parte (ciclo 84); falta desglose de Windows |
+| R-6d1e4a83 | Bug — arranque con tirones: la fase «ventana» consume la mayor parte (issues #19, #29 y #30) | Alta | Mitigado en parte (ciclo 102: tema antes de las páginas); falta el nuevo desglose de Windows |
+| R-4f1c8d27 | Bug — Nuitka aborta con el destino de datos `.` (issue #28, cuenta externa) | Alta | Corregido y probado; **sin publicar**: espera revisión del propietario (Q-040) |
+| R-8a3d6e15 | Bug — `pack_iflapp()` no amplía la cabecera y falla con proyectos reales (issue #28, cuenta externa) | Alta | Corregido y probado; **sin publicar**: espera revisión del propietario (Q-040) |
 | R-3c8e4b72 | Mejora — faltan ajustes en Configuración | Baja | Pendiente (mejora sin pregunta) |
 | R-0b8d2c47 | Documentación — README con capturas e instalación (issue #27) | Baja | Reporte externo; espera revisión del propietario |
 | R-7c4b9e36 | Cambio de engine — método de compilación y rastreo de la 3.2.6 (issue #26) | Alta | Q-037 aprueba sólo el rastreo por fields; bloqueado sin la 3.2.6 |
@@ -37,21 +41,20 @@ viven en `CONFIRM.MD`, que es la única autoridad para responderlas.
 | R-9c3f5a28 | Cambio de engine — librería de paneles y pestañas (issue #14) | Media | Aprobado Q-028; pendiente de implementación |
 | R-3b7e2d94 | Cambio de engine — addons en `lib/addons/` y DLL (issue #14) | Media | Aprobado Q-031; pendiente de implementación |
 
-**10 entradas en la cola**: 2 bugs (R-6d1e4a83 mitigado en parte, a la espera
-del desglose de Windows; R-7e3a1b95 bloqueado por la coreografía de Q-032),
-1 mejora, 1 tarea de documentación externa y 6 cambios de engine (5 aprobados y
-pendientes, más R-7c4b9e36, que sólo tiene aprobado el rastreo por fields).
-En el ciclo 101 se retiran **R-2f9b7c14** (tema claro), **R-4c8a2f61** y
-**R-5a7d2f16** (superficie y texto de las pestañas): resueltos con **Q-036 A**,
-probados y registrados en el changelog; R-2f9b7c14 queda además en observación
-por ser de prioridad alta. Q-013 sigue «aplicada en parte»: la consulta y el
-aviso de parches ya están en `main`; la descarga y la aplicación siguen
-pendientes. Siguen archivados Q-029 (AIDE en Configuración), Q-030 (perfil como
-extensión), Q-022 (addons), Q-021 (ayuda), Q-027 (splash mínimo), Q-019
-(entorno aislado), Q-032 (splash dentro de la ventana), Q-033 (alcance de
-Q-012), Q-034 A (updater con `.iflapp`), Q-035 A (build headless con metadatos
-válidos), Q-038 B (doble clic diferido de la titlebar) y Q-036 A (superficie y
-texto de las pestañas).
+**12 entradas en la cola**: 4 bugs (R-6d1e4a83 mitigado en parte, R-7e3a1b95
+bloqueado por la coreografía de Q-032 y dos de empaquetado corregidos y
+probados, a la espera de la revisión del propietario), 1 mejora, 1 tarea de
+documentación externa y 6 cambios de engine (5 aprobados y pendientes, más
+R-7c4b9e36, que sólo tiene aprobado el rastreo por fields). En el ciclo 102 no
+se archiva ninguna corrección: R-2f9b7c14 sigue en observación por ser de
+prioridad alta y R-6d1e4a83 sigue abierto. Q-013 sigue «aplicada en parte»: la
+consulta y el aviso de parches ya están en `main`; la descarga y la aplicación
+siguen pendientes.
+Siguen archivados Q-029 (AIDE en Configuración), Q-030 (perfil como extensión),
+Q-022 (addons), Q-021 (ayuda), Q-027 (splash mínimo), Q-019 (entorno aislado),
+Q-032 (splash dentro de la ventana), Q-033 (alcance de Q-012), Q-034 A (updater
+con `.iflapp`), Q-035 A (build headless con metadatos válidos), Q-038 B (doble
+clic diferido de la titlebar) y Q-036 A (superficie y texto de las pestañas).
 
 ## Bugs pendientes
 
@@ -93,17 +96,21 @@ texto de las pestañas).
 - **Solución aplicada:** ninguna todavía (no se toca sin evidencia).
 - **Commit / fecha de resolución:** —
 
-### R-6d1e4a83 — Arranque con tirones: 10,3 s en la fase «ventana» (issue #19)
+### R-6d1e4a83 — Arranque con tirones: la fase «ventana» consume la mayor parte (issues #19, #29 y #30)
 
-- **Usuario:** JesusQuijada34 (issue #19, reporte automático `StartupLag`).
-- **Fecha del reporte:** 2026-11-28
+- **Usuario:** JesusQuijada34 (issues #19, #29 y #30, reportes automáticos
+  `StartupLag`).
+- **Fecha del reporte:** 2026-11-28 (#19) y 2026-11-30 (#29 y #30).
 - **Prioridad:** Alta.
-- **Descripción:** el arranque tarda 16,21 s en dejar lista la interfaz; la
-  fase «ventana» consume 10,32 s, seguida de `idioma_ui` (2,93 s) y `fuente`
-  (1,22 s). Equipo de 2 núcleos con Windows 10.
-- **Reproducción:** `PM_SPLASH_MIN_SECONDS=0.05` no reproduce el tiempo real y
-  los tiempos offscreen no son comparables (aquí la ventana tarda ~0,5 s). Se
-  perfila la construcción para separar el trabajo que no depende de la máquina.
+- **Descripción:** el arranque tarda en dejar lista la interfaz en un equipo de
+  2 núcleos con Windows 10. El issue #29 llega con el desglose interno que
+  faltaba desde el ciclo 84: interfaz lista en **14,76 s** (commit `9868121`),
+  con `ventana: páginas` **4,69 s**, `ventana: tema` **4,16 s**, `idioma de la
+  interfaz` 2,20 s, `fuente` 1,23 s, `mostrar` 0,81 s, `compuerta` 0,66 s y
+  `ventana: landing` 0,21 s. El issue #30 (commit `34b5b35`, anterior al
+  desglose) reporta 13,58 s con `ventana` 8,21 s e `idioma_ui` 2,87 s.
+- **Reproducción:** los tiempos de Linux/offscreen no son comparables (aquí la
+  ventana tarda ~0,5 s). Se perfila la construcción por fases y con `cProfile`.
 - **Evidencia y causa parcial (ciclo 84, medido en offscreen con cProfile e
   instrumentación):**
   1. **i18n cuadrático.** `_lookup_key()` aplanaba el catálogo completo en cada
@@ -120,17 +127,79 @@ texto de las pestañas).
   4. Desglose interno añadido: `ventana_paginas`, `ventana_tema` y
      `ventana_landing`. En offscreen el tramo dominante es `ventana_tema`
      (0,234 s de 0,475 s), que es el pulido de Qt y depende del equipo.
-- **Resultado medido (offscreen, mismo equipo):** ventana 0,603 s → 0,475 s
-  (−21 %); `idioma_ui` 0,210 s → 0,139 s (−34 %); total 0,759 s → 0,614 s.
-- **Estado:** **mitigado en parte**, sigue pendiente. No se puede confirmar la
-  desaparición de los 10,32 s sin el desglose de Windows: el siguiente reporte
-  `StartupLag` ya trae `ventana_paginas`/`ventana_tema`/`ventana_landing` y
-  dirá qué tramo queda.
-- **Solución aplicada:** `lib/i18n.py` (`_flat_catalog` con invalidación por
-  identidad del catálogo), `lib/qss_loader.py` (`_TEXT_CACHE` por mtime y
-  tamaño), `lib/report_telemetry.py` (`_git_commit_cache`), y
+- **Evidencia del ciclo 102 (issue #29, Windows, commit `9868121`):** el tramo
+  `ventana: tema` (4,16 s) era el tema aplicado **después** de crear las ocho
+  páginas: cada hoja del armazón (`packagemaker_010`, la superficie del stack y
+  `applyget` sobre el contenido) obligaba a Qt a re-pulir todo el árbol, y
+  `_apply_display_mode_by_name()` añadía otra pasada completa.
+- **Resultado medido (offscreen, mismo equipo):** `ventana_tema` 0,228–0,253 s →
+  0,091–0,119 s (−58 %); `ventana_paginas` (0,162 s) y `ventana_landing` (0,054 s)
+  no cambian; total de construcción 0,73 s → 0,55 s.
+- **Estado:** **mitigado en parte**, sigue pendiente. Queda por atacar
+  `ventana: páginas` (4,69 s en el equipo del reporte), que es construcción de
+  widgets bajo la hoja global, y `idioma de la interfaz` (2,20 s). El próximo
+  reporte `StartupLag` dirá cuánto baja `ventana: tema`.
+- **Solución aplicada (ciclo 102):** `packagemaker.py` instala el tema del
+  armazón antes de construir las páginas y `_apply_display_mode_by_name()`
+  refresca sólo el chrome. Mitigación del ciclo 84: `lib/i18n.py`
+  (`_flat_catalog` con invalidación por identidad del catálogo),
+  `lib/qss_loader.py` (`_TEXT_CACHE` por mtime y tamaño),
+  `lib/report_telemetry.py` (`_git_commit_cache`) y
   `lib/startup_timing.py` + `packagemaker.py` (desglose de la fase «ventana»).
-- **Commit / fecha de resolución:** — (mitigación del ciclo 84).
+- **Commit / fecha de resolución:** — (mitigación del ciclo 102, sin cerrar).
+
+### R-4f1c8d27 — Nuitka aborta si `details.xml` viaja con destino `.` (issue #28)
+
+- **Usuario:** MaribelAguilera34 (issue #28), cuenta externa.
+- **Fecha del reporte:** 2026-11-30
+- **Prioridad:** Alta (rompe la compilación con el backend por defecto).
+- **Descripción:** al compilar con Nuitka, la compilación termina con código 1:
+  `FATAL: Error, cannot add data file with '.' path, as it contains illegal
+  suffix '.'` («API embebida: Assertion Error»).
+- **Pasos para reproducirlo:** cualquier proyecto con `details.xml` compilado
+  con el backend `nuitka`; sin GUI:
+  `EmbeddedNuitka().build_arguments(script_path=..., output_name=...,
+  output_dir=..., add_data=[("<ruta>/details.xml", ".")])`.
+- **Causa raíz:** `lib/blindcubeEngine/BuildThread.py` añade
+  `(details.xml, ".")` porque PyInstaller acepta `.` como raíz del bundle, y
+  `nuitka_embedded.build_arguments()` traducía el par tal cual a
+  `--include-data-files=<ruta>=.`. Nuitka exige un nombre de destino y rechaza
+  el sufijo `.`.
+- **Solución aplicada:** `build_arguments()` traduce los destinos vacíos o `.`
+  al nombre del fichero (raíz del bundle). Cubre la GUI, `iflapp_ide` y el
+  sandbox, que reutiliza esa función.
+- **Prueba:** `tests/test_nuitka_backend_arguments.py::NuitkaArgumentTests::test_data_files_never_use_a_bare_dot_destination`
+  (falla con el código anterior).
+- **Estado:** corregido y probado en el árbol de trabajo; **no publicado** hasta
+  que lo revise el propietario (Q-040).
+- **Commit / fecha de resolución:** — (pendiente de publicación).
+
+### R-8a3d6e15 — `pack_iflapp()` no amplía la cabecera y falla con proyectos reales (issue #28)
+
+- **Usuario:** MaribelAguilera34 (issue #28), cuenta externa.
+- **Fecha del reporte:** 2026-11-30
+- **Prioridad:** Alta (bloquea el empaquetado `.iflapp` y la release).
+- **Descripción:** al empaquetar, `IflappError: La cabecera excede el tamaño
+  reservado.`
+- **Pasos para reproducirlo:** empaquetar una carpeta con más de ~27 ficheros,
+  p. ej. `python scripts/ci_build.py` sobre el propio repositorio, que falla en
+  `pack_iflapp(Path("."), ...)`.
+- **Causa raíz:** el bucle de ajuste de `pack_iflapp()` llamaba a
+  `_build_header_blob()` —que **lanza** la excepción si el JSON no cabe— antes
+  de ampliar `header_len`, así que la rama de crecimiento nunca se ejecutaba:
+  cualquier manifiesto mayor de 4 KiB abortaba en la primera vuelta. Además el
+  ajuste no reservaba los 64 hex de la firma, que se escriben después del bucle.
+- **Solución aplicada:** el bucle mide el JSON con `_header_json_length()` y
+  reserva `_SIGNATURE_HEX_LEN` (64) antes de decidir; si no cabe, amplía
+  `header_len` a `HEADER_ALIGN` y vuelve a intentarlo.
+- **Pruebas:** `tests/test_iflapp_format.py::LargeManifestHeaderTests`
+  (paquetes de 1, 27, 60 y 120 ficheros que se empaquetan y verifican, y la
+  cabecera reserva la firma). Con el código anterior, 93 de 119 tamaños fallan.
+  También se comprobó que el repositorio completo se empaqueta y verifica
+  (`verify_iflapp()["valid"] is True`).
+- **Estado:** corregido y probado en el árbol de trabajo; **no publicado** hasta
+  que lo revise el propietario (Q-040).
+- **Commit / fecha de resolución:** — (pendiente de publicación).
 
 ## Mejoras pendientes
 
@@ -234,17 +303,31 @@ al ciclo anterior.
 
 ## Periodo de observación y release
 
-- **Cola:** 10 entradas (ver Resumen). R-6d1e4a83 queda **mitigado en parte**
-  en el ciclo 84 (i18n, QSS y `git rev-parse` ya no repiten trabajo, y la fase
-  «ventana» emite su desglose) pero no se cierra sin el reporte de Windows.
-  R-7e3a1b95 queda **bloqueado** por el orden aprobado en Q-032. R-7c4b9e36
-  (issue #26) sólo tiene aprobado el rastreo por fields y sigue bloqueado sin
-  la 3.2.6. R-4d9e2b61 (Q-019) y R-7b2c9e51
-  (Q-027) siguen en observación tras verificarse con arranques y compilaciones
-  reales.
-- **Release:** no se prepara. Hay cambios de engine de prioridad alta pendientes
-  de implementación, bugs de prioridad alta recién reportados y no ha pasado el
-  periodo sin reportes nuevos.
+- **Cola:** 12 entradas (ver Resumen). R-6d1e4a83 queda **mitigado en parte**
+  en el ciclo 102: el tema ya no se aplica después de las páginas, así que
+  `ventana: tema` baja un 58 % en offscreen, pero `ventana: páginas` (4,69 s en
+  el equipo del reporte) sigue siendo el tramo mayor y no se cierra sin el
+  nuevo desglose. R-7e3a1b95 queda **bloqueado** por el orden aprobado en
+  Q-032. R-7c4b9e36 (issue #26) sólo tiene aprobado el rastreo por fields y
+  sigue bloqueado sin la 3.2.6. R-4f1c8d27 y R-8a3d6e15 (issue #28) están
+  corregidos y probados, pero no se publican sin la revisión del propietario
+  (Q-040). R-4d9e2b61 (Q-019) y R-7b2c9e51 (Q-027) siguen en observación tras
+  verificarse con arranques y compilaciones reales.
+- **Release:** no se prepara. R-8a3d6e15 demuestra que el empaquetado `.iflapp`
+  del propio repositorio (`scripts/ci_build.py`) falla hoy; hasta publicar su
+  corrección no hay release posible, y siguen pendientes cambios de engine de
+  prioridad alta y el periodo sin reportes nuevos.
+- **Nuevo en el ciclo 102:** el issue #29 trae el desglose de Windows que
+  faltaba desde el ciclo 84 (`ventana: páginas` 4,69 s, `ventana: tema` 4,16 s,
+  `idioma de la interfaz` 2,20 s). Se corrige la segunda mitad instalando el
+  tema del armazón antes de crear las páginas (`packagemaker.py`) y evitando
+  que `_apply_display_mode_by_name()` reaplique el tema; prueba
+  `tests/test_startup_theme_before_pages.py` (2 casos, fallan con el código
+  anterior). El issue #28 (cuenta externa) destapa dos bugs de empaquetado
+  reproducidos: Nuitka recibía un destino de datos `.` (R-4f1c8d27) y
+  `pack_iflapp()` no ampliaba la cabecera (R-8a3d6e15). Ambas correcciones están
+  en el árbol de trabajo con pruebas que fallan antes del arreglo, pero **no se
+  publican** hasta que el propietario las revise en Q-040.
 - **Nuevo en el ciclo 101:** **R-2f9b7c14**, **R-4c8a2f61** y
   **R-5a7d2f16** quedan corregidos, probados y archivados con la **opción A**
   de Q-036. `CONTENT_BG_LIGHT` y `content_surface_stylesheet()` invierten la
