@@ -776,6 +776,9 @@ class PackageTodoGUI(QMainWindow):
 
     def __init__(self, compact_mode=False, shell_mode=False):
         super().__init__()
+        # Idioma con el que se construye el árbol. Mientras no cambie, no hay
+        # nada que retraducir: los widgets ya nacen con ``tr()`` (issue #29).
+        self._tree_language = i18n.get_current_lang()
         # Desglose interno de la fase «ventana» del arranque (issue #19). El
         # total lo sigue midiendo ``main``; estos tramos dicen en qué se fue.
         self._startup_subphases = []
@@ -1205,12 +1208,18 @@ class PackageTodoGUI(QMainWindow):
 
         # El resto de la ventana (páginas, tarjetas, Acerca de) se construyó una
         # sola vez con tr(); se retraduce en el sitio para no reconstruir los
-        # widgets ni perder lo escrito en los formularios.
+        # widgets ni perder lo escrito en los formularios. Sólo hay que hacerlo
+        # cuando el idioma cambió de verdad: en el arranque el árbol ya está en
+        # el idioma activo y recorrerlo costaba 2,2 s en un equipo de 2 núcleos
+        # (issue #29).
         from lib.live_i18n import retranslate_tree
 
-        retranslate_tree(self)
+        language_changed = i18n.get_current_lang() != getattr(self, "_tree_language", None)
+        if language_changed:
+            retranslate_tree(self)
+            if hasattr(self, "settings_panel") and self.settings_panel is not None:
+                retranslate_tree(self.settings_panel)
         if hasattr(self, "settings_panel") and self.settings_panel is not None:
-            retranslate_tree(self.settings_panel)
             # Después del recorrido genérico: las tarjetas y la barra de la
             # página se reetiquetan con sus claves (el prefijo «‹» de la flecha
             # no existe en el índice de traducciones y no se retraduce solo).
@@ -1230,6 +1239,7 @@ class PackageTodoGUI(QMainWindow):
             page = getattr(self, name, None)
             if page is not None and hasattr(page, "retranslate"):
                 page.retranslate()
+        self._tree_language = i18n.get_current_lang()
 
     def _apply_page_description(self, addon, index: int = 0) -> None:
         page = getattr(self, f"page_{addon.id}", None)

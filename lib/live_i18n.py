@@ -23,7 +23,14 @@ from typing import Dict, Iterator, List, Optional, Tuple
 from lib.i18n import tr
 
 _INDEX_CACHE: Optional[Dict[str, str]] = None
-_TEMPLATE_CACHE: Optional[List[Tuple["re.Pattern[str]", str, Tuple[str, ...]]]] = None
+#: ``(prefijo_literal, sufijo_literal, literal_más_largo, patrón, clave,
+#: marcadores)``. El patrón se compila sólo cuando las comprobaciones baratas de
+#: texto ya encajan: compilar de golpe las ~2.100 plantillas de los catorce
+#: catálogos costaba medio segundo en el arranque (issue #29).
+_TEMPLATE_CACHE: Optional[
+    List[Tuple[str, str, str, str, str, Tuple[str, ...]]]
+] = None
+_COMPILED_TEMPLATES: Dict[str, "re.Pattern[str]"] = {}
 
 
 def _lang_dir() -> Path:
@@ -93,24 +100,31 @@ def invalidate_cache() -> None:
     global _INDEX_CACHE, _TEMPLATE_CACHE
     _INDEX_CACHE = None
     _TEMPLATE_CACHE = None
+    _COMPILED_TEMPLATES.clear()
 
 
 _PLACEHOLDER = re.compile(r"\{[A-Za-z_][A-Za-z0-9_]*\}")
 
 
-def template_index() -> List[Tuple["re.Pattern[str]", str, Tuple[str, ...]]]:
+def template_index() -> List[Tuple[str, str, str, str, str, Tuple[str, ...]]]:
     """Plantillas de traducción (``Versión {version}``) listas para comparar.
 
     Los textos construidos con ``tr(...).format(...)`` no aparecen tal cual en
     los ficheros de idioma, así que se indexan como expresión regular. Cada
     grupo captura el valor interpolado junto al nombre del marcador: al
     retraducir hay que volver a rellenarlo, no basta con instalar la plantilla.
+
+    Cada entrada es ``(prefijo, sufijo, literal_más_largo, patrón, clave,
+    marcadores)``. El patrón se compila en ``_template_match`` sólo si el texto
+    supera las comprobaciones baratas (empezar y terminar por los literales y
+    contener el literal más largo); así una cadena que no es plantilla no paga
+    la compilación de todo el catálogo.
     """
     global _TEMPLATE_CACHE
     if _TEMPLATE_CACHE is not None:
         return _TEMPLATE_CACHE
 
-    entries: List[Tuple[re.Pattern[str], str, Tuple[str, ...]]] = []
+    entries: List[Tuple[str, str, str, str, str, Tuple[str, ...]]] = []
     seen = set()
     canonical = _canonical_keys()
     for path in sorted(_lang_dir().glob("*.json")):
@@ -127,26 +141,49 @@ def template_index() -> List[Tuple["re.Pattern[str]", str, Tuple[str, ...]]]:
             seen.add((key, text))
             names: List[str] = []
             parts: List[str] = []
-            for part in re.split(r"(\{[A-Za-z_][A-Za-z0-9_]*\})", text):
+            literals: List[str] = []
+            segments = re.split(r"(\{[A-Za-z_][A-Za-z0-9_]*\})", text)
+            for part in segments:
                 if not part:
                     continue
                 if _PLACEHOLDER.fullmatch(part):
                     names.append(part[1:-1])
                     parts.append("(.+?)")
                 else:
+                    literals.append(part)
                     parts.append(re.escape(part))
-            pattern = re.compile(f"^{''.join(parts)}$", re.DOTALL)
-            entries.append((pattern, key, tuple(names)))
+            prefix = segments[0] if segments[0] and not _PLACEHOLDER.fullmatch(segments[0]) else ""
+            suffix = segments[-1] if segments[-1] and not _PLACEHOLDER.fullmatch(segments[-1]) else ""
+            needle = max(literals, key=len) if literals else ""
+            entries.append(
+                (prefix, suffix, needle, f"^{''.join(parts)}$", key, tuple(names))
+            )
     # Las plantillas más largas primero: "Versión {version}" antes que "{x}".
-    entries.sort(key=lambda item: -len(item[0].pattern))
+    entries.sort(key=lambda item: -len(item[3]))
     _TEMPLATE_CACHE = entries
     return entries
 
 
+def _compiled_template(source: str) -> "re.Pattern[str]":
+    pattern = _COMPILED_TEMPLATES.get(source)
+    if pattern is None:
+        pattern = re.compile(source, re.DOTALL)
+        _COMPILED_TEMPLATES[source] = pattern
+    return pattern
+
+
 def _template_match(text: str) -> Tuple[Optional[str], Dict[str, str]]:
     """Clave y valores interpolados de ``text`` si encaja con una plantilla."""
-    for pattern, key, names in template_index():
-        match = pattern.match(text)
+    for prefix, suffix, needle, source, key, names in template_index():
+        if prefix and not text.startswith(prefix):
+            continue
+        if suffix and not text.endswith(suffix):
+            continue
+        if needle and needle not in text:
+            continue
+        if len(text) < len(prefix) + len(suffix) + len(names):
+            continue
+        match = _compiled_template(source).match(text)
         if match:
             return key, dict(zip(names, match.groups()))
     return None, {}
