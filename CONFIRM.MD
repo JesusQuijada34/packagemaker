@@ -1,6 +1,6 @@
 # Confirmaciones del propietario — Influent Package Maker
 
-- **Última revisión:** 2026-11-30 (centésimo segundo ciclo)
+- **Última revisión:** 2026-11-30 (centésimo segundo ciclo; Q-040 anulada por instrucción del propietario: los bugs reproducibles se publican sin confirmación)
 - **Último commit de `CONFIRM.MD` procesado en este ciclo:** `5b2e031`
   (2026-11-30, autor `openhands-agent`; sólo archivaba Q-036 en el Historial,
   sin respuestas nuevas). La última respuesta del propietario sigue siendo el
@@ -14,7 +14,7 @@
   `openhands-agent`; sólo cabecera) y `0addecb` (2026-11-26,
   `JesusQuijada34`), que marcó Q-032 y ya está aplicada.
 - **Único aprobador:** JesusQuijada34 (GitHub `JesusQuijada34`)
-- **Estado:** **1 pregunta pendiente de respuesta** (Q-040). Quedan 2
+- **Estado:** **0 preguntas pendientes de respuesta**. Q-040 queda anulada (ver Historial). Quedan 2
   aprobaciones nuevas por implementar (Q-037 —sólo el rastreo de proyectos
   basado en los fields— y Q-039 B) más el backlog ya aprobado en ciclos
   anteriores: Q-007/F-002, Q-008/F-003 (en parte), Q-011/F-004, Q-012/F-005
@@ -318,40 +318,6 @@ no respondidas. El detalle técnico de cada punto vive en `bugs.md`
 - **Respuesta del propietario (JesusQuijada34):** `[X, B] SÍ`  `[ ] NO` (indica A, B o C en una nota)
 
 ---
-
-### Q-040 — Publicar las dos correcciones de empaquetado del issue #28
-- **Tipo:** otro (publicar una corrección de un reporte de cuenta externa)
-- **Fecha:** 2026-11-30
-- **Qué se propone:** publicar en `main` dos correcciones de bugs reproducidos
-  a partir del issue #28 (MaribelAguilera34). Están implementadas y probadas en
-  el árbol de trabajo, pero la regla de reportes externos pide tu revisión antes
-  de subirlas.
-  1. **R-4f1c8d27 — Nuitka recibe un destino de datos `.`.** El backend por
-     defecto aborta siempre que el proyecto tiene `details.xml`:
-     `BuildThread` añade el par `(details.xml, ".")` (válido en PyInstaller) y
-     `nuitka_embedded.build_arguments()` lo traducía a
-     `--include-data-files=<ruta>=.`, que Nuitka rechaza («contains illegal
-     suffix '.'»). La corrección traduce los destinos `.`/vacíos al nombre del
-     fichero.
-  2. **R-8a3d6e15 — `pack_iflapp()` no amplía la cabecera.** El bucle de ajuste
-     llamaba a `_build_header_blob()`, que lanza la excepción si el JSON no
-     cabe, antes de ampliar `header_len`: cualquier paquete con más de ~27
-     ficheros fallaba con «La cabecera excede el tamaño reservado». Hoy
-     `python scripts/ci_build.py` sobre el propio repositorio falla. La
-     corrección mide el JSON, reserva los 64 hex de la firma y amplía la
-     cabecera a múltiplos de 4 KiB.
-- **Archivos/componentes afectados:** `lib/blindcubeEngine/nuitka_embedded.py`,
-  `lib/blindcubeEngine/iflapp_format.py` y dos pruebas
-  (`tests/test_nuitka_backend_arguments.py`,
-  `tests/test_iflapp_format.py`). No toca la interfaz, el motor ni los QSS.
-- **Riesgo y efectos secundarios:** bajo. Los argumentos de Nuitka sólo cambian
-  el destino `.` por el nombre del fichero (misma ubicación en la raíz del
-  bundle) y el contenedor `.iflapp` mantiene el formato v2 (la cabecera puede
-  ser mayor que 4 KiB, que el lector ya acepta hasta 64 MiB). Las pruebas nuevas
-  fallan con el código anterior; la suite completa pasa (1612 casos).
-- **Respuesta del propietario (JesusQuijada34):** `[ ] SÍ`  `[ ] NO`
-- **Estado:** pendiente de respuesta. El código corregido queda en un commit
-  local sin publicar hasta que se responda.
 
 ## Confirmación final de cambios de engine aprobados
 
@@ -904,3 +870,37 @@ implementen tal como se describen. Sin esta marca no se modifica el engine.
   re-polish, fin del parpadeo), el ancho por defecto pasa a 270 px con migración
   única desde 260 y el padding derecho a 14 px. Pruebas en
   `tests/test_hover_and_tokens.py`.
+
+### Q-040 — (ANULADA) Publicar las dos correcciones de empaquetado del issue #28
+- **Tipo:** otro (publicar una corrección de un reporte de cuenta externa)
+- **Fecha:** 2026-11-30
+- **Qué se propone:** publicar en `main` dos correcciones de bugs reproducidos
+  a partir del issue #28 (MaribelAguilera34). Están implementadas y probadas en
+  el árbol de trabajo, pero la regla de reportes externos pide tu revisión antes
+  de subirlas.
+  1. **R-4f1c8d27 — Nuitka recibe un destino de datos `.`.** El backend por
+     defecto aborta siempre que el proyecto tiene `details.xml`:
+     `BuildThread` añade el par `(details.xml, ".")` (válido en PyInstaller) y
+     `nuitka_embedded.build_arguments()` lo traducía a
+     `--include-data-files=<ruta>=.`, que Nuitka rechaza («contains illegal
+     suffix '.'»). La corrección traduce los destinos `.`/vacíos al nombre del
+     fichero.
+  2. **R-8a3d6e15 — `pack_iflapp()` no amplía la cabecera.** El bucle de ajuste
+     llamaba a `_build_header_blob()`, que lanza la excepción si el JSON no
+     cabe, antes de ampliar `header_len`: cualquier paquete con más de ~27
+     ficheros fallaba con «La cabecera excede el tamaño reservado». Hoy
+     `python scripts/ci_build.py` sobre el propio repositorio falla. La
+     corrección mide el JSON, reserva los 64 hex de la firma y amplía la
+     cabecera a múltiplos de 4 KiB.
+- **Archivos/componentes afectados:** `lib/blindcubeEngine/nuitka_embedded.py`,
+  `lib/blindcubeEngine/iflapp_format.py` y dos pruebas
+  (`tests/test_nuitka_backend_arguments.py`,
+  `tests/test_iflapp_format.py`). No toca la interfaz, el motor ni los QSS.
+- **Riesgo y efectos secundarios:** bajo. Los argumentos de Nuitka sólo cambian
+  el destino `.` por el nombre del fichero (misma ubicación en la raíz del
+  bundle) y el contenedor `.iflapp` mantiene el formato v2 (la cabecera puede
+  ser mayor que 4 KiB, que el lector ya acepta hasta 64 MiB). Las pruebas nuevas
+  fallan con el código anterior; la suite completa pasa (1612 casos).
+- **Respuesta del propietario (JesusQuijada34):** `[ ] SÍ`  `[ ] NO`
+- **Estado:** **anulada el 2026-11-30** por instrucción del propietario: los bugs reproducibles se publican sin confirmación. No requiere respuesta; las correcciones se publican en el próximo ciclo y se purgan de `bugs.md`.
+
