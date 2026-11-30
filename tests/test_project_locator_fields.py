@@ -96,13 +96,13 @@ class VersionTrackingTests(unittest.TestCase):
     def _siblings(self, base):
         older = _write_project(
             base, "Influent.demo.v2.0-26.01-10.00-AlphaCube",
-            publisher="Influent", app="demo", version="2.0", platform="AlphaCube",
-            mtime=1_700_000_000,
+            publisher="Influent", app="demo", version="v2.0-26.01-10.00",
+            platform="AlphaCube", mtime=1_700_000_000,
         )
         newer = _write_project(
             base, "Influent.demo.v1.0-26.05-20.13-AlphaCube",
-            publisher="Influent", app="demo", version="1.0", platform="AlphaCube",
-            mtime=1_800_000_000,
+            publisher="Influent", app="demo", version="v1.0-26.05-20.13",
+            platform="AlphaCube", mtime=1_800_000_000,
         )
         return older, newer
 
@@ -139,6 +139,22 @@ class VersionTrackingTests(unittest.TestCase):
             )
             self.assertEqual(found, newer)
 
+    def test_version_with_the_timestamp_of_the_metadata(self):
+        """``details.xml`` guarda ``vX.x-YY.MM-HH.MM``: el timestamp no es versión."""
+        from lib.project_locator import locate_project
+
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            older, newer = self._siblings(base)
+            self.assertEqual(
+                locate_project(base, publisher="Influent", app_id="demo", version="2.0"),
+                older,
+            )
+            self.assertEqual(
+                locate_project(base, publisher="Influent", app_id="demo", version="1.0"),
+                newer,
+            )
+
     def test_without_version_the_newest_wins(self):
         from lib.project_locator import locate_project
 
@@ -158,13 +174,13 @@ class BuildThreadVersionWiringTests(unittest.TestCase):
             base = Path(tmp)
             older = _write_project(
                 base, "Influent.demo.v2.0-26.01-10.00-AlphaCube",
-                publisher="Influent", app="demo", version="2.0", platform="AlphaCube",
-                mtime=1_700_000_000,
+                publisher="Influent", app="demo", version="v2.0-26.01-10.00",
+                platform="AlphaCube", mtime=1_700_000_000,
             )
             _write_project(
                 base, "Influent.demo.v1.0-26.05-20.13-AlphaCube",
-                publisher="Influent", app="demo", version="1.0", platform="AlphaCube",
-                mtime=1_800_000_000,
+                publisher="Influent", app="demo", version="v1.0-26.05-20.13",
+                platform="AlphaCube", mtime=1_800_000_000,
             )
             thread = BuildThread(
                 empresa="Influent",

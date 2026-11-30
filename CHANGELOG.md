@@ -18,19 +18,24 @@ compila: no toca el método de compilación, el formato del paquete ni el blinda
   respaldo para reparar proyectos con metadatos malos. Publisher, app y
   plataforma se normalizan con `ProjectNameFormatter` (alias de plataforma
   incluidos) y la versión se compara por componentes numéricos, así que `1.0` y
-  `1.0.0` son la misma. Si se pide una versión que ningún proyecto declara, o no
-  se pide versión, gana el más reciente.
+  `1.0.0` son la misma. El `details.xml` real guarda `vX.x-YY.MM-HH.MM`, así que
+  la marca temporal se descarta antes de comparar
+  (`ProjectNameFormatter.normalize_version_base`); sin eso la fecha contaba como
+  parte de la versión y se elegía el proyecto equivocado. Si se pide una versión
+  que ningún proyecto declara, o no se pide versión, gana el más reciente.
 - **Archivos.** `lib/project_locator.py` (`_matches_fields`, `_matches_folder`,
   `_version_key` y el parámetro `version`), `lib/blindcubeEngine/BuildThread.py`
   (pasa `self.version` y deja `self.repo_path` para observar qué proyecto se
   eligió) y `lib/cliHandler.py` (pasa `version_base` en `compile_project` y
   `buildthis`).
-- **Verificación.** `tests/test_project_locator_fields.py` (8 casos: los campos
+- **Verificación.** `tests/test_project_locator_fields.py` (9 casos: los campos
   mandan sobre la carpeta, la carpeta repara campos malos, alias de plataforma,
-  elección por versión, `1.0` == `1.0.0`, respaldo al más reciente y el cableado
-  de `BuildThread`). Seis de los ocho fallan con el código anterior. Suite
-  completa: **1.651 pasan**, 1 omitida y 64 subtests; `pyflakes` y `py_compile`
-  limpios.
+  elección por versión, `1.0` == `1.0.0`, versión con la marca temporal del
+  `details.xml`, respaldo al más reciente y el cableado de `BuildThread`). Siete
+  de los nueve fallan con el código anterior. Además se comprobó de extremo a
+  extremo con dos proyectos creados por el CLI (`v1.0` y `v2.0`): pedir `1.0`
+  elige el primero y `2.0`/`2.0.0` el segundo. Suite completa: **1.652 pasan**,
+  1 omitida y 64 subtests; `pyflakes` y `py_compile` limpios.
 - **Pendiente.** El método de compilación de la 3.2.6 sigue bloqueado: hace
   falta la versión o los módulos exactos y una traza del fallo.
 

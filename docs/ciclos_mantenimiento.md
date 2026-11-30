@@ -1737,11 +1737,17 @@ ver si los datos coincidían exactamente»).
 - `lib/blindcubeEngine/BuildThread.py`: pasa `self.version` al localizador y
   deja el proyecto elegido en `self.repo_path`.
 - `lib/cliHandler.py`: `compile_project` y `buildthis` pasan `version_base`.
-- `tests/test_project_locator_fields.py` (8 casos): los campos mandan sobre la
+- `tests/test_project_locator_fields.py` (9 casos): los campos mandan sobre la
   carpeta, la carpeta repara campos malos, alias de plataforma, elección por
-  versión, `1.0` == `1.0.0`, respaldo al más reciente y el cableado de
-  `BuildThread`. Seis fallan con el código anterior.
-- Suite completa: **1.651 pasan**, 1 omitida y 64 subtests; `pyflakes` y
+  versión, `1.0` == `1.0.0`, versión con la marca temporal del `details.xml`,
+  respaldo al más reciente y el cableado de `BuildThread`. Siete fallan con el
+  código anterior.
+- Prueba de extremo a extremo: dos proyectos creados con el CLI (`v1.0` y
+  `v2.0`); pedir `1.0` elige el primero, `2.0` y `2.0.0` el segundo y una
+  versión inexistente cae al más reciente. Esa comprobación destapó que el
+  `details.xml` guarda `vX.x-YY.MM-HH.MM` y que la marca temporal se contaba
+  como versión; `_version_key()` la descarta con `normalize_version_base()`.
+- Suite completa: **1.652 pasan**, 1 omitida y 64 subtests; `pyflakes` y
   `py_compile` limpios.
 
 **Pendiente.** El método de compilación de la 3.2.6 sigue bloqueado: hace falta

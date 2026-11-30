@@ -113,8 +113,9 @@ def _norm_platform(value) -> str:
 
 
 def _version_key(value) -> Tuple[int, ...]:
-    """Clave numérica de la versión: ``1.0`` y ``1.0.0`` son la misma."""
-    key = [int(number) for number in re.findall(r"\d+", str(value or ""))]
+    """Clave numérica de la versión: ``1.0``, ``1.0.0`` y ``v1.0-26.05-20.13`` son la misma."""
+    base = ProjectNameFormatter.normalize_version_base(str(value or ""))
+    key = [int(number) for number in re.findall(r"\d+", base)]
     while key and key[-1] == 0:
         key.pop()
     return tuple(key)
