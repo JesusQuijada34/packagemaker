@@ -1,14 +1,13 @@
 # Cola de bugs y reportes — Influent Package Maker
 
-Última actualización: 2026-11-29 (ciclo 100: sin reportes nuevos ni respuestas
+Última actualización: 2026-11-30 (ciclo 101: sin reportes nuevos ni respuestas
 nuevas en `CONFIRM.MD` —el último commit del propietario sobre el archivo sigue
-siendo `501e5e0`—. Se aplica **Q-038 B** y **R-6c2e4d91** se retira de la cola:
-el maximizado del doble clic de la titlebar espera 300 ms y el tercer gesto lo
-cancela, así que no hay maximizado intermedio antes de la pantalla completa.
+siendo `501e5e0`—. Se aplica **Q-036 A**: el tema claro invierte la superficie
+del contenido y el texto hereda el color del tema, así que **R-2f9b7c14**,
+**R-4c8a2f61** y **R-5a7d2f16** se retiran de la cola y quedan probados.
 **R-7c4b9e36** sigue bloqueado: Q-037 aprueba sólo el rastreo por fields y falta
-la 3.2.6. **R-2f9b7c14** (Q-036 A) sigue pendiente en un ciclo propio por ser
-un cambio visual amplio. El issue #27 (cuenta externa) sigue preparado, sin
-push, hasta que lo revise el propietario.
+la 3.2.6. El issue #27 (cuenta externa) sigue preparado, sin push, hasta que lo
+revise el propietario.
 Fuente: [issue #4 — Backlog de Reportes Técnicos](https://github.com/JesusQuijada34/packagemaker/issues/4),
 [issue #11](https://github.com/JesusQuijada34/packagemaker/issues/11),
 [issue #13](https://github.com/JesusQuijada34/packagemaker/issues/13),
@@ -28,10 +27,7 @@ viven en `CONFIRM.MD`, que es la única autoridad para responderlas.
 | ID | Tipo | Prioridad | Estado |
 |---|---|---|---|
 | R-7e3a1b95 | Bug — el splash no aparece primero: la ventana se pinta antes (issue #17) | Alta | Bloqueado: orden de Q-032; falta captura de Windows |
-| R-2f9b7c14 | Bug — el tema claro no se aplica al contenido (issue #18) | Alta | Aprobado Q-036 A; pendiente de implementación |
 | R-6d1e4a83 | Bug — arranque con tirones: 10,3 s en la fase «ventana» (issue #19) | Alta | Mitigado en parte (ciclo 84); falta desglose de Windows |
-| R-4c8a2f61 | Mejora — pestañas con color invertido por tema (issue #20) | Media | Aprobado Q-036 A; pendiente de implementación |
-| R-5a7d2f16 | Mejora — fondo translúcido y colores de pestañas por tema | Media | Aplicada en parte (sidebar, R-8f4b2d61); superficie/texto aprobados en Q-036 A |
 | R-3c8e4b72 | Mejora — faltan ajustes en Configuración | Baja | Pendiente (mejora sin pregunta) |
 | R-0b8d2c47 | Documentación — README con capturas e instalación (issue #27) | Baja | Reporte externo; espera revisión del propietario |
 | R-7c4b9e36 | Cambio de engine — método de compilación y rastreo de la 3.2.6 (issue #26) | Alta | Q-037 aprueba sólo el rastreo por fields; bloqueado sin la 3.2.6 |
@@ -41,21 +37,21 @@ viven en `CONFIRM.MD`, que es la única autoridad para responderlas.
 | R-9c3f5a28 | Cambio de engine — librería de paneles y pestañas (issue #14) | Media | Aprobado Q-028; pendiente de implementación |
 | R-3b7e2d94 | Cambio de engine — addons en `lib/addons/` y DLL (issue #14) | Media | Aprobado Q-031; pendiente de implementación |
 
-**13 entradas en la cola**: 3 bugs (R-6d1e4a83 mitigado en parte, a la espera
-del desglose de Windows; R-7e3a1b95 bloqueado por la coreografía de Q-032;
-R-2f9b7c14 con la opción Q-036 A aprobada y pendiente de implementar),
-3 mejoras, 1 tarea de documentación externa y 6 cambios de engine (5 aprobados y
+**10 entradas en la cola**: 2 bugs (R-6d1e4a83 mitigado en parte, a la espera
+del desglose de Windows; R-7e3a1b95 bloqueado por la coreografía de Q-032),
+1 mejora, 1 tarea de documentación externa y 6 cambios de engine (5 aprobados y
 pendientes, más R-7c4b9e36, que sólo tiene aprobado el rastreo por fields).
-R-6c2e4d91 (la titlebar se maximizaba antes del tercer gesto) se retira en este
-mismo ciclo: resuelto con Q-038 B y probado. Q-013
-sigue «aplicada en parte»: la consulta y el aviso de parches ya están en `main`;
-la descarga y la aplicación siguen pendientes. Q-026 queda aplicada en parte
-(sidebar) y Q-036 A fija el resto, pendiente de implementación. Siguen
-archivados Q-029 (AIDE en Configuración), Q-030 (perfil como extensión), Q-022
-(addons), Q-021 (ayuda), Q-027 (splash mínimo), Q-019 (entorno aislado), Q-032
-(splash dentro de la ventana), Q-033 (alcance de Q-012), Q-034 A (updater con
-`.iflapp`), Q-035 A (build headless con metadatos válidos) y Q-038 B (doble clic
-diferido de la titlebar).
+En el ciclo 101 se retiran **R-2f9b7c14** (tema claro), **R-4c8a2f61** y
+**R-5a7d2f16** (superficie y texto de las pestañas): resueltos con **Q-036 A**,
+probados y registrados en el changelog; R-2f9b7c14 queda además en observación
+por ser de prioridad alta. Q-013 sigue «aplicada en parte»: la consulta y el
+aviso de parches ya están en `main`; la descarga y la aplicación siguen
+pendientes. Siguen archivados Q-029 (AIDE en Configuración), Q-030 (perfil como
+extensión), Q-022 (addons), Q-021 (ayuda), Q-027 (splash mínimo), Q-019
+(entorno aislado), Q-032 (splash dentro de la ventana), Q-033 (alcance de
+Q-012), Q-034 A (updater con `.iflapp`), Q-035 A (build headless con metadatos
+válidos), Q-038 B (doble clic diferido de la titlebar) y Q-036 A (superficie y
+texto de las pestañas).
 
 ## Bugs pendientes
 
@@ -95,30 +91,6 @@ diferido de la titlebar).
   titlebar o el landing?) y el desglose de `StartupTimeline` que ya emite el
   ciclo 84.
 - **Solución aplicada:** ninguna todavía (no se toca sin evidencia).
-- **Commit / fecha de resolución:** —
-
-### R-2f9b7c14 — El tema claro no se aplica al contenido (issue #18)
-
-- **Usuario:** JesusQuijada34 (issue #18).
-- **Fecha del reporte:** 2026-11-28
-- **Prioridad:** Alta.
-- **Descripción:** en Windows en modo claro todo se ve oscuro y el sidebar no
-  muestra la capa blanca translúcida 0,3–0,5.
-- **Evidencia recogida (ciclo 82, offscreen):** `system_theme_mode()` devuelve
-  `light`, la hoja del `central` sí lleva `#F5F7FB` y el sidebar sí resuelve
-  `SIDEBAR_BG_LIGHT` (alfa 177), pero el `QStackedWidget` del contenido conserva
-  `background:rgba(28,28,30,0.82)` porque `packagemaker_008` usa `CONTENT_BG`
-  literal y `apply_theme()` nunca lo re-resuelve. Medido: píxel del stack
-  `#1c1c1e` en tema claro. Además ~40 estilos de `lib/fluent_theme.py` llevan
-  `color:white`, así que pasar la superficie a clara sin resolver el texto deja
-  los títulos invisibles (visto en captura).
-- **Causa raíz:** dos capas de estilo sin tema: la superficie del stack y los
-  estilos de página en línea.
-- **Estado:** aprobado con la **opción A** (Q-036, 2026-11-29, commit
-  `501e5e0`): invertir la superficie de las pestañas y refactorizar los ~40
-  estilos de texto a tokens por tema. Pendiente de implementación en un ciclo
-  propio por ser un cambio visual amplio.
-- **Solución aplicada:** ninguna todavía.
 - **Commit / fecha de resolución:** —
 
 ### R-6d1e4a83 — Arranque con tirones: 10,3 s en la fase «ventana» (issue #19)
@@ -162,29 +134,6 @@ diferido de la titlebar).
 
 ## Mejoras pendientes
 
-### R-5a7d2f16 — Fondo blanco/negro translúcido sobre el blur
-
-- **Usuario:** JesusQuijada34 (`bugs.txt` y issue #11)
-- **Fecha del reporte:** 2026-11-25
-- **Prioridad:** Media.
-- **Descripción:** fondo blanco o negro según el modo del sistema con
-  transparencia (0,3–0,5) combinado con el blur; sidebar blanco translúcido y
-  pestañas gris claro con texto gris en modo claro, invertido en oscuro.
-- **Estado:** **Aplicada en parte** (Q-026). El sidebar ya pinta su fondo
-  translúcido por tema con el arreglo R-8f4b2d61. Q-036 quedó aprobada con la
-  **opción A** el 2026-11-29 (commit `501e5e0`): falta invertir la superficie de
-  las pestañas y refactorizar los ~40 estilos de `lib/fluent_theme.py` que
-  llevan `color:white` (una superficie clara sin ese cambio deja el texto
-  invisible).
-- **Archivos:** `lib/design_tokens.py`, `source/qss/*`, `lib/fluent_theme.py`,
-  `packagemaker.py`, `tests/`.
-- **Solución aplicada:** `SIDEBAR_BG = rgba(28,28,30,0.45)`,
-  `SIDEBAR_BG_LIGHT = rgba(255,255,255,0.45)`, sidebar con
-  `WA_StyledBackground` (sin `WA_TranslucentBackground`) y QSS resuelto por
-  tema. Commit `804c50c` (ciclo 75).
-- **Commit / fecha de resolución:** sidebar `804c50c` (2026-11-27); pestañas
-  pendientes de Q-036.
-
 ### R-3c8e4b72 — Faltan ajustes en Configuración
 
 - **Usuario:** JesusQuijada34 (`bugs.txt`, commit `bba72d6`)
@@ -194,18 +143,6 @@ diferido de la titlebar).
   pero sólo cuando hayan bajado los bugs.
 - **Estado:** Pendiente. El propio propietario la condiciona a que bajen los
   bugs; no entra en un ciclo con bugs de prioridad alta abiertos.
-
-### R-4c8a2f61 — Pestañas con color invertido por tema (issue #20)
-
-- **Usuario:** JesusQuijada34 (issue #20).
-- **Fecha del reporte:** 2026-11-28
-- **Prioridad:** Media.
-- **Descripción:** si el sidebar es blanco en modo claro, las pestañas deben
-  ser blancas con texto oscuro; en oscuro, al contrario.
-- **Estado:** aprobado con la **opción A** de **Q-036** (2026-11-29, commit
-  `501e5e0`); pendiente de implementación junto con R-5a7d2f16.
-- **Solución aplicada:** ninguna todavía.
-- **Commit / fecha de resolución:** —
 
 ### R-0b8d2c47 — README con capturas e instalación (issue #27)
 
@@ -267,6 +204,7 @@ al ciclo anterior.
 
 | ID | Título | Prioridad | Corregido | Prueba de regresión |
 |---|---|---|---|---|
+| R-2f9b7c14 | El tema claro no se aplicaba al contenido (issue #18, Q-036 A) | Alta | ciclo 101, 2026-11-30, commit `b73bb30` | `tests/test_theme_surfaces.py::test_content_surface_paints_light_and_dark`, `::test_page_text_styles_do_not_force_white_text` |
 | R-7f2b9c41 | El updater de los proyectos no podía instalar un `.iflapp` (Q-034 A) | Alta | ciclo 99, 2026-11-29 | `tests/test_template_updater_iflapp.py` (4 casos) |
 | R-4c9e1a72 | Los avisos del asistente de creación seguían en español | Baja | ciclo 98, 2026-11-29, commit `27227ca` | `tests/test_create_project_overwrite_guard.py::test_overwrite_warning_follows_the_language`, `::test_success_dialog_follows_the_language`, `::test_mexf_dialogs_follow_the_language` |
 | R-3f7a9c21 | La cabecera del explorador del editor decía «Sin proyecto» en todos los idiomas | Baja | ciclo 97, 2026-11-29, commit `f64c65f` | `tests/test_editor_file_explorer_i18n.py` |
@@ -296,18 +234,26 @@ al ciclo anterior.
 
 ## Periodo de observación y release
 
-- **Cola:** 13 entradas (ver Resumen). R-6d1e4a83 queda **mitigado en parte**
+- **Cola:** 10 entradas (ver Resumen). R-6d1e4a83 queda **mitigado en parte**
   en el ciclo 84 (i18n, QSS y `git rev-parse` ya no repiten trabajo, y la fase
   «ventana» emite su desglose) pero no se cierra sin el reporte de Windows.
-  R-7e3a1b95 queda **bloqueado** por el orden aprobado en Q-032. R-2f9b7c14
-  (Q-036 A) tiene opción aprobada y espera un ciclo propio por ser un cambio
-  visual amplio; R-7c4b9e36 (issue #26) sólo tiene aprobado el rastreo por
-  fields y sigue bloqueado sin la 3.2.6. R-4d9e2b61 (Q-019) y R-7b2c9e51
+  R-7e3a1b95 queda **bloqueado** por el orden aprobado en Q-032. R-7c4b9e36
+  (issue #26) sólo tiene aprobado el rastreo por fields y sigue bloqueado sin
+  la 3.2.6. R-4d9e2b61 (Q-019) y R-7b2c9e51
   (Q-027) siguen en observación tras verificarse con arranques y compilaciones
   reales.
 - **Release:** no se prepara. Hay cambios de engine de prioridad alta pendientes
   de implementación, bugs de prioridad alta recién reportados y no ha pasado el
   periodo sin reportes nuevos.
+- **Nuevo en el ciclo 101:** **R-2f9b7c14**, **R-4c8a2f61** y
+  **R-5a7d2f16** quedan corregidos, probados y archivados con la **opción A**
+  de Q-036. `CONTENT_BG_LIGHT` y `content_surface_stylesheet()` invierten la
+  superficie del `QStackedWidget`; `applyget()` resuelve `SURFACE`/`BORDER` con
+  los tokens del tema y se retira `color:white` de los estilos de página, así
+  que el texto hereda el color del tema (los botones con fondo de color
+  conservan el blanco). Pruebas: `tests/test_theme_surfaces.py` (token,
+  estilos, `applyget` y píxel del stack en ambos temas). Queda pendiente la
+  verificación visual en Windows. Commit `b73bb30`.
 - **Nuevo en el ciclo 100:** **R-6c2e4d91** queda corregido, probado y
   archivado con la **opción B** de Q-038. El maximizado del doble clic de la
   titlebar se difiere 300 ms (`DOUBLE_CLICK_MAXIMIZE_DELAY_MS`); si llega el

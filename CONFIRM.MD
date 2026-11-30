@@ -1,26 +1,27 @@
 # Confirmaciones del propietario — Influent Package Maker
 
-- **Última revisión:** 2026-11-29 (centésimo ciclo)
+- **Última revisión:** 2026-11-30 (centésimo primer ciclo)
 - **Último commit de `CONFIRM.MD` procesado en este ciclo:** `629beaf`
   (2026-11-29, autor `openhands-agent`; sólo actualizaba la cabecera del ciclo
   99, sin respuestas nuevas). La última respuesta del propietario sigue siendo
   el commit `501e5e0` (2026-11-29, autor `JesusQuijada34
   <jesusquijada34.gh@gmail.com>`; `author.login = JesusQuijada34` verificado
   con la API de GitHub), que sólo toca este archivo. En este ciclo se aplica
-  **Q-038 B** (R-6c2e4d91) y se archiva en el Historial.
+  **Q-036 A** (R-2f9b7c14, R-4c8a2f61 y R-5a7d2f16) y se archivan Q-036 y Q-026
+  en el Historial.
 - **Commits anteriores procesados:** `f64c65f` (ciclo 97, autor
   `openhands-agent`; sólo cabecera) y `0addecb` (2026-11-26,
   `JesusQuijada34`), que marcó Q-032 y ya está aplicada.
 - **Único aprobador:** JesusQuijada34 (GitHub `JesusQuijada34`)
-- **Estado:** **0 preguntas pendientes de respuesta**. Quedan 3 aprobaciones
-  nuevas por implementar (Q-036 A, Q-037 —sólo el rastreo de proyectos basado
-  en los fields— y Q-039 B) más el backlog ya aprobado en ciclos
-  anteriores: Q-007/F-002, Q-008/F-003 (en parte), Q-011/F-004, Q-012/F-005
-  (sólo barra marquee y PushBox desde Q-033), Q-013/F-006 (en parte), Q-020,
-  Q-023, Q-024, Q-025, Q-026/Q-036, Q-028 y Q-031; Q-014 sigue aplazada por el
-  propietario. Archivadas en el Historial: Q-001…Q-006, Q-009, Q-010, Q-015,
-  Q-016, Q-017, Q-018, Q-019, Q-021, Q-022, Q-027, Q-029, Q-030, Q-032, Q-033,
-  Q-034, Q-035 y Q-038; 0 rechazadas.
+- **Estado:** **0 preguntas pendientes de respuesta**. Quedan 2 aprobaciones
+  nuevas por implementar (Q-037 —sólo el rastreo de proyectos basado en los
+  fields— y Q-039 B) más el backlog ya aprobado en ciclos anteriores:
+  Q-007/F-002, Q-008/F-003 (en parte), Q-011/F-004, Q-012/F-005 (sólo barra
+  marquee y PushBox desde Q-033), Q-013/F-006 (en parte), Q-020, Q-023, Q-024,
+  Q-025, Q-028 y Q-031; Q-014 sigue aplazada por el propietario. Archivadas en
+  el Historial: Q-001…Q-006, Q-009, Q-010, Q-015, Q-016, Q-017, Q-018, Q-019,
+  Q-021, Q-022, Q-026, Q-027, Q-029, Q-030, Q-032, Q-033, Q-034, Q-035, Q-036 y
+  Q-038; 0 rechazadas.
 
 Cómo responder: marca exactamente una casilla por bloque (`[x] SÍ` o `[ ] NO`)
 con un commit normal (sin force push). Solo se aplican las respuestas cuyo
@@ -219,28 +220,6 @@ no respondidas. El detalle técnico de cada punto vive en `bugs.md`
 - **Respuesta del propietario (JesusQuijada34):** `[x] SÍ`  `[ ] NO`
 - **Estado:** aprobada el 2026-11-26 (commit `73dcdcd`, autoría verificada); pendiente de implementación.
 
-### Q-026 — Sidebar translúcido y colores de pestañas por tema
-- **Tipo:** mejora
-- **Fecha:** 2026-11-25
-- **Qué se propone:** el issue #11 concreta el fondo translúcido de R-5a7d2f16:
-  sidebar con fondo blanco translúcido para combinar con el blur y mantener la
-  legibilidad, y pestañas en gris claro con texto gris en modo claro,
-  invertido en modo oscuro.
-- **Archivos/componentes afectados:** `lib/design_tokens.py`,
-  `source/qss/qwidget.qss`, `source/qss/qframe.qss`, `lib/SidebarItem.py`,
-  `packagemaker.py`, `tests/`.
-- **Riesgo y efectos secundarios:** medio; cambios visuales amplios y
-  dependencia del blur del sistema operativo, que no se puede verificar en
-  Linux.
-- **Respuesta del propietario (JesusQuijada34):** `[x] SÍ`  `[ ] NO`
-- **Aplicación:** ciclo 75 — sidebar translúcido blanco/oscuro y corrección del
-  fondo QSS (commit `804c50c`). La superficie y el texto de las pestañas quedan
-  a la espera de Q-036.
-- **Estado:** aprobada el 2026-11-26 (commit `73dcdcd`, autoría verificada);
-  aplicada en parte en el ciclo 75 (sidebar); superficie/texto de pestañas a la
-  espera de Q-036.
-- **Nota del ciclo 99:** Q-036 quedó respondida con la **opción A** el 2026-11-29 (commit `501e5e0`): hay que invertir también la superficie de las pestañas y refactorizar los ~40 estilos de texto; pendiente de implementación.
-
 ### Q-028 — Librería de paneles y pestañas verticales con action bar propia
 - **Tipo:** cambio de engine
 - **Fecha:** 2026-11-26 (issue #14)
@@ -279,42 +258,6 @@ no respondidas. El detalle técnico de cada punto vive en `bugs.md`
 - **Respuesta del propietario (JesusQuijada34):** `[x] SÍ`  `[ ] NO`
 - **Nota del propietario (commit `73dcdcd`):** «eso si, tienes razon, porque pueden meter virus de extraccion de datos y fuga, se puede comprometer el programa, tienes que sandboxear las dlls que tienen codigo sospechoso y restringir llamadas a exposiciones de llaves y credenciales del sistema, por ejemplo saber la api de una persona y enviarla a un servidor, debes de ser cuidadoso hasta con los disfraces, de igual se haran parches a la base de datos impulsada por usuarios, para mantener la base limpia y fuerte frente a codigos maliciosos, o tambien ayudarse de un antivirus, aunque antivirus no sabe la base exacta de una fuga de datos»
 - **Estado:** aprobada el 2026-11-26 (commit `73dcdcd`) con la instrucción de sandboxear las DLL sospechosas y restringir el acceso a claves y credenciales del sistema; pendiente de implementación.
-
-### Q-036 — Q-026: ¿se invierte también la superficie y el texto de las pestañas?
-- **Tipo:** aclaración de una aprobación existente (Q-026)
-- **Fecha:** 2026-11-27
-- **Qué se propone:** Q-026 está marcada `[x] SÍ`. En el ciclo 75 se aplicó la
-  mitad segura —sidebar blanco translúcido en claro y oscuro en oscuro— y se
-  comprobó que invertir también la superficie de las pestañas **deja el texto
-  invisible**: las páginas usan ~40 estilos con `color:white` en
-  `lib/fluent_theme.py` (título, etiquetas, descripción y grupos). Elige:
-  - **A (completo):** invertir la superficie de las pestañas y refactorizar
-    esos ~40 estilos a tokens de texto por tema (gris oscuro en claro, gris
-    claro en oscuro). Cambio visual amplio; requiere verificación en Windows.
-  - **B (sólo sidebar):** dejar las pestañas oscuras en ambos temas y conservar
-    únicamente el sidebar translúcido (estado actual del ciclo 75).
-  - **C (superficie sin texto):** invertir sólo el fondo de las pestañas y
-    mantener el texto actual; **no recomendado**, oculta el texto en claro.
-- **Archivos/componentes afectados:** `lib/fluent_theme.py` (estilos
-  `packagemaker_0xx`), `lib/design_tokens.py` (`CONTENT_BG`,
-  `CONTENT_BG_LIGHT`), `source/qss/qwidget.qss`, `packagemaker.py`
-  (`apply_theme`), `tests/test_theme_surfaces.py`.
-- **Riesgo y efectos secundarios:** A es un cambio visual amplio con riesgo
-  medio de contraste en algunas páginas y no se puede verificar el blur de
-  Windows en Linux; B no cambia nada más; C rompe la legibilidad.
-- **Nota del ciclo 82 (evidencia nueva, issues #18, #20 y #21):** el propietario
-  reporta que «todo se ve oscuro estando en modo claro» (#18), que las pestañas
-  deben invertirse con el tema (#20) y que el borde del sidebar debe ser gris en
-  claro y blanco en oscuro (#21). Medido en offscreen con tema claro:
-  `system_theme_mode()` devuelve `light`, el sidebar resuelve
-  `rgba(255,255,255,0.45)` (alfa 177) y la hoja del `central` lleva `#F5F7FB`,
-  pero el `QStackedWidget` del contenido conserva `#1c1c1e` porque
-  `packagemaker_008` usa `CONTENT_BG` literal; al forzar el fondo claro, los
-  títulos de página (`color:white`) desaparecen. Es exactamente el escenario de
-  la opción C ya descartada. Para arreglar el #18 hay que hacer A (o dejar B y
-  cerrar el #18 como «no aplicable»); confirma cuál.
-- **Respuesta del propietario (JesusQuijada34):** `[X, A] SÍ`  `[ ] NO` (indica A, B o C en una nota)
-- **Estado:** aprobada con la **opción A** el 2026-11-29 (commit `501e5e0`, autoría verificada con la API de GitHub); pendiente de implementación en un ciclo propio por ser un cambio visual amplio.
 
 ### Q-037 — Portar el método de compilación y rastreo de proyectos de la 3.2.6 (issue #26)
 - **Tipo:** cambio de engine
@@ -446,6 +389,65 @@ implementen tal como se describen. Sin esta marca no se modifica el engine.
 ---
 
 ## Historial
+
+### Q-036 — Q-026: ¿se invierte también la superficie y el texto de las pestañas?
+- **Tipo:** aclaración de una aprobación existente (Q-026)
+- **Fecha:** 2026-11-27
+- **Qué se propone:** Q-026 está marcada `[x] SÍ`. En el ciclo 75 se aplicó la
+  mitad segura —sidebar blanco translúcido en claro y oscuro en oscuro— y se
+  comprobó que invertir también la superficie de las pestañas **deja el texto
+  invisible**: las páginas usan ~40 estilos con `color:white` en
+  `lib/fluent_theme.py` (título, etiquetas, descripción y grupos). Elige:
+  - **A (completo):** invertir la superficie de las pestañas y refactorizar
+    esos ~40 estilos a tokens de texto por tema (gris oscuro en claro, gris
+    claro en oscuro). Cambio visual amplio; requiere verificación en Windows.
+  - **B (sólo sidebar):** dejar las pestañas oscuras en ambos temas y conservar
+    únicamente el sidebar translúcido (estado actual del ciclo 75).
+  - **C (superficie sin texto):** invertir sólo el fondo de las pestañas y
+    mantener el texto actual; **no recomendado**, oculta el texto en claro.
+- **Archivos/componentes afectados:** `lib/fluent_theme.py` (estilos
+  `packagemaker_0xx`), `lib/design_tokens.py` (`CONTENT_BG`,
+  `CONTENT_BG_LIGHT`), `source/qss/qwidget.qss`, `packagemaker.py`
+  (`apply_theme`), `tests/test_theme_surfaces.py`.
+- **Riesgo y efectos secundarios:** A es un cambio visual amplio con riesgo
+  medio de contraste en algunas páginas y no se puede verificar el blur de
+  Windows en Linux; B no cambia nada más; C rompe la legibilidad.
+- **Nota del ciclo 82 (evidencia nueva, issues #18, #20 y #21):** el propietario
+  reporta que «todo se ve oscuro estando en modo claro» (#18), que las pestañas
+  deben invertirse con el tema (#20) y que el borde del sidebar debe ser gris en
+  claro y blanco en oscuro (#21). Medido en offscreen con tema claro:
+  `system_theme_mode()` devuelve `light`, el sidebar resuelve
+  `rgba(255,255,255,0.45)` (alfa 177) y la hoja del `central` lleva `#F5F7FB`,
+  pero el `QStackedWidget` del contenido conserva `#1c1c1e` porque
+  `packagemaker_008` usa `CONTENT_BG` literal; al forzar el fondo claro, los
+  títulos de página (`color:white`) desaparecen. Es exactamente el escenario de
+  la opción C ya descartada. Para arreglar el #18 hay que hacer A (o dejar B y
+  cerrar el #18 como «no aplicable»); confirma cuál.
+- **Respuesta del propietario (JesusQuijada34):** `[X, A] SÍ`  `[ ] NO` (indica A, B o C en una nota)
+- **Estado:** aprobada con la **opción A** el 2026-11-29 (commit `501e5e0`, autoría verificada con la API de GitHub) e **implementada** el 2026-11-30 en el ciclo 101 (commit `b73bb30`, R-2f9b7c14, R-4c8a2f61 y R-5a7d2f16): `CONTENT_BG_LIGHT` y `content_surface_stylesheet()` invierten la superficie del stack, `applyget()` resuelve `SURFACE`/`BORDER` por tema y el texto de página hereda el color. Verificado con `tests/test_theme_surfaces.py`; queda pendiente la comprobación visual del blur en Windows.
+
+
+### Q-026 — Sidebar translúcido y colores de pestañas por tema
+- **Tipo:** mejora
+- **Fecha:** 2026-11-25
+- **Qué se propone:** el issue #11 concreta el fondo translúcido de R-5a7d2f16:
+  sidebar con fondo blanco translúcido para combinar con el blur y mantener la
+  legibilidad, y pestañas en gris claro con texto gris en modo claro,
+  invertido en modo oscuro.
+- **Archivos/componentes afectados:** `lib/design_tokens.py`,
+  `source/qss/qwidget.qss`, `source/qss/qframe.qss`, `lib/SidebarItem.py`,
+  `packagemaker.py`, `tests/`.
+- **Riesgo y efectos secundarios:** medio; cambios visuales amplios y
+  dependencia del blur del sistema operativo, que no se puede verificar en
+  Linux.
+- **Respuesta del propietario (JesusQuijada34):** `[x] SÍ`  `[ ] NO`
+- **Aplicación:** ciclo 75 — sidebar translúcido blanco/oscuro y corrección del
+  fondo QSS (commit `804c50c`); ciclo 101 — superficie y texto de las pestañas
+  (commit `b73bb30`, Q-036 A).
+- **Estado:** aprobada el 2026-11-26 (commit `73dcdcd`, autoría verificada) y
+  **aplicada por completo** el 2026-11-30 en el ciclo 101 (sidebar `804c50c`,
+  pestañas `b73bb30`). Verificada con `tests/test_theme_surfaces.py`.
+
 
 ### Q-038 — El doble clic de la titlebar maximiza antes del tercer gesto
 - **Tipo:** cambio de engine

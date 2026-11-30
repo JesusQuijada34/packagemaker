@@ -1,3 +1,48 @@
+## 2026-11-30 — centésimo primer ciclo
+
+### Corregido — el tema claro no invertía la superficie ni el texto del contenido (R-2f9b7c14, R-4c8a2f61, R-5a7d2f16, Q-036 A)
+
+Reportado por **JesusQuijada34** en el issue #18 («todo se ve oscuro estando en
+modo claro»), el issue #20 (las pestañas deben invertirse con el tema) y
+`bugs.txt` (fondo blanco/negro translúcido sobre el blur). Commit `b73bb30`.
+
+- **Qué pasaba.** El `QStackedWidget` del contenido conservaba
+  `background:rgba(28,28,30,0.82)` en tema claro porque `packagemaker_008` usaba
+  `CONTENT_BG` literal y `apply_theme()` nunca lo re-resolvía; medido en
+  offscreen, el píxel del stack seguía en `#1c1c1e`. Además ~40 estilos de
+  `lib/fluent_theme.py` y varias etiquetas de página llevaban `color:white`, así
+  que invertir sólo la superficie dejaba los títulos invisibles (opción C de
+  Q-036, ya descartada). Los controles estándar del QSS raíz tampoco seguían el
+  tema: `applyget()` usaba `SURFACE`/`BORDER` oscuros incluso en claro.
+- **Solución.** Nuevo token `CONTENT_BG_LIGHT` y
+  `content_surface_stylesheet(dark)`; `apply_theme()` repinta el stack con el
+  fondo del tema. `applyget()` resuelve `SURFACE`/`BORDER` con
+  `card_surface`/`card_border` (blanco y gris claro en claro; los tokens
+  oscuros en oscuro). Se retira `color:white` de los estilos de página
+  (`packagemaker_004`, `_011`, `_013`, `_032`, `_059`, `_061`, `_090`–`_101`,
+  `_105`, `_111`, `_113`, `_121`, `_124`, `_133`–`_157`) y de las etiquetas de
+  `lib/help_page.py`, `lib/report_page.py`, `lib/profile_page.py`,
+  `lib/settings_cards.py` y `lib/settings_panel.py`: el texto hereda el color
+  del tema y se actualiza al cambiarlo. Los botones con fondo de color
+  (acento, verde, morado) conservan el blanco. En AIDE, la burbuja del usuario
+  pasa a acento sólido y el resto a una superficie neutra, legibles en ambos
+  temas.
+- **Verificación.** `tests/test_theme_surfaces.py`: `test_content_surface_uses_a_light_token_in_light_theme`,
+  `test_page_text_styles_do_not_force_white_text` (recorre las claves de
+  página), `test_colored_buttons_keep_white_text`,
+  `test_applyget_resolves_light_surfaces_in_light_theme` y
+  `test_content_surface_paints_light_and_dark` (píxel del stack: claro > 200
+  en los tres canales, oscuro < 60). Los cuatro primeros fallan con el código
+  anterior; el píxel medía `#1c1c1e` en claro antes del arreglo. Suite
+  completa: **1610 pasan**, 1 omitida y 64 subtests; `pyflakes` y `py_compile`
+  limpios.
+- **Alcance.** `lib/design_tokens.py`, `lib/fluent_theme.py`, `packagemaker.py`,
+  `lib/aide_page.py`, `lib/help_page.py`, `lib/report_page.py`,
+  `lib/profile_page.py`, `lib/settings_cards.py`, `lib/settings_panel.py` y la
+  prueba. No toca compilación, empaquetado ni blindaje. Queda pendiente la
+  verificación visual del blur en Windows. Q-036 se archiva en `CONFIRM.MD`
+  (Historial) con la opción A aplicada.
+
 ## 2026-11-29 — centésimo ciclo
 
 ### Corregido — el doble clic de la titlebar maximizaba antes del tercer gesto (R-6c2e4d91, Q-038 B)
