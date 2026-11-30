@@ -1,3 +1,36 @@
+## 2026-11-30 — El subcomando `compile` ya respeta el backend, la salida y el motor pedidos (R-6b2f4d18)
+
+Corrección del CLI. No cambia el motor, el formato del paquete ni el método de
+compilación por defecto; sólo hace que las opciones documentadas se apliquen.
+
+- **Qué pasaba.** `python packagemaker.py --compiler zipapp compile ...` seguía
+  compilando con Nuitka: la rama del subcomando `compile` en
+  `CLIHandler.get_action()` copiaba a las opciones de la acción sólo `scripts` y
+  `optimize`, así que `--compiler`, `--output`, `--platform`, `--engine`,
+  `--password`, `--no-sandbox`, `--dropper` y `--harden` se quedaban en el
+  parser y nunca llegaban al build. `--compile-project` y `--buildthis` sí los
+  aplicaban, de modo que el mismo flag funcionaba o se ignoraba según la forma
+  de invocar el CLI. En Linux sin `patchelf` el build terminaba en
+  `[ERROR] Nuitka terminó con código 1` aunque el backend `zipapp` estuviera
+  disponible.
+- **Solución.** La rama `compile` reenvía los ocho flags a la acción. El
+  manejador `compile_project` usa la salida explícita (`--output`) o la
+  compartida con `--buildthis`, la plataforma pedida (`--platform`) o la del
+  sistema, y resuelve el motor con `_resolve_compiler_name()` (el backend del
+  motor manda sobre `--compiler`; sin motor, se usa el backend pedido). La
+  misma función sustituye el bloque duplicado que tenía `buildthis`.
+- **Archivos.** `lib/cliHandler.py`, `tests/test_cli_compile_backend_options.py`.
+- **Verificación.** `tests/test_cli_compile_backend_options.py` (5 casos; los 5
+  fallan con el código anterior): reenvío de `--compiler`, de
+  `--no-sandbox`/`--password`/`--dropper`/`--harden`, de
+  `--output`/`--platform`/`--engine`, los valores por defecto y la precedencia
+  motor → backend. Prueba de extremo a extremo con un proyecto creado por el
+  CLI: `--compiler zipapp --output /tmp/pmout compile ...` eligió
+  `zipapp (stdlib, .pyz portable)`, escribió
+  `Acme.demo.v1.0-26.11-18.08-Danenone.iflapp` en `/tmp/pmout` y salió con
+  código 0 (antes elegía Nuitka y fallaba). Suite completa: **1.661 pasan**, 1
+  omitida y 64 subtests; `pyflakes` y `py_compile` limpios.
+
 ## 2026-11-30 — Arranque: las fuentes se enumeran y verifican una sola vez (R-4f9c2b71, issues #19, #29 y #30)
 
 Mejora de rendimiento del arranque. No cambia el motor, el formato del paquete,

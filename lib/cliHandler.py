@@ -151,6 +151,22 @@ def _validate_compiler_metadata(compiler, target_platform):
     )
 
 
+def _resolve_compiler_name(compiler_name, engine_id):
+    """El motor explícito manda sobre el backend; sin motor, el backend pedido."""
+    if not engine_id:
+        return compiler_name
+    from lib.engines import get_engine
+
+    engine = get_engine(engine_id)
+    print(
+        f"[INFO] Motor: {engine.display_name} "
+        f"(py{engine.python_version}, backend={engine.backend})"
+    )
+    if engine.is_legacy:
+        print("[WARN] FlatCube v1 es legacy y no recibe soporte.")
+    return engine.backend or compiler_name
+
+
 def _prepare_output_directory(output_path: Path) -> Path:
     """Crea la carpeta de salida o aborta con un error legible.
 
@@ -445,6 +461,17 @@ class CLIHandler:
                     'headless': getattr(args, 'headless', False),
                     'scripts': getattr(args, 'scripts', None),
                     'optimize': getattr(args, 'optimize', False),
+                    # Los flags globales del build se perdían aquí: el
+                    # subcomando compile siempre compilaba con el backend por
+                    # defecto y en la carpeta por defecto.
+                    'output': getattr(args, 'output', None),
+                    'platform': getattr(args, 'platform', None),
+                    'compiler': getattr(args, 'compiler', None),
+                    'engine': getattr(args, 'engine', None),
+                    'password': getattr(args, 'password', None),
+                    'sandbox': not getattr(args, 'no_sandbox', False),
+                    'dropper': getattr(args, 'dropper', False),
+                    'hardening': self._parse_hardening(getattr(args, 'harden', None)),
                 }
             )
         elif getattr(args, 'command', None) in ('moonfix', 'repair'):
@@ -1634,28 +1661,37 @@ def handle_cli_action(action, data, gui_class, compact=False, shell_mode=False, 
             print(f"[ERROR] No se encontró proyecto que coincida con {publisher}.{app_id} en {base_path}")
             sys.exit(1)
         
-        # Salida por defecto compartida con `--buildthis`: en Termux/Android el
-        # artefacto debe quedar en el almacenamiento visible (Download), no en el
-        # home privado de la app.
-        from lib.platform_detect import compile_output_directory
+        # Salida explícita si se pidió; si no, la compartida con `--buildthis`:
+        # en Termux/Android el artefacto debe quedar en el almacenamiento
+        # visible (Download), no en el home privado de la app.
+        output_arg = kwargs.get('output')
+        if output_arg:
+            output_path = Path(output_arg).expanduser().resolve()
+        else:
+            from lib.platform_detect import compile_output_directory
 
-        output_path = Path(compile_output_directory()).expanduser().resolve()
+            output_path = Path(compile_output_directory()).expanduser().resolve()
         _prepare_output_directory(output_path)
-        
-        # Detectar plataforma automáticamente según el sistema operativo
-        target_platform = 'Windows' if sys.platform.startswith('win') else 'Linux'
+
+        # Plataforma explícita o la del sistema operativo.
+        target_platform = kwargs.get('platform') or (
+            'Windows' if sys.platform.startswith('win') else 'Linux'
+        )
         scripts = kwargs.get('scripts')
         optimize = kwargs.get('optimize')
+        compiler_name = _resolve_compiler_name(
+            kwargs.get('compiler'), kwargs.get('engine')
+        )
 
         print("[INFO] Iniciando compilación headless...")
         print(f"[INFO] Proyecto: {project_path}")
         print(f"[INFO] Salida: {output_path}")
-        print(f"[INFO] Plataforma objetivo (detectada): {target_platform}")
+        print(f"[INFO] Plataforma objetivo: {target_platform}")
         compiler = FlangCompiler(
             project_path,
             output_path,
             log_callback=print,
-            compiler_name=kwargs.get('compiler'),
+            compiler_name=compiler_name,
             sandbox=kwargs.get('sandbox', True),
             package_password=kwargs.get('password'),
             build_dropper=kwargs.get('dropper', False),
@@ -1754,16 +1790,9 @@ def handle_cli_action(action, data, gui_class, compact=False, shell_mode=False, 
 
         # Motor explícito: si se indica, su backend manda; si no, se conserva el
         # comportamiento previo (backend por defecto, Nuitka).
-        compiler_name = kwargs.get('compiler')
-        engine_id = kwargs.get('engine')
-        if engine_id:
-            from lib.engines import get_engine
-
-            engine = get_engine(engine_id)
-            compiler_name = engine.backend or compiler_name
-            print(f"[INFO] Motor: {engine.display_name} (py{engine.python_version}, backend={engine.backend})")
-            if engine.is_legacy:
-                print("[WARN] FlatCube v1 es legacy y no recibe soporte.")
+        compiler_name = _resolve_compiler_name(
+            kwargs.get('compiler'), kwargs.get('engine')
+        )
 
         print(f"[INFO] Proyecto: {project_path}")
         print(f"[INFO] Salida: {output_path}")

@@ -1798,3 +1798,51 @@ siguen en observación hasta el próximo `StartupLag`; el método de compilació
 la 3.2.6 (Q-037) sigue bloqueado sin la versión o la traza. No se prepara
 release: quedan cambios de engine aprobados y sin implementar y no ha pasado el
 periodo sin reportes nuevos.
+
+## Centésimo undécimo ciclo — 2026-11-30
+
+**Triaje.** Sin reportes nuevos ni respuestas nuevas en `CONFIRM.MD` (0
+preguntas pendientes; el último commit del archivo es la cabecera del ciclo 110,
+`00e6faa`, sin respuestas). Los issues #29 y #30 siguen siendo los reportes
+`StartupLag` de las 02:57, anteriores a las mitigaciones de los ciclos 105, 106
+y 110, y ya tienen respuesta. No hay pull requests abiertos. `bugs.md` no tiene
+bugs abiertos ni mejoras pendientes: sólo el bug bloqueado R-7e3a1b95 y los
+cambios de engine aprobados.
+
+**Bug elegido (CLI de compilación, categoría 2).** Al probar el build headless
+de extremo a extremo con un proyecto creado por el CLI, `python packagemaker.py
+--compiler zipapp compile …` eligió Nuitka y falló en Linux sin `patchelf`
+(`[ERROR] Nuitka terminó con código 1`) aunque `zipapp` estaba disponible.
+
+**Causa raíz.** La rama del subcomando `compile` en `CLIHandler.get_action()`
+copiaba a las opciones de la acción sólo `scripts` y `optimize`. Los flags
+globales `--compiler`, `--output`, `--platform`, `--engine`, `--password`,
+`--no-sandbox`, `--dropper` y `--harden` se quedaban en el parser y nunca
+llegaban a `handle_cli_action`; `--compile-project` y `--buildthis` sí los
+reenviaban, así que el mismo flag funcionaba o se ignoraba según la invocación.
+
+**Corrección y pruebas.**
+- `lib/cliHandler.py`: la rama `compile` reenvía los ocho flags. El manejador
+  `compile_project` usa la salida explícita (`--output`) o la compartida con
+  `--buildthis`, la plataforma pedida (`--platform`) o la del sistema, y
+  resuelve el motor con `_resolve_compiler_name()` (el backend del motor manda
+  sobre `--compiler`; sin motor, se usa el backend pedido). La misma función
+  sustituye el bloque duplicado de `buildthis`.
+- `tests/test_cli_compile_backend_options.py` (5 casos): reenvío de los flags,
+  valores por defecto y precedencia motor → backend. Los 5 fallan con el código
+  anterior.
+- Prueba de extremo a extremo: `--compiler zipapp --output /tmp/pmout compile
+  …` eligió `zipapp`, escribió el `.iflapp` en `/tmp/pmout` y salió con código
+  0; el paquete se inspeccionó con `--inspect`.
+- Suite completa: **1.661 pasan**, 1 omitida y 64 subtests; `pyflakes` y
+  `py_compile` limpios.
+
+**Cierre.** R-6b2f4d18 archivado en `docs/bugs_resueltos.md` (217 entradas) y en
+`CHANGELOG.md`. No era una entrada de `bugs.md`, así que la cola no cambia de
+tamaño: sigue sólo con lo pendiente.
+
+**Pendiente.** R-7e3a1b95 espera la captura de Windows; R-6d1e4a83 y R-4f9c2b71
+siguen en observación hasta el próximo `StartupLag`; el método de compilación de
+la 3.2.6 (Q-037) sigue bloqueado sin la versión o la traza. No se prepara
+release: quedan cambios de engine aprobados y sin implementar y no ha pasado el
+periodo sin reportes nuevos.

@@ -1,9 +1,10 @@
 # Cola de bugs y reportes — Influent Package Maker
 
-Última actualización: 2026-11-30 (ciclo 110: mejora de rendimiento del arranque
-**R-4f9c2b71** —la fase «fuente» enumeraba las familias seis veces y hasheaba
-los ~4 MB de fuentes en cada resolución; ahora una sola vez—. Sin reportes
-nuevos ni respuestas nuevas en `CONFIRM.MD`. Los issues #29 y #30 son los
+Última actualización: 2026-11-30 (ciclo 111: el subcomando `compile` ya respeta
+`--compiler`, `--output`, `--platform`, `--engine`, `--password`, `--no-sandbox`,
+`--dropper` y `--harden`, que antes se perdían; **R-6b2f4d18** archivado en
+`docs/bugs_resueltos.md` y `CHANGELOG.md`. Sin reportes nuevos ni respuestas
+nuevas en `CONFIRM.MD`. Los issues #29 y #30 son los
 reportes `StartupLag` de las 02:57, anteriores a los ciclos 105 y 106, y ya
 tienen respuesta. El seguimiento de **R-6d1e4a83** y **R-4f9c2b71** vive en
 `docs/bugs_en_observacion.md` hasta el próximo reporte `StartupLag`;
