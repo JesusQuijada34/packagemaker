@@ -149,7 +149,7 @@ contexto saneado—; sólo queda trasladar sus campos a Configuración.
   R-8a3d6e15, pero siguen pendientes cambios de engine de prioridad alta y el
   periodo sin reportes nuevos.
 - **Nuevo en el ciclo 108:** se archiva la mejora **R-3c8e4b72** (`bugs.txt`,
-  commit `bba72d6`): la tarjeta Configuración → Apariencia gana el **color de
+  commit `bba72d6`; corregida en `7e7b0c1`): la tarjeta Configuración → Apariencia gana el **color de
   acento** (selector del sistema y vuelta al color de marca) y el **modo de
   ventana** (materiales de `DISPLAY_MODE_SPECS`), que se guardan con el
   autoguardado y se aplican al vuelo. De paso se corrige que
