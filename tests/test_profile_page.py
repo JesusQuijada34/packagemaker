@@ -301,6 +301,7 @@ def test_window_builds_the_profile_page_and_account_card(qt_app, isolated_store)
         # La identidad vive sólo en la página (R-5e9c1d87): no hay tarjeta
         # compacta duplicada en el sidebar ni apilada sobre el perfil.
         assert win.github_card is None
+        win.page_config
         panel = win.settings_panel
         assert "account" in panel._cards
         assert panel.widgets["conf_account_status"].text() == i18n.tr(

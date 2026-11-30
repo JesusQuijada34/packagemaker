@@ -79,6 +79,7 @@ def test_apply_ui_language_still_fixes_a_real_language_change(window):
     import lib.i18n as i18n
 
     try:
+        window.page_about  # construida en español antes de cambiar de idioma
         i18n.i18n.load_translation("en")
         window.apply_ui_language()
         texts = [w.text() for w in window.findChildren(QLabel)]

@@ -94,6 +94,7 @@ def test_build_tab_forces_explicit_engine_choice(qapp):
 
     win = pm.PackageTodoGUI()
     try:
+        win.page_build  # la página se construye al abrirla (R-6d1e4a83)
         ids = [win.engine_combo.itemData(i) for i in range(win.engine_combo.count())]
         assert ids == ["blindcube", "flatcube"]
         # BlindCube v2 (estándar) va preseleccionado; el combo nunca queda vacío.

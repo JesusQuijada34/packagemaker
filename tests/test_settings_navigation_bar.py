@@ -56,6 +56,7 @@ def window(qt_app, isolated_store):
     import packagemaker as pm
 
     win = pm.PackageTodoGUI()
+    win.page_config  # las páginas se construyen al abrirlas (R-6d1e4a83)
     yield win
     win.close()
     qt_app.processEvents()

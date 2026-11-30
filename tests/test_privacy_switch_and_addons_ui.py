@@ -48,6 +48,7 @@ def window(qt_app, isolated_store):
     import packagemaker as pm
 
     win = pm.PackageTodoGUI()
+    win.page_config  # las páginas se construyen al abrirlas (R-6d1e4a83)
     yield win
     win.close()
     qt_app.processEvents()
@@ -74,6 +75,7 @@ def test_switch_reflects_stored_value(qt_app, isolated_store):
 
     win = pm.PackageTodoGUI()
     try:
+        win.page_config
         assert not win.conf_telemetry.isChecked()
     finally:
         win.close()
@@ -100,8 +102,13 @@ def test_privacy_card_is_registered(window):
 def test_pages_follow_addon_order(window):
     ids = [addon.id for addon in window._addons]
     assert window.stack.count() == len(ids)
+    # Sólo la primera página se construye al arrancar; el resto ocupa su hueco
+    # en el stack y se crea al abrirla (R-6d1e4a83).
+    assert "page_create" in window.__dict__
     for index, addon_id in enumerate(ids):
+        window.switch_page(index)
         assert window.stack.widget(index) is getattr(window, f"page_{addon_id}")
+        assert window.stack.count() == len(ids)
 
 
 def test_buttons_exist_per_addon(window):
@@ -304,6 +311,7 @@ def test_telemetry_url_is_reloaded_into_the_form(qt_app, isolated_store):
 
     win = pm.PackageTodoGUI()
     try:
+        win.page_config
         assert win.conf_telemetry_url.text() == "https://mio.example.com/x"
     finally:
         win.close()
@@ -374,6 +382,7 @@ def test_closed_window_does_not_write_into_the_next_store(qt_app, tmp_path):
     pm_data._store = first
     try:
         win = pm.PackageTodoGUI()
+        win.page_config
         win.conf_base_dir.setText(str(tmp_path / "ajena"))
         win.close()
         qt_app.processEvents()
@@ -405,6 +414,7 @@ def test_pending_change_is_saved_on_close(qt_app, tmp_path):
     pm_data._store = store
     try:
         win = pm.PackageTodoGUI()
+        win.page_config
         win.conf_base_dir.setText(str(tmp_path / "nuevo"))
         win.close()
         qt_app.processEvents()

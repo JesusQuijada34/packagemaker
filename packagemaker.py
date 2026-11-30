@@ -1003,16 +1003,21 @@ class PackageTodoGUI(QMainWindow):
         self.last_theme_mode = system_theme_mode()
         self.apply_theme()
 
-        # Pages: cada addon construye la suya. Un addon que falla no debe
-        # impedir abrir la ventana, así que se sustituye por un aviso.
-        for addon, _button in self._sidebar_items:
-            try:
-                page = addon.build(self)
-            except Exception as exc:
-                print(f"[PackageMaker] addon '{addon.id}' no se pudo construir: {exc}")
-                page = self._addon_error_page(addon, exc)
-            setattr(self, f"page_{addon.id}", page)
-            self.stack.addWidget(page)
+        # Pages: cada addon construye la suya. Sólo la primera se crea al
+        # arrancar; el resto queda en un hueco del stack y se construye la
+        # primera vez que se abre (o cuando alguien pide ``page_<id>``). Crear
+        # las nueve páginas era el tramo más caro de «ventana» en un equipo de
+        # 2 núcleos: 4,69 s de 14,76 s (R-6d1e4a83, issue #29).
+        self._page_addons = {addon.id: addon for addon, _button in self._sidebar_items}
+        self._page_placeholders = {}
+        for index, (addon, _button) in enumerate(self._sidebar_items):
+            if index == 0:
+                self._build_page(addon.id)
+                continue
+            placeholder = QWidget()
+            placeholder.setObjectName(f"PagePlaceholder_{addon.id}")
+            self.stack.addWidget(placeholder)
+            self._page_placeholders[addon.id] = placeholder
 
         # Cada página lleva su descripción desde el principio: si sólo se
         # rellenara al cambiar de página, la primera visita mostraría la barra
@@ -1020,9 +1025,6 @@ class PackageTodoGUI(QMainWindow):
         for index, (addon, _button) in enumerate(self._sidebar_items):
             self._apply_page_description(addon, index)
         self._startup_mark("ventana_paginas")
-
-        self.page_report = getattr(self, "page_report", None)
-        self.report_page = self.page_report
 
         self.content_layout.addWidget(self.stack)
         self.v_layout.addWidget(self.content_container)
@@ -1088,6 +1090,46 @@ class PackageTodoGUI(QMainWindow):
         i18n.register_ui_refresh(self.apply_ui_language)
         self._start_patch_watch()
         self._install_patch_timer()
+
+    def __getattr__(self, name):
+        """Construye la página diferida ``page_<id>`` la primera vez que se pide.
+
+        ``switch_page`` la crea al abrirla; este acceso cubre a los tests y al
+        código que consulta una página sin pasar por el sidebar.
+        """
+        if name == "report_page":
+            return self._build_page("report")
+        if name.startswith("page_"):
+            addon_id = name[len("page_"):]
+            if addon_id in self.__dict__.get("_page_addons", {}):
+                return self._build_page(addon_id)
+        raise AttributeError(name)
+
+    def _build_page(self, addon_id: str):
+        """Construye la página de *addon_id* y la coloca en su hueco del stack."""
+        existing = self.__dict__.get(f"page_{addon_id}")
+        if existing is not None:
+            return existing
+        addon = self.__dict__.get("_page_addons", {}).get(addon_id)
+        if addon is None:
+            return None
+        index = getattr(self, "_addon_index", {}).get(addon_id, self.stack.count())
+        try:
+            page = addon.build(self)
+        except Exception as exc:
+            print(f"[PackageMaker] addon '{addon.id}' no se pudo construir: {exc}")
+            page = self._addon_error_page(addon, exc)
+        setattr(self, f"page_{addon.id}", page)
+        placeholder = self._page_placeholders.pop(addon_id, None)
+        self.stack.insertWidget(index, page)
+        if placeholder is not None:
+            self.stack.removeWidget(placeholder)
+            placeholder.deleteLater()
+        if addon.id == "report":
+            self.page_report = page
+            self.report_page = page
+        self._apply_page_description(addon, index)
+        return page
 
     # --- Vigilancia de parches (Q-013/F-006, primera etapa) --------------
     def _install_patch_timer(self) -> None:
@@ -1183,7 +1225,7 @@ class PackageTodoGUI(QMainWindow):
 
     def _on_aide_settings_changed(self) -> None:
         """La tarjeta Configuración → AIDE y la página AIDE comparten ajustes."""
-        page = getattr(self, "page_aide", None)
+        page = self.__dict__.get("page_aide")
         refresh = getattr(page, "refresh_settings", None)
         if callable(refresh):
             refresh()
@@ -1236,13 +1278,15 @@ class PackageTodoGUI(QMainWindow):
         # Los textos que no son ``tr()`` directo (ítems de combo, placeholders
         # construidos a mano) los reaplica la propia página.
         for name in ("report_page", "page_help", "page_profile", "page_aide"):
-            page = getattr(self, name, None)
+            page = self.__dict__.get(name)
             if page is not None and hasattr(page, "retranslate"):
                 page.retranslate()
         self._tree_language = i18n.get_current_lang()
 
     def _apply_page_description(self, addon, index: int = 0) -> None:
-        page = getattr(self, f"page_{addon.id}", None)
+        # Sólo las páginas ya construidas tienen barra de acciones: pedirla
+        # con ``getattr`` construiría las diferidas durante el arranque.
+        page = self.__dict__.get(f"page_{addon.id}")
         bar = getattr(page, "_pm_action_bar", None)
         if bar is None:
             return
@@ -1416,7 +1460,7 @@ class PackageTodoGUI(QMainWindow):
 
     def _refresh_github_card(self) -> None:
         """Refresca la página Perfil y la tarjeta de cuenta de Configuración."""
-        page = getattr(self, "page_profile", None)
+        page = self.__dict__.get("page_profile")
         if page is not None:
             page.refresh()
         panel = getattr(self, "settings_panel", None)
@@ -1648,6 +1692,11 @@ class PackageTodoGUI(QMainWindow):
         """
         if getattr(self, "_landing_active", False):
             return
+        items = getattr(self, "_sidebar_items", [])
+        if 0 <= index < len(items):
+            # La página se construye aquí, antes de mostrarla: el stack sólo
+            # guarda un hueco hasta la primera visita (R-6d1e4a83).
+            self._build_page(items[index][0].id)
         self.update_sidebar_description(index)
         current_widget = self.stack.currentWidget()
         next_widget = self.stack.widget(index)

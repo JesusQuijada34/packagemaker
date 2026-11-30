@@ -45,6 +45,7 @@ def window(qapp, isolated_store):
     import packagemaker as pm
 
     win = pm.PackageTodoGUI()
+    win.page_config  # las páginas se construyen al abrirlas (R-6d1e4a83)
     yield win
     win.close()
     qapp.processEvents()
@@ -179,6 +180,7 @@ class TestSettingsAutosave:
         assert personalization_calls == []
 
     def test_engine_choice_survives_an_autosave(self, window):
+        window.page_build  # la página se construye al abrirla (R-6d1e4a83)
         index = window.engine_combo.findData("flatcube")
         assert index >= 0
         window.engine_combo.setCurrentIndex(index)
