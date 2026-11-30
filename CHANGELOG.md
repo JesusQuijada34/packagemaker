@@ -8,6 +8,10 @@
   cuenta. Solo los cambios de engine y las acciones irreversibles fuera de
   `main` usan `CONFIRM.MD`.
 - La purga de bugs resueltos es obligatoria en la fase 5 de cada ciclo.
+- Nueva automatización «respuesta inmediata a issues»: se dispara con
+  `issues.opened` y `issue_comment.created`, responde en el acto y arregla
+  bugs reproducibles. Sus comentarios llevan `<!-- openhands-reply -->` para
+  no retroalimentarse; ignora los issues `telegram` y `openhands-created`.
 
 ## 2026-11-30 — centésimo segundo ciclo
 
