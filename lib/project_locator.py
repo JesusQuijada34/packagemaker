@@ -14,6 +14,7 @@ un proyecto cuyos metadatos son precisamente los que están mal.
 
 from __future__ import annotations
 
+import re
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
@@ -90,35 +91,110 @@ def _identity(path: Path, meta: Dict[str, str]) -> Tuple[str, str]:
     return meta.get("publisher", ""), meta.get("app", "")
 
 
+def _norm_publisher(value) -> str:
+    try:
+        return ProjectNameFormatter.normalize_publisher(str(value or "")).lower()
+    except ValueError:
+        return str(value or "").strip().lower()
+
+
+def _norm_app(value) -> str:
+    try:
+        return ProjectNameFormatter.normalize_app_id(str(value or ""))
+    except ValueError:
+        return str(value or "").strip().lower()
+
+
+def _norm_platform(value) -> str:
+    try:
+        return ProjectNameFormatter.normalize_platform(str(value or ""))
+    except ValueError:
+        return str(value or "").strip().lower()
+
+
+def _version_key(value) -> Tuple[int, ...]:
+    """Clave numérica de la versión: ``1.0`` y ``1.0.0`` son la misma."""
+    key = [int(number) for number in re.findall(r"\d+", str(value or ""))]
+    while key and key[-1] == 0:
+        key.pop()
+    return tuple(key)
+
+
+def _matches_fields(
+    meta: Dict[str, str],
+    publisher: Optional[str],
+    app_id: Optional[str],
+    platform: Optional[str],
+) -> bool:
+    if app_id and _norm_app(meta.get("app")) != _norm_app(app_id):
+        return False
+    if publisher and _norm_publisher(meta.get("publisher")) != _norm_publisher(publisher):
+        return False
+    if platform and _norm_platform(meta.get("platform")) != _norm_platform(platform):
+        return False
+    return True
+
+
+def _matches_folder(
+    path: Path,
+    meta: Dict[str, str],
+    publisher: Optional[str],
+    app_id: Optional[str],
+    platform: Optional[str],
+) -> bool:
+    project_publisher, project_app = _identity(path, meta)
+    if app_id and _norm_app(project_app) != _norm_app(app_id):
+        return False
+    if publisher and _norm_publisher(project_publisher) != _norm_publisher(publisher):
+        return False
+    if platform and _norm_platform(meta.get("platform")) != _norm_platform(platform):
+        return False
+    return True
+
+
 def locate_project(
     base_dir,
     publisher: Optional[str] = None,
     app_id: Optional[str] = None,
     platform: Optional[str] = None,
+    version: Optional[str] = None,
 ) -> Optional[Path]:
     """Devuelve la carpeta del proyecto que mejor coincide con los metadatos.
 
-    La comparación no distingue mayúsculas. Sin ``app_id`` devuelve el proyecto
-    más reciente; ante varios candidatos también gana el más reciente.
+    El rastreo compara primero los campos de ``details.xml`` (publisher, app,
+    plataforma y versión), como hacía la 3.2.6; el nombre de la carpeta queda
+    como respaldo para reparar proyectos con metadatos antiguos. La comparación
+    no distingue mayúsculas y acepta los alias de plataforma.
+
+    Con ``version`` gana el proyecto de esa versión; si ninguno la declara, o no
+    se pide versión, gana el más reciente.
     """
-    candidates = []
-    for path, meta in iter_projects(base_dir):
-        project_publisher, project_app = _identity(path, meta)
-        if app_id and project_app.lower() != str(app_id).lower():
-            continue
-        if publisher and project_publisher.lower() != str(publisher).lower():
-            continue
-        if platform and meta.get("platform", "").lower() != str(platform).lower():
-            continue
+    projects = iter_projects(base_dir)
+    candidates = [
+        (path, meta) for path, meta in projects
+        if _matches_fields(meta, publisher, app_id, platform)
+    ]
+    if not candidates:
+        candidates = [
+            (path, meta) for path, meta in projects
+            if _matches_folder(path, meta, publisher, app_id, platform)
+        ]
+    if not candidates:
+        return None
+
+    wanted_version = _version_key(version) if version else None
+
+    def rank(item: Tuple[Path, Dict[str, str]]):
+        path, meta = item
         try:
             mtime = path.stat().st_mtime
         except OSError:
             mtime = 0
-        candidates.append((mtime, path))
-    if not candidates:
-        return None
-    candidates.sort(key=lambda item: item[0], reverse=True)
-    return candidates[0][1]
+        version_hit = bool(wanted_version) and _version_key(meta.get("version")) == wanted_version
+        return (version_hit, mtime)
+
+    candidates.sort(key=rank, reverse=True)
+    return candidates[0][0]
 
 
 def describe_available(base_dir) -> str:

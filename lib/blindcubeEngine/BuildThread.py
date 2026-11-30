@@ -1195,6 +1195,7 @@ class BuildThread(QThread):
         self.hardening = list(hardening) if hardening else []
         self.env_payload = dict(env_payload) if env_payload else {}
         self.preflight = preflight
+        self.repo_path = None
 
     def run(self):
         if self.custom_path:
@@ -1218,7 +1219,10 @@ class BuildThread(QThread):
             # reconstruirlo a mano no coincide con el proyecto real: se localiza
             # leyendo los metadatos de cada candidato.
             repo_path = locate_project(
-                base_dir, publisher=self.empresa, app_id=self.nombre
+                base_dir,
+                publisher=self.empresa,
+                app_id=self.nombre,
+                version=self.version,
             )
             if repo_path is None:
                 self.error.emit(
@@ -1231,6 +1235,7 @@ class BuildThread(QThread):
                 return
         # BlindCube ejecuta las pruebas previas (sintaxis + arranque offscreen)
         # y detiene el empaquetado si el proyecto no arranca.
+        self.repo_path = repo_path
         if self.preflight:
             from lib.blindcubeEngine.build_preflight import run_preflight
 

@@ -1,0 +1,182 @@
+# -*- coding: utf-8 -*-
+"""Q-037: rastreo de proyectos por los campos de ``details.xml``.
+
+El reporte del issue #26 pide el método de la 3.2.6, que armaba el nombre
+canónico y comparaba los datos del proyecto con los campos guardados. Aquí se
+fija ese comportamiento: los campos mandan sobre el nombre de la carpeta, la
+versión elige entre proyectos hermanos y los alias de plataforma se aceptan.
+"""
+
+import os
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+
+
+DETAILS_TEMPLATE = """<?xml version="1.0" encoding="utf-8"?>
+<app>
+  <publisher>{publisher}</publisher>
+  <app>{app}</app>
+  <name>{app}</name>
+  <version>{version}</version>
+  <platform>{platform}</platform>
+  <author>Autor</author>
+</app>
+"""
+
+
+def _write_project(base, folder, *, publisher, app, version, platform, mtime=None):
+    project = base / folder
+    project.mkdir(parents=True, exist_ok=True)
+    (project / "details.xml").write_text(
+        DETAILS_TEMPLATE.format(
+            publisher=publisher, app=app, version=version, platform=platform
+        ),
+        encoding="utf-8",
+    )
+    if mtime is not None:
+        os.utime(project / "details.xml", (mtime, mtime))
+    return project
+
+
+class FieldTrackingTests(unittest.TestCase):
+    def test_fields_win_over_folder_name(self):
+        from lib.project_locator import locate_project
+
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            _write_project(
+                base, "Influent.demo.v1.0-26.05-20.13-AlphaCube",
+                publisher="Influent", app="otra", version="1.0", platform="AlphaCube",
+            )
+            by_fields = _write_project(
+                base, "Influent.otra.v1.0-26.05-20.13-AlphaCube",
+                publisher="Influent", app="demo", version="1.0", platform="AlphaCube",
+            )
+            found = locate_project(base, publisher="Influent", app_id="demo")
+            self.assertEqual(found, by_fields)
+
+    def test_folder_name_still_repairs_wrong_fields(self):
+        from lib.project_locator import locate_project
+
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            project = _write_project(
+                base, "Influent.demo.v1.0-26.05-20.13-AlphaCube",
+                publisher="Influent", app="vieja", version="1.0", platform="AlphaCube",
+            )
+            found = locate_project(base, publisher="Influent", app_id="demo")
+            self.assertEqual(found, project)
+
+    def test_platform_aliases_match_the_fields(self):
+        from lib.project_locator import locate_project
+
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            project = _write_project(
+                base, "Influent.demo.v1.0-26.05-20.13-Danenone",
+                publisher="Influent", app="demo", version="1.0", platform="Danenone",
+            )
+            self.assertEqual(
+                locate_project(base, publisher="Influent", app_id="demo", platform="Linux"),
+                project,
+            )
+            self.assertEqual(
+                locate_project(base, publisher="Influent", app_id="demo", platform="Windows"),
+                None,
+            )
+
+
+class VersionTrackingTests(unittest.TestCase):
+    def _siblings(self, base):
+        older = _write_project(
+            base, "Influent.demo.v2.0-26.01-10.00-AlphaCube",
+            publisher="Influent", app="demo", version="2.0", platform="AlphaCube",
+            mtime=1_700_000_000,
+        )
+        newer = _write_project(
+            base, "Influent.demo.v1.0-26.05-20.13-AlphaCube",
+            publisher="Influent", app="demo", version="1.0", platform="AlphaCube",
+            mtime=1_800_000_000,
+        )
+        return older, newer
+
+    def test_version_selects_the_requested_project(self):
+        from lib.project_locator import locate_project
+
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            older, _newer = self._siblings(base)
+            found = locate_project(
+                base, publisher="Influent", app_id="demo", version="2.0"
+            )
+            self.assertEqual(found, older)
+
+    def test_version_ignores_trailing_zero_components(self):
+        from lib.project_locator import locate_project
+
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            older, _newer = self._siblings(base)
+            found = locate_project(
+                base, publisher="Influent", app_id="demo", version="2.0.0"
+            )
+            self.assertEqual(found, older)
+
+    def test_unknown_version_falls_back_to_the_newest(self):
+        from lib.project_locator import locate_project
+
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            _older, newer = self._siblings(base)
+            found = locate_project(
+                base, publisher="Influent", app_id="demo", version="9.9"
+            )
+            self.assertEqual(found, newer)
+
+    def test_without_version_the_newest_wins(self):
+        from lib.project_locator import locate_project
+
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            _older, newer = self._siblings(base)
+            self.assertEqual(
+                locate_project(base, publisher="Influent", app_id="demo"), newer
+            )
+
+
+class BuildThreadVersionWiringTests(unittest.TestCase):
+    def test_build_thread_tracks_the_requested_version(self):
+        from lib.blindcubeEngine.BuildThread import BuildThread
+
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            older = _write_project(
+                base, "Influent.demo.v2.0-26.01-10.00-AlphaCube",
+                publisher="Influent", app="demo", version="2.0", platform="AlphaCube",
+                mtime=1_700_000_000,
+            )
+            _write_project(
+                base, "Influent.demo.v1.0-26.05-20.13-AlphaCube",
+                publisher="Influent", app="demo", version="1.0", platform="AlphaCube",
+                mtime=1_800_000_000,
+            )
+            thread = BuildThread(
+                empresa="Influent",
+                nombre="demo",
+                version="2.0",
+                plataforma="AlphaCube",
+                base_dir=base,
+                preflight=False,
+            )
+            thread.run()
+            self.assertEqual(Path(thread.repo_path).resolve(), older.resolve())
+
+
+if __name__ == "__main__":
+    unittest.main()

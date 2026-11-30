@@ -1626,7 +1626,9 @@ def handle_cli_action(action, data, gui_class, compact=False, shell_mode=False, 
         # carpeta: con ``demo`` y ``demo2`` el prefijo elegía el proyecto
         # equivocado. ``locate_project`` compara publisher/app exactos y, si la
         # carpeta base no existe, devuelve None en lugar de reventar.
-        project_path = locate_project(base_path, publisher=publisher, app_id=app_id)
+        project_path = locate_project(
+            base_path, publisher=publisher, app_id=app_id, version=version_base
+        )
         
         if not project_path:
             print(f"[ERROR] No se encontró proyecto que coincida con {publisher}.{app_id} en {base_path}")
@@ -1858,7 +1860,9 @@ def handle_cli_action(action, data, gui_class, compact=False, shell_mode=False, 
         # carpeta: con ``demo`` y ``demo2`` el prefijo elegía el proyecto
         # equivocado. ``locate_project`` compara publisher/app exactos y, si la
         # carpeta base no existe, devuelve None en lugar de reventar.
-        project_path = locate_project(base_path, publisher=publisher, app_id=app_id)
+        project_path = locate_project(
+            base_path, publisher=publisher, app_id=app_id, version=version_base
+        )
         
         if not project_path:
             print(f"[ERROR] No se encontró proyecto que coincida con {publisher}.{app_id} en {base_path}")
