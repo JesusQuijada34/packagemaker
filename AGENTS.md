@@ -101,6 +101,12 @@ Repo: `https://github.com/JesusQuijada34/packagemaker.git`, rama de trabajo `mai
   backend embebido. La tarjeta Configuración → Red (`network_mode` en
   `data/pm.data`) elige «sin restricción» (aislado) o «uso medido» (embebido,
   sin descargas). `PM_BUILD_ISOLATION=0` lo desactiva (`tests/conftest.py`).
+- `packagemaker.py` — las páginas se construyen **bajo demanda**: al arrancar
+  sólo se crea la primera y el resto ocupa un hueco `PagePlaceholder_<id>` en el
+  `QStackedWidget`; `switch_page()` o el acceso a `page_<id>` la construyen y la
+  colocan en su índice (R-6d1e4a83, issue #29). Las consultas internas del
+  arranque usan `self.__dict__.get("page_…")`/`settings_panel` para no
+  construirlas sin querer; `report_page` sigue siendo un alias válido.
 - `lib/page_action_bar.py` — barra de acciones superior estilo macOS compartida
   por las 5 páginas (`install_page_action_bar`/`make_action_button`). Cada
   página instala la suya; no reutilices nombres de atributo entre páginas

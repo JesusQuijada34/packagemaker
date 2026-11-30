@@ -1,3 +1,40 @@
+## 2026-11-30 — El arranque construye sólo la página que se ve (R-6d1e4a83, issues #19, #29 y #30)
+
+Reportado por **JesusQuijada34** en los
+[issues #19](https://github.com/JesusQuijada34/packagemaker/issues/19),
+[#29](https://github.com/JesusQuijada34/packagemaker/issues/29) y
+[#30](https://github.com/JesusQuijada34/packagemaker/issues/30), reportes
+automáticos `StartupLag`. Commit `e8c4e19`. Es una mejora de rendimiento de la
+interfaz, sin cambio de comportamiento del motor, así que se publica sin
+confirmación.
+
+- **Qué pasaba.** El issue #29 trae el desglose de Windows: de los 14,76 s de
+  arranque, `ventana: páginas` costaba **4,69 s** y era el tramo mayor. La
+  ventana construía las nueve páginas de golpe aunque sólo se viera la primera.
+- **Solución.** `PackageTodoGUI` construye sólo la primera página (`create`); el
+  resto ocupa un hueco en el `QStackedWidget` (`PagePlaceholder_<id>`) y se crea
+  al abrirlo con `switch_page()` o al pedir su atributo `page_<id>`
+  (`__getattr__`), que sustituye el hueco en su mismo índice. Las consultas
+  internas del arranque (`apply_theme`, `apply_ui_language`,
+  `_refresh_github_card`, `_on_aide_settings_changed`) miran `self.__dict__`
+  para no construir páginas de más; `report_page` sigue siendo un alias válido.
+- **Medido en offscreen (mediana de 6 arranques, mismo equipo).**
+  `ventana: páginas` 0,131 s → **0,021 s** (−84 %), `ventana: tema`
+  0,098 s → **0,006 s** (−94 %, hay 382 widgets menos que pulir) y la
+  construcción total de la ventana 0,273 s → **0,070 s** (−74 %).
+- **Verificación.** `tests/test_lazy_pages_startup.py` (6 casos; tres fallan con
+  el código anterior) fija el contrato: sólo se construye la primera página, el
+  stack conserva el orden, abrir una página la coloca en su índice, el acceso
+  por atributo la construye y `apply_ui_language()` no construye las diferidas.
+  Las pruebas que tocan widgets de una página ahora la abren antes
+  (`window.page_config`, `window.page_build`, `window.page_about`). Suite
+  completa: 1.626 casos y 1 omitido; `pyflakes` y `py_compile` limpios.
+- **Alcance.** `packagemaker.py` y sus pruebas. No toca compilación,
+  empaquetado, blindaje ni el motor.
+- **Sigue abierto.** El issue #29 mantiene el seguimiento: el próximo reporte
+  `StartupLag` dirá cuánto baja `ventana` en el equipo de 2 núcleos. El caso
+  pasa a `docs/bugs_en_observacion.md` hasta confirmarlo.
+
 ## 2026-11-30 — El arranque deja de retraducir la interfaz y de compilar plantillas de más (R-6d1e4a83, issues #19, #29 y #30)
 
 Reportado por **JesusQuijada34** en los

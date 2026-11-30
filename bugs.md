@@ -1,11 +1,12 @@
 # Cola de bugs y reportes — Influent Package Maker
 
-Última actualización: 2026-11-30 (ciclo 105: se publica en `main` una nueva
-mitigación de **R-6d1e4a83** para los issues **#19**, **#29** y **#30** —el
-arranque ya no retraduce el árbol cuando el idioma no cambió y las plantillas
-de i18n se compilan bajo demanda—; el bug sigue abierto por el tramo
-`ventana: páginas`. Siguen abiertos **R-7e3a1b95** (bloqueado por Q-032) y
-**R-7c4b9e36** (bloqueado por la 3.2.6).
+Última actualización: 2026-11-30 (ciclo 106: se publica en `main` la
+mitigación final de **R-6d1e4a83** para los issues **#19**, **#29** y **#30**:
+el arranque construye sólo la página que se ve y las demás se crean al abrirlas,
+así que el tramo `ventana: páginas` (4,69 s en el equipo del reporte) deja de
+pagar las nueve páginas. El caso pasa a `docs/bugs_en_observacion.md` hasta que
+el próximo reporte `StartupLag` lo confirme. Siguen abiertos **R-7e3a1b95**
+(bloqueado por Q-032) y **R-7c4b9e36** (bloqueado por la 3.2.6).
 Fuente: [issue #4 — Backlog de Reportes Técnicos](https://github.com/JesusQuijada34/packagemaker/issues/4),
 [issue #11](https://github.com/JesusQuijada34/packagemaker/issues/11),
 [issue #13](https://github.com/JesusQuijada34/packagemaker/issues/13),
@@ -25,7 +26,6 @@ viven en `CONFIRM.MD`, que es la única autoridad para responderlas.
 | ID | Tipo | Prioridad | Estado |
 |---|---|---|---|
 | R-7e3a1b95 | Bug — el splash no aparece primero: la ventana se pinta antes (issue #17) | Alta | Bloqueado: orden de Q-032; falta captura de Windows |
-| R-6d1e4a83 | Bug — arranque con tirones: la fase «ventana» consume la mayor parte (issues #19, #29 y #30) | Alta | Mitigado en parte (ciclo 105: i18n sin retraducción redundante ni compilación masiva); falta `ventana: páginas` |
 | R-3c8e4b72 | Mejora — faltan ajustes en Configuración | Baja | Pendiente (mejora sin pregunta) |
 | R-7c4b9e36 | Cambio de engine — método de compilación y rastreo de la 3.2.6 (issue #26) | Alta | Q-037 aprueba sólo el rastreo por fields; bloqueado sin la 3.2.6 |
 | R-9a4e2c83 | Cambio de engine — GitHub y CloudCube (issue #11) | Media | Aprobado Q-023; pendiente de implementación |
@@ -34,16 +34,16 @@ viven en `CONFIRM.MD`, que es la única autoridad para responderlas.
 | R-9c3f5a28 | Cambio de engine — librería de paneles y pestañas (issue #14) | Media | Aprobado Q-028; pendiente de implementación |
 | R-3b7e2d94 | Cambio de engine — addons en `lib/addons/` y DLL (issue #14) | Media | Aprobado Q-031; pendiente de implementación |
 
-**9 entradas en la cola**: 2 bugs (R-6d1e4a83 mitigado en parte y R-7e3a1b95
-bloqueado por la coreografía de Q-032), 1 mejora y 6 cambios de engine (5
-aprobados y pendientes, más R-7c4b9e36, que sólo tiene aprobado el rastreo por
-fields). En el ciclo 105 se publica una nueva mitigación de R-6d1e4a83 (commit
-`3b5b213`): la fase `idioma de la interfaz` deja de recorrer el árbol y de
-compilar las 2.129 plantillas de golpe. En el ciclo 104 se archivó R-0b8d2c47
-(issue #27) tras publicar el README con capturas e instalación; en el ciclo 103
-se archivaron R-4f1c8d27 y R-8a3d6e15 (issue #28) tras publicarlas en `main`.
-R-2f9b7c14 sigue en observación por ser de prioridad alta y R-6d1e4a83 sigue
-abierto.
+**8 entradas en la cola**: 1 bug (R-7e3a1b95, bloqueado por la coreografía de
+Q-032), 1 mejora y 6 cambios de engine (5 aprobados y pendientes, más
+R-7c4b9e36, que sólo tiene aprobado el rastreo por fields). En el ciclo 106 se
+publica la mitigación que cierra el tramo que faltaba de R-6d1e4a83 (commit
+`e8c4e19`): el arranque construye sólo la primera página y las demás se crean al
+abrirlas. El caso pasa a `docs/bugs_en_observacion.md` y el issue #29 queda
+abierto hasta que el próximo reporte `StartupLag` lo confirme. En el ciclo 105 se
+publicó la mitigación de la fase «idioma de la interfaz» (`3b5b213`) y en el 104
+se archivó R-0b8d2c47 (issue #27) tras publicar el README con capturas e
+instalación; en el ciclo 103 se archivaron R-4f1c8d27 y R-8a3d6e15 (issue #28).
 Q-013 sigue «aplicada en parte»: la consulta y el aviso de parches ya están en
 `main`; la descarga y la aplicación siguen pendientes.
 Siguen archivados Q-029 (AIDE en Configuración), Q-030 (perfil como extensión),
@@ -91,75 +91,6 @@ clic diferido de la titlebar) y Q-036 A (superficie y texto de las pestañas).
   ciclo 84.
 - **Solución aplicada:** ninguna todavía (no se toca sin evidencia).
 - **Commit / fecha de resolución:** —
-
-### R-6d1e4a83 — Arranque con tirones: la fase «ventana» consume la mayor parte (issues #19, #29 y #30)
-
-- **Usuario:** JesusQuijada34 (issues #19, #29 y #30, reportes automáticos
-  `StartupLag`).
-- **Fecha del reporte:** 2026-11-28 (#19) y 2026-11-30 (#29 y #30).
-- **Prioridad:** Alta.
-- **Descripción:** el arranque tarda en dejar lista la interfaz en un equipo de
-  2 núcleos con Windows 10. El issue #29 llega con el desglose interno que
-  faltaba desde el ciclo 84: interfaz lista en **14,76 s** (commit `9868121`),
-  con `ventana: páginas` **4,69 s**, `ventana: tema` **4,16 s**, `idioma de la
-  interfaz` 2,20 s, `fuente` 1,23 s, `mostrar` 0,81 s, `compuerta` 0,66 s y
-  `ventana: landing` 0,21 s. El issue #30 (commit `34b5b35`, anterior al
-  desglose) reporta 13,58 s con `ventana` 8,21 s e `idioma_ui` 2,87 s.
-- **Reproducción:** los tiempos de Linux/offscreen no son comparables (aquí la
-  ventana tarda ~0,5 s). Se perfila la construcción por fases y con `cProfile`.
-- **Evidencia y causa parcial (ciclo 84, medido en offscreen con cProfile e
-  instrumentación):**
-  1. **i18n cuadrático.** `_lookup_key()` aplanaba el catálogo completo en cada
-     `tr()` (y otra vez el de `es` de respaldo): **24.816 aplanados** durante
-     construcción + `apply_ui_language` en este equipo (566 consultas). Cada
-     `tr()` pagaba O(n) sobre ~1.000 claves.
-  2. **QSS releídos del disco.** `qss_loader.read_qss_file()` abría el fichero
-     en cada llamada, sin caché: 97 lecturas por ventana. En Windows con
-     antivirus cada apertura cuesta más.
-  3. **`git rev-parse` en bucle.** El panel Reportes llama a
-     `collect_environment()` al construirse y en cada refresco; cada llamada
-     lanzaba un subproceso `git` (timeout de 3 s). En Windows el arranque de un
-     proceso se nota.
-  4. Desglose interno añadido: `ventana_paginas`, `ventana_tema` y
-     `ventana_landing`. En offscreen el tramo dominante es `ventana_tema`
-     (0,234 s de 0,475 s), que es el pulido de Qt y depende del equipo.
-- **Evidencia del ciclo 102 (issue #29, Windows, commit `9868121`):** el tramo
-  `ventana: tema` (4,16 s) era el tema aplicado **después** de crear las ocho
-  páginas: cada hoja del armazón (`packagemaker_010`, la superficie del stack y
-  `applyget` sobre el contenido) obligaba a Qt a re-pulir todo el árbol, y
-  `_apply_display_mode_by_name()` añadía otra pasada completa.
-- **Resultado medido (offscreen, mismo equipo):** `ventana_tema` 0,228–0,253 s →
-  0,091–0,119 s (−58 %); `ventana_paginas` (0,162 s) y `ventana_landing` (0,054 s)
-  no cambian; total de construcción 0,73 s → 0,55 s.
-- **Evidencia y corrección del ciclo 105 (issue #29, tramo `idioma de la
-  interfaz`, 2,20 s):** la ventana se construye ya con `tr()` en el idioma
-  activo, pero `main()` llama a `apply_ui_language()` y esa primera llamada
-  recorría y retraducía los ~700 widgets para dejarlos igual. Además,
-  `lib/live_i18n.py` compilaba de golpe las **2.129 plantillas** de los catorce
-  catálogos aunque el texto no fuese una plantilla. Ahora `PackageTodoGUI`
-  recuerda el idioma de construcción (`_tree_language`) y sólo recorre el árbol
-  cuando el idioma cambió; `template_index()` guarda texto y `_template_match()`
-  compila bajo demanda tras descartar con prefijo, sufijo y literal más largo.
-- **Resultado medido (offscreen, mismo equipo):** `apply_ui_language()` 0,162 s
-  → **0,004 s**; un texto cualquiera compila **0** plantillas en vez de 2.129.
-  Prueba `tests/test_startup_i18n_performance.py` (4 casos; dos fallan antes).
-- **Estado:** **mitigado en parte**, sigue pendiente. Queda por atacar
-  `ventana: páginas` (4,69 s en el equipo del reporte), que es construcción de
-  widgets bajo la hoja global. El próximo reporte `StartupLag` dirá cuánto bajan
-  `ventana: tema` (ciclo 102) e `idioma de la interfaz` (ciclo 105).
-- **Solución aplicada (ciclo 102):** `packagemaker.py` instala el tema del
-  armazón antes de construir las páginas y `_apply_display_mode_by_name()`
-  refresca sólo el chrome. Mitigación del ciclo 84: `lib/i18n.py`
-  (`_flat_catalog` con invalidación por identidad del catálogo),
-  `lib/qss_loader.py` (`_TEXT_CACHE` por mtime y tamaño),
-  `lib/report_telemetry.py` (`_git_commit_cache`) y
-  `lib/startup_timing.py` + `packagemaker.py` (desglose de la fase «ventana»).
-- **Solución aplicada (ciclo 105):** `lib/live_i18n.py` (plantillas como texto,
-  compilación bajo demanda y guardas baratas) y `packagemaker.py`
-  (`_tree_language` y recorrido sólo al cambiar de idioma).
-- **Commit / fecha de resolución:** — (mitigaciones de los ciclos 102 y 105,
-  commit `3b5b213`; sin cerrar).
-
 
 ## Mejoras pendientes
 
@@ -213,21 +144,31 @@ contexto saneado—; sólo queda trasladar sus campos a Configuración.
 
 ## Periodo de observación y release
 
-- **Cola:** 9 entradas (ver Resumen). R-6d1e4a83 queda **mitigado en parte**
-  en los ciclos 102 y 105: el tema ya no se aplica después de las páginas
-  (`ventana: tema` −58 % en offscreen) y el arranque ya no retraduce el árbol ni
-  compila las 2.129 plantillas (`apply_ui_language()` 0,162 s → 0,004 s). El
-  tramo `ventana: páginas` (4,69 s en el equipo del reporte) sigue siendo el
-  mayor y no se cierra sin atacar la construcción de widgets. R-7e3a1b95 queda
+- **Cola:** 8 entradas (ver Resumen). R-6d1e4a83 queda **corregido en los
+  tramos que se podían medir** (ciclos 102, 105 y 106): el tema ya no se aplica
+  después de las páginas, el arranque no retraduce el árbol ni compila las 2.129
+  plantillas y las páginas se construyen al abrirlas (`ventana: páginas`
+  0,131 s → 0,021 s en offscreen). El caso sale de esta cola y su seguimiento
+  vive en `docs/bugs_en_observacion.md` y en el issue #29, hasta que el próximo
+  reporte `StartupLag` del equipo de 2 núcleos lo confirme. R-7e3a1b95 queda
   **bloqueado** por el orden aprobado en Q-032. R-7c4b9e36 (issue #26) sólo
   tiene aprobado el rastreo por fields y sigue bloqueado sin la 3.2.6.
   R-4d9e2b61 (Q-019) y R-7b2c9e51 (Q-027) siguen en observación tras
-  verificarse con arranques y compilaciones reales. Su seguimiento está en
-  `docs/bugs_en_observacion.md`.
+  verificarse con arranques y compilaciones reales.
 - **Release:** no se prepara todavía. El empaquetado `.iflapp` del propio
   repositorio (`scripts/ci_build.py`) ya funciona con la corrección de
   R-8a3d6e15, pero siguen pendientes cambios de engine de prioridad alta y el
   periodo sin reportes nuevos.
+- **Nuevo en el ciclo 106:** se publica en `main` (commit `e8c4e19`) la
+  mitigación que cierra el tramo que faltaba de **R-6d1e4a83** (issues #19,
+  #29 y #30). El arranque construye sólo la primera página; el resto ocupa un
+  hueco en el `QStackedWidget` y se crea al abrirla con `switch_page()` o al
+  pedir su atributo `page_<id>`. Medido en offscreen (mediana de 6 arranques):
+  `ventana: páginas` 0,131 s → 0,021 s, `ventana: tema` 0,098 s → 0,006 s y la
+  construcción total 0,273 s → 0,070 s. Prueba
+  `tests/test_lazy_pages_startup.py` (6 casos; tres fallan con el código
+  anterior). La suite completa pasa (1.626 casos, 1 omitido) y `pyflakes` queda
+  limpio. El caso pasa a `docs/bugs_en_observacion.md`.
 - **Nuevo en el ciclo 105:** se publica en `main` (commit `3b5b213`) una nueva
   mitigación de **R-6d1e4a83** (issues #19, #29 y #30). `PackageTodoGUI` guarda
   el idioma con el que construyó el árbol y `apply_ui_language()` sólo lo
