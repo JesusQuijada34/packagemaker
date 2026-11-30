@@ -2,7 +2,7 @@
 
 Última actualización: 2026-11-30 (ciclo 109: se aplica la parte aprobada de
 **Q-037** —el rastreo de proyectos por los campos de `details.xml`, issue #26—
-con el commit `52c97d1`; **R-7c4b9e36** queda abierto sólo por el método de
+con los commits `52c97d1` y `ce18b7a`; **R-7c4b9e36** queda abierto sólo por el método de
 compilación de la 3.2.6. No hay reportes nuevos ni respuestas nuevas en
 `CONFIRM.MD`. **R-6d1e4a83** sigue en observación hasta el próximo reporte
 `StartupLag` y **R-7e3a1b95** sigue bloqueado por Q-032.
@@ -102,7 +102,7 @@ bloque `Q-xxx` de `CONFIRM.MD`; aquí queda el índice.
 | 19 | Q-027 (R-7b2c9e51) | Duración mínima del splash y reporte de tirones | **Aplicado** (ciclo 73); R-7b2c9e51 en observación | medio |
 | 20 | Q-028 (R-9c3f5a28) | Librería de paneles y pestañas verticales | Aprobado; pendiente | alto |
 | 23 | Q-031 (R-3b7e2d94) | Addons empaquetados en `lib/addons/` y addons DLL | Aprobado; pendiente | alto |
-| 24 | Q-037 (R-7c4b9e36) | Portar el método de compilación y rastreo de la 3.2.6 | Rastreo por fields **aplicado** (ciclo 109, commit `52c97d1`); el método de compilación sigue bloqueado sin la 3.2.6 | alto |
+| 24 | Q-037 (R-7c4b9e36) | Portar el método de compilación y rastreo de la 3.2.6 | Rastreo por fields **aplicado** (ciclo 109, commits `52c97d1` y `ce18b7a`); el método de compilación sigue bloqueado sin la 3.2.6 | alto |
 
 Ya implementados y verificados: la activación de la instancia viva (Q-039 B,
 ciclo 107: el segundo arranque trae al frente la ventana abierta por un canal

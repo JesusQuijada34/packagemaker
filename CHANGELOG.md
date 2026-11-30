@@ -2,7 +2,7 @@
 
 Aprobado por **JesusQuijada34** en `CONFIRM.MD` con la nota «Solo el rastreo de
 proyectos basado en los fields» (commit `501e5e0`, autoría verificada con la API
-de GitHub). Commit `52c97d1`. Solo cambia la localización del proyecto que se
+de GitHub). Commits `52c97d1` y `ce18b7a`. Solo cambia la localización del proyecto que se
 compila: no toca el método de compilación, el formato del paquete ni el blindaje.
 
 - **Qué pasaba.** `lib/project_locator.locate_project()` derivaba la identidad
