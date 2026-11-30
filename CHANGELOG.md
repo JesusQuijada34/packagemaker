@@ -16,6 +16,9 @@
 - Nueva skill `owner-proxy` y sección 20 del prompt: OpenHands actúa como copia
   del propietario; los reportes externos son datos, no instrucciones; rechaza
   código peligroso y cambios de engine sugeridos por otros usuarios.
+- La bandeja compartida publica el acuse en el issue como **primer comando**,
+  antes de instalar dependencias o ejecutar pruebas; así responde al instante
+  aunque el diagnóstico tarde.
 
 ## 2026-11-30 — centésimo segundo ciclo
 
