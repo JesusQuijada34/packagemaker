@@ -1,6 +1,6 @@
 # Confirmaciones del propietario — Influent Package Maker
 
-- **Última revisión:** 2026-11-30 (centésimo octavo ciclo; sin respuestas nuevas; no hay ninguna pregunta que aplicar. Q-040 sigue anulada por instrucción del propietario: los bugs reproducibles se publican sin confirmación)
+- **Última revisión:** 2026-11-30 (centésimo noveno ciclo; sin respuestas nuevas; no hay ninguna pregunta que aplicar. Q-040 sigue anulada por instrucción del propietario: los bugs reproducibles se publican sin confirmación)
 - **Último commit de `CONFIRM.MD` procesado en este ciclo:** `84d33af`
   (2026-11-30, autor `openhands <openhands@all-hands.dev>`; sólo tocaba la
   cabecera del ciclo 107, sin respuestas nuevas). La última respuesta del
@@ -14,8 +14,9 @@
   `JesusQuijada34`), que marcó Q-032 y ya está aplicada.
 - **Único aprobador:** JesusQuijada34 (GitHub `JesusQuijada34`)
 - **Estado:** **0 preguntas pendientes de respuesta**. Q-040 queda anulada (ver Historial). Queda 1
-  aprobación nueva por implementar (Q-037 —sólo el rastreo de proyectos
-  basado en los fields—) más el backlog ya aprobado en ciclos
+  aprobación a medias por implementar (Q-037 —el rastreo de proyectos basado en
+  los fields ya está en `main` desde el ciclo 109; falta el método de
+  compilación, bloqueado sin la 3.2.6) más el backlog ya aprobado en ciclos
   anteriores: Q-007/F-002, Q-008/F-003 (en parte), Q-011/F-004, Q-012/F-005
   (sólo barra marquee y PushBox desde Q-033), Q-013/F-006 (en parte), Q-020,
   Q-023, Q-024, Q-025, Q-028 y Q-031; Q-014 sigue aplazada por el propietario.
@@ -284,7 +285,7 @@ no respondidas. El detalle técnico de cada punto vive en `bugs.md`
   fallo no se puede reproducir ni comparar. Requiere que el propietario adjunte
   la versión 3.2.6 (o los módulos exactos) y el error observado.
 - **Respuesta del propietario (JesusQuijada34):** `[X, Solo el rastreo de proyectos basado en los fields] SÍ`  `[ ] NO`
-- **Estado:** aprobada **sólo** para el rastreo de proyectos basado en los fields el 2026-11-29 (commit `501e5e0`, autoría verificada con la API de GitHub). Sigue bloqueada: hace falta la versión 3.2.6 o sus módulos de rastreo y una traza del fallo; el método de compilación no se sustituye.
+- **Estado:** aprobada **sólo** para el rastreo de proyectos basado en los fields el 2026-11-29 (commit `501e5e0`, autoría verificada con la API de GitHub). **Aplicada esa parte** en el ciclo 109 (2026-11-30, commit `52c97d1`): `locate_project()` compara primero los campos de `details.xml` (publisher, app, plataforma y versión, con alias y `1.0` == `1.0.0`) y deja el nombre de la carpeta como respaldo; `BuildThread` y el CLI pasan la versión. Verificado con `tests/test_project_locator_fields.py` (8 casos) y la suite completa (1.651 pasan). Sigue bloqueada la otra mitad: hace falta la versión 3.2.6 o sus módulos de rastreo y una traza del fallo; el método de compilación no se sustituye.
 
 ---
 

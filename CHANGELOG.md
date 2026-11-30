@@ -1,3 +1,39 @@
+## 2026-11-30 — Rastreo de proyectos por los campos de `details.xml` (Q-037, issue #26)
+
+Aprobado por **JesusQuijada34** en `CONFIRM.MD` con la nota «Solo el rastreo de
+proyectos basado en los fields» (commit `501e5e0`, autoría verificada con la API
+de GitHub). Commit `52c97d1`. Solo cambia la localización del proyecto que se
+compila: no toca el método de compilación, el formato del paquete ni el blindaje.
+
+- **Qué pasaba.** `lib/project_locator.locate_project()` derivaba la identidad
+  del nombre de la carpeta cuando era canónico y sólo caía a `details.xml` para
+  carpetas antiguas. La versión se leía pero nunca se comparaba, y la plataforma
+  se comparaba en crudo, así que los alias del formulario (`Linux`, `Windows`,
+  `multi`) no coincidían con los campos canónicos. Con dos proyectos del mismo
+  publisher y app en versiones distintas ganaba el más reciente por fecha de
+  modificación, no el pedido.
+- **Solución.** El localizador hace ahora dos pasadas: primero compara los
+  campos de `details.xml` (publisher, app, plataforma y versión), como hacía la
+  3.2.6, y solo si ninguno coincide cae al nombre de la carpeta, que queda como
+  respaldo para reparar proyectos con metadatos malos. Publisher, app y
+  plataforma se normalizan con `ProjectNameFormatter` (alias de plataforma
+  incluidos) y la versión se compara por componentes numéricos, así que `1.0` y
+  `1.0.0` son la misma. Si se pide una versión que ningún proyecto declara, o no
+  se pide versión, gana el más reciente.
+- **Archivos.** `lib/project_locator.py` (`_matches_fields`, `_matches_folder`,
+  `_version_key` y el parámetro `version`), `lib/blindcubeEngine/BuildThread.py`
+  (pasa `self.version` y deja `self.repo_path` para observar qué proyecto se
+  eligió) y `lib/cliHandler.py` (pasa `version_base` en `compile_project` y
+  `buildthis`).
+- **Verificación.** `tests/test_project_locator_fields.py` (8 casos: los campos
+  mandan sobre la carpeta, la carpeta repara campos malos, alias de plataforma,
+  elección por versión, `1.0` == `1.0.0`, respaldo al más reciente y el cableado
+  de `BuildThread`). Seis de los ocho fallan con el código anterior. Suite
+  completa: **1.651 pasan**, 1 omitida y 64 subtests; `pyflakes` y `py_compile`
+  limpios.
+- **Pendiente.** El método de compilación de la 3.2.6 sigue bloqueado: hace
+  falta la versión o los módulos exactos y una traza del fallo.
+
 ## 2026-11-30 — Configuración recupera el color de acento y el modo de ventana (R-3c8e4b72)
 
 Pedido por **JesusQuijada34** en `bugs.txt` («faltan ajustes en Configuración»,

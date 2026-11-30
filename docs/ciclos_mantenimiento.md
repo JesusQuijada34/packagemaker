@@ -1704,3 +1704,48 @@ sigue en observación hasta el próximo `StartupLag`. Queda pendiente probar
 Q-039 B en un ejecutable de Windows. No se prepara release: hay cambios de
 engine aprobados y sin implementar, y no ha pasado el periodo sin reportes
 nuevos.
+
+## Centésimo noveno ciclo — 2026-11-30
+
+**Triaje.** Sin reportes nuevos ni respuestas nuevas en `CONFIRM.MD` (el último
+commit del propietario sigue siendo `501e5e0`). El único bug de la cola
+(R-7e3a1b95) sigue bloqueado por la coreografía de Q-032 y la captura de
+Windows. De los cambios de engine pendientes se elige **Q-037**, cuya única
+parte aprobada —«solo el rastreo de proyectos basado en los fields»— no toca el
+método de compilación, el formato del paquete ni el blindaje, y se puede
+verificar en offscreen. Las otras cinco aprobaciones (Q-023, Q-024, Q-025,
+Q-028, Q-031) son refactorizaciones de alto riesgo y merecen ciclos propios.
+
+**Reproducción y causa raíz.** `lib/project_locator.locate_project()` tomaba la
+identidad del nombre de la carpeta cuando era canónico y sólo leía
+`details.xml` como respaldo; el campo `version` se cargaba pero no se comparaba
+y la plataforma se comparaba en crudo. Con dos proyectos del mismo
+publisher/app en versiones distintas, el build elegía el de fecha de
+modificación más reciente, no el pedido, y un alias de plataforma del formulario
+(`Linux`, `Windows`, `multi`) no coincidía con el valor canónico del campo. Es
+el comportamiento que el propietario describe en el issue #26 y en `bugs.txt`
+(«armaba el nombre completo canónico y buscaba entre las carpetas del proyecto a
+ver si los datos coincidían exactamente»).
+
+**Corrección y pruebas.**
+- `lib/project_locator.py`: `locate_project()` acepta `version` y hace dos
+  pasadas —campos de `details.xml` primero, nombre de carpeta como respaldo—.
+  `_matches_fields()`/`_matches_folder()` normalizan publisher, app y plataforma
+  con `ProjectNameFormatter` (alias incluidos); `_version_key()` compara
+  componentes numéricos, así que `1.0` y `1.0.0` son la misma versión. Sin
+  coincidencia de versión, o sin versión pedida, gana el proyecto más reciente.
+- `lib/blindcubeEngine/BuildThread.py`: pasa `self.version` al localizador y
+  deja el proyecto elegido en `self.repo_path`.
+- `lib/cliHandler.py`: `compile_project` y `buildthis` pasan `version_base`.
+- `tests/test_project_locator_fields.py` (8 casos): los campos mandan sobre la
+  carpeta, la carpeta repara campos malos, alias de plataforma, elección por
+  versión, `1.0` == `1.0.0`, respaldo al más reciente y el cableado de
+  `BuildThread`. Seis fallan con el código anterior.
+- Suite completa: **1.651 pasan**, 1 omitida y 64 subtests; `pyflakes` y
+  `py_compile` limpios.
+
+**Pendiente.** El método de compilación de la 3.2.6 sigue bloqueado: hace falta
+la versión o los módulos exactos y una traza del fallo (Q-037). R-7e3a1b95
+espera la captura de Windows; R-6d1e4a83 sigue en observación hasta el próximo
+`StartupLag`. No se prepara release: quedan cambios de engine aprobados y sin
+implementar y no ha pasado el periodo sin reportes nuevos.

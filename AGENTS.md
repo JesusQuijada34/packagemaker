@@ -115,6 +115,12 @@ Repo: `https://github.com/JesusQuijada34/packagemaker.git`, rama de trabajo `mai
 - `lib/iflapp_format.py` — contenedor `.iflapp` v2 (cabecera en claro con icono
   y `details.xml`, firma HMAC-SHA256). `verify_iflapp()` devuelve clave `"valid"`.
 - `lib/iflapp_reader.py` — `IflappReader` lee cabecera sin descompilar.
+- `lib/project_locator.py` — localiza el proyecto que se compila comparando
+  primero los campos de `details.xml` (publisher, app, plataforma y versión, con
+  alias y `1.0` == `1.0.0`) y dejando el nombre de la carpeta como respaldo para
+  reparar metadatos antiguos. `BuildThread` y el CLI le pasan la versión, así
+  que con varios proyectos del mismo publisher/app se elige el pedido y no el
+  más reciente.
 - `lib/patch_watch.py` — vigilancia de parches (Q-013/F-006, etapa 1): `GET`
   anónimo a `api.github.com` para comparar el último commit de `main` con el
   local (`data/patch_state.json` o `HEAD` de `.git`). Seis estados

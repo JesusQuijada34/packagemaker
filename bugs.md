@@ -1,11 +1,11 @@
 # Cola de bugs y reportes — Influent Package Maker
 
-Última actualización: 2026-11-30 (ciclo 108: se atiende la mejora
-**R-3c8e4b72** —Configuración recupera el color de acento y el modo de
-ventana— y se retira de la cola. No hay reportes nuevos ni respuestas nuevas en
+Última actualización: 2026-11-30 (ciclo 109: se aplica la parte aprobada de
+**Q-037** —el rastreo de proyectos por los campos de `details.xml`, issue #26—
+con el commit `52c97d1`; **R-7c4b9e36** queda abierto sólo por el método de
+compilación de la 3.2.6. No hay reportes nuevos ni respuestas nuevas en
 `CONFIRM.MD`. **R-6d1e4a83** sigue en observación hasta el próximo reporte
-`StartupLag`; siguen abiertos **R-7e3a1b95** (bloqueado por Q-032) y
-**R-7c4b9e36** (bloqueado por la 3.2.6).
+`StartupLag` y **R-7e3a1b95** sigue bloqueado por Q-032.
 Fuente: [issue #4 — Backlog de Reportes Técnicos](https://github.com/JesusQuijada34/packagemaker/issues/4),
 [issue #11](https://github.com/JesusQuijada34/packagemaker/issues/11),
 [issue #13](https://github.com/JesusQuijada34/packagemaker/issues/13),
@@ -25,7 +25,7 @@ viven en `CONFIRM.MD`, que es la única autoridad para responderlas.
 | ID | Tipo | Prioridad | Estado |
 |---|---|---|---|
 | R-7e3a1b95 | Bug — el splash no aparece primero: la ventana se pinta antes (issue #17) | Alta | Bloqueado: orden de Q-032; falta captura de Windows |
-| R-7c4b9e36 | Cambio de engine — método de compilación y rastreo de la 3.2.6 (issue #26) | Alta | Q-037 aprueba sólo el rastreo por fields; bloqueado sin la 3.2.6 |
+| R-7c4b9e36 | Cambio de engine — método de compilación y rastreo de la 3.2.6 (issue #26) | Alta | Rastreo por fields **aplicado** (ciclo 109); el método de compilación sigue bloqueado sin la 3.2.6 |
 | R-9a4e2c83 | Cambio de engine — GitHub y CloudCube (issue #11) | Media | Aprobado Q-023; pendiente de implementación |
 | R-5f1b8d24 | Cambio de engine — updater como extensión (issue #11) | Media | Aprobado Q-024; pendiente de implementación |
 | R-8e6a3c15 | Cambio de engine — Leviathan y action bar como control (issue #11) | Media | Aprobado Q-025; pendiente de implementación |
@@ -33,8 +33,9 @@ viven en `CONFIRM.MD`, que es la única autoridad para responderlas.
 | R-3b7e2d94 | Cambio de engine — addons en `lib/addons/` y DLL (issue #14) | Media | Aprobado Q-031; pendiente de implementación |
 
 **7 entradas en la cola**: 1 bug (R-7e3a1b95, bloqueado por la coreografía de
-Q-032) y 6 cambios de engine (5 aprobados y pendientes, más R-7c4b9e36, que sólo
-tiene aprobado el rastreo por fields). No queda ninguna mejora pendiente.
+Q-032) y 6 cambios de engine (5 aprobados y pendientes, más R-7c4b9e36, cuyo
+rastreo por fields ya está en `main` y sólo espera el método de compilación de la
+3.2.6). No queda ninguna mejora pendiente.
 Q-013 sigue «aplicada en parte»: la consulta y el aviso de parches ya están en
 `main`; la descarga y la aplicación siguen pendientes.
 
@@ -101,7 +102,7 @@ bloque `Q-xxx` de `CONFIRM.MD`; aquí queda el índice.
 | 19 | Q-027 (R-7b2c9e51) | Duración mínima del splash y reporte de tirones | **Aplicado** (ciclo 73); R-7b2c9e51 en observación | medio |
 | 20 | Q-028 (R-9c3f5a28) | Librería de paneles y pestañas verticales | Aprobado; pendiente | alto |
 | 23 | Q-031 (R-3b7e2d94) | Addons empaquetados en `lib/addons/` y addons DLL | Aprobado; pendiente | alto |
-| 24 | Q-037 (R-7c4b9e36) | Portar el método de compilación y rastreo de la 3.2.6 | Aprobado **sólo el rastreo por fields**; bloqueado sin la 3.2.6 | alto |
+| 24 | Q-037 (R-7c4b9e36) | Portar el método de compilación y rastreo de la 3.2.6 | Rastreo por fields **aplicado** (ciclo 109, commit `52c97d1`); el método de compilación sigue bloqueado sin la 3.2.6 | alto |
 
 Ya implementados y verificados: la activación de la instancia viva (Q-039 B,
 ciclo 107: el segundo arranque trae al frente la ventana abierta por un canal
