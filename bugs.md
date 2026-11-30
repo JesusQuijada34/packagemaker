@@ -1,15 +1,13 @@
 # Cola de bugs y reportes — Influent Package Maker
 
-Última actualización: 2026-11-30 (ciclo 102: llegan tres reportes nuevos. Los
-issues **#29** y **#30** son reportes automáticos del propietario con el
-desglose de Windows que faltaba: `ventana: páginas` 4,69 s y `ventana: tema`
-4,16 s. Se corrige la segunda mitad (el tema se instala antes de crear las
-páginas) y **R-6d1e4a83** sigue abierto por la primera. El issue **#28** (cuenta
-externa) destapa dos bugs reales de empaquetado, ambos reproducidos: Nuitka
-recibe un destino de datos `.` y `pack_iflapp()` no amplía la cabecera. Las
-correcciones están probadas pero **no publicadas**: esperan revisión del
-propietario (Q-040). **R-7c4b9e36** sigue bloqueado por la 3.2.6 y el issue #27
-sigue preparado, sin push.
+Última actualización: 2026-11-30 (ciclo 103: se publican las dos correcciones
+del issue **#28** (cuenta externa) en el commit `3cf60a6` y se retiran de esta
+cola: Nuitka ya traduce el destino de datos `.` y `pack_iflapp()` amplía la
+cabecera para proyectos reales. La política vigente permite publicar bugs
+reproducibles sin confirmación; Q-040 queda anulada. Siguen abiertos
+**R-6d1e4a83** (mitigado en parte, falta el desglose de `ventana: páginas`),
+**R-7e3a1b95** (bloqueado por Q-032) y **R-7c4b9e36** (bloqueado por la 3.2.6);
+el issue #27 sigue preparado, sin push.
 Fuente: [issue #4 — Backlog de Reportes Técnicos](https://github.com/JesusQuijada34/packagemaker/issues/4),
 [issue #11](https://github.com/JesusQuijada34/packagemaker/issues/11),
 [issue #13](https://github.com/JesusQuijada34/packagemaker/issues/13),
@@ -30,8 +28,6 @@ viven en `CONFIRM.MD`, que es la única autoridad para responderlas.
 |---|---|---|---|
 | R-7e3a1b95 | Bug — el splash no aparece primero: la ventana se pinta antes (issue #17) | Alta | Bloqueado: orden de Q-032; falta captura de Windows |
 | R-6d1e4a83 | Bug — arranque con tirones: la fase «ventana» consume la mayor parte (issues #19, #29 y #30) | Alta | Mitigado en parte (ciclo 102: tema antes de las páginas); falta el nuevo desglose de Windows |
-| R-4f1c8d27 | Bug — Nuitka aborta con el destino de datos `.` (issue #28, cuenta externa) | Alta | Corregido y probado; **pendiente de publicar** en el próximo ciclo, sin confirmación |
-| R-8a3d6e15 | Bug — `pack_iflapp()` no amplía la cabecera y falla con proyectos reales (issue #28, cuenta externa) | Alta | Corregido y probado; **pendiente de publicar** en el próximo ciclo, sin confirmación |
 | R-3c8e4b72 | Mejora — faltan ajustes en Configuración | Baja | Pendiente (mejora sin pregunta) |
 | R-0b8d2c47 | Documentación — README con capturas e instalación (issue #27) | Baja | Pendiente (documentación, sin confirmación) |
 | R-7c4b9e36 | Cambio de engine — método de compilación y rastreo de la 3.2.6 (issue #26) | Alta | Q-037 aprueba sólo el rastreo por fields; bloqueado sin la 3.2.6 |
@@ -41,15 +37,14 @@ viven en `CONFIRM.MD`, que es la única autoridad para responderlas.
 | R-9c3f5a28 | Cambio de engine — librería de paneles y pestañas (issue #14) | Media | Aprobado Q-028; pendiente de implementación |
 | R-3b7e2d94 | Cambio de engine — addons en `lib/addons/` y DLL (issue #14) | Media | Aprobado Q-031; pendiente de implementación |
 
-**12 entradas en la cola**: 4 bugs (R-6d1e4a83 mitigado en parte, R-7e3a1b95
-bloqueado por la coreografía de Q-032 y dos de empaquetado corregidos y
-probados, a la espera de la revisión del propietario), 1 mejora, 1 tarea de
-documentación externa y 6 cambios de engine (5 aprobados y pendientes, más
-R-7c4b9e36, que sólo tiene aprobado el rastreo por fields). En el ciclo 102 no
-se archiva ninguna corrección: R-2f9b7c14 sigue en observación por ser de
-prioridad alta y R-6d1e4a83 sigue abierto. Q-013 sigue «aplicada en parte»: la
-consulta y el aviso de parches ya están en `main`; la descarga y la aplicación
-siguen pendientes.
+**10 entradas en la cola**: 2 bugs (R-6d1e4a83 mitigado en parte y R-7e3a1b95
+bloqueado por la coreografía de Q-032), 1 mejora, 1 tarea de documentación
+externa y 6 cambios de engine (5 aprobados y pendientes, más R-7c4b9e36, que
+sólo tiene aprobado el rastreo por fields). En el ciclo 103 se archivan
+R-4f1c8d27 y R-8a3d6e15 (issue #28) tras publicarlas en `main`; R-2f9b7c14
+sigue en observación por ser de prioridad alta y R-6d1e4a83 sigue abierto.
+Q-013 sigue «aplicada en parte»: la consulta y el aviso de parches ya están en
+`main`; la descarga y la aplicación siguen pendientes.
 Siguen archivados Q-029 (AIDE en Configuración), Q-030 (perfil como extensión),
 Q-022 (addons), Q-021 (ayuda), Q-027 (splash mínimo), Q-019 (entorno aislado),
 Q-032 (splash dentro de la ventana), Q-033 (alcance de Q-012), Q-034 A (updater
@@ -148,58 +143,6 @@ clic diferido de la titlebar) y Q-036 A (superficie y texto de las pestañas).
   `lib/startup_timing.py` + `packagemaker.py` (desglose de la fase «ventana»).
 - **Commit / fecha de resolución:** — (mitigación del ciclo 102, sin cerrar).
 
-### R-4f1c8d27 — Nuitka aborta si `details.xml` viaja con destino `.` (issue #28)
-
-- **Usuario:** MaribelAguilera34 (issue #28), cuenta externa.
-- **Fecha del reporte:** 2026-11-30
-- **Prioridad:** Alta (rompe la compilación con el backend por defecto).
-- **Descripción:** al compilar con Nuitka, la compilación termina con código 1:
-  `FATAL: Error, cannot add data file with '.' path, as it contains illegal
-  suffix '.'` («API embebida: Assertion Error»).
-- **Pasos para reproducirlo:** cualquier proyecto con `details.xml` compilado
-  con el backend `nuitka`; sin GUI:
-  `EmbeddedNuitka().build_arguments(script_path=..., output_name=...,
-  output_dir=..., add_data=[("<ruta>/details.xml", ".")])`.
-- **Causa raíz:** `lib/blindcubeEngine/BuildThread.py` añade
-  `(details.xml, ".")` porque PyInstaller acepta `.` como raíz del bundle, y
-  `nuitka_embedded.build_arguments()` traducía el par tal cual a
-  `--include-data-files=<ruta>=.`. Nuitka exige un nombre de destino y rechaza
-  el sufijo `.`.
-- **Solución aplicada:** `build_arguments()` traduce los destinos vacíos o `.`
-  al nombre del fichero (raíz del bundle). Cubre la GUI, `iflapp_ide` y el
-  sandbox, que reutiliza esa función.
-- **Prueba:** `tests/test_nuitka_backend_arguments.py::NuitkaArgumentTests::test_data_files_never_use_a_bare_dot_destination`
-  (falla con el código anterior).
-- **Estado:** corregido y probado en el árbol de trabajo; **no publicado** hasta
-  que lo revise el propietario (Q-040).
-- **Commit / fecha de resolución:** — (pendiente de publicación).
-
-### R-8a3d6e15 — `pack_iflapp()` no amplía la cabecera y falla con proyectos reales (issue #28)
-
-- **Usuario:** MaribelAguilera34 (issue #28), cuenta externa.
-- **Fecha del reporte:** 2026-11-30
-- **Prioridad:** Alta (bloquea el empaquetado `.iflapp` y la release).
-- **Descripción:** al empaquetar, `IflappError: La cabecera excede el tamaño
-  reservado.`
-- **Pasos para reproducirlo:** empaquetar una carpeta con más de ~27 ficheros,
-  p. ej. `python scripts/ci_build.py` sobre el propio repositorio, que falla en
-  `pack_iflapp(Path("."), ...)`.
-- **Causa raíz:** el bucle de ajuste de `pack_iflapp()` llamaba a
-  `_build_header_blob()` —que **lanza** la excepción si el JSON no cabe— antes
-  de ampliar `header_len`, así que la rama de crecimiento nunca se ejecutaba:
-  cualquier manifiesto mayor de 4 KiB abortaba en la primera vuelta. Además el
-  ajuste no reservaba los 64 hex de la firma, que se escriben después del bucle.
-- **Solución aplicada:** el bucle mide el JSON con `_header_json_length()` y
-  reserva `_SIGNATURE_HEX_LEN` (64) antes de decidir; si no cabe, amplía
-  `header_len` a `HEADER_ALIGN` y vuelve a intentarlo.
-- **Pruebas:** `tests/test_iflapp_format.py::LargeManifestHeaderTests`
-  (paquetes de 1, 27, 60 y 120 ficheros que se empaquetan y verifican, y la
-  cabecera reserva la firma). Con el código anterior, 93 de 119 tamaños fallan.
-  También se comprobó que el repositorio completo se empaqueta y verifica
-  (`verify_iflapp()["valid"] is True`).
-- **Estado:** corregido y probado en el árbol de trabajo; **no publicado** hasta
-  que lo revise el propietario (Q-040).
-- **Commit / fecha de resolución:** — (pendiente de publicación).
 
 ## Mejoras pendientes
 
@@ -266,19 +209,26 @@ contexto saneado—; sólo queda trasladar sus campos a Configuración.
 
 ## Periodo de observación y release
 
-- **Cola:** 12 entradas (ver Resumen). R-6d1e4a83 queda **mitigado en parte**
+- **Cola:** 10 entradas (ver Resumen). R-6d1e4a83 queda **mitigado en parte**
   en el ciclo 102: el tema ya no se aplica después de las páginas, así que
   `ventana: tema` baja un 58 % en offscreen, pero `ventana: páginas` (4,69 s en
   el equipo del reporte) sigue siendo el tramo mayor y no se cierra sin el
   nuevo desglose. R-7e3a1b95 queda **bloqueado** por el orden aprobado en
   Q-032. R-7c4b9e36 (issue #26) sólo tiene aprobado el rastreo por fields y
-  sigue bloqueado sin la 3.2.6. R-4f1c8d27 y R-8a3d6e15 (issue #28) están
-  corregidos y probados; se publican en el próximo ciclo sin confirmación. R-4d9e2b61 (Q-019) y R-7b2c9e51 (Q-027) siguen en observación tras
-  verificarse con arranques y compilaciones reales. Su seguimiento está en `docs/bugs_en_observacion.md`.
-- **Release:** no se prepara. R-8a3d6e15 demuestra que el empaquetado `.iflapp`
-  del propio repositorio (`scripts/ci_build.py`) falla hoy; hasta publicar su
-  corrección no hay release posible, y siguen pendientes cambios de engine de
-  prioridad alta y el periodo sin reportes nuevos.
+  sigue bloqueado sin la 3.2.6. R-4d9e2b61 (Q-019) y R-7b2c9e51 (Q-027) siguen
+  en observación tras verificarse con arranques y compilaciones reales. Su
+  seguimiento está en `docs/bugs_en_observacion.md`.
+- **Release:** no se prepara todavía. El empaquetado `.iflapp` del propio
+  repositorio (`scripts/ci_build.py`) ya funciona con la corrección de
+  R-8a3d6e15, pero siguen pendientes cambios de engine de prioridad alta y el
+  periodo sin reportes nuevos.
+- **Nuevo en el ciclo 103:** se publican en `main` (commit `3cf60a6`) las dos
+  correcciones del issue #28 que quedaron preparadas en el ciclo 102:
+  R-4f1c8d27 (Nuitka ya no recibe un destino de datos `.`) y R-8a3d6e15
+  (`pack_iflapp()` amplía la cabecera para proyectos reales). Se archivan en
+  `docs/bugs_resueltos.md`; la suite completa pasa (1616 casos) y `pyflakes`
+  queda limpio. Q-040 queda anulada: la política vigente no exige confirmación
+  para bugs reproducibles aunque el reporte venga de una cuenta externa.
 - **Nuevo en el ciclo 102:** el issue #29 trae el desglose de Windows que
   faltaba desde el ciclo 84 (`ventana: páginas` 4,69 s, `ventana: tema` 4,16 s,
   `idioma de la interfaz` 2,20 s). Se corrige la segunda mitad instalando el
@@ -287,9 +237,7 @@ contexto saneado—; sólo queda trasladar sus campos a Configuración.
   `tests/test_startup_theme_before_pages.py` (2 casos, fallan con el código
   anterior). El issue #28 (cuenta externa) destapa dos bugs de empaquetado
   reproducidos: Nuitka recibía un destino de datos `.` (R-4f1c8d27) y
-  `pack_iflapp()` no ampliaba la cabecera (R-8a3d6e15). Ambas correcciones están
-  en el árbol de trabajo con pruebas que fallan antes del arreglo; se publican
-  en el próximo ciclo sin confirmación.
+  `pack_iflapp()` no ampliaba la cabecera (R-8a3d6e15).
 - **Nuevo en el ciclo 101:** **R-2f9b7c14**, **R-4c8a2f61** y
   **R-5a7d2f16** quedan corregidos, probados y archivados con la **opción A**
   de Q-036. `CONTENT_BG_LIGHT` y `content_surface_stylesheet()` invierten la

@@ -1,3 +1,45 @@
+## 2026-11-30 — empaquetado reparado: Nuitka y cabecera `.iflapp` (R-4f1c8d27, R-8a3d6e15, issue #28)
+
+Reportado por **MaribelAguilera34** en el
+[issue #28](https://github.com/JesusQuijada34/packagemaker/issues/28). Commit
+`3cf60a6`. Son bugs reproducibles, así que se publican sin confirmación
+(Q-040 anulada).
+
+### Corregido — Nuitka rechazaba el destino de datos `.` (R-4f1c8d27)
+
+- **Qué pasaba.** `lib/blindcubeEngine/BuildThread.py` añade `details.xml` al
+  bundle con destino `.` (raíz, válido en PyInstaller), y
+  `nuitka_embedded.build_arguments()` lo traducía tal cual a
+  `--include-data-files=<ruta>=.`. Nuitka exige un nombre de destino y aborta:
+  `FATAL: Error, cannot add data file with '.' path, as it contains illegal
+  suffix '.'`. Afectaba a la GUI, a `iflapp_ide` y al sandbox, que reutilizan
+  esa función.
+- **Solución.** Los destinos `.` o vacíos se traducen al nombre del fichero,
+  que queda en la raíz del bundle igual que antes; un destino explícito se
+  conserva.
+- **Verificación.** `tests/test_nuitka_backend_arguments.py::NuitkaDataDestinationTests`
+  (3 casos, fallan con el código anterior).
+- **Alcance.** `lib/blindcubeEngine/nuitka_embedded.py` y su prueba. No toca la
+  interfaz, el motor ni los QSS.
+
+### Corregido — `pack_iflapp()` no ampliaba la cabecera (R-8a3d6e15)
+
+- **Qué pasaba.** El bucle de ajuste de `lib/blindcubeEngine/iflapp_format.py`
+  llamaba a `_build_header_blob()`, que **lanza** «La cabecera excede el tamaño
+  reservado» si el JSON no cabe, antes de ampliar `header_len`: la rama de
+  crecimiento nunca se ejecutaba y cualquier paquete con más de ~27 ficheros
+  abortaba. `python scripts/ci_build.py` sobre el propio repositorio también
+  fallaba.
+- **Solución.** El bucle mide el JSON crudo con `_header_payload()`, reserva los
+  64 caracteres hex de la firma (que se escriben después) y amplía `header_len`
+  a múltiplos de 4 KiB antes de escribir. El lector ya aceptaba cabeceras de
+  hasta 64 MiB, así que el formato v2 no cambia.
+- **Verificación.** `tests/test_iflapp_format.py::LargeHeaderTests` empaqueta
+  120 ficheros, verifica la firma y comprueba que la cabecera creció; falla con
+  el código anterior. Suite completa: 1616 casos en verde y `pyflakes` limpio.
+- **Alcance.** `lib/blindcubeEngine/iflapp_format.py` y su prueba. No cambia el
+  formato del contenedor ni la API pública.
+
 ## 2026-11-30 — menos confirmaciones y cola de bugs limpia
 
 - `bugs.md` ya no tiene tabla `En observación`: las 22 correcciones en
