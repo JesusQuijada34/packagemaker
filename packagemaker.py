@@ -1131,6 +1131,27 @@ class PackageTodoGUI(QMainWindow):
         self._apply_page_description(addon, index)
         return page
 
+    # --- Instancia única: activar la ventana ya abierta (Q-039 B) --------
+    def install_activation_server(self) -> None:
+        """Escucha al segundo arranque y trae esta ventana al frente."""
+        from lib import single_instance
+
+        if getattr(self, "_activation_server", None) is not None:
+            return
+        if not single_instance.enabled():
+            return
+        server = single_instance.start_activation_server(self.bring_to_front)
+        if server is not None:
+            self._activation_server = server
+
+    def bring_to_front(self) -> None:
+        """Restaura y enfoca la ventana; lo pide otro proceso por el canal."""
+        if self.isMinimized():
+            self.showNormal()
+        self.show()
+        self.raise_()
+        self.activateWindow()
+
     # --- Vigilancia de parches (Q-013/F-006, primera etapa) --------------
     def _install_patch_timer(self) -> None:
         """Reconsulta periódicamente: el intervalo de 6 h lo aplica ``should_check``.
@@ -5113,6 +5134,9 @@ def main():
         )
 
     main_window = PackageTodoGUI()
+    # Q-039 B: un segundo arranque no se queda en silencio; pide por el canal
+    # local que esta ventana venga al frente.
+    main_window.install_activation_server()
     # El total de «ventana» sigue siendo un solo tramo; el desglose interno se
     # añade aparte para que el reporte de tirones señale la parte culpable.
     for subphase, seconds in main_window.startup_subphases():

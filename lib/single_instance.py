@@ -13,6 +13,10 @@ programa para siempre ni PIDs reciclados que se confundan con una instancia
 viva. Dentro del archivo se guarda el PID del dueño, sólo para poder decir cuál
 es la instancia que ya está abierta.
 
+El segundo arranque avisa a la instancia viva por un canal local (Q-039 B) para
+que su ventana venga al frente, en vez de quedarse en silencio cuando el
+ejecutable de Windows no tiene consola.
+
 Se desactiva con ``PM_SINGLE_INSTANCE=0`` (lo usa la suite) y
 ``PM_SINGLE_INSTANCE_DIR`` cambia la carpeta del cerrojo (también para pruebas).
 """
@@ -20,6 +24,7 @@ Se desactiva con ``PM_SINGLE_INSTANCE=0`` (lo usa la suite) y
 from __future__ import annotations
 
 import atexit
+import hashlib
 import os
 import sys
 import tempfile
@@ -209,10 +214,80 @@ def already_running_message(owner_pid: Optional[int]) -> str:
     )
 
 
+def activation_name() -> str:
+    """Nombre del canal local, atado al mismo cerrojo que la instancia única."""
+    digest = hashlib.sha1(str(lock_path()).encode("utf-8")).hexdigest()[:16]
+    return f"{APP_NAME.replace(' ', '-').lower()}-{_user_key()}-{digest}"
+
+
+def start_activation_server(callback, name: Optional[str] = None):
+    """Escucha a los segundos arranques y llama a ``callback`` (Q-039 B).
+
+    Devuelve el ``QLocalServer``, que el llamador debe conservar vivo, o
+    ``None`` si Qt no está disponible o el canal no se puede abrir.
+    """
+    try:
+        from PyQt6.QtNetwork import QLocalServer
+    except ImportError:
+        return None
+
+    channel = name or activation_name()
+    server = QLocalServer()
+
+    def consume(connection) -> None:
+        if b"activate" not in bytes(connection.readAll()):
+            return
+        try:
+            callback()
+        except Exception:
+            pass
+
+    def accept() -> None:
+        while server.hasPendingConnections():
+            connection = server.nextPendingConnection()
+            if connection is None:
+                continue
+            connection.readyRead.connect(lambda c=connection: consume(c))
+            connection.disconnected.connect(connection.deleteLater)
+            consume(connection)
+
+    server.newConnection.connect(accept)
+    if not server.listen(channel):
+        # Un cierre anterior puede dejar el socket en el sistema de archivos.
+        QLocalServer.removeServer(channel)
+        if not server.listen(channel):
+            return None
+    return server
+
+
+def notify_running_instance(name: Optional[str] = None, timeout: float = 1.0) -> bool:
+    """Pide a la instancia viva que traiga su ventana al frente."""
+    try:
+        from PyQt6.QtCore import QCoreApplication
+        from PyQt6.QtNetwork import QLocalSocket
+    except ImportError:
+        return False
+
+    app = QCoreApplication.instance()
+    if app is None:
+        app = QCoreApplication([])  # se mantiene vivo hasta terminar el envío
+    app.processEvents()
+    socket = QLocalSocket()
+    socket.connectToServer(name or activation_name())
+    if not socket.waitForConnected(int(timeout * 1000)):
+        return False
+    socket.write(b"activate")
+    socket.flush()
+    socket.waitForBytesWritten(int(timeout * 1000))
+    socket.disconnectFromServer()
+    return True
+
+
 def claim_or_exit(stream=None) -> InstanceLock:
     """Toma el cerrojo o termina el proceso avisando de la instancia viva."""
     lock = claim()
     if not lock.acquired:
+        notify_running_instance()
         print(
             already_running_message(lock.owner_pid),
             file=stream if stream is not None else sys.stderr,
