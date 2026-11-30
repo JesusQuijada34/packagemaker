@@ -138,6 +138,14 @@ MONO_PREFERENCE: Sequence[str] = ("jetbrainsmono",)
 _loaded: Dict[str, str] = {}
 # Rutas de archivos ya registrados, para no repetir addApplicationFont.
 _registered_paths: set = set()
+# Firma (ruta, tamaño, mtime) de la caché en el último escaneo completo. El
+# arranque resuelve la fuente tres veces (``app_font`` dos veces y
+# ``code_font``); sin ella cada resolución releía y hasheaba los 4 MB de
+# fuentes en caché.
+_scan_signature: Optional[tuple] = None
+# Familias que conoce Qt (sistema + registradas). ``QFontDatabase.families()``
+# es la llamada más cara de la fase «fuente» en Windows; se enumera una vez.
+_system_families: Optional[frozenset] = None
 
 
 def _cache_root() -> Path:
@@ -320,15 +328,43 @@ def register_font_file(path: Path) -> Optional[str]:
     if not families:
         return None
     _registered_paths.add(resolved)
+    # La familia recién registrada pasa a formar parte de ``families()``.
+    global _system_families
+    _system_families = None
     return families[0]
 
 
-def load_cached_fonts(log_callback=None) -> Dict[str, str]:
+def _cache_signature() -> tuple:
+    """Firma barata de la caché: nombre, tamaño y mtime de cada fuente.
+
+    Cambia si una fuente aparece, se reemplaza o se borra, de modo que la
+    caché de familias se invalida sola sin leer los archivos.
+    """
+    signature = []
+    for key in FONT_REGISTRY:
+        try:
+            path = cached_path(key, create=False)
+            stat = path.stat()
+            signature.append((key, str(path), stat.st_size, stat.st_mtime_ns))
+        except OSError:
+            signature.append((key, None, None, None))
+    return tuple(signature)
+
+
+def load_cached_fonts(log_callback=None, *, force: bool = False) -> Dict[str, str]:
     """Registra en Qt todas las fuentes disponibles en caché.
 
     Debe invocarse **después** de crear ``QApplication``. Devuelve el mapa
-    ``key -> familia Qt`` de las fuentes registradas.
+    ``key -> familia Qt`` de las fuentes registradas. Si la caché no cambió
+    desde el último escaneo se devuelve el resultado guardado, para no repetir
+    el hash de cada archivo en cada resolución de fuente del arranque.
     """
+    if not QT_AVAILABLE or QGuiApplication.instance() is None:
+        return dict(_loaded)
+    global _scan_signature
+    signature = _cache_signature()
+    if not force and _scan_signature == signature:
+        return dict(_loaded)
     for key, spec in FONT_REGISTRY.items():
         try:
             path = cached_path(key, create=False)
@@ -341,6 +377,7 @@ def load_cached_fonts(log_callback=None) -> Dict[str, str]:
             _loaded[key] = family
             if log_callback:
                 log_callback(f"[FONT] Registrada {family} desde {path.name}")
+    _scan_signature = signature
     return dict(_loaded)
 
 
@@ -350,10 +387,20 @@ def loaded_families() -> Dict[str, str]:
 
 
 def installed_system_families() -> set:
-    """Familias conocidas por Qt (sistema + registradas)."""
+    """Familias conocidas por Qt (sistema + registradas).
+
+    Se enumeran una sola vez por proceso: en Windows la consulta recorre todas
+    las fuentes instaladas y el arranque la pedía seis veces (dos por cada
+    ``app_font``/``code_font``), lo que dominaba la fase «fuente».
+    """
     if not QT_AVAILABLE or QGuiApplication.instance() is None:
         return set()
-    return {name.casefold() for name in QFontDatabase.families()}
+    global _system_families
+    if _system_families is None:
+        _system_families = frozenset(
+            name.casefold() for name in QFontDatabase.families()
+        )
+    return set(_system_families)
 
 
 def resolve_family(preference: Sequence[str], kind: str = "ui") -> Optional[str]:

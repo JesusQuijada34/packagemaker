@@ -423,9 +423,10 @@ if PYQT6_AVAILABLE:
         if not family:
             return preferred_ui_font(size)
         font = QFont(family, size)
-        if QFontDatabase.families() and family.casefold() not in {
-            name.casefold() for name in QFontDatabase.families()
-        }:
+        from lib.font_manager import installed_system_families
+
+        installed = installed_system_families()
+        if installed and family.casefold() not in installed:
             return preferred_ui_font(size)
         return font
 

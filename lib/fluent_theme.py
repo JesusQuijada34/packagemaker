@@ -311,6 +311,21 @@ def preferred_ui_font(size=11):
     return QFont("sans-serif", int(size))
 
 
+def _installed_families() -> set:
+    """Familias instaladas (en minúsculas), cacheadas por ``font_manager``.
+
+    ``QFontDatabase.families()`` recorre todas las fuentes del sistema y es la
+    parte más cara de resolver la tipografía; ``lib.font_manager`` la guarda
+    para que el arranque no la repita en cada ``app_font()``/``code_font()``.
+    """
+    try:
+        from lib.font_manager import installed_system_families
+
+        return installed_system_families()
+    except Exception:
+        return {family.casefold() for family in QFontDatabase.families()}
+
+
 def _preferred_family():
     """Familia de UI preferida: caché del proyecto primero, luego el sistema."""
     try:
@@ -322,10 +337,10 @@ def _preferred_family():
     except Exception:
         pass
 
-    installed = {family.casefold(): family for family in QFontDatabase.families()}
+    installed = _installed_families()
     for candidate in ("Roboto", "Inter Regular", "Inter", "SF Pro Display", "SF Pro", "Segoe UI Variable", "Segoe UI"):
         if candidate.casefold() in installed:
-            return installed[candidate.casefold()]
+            return candidate
     return None
 
 
@@ -345,10 +360,10 @@ def preferred_mono_font(size=10):
     except Exception:
         pass
 
-    installed = {family.casefold(): family for family in QFontDatabase.families()}
+    installed = _installed_families()
     for candidate in ("JetBrains Mono", "Cascadia Mono", "Consolas", "DejaVu Sans Mono"):
         if candidate.casefold() in installed:
-            return QFont(installed[candidate.casefold()], int(size))
+            return QFont(candidate, int(size))
     return QFont("monospace", int(size))
 
 
