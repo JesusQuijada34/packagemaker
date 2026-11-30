@@ -13,6 +13,7 @@ al ciclo anterior.
 | ID | Título | Prioridad | Corregido | Prueba de regresión |
 |---|---|---|---|---|
 | R-6d1e4a83 | Arranque con tirones: la fase «ventana» consumía casi todo (issues #19, #29 y #30) | Alta | ciclos 102, 105 y 106, 2026-11-30, commit `e8c4e19` | `tests/test_lazy_pages_startup.py` (6 casos), `tests/test_startup_theme_before_pages.py`, `tests/test_startup_i18n_performance.py` |
+| R-4f9c2b71 | Arranque: la fase «fuente» enumeraba las familias seis veces y hasheaba 4 MB por resolución (issues #19, #29 y #30) | Media | ciclo 110, 2026-11-30 | `tests/test_font_startup_caching.py` (4 casos) |
 | R-2f9b7c14 | El tema claro no se aplicaba al contenido (issue #18, Q-036 A) | Alta | ciclo 101, 2026-11-30, commit `b73bb30` | `tests/test_theme_surfaces.py::test_content_surface_paints_light_and_dark`, `::test_page_text_styles_do_not_force_white_text` |
 | R-7f2b9c41 | El updater de los proyectos no podía instalar un `.iflapp` (Q-034 A) | Alta | ciclo 99, 2026-11-29 | `tests/test_template_updater_iflapp.py` (4 casos) |
 | R-4c9e1a72 | Los avisos del asistente de creación seguían en español | Baja | ciclo 98, 2026-11-29, commit `27227ca` | `tests/test_create_project_overwrite_guard.py::test_overwrite_warning_follows_the_language`, `::test_success_dialog_follows_the_language`, `::test_mexf_dialogs_follow_the_language` |
@@ -45,6 +46,9 @@ al ciclo anterior.
 > antes de crear las páginas (ciclo 102), la fase «idioma de la interfaz» no
 > retraduce el árbol ni compila las 2.129 plantillas (ciclo 105) y el arranque
 > construye sólo la primera página (ciclo 106: `ventana: páginas` 0,131 s →
-> 0,021 s en offscreen). Falta la confirmación en el equipo del reporte (2
-> núcleos, Windows): el próximo reporte `StartupLag` de los issues #19, #29 o
-> #30 dirá cuánto baja `ventana`. Si vuelve a aparecer, se reabre con su ID.
+> 0,021 s en offscreen). El ciclo 110 añade R-4f9c2b71: la fase «fuente» ya no
+> enumera las familias seis veces ni hashea los ~4 MB de fuentes en cada
+> resolución (6 → 1 enumeraciones, 15 → 5 verificaciones por arranque). Falta la
+> confirmación en el equipo del reporte (2 núcleos, Windows): el próximo reporte
+> `StartupLag` de los issues #19, #29 o #30 dirá cuánto bajan `ventana` y
+> `fuente`. Si vuelve a aparecer, se reabre con su ID.

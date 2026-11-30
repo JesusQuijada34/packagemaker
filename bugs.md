@@ -1,11 +1,12 @@
 # Cola de bugs y reportes — Influent Package Maker
 
-Última actualización: 2026-11-30 (ciclo 109: se aplica la parte aprobada de
-**Q-037** —el rastreo de proyectos por los campos de `details.xml`, issue #26—
-con los commits `52c97d1` y `ce18b7a`; **R-7c4b9e36** queda abierto sólo por el método de
-compilación de la 3.2.6. No hay reportes nuevos ni respuestas nuevas en
-`CONFIRM.MD`. **R-6d1e4a83** sigue en observación hasta el próximo reporte
-`StartupLag` y **R-7e3a1b95** sigue bloqueado por Q-032.
+Última actualización: 2026-11-30 (ciclo 110: mejora de rendimiento del arranque
+**R-4f9c2b71** —la fase «fuente» enumeraba las familias seis veces y hasheaba
+los ~4 MB de fuentes en cada resolución; ahora una sola vez—. Sin reportes
+nuevos ni respuestas nuevas en `CONFIRM.MD`. Los issues #29 y #30 son los
+reportes `StartupLag` de las 02:57, anteriores a los ciclos 105 y 106, y ya
+tienen respuesta. **R-6d1e4a83** y **R-4f9c2b71** siguen en observación hasta el
+próximo reporte `StartupLag`; **R-7e3a1b95** sigue bloqueado por Q-032.
 Fuente: [issue #4 — Backlog de Reportes Técnicos](https://github.com/JesusQuijada34/packagemaker/issues/4),
 [issue #11](https://github.com/JesusQuijada34/packagemaker/issues/11),
 [issue #13](https://github.com/JesusQuijada34/packagemaker/issues/13),
@@ -123,7 +124,9 @@ contexto saneado—; sólo queda trasladar sus campos a Configuración.
 
 - **Seguimiento (fuera de esta cola):** R-6d1e4a83 (issues #19, #29 y #30) sigue el seguimiento en
   `docs/bugs_en_observacion.md` hasta que el próximo reporte `StartupLag` del
-  equipo de 2 núcleos confirme la mejora de los ciclos 102, 105 y 106.
+  equipo de 2 núcleos confirme la mejora de los ciclos 102, 105, 106 y 110 (este
+  último elimina la enumeración y el hash repetidos de fuentes en la fase
+  «fuente», R-4f9c2b71).
   R-4d9e2b61 (Q-019), R-7b2c9e51 (Q-027) y R-8c4f1a72 (issue #10) siguen en el
   mismo documento, pendientes de verificación en Windows.
 - **Release:** no se prepara todavía: quedan cambios de engine de prioridad alta

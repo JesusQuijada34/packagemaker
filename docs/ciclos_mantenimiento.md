@@ -1755,3 +1755,46 @@ la versión o los módulos exactos y una traza del fallo (Q-037). R-7e3a1b95
 espera la captura de Windows; R-6d1e4a83 sigue en observación hasta el próximo
 `StartupLag`. No se prepara release: quedan cambios de engine aprobados y sin
 implementar y no ha pasado el periodo sin reportes nuevos.
+
+## Centésimo décimo ciclo — 2026-11-30
+
+**Triaje.** Sin reportes nuevos ni respuestas nuevas en `CONFIRM.MD` (0
+preguntas pendientes). Los issues #29 y #30 son los reportes `StartupLag` de las
+02:57 y ya tienen respuesta de los ciclos 105 y 106; su commit (`9868121` y
+`34b5b35`) es **anterior** a las mitigaciones (`3b5b213`, `e8c4e19`), así que no
+aportan medición nueva: el próximo reporte dirá cuánto bajó `ventana`. No hay
+pull requests abiertos. `bugs.md` no tiene bugs abiertos ni mejoras pendientes;
+sólo el bug bloqueado R-7e3a1b95 y los cambios de engine aprobados.
+
+**Mejora elegida (rendimiento del arranque, categoría 1).** La fase «fuente»
+costaba 1,23 s en el equipo del reporte. Evidencia: `app_font()` se resuelve
+tres veces al arrancar y cada resolución enumeraba todas las familias dos veces
+(`resolve_family()` + respaldo de `_preferred_family()`) y releía y hasheaba los
+~4 MB de `data/fonts` (`load_cached_fonts()` verificaba cada archivo con
+SHA-256 en cada llamada). Medición offscreen: **6** enumeraciones de familias y
+**15** verificaciones de archivo por arranque.
+
+**Corrección y pruebas.**
+- `lib/font_manager.py`: `installed_system_families()` cachea el conjunto por
+  proceso y lo invalida al registrar una fuente; `load_cached_fonts()` recuerda
+  la firma (ruta, tamaño, mtime) de la caché y sólo re-escanea si cambia.
+- `lib/fluent_theme.py`: `_installed_families()` usa esa caché en lugar de
+  volver a enumerar; `packagemaker.py` (`_ui_font_for_family`) también.
+- Resultado medido: **1** enumeración y **5** verificaciones por arranque; la
+  construcción de la ventana 0,169 s → 0,120 s en la misma medición.
+- `tests/test_font_startup_caching.py` (4 casos): una sola enumeración en
+  `app_font()`+`app_font()`+`code_font()`, un solo hash por archivo, re-escaneo
+  al aparecer una fuente y re-enumeración al registrar una familia. Tres de los
+  cuatro fallan con el código anterior.
+- Suite completa: **1.656 pasan**, 1 omitida y 64 subtests; `pyflakes` y
+  `py_compile` limpios.
+
+**Cierre de issues.** El issue #13 queda cerrado: sus tres peticiones están en
+`main` y probadas (ventanas sueltas del arranque, R-6c4d1f87; duración mínima
+del splash y reporte de tirones, Q-027; splash dentro de la ventana, Q-032).
+
+**Pendiente.** R-7e3a1b95 espera la captura de Windows; R-6d1e4a83 y R-4f9c2b71
+siguen en observación hasta el próximo `StartupLag`; el método de compilación de
+la 3.2.6 (Q-037) sigue bloqueado sin la versión o la traza. No se prepara
+release: quedan cambios de engine aprobados y sin implementar y no ha pasado el
+periodo sin reportes nuevos.

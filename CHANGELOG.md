@@ -1,3 +1,38 @@
+## 2026-11-30 — Arranque: las fuentes se enumeran y verifican una sola vez (R-4f9c2b71, issues #19, #29 y #30)
+
+Mejora de rendimiento del arranque. No cambia el motor, el formato del paquete,
+el método de compilación ni el empaquetado; la tipografía que se ve es la misma.
+
+- **Qué pasaba.** En el equipo del reporte (2 núcleos, Windows) la fase «fuente»
+  del arranque costaba **1,23 s** de los 14,76 s del issue #29. `app_font()` se
+  resuelve tres veces al arrancar (en `main()`, en `PackageTodoGUI.__init__` y en
+  `code_font()`) y cada resolución hacía dos trabajos caros: enumerar todas las
+  familias instaladas con `QFontDatabase.families()` —dos veces por resolución:
+  una en `resolve_family()` y otra en el respaldo de `_preferred_family()`— y
+  releer y hashear los ~4 MB de fuentes de `data/fonts`, porque
+  `load_cached_fonts()` verificaba cada archivo con SHA-256 en cada llamada.
+- **Medición (offscreen, este equipo).** Un arranque hacía **6 enumeraciones**
+  de familias y **15** verificaciones de archivo (3 pasadas × 5 fuentes). Tras la
+  corrección: **1 enumeración** y **5 verificaciones** (una sola pasada). La
+  construcción de la ventana bajó de 0,169 s a 0,120 s en la misma medición.
+- **Solución.** `lib/font_manager.installed_system_families()` guarda el
+  conjunto de familias por proceso y lo invalida al registrar una fuente nueva;
+  `load_cached_fonts()` recuerda la firma (ruta, tamaño, mtime) de la caché y no
+  vuelve a leer ni hashear si no cambió —una fuente nueva, reemplazada o borrada
+  fuerza el re-escaneo—; `lib/fluent_theme.py` y `_ui_font_for_family()` en
+  `packagemaker.py` usan esa caché en vez de enumerar por su cuenta.
+- **Archivos.** `lib/font_manager.py`, `lib/fluent_theme.py`,
+  `packagemaker.py`.
+- **Verificación.** `tests/test_font_startup_caching.py` (4 casos; tres fallan
+  con el código anterior): una sola enumeración en
+  `app_font()`+`app_font()`+`code_font()`, un solo hash por archivo en dos
+  `load_cached_fonts()`, re-escaneo cuando aparece una fuente nueva y
+  re-enumeración al registrar una familia. Suite completa: **1.656 pasan**, 1
+  omitida y 64 subtests; `pyflakes` y `py_compile` limpios.
+- **Pendiente.** La confirmación en el equipo del reporte: el próximo reporte
+  `StartupLag` dirá cuánto baja `fuente`. El caso sigue en observación junto a
+  R-6d1e4a83.
+
 ## 2026-11-30 — Rastreo de proyectos por los campos de `details.xml` (Q-037, issue #26)
 
 Aprobado por **JesusQuijada34** en `CONFIRM.MD` con la nota «Solo el rastreo de
