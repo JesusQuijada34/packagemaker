@@ -1,3 +1,27 @@
+## 2026-11-30 — README con capturas e instalación para macOS, Windows y Linux (R-0b8d2c47, issue #27)
+
+Solicitado por **JoseSuppini34** en el
+[issue #27](https://github.com/JesusQuijada34/packagemaker/issues/27). Commit
+`160dce3`. Es una mejora de documentación, así que se publica sin confirmación.
+
+- **Qué pasaba.** El `README` sólo documentaba el entorno de desarrollo: no
+  incrustaba las capturas de `assets/screenshots/` ni explicaba cómo instalar
+  la aplicación para usuario final en ningún sistema operativo. La pregunta
+  «¿cómo instalo la última versión en macOS?» no tenía respuesta en el
+  repositorio.
+- **Solución.** Nueva sección **Capturas** con las cinco imágenes (`gui-1` a
+  `gui-5`: Crear, Compilar, Configuración, MoonFix y Acerca de) y nueva sección
+  **Instalación** desde el código fuente para **macOS**, **Windows** y
+  **Linux**, con los requisitos (`Python 3.10+`, `Git`, librerías Qt en Linux) y
+  el modo sin interfaz (`--tui`, `--list-compilers`, `--inspect`). Se aclara
+  que el artefacto del release es un ZIP del código fuente, no un instalador,
+  y que en la ley de nombres macOS se normaliza a la plataforma `Danenone`.
+- **Verificación.** Todas las rutas de imagen del README existen; los bloques
+  de código están equilibrados. Cambio sólo de documentación: no toca código,
+  motor ni QSS.
+- **Alcance.** `README.md`, `bugs.md`, `docs/bugs_resueltos.md` y este
+  changelog. El issue #27 se responde y se cierra.
+
 ## 2026-11-30 — empaquetado reparado: Nuitka y cabecera `.iflapp` (R-4f1c8d27, R-8a3d6e15, issue #28)
 
 Reportado por **MaribelAguilera34** en el

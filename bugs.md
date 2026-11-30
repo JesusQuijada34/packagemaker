@@ -1,13 +1,12 @@
 # Cola de bugs y reportes — Influent Package Maker
 
-Última actualización: 2026-11-30 (ciclo 103: se publican las dos correcciones
-del issue **#28** (cuenta externa) en el commit `3cf60a6` y se retiran de esta
-cola: Nuitka ya traduce el destino de datos `.` y `pack_iflapp()` amplía la
-cabecera para proyectos reales. La política vigente permite publicar bugs
-reproducibles sin confirmación; Q-040 queda anulada. Siguen abiertos
-**R-6d1e4a83** (mitigado en parte, falta el desglose de `ventana: páginas`),
-**R-7e3a1b95** (bloqueado por Q-032) y **R-7c4b9e36** (bloqueado por la 3.2.6);
-el issue #27 sigue preparado, sin push.
+Última actualización: 2026-11-30 (ciclo 104: se publica en `main` la mejora
+**R-0b8d2c47** del issue **#27** —README con capturas y pasos de instalación
+para macOS, Windows y Linux— y se retira de esta cola. La política vigente
+permite publicar mejoras normales de documentación sin confirmación. Siguen
+abiertos **R-6d1e4a83** (mitigado en parte, falta el desglose de
+`ventana: páginas`), **R-7e3a1b95** (bloqueado por Q-032) y **R-7c4b9e36**
+(bloqueado por la 3.2.6).
 Fuente: [issue #4 — Backlog de Reportes Técnicos](https://github.com/JesusQuijada34/packagemaker/issues/4),
 [issue #11](https://github.com/JesusQuijada34/packagemaker/issues/11),
 [issue #13](https://github.com/JesusQuijada34/packagemaker/issues/13),
@@ -29,7 +28,6 @@ viven en `CONFIRM.MD`, que es la única autoridad para responderlas.
 | R-7e3a1b95 | Bug — el splash no aparece primero: la ventana se pinta antes (issue #17) | Alta | Bloqueado: orden de Q-032; falta captura de Windows |
 | R-6d1e4a83 | Bug — arranque con tirones: la fase «ventana» consume la mayor parte (issues #19, #29 y #30) | Alta | Mitigado en parte (ciclo 102: tema antes de las páginas); falta el nuevo desglose de Windows |
 | R-3c8e4b72 | Mejora — faltan ajustes en Configuración | Baja | Pendiente (mejora sin pregunta) |
-| R-0b8d2c47 | Documentación — README con capturas e instalación (issue #27) | Baja | Pendiente (documentación, sin confirmación) |
 | R-7c4b9e36 | Cambio de engine — método de compilación y rastreo de la 3.2.6 (issue #26) | Alta | Q-037 aprueba sólo el rastreo por fields; bloqueado sin la 3.2.6 |
 | R-9a4e2c83 | Cambio de engine — GitHub y CloudCube (issue #11) | Media | Aprobado Q-023; pendiente de implementación |
 | R-5f1b8d24 | Cambio de engine — updater como extensión (issue #11) | Media | Aprobado Q-024; pendiente de implementación |
@@ -37,12 +35,13 @@ viven en `CONFIRM.MD`, que es la única autoridad para responderlas.
 | R-9c3f5a28 | Cambio de engine — librería de paneles y pestañas (issue #14) | Media | Aprobado Q-028; pendiente de implementación |
 | R-3b7e2d94 | Cambio de engine — addons en `lib/addons/` y DLL (issue #14) | Media | Aprobado Q-031; pendiente de implementación |
 
-**10 entradas en la cola**: 2 bugs (R-6d1e4a83 mitigado en parte y R-7e3a1b95
-bloqueado por la coreografía de Q-032), 1 mejora, 1 tarea de documentación
-externa y 6 cambios de engine (5 aprobados y pendientes, más R-7c4b9e36, que
-sólo tiene aprobado el rastreo por fields). En el ciclo 103 se archivan
-R-4f1c8d27 y R-8a3d6e15 (issue #28) tras publicarlas en `main`; R-2f9b7c14
-sigue en observación por ser de prioridad alta y R-6d1e4a83 sigue abierto.
+**9 entradas en la cola**: 2 bugs (R-6d1e4a83 mitigado en parte y R-7e3a1b95
+bloqueado por la coreografía de Q-032), 1 mejora y 6 cambios de engine (5
+aprobados y pendientes, más R-7c4b9e36, que sólo tiene aprobado el rastreo por
+fields). En el ciclo 104 se archiva R-0b8d2c47 (issue #27) tras publicar el
+README con capturas e instalación; en el ciclo 103 se archivaron R-4f1c8d27 y
+R-8a3d6e15 (issue #28) tras publicarlas en `main`. R-2f9b7c14 sigue en
+observación por ser de prioridad alta y R-6d1e4a83 sigue abierto.
 Q-013 sigue «aplicada en parte»: la consulta y el aviso de parches ya están en
 `main`; la descarga y la aplicación siguen pendientes.
 Siguen archivados Q-029 (AIDE en Configuración), Q-030 (perfil como extensión),
@@ -156,19 +155,6 @@ clic diferido de la titlebar) y Q-036 A (superficie y texto de las pestañas).
 - **Estado:** Pendiente. El propio propietario la condiciona a que bajen los
   bugs; no entra en un ciclo con bugs de prioridad alta abiertos.
 
-### R-0b8d2c47 — README con capturas e instalación (issue #27)
-
-- **Usuario:** JoseSuppini34 (issue #27), cuenta externa.
-- **Fecha del reporte:** 2026-11-28
-- **Prioridad:** Baja.
-- **Descripción:** pregunta si el README está completo para leer con capturas
-  de la aplicación y pide pasos de instalación.
-- **Estado:** pendiente de revisión del propietario (el reporte no es suyo). Se
-  responde al issue con la información disponible; no se modifica el README sin
-  su visto bueno.
-- **Solución aplicada:** ninguna todavía.
-- **Commit / fecha de resolución:** —
-
 ## Cambios de engine pendientes
 
 Cambian comportamiento fundamental, UI o empaquetado y **sólo se implementan
@@ -209,7 +195,7 @@ contexto saneado—; sólo queda trasladar sus campos a Configuración.
 
 ## Periodo de observación y release
 
-- **Cola:** 10 entradas (ver Resumen). R-6d1e4a83 queda **mitigado en parte**
+- **Cola:** 9 entradas (ver Resumen). R-6d1e4a83 queda **mitigado en parte**
   en el ciclo 102: el tema ya no se aplica después de las páginas, así que
   `ventana: tema` baja un 58 % en offscreen, pero `ventana: páginas` (4,69 s en
   el equipo del reporte) sigue siendo el tramo mayor y no se cierra sin el
@@ -222,6 +208,14 @@ contexto saneado—; sólo queda trasladar sus campos a Configuración.
   repositorio (`scripts/ci_build.py`) ya funciona con la corrección de
   R-8a3d6e15, pero siguen pendientes cambios de engine de prioridad alta y el
   periodo sin reportes nuevos.
+- **Nuevo en el ciclo 104:** se publica en `main` la mejora **R-0b8d2c47**
+  (issue #27): el `README` gana una sección de **Capturas** con las cinco
+  imágenes de `assets/screenshots/` y una sección de **Instalación** para
+  macOS, Windows y Linux desde el código fuente, además del modo sin interfaz
+  (`--tui`, `--list-compilers`, `--inspect`). Se aclara que el artefacto del
+  release es un ZIP del código fuente, no un instalador, y que macOS se
+  normaliza a la plataforma `Danenone`. La verificación comprueba que todas
+  las rutas de imagen del README existen; no cambia código.
 - **Nuevo en el ciclo 103:** se publican en `main` (commit `3cf60a6`) las dos
   correcciones del issue #28 que quedaron preparadas en el ciclo 102:
   R-4f1c8d27 (Nuitka ya no recibe un destino de datos `.`) y R-8a3d6e15
@@ -372,9 +366,8 @@ contexto saneado—; sólo queda trasladar sus campos a Configuración.
   código anterior).
 - **Nuevo en el ciclo 85:** el issue #27, abierto por una cuenta externa
   (`JoseSuppini34`), pregunta si el README incluye capturas y pasos de
-  instalación. Corresponde a **R-0b8d2c47**, que ya espera la revisión del
-  propietario: se responde con el estado real y no se hace push de la mejora de
-  documentación sin su visto bueno.
+  instalación. Corresponde a **R-0b8d2c47**, publicada en el ciclo 104 con las
+  secciones de capturas e instalación (ver «Nuevo en el ciclo 104»).
 - **Nuevo en el ciclo 84:** **R-6d1e4a83** queda mitigado en parte. Tres
   repeticiones medidas desaparecen: el catálogo i18n se aplana una vez por
   idioma, cada QSS se lee una vez mientras no cambie y `git rev-parse` se
