@@ -79,7 +79,7 @@
     "ui_density": "Densité de l'interface",
     "density_normal": "Normale",
     "density_compact": "Compacte",
-    "locked_hint": "Locked in compiled build. Customize before building the executable.",
+    "locked_hint": "Verrouillé dans la version compilée. Personnalisez avant de générer l'exécutable.",
     "personalization_hint": "Ne change pas le titre de la fenêtre ni le nom de l'entreprise (Influent).",
     "saved_ok": "Paramètres enregistrés dans data/pm.data.",
     "saved_error": "Impossible d'enregistrer les paramètres.",
@@ -147,7 +147,8 @@
     "aide_key_saved": "Clé enregistrée ; saisissez-en une nouvelle pour la remplacer",
     "aide_key_missing": "Aucune clé enregistrée",
     "aide_send_context": "Joindre le contexte du projet (nettoyé)",
-    "aide_hint": "La clé est stockée dans data/pm.data et n'est envoyée qu'au point de terminaison indiqué. Rien ne quitte la machine sans cette configuration."
+    "aide_hint": "La clé est stockée dans data/pm.data et n'est envoyée qu'au point de terminaison indiqué. Rien ne quitte la machine sans cette configuration.",
+    "accent_reset": "Revenir à la couleur par défaut"
   },
   "create": {
     "sandbox": "Sandbox sécurisé",

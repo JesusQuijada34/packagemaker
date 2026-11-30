@@ -1,3 +1,40 @@
+## 2026-11-30 — Configuración recupera el color de acento y el modo de ventana (R-3c8e4b72)
+
+Pedido por **JesusQuijada34** en `bugs.txt` («faltan ajustes en Configuración»,
+commit `bba72d6`) y condicionado por él mismo a que bajaran los bugs. Sin
+reportes nuevos y sin bugs abiertos de prioridad alta, se atiende como mejora
+de interfaz: no toca compilación, empaquetado, blindaje ni el motor.
+
+- **Qué faltaba.** `custom_accent_color` y `display_mode` se guardaban en
+  `data/pm.data` y se aplicaban al arrancar, pero la tarjeta **Apariencia** no
+  ofrecía ningún control: sólo densidad, grosor del indicador y opacidad.
+  Además, `save_app_config()` escribía el modo de ventana por defecto en cada
+  guardado porque el panel no aportaba el valor, así que una preferencia
+  guardada se perdía con el siguiente ajuste.
+- **Solución.** La tarjeta Apariencia gana un botón-muestra **Color de acento**
+  que abre el selector del sistema (`QColorDialog`), un botón **Volver al color
+  predeterminado** y un selector **Modo de ventana** con los materiales de
+  `window_chrome.DISPLAY_MODE_SPECS`. El panel expone `accent_color()` y
+  `display_mode()`; `_collect_user_settings_from_form()` los incluye, así que
+  el guardado automático los persiste y `settings_reapply_plan()` decide qué
+  repintar. En un ejecutable compilado el acento queda bloqueado (ya estaba en
+  `COMPILED_LOCKED_USER_KEYS`) y se muestra `config.locked_hint`.
+- **Corrección asociada.** Un mismo guardado podía cambiar acento y modo de
+  ventana: el plan marcaba `personalization` y con el `elif` nunca se repintaba
+  el tema, así que el acento elegido no se aplicaba hasta el siguiente cambio.
+  Ahora las dos marcas son independientes y los dos repasos pueden correr.
+- **Archivos.** `lib/settings_panel.py` (controles y métodos), `lib/design_tokens.py`
+  (`accent_swatch_qss()`, con texto legible por luminancia), `packagemaker.py`
+  (claves del panel, `_collect_user_settings_from_form()`,
+  `settings_reapply_plan()`, `_refresh_config_form()`) y `config.accent_reset` +
+  `config.locked_hint` en los 14 catálogos vía `tools/translations_curated.py`.
+- **Verificación.** `tests/test_settings_appearance_controls.py` (11 casos): el
+  acento elegido se guarda y se repinta, cancelar no cambia nada, restablecer
+  vuelve al token de marca, el modo de ventana sobrevive a un guardado
+  (regresión del reinicio silencioso), acento y modo juntos aplican ambos
+  repasos y el ejecutable compilado bloquea el selector. Suite completa:
+  1.643 pasan, 1 omitida y 64 subtests; `pyflakes` y `py_compile` limpios.
+
 ## 2026-11-30 — El segundo arranque trae al frente la ventana ya abierta (Q-039 B, issue #25)
 
 Aprobado por **JesusQuijada34** con la **opción B** en `CONFIRM.MD` (commit

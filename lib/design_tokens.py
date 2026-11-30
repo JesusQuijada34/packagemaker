@@ -342,6 +342,27 @@ def uwp_button_qss(accent: str = ACCENT) -> str:
     )
 
 
+def accent_swatch_qss(color: str) -> str:
+    """Muestra del color de acento: fondo del color elegido y texto legible.
+
+    El texto se elige por luminancia para que un acento claro (amarillo, blanco)
+    no deje la etiqueta ilegible.
+    """
+    accent = normalize_accent(color)
+    try:
+        red, green, blue = (int(accent[i:i + 2], 16) for i in (1, 3, 5))
+    except (ValueError, IndexError):
+        return uwp_button_qss(accent)
+    luminance = 0.299 * red + 0.587 * green + 0.114 * blue
+    text = "#000000" if luminance > 150 else "#FFFFFF"
+    return (
+        f"QPushButton{{background:{accent};color:{text};"
+        "border:1px solid rgba(255,255,255,0.25);border-radius:8px;"
+        "padding:0 12px;font-size:12px;}"
+        "QPushButton:disabled{color:rgba(128,128,128,0.9);}"
+    )
+
+
 def destructive_button_qss() -> str:
     """Botón destructivo: rojo suave, texto rojo."""
     return qss_loader.qss(

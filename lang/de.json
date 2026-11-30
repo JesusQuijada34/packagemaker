@@ -79,7 +79,7 @@
     "ui_density": "Oberflächendichte",
     "density_normal": "Normal",
     "density_compact": "Kompakt",
-    "locked_hint": "Locked in compiled build. Customize before building the executable.",
+    "locked_hint": "In der kompilierten Version gesperrt. Vor dem Erstellen der ausführbaren Datei anpassen.",
     "personalization_hint": "Ändert weder Fenstertitel noch Firmennamen (Influent).",
     "saved_ok": "Einstellungen in data/pm.data gespeichert.",
     "saved_error": "Einstellungen konnten nicht gespeichert werden.",
@@ -147,7 +147,8 @@
     "aide_key_saved": "Schlüssel gespeichert; zum Ersetzen einen neuen eingeben",
     "aide_key_missing": "Kein Schlüssel gespeichert",
     "aide_send_context": "Projektkontext anhängen (bereinigt)",
-    "aide_hint": "Der Schlüssel liegt in data/pm.data und wird nur an den angegebenen Endpunkt gesendet. Ohne diese Einrichtung verlässt nichts den Rechner."
+    "aide_hint": "Der Schlüssel liegt in data/pm.data und wird nur an den angegebenen Endpunkt gesendet. Ohne diese Einrichtung verlässt nichts den Rechner.",
+    "accent_reset": "Standardfarbe wiederherstellen"
   },
   "create": {
     "sandbox": "Sichere Sandbox",

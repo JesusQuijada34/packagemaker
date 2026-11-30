@@ -79,7 +79,7 @@
     "ui_density": "界面密度",
     "density_normal": "正常",
     "density_compact": "紧凑",
-    "locked_hint": "Locked in compiled build. Customize before building the executable.",
+    "locked_hint": "在编译版本中已锁定。请在生成可执行文件前进行自定义。",
     "personalization_hint": "不会更改窗口标题或公司名称（Influent）。",
     "saved_ok": "设置已保存到 data/pm.data。",
     "saved_error": "无法保存设置。",
@@ -147,7 +147,8 @@
     "aide_key_saved": "密钥已保存；输入新的密钥可替换",
     "aide_key_missing": "尚未保存密钥",
     "aide_send_context": "附加项目上下文（已清理）",
-    "aide_hint": "密钥保存在 data/pm.data 中，只会发送到你填写的端点。没有这项设置，任何数据都不会离开本机。"
+    "aide_hint": "密钥保存在 data/pm.data 中，只会发送到你填写的端点。没有这项设置，任何数据都不会离开本机。",
+    "accent_reset": "恢复默认颜色"
   },
   "create": {
     "sandbox": "安全沙箱",

@@ -79,7 +79,7 @@
     "ui_density": "كثافة الواجهة",
     "density_normal": "عادي",
     "density_compact": "مضغوط",
-    "locked_hint": "Locked in compiled build. Customize before building the executable.",
+    "locked_hint": "مقفل في النسخة المترجمة. خصّصه قبل إنشاء الملف التنفيذي.",
     "personalization_hint": "لا يغيّر عنوان النافذة أو اسم الشركة (Influent).",
     "saved_ok": "تم حفظ الإعدادات في data/pm.data.",
     "saved_error": "تعذّر حفظ الإعدادات.",
@@ -147,7 +147,8 @@
     "aide_key_saved": "المفتاح محفوظ؛ اكتب مفتاحًا جديدًا لاستبداله",
     "aide_key_missing": "لا يوجد مفتاح محفوظ",
     "aide_send_context": "إرفاق سياق المشروع (بعد التنقية)",
-    "aide_hint": "يُحفظ المفتاح في data/pm.data ويُرسل فقط إلى نقطة النهاية التي تحددها. لا يغادر أي شيء الجهاز دون هذا الإعداد."
+    "aide_hint": "يُحفظ المفتاح في data/pm.data ويُرسل فقط إلى نقطة النهاية التي تحددها. لا يغادر أي شيء الجهاز دون هذا الإعداد.",
+    "accent_reset": "استعادة اللون الافتراضي"
   },
   "create": {
     "sandbox": "بيئة معزولة آمنة",

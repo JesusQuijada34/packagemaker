@@ -275,8 +275,9 @@ def settings_appearance_state(store) -> dict:
 def settings_reapply_plan(before: dict, after: dict, *, language_changed: bool) -> dict:
     """Qué hay que reaplicar tras guardar ajustes.
 
-    ``_apply_leviathan_and_personalization`` ya repinta el tema, así que pedir
-    además ``theme`` duplicaba el trabajo. Sólo se retraducen los textos cuando
+    El modo de ventana sólo pide ``personalization``; el acento, la densidad y
+    la fuente piden ``theme``. Un mismo guardado puede traer ambos cambios, así
+    que las dos marcas son independientes. Sólo se retraducen los textos cuando
     cambió el idioma: ``apply_ui_language`` vuelve a poblar el selector de
     motores y perdía la elección del usuario.
     """
@@ -288,8 +289,11 @@ def settings_reapply_plan(before: dict, after: dict, *, language_changed: bool) 
     if before != after:
         if before.get("display_mode") != after.get("display_mode"):
             plan["personalization"] = True
-        else:
-            plan["theme"] = True
+        # Un mismo guardado puede cambiar el modo de ventana y el acento; el
+        # modo no repinta el tema, así que el acento se aplicaría nunca.
+        for key in ("accent", "accent_width", "density", "font_family"):
+            if before.get(key) != after.get(key):
+                plan["theme"] = True
     return plan
 
 
@@ -2940,7 +2944,7 @@ class PackageTodoGUI(QMainWindow):
             "ui_density", "sidebar_accent_width", "card_opacity",
             "notifications_enabled", "touch_mode", "ui_font_family",
             "auto_report_errors", "telemetry_enabled", "telemetry_endpoint",
-            "network_mode",
+            "network_mode", "custom_accent_color", "display_mode",
         )}
         user["base_dir"] = user.get("base_dir") or BASE_DIR
         user["fluthin_apps"] = user.get("fluthin_apps") or Fluthin_APPS
@@ -3209,6 +3213,15 @@ class PackageTodoGUI(QMainWindow):
                     panel._network_mode = chosen_network
                     for mode, row in getattr(panel, "_network_rows", {}).items():
                         row.set_checked(mode == chosen_network)
+                    panel.set_accent_color(
+                        str(store.get_user("custom_accent_color") or ACCENT)
+                    )
+                    panel.set_display_mode(
+                        str(
+                            store.get_user("display_mode")
+                            or DEFAULT_CONFIG["DISPLAY_MODE"]
+                        )
+                    )
             finally:
                 if panel is not None:
                     panel._loading = False
@@ -3247,6 +3260,8 @@ class PackageTodoGUI(QMainWindow):
             "telemetry_enabled": bool(self.conf_telemetry_endpoint.isChecked()),
             "telemetry_endpoint": self.conf_telemetry_url.text().strip(),
             "network_mode": self.settings_panel.network_mode(),
+            "custom_accent_color": self.settings_panel.accent_color(),
+            "display_mode": self.settings_panel.display_mode(),
         }
 
     def _refresh_config_tab_labels(self):
@@ -3330,7 +3345,7 @@ class PackageTodoGUI(QMainWindow):
                 self.apply_ui_language()
             if plan["personalization"]:
                 self._apply_leviathan_and_personalization()
-            elif plan["theme"]:
+            if plan["theme"]:
                 self.apply_theme()
 
             # Si hay ajustes que solo se aplican al reiniciar, mostrar el aviso.

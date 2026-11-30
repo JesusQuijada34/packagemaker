@@ -79,7 +79,7 @@
     "ui_density": "Interfacedichtheid",
     "density_normal": "Normaal",
     "density_compact": "Compact",
-    "locked_hint": "Locked in compiled build. Customize before building the executable.",
+    "locked_hint": "Vergrendeld in de gecompileerde versie. Pas dit aan voordat je het uitvoerbare bestand maakt.",
     "personalization_hint": "Wijzigt de venstertitel of bedrijfsnaam (Influent) niet.",
     "saved_ok": "Instellingen opgeslagen in data/pm.data.",
     "saved_error": "Kon instellingen niet opslaan.",
@@ -147,7 +147,8 @@
     "aide_key_saved": "Sleutel opgeslagen; typ een nieuwe om hem te vervangen",
     "aide_key_missing": "Geen sleutel opgeslagen",
     "aide_send_context": "Projectcontext meesturen (opgeschoond)",
-    "aide_hint": "De sleutel staat in data/pm.data en wordt alleen naar het opgegeven endpoint gestuurd. Zonder deze instelling verlaat niets de computer."
+    "aide_hint": "De sleutel staat in data/pm.data en wordt alleen naar het opgegeven endpoint gestuurd. Zonder deze instelling verlaat niets de computer.",
+    "accent_reset": "Standaardkleur herstellen"
   },
   "create": {
     "sandbox": "Veilige sandbox",

@@ -8594,3 +8594,40 @@ _CREATE_DIALOG = {
 for _code, _texts in _CREATE_DIALOG.items():
     for _name, _text in _texts.items():
         CURATED.setdefault(_code, {})[f"create.{_name}"] = _text
+
+# Ajustes de apariencia: acento y modo de ventana (R-3c8e4b72).
+_ACCENT_RESET = {
+    "fr": "Revenir à la couleur par défaut",
+    "de": "Standardfarbe wiederherstellen",
+    "it": "Ripristina il colore predefinito",
+    "pt": "Restaurar a cor predefinida",
+    "nl": "Standaardkleur herstellen",
+    "pl": "Przywróć domyślny kolor",
+    "tr": "Varsayılan rengi geri yükle",
+    "ru": "Вернуть цвет по умолчанию",
+    "ja": "既定の色に戻す",
+    "ko": "기본 색으로 복원",
+    "zh": "恢复默认颜色",
+    "ar": "استعادة اللون الافتراضي",
+}
+for _code, _text in _ACCENT_RESET.items():
+    CURATED.setdefault(_code, {})["config.accent_reset"] = _text
+
+# El aviso de personalización bloqueada ya se muestra en la tarjeta Apariencia
+# cuando la aplicación corre compilada (R-3c8e4b72).
+_LOCKED_HINT = {
+    "fr": "Verrouillé dans la version compilée. Personnalisez avant de générer l'exécutable.",
+    "de": "In der kompilierten Version gesperrt. Vor dem Erstellen der ausführbaren Datei anpassen.",
+    "it": "Bloccato nella versione compilata. Personalizza prima di generare l'eseguibile.",
+    "pt": "Bloqueado na versão compilada. Personalize antes de gerar o executável.",
+    "nl": "Vergrendeld in de gecompileerde versie. Pas dit aan voordat je het uitvoerbare bestand maakt.",
+    "pl": "Zablokowane w wersji skompilowanej. Dostosuj przed wygenerowaniem pliku wykonywalnego.",
+    "tr": "Derlenmiş sürümde kilitli. Yürütülebilir dosyayı oluşturmadan önce kişiselleştirin.",
+    "ru": "Заблокировано в скомпилированной версии. Настройте до создания исполняемого файла.",
+    "ja": "コンパイル版ではロックされています。実行ファイルを生成する前にカスタマイズしてください。",
+    "ko": "컴파일된 버전에서는 잠겨 있습니다. 실행 파일을 만들기 전에 사용자 지정하세요.",
+    "zh": "在编译版本中已锁定。请在生成可执行文件前进行自定义。",
+    "ar": "مقفل في النسخة المترجمة. خصّصه قبل إنشاء الملف التنفيذي.",
+}
+for _code, _text in _LOCKED_HINT.items():
+    CURATED.setdefault(_code, {})["config.locked_hint"] = _text

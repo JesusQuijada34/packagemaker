@@ -147,7 +147,8 @@
     "aide_key_saved": "Saved key; type a new one to replace it",
     "aide_key_missing": "No saved key",
     "aide_send_context": "Attach project context (sanitized)",
-    "aide_hint": "The key is stored in data/pm.data and is only sent to the endpoint you enter. Nothing leaves this machine without this setup."
+    "aide_hint": "The key is stored in data/pm.data and is only sent to the endpoint you enter. Nothing leaves this machine without this setup.",
+    "accent_reset": "Restore the default color"
   },
   "create": {
     "sandbox": "Secure sandbox",

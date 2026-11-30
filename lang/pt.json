@@ -79,7 +79,7 @@
     "ui_density": "Densidade da interface",
     "density_normal": "Normal",
     "density_compact": "Compacta",
-    "locked_hint": "Locked in compiled build. Customize before building the executable.",
+    "locked_hint": "Bloqueado na versão compilada. Personalize antes de gerar o executável.",
     "personalization_hint": "Não altera o título da janela nem o nome da empresa (Influent).",
     "saved_ok": "Configurações salvas em data/pm.data.",
     "saved_error": "Não foi possível salvar as configurações.",
@@ -147,7 +147,8 @@
     "aide_key_saved": "Chave salva; digite outra para substituí-la",
     "aide_key_missing": "Nenhuma chave salva",
     "aide_send_context": "Anexar contexto do projeto (saneado)",
-    "aide_hint": "A chave fica em data/pm.data e só é enviada ao endpoint indicado. Nada sai do computador sem esta configuração."
+    "aide_hint": "A chave fica em data/pm.data e só é enviada ao endpoint indicado. Nada sai do computador sem esta configuração.",
+    "accent_reset": "Restaurar a cor predefinida"
   },
   "create": {
     "sandbox": "Sandbox segura",

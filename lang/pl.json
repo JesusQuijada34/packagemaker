@@ -79,7 +79,7 @@
     "ui_density": "Gęstość interfejsu",
     "density_normal": "Normalna",
     "density_compact": "Zwarta",
-    "locked_hint": "Locked in compiled build. Customize before building the executable.",
+    "locked_hint": "Zablokowane w wersji skompilowanej. Dostosuj przed wygenerowaniem pliku wykonywalnego.",
     "personalization_hint": "Nie zmienia tytułu okna ani nazwy firmy (Influent).",
     "saved_ok": "Ustawienia zapisane w data/pm.data.",
     "saved_error": "Nie udało się zapisać ustawień.",
@@ -147,7 +147,8 @@
     "aide_key_saved": "Klucz zapisany; wpisz nowy, aby go zastąpić",
     "aide_key_missing": "Brak zapisanego klucza",
     "aide_send_context": "Dołącz kontekst projektu (oczyszczony)",
-    "aide_hint": "Klucz jest przechowywany w data/pm.data i wysyłany tylko do wskazanego punktu końcowego. Bez tej konfiguracji nic nie opuszcza komputera."
+    "aide_hint": "Klucz jest przechowywany w data/pm.data i wysyłany tylko do wskazanego punktu końcowego. Bez tej konfiguracji nic nie opuszcza komputera.",
+    "accent_reset": "Przywróć domyślny kolor"
   },
   "create": {
     "sandbox": "Bezpieczna piaskownica",

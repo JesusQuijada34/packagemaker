@@ -79,7 +79,7 @@
     "ui_density": "Arayüz yoğunluğu",
     "density_normal": "Normal",
     "density_compact": "Sik",
-    "locked_hint": "Locked in compiled build. Customize before building the executable.",
+    "locked_hint": "Derlenmiş sürümde kilitli. Yürütülebilir dosyayı oluşturmadan önce kişiselleştirin.",
     "personalization_hint": "Pencere başlığını veya şirket adını (Influent) değiştirmez.",
     "saved_ok": "Ayarlar data/pm.data'ya kaydedildi.",
     "saved_error": "Ayarlar kaydedilemedi.",
@@ -147,7 +147,8 @@
     "aide_key_saved": "Anahtar kaydedildi; değiştirmek için yenisini yazın",
     "aide_key_missing": "Kayıtlı anahtar yok",
     "aide_send_context": "Proje bağlamını ekle (temizlenmiş)",
-    "aide_hint": "Anahtar data/pm.data içinde saklanır ve yalnızca belirttiğiniz uç noktaya gönderilir. Bu ayar olmadan hiçbir veri bilgisayardan çıkmaz."
+    "aide_hint": "Anahtar data/pm.data içinde saklanır ve yalnızca belirttiğiniz uç noktaya gönderilir. Bu ayar olmadan hiçbir veri bilgisayardan çıkmaz.",
+    "accent_reset": "Varsayılan rengi geri yükle"
   },
   "create": {
     "sandbox": "Güvenli sanal alan",

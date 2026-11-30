@@ -18,8 +18,10 @@ from typing import Dict, Optional
 
 try:
     from PyQt6.QtCore import Qt, QTimer, pyqtSignal
+    from PyQt6.QtGui import QColor
     from PyQt6.QtWidgets import (
         QCheckBox,
+        QColorDialog,
         QComboBox,
         QFileDialog,
         QGridLayout,
@@ -48,12 +50,34 @@ except ImportError:  # pragma: no cover - entorno sin Qt
         def getOpenFileName(*args, **kwargs):
             return ("", "")
 
+    class QColorDialog:  # type: ignore[no-redef]
+        @staticmethod
+        def getColor(*args, **kwargs):
+            return None
+
+    class QColor:  # type: ignore[no-redef]
+        def __init__(self, *args, **kwargs):
+            pass
+
+        def isValid(self):
+            return False
+
+        def name(self):
+            return ""
+
 
 from lib.addons_engine import AddonError, install_addon, installed_addons
-from lib.design_tokens import TEXT, TEXT_DIM, uwp_button_qss
+from lib.design_tokens import (
+    ACCENT,
+    TEXT,
+    TEXT_DIM,
+    accent_swatch_qss,
+    normalize_accent,
+    uwp_button_qss,
+)
 from lib.fluent_theme import conf_field_stylesheet
 from lib.i18n import tr
-from lib.pm_data import coerce_float, coerce_int
+from lib.pm_data import coerce_float, coerce_int, is_compiled_build
 from lib.settings_cards import (
     ARROW_EXTERNAL,
     ARROW_FORWARD,
@@ -65,6 +89,7 @@ from lib.settings_cards import (
     card_icon,
     section_caption,
 )
+from lib.window_chrome import DISPLAY_MODE_SPECS
 
 AUTOSAVE_DELAY_MS = 350
 
@@ -106,6 +131,10 @@ class SettingsPanel(QWidget):
         self._multi_details = set()
         self._current_key = None
         self._accent = TEXT
+        self._accent_color = normalize_accent(
+            str(user.get("custom_accent_color") or ""), ACCENT
+        )
+        self._accent_locked = is_compiled_build()
         self._loading = True
 
         root = QVBoxLayout(self)
@@ -195,6 +224,39 @@ class SettingsPanel(QWidget):
         density.setStyleSheet(conf_field_stylesheet())
         self.widgets["conf_ui_density"] = density
         appearance.add_widget(self._labelled(tr("config.ui_density"), density))
+
+        accent_btn = QPushButton()
+        accent_btn.setFixedHeight(32)
+        accent_btn.setMinimumWidth(120)
+        accent_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        accent_btn.setEnabled(not self._accent_locked)
+        accent_btn.clicked.connect(self._pick_accent)
+        self.widgets["conf_accent_color"] = accent_btn
+        appearance.add_widget(self._labelled(tr("config.accent_color"), accent_btn))
+        self._paint_accent_button()
+
+        reset_accent = QPushButton(tr("config.accent_reset"))
+        reset_accent.setFixedHeight(32)
+        reset_accent.setCursor(Qt.CursorShape.PointingHandCursor)
+        reset_accent.setStyleSheet(uwp_button_qss())
+        reset_accent.setEnabled(not self._accent_locked)
+        reset_accent.clicked.connect(self._reset_accent)
+        self.widgets["conf_accent_reset"] = reset_accent
+        appearance.add_widget(reset_accent)
+        if self._accent_locked:
+            appearance.add_widget(self._hint(tr("config.locked_hint")))
+
+        display = QComboBox()
+        for name in DISPLAY_MODE_SPECS:
+            display.addItem(name, name)
+        idx_display = display.findData(str(user.get("display_mode") or ""))
+        if idx_display >= 0:
+            display.setCurrentIndex(idx_display)
+        display.setStyleSheet(conf_field_stylesheet())
+        display.currentIndexChanged.connect(self._schedule_save)
+        self.widgets["conf_display_mode"] = display
+        appearance.add_widget(self._labelled(tr("config.display_mode"), display))
+
         self.widgets["conf_sidebar_accent_slider"] = self._slider_row(
             appearance,
             tr("config.sidebar_accent"),
@@ -891,6 +953,53 @@ class SettingsPanel(QWidget):
         for page in self._pages.values():
             for child in page.findChildren(SettingsOptionRow):
                 child.set_accent(self._accent)
+
+    def accent_color(self) -> str:
+        """Acento elegido en el panel (hex ``#RRGGBB``)."""
+        return self._accent_color
+
+    def set_accent_color(self, value: str) -> None:
+        """Refleja el acento guardado, p. ej. tras restablecer la configuración."""
+        self._accent_color = normalize_accent(str(value or ""), ACCENT)
+        self._paint_accent_button()
+
+    def _paint_accent_button(self) -> None:
+        button = self.widgets.get("conf_accent_color")
+        if button is None:
+            return
+        button.setText(self._accent_color.upper())
+        button.setStyleSheet(accent_swatch_qss(self._accent_color))
+
+    def _pick_accent(self) -> None:
+        if self._accent_locked:
+            return
+        chosen = QColorDialog.getColor(
+            QColor(self._accent_color), self, tr("config.accent_color")
+        )
+        if chosen is None or not chosen.isValid():
+            return
+        self.set_accent_color(chosen.name())
+        self._schedule_save()
+
+    def _reset_accent(self) -> None:
+        if self._accent_locked:
+            return
+        self.set_accent_color(ACCENT)
+        self._schedule_save()
+
+    def display_mode(self) -> str:
+        """Modo de ventana elegido (una clave de ``DISPLAY_MODE_SPECS``)."""
+        combo = self.widgets.get("conf_display_mode")
+        return str(combo.currentData() or "") if combo is not None else ""
+
+    def set_display_mode(self, name: str) -> None:
+        """Refleja el modo guardado sin disparar el guardado automático."""
+        combo = self.widgets.get("conf_display_mode")
+        if combo is None:
+            return
+        index = combo.findData(str(name or ""))
+        if index >= 0:
+            combo.setCurrentIndex(index)
 
     def retranslate(self) -> None:
         """Reetiqueta tarjetas, títulos y opciones tras cambiar de idioma.

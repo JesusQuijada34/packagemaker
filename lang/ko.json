@@ -79,7 +79,7 @@
     "ui_density": "인터페이스 밀도",
     "density_normal": "보통",
     "density_compact": "조밀",
-    "locked_hint": "Locked in compiled build. Customize before building the executable.",
+    "locked_hint": "컴파일된 버전에서는 잠겨 있습니다. 실행 파일을 만들기 전에 사용자 지정하세요.",
     "personalization_hint": "창 제목이나 회사 이름(Influent)은 변경하지 않습니다.",
     "saved_ok": "설정을 data/pm.data에 저장했습니다.",
     "saved_error": "설정을 저장할 수 없습니다.",
@@ -147,7 +147,8 @@
     "aide_key_saved": "키가 저장되었습니다. 바꾸려면 새 키를 입력하세요",
     "aide_key_missing": "저장된 키 없음",
     "aide_send_context": "프로젝트 컨텍스트 첨부(정리됨)",
-    "aide_hint": "키는 data/pm.data에 저장되며 지정한 엔드포인트로만 전송됩니다. 이 설정이 없으면 어떤 데이터도 이 컴퓨터를 떠나지 않습니다."
+    "aide_hint": "키는 data/pm.data에 저장되며 지정한 엔드포인트로만 전송됩니다. 이 설정이 없으면 어떤 데이터도 이 컴퓨터를 떠나지 않습니다.",
+    "accent_reset": "기본 색으로 복원"
   },
   "create": {
     "sandbox": "안전한 샌드박스",

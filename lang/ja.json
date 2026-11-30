@@ -79,7 +79,7 @@
     "ui_density": "インターフェースの密度",
     "density_normal": "標準",
     "density_compact": "コンパクト",
-    "locked_hint": "Locked in compiled build. Customize before building the executable.",
+    "locked_hint": "コンパイル版ではロックされています。実行ファイルを生成する前にカスタマイズしてください。",
     "personalization_hint": "ウィンドウタイトルや会社名（Influent）は変更しません。",
     "saved_ok": "設定を data/pm.data に保存しました。",
     "saved_error": "設定を保存できませんでした。",
@@ -147,7 +147,8 @@
     "aide_key_saved": "キーは保存済みです。変更するには新しいキーを入力してください",
     "aide_key_missing": "保存されたキーはありません",
     "aide_send_context": "プロジェクトのコンテキストを添付（サニタイズ済み）",
-    "aide_hint": "キーは data/pm.data に保存され、指定したエンドポイントにのみ送信されます。この設定がない限り、データがこの端末から出ることはありません。"
+    "aide_hint": "キーは data/pm.data に保存され、指定したエンドポイントにのみ送信されます。この設定がない限り、データがこの端末から出ることはありません。",
+    "accent_reset": "既定の色に戻す"
   },
   "create": {
     "sandbox": "安全なサンドボックス",

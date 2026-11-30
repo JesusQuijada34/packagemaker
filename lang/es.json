@@ -147,7 +147,8 @@
     "aide_key_saved": "Clave guardada; escribe otra para cambiarla",
     "aide_key_missing": "Sin clave guardada",
     "aide_send_context": "Adjuntar contexto del proyecto (saneado)",
-    "aide_hint": "La clave se guarda en data/pm.data y sólo se envía al endpoint que indiques. Nada sale del equipo sin esta configuración."
+    "aide_hint": "La clave se guarda en data/pm.data y sólo se envía al endpoint que indiques. Nada sale del equipo sin esta configuración.",
+    "accent_reset": "Volver al color predeterminado"
   },
   "create": {
     "sandbox": "Sandbox seguro",
