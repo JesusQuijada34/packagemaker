@@ -42,6 +42,8 @@ modo claro»), el issue #20 (las pestañas deben invertirse con el tema) y
   prueba. No toca compilación, empaquetado ni blindaje. Queda pendiente la
   verificación visual del blur en Windows. Q-036 se archiva en `CONFIRM.MD`
   (Historial) con la opción A aplicada.
+- **Issues.** #18 y #20 se cierran con la verificación del commit `b73bb30`; se
+  reabren si la comprobación visual en Windows no coincide.
 
 ## 2026-11-29 — centésimo ciclo
 

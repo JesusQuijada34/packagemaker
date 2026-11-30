@@ -253,7 +253,8 @@ al ciclo anterior.
   que el texto hereda el color del tema (los botones con fondo de color
   conservan el blanco). Pruebas: `tests/test_theme_surfaces.py` (token,
   estilos, `applyget` y píxel del stack en ambos temas). Queda pendiente la
-  verificación visual en Windows. Commit `b73bb30`.
+  verificación visual en Windows. Commit `b73bb30`. Los issues #18 y #20 se
+  cierran con esa verificación.
 - **Nuevo en el ciclo 100:** **R-6c2e4d91** queda corregido, probado y
   archivado con la **opción B** de Q-038. El maximizado del doble clic de la
   titlebar se difiere 300 ms (`DOUBLE_CLICK_MAXIMIZE_DELAY_MS`); si llega el
