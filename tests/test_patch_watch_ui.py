@@ -55,6 +55,16 @@ def window(qt_app, isolated_store, monkeypatch):
     # El conftest desactiva la vigilancia para toda la suite; aquí se prueba,
     # así que se quita el interruptor y se sustituye la red.
     monkeypatch.delenv(patch_watch.DISABLE_ENV, raising=False)
+    # El arranque de la ventana lanza su propia consulta si ``should_check``
+    # lo permite. Ese hilo competiría con el que lanza cada test y su estado
+    # podría llegar después, así que aquí se bloquea el de arranque y la red
+    # se sustituye por un estado fijo.
+    monkeypatch.setattr(patch_watch, "should_check", lambda *a, **k: False)
+    monkeypatch.setattr(
+        patch_watch,
+        "check_for_patch",
+        lambda **kwargs: _status(patch_watch.STATUS_UP_TO_DATE),
+    )
     import packagemaker as pm
 
     win = pm.PackageTodoGUI()
