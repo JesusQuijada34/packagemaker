@@ -1,3 +1,14 @@
+## 2026-11-30 — menos confirmaciones y cola de bugs limpia
+
+- `bugs.md` ya no tiene tabla `En observación`: las 22 correcciones en
+  observación se movieron a `docs/bugs_en_observacion.md`. `bugs.md` queda con
+  12 pendientes (35 KB).
+- Los prompts de mantenimiento, push y Telegram ya no piden confirmación para
+  bugs reproducibles ni mejoras normales, vengan del propietario o de otra
+  cuenta. Solo los cambios de engine y las acciones irreversibles fuera de
+  `main` usan `CONFIRM.MD`.
+- La purga de bugs resueltos es obligatoria en la fase 5 de cada ciclo.
+
 ## 2026-11-30 — centésimo segundo ciclo
 
 ### Mitigado — el arranque repulía las ocho páginas al aplicar el tema (R-6d1e4a83, issues #19, #29 y #30)
