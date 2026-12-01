@@ -66,14 +66,18 @@ def test_resize_does_not_resurrect_landing_when_inactive(qapp):
     try:
         window._enter_with_cached_session()
         qapp.processEvents()
-        assert not window.github_landing.isVisible()
+        # El landing ni siquiera se construye con sesión cacheada (R-6d1e4a83).
+        landing = window.__dict__.get("github_landing")
+        assert landing is None or not landing.isVisible()
 
         window.resize(1280, 820)
         _settle(qapp)
-        assert not window.github_landing.isVisible()
+        landing = window.__dict__.get("github_landing")
+        assert landing is None or not landing.isVisible()
 
-        window.github_landing.lock_to_parent()
-        assert not window.github_landing.isVisible()
+        landing = window._ensure_github_landing()
+        landing.lock_to_parent()
+        assert not landing.isVisible()
     finally:
         window.close()
         qapp.processEvents()
@@ -142,4 +146,37 @@ def test_assistant_collapse_animates_before_hiding(qapp):
         assert landing.row.maximumWidth() <= landing._closed_row_width() + 2
     finally:
         landing.close()
+        qapp.processEvents()
+
+
+def test_landing_is_built_only_when_it_is_shown(qapp, monkeypatch):
+    """El landing no se construye si hay sesión cacheada (R-6d1e4a83, #33).
+
+    Construir el landing oculto costaba 0,19 s de la fase «ventana» en el
+    equipo del reporte y no se ve nunca cuando ya hay sesión.
+    """
+    import packagemaker
+
+    built = []
+    real = packagemaker.PackageTodoGUI._create_github_landing
+
+    def spy(self):
+        built.append(1)
+        return real(self)
+
+    monkeypatch.setattr(packagemaker.PackageTodoGUI, "_create_github_landing", spy)
+
+    window = packagemaker.PackageTodoGUI()
+    window.show()
+    try:
+        assert built == [], "el landing se construyó al arrancar"
+        window._enter_with_cached_session()
+        qapp.processEvents()
+        assert built == [], "entrar con sesión cacheada construyó el landing"
+
+        window.show_github_landing()
+        assert built == [1], "sin sesión el landing debe construirse"
+        assert window.github_landing.isVisible()
+    finally:
+        window.close()
         qapp.processEvents()

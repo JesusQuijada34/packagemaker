@@ -1530,36 +1530,49 @@ class PackageTodoGUI(QMainWindow):
 
     def _show_landing_after_logout(self) -> None:
         """Secuencia de cierre de sesión: funde el landing y lo deja 'first time'."""
-        landing = getattr(self, "github_landing", None)
-        if landing is None:
-            return
+        landing = self._ensure_github_landing()
         self._landing_active = True
         self._set_landing_lock(True)
         landing.reset_to_initial_state()
         landing.reveal()
 
     def _setup_github_landing(self) -> None:
-        """Prepara el landing; sólo lo muestra si no hay una sesión válida.
+        """Deja el landing sin construir; se crea sólo si hay que mostrarlo.
 
         El splash integrado se pinta primero (ver ``main``) y, al terminar,
         revela el landing. Si ya hay un token guardado se valida en segundo
         plano; mientras tanto el splash sigue visible para no enseñar un
-        formulario que quizá no haga falta.
+        formulario que quizá no haga falta. Construirlo de antemano costaba
+        0,19 s de la fase «ventana» en el equipo del reporte (R-6d1e4a83,
+        issue #33) y con sesión cacheada nunca se ve.
         """
         self._landing_active = False
-        self.github_landing = GitHubLoginLanding(
+        self.github_landing = None
+
+    def _create_github_landing(self) -> "GitHubLoginLanding":
+        """Construye el landing la primera vez que hace falta."""
+        landing = GitHubLoginLanding(
             self.content_container, background_path=LOGIN_BACKGROUND
         )
-        self.github_landing.login_requested.connect(self._landing_github_login)
-        self.github_landing.finished.connect(self._finish_github_landing)
-        self.github_landing.profile_requested.connect(self._show_github_profile)
-        self.github_landing.hide()
+        landing.login_requested.connect(self._landing_github_login)
+        landing.finished.connect(self._finish_github_landing)
+        landing.profile_requested.connect(self._show_github_profile)
+        landing.hide()
+        self.github_landing = landing
+        return landing
+
+    def _ensure_github_landing(self) -> "GitHubLoginLanding":
+        """Devuelve el landing, construyéndolo si aún no existe."""
+        landing = self.__dict__.get("github_landing")
+        if landing is None:
+            landing = self._create_github_landing()
+        return landing
 
     def show_github_landing(self) -> None:
         """Revela el landing (lo llama ``main`` cuando el splash termina)."""
-        landing = getattr(self, "github_landing", None)
-        if landing is None or getattr(self, "_landing_active", False):
+        if getattr(self, "_landing_active", False):
             return
+        landing = self._ensure_github_landing()
         self._landing_active = True
         self._set_landing_lock(True)
         landing.lock_to_parent()
@@ -1636,9 +1649,11 @@ class PackageTodoGUI(QMainWindow):
             # Guarda token + perfil en pm.data y en la caché cifrada.
             github_identity.persist_session(token, profile)
             avatar = github_identity.fetch_avatar(profile)
+            landing = self.__dict__.get("github_landing")
             if avatar:
                 github_identity.cache_avatar(profile.login, avatar)
-                self.github_landing.set_profile(profile, avatar)
+                if landing is not None:
+                    landing.set_profile(profile, avatar)
             self._refresh_github_card()
             if quiet:
                 # Sesión restaurada: entra sin pasar por el formulario.
@@ -1675,7 +1690,7 @@ class PackageTodoGUI(QMainWindow):
         ):
             if widget is not None:
                 widget.setEnabled(not locked)
-        landing = getattr(self, "github_landing", None)
+        landing = self.__dict__.get("github_landing")
         if landing is not None:
             landing.setVisible(locked)
             landing.setEnabled(locked)
