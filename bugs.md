@@ -33,11 +33,12 @@ viven en `CONFIRM.MD`, que es la única autoridad para responderlas.
 | R-8e6a3c15 | Cambio de engine — Leviathan y action bar como control (issue #11) | Media | Aprobado Q-025; pendiente de implementación |
 | R-9c3f5a28 | Cambio de engine — librería de paneles y pestañas (issue #14) | Media | Aprobado Q-028; pendiente de implementación |
 | R-3b7e2d94 | Cambio de engine — addons en `lib/addons/` y DLL (issue #14) | Media | Aprobado Q-031; pendiente de implementación |
+| Q-041 | Cambio de engine — plugin de autoactualización por portal web o git (issue #32) | Media | Pendiente de aprobación en `CONFIRM.MD` |
 
-**7 entradas en la cola**: 1 bug (R-7e3a1b95, bloqueado por la coreografía de
-Q-032) y 6 cambios de engine (5 aprobados y pendientes, más R-7c4b9e36, cuyo
+**8 entradas en la cola**: 1 bug (R-7e3a1b95, bloqueado por la coreografía de
+Q-032) y 7 cambios de engine (5 aprobados y pendientes, más R-7c4b9e36, cuyo
 rastreo por fields ya está en `main` y sólo espera el método de compilación de la
-3.2.6). No queda ninguna mejora pendiente.
+3.2.6, más Q-041, pendiente de aprobación). No queda ninguna mejora pendiente.
 Q-013 sigue «aplicada en parte»: la consulta y el aviso de parches ya están en
 `main`; la descarga y la aplicación siguen pendientes.
 

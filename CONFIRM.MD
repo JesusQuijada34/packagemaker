@@ -15,7 +15,7 @@
   `openhands-agent`; sólo cabecera) y `0addecb` (2026-11-26,
   `JesusQuijada34`), que marcó Q-032 y ya está aplicada.
 - **Único aprobador:** JesusQuijada34 (GitHub `JesusQuijada34`)
-- **Estado:** **0 preguntas pendientes de respuesta**. Q-040 queda anulada (ver Historial). Queda 1
+- **Estado:** **1 pregunta pendiente de respuesta (Q-041, añadida el 2026-12-01 desde el issue #32: plugin de autoactualización por portal web o git)**. Q-040 queda anulada (ver Historial). Queda 1
   aprobación a medias por implementar (Q-037 —el rastreo de proyectos basado en
   los fields ya está en `main` desde el ciclo 109; falta el método de
   compilación, bloqueado sin la 3.2.6) más el backlog ya aprobado en ciclos
@@ -288,6 +288,40 @@ no respondidas. El detalle técnico de cada punto vive en `bugs.md`
   la versión 3.2.6 (o los módulos exactos) y el error observado.
 - **Respuesta del propietario (JesusQuijada34):** `[X, Solo el rastreo de proyectos basado en los fields] SÍ`  `[ ] NO`
 - **Estado:** aprobada **sólo** para el rastreo de proyectos basado en los fields el 2026-11-29 (commit `501e5e0`, autoría verificada con la API de GitHub). **Aplicada esa parte** en el ciclo 109 (2026-11-30, commits `52c97d1` y `ce18b7a`): `locate_project()` compara primero los campos de `details.xml` (publisher, app, plataforma y versión, con alias y `1.0` == `1.0.0`) y deja el nombre de la carpeta como respaldo; `BuildThread` y el CLI pasan la versión. Verificado con `tests/test_project_locator_fields.py` (9 casos) y la suite completa (1.652 pasan). Sigue bloqueada la otra mitad: hace falta la versión 3.2.6 o sus módulos de rastreo y una traza del fallo; el método de compilación no se sustituye.
+
+### Q-041 — Plugin de autoactualización por portal web o por git (issue #32)
+- **Tipo:** cambio de engine
+- **Fecha:** 2026-12-01
+- **Qué se propone:** añadir un plugin/página de actualización con **dos métodos
+  independientes** para llevar PackageMaker a su último commit o release:
+  (A) **portal web**, descargando el release o el archivo del commit desde
+  GitHub, y (B) **git**, con `fetch`/`pull` sobre el clon local. Debe funcionar
+  en cualquier sistema operativo y avisar en cuanto haya que actualizar, con
+  una respuesta clara al usuario. Es una petición de funcionalidad nueva
+  (issue #32, etiqueta `suggestion`).
+- **Comportamiento actual:** `lib/patch_watch.py` (etapa 1 de Q-013/F-006) sólo
+  hace un `GET` anónimo a `api.github.com/.../commits/main`, compara con el
+  commit local y avisa por la barra de estado y una notificación cada 6 h; **no
+  descarga, no aplica y no toca la instalación**. `updater.py` y
+  `lib/coreUpdater/` instalan paquetes `.iflapp` de los proyectos, no
+  actualizan PackageMaker. No existe autoactualización ni método git.
+- **Comportamiento solicitado:** notificación instantánea de commit/release
+  nuevo y, a elección del usuario, actualización por portal web o por git, con
+  métodos independientes y multiplataforma.
+- **Archivos/componentes afectados:** `lib/patch_watch.py`, un nuevo módulo de
+  autoactualización (p. ej. `lib/self_update.py`), un addon
+  `addons/updates.yaml` si va como página, `packagemaker.py`,
+  `lib/settings_panel.py`, `lib/coreUpdater/*`, `lang/*.json` y pruebas.
+- **Riesgo y efectos secundarios:** alto. Descargar y reemplazar archivos, o
+  ejecutar `git pull`, es ejecución de código remoto sobre la instalación del
+  usuario; exige verificación de integridad/firma, reinicio controlado,
+  reversión si falla, respeto del modo red «uso medido» y manejo de bloqueos de
+  archivo en Windows y permisos en POSIX. Un fallo puede dejar la aplicación
+  sin arrancar. Se relaciona con Q-013/F-006 (etapa 2) y Q-024, ya aprobados.
+- **Respuesta del propietario (JesusQuijada34):** `[ ] SÍ`  `[ ] NO`
+- **Estado:** pendiente de aprobación. No se implementa hasta que el
+  propietario marque `[x] SÍ` y defina qué método (portal, git o ambos) y qué
+  verificación de integridad se exige.
 
 ---
 
