@@ -1,3 +1,32 @@
+## 2026-12-01 — La página de Reportes ya no desborda los márgenes en ventana normal (issue #31)
+
+Corrección de disposición. No cambia el motor, el formato del paquete ni el
+método de compilación.
+
+- **Qué pasaba.** En el tamaño de ventana por defecto (1024×720, sidebar de
+  270 px) el contenido de Reportes medía 763 px de ancho mínimo —la suma de las
+  dos columnas— pero el viewport del `QScrollArea` sólo tenía unos 676 px. Como
+  la barra horizontal está desactivada a propósito, el contenido se salía por
+  la derecha y desaparecían los márgenes laterales, como si hubiera un área de
+  desplazamiento horizontal invisible.
+- **Causa raíz.** El `QHBoxLayout` de dos columnas imponía un ancho mínimo que
+  no cabía: la tarjeta de sesión aportaba 456 px (el `QCheckBox` de envío
+  automático no parte su texto) y la de la cola 291 px. El body no podía
+  encogerse por debajo de 763 px.
+- **Solución.** `lib/report_page.py` vigila el ancho del viewport con un filtro
+  de eventos y cambia el `QBoxLayout` a una sola columna cuando no caben las
+  dos, con 24 px de histéresis para que la aparición del scrollbar vertical no
+  provoque un vaivén. Al ensanchar la ventana vuelve a las dos columnas con sus
+  proporciones 3:2.
+- **Archivos.** `lib/report_page.py`, `tests/test_report_page_ui.py`.
+- **Verificación.** `tests/test_report_page_ui.py::test_narrow_page_stacks_columns_and_keeps_margins`
+  (falla con el código anterior) comprueba que a 690 px se apila y que el body
+  no excede el viewport; `::test_wide_page_keeps_two_columns` conserva las dos
+  columnas a 1200 px. Barrido manual offscreen de 560 a 1280 px: el body cabe
+  en el viewport en todos los anchos y capturas revisadas en estrecho y ancho.
+  Suite completa: 1.681 casos y 2 omitidos; `pyflakes` limpio.
+- **Reportado por.** JesusQuijada34 (issue #31, reporte desde la aplicación).
+
 ## 2026-12-01 — Configuración se retraduce aunque sus páginas no se hayan abierto (Q-020)
 
 Mejora de i18n. No cambia el motor, el formato del paquete ni el método de

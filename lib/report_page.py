@@ -19,8 +19,9 @@ import html
 from typing import List, Optional, Tuple
 
 try:
-    from PyQt6.QtCore import Qt
+    from PyQt6.QtCore import QEvent, Qt
     from PyQt6.QtWidgets import (
+        QBoxLayout,
         QCheckBox,
         QComboBox,
         QFrame,
@@ -196,8 +197,54 @@ class ReportPage(QWidget):
 
         columns.addLayout(self.left_column, 3)
         columns.addLayout(self.right_column, 2)
+        self.columns = columns
+        self._columns_stacked = False
+        # El viewport cambia de ancho con la ventana: se vigila para pasar de
+        # dos columnas a una cuando no caben (issue #31).
+        self.scroll.viewport().installEventFilter(self)
 
         self.refresh_status()
+
+    # ── disposición adaptable ───────────────────────────────────────────────
+
+    def _required_columns_width(self) -> int:
+        return (
+            self.left_column.minimumSize().width()
+            + self.right_column.minimumSize().width()
+            + self.columns.spacing()
+        )
+
+    def _set_columns_stacked(self, stacked: bool) -> None:
+        self._columns_stacked = stacked
+        if stacked:
+            self.columns.setDirection(QBoxLayout.Direction.TopToBottom)
+            self.columns.setStretch(0, 0)
+            self.columns.setStretch(1, 0)
+        else:
+            self.columns.setDirection(QBoxLayout.Direction.LeftToRight)
+            self.columns.setStretch(0, 3)
+            self.columns.setStretch(1, 2)
+        widget = self.scroll.widget()
+        if widget is not None:
+            widget.updateGeometry()
+
+    def _update_columns_layout(self) -> None:
+        available = self.scroll.viewport().width()
+        if available <= 0:
+            return
+        needed = self._required_columns_width()
+        # Histéresis para que el scrollbar que aparece al apilar no provoque
+        # un vaivén entre una y dos columnas.
+        if self._columns_stacked:
+            if available > needed + 24:
+                self._set_columns_stacked(False)
+        elif available < needed:
+            self._set_columns_stacked(True)
+
+    def eventFilter(self, obj, event):  # noqa: N802 - API de Qt
+        if obj is self.scroll.viewport() and event.type() == QEvent.Type.Resize:
+            self._update_columns_layout()
+        return super().eventFilter(obj, event)
 
     # ── construcción ────────────────────────────────────────────────────────
 

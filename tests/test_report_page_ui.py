@@ -154,6 +154,36 @@ def test_page_uses_two_columns_with_grouped_cards(page):
     assert page.right_column.count() == 3
 
 
+def _settle(widget):
+    app = _ensure_app()
+    widget.show()
+    for _ in range(3):
+        app.processEvents()
+
+
+def test_narrow_page_stacks_columns_and_keeps_margins(page):
+    """Issue #31: en ventana normal las dos columnas no caben y el contenido
+    se salía del viewport, empujando los márgenes laterales."""
+    from PyQt6.QtWidgets import QBoxLayout
+
+    page.resize(690, 640)
+    _settle(page)
+    viewport = page.scroll.viewport().width()
+    body = page.scroll.widget()
+    assert viewport > 0
+    assert page.columns.direction() == QBoxLayout.Direction.TopToBottom
+    assert body.width() <= viewport, "el contenido no debe exceder el viewport"
+
+
+def test_wide_page_keeps_two_columns(page):
+    from PyQt6.QtWidgets import QBoxLayout
+
+    page.resize(1200, 700)
+    _settle(page)
+    assert page.columns.direction() == QBoxLayout.Direction.LeftToRight
+    assert page.scroll.widget().width() <= page.scroll.viewport().width()
+
+
 def test_environment_is_rendered_as_rich_table(page):
     """Issue #10: la tabla markdown del entorno se muestra enriquecida."""
     text = page.env_label.text()
