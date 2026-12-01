@@ -1,12 +1,12 @@
 # Cola de bugs y reportes — Influent Package Maker
 
-Última actualización: 2026-12-01 (ciclo 118: sin reportes nuevos ni respuestas
-en `CONFIRM.MD`. Se completa una parte más de Q-020: la ventana del editor
-—menús, consola y diálogo de búsqueda— ya sigue el idioma de la interfaz
-(**R-5d2e8a41**); lo que falta de esa ventana queda anotado como mejora
-pendiente. **R-7e3a1b95** sigue bloqueado a la espera de la captura del
-arranque en Windows. El seguimiento de **R-6d1e4a83**, **R-4f9c2b71** y
-**R-2c7d9f41** vive en `docs/bugs_en_observacion.md`.)
+Última actualización: 2026-12-01 (ciclo 119: sin reportes nuevos ni respuestas
+en `CONFIRM.MD`. Se completa otra parte de Q-020: los diálogos Diff, Métricas y
+Acerca de, la tabla de atajos, los avisos y la barra de estado del editor ya
+siguen el idioma de la interfaz (**R-6b9f2d41**); del reporte sólo quedan los
+mensajes del CLI headless (**R-9f3c1d58**). **R-7e3a1b95** sigue bloqueado a la
+espera de la captura del arranque en Windows. El seguimiento de **R-6d1e4a83**,
+**R-4f9c2b71** y **R-2c7d9f41** vive en `docs/bugs_en_observacion.md`.)
 Fuente: [issue #4 — Backlog de Reportes Técnicos](https://github.com/JesusQuijada34/packagemaker/issues/4),
 [issue #11](https://github.com/JesusQuijada34/packagemaker/issues/11),
 [issue #13](https://github.com/JesusQuijada34/packagemaker/issues/13),
@@ -33,13 +33,14 @@ viven en `CONFIRM.MD`, que es la única autoridad para responderlas.
 | R-9c3f5a28 | Cambio de engine — librería de paneles y pestañas (issue #14) | Media | Aprobado Q-028; pendiente de implementación |
 | R-3b7e2d94 | Cambio de engine — addons en `lib/addons/` y DLL (issue #14) | Media | Aprobado Q-031; pendiente de implementación |
 | Q-041 | Cambio de engine — plugin de autoactualización por portal web o git (issue #32) | Media | Pendiente de aprobación en `CONFIRM.MD` |
-| R-9f3c1d58 | Mejora — diálogos Diff/Métricas/Acerca de del editor y mensajes del CLI en español (issue #14, Q-020) | Baja | Pendiente |
+| R-9f3c1d58 | Mejora — mensajes del CLI headless en español (issue #14, Q-020) | Baja | Pendiente |
 
 **9 entradas en la cola**: 1 bug (R-7e3a1b95, bloqueado por la coreografía de
 Q-032), 7 cambios de engine (5 aprobados y pendientes, más R-7c4b9e36, cuyo
 rastreo por fields ya está en `main` y sólo espera el método de compilación de la
 3.2.6, más Q-041, pendiente de aprobación) y 1 mejora de traducciones
-(R-9f3c1d58, el resto de Q-020 en la ventana del editor y el CLI).
+(R-9f3c1d58, los mensajes del CLI headless; la ventana del editor ya está
+traducida entera, ciclos 118 y 119).
 Q-013 sigue «aplicada en parte»: la consulta y el aviso de parches ya están en
 `main`; la descarga y la aplicación siguen pendientes.
 
@@ -90,31 +91,30 @@ Q-013 sigue «aplicada en parte»: la consulta y el aviso de parches ya están e
 
 ## Mejoras pendientes
 
-### R-9f3c1d58 — El resto de Q-020 sigue en español (issue #14)
+### R-9f3c1d58 — Los mensajes del CLI headless siguen en español (issue #14)
 
 - **Usuario:** JesusQuijada34 (`bugs.txt`: «las traducciones están incompletas y
   la mayoría de la interfaz está en español al cambiar de idioma»; issue #14).
 - **Fecha del reporte:** 2026-11-22 (reporte original de `bugs.txt`).
 - **Prioridad:** Baja.
-- **Descripción:** la ventana del editor ya traduce menús, consola y diálogo de
-  búsqueda (**R-5d2e8a41**, ciclo 118). Quedan en español, dentro del mismo
-  archivo, el diálogo Diff («Comparar Archivos - Diff», «Comparar», «Resultado:
-  … líneas agregadas», «No se pudo comparar»), el diálogo de Métricas (sus once
-  etiquetas), «Acerca de»/«Atajos de teclado», los avisos de `QMessageBox`
-  («Error», «Advertencia», «Guarde el archivo antes de ejecutar», «Ir a línea»),
-  la barra de estado («Sintaxis OK»,
-  «Abierto:», «Guardado:», «Intérprete:», «Deps: verificando…», «Sin título») y
-  los mensajes del CLI headless («[INFO] Creando proyecto en:», «[OK] Icono
-  copiado a:», «Compiladores disponibles:», …). Los usuarios con la interfaz en
+- **Descripción:** la ventana del editor ya está traducida entera —menús,
+  consola, búsqueda (**R-5d2e8a41**, ciclo 118) y diálogos Diff, Métricas y
+  Acerca de, atajos, avisos y barra de estado (**R-6b9f2d41**, ciclo 119)—.
+  Quedan en español los mensajes del CLI headless («[INFO] Creando proyecto
+  en:», «[OK] Icono copiado a:», «Compiladores disponibles:», «[WARN] FlatCube
+  v1 es legacy…», «No se pudo leer la cabecera», …), que son varios centenares
+  de cadenas repartidas por `lib/cliHandler.py`. Los usuarios con la interfaz en
   otro idioma siguen viendo esas cadenas en español.
-- **Pasos para reproducirlo:** Configuración → Idioma → English; abrir el
-  editor con «Abrir con…» y usar Ver → Métricas de código o Herramientas →
-  Comparar archivos; o ejecutar `python packagemaker.py --list-compilers`.
+- **Pasos para reproducirlo:** Configuración → Idioma → English; ejecutar
+  `python packagemaker.py --list-compilers` o `--inspect <archivo>`.
 - **Estado:** pendiente. Sólo queda por traducir texto visible: no hay lógica,
-  motor ni formato de paquete en juego.
-- **Solución aplicada:** el tramo de menús, consola y búsqueda, en el ciclo 118
-  (R-5d2e8a41). El resto necesita sus claves `editor.*` y el bloque del CLI,
-  con la misma mecánica de `tools/translations_editor.py`.
+  motor ni formato de paquete en juego. Antes hay que decidir de dónde toma el
+  idioma el CLI (hoy `tr()` sin inicializar devuelve español): lo natural es
+  `i18n.initialize(None, <idioma guardado en pm.data>)` al entrar en el CLI,
+  para que los comandos headless respeten la preferencia sin abrir ventana.
+- **Solución aplicada:** los tramos de la ventana del editor (ciclos 118 y 119).
+  El bloque del CLI necesita sus claves y la inicialización de `i18n` en
+  `lib/cliHandler.py`.
 - **Commit / fecha de resolución:** —
 
 ## Cambios de engine pendientes

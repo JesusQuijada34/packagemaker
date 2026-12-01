@@ -45,6 +45,16 @@ _IDENTICAL_BY_DESIGN = {
     "config.density_compact",
     "dashboard.platform",
     "editor.project_header",
+    # El editor de código del ciclo 118 y sus diálogos (R-9f3c1d58): son la
+    # misma palabra en varios idiomas. La auditoría por idioma vive en
+    # ``test_editor_ui_i18n``.
+    "editor.env_portable",
+    "editor.env_system",
+    "editor.file_type_text",
+    "editor.status_interpreter",
+    "editor.status_syntax_ok",
+    "editor.metrics_classes",
+    "editor.metrics_imports",
     "window.close",
     "window.maximize",
     "window.minimize",

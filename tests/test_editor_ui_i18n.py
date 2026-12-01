@@ -42,10 +42,27 @@ LANGUAGES = (
 #: Palabras que son la propia traducción en ese idioma, no una cadena sin
 #: traducir: «Console» y «Help» se escriben igual en inglés.
 _COGNATES = {
+    ("es", "editor.deps_idle"),
+    ("es", "editor.deps_ok"),
+    ("es", "editor.env_portable"),
+    ("es", "editor.metrics_imports"),
     ("fr", "editor.console_title"),
     ("it", "editor.console_title"),
     ("nl", "editor.console_title"),
     ("nl", "editor.menu_help"),
+    ("fr", "editor.env_portable"),
+    ("fr", "editor.metrics_classes"),
+    ("fr", "editor.metrics_imports"),
+    ("nl", "editor.metrics_imports"),
+    ("nl", "editor.status_interpreter"),
+    ("pt", "editor.metrics_classes"),
+    ("pt", "editor.metrics_imports"),
+    ("de", "editor.env_system"),
+    ("de", "editor.file_type_text"),
+    ("de", "editor.status_interpreter"),
+    ("de", "editor.status_syntax_ok"),
+    ("pl", "editor.env_system"),
+    ("pl", "editor.status_interpreter"),
 }
 
 _APP = None

@@ -1107,7 +1107,7 @@ class DiffDialog(QDialog):
     
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.setWindowTitle("Comparar Archivos - Diff")
+        self.setWindowTitle(tr("editor.diff_title"))
         self.setMinimumSize(900, 600)
         self.setStyleSheet(DARK_QSS)
         self._setup_ui()
@@ -1129,7 +1129,7 @@ class DiffDialog(QDialog):
         self.file2_btn.clicked.connect(self._select_file2)
         header.addWidget(self.file2_btn)
         
-        self.compare_btn = QPushButton("Comparar")
+        self.compare_btn = QPushButton(tr("editor.diff_compare"))
         self.compare_btn.clicked.connect(self._do_compare)
         self.compare_btn.setEnabled(False)
         header.addWidget(self.compare_btn)
@@ -1143,7 +1143,7 @@ class DiffDialog(QDialog):
         layout.addWidget(self.diff_display)
         
         # Info label
-        self.info_label = QLabel("Selecciona dos archivos para comparar")
+        self.info_label = QLabel(tr("editor.diff_hint"))
         layout.addWidget(self.info_label)
         
         self.file1_path = None
@@ -1208,11 +1208,13 @@ class DiffDialog(QDialog):
             
             self.diff_display.setHtml('<pre>' + '\n'.join(html_lines) + '</pre>')
             self.info_label.setText(
-                f"<b>Resultado:</b> {added_count} líneas agregadas, {removed_count} líneas eliminadas"
+                tr("editor.diff_result").format(added=added_count, removed=removed_count)
             )
             
         except Exception as e:
-            QMessageBox.critical(self, "Error", f"No se pudo comparar: {e}")
+            QMessageBox.critical(
+                self, tr("common.error"), tr("editor.diff_failed").format(error=e)
+            )
     
     def _escape_html(self, text: str) -> str:
         """Escapa caracteres HTML especiales."""
@@ -1238,7 +1240,7 @@ class DiffDialog(QDialog):
             diff = list(difflib.unified_diff(
                 lines1, lines2,
                 fromfile=os.path.basename(file_path),
-                tofile="[Actual en editor]",
+                tofile=tr("editor.current_in_editor"),
                 lineterm=''
             ))
             
@@ -1256,7 +1258,9 @@ class DiffDialog(QDialog):
             self.diff_display.setHtml('<pre>' + '\n'.join(html_lines) + '</pre>')
             
         except Exception as e:
-            QMessageBox.critical(self, "Error", f"No se pudo comparar: {e}")
+            QMessageBox.critical(
+                self, tr("common.error"), tr("editor.diff_failed").format(error=e)
+            )
 
 
 # =============================================================================
@@ -1363,17 +1367,17 @@ class MetricsDialog(QDialog):
         data = metrics.calculate()
         
         items = [
-            ("Líneas Totales", str(data['total_lines'])),
-            ("Líneas de Código", str(data['code_lines'])),
-            ("Líneas de Comentarios", str(data['comment_lines'])),
-            ("Líneas en Blanco", str(data['blank_lines'])),
-            ("Palabras", str(data['words'])),
-            ("Caracteres", str(data['characters'])),
-            ("Funciones", str(data['functions'])),
-            ("Clases", str(data['classes'])),
-            ("Imports", str(data['imports'])),
-            ("Complejidad Ciclomática", str(data['complexity'])),
-            ("Longitud Promedio", f"{data['avg_line_length']:.1f}"),
+            (tr("editor.metrics_total_lines"), str(data['total_lines'])),
+            (tr("editor.metrics_code_lines"), str(data['code_lines'])),
+            (tr("editor.metrics_comment_lines"), str(data['comment_lines'])),
+            (tr("editor.metrics_blank_lines"), str(data['blank_lines'])),
+            (tr("editor.metrics_words"), str(data['words'])),
+            (tr("editor.metrics_characters"), str(data['characters'])),
+            (tr("editor.metrics_functions"), str(data['functions'])),
+            (tr("editor.metrics_classes"), str(data['classes'])),
+            (tr("editor.metrics_imports"), str(data['imports'])),
+            (tr("editor.metrics_complexity"), str(data['complexity'])),
+            (tr("editor.metrics_avg_line"), f"{data['avg_line_length']:.1f}"),
         ]
         
         for i, (label, value) in enumerate(items):
@@ -1933,7 +1937,11 @@ class PythonSetupDialog(QDialog):
         else:
             selected = self.version_list.currentItem()
             if not selected:
-                QMessageBox.warning(self, "Selección requerida", "Selecciona una versión de Python.")
+                QMessageBox.warning(
+                    self,
+                    tr("editor.selection_required"),
+                    tr("editor.select_python_version"),
+                )
                 return
             version = selected.data(Qt.ItemDataRole.UserRole)
 
@@ -2312,10 +2320,10 @@ class EditorWindow(QMainWindow):
         self.python_label.setToolTip(self.python_path)
         self.status_bar.addWidget(self.python_label)
 
-        self.env_label = QLabel("Entorno: …")
+        self.env_label = QLabel(tr("editor.status_environment"))
         self.status_bar.addWidget(self.env_label)
 
-        self.deps_label = QLabel("Deps: —")
+        self.deps_label = QLabel(tr("editor.deps_idle"))
         self.status_bar.addWidget(self.deps_label)
 
         self.editor.cursorPositionChanged.connect(self.update_cursor_position)
@@ -2365,7 +2373,9 @@ class EditorWindow(QMainWindow):
                 self.editor.setPlainText(f.read())
             self.file_path = path
             self.update_title()
-            self.status_bar.showMessage(f"Abierto: {os.path.basename(path)}", 3000)
+            self.status_bar.showMessage(
+                tr("editor.status_opened").format(name=os.path.basename(path)), 3000
+            )
             self.check_syntax()
             
             ext = os.path.splitext(path)[1].lower()
@@ -2373,20 +2383,24 @@ class EditorWindow(QMainWindow):
                 '.py': 'Python', '.txt': 'Texto', '.md': 'Markdown',
                 '.json': 'JSON', '.xml': 'XML', '.yaml': 'YAML', '.yml': 'YAML'
             }
-            self.file_type_label.setText(type_map.get(ext, 'Texto'))
+            self.file_type_label.setText(type_map.get(ext, tr("editor.file_type_text")))
 
             if ext == '.py' and self._auto_check_deps:
                 QTimer.singleShot(500, self.check_dependencies)
 
         except Exception as e:
-            QMessageBox.critical(self, "Error", f"No se pudo abrir el archivo:\n{e}")
+            QMessageBox.critical(
+                self, tr("common.error"), tr("editor.open_failed").format(error=e)
+            )
 
     def _update_python_status(self):
         """Actualiza etiquetas de Python/entorno en la barra de estado."""
         py = self.python_path
         portable_root = str(Path(__file__).resolve().parent / "data" / "pmCodeEditor")
         is_portable = portable_root.replace("\\", "/") in py.replace("\\", "/")
-        self.env_label.setText("Portable" if is_portable else "Sistema")
+        self.env_label.setText(
+            tr("editor.env_portable") if is_portable else tr("editor.env_system")
+        )
         self.python_label.setToolTip(py)
         try:
             result = subprocess.run(
@@ -2459,15 +2473,15 @@ class EditorWindow(QMainWindow):
     def check_dependencies(self):
         """Verifica e instala dependencias del script actual."""
         if not self.file_path or not self.file_path.endswith(".py"):
-            self.console_panel.append_output("[DEP] Abra un archivo .py para verificar dependencias")
+            self.console_panel.append_output(tr("editor.deps_open_py"))
             return
 
         self.console_panel.append_output(
-            f"[DEP] Analizando {os.path.basename(self.file_path)}..."
+            tr("editor.deps_analyzing").format(name=os.path.basename(self.file_path))
         )
         self.progress_bar.setVisible(True)
         self.progress_bar.setValue(0)
-        self.deps_label.setText("Deps: verificando…")
+        self.deps_label.setText(tr("editor.deps_checking"))
 
         dep = get_dependency_manager(self)
         dep.check_and_install(
@@ -2480,7 +2494,9 @@ class EditorWindow(QMainWindow):
         self.progress_bar.setVisible(False)
         mark = "OK" if success else "ERR"
         self.console_panel.append_output(f"[DEP] [{mark}] {message}")
-        self.deps_label.setText(f"Deps: {'OK' if success else 'pendiente'}")
+        self.deps_label.setText(
+            tr("editor.deps_ok") if success else tr("editor.deps_pending")
+        )
     
     def save_file(self):
         if self.file_path:
@@ -2490,8 +2506,7 @@ class EditorWindow(QMainWindow):
     
     def save_file_as(self):
         path, _ = QFileDialog.getSaveFileName(
-            self, "Guardar archivo", "",
-            "Todos los archivos (*.*)"
+            self, tr("editor.save_dialog_title"), "", tr("editor.all_files_filter")
         )
         if path:
             self._write_file(path)
@@ -2502,17 +2517,23 @@ class EditorWindow(QMainWindow):
         try:
             with open(path, 'w', encoding='utf-8') as f:
                 f.write(self.editor.toPlainText())
-            self.status_bar.showMessage(f"Guardado: {os.path.basename(path)}", 3000)
-            self.console_panel.append_output(f"Archivo guardado: {path}")
+            self.status_bar.showMessage(
+                tr("editor.status_saved").format(name=os.path.basename(path)), 3000
+            )
+            self.console_panel.append_output(tr("editor.file_saved").format(path=path))
         except Exception as e:
-            QMessageBox.critical(self, "Error", f"No se pudo guardar:\n{e}")
+            QMessageBox.critical(
+                self, tr("common.error"), tr("editor.save_failed").format(error=e)
+            )
     
     def show_find_dialog(self):
         dialog = FindDialog(self.editor, self)
         dialog.show()
     
     def goto_line(self):
-        line, ok = QInputDialog.getInt(self, "Ir a línea", "Número de línea:", 1, 1, 999999)
+        line, ok = QInputDialog.getInt(
+            self, tr("editor.goto_title"), tr("editor.goto_label"), 1, 1, 999999
+        )
         if ok:
             cursor = self.editor.textCursor()
             cursor.movePosition(QTextCursor.MoveOperation.Start)
@@ -2567,7 +2588,7 @@ class EditorWindow(QMainWindow):
         """Diálogo para elegir intérprete cuando hay varios disponibles."""
         interpreters = self._get_available_interpreters()
         if not interpreters:
-            QMessageBox.warning(self, "Error", "No hay intérpretes de Python disponibles.")
+            QMessageBox.warning(self, tr("common.error"), tr("editor.no_interpreters"))
             return None
         if len(interpreters) == 1:
             return interpreters[0][1]
@@ -2623,7 +2644,9 @@ class EditorWindow(QMainWindow):
         os.environ["PM_PYTHON_PATH"] = python_path
         self.console_panel.set_python_path(python_path)
         self._update_python_status()
-        self.status_bar.showMessage(f"Intérprete: {python_path}", 5000)
+        self.status_bar.showMessage(
+            tr("editor.status_interpreter").format(path=python_path), 5000
+        )
 
     def _download_new_interpreter(self, parent_dialog: Optional[QDialog] = None):
         if parent_dialog:
@@ -2633,14 +2656,16 @@ class EditorWindow(QMainWindow):
         def on_setup_complete(success: bool, path: str):
             if success:
                 self._apply_python_interpreter(path)
-                self.console_panel.append_output(f"[INFO] Nuevo intérprete: {path}")
+                self.console_panel.append_output(
+                    tr("editor.interpreter_new").format(path=path)
+                )
 
         setup_dialog.setup_complete.connect(on_setup_complete)
         setup_dialog.exec()
 
     def run_script(self):
         if not self.file_path:
-            QMessageBox.warning(self, "Advertencia", "Guarde el archivo antes de ejecutar.")
+            QMessageBox.warning(self, tr("common.warning"), tr("editor.need_save_run"))
             return
 
         python_path = self._select_python_interpreter()
@@ -2650,8 +2675,12 @@ class EditorWindow(QMainWindow):
         self._apply_python_interpreter(python_path)
 
         self.console_panel.clear()
-        self.console_panel.append_output(f"Ejecutando: {self.file_path}")
-        self.console_panel.append_output(f"Usando Python: {python_path}")
+        self.console_panel.append_output(
+            tr("editor.console_running_file").format(path=self.file_path)
+        )
+        self.console_panel.append_output(
+            tr("editor.console_using_python").format(path=python_path)
+        )
 
         cmd = [python_path, self.file_path]
         self.console_panel.run_command_list(cmd, os.path.dirname(self.file_path))
@@ -2665,13 +2694,16 @@ class EditorWindow(QMainWindow):
             compile(code, '<string>', 'exec')
             self.highlighter.error_lines.clear()
             self.highlighter.rehighlight()
-            self.status_bar.showMessage("Sintaxis OK", 2000)
+            self.status_bar.showMessage(tr("editor.status_syntax_ok"), 2000)
         except SyntaxError as e:
             line_num = e.lineno - 1 if e.lineno else 0
             self.highlighter.set_error_line(line_num)
-            self.status_bar.showMessage(f"Error de sintaxis en línea {e.lineno}: {e.msg}", 5000)
+            self.status_bar.showMessage(
+                tr("editor.status_syntax_error").format(line=e.lineno, message=e.msg), 5000
+            )
             self.console_panel.append_output(
-                f"Error de sintaxis: {e.msg} (línea {e.lineno})", is_error=True
+                tr("editor.syntax_error_console").format(line=e.lineno, message=e.msg),
+                is_error=True,
             )
     
     def show_diff_dialog(self):
@@ -2680,52 +2712,55 @@ class EditorWindow(QMainWindow):
     
     def diff_current_file(self):
         if not self.file_path:
-            QMessageBox.warning(self, "Advertencia", "Guarde el archivo antes de comparar.")
+            QMessageBox.warning(self, tr("common.warning"), tr("editor.need_save_compare"))
             return
         
-        path, _ = QFileDialog.getOpenFileName(self, "Seleccionar archivo para comparar")
+        path, _ = QFileDialog.getOpenFileName(self, tr("editor.diff_select_target"))
         if path:
             dialog = DiffDialog(self)
             dialog.compare_with_content(path, self.editor.toPlainText())
             dialog.exec()
     
     def show_about(self):
-        QMessageBox.about(self, f"Acerca de {APP_NAME}",
+        QMessageBox.about(
+            self,
+            tr("editor.about_title").format(app=APP_NAME),
             f"<h2>{APP_NAME} v{VERSION}</h2>"
-            f"<p>Editor de código profesional para PackageMaker</p>"
-            f"<p>Características:</p>"
+            f"<p>{tr('editor.about_intro')}</p>"
+            f"<p>{tr('editor.about_features')}</p>"
             f"<ul>"
-            f"<li>Resaltado de sintaxis avanzado</li>"
-            f"<li>Explorador de proyecto integrado</li>"
-            f"<li>Sistema Diff integrado</li>"
-            f"<li>Métricas de código</li>"
-            f"<li>Consola mejorada con soporte ANSI</li>"
+            f"<li>{tr('editor.about_feature_syntax')}</li>"
+            f"<li>{tr('editor.about_feature_explorer')}</li>"
+            f"<li>{tr('editor.about_feature_diff')}</li>"
+            f"<li>{tr('editor.about_feature_metrics')}</li>"
+            f"<li>{tr('editor.about_feature_console')}</li>"
             f"</ul>"
         )
     
     def show_shortcuts(self):
         shortcuts = [
-            ("Ctrl+N", "Nuevo archivo"),
-            ("Ctrl+O", "Abrir archivo"),
-            ("Ctrl+S", "Guardar"),
-            ("Ctrl+Shift+S", "Guardar como"),
-            ("Ctrl+Z", "Deshacer"),
-            ("Ctrl+Y", "Rehacer"),
-            ("Ctrl+X", "Cortar"),
-            ("Ctrl+C", "Copiar"),
-            ("Ctrl+V", "Pegar"),
-            ("Ctrl+F", "Buscar"),
-            ("Ctrl+G", "Ir a línea"),
-            ("F5", "Ejecutar script"),
-            ("F6", "Verificar sintaxis"),
+            ("Ctrl+N", tr("editor.shortcut_new")),
+            ("Ctrl+O", tr("editor.shortcut_open")),
+            ("Ctrl+S", tr("editor.shortcut_save")),
+            ("Ctrl+Shift+S", tr("editor.shortcut_save_as")),
+            ("Ctrl+Z", tr("editor.shortcut_undo")),
+            ("Ctrl+Y", tr("editor.shortcut_redo")),
+            ("Ctrl+X", tr("editor.shortcut_cut")),
+            ("Ctrl+C", tr("editor.shortcut_copy")),
+            ("Ctrl+V", tr("editor.shortcut_paste")),
+            ("Ctrl+F", tr("editor.shortcut_find")),
+            ("Ctrl+G", tr("editor.shortcut_goto")),
+            ("F5", tr("editor.shortcut_run")),
+            ("F6", tr("editor.shortcut_syntax")),
         ]
-        
-        text = "<h2>Atajos de teclado</h2><table>"
+
+        title = tr("editor.shortcuts_title")
+        text = f"<h2>{title}</h2><table>"
         for key, desc in shortcuts:
             text += f"<tr><td><b>{key}</b></td><td>{desc}</td></tr>"
         text += "</table>"
-        
-        QMessageBox.information(self, "Atajos de teclado", text)
+
+        QMessageBox.information(self, title, text)
     
     def update_cursor_position(self):
         cursor = self.editor.textCursor()
@@ -2734,7 +2769,7 @@ class EditorWindow(QMainWindow):
         self.cursor_label.setText(f"Ln {line}, Col {col}")
     
     def update_title(self):
-        name = os.path.basename(self.file_path) if self.file_path else "Sin título"
+        name = os.path.basename(self.file_path) if self.file_path else tr("editor.untitled")
         self.setWindowTitle(f"{name} - {APP_NAME} v{VERSION}")
     
     def closeEvent(self, event):

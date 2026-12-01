@@ -1,3 +1,51 @@
+## 2026-12-01 — Los diálogos y la barra de estado del editor dejan de estar en español (issue #14)
+
+Mejora de traducciones (Q-020). No cambia el motor, el formato del paquete ni el
+método de compilación.
+
+- **Qué pasaba.** Con la interfaz en inglés (o en cualquiera de los otros doce
+  idiomas), la ventana del editor seguía en español en todo lo que no eran los
+  menús: el diálogo Diff («Comparar Archivos - Diff», «Comparar», «Selecciona
+  dos archivos para comparar», «Resultado: … líneas agregadas, … líneas
+  eliminadas»), las once etiquetas del diálogo de Métricas («Líneas Totales»,
+  «Complejidad Ciclomática»…), «Acerca de …» con sus cinco características, la
+  tabla de atajos, los avisos de `QMessageBox` («Guarde el archivo antes de
+  ejecutar», «Ir a línea», «No hay intérpretes de Python disponibles»…) y la
+  barra de estado («Sintaxis OK», «Abierto:», «Guardado:», «Intérprete:»,
+  «Deps: verificando…», «Entorno:», «Sin título»), más los mensajes de la
+  consola del editor («Ejecutando:», «Usando Python:», «Archivo guardado:»,
+  «Error de sintaxis: …»).
+- **Causa raíz.** Esos textos se pasaban como literales a `QMessageBox`,
+  `QInputDialog`, `QFileDialog`, `QLabel` y `showMessage()` en vez de pedirlos a
+  `tr()`. El tramo anterior (ciclo 118) sólo cubrió menús, consola de comandos y
+  diálogo de búsqueda.
+- **Solución.** 69 claves nuevas en el espacio `editor.*` (diálogos Diff,
+  Métricas y Acerca de, atajos, avisos, barra de estado, ficheros y consola) en
+  `lang/es.json` y `lang/en.json`, con sus doce traducciones en
+  `tools/translations_editor.py` (`EDITOR_DIALOGS_CURATED`, que se integra en
+  `EDITOR_UI_CURATED` y por tanto en `tools/generate_lang_files.py`) y
+  `pmCodeEditor.py` usando `tr()` en cada punto. Los marcadores `{added}`,
+  `{removed}`, `{error}`, `{line}`, `{message}`, `{name}` y `{path}` se
+  conservan y se rellenan con `str.format()`. Los títulos de error y aviso
+  reutilizan `common.error` y `common.warning`, que ya estaban traducidos.
+- **Archivos.** `pmCodeEditor.py`, `tools/translations_editor.py`,
+  `lang/*.json` (los 14 catálogos), `tests/test_editor_dialogs_i18n.py`,
+  `tests/test_editor_ui_i18n.py` (cognados reales: «Imports», «System»,
+  «Interpreter», «Text», «Classes»…) y `tests/test_i18n_curated.py` (mismas
+  palabras idénticas por diseño).
+- **Verificación.** `tests/test_editor_dialogs_i18n.py` (5 casos) construye los
+  diálogos reales con la interfaz en inglés y sin red, comprueba el título, el
+  botón y la pista del Diff, las etiquetas del diálogo de Métricas, la barra de
+  estado del editor y que no queden literales en español en el archivo; la
+  auditoría de las 69 claves en los doce catálogos vive en
+  `tests/test_editor_ui_i18n.py::test_every_editor_key_is_translated_in_every_catalog`.
+  Suite completa: 1.704 casos, 1 omitido y 64 subtests; `pyflakes` y
+  `py_compile` limpios.
+- **Reportado por.** JesusQuijada34 (`bugs.txt`: «las traducciones están
+  incompletas y la mayoría de la interfaz está en español al cambiar de
+  idioma»; issue #14). Forma parte de la mejora Q-020; del reporte queda
+  pendiente la traducción de los mensajes del CLI headless (**R-9f3c1d58**).
+
 ## 2026-12-01 — El editor de código deja de estar en español (issue #14)
 
 Mejora de traducciones. No cambia el motor, el formato del paquete ni el método
