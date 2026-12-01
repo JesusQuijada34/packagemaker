@@ -1272,6 +1272,24 @@
     "err_needs_gui": "[ERROR] Actie '{action}' vereist een GUI en er is geen klasse opgegeven",
     "warn_unknown_action": "[MELDING] Onbekende actie: {action}",
     "warn_unknown_hardening": "[WARN] Onbekende hardeningmethoden genegeerd: {methods}",
-    "warn_hardening_disabled": "[WARN] Geen geldige hardeningmethode; hardening is uitgeschakeld."
+    "warn_hardening_disabled": "[WARN] Geen geldige hardeningmethode; hardening is uitgeschakeld.",
+    "err_shell_plan": "[ERROR] Shellplan kon niet worden gelezen: {error}",
+    "shell_plan_title": "Shellplan: {name}  ({id})",
+    "shell_plan_associations": "Koppelingen: {count}",
+    "shell_plan_menus": "Menu's     : {count}",
+    "shell_plan_environment": "Omgeving   : {count} variabelen",
+    "shell_written": "[OK] geschreven: {path}",
+    "shell_removed": "[OK] verwijderd: {path}",
+    "warn_skipped": "[WARN] Overgeslagen: {item}",
+    "err_shell_info_arg": "[ERROR] Geef een bestand op met --shell-info",
+    "err_file_unavailable": "[ERROR] Het bestand bestaat niet of is niet toegankelijk: {path}",
+    "shell_info_type": "Type      : {kind} v{version} ({compression}/{encryption})",
+    "shell_info_signer": "Ondertekenaar: {signer}",
+    "shell_info_mime": "MIME      : {mime}",
+    "err_preview_export": "[ERROR] Voorbeeld kon niet worden geëxporteerd: {error}",
+    "preview_exported": "[OK] Voorbeeld geëxporteerd: {path}",
+    "preview_no_icon": "[INFO] Het pakket heeft geen exporteerbaar pictogram (of Pillow ontbreekt).",
+    "shell_integration_written": "[OK] Integratie geschreven: {path}",
+    "err_shell_integration": "[ERROR] Shellintegratie kon niet worden geregistreerd."
   }
 }

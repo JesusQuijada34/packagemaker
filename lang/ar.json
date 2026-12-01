@@ -1272,6 +1272,24 @@
     "err_needs_gui": "[ERROR] الإجراء '{action}' يتطلب واجهة رسومية ولم يتم توفير فئة",
     "warn_unknown_action": "[تنبيه] إجراء غير معروف: {action}",
     "warn_unknown_hardening": "[WARN] تم تجاهل طرق حماية غير معروفة: {methods}",
-    "warn_hardening_disabled": "[WARN] لا توجد طريقة حماية صالحة؛ الحماية معطلة."
+    "warn_hardening_disabled": "[WARN] لا توجد طريقة حماية صالحة؛ الحماية معطلة.",
+    "err_shell_plan": "[ERROR] تعذّر قراءة خطة الصدفة: {error}",
+    "shell_plan_title": "خطة الصدفة: {name}  ({id})",
+    "shell_plan_associations": "الارتباطات : {count}",
+    "shell_plan_menus": "القوائم    : {count}",
+    "shell_plan_environment": "البيئة     : {count} متغيرات",
+    "shell_written": "[OK] كُتب: {path}",
+    "shell_removed": "[OK] حُذف: {path}",
+    "warn_skipped": "[WARN] تم التخطي: {item}",
+    "err_shell_info_arg": "[ERROR] يجب تحديد ملف باستخدام ‎--shell-info",
+    "err_file_unavailable": "[ERROR] الملف غير موجود أو غير متاح: {path}",
+    "shell_info_type": "النوع     : {kind} v{version} ({compression}/{encryption})",
+    "shell_info_signer": "الموقّع   : {signer}",
+    "shell_info_mime": "MIME      : {mime}",
+    "err_preview_export": "[ERROR] تعذّر تصدير المعاينة: {error}",
+    "preview_exported": "[OK] تم تصدير المعاينة: {path}",
+    "preview_no_icon": "[INFO] لا تحتوي الحزمة على أيقونة قابلة للتصدير (أو أن Pillow مفقود).",
+    "shell_integration_written": "[OK] كُتبت التكاملة: {path}",
+    "err_shell_integration": "[ERROR] تعذّر تسجيل تكاملة الصدفة."
   }
 }

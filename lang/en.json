@@ -1272,6 +1272,24 @@
     "err_needs_gui": "[ERROR] Action '{action}' requires a GUI and no class was provided",
     "warn_unknown_action": "[NOTICE] Unknown action: {action}",
     "warn_unknown_hardening": "[WARN] Unknown hardening methods ignored: {methods}",
-    "warn_hardening_disabled": "[WARN] No valid hardening method; hardening is disabled."
+    "warn_hardening_disabled": "[WARN] No valid hardening method; hardening is disabled.",
+    "err_shell_plan": "[ERROR] Could not read the shell plan: {error}",
+    "shell_plan_title": "Shell plan: {name}  ({id})",
+    "shell_plan_associations": "Associations : {count}",
+    "shell_plan_menus": "Menus        : {count}",
+    "shell_plan_environment": "Environment  : {count} variables",
+    "shell_written": "[OK] written: {path}",
+    "shell_removed": "[OK] removed: {path}",
+    "warn_skipped": "[WARN] Skipped: {item}",
+    "err_shell_info_arg": "[ERROR] You must provide a file with --shell-info",
+    "err_file_unavailable": "[ERROR] The file does not exist or is not accessible: {path}",
+    "shell_info_type": "Kind      : {kind} v{version} ({compression}/{encryption})",
+    "shell_info_signer": "Signer    : {signer}",
+    "shell_info_mime": "MIME      : {mime}",
+    "err_preview_export": "[ERROR] Could not export the preview: {error}",
+    "preview_exported": "[OK] Preview exported: {path}",
+    "preview_no_icon": "[INFO] The package has no exportable icon (or Pillow is missing).",
+    "shell_integration_written": "[OK] Integration written: {path}",
+    "err_shell_integration": "[ERROR] Could not register the shell integration."
   }
 }

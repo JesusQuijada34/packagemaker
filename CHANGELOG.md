@@ -1,3 +1,37 @@
+## 2026-12-01 — El CLI del shell responde en el idioma elegido (issue #14, R-9f3c1d58)
+
+Mejora de traducciones (Q-020). No cambia el motor, el formato del paquete ni el
+método de compilación.
+
+- **Qué pasaba.** Con la interfaz en inglés (o en cualquiera de los otros doce
+  idiomas), `--shell-plan`, `--install-mexf-shell`, `--uninstall-mexf-shell`,
+  `--shell-info` y `--install-shell-integration` seguían contestando en español:
+  «No se pudo leer el plan de shell: …», «Asociaciones : 3», «Menús : 2»,
+  «Entorno : 4 variables», «Paquete : …», «Tipo : iflapp v2 (…)», «Firmante :
+  …», «Vista previa exportada: …», «Integración escrita: …» y «Omitido: …».
+- **Causa raíz.** `lib/cliHandler.py` escribía esos mensajes como literales en
+  español. El tramo del ciclo 120 sólo cubrió las órdenes documentadas, no la
+  familia del shell.
+- **Solución.** 18 claves `cli.*` nuevas en `tools/translations_cli.py`
+  (español, inglés y doce idiomas), inyectadas por
+  `tools/generate_lang_files.py` en los 14 catálogos. `MexfShellHelper` y
+  `NativeShellHelper` piden sus mensajes a `tr()` y reutilizan las etiquetas ya
+  traducidas del informe de paquete (`cli.pkg_package`, `cli.pkg_publisher`,
+  `cli.pkg_app`, `cli.pkg_version`, `cli.pkg_icon`, `cli.pkg_files` y
+  `cli.err_generic`). Los dos avisos de omisión unifican su etiqueta en
+  `[WARN]`.
+- **Archivos.** `lib/cliHandler.py`, `tools/translations_cli.py`,
+  `lang/*.json` y `tests/test_cli_i18n.py`.
+- **Verificación.** Tres casos nuevos en `tests/test_cli_i18n.py`: el error de
+  `--shell-plan`, los dos avisos de `--shell-info` (argumento ausente y archivo
+  perdido) y las etiquetas del plan y del registro del shell salen en inglés y
+  no en español. El auditor de catálogos
+  (`test_every_cli_key_has_a_real_translation`) exige traducción propia en los
+  doce idiomas; `MIME` queda como cognado. Suite completa en verde y
+  `pyflakes`/`py_compile` limpios.
+- **Reportado por.** JesusQuijada34 (`bugs.txt`: «las traducciones están
+  incompletas…»; issue #14).
+
 ## 2026-12-01 — La notificación ya cabe entera en su ventana translúcida (`bugs.txt`, R-2b9e4c17)
 
 Corrección de bug. No cambia el motor, el formato del paquete ni el método de

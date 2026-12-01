@@ -1272,6 +1272,24 @@
     "err_needs_gui": "[ERROR] Akcja '{action}' wymaga GUI, a nie podano klasy",
     "warn_unknown_action": "[UWAGA] Nieznana akcja: {action}",
     "warn_unknown_hardening": "[WARN] Zignorowano nieznane metody utwardzania: {methods}",
-    "warn_hardening_disabled": "[WARN] Brak prawidłowej metody utwardzania; utwardzanie jest wyłączone."
+    "warn_hardening_disabled": "[WARN] Brak prawidłowej metody utwardzania; utwardzanie jest wyłączone.",
+    "err_shell_plan": "[ERROR] Nie można odczytać planu powłoki: {error}",
+    "shell_plan_title": "Plan powłoki: {name}  ({id})",
+    "shell_plan_associations": "Skojarzenia: {count}",
+    "shell_plan_menus": "Menu       : {count}",
+    "shell_plan_environment": "Środowisko : {count} zmiennych",
+    "shell_written": "[OK] zapisano: {path}",
+    "shell_removed": "[OK] usunięto: {path}",
+    "warn_skipped": "[WARN] Pominięto: {item}",
+    "err_shell_info_arg": "[ERROR] Podaj plik z --shell-info",
+    "err_file_unavailable": "[ERROR] Plik nie istnieje lub jest niedostępny: {path}",
+    "shell_info_type": "Typ       : {kind} v{version} ({compression}/{encryption})",
+    "shell_info_signer": "Podpisujący: {signer}",
+    "shell_info_mime": "MIME      : {mime}",
+    "err_preview_export": "[ERROR] Nie można wyeksportować podglądu: {error}",
+    "preview_exported": "[OK] Wyeksportowano podgląd: {path}",
+    "preview_no_icon": "[INFO] Pakiet nie ma ikony do wyeksportowania (lub brakuje Pillow).",
+    "shell_integration_written": "[OK] Zapisano integrację: {path}",
+    "err_shell_integration": "[ERROR] Nie można zarejestrować integracji z powłoką."
   }
 }

@@ -1272,6 +1272,24 @@
     "err_needs_gui": "[ERROR] '{action}' eylemi GUI gerektiriyor ancak sınıf sağlanmadı",
     "warn_unknown_action": "[UYARI] Bilinmeyen eylem: {action}",
     "warn_unknown_hardening": "[WARN] Bilinmeyen sağlamlaştırma yöntemleri yok sayıldı: {methods}",
-    "warn_hardening_disabled": "[WARN] Geçerli sağlamlaştırma yöntemi yok; sağlamlaştırma devre dışı."
+    "warn_hardening_disabled": "[WARN] Geçerli sağlamlaştırma yöntemi yok; sağlamlaştırma devre dışı.",
+    "err_shell_plan": "[ERROR] Kabuk planı okunamadı: {error}",
+    "shell_plan_title": "Kabuk planı: {name}  ({id})",
+    "shell_plan_associations": "İlişkiler  : {count}",
+    "shell_plan_menus": "Menüler    : {count}",
+    "shell_plan_environment": "Ortam      : {count} değişken",
+    "shell_written": "[OK] yazıldı: {path}",
+    "shell_removed": "[OK] kaldırıldı: {path}",
+    "warn_skipped": "[WARN] Atlandı: {item}",
+    "err_shell_info_arg": "[ERROR] --shell-info ile bir dosya belirtmelisiniz",
+    "err_file_unavailable": "[ERROR] Dosya yok veya erişilebilir değil: {path}",
+    "shell_info_type": "Tür       : {kind} v{version} ({compression}/{encryption})",
+    "shell_info_signer": "İmzalayan : {signer}",
+    "shell_info_mime": "MIME      : {mime}",
+    "err_preview_export": "[ERROR] Önizleme dışa aktarılamadı: {error}",
+    "preview_exported": "[OK] Önizleme dışa aktarıldı: {path}",
+    "preview_no_icon": "[INFO] Paketin dışa aktarılabilir simgesi yok (veya Pillow eksik).",
+    "shell_integration_written": "[OK] Entegrasyon yazıldı: {path}",
+    "err_shell_integration": "[ERROR] Kabuk entegrasyonu kaydedilemedi."
   }
 }

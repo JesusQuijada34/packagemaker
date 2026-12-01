@@ -1272,6 +1272,24 @@
     "err_needs_gui": "[ERROR] A ação '{action}' requer GUI e não foi fornecida nenhuma classe",
     "warn_unknown_action": "[AVISO] Ação desconhecida: {action}",
     "warn_unknown_hardening": "[WARN] Métodos de blindagem desconhecidos ignorados: {methods}",
-    "warn_hardening_disabled": "[WARN] Nenhum método de blindagem válido; a blindagem fica desativada."
+    "warn_hardening_disabled": "[WARN] Nenhum método de blindagem válido; a blindagem fica desativada.",
+    "err_shell_plan": "[ERROR] Não foi possível ler o plano de shell: {error}",
+    "shell_plan_title": "Plano de shell: {name}  ({id})",
+    "shell_plan_associations": "Associações: {count}",
+    "shell_plan_menus": "Menus      : {count}",
+    "shell_plan_environment": "Ambiente   : {count} variáveis",
+    "shell_written": "[OK] escrito: {path}",
+    "shell_removed": "[OK] removido: {path}",
+    "warn_skipped": "[WARN] Ignorado: {item}",
+    "err_shell_info_arg": "[ERROR] Indique um arquivo com --shell-info",
+    "err_file_unavailable": "[ERROR] O arquivo não existe ou não está acessível: {path}",
+    "shell_info_type": "Tipo      : {kind} v{version} ({compression}/{encryption})",
+    "shell_info_signer": "Signatário: {signer}",
+    "shell_info_mime": "MIME      : {mime}",
+    "err_preview_export": "[ERROR] Não foi possível exportar a prévia: {error}",
+    "preview_exported": "[OK] Prévia exportada: {path}",
+    "preview_no_icon": "[INFO] O pacote não tem ícone exportável (ou falta o Pillow).",
+    "shell_integration_written": "[OK] Integração gravada: {path}",
+    "err_shell_integration": "[ERROR] Não foi possível registrar a integração do shell."
   }
 }

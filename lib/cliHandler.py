@@ -794,21 +794,21 @@ class MexfShellHelper:
         try:
             plan = load_shell_plan(data['path'])
         except (MexfError, FileNotFoundError, OSError) as exc:
-            print(f"[ERROR] No se pudo leer el plan de shell: {exc}", file=errors)
+            print(tr("cli.err_shell_plan").format(error=exc), file=errors)
             return False
         payload = plan.to_dict()
         if data.get('json'):
             print(json.dumps(payload, indent=2, ensure_ascii=False))
             return True
-        print(f"Shell: {payload['name']}  ({payload['id']})")
-        print(f"Asociaciones : {len(payload['file_associations'])}")
+        print(tr("cli.shell_plan_title").format(name=payload['name'], id=payload['id']))
+        print(tr("cli.shell_plan_associations").format(count=len(payload['file_associations'])))
         for assoc in payload['file_associations']:
             print(f"  - {assoc['extension']}  {assoc['mime_type']}")
-        print(f"Menús        : {len(payload['context_menus'])}")
+        print(tr("cli.shell_plan_menus").format(count=len(payload['context_menus'])))
         for menu in payload['context_menus']:
             print(f"  - [{menu['target']}] {menu['label']}")
         if payload['environments']:
-            print(f"Entorno      : {len(payload['environments'])} variables")
+            print(tr("cli.shell_plan_environment").format(count=len(payload['environments'])))
         return True
 
     @staticmethod
@@ -820,22 +820,22 @@ class MexfShellHelper:
         try:
             plan = load_shell_plan(data['path'])
         except (MexfError, FileNotFoundError, OSError) as exc:
-            print(f"[ERROR] No se pudo leer el plan de shell: {exc}", file=errors)
+            print(tr("cli.err_shell_plan").format(error=exc), file=errors)
             return False
         try:
             if action == 'install':
                 result = install_plan(plan)
-                verb = "escrito"
+                done_key = "cli.shell_written"
             else:
                 result = uninstall_plan(plan)
-                verb = "eliminado"
+                done_key = "cli.shell_removed"
         except OSError as exc:
-            print(f"[ERROR] {exc}", file=sys.stderr if data.get('json') else sys.stdout)
+            print(tr("cli.err_generic").format(error=exc), file=sys.stderr if data.get('json') else sys.stdout)
             return False
         for path in result.get('written', result.get('removed', [])):
-            print(f"[OK] {verb}: {path}")
+            print(tr(done_key).format(path=path))
         for skipped in result.get('skipped', []):
-            print(f"[WARN] Omitido: {skipped}")
+            print(tr("cli.warn_skipped").format(item=skipped))
         return True
 
     @classmethod
@@ -1101,32 +1101,37 @@ class NativeShellHelper:
         path = data.get("path")
         errors = sys.stderr if data.get("json") else sys.stdout
         if not path:
-            print("[ERROR] Debes indicar un archivo con --shell-info", file=errors)
+            print(tr("cli.err_shell_info_arg"), file=errors)
             return False
         target = Path(path).expanduser()
         if not path_is_file(target):
-            print(f"[ERROR] No existe el archivo o no es accesible: {target}", file=errors)
+            print(tr("cli.err_file_unavailable").format(path=target), file=errors)
             return False
         try:
             info = native_shell.package_info(target)
         except (ValueError, OSError) as exc:
-            print(f"[ERROR] {exc}", file=errors)
+            print(tr("cli.err_generic").format(error=exc), file=errors)
             return False
 
         if data.get("json"):
             print(_json.dumps(info, indent=2, ensure_ascii=False))
         else:
             identity = info["identity"]
-            print(f"Paquete   : {info['path']}")
-            print(f"Tipo      : {info['kind']} v{info['format_version']} ({info['compression']}/{info['encryption']})")
-            print(f"Publisher : {identity.get('publisher', '')}")
-            print(f"App       : {identity.get('app', '')}  ({identity.get('name', '')})")
-            print(f"Version   : {identity.get('version', '')}")
+            print(tr("cli.pkg_package").format(path=info['path']))
+            print(tr("cli.shell_info_type").format(
+                kind=info['kind'],
+                version=info['format_version'],
+                compression=info['compression'],
+                encryption=info['encryption'],
+            ))
+            print(tr("cli.pkg_publisher").format(publisher=identity.get('publisher', '')))
+            print(tr("cli.pkg_app").format(app=identity.get('app', ''), name=identity.get('name', '')))
+            print(tr("cli.pkg_version").format(version=identity.get('version', '')))
             if identity.get("signer"):
-                print(f"Firmante  : {identity['signer']}")
-            print(f"MIME      : {info['mime_type']}")
-            print(f"Icono     : {info['icon_bytes']} bytes")
-            print(f"Archivos  : {info['file_count']}")
+                print(tr("cli.shell_info_signer").format(signer=identity['signer']))
+            print(tr("cli.shell_info_mime").format(mime=info['mime_type']))
+            print(tr("cli.pkg_icon").format(bytes=info['icon_bytes']))
+            print(tr("cli.pkg_files").format(count=info['file_count']))
 
         preview_dir = data.get("preview")
         if preview_dir:
@@ -1135,12 +1140,12 @@ class NativeShellHelper:
             try:
                 png = native_shell.export_icon_preview(target, preview_dir)
             except (ValueError, OSError) as exc:
-                print(f"[ERROR] No se pudo exportar la vista previa: {exc}", file=stream)
+                print(tr("cli.err_preview_export").format(error=exc), file=stream)
                 return False
             if png:
-                print(f"[OK] Vista previa exportada: {png}", file=stream)
+                print(tr("cli.preview_exported").format(path=png), file=stream)
             else:
-                print("[INFO] El paquete no tiene icono exportable (o falta Pillow).", file=stream)
+                print(tr("cli.preview_no_icon"), file=stream)
         return True
 
     @staticmethod
@@ -1149,11 +1154,11 @@ class NativeShellHelper:
 
         result = native_shell.install_shell_integration()
         for path in result["written"]:
-            print(f"[OK] Integración escrita: {path}")
+            print(tr("cli.shell_integration_written").format(path=path))
         for item in result["skipped"]:
-            print(f"[AVISO] Omitido: {item}")
+            print(tr("cli.warn_skipped").format(item=item))
         if not result["written"]:
-            print("[ERROR] No se pudo registrar la integración del shell.")
+            print(tr("cli.err_shell_integration"))
             return False
         return True
 

@@ -1272,6 +1272,24 @@
     "err_needs_gui": "[ERROR] Действию '{action}' нужен графический интерфейс, но класс не передан",
     "warn_unknown_action": "[ВНИМАНИЕ] Неизвестное действие: {action}",
     "warn_unknown_hardening": "[WARN] Неизвестные методы защиты пропущены: {methods}",
-    "warn_hardening_disabled": "[WARN] Нет допустимого метода защиты; защита отключена."
+    "warn_hardening_disabled": "[WARN] Нет допустимого метода защиты; защита отключена.",
+    "err_shell_plan": "[ERROR] Не удалось прочитать план оболочки: {error}",
+    "shell_plan_title": "План оболочки: {name}  ({id})",
+    "shell_plan_associations": "Ассоциации: {count}",
+    "shell_plan_menus": "Меню      : {count}",
+    "shell_plan_environment": "Среда     : {count} переменных",
+    "shell_written": "[OK] записано: {path}",
+    "shell_removed": "[OK] удалено: {path}",
+    "warn_skipped": "[WARN] Пропущено: {item}",
+    "err_shell_info_arg": "[ERROR] Укажите файл с --shell-info",
+    "err_file_unavailable": "[ERROR] Файл не существует или недоступен: {path}",
+    "shell_info_type": "Тип       : {kind} v{version} ({compression}/{encryption})",
+    "shell_info_signer": "Подписант : {signer}",
+    "shell_info_mime": "MIME      : {mime}",
+    "err_preview_export": "[ERROR] Не удалось экспортировать предпросмотр: {error}",
+    "preview_exported": "[OK] Предпросмотр экспортирован: {path}",
+    "preview_no_icon": "[INFO] У пакета нет экспортируемого значка (или отсутствует Pillow).",
+    "shell_integration_written": "[OK] Интеграция записана: {path}",
+    "err_shell_integration": "[ERROR] Не удалось зарегистрировать интеграцию с оболочкой."
   }
 }

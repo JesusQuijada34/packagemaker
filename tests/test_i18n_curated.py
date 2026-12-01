@@ -120,6 +120,8 @@ _IDENTICAL_BY_DESIGN = {
     "cli.build_project",
     # ``cli.err_generic`` sólo envuelve el mensaje del error con la etiqueta.
     "cli.err_generic",
+    # «MIME» es un acrónimo y la etiqueta se escribe igual en todos los idiomas.
+    "cli.shell_info_mime",
 }
 
 _NON_ENGLISH = ["fr", "de", "it", "pt", "nl", "pl", "tr", "ru", "ja", "ko", "zh", "ar"]

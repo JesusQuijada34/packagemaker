@@ -43,6 +43,7 @@ _COGNATES = {
     "cli.err_generic",
     "cli.pkg_version",
     "cli.build_project",
+    "cli.shell_info_mime",
 }
 
 
@@ -201,3 +202,46 @@ def test_create_guard_message_follows_the_language(tmp_path, cli_language, capsy
     out = capsys.readouterr().out
     assert "The project already exists:" in out
     assert "Usa --force para sobrescribirlo." not in out
+
+
+def test_shell_plan_error_follows_the_language(cli_language, capsys):
+    """``--shell-plan`` ya no responde en español (R-9f3c1d58, ciclo 122)."""
+    from lib.cliHandler import MexfShellHelper
+
+    cli_language("en")
+    assert MexfShellHelper.plan({"path": "/nonexistent/app.mexf", "json": True}) is False
+    err = capsys.readouterr().err
+    assert "Could not read the shell plan" in err
+    assert "No se pudo leer el plan de shell" not in err
+
+
+def test_shell_info_messages_follow_the_language(cli_language, capsys):
+    """``--shell-info`` traduce tanto el argumento ausente como el archivo perdido."""
+    from lib.cliHandler import NativeShellHelper
+
+    cli_language("en")
+    assert NativeShellHelper.info({"json": True}) is False
+    err = capsys.readouterr().err
+    assert "You must provide a file with --shell-info" in err
+
+    assert NativeShellHelper.info({"path": "/nonexistent/paquete.iflapp", "json": True}) is False
+    err = capsys.readouterr().err
+    assert "The file does not exist or is not accessible" in err
+    assert "No existe el archivo" not in err
+
+
+def test_shell_labels_follow_the_language(cli_language):
+    """Las etiquetas del plan y del registro del shell salen del catálogo."""
+    from lib.i18n import tr
+
+    cli_language("en")
+    assert tr("cli.shell_plan_title").format(name="Demo", id="demo") == "Shell plan: Demo  (demo)"
+    assert tr("cli.shell_plan_associations").format(count=2).startswith("Associations")
+    assert tr("cli.shell_plan_menus").format(count=1).startswith("Menus")
+    assert tr("cli.shell_plan_environment").format(count=3).startswith("Environment")
+    assert tr("cli.shell_written").format(path="/x").startswith("[OK] written:")
+    assert tr("cli.shell_removed").format(path="/x").startswith("[OK] removed:")
+    assert tr("cli.warn_skipped").format(item="x").startswith("[WARN] Skipped:")
+    assert tr("cli.shell_integration_written").format(path="/x").startswith("[OK] Integration written:")
+    assert tr("cli.preview_exported").format(path="/x").startswith("[OK] Preview exported:")
+    assert tr("cli.err_shell_integration").startswith("[ERROR] Could not register the shell integration")

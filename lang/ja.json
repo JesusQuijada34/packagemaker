@@ -1272,6 +1272,24 @@
     "err_needs_gui": "[ERROR] アクション '{action}' には GUI が必要ですが、クラスが指定されていません",
     "warn_unknown_action": "[注意] 不明なアクション: {action}",
     "warn_unknown_hardening": "[WARN] 不明な強化方法を無視しました: {methods}",
-    "warn_hardening_disabled": "[WARN] 有効な強化方法がないため、強化は無効です。"
+    "warn_hardening_disabled": "[WARN] 有効な強化方法がないため、強化は無効です。",
+    "err_shell_plan": "[ERROR] シェルプランを読み取れませんでした: {error}",
+    "shell_plan_title": "シェルプラン: {name}  ({id})",
+    "shell_plan_associations": "関連付け : {count}",
+    "shell_plan_menus": "メニュー : {count}",
+    "shell_plan_environment": "環境     : 変数 {count} 個",
+    "shell_written": "[OK] 書き込みました: {path}",
+    "shell_removed": "[OK] 削除しました: {path}",
+    "warn_skipped": "[WARN] スキップしました: {item}",
+    "err_shell_info_arg": "[ERROR] --shell-info でファイルを指定してください",
+    "err_file_unavailable": "[ERROR] ファイルが存在しないかアクセスできません: {path}",
+    "shell_info_type": "種類     : {kind} v{version} ({compression}/{encryption})",
+    "shell_info_signer": "署名者   : {signer}",
+    "shell_info_mime": "MIME     : {mime}",
+    "err_preview_export": "[ERROR] プレビューをエクスポートできませんでした: {error}",
+    "preview_exported": "[OK] プレビューをエクスポートしました: {path}",
+    "preview_no_icon": "[INFO] このパッケージにはエクスポート可能なアイコンがありません（または Pillow がありません）。",
+    "shell_integration_written": "[OK] 統合を書き込みました: {path}",
+    "err_shell_integration": "[ERROR] シェル統合を登録できませんでした。"
   }
 }

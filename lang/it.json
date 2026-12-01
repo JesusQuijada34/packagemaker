@@ -1272,6 +1272,24 @@
     "err_needs_gui": "[ERROR] L'azione '{action}' richiede una GUI e non è stata fornita alcuna classe",
     "warn_unknown_action": "[AVVISO] Azione sconosciuta: {action}",
     "warn_unknown_hardening": "[WARN] Metodi di protezione sconosciuti ignorati: {methods}",
-    "warn_hardening_disabled": "[WARN] Nessun metodo di protezione valido; la protezione è disattivata."
+    "warn_hardening_disabled": "[WARN] Nessun metodo di protezione valido; la protezione è disattivata.",
+    "err_shell_plan": "[ERROR] Impossibile leggere il piano della shell: {error}",
+    "shell_plan_title": "Piano shell: {name}  ({id})",
+    "shell_plan_associations": "Associazioni: {count}",
+    "shell_plan_menus": "Menu        : {count}",
+    "shell_plan_environment": "Ambiente    : {count} variabili",
+    "shell_written": "[OK] scritto: {path}",
+    "shell_removed": "[OK] eliminato: {path}",
+    "warn_skipped": "[WARN] Saltato: {item}",
+    "err_shell_info_arg": "[ERROR] Devi indicare un file con --shell-info",
+    "err_file_unavailable": "[ERROR] Il file non esiste o non è accessibile: {path}",
+    "shell_info_type": "Tipo      : {kind} v{version} ({compression}/{encryption})",
+    "shell_info_signer": "Firmatario: {signer}",
+    "shell_info_mime": "MIME      : {mime}",
+    "err_preview_export": "[ERROR] Impossibile esportare l'anteprima: {error}",
+    "preview_exported": "[OK] Anteprima esportata: {path}",
+    "preview_no_icon": "[INFO] Il pacchetto non ha un'icona esportabile (o manca Pillow).",
+    "shell_integration_written": "[OK] Integrazione scritta: {path}",
+    "err_shell_integration": "[ERROR] Impossibile registrare l'integrazione della shell."
   }
 }

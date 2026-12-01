@@ -1,14 +1,15 @@
 # Cola de bugs y reportes — Influent Package Maker
 
-Última actualización: 2026-12-01 (ciclo 121: sin reportes nuevos ni respuestas
-en `CONFIRM.MD`. Se corrigió y archivó **R-2b9e4c17**: la ventana translúcida de
-la notificación no contenía la tarjeta ni su sombra, y Windows rechazaba cada
-fotograma del fundido con `UpdateLayeredWindowIndirect failed` (reporte de
-`bugs.txt`). Sigue pendiente **R-9f3c1d58** (el CLI de las órdenes documentadas
-ya sigue el idioma; quedan las órdenes avanzadas, `--help` y algunos textos de
-bibliotecas) y **R-7e3a1b95** sigue bloqueado a la espera de la captura del
-arranque en Windows. El seguimiento de **R-6d1e4a83**, **R-4f9c2b71** y
-**R-2c7d9f41** vive en `docs/bugs_en_observacion.md`.)
+Última actualización: 2026-12-01 (ciclo 122: sin reportes nuevos ni respuestas
+en `CONFIRM.MD`. Se avanzó **R-9f3c1d58**: la familia del shell del CLI
+—`--shell-plan`, `--install-mexf-shell`, `--uninstall-mexf-shell`,
+`--shell-info` y `--install-shell-integration`— ya responde en el idioma
+elegido. Sigue pendiente **R-9f3c1d58** (quedan la familia del IDE,
+`--compile-mexf`/`--debug-mexf`/`--install-asksome`/`--uninstall-asksome`/
+`--list-asksome`/`--build-removeme`, las descripciones de `--help` y algunos
+textos de bibliotecas) y **R-7e3a1b95** sigue bloqueado a la espera de la
+captura del arranque en Windows. El seguimiento de **R-6d1e4a83**,
+**R-4f9c2b71** y **R-2c7d9f41** vive en `docs/bugs_en_observacion.md`.)
 Fuente: [issue #4 — Backlog de Reportes Técnicos](https://github.com/JesusQuijada34/packagemaker/issues/4),
 [issue #11](https://github.com/JesusQuijada34/packagemaker/issues/11),
 [issue #13](https://github.com/JesusQuijada34/packagemaker/issues/13),
@@ -35,15 +36,16 @@ viven en `CONFIRM.MD`, que es la única autoridad para responderlas.
 | R-9c3f5a28 | Cambio de engine — librería de paneles y pestañas (issue #14) | Media | Aprobado Q-028; pendiente de implementación |
 | R-3b7e2d94 | Cambio de engine — addons en `lib/addons/` y DLL (issue #14) | Media | Aprobado Q-031; pendiente de implementación |
 | Q-041 | Cambio de engine — plugin de autoactualización por portal web o git (issue #32) | Media | Pendiente de aprobación en `CONFIRM.MD` |
-| R-9f3c1d58 | Mejora — mensajes del CLI headless en español (issue #14, Q-020) | Baja | Parcial: órdenes documentadas traducidas (ciclo 120); quedan órdenes avanzadas, `--help` y textos de bibliotecas |
+| R-9f3c1d58 | Mejora — mensajes del CLI headless en español (issue #14, Q-020) | Baja | Parcial: órdenes documentadas (ciclo 120) y familia del shell (ciclo 122) traducidas; quedan IDE, .mexf/.asksome, `--help` y textos de bibliotecas |
 
 **9 entradas en la cola**: 1 bug (R-7e3a1b95, bloqueado por la coreografía de
 Q-032), 7 cambios de engine (5 aprobados y pendientes, más R-7c4b9e36, cuyo
 rastreo por fields ya está en `main` y sólo espera el método de compilación de la
 3.2.6, más Q-041, pendiente de aprobación) y 1 mejora de traducciones parcial
-(R-9f3c1d58: la ventana del editor y el CLI de las órdenes documentadas ya
-siguen el idioma, ciclos 118, 119 y 120; quedan las órdenes avanzadas del CLI,
-`--help` y algunos textos de bibliotecas).
+(R-9f3c1d58: la ventana del editor, el CLI de las órdenes documentadas y la
+familia del shell ya siguen el idioma, ciclos 118, 119, 120 y 122; quedan la
+familia del IDE, `.mexf`/`.asksome`, las descripciones de `--help` y algunos
+textos de bibliotecas).
 Q-013 sigue «aplicada en parte»: la consulta y el aviso de parches ya están en
 `main`; la descarga y la aplicación siguen pendientes.
 
@@ -106,26 +108,27 @@ Q-013 sigue «aplicada en parte»: la consulta y el aviso de parches ya están e
   desde el ciclo 120 (**R-9f3c1d58**), el CLI de las órdenes documentadas
   responde en el idioma elegido: `--list-compilers`, `--list-engines`,
   `--list-hardening`, `--list-addons`, `--list-fonts`, `--inspect`, `create`,
-  `compile`/`--buildthis` y `moonfix`. **Siguen en español** los mensajes de las
-  órdenes avanzadas (`--shell-plan`, `--shell-info`,
-  `--install-shell-integration`, `--compile-mexf`, `--debug-mexf`,
-  `--install-asksome`, `--uninstall-asksome`, `--list-asksome`,
-  `--build-removeme`, `--ide-scan`, `--ide-compile`, `--ide-run`,
-  `--ide-debug`), las descripciones de `--help` y los textos que vienen de
-  bibliotecas (`no instalado` de `lib/blindcubeEngine/compilers.py` y las notas
-  de `lib/engines.py`).
+  `compile`/`--buildthis` y `moonfix`; y desde el ciclo 122, la familia del
+  shell: `--shell-plan`, `--install-mexf-shell`, `--uninstall-mexf-shell`,
+  `--shell-info` y `--install-shell-integration`. **Siguen en español** los
+  mensajes de `--compile-mexf`, `--debug-mexf`, `--install-asksome`,
+  `--uninstall-asksome`, `--list-asksome`, `--build-removeme`, `--ide-scan`,
+  `--ide-compile`, `--ide-run` y `--ide-debug`, las descripciones de `--help` y
+  los textos que vienen de bibliotecas (`no instalado` de
+  `lib/blindcubeEngine/compilers.py` y las notas de `lib/engines.py`).
 - **Pasos para reproducirlo:** Configuración → Idioma → English; ejecutar
   `python packagemaker.py --shell-plan example.mexf` o `--ide-scan <carpeta>`.
-- **Estado:** parcial. Lo aplicado en el ciclo 120 no toca lógica, motor ni
-  formato de paquete. `i18n.initialize_headless()` carga el catálogo sin
-  `QApplication` y `_init_cli_language()` lee la preferencia de `data/pm.data`.
-- **Solución aplicada:** 79 claves `cli.*` en `tools/translations_cli.py`
-  (español, inglés y doce idiomas), inyectadas por
-  `tools/generate_lang_files.py` en los 14 catálogos, y `lib/cliHandler.py`
-  usando `tr()`. Verificado con `tests/test_cli_i18n.py` (8 casos) y de extremo
-  a extremo con la preferencia en inglés.
-- **Commit / fecha de resolución:** ciclo 120 (parcial); el tramo pendiente
-  sigue abierto.
+- **Estado:** parcial. Lo aplicado en los ciclos 120 y 122 no toca lógica,
+  motor ni formato de paquete. `i18n.initialize_headless()` carga el catálogo
+  sin `QApplication` y `_init_cli_language()` lee la preferencia de
+  `data/pm.data`.
+- **Solución aplicada:** 79 claves `cli.*` en el ciclo 120 y 18 más en el 122
+  (familia del shell), en `tools/translations_cli.py` (español, inglés y doce
+  idiomas), inyectadas por `tools/generate_lang_files.py` en los 14 catálogos,
+  y `lib/cliHandler.py` usando `tr()`. Verificado con `tests/test_cli_i18n.py`
+  (11 casos) y de extremo a extremo con la preferencia en inglés.
+- **Commit / fecha de resolución:** ciclos 120 y 122 (parcial); el tramo
+  pendiente sigue abierto.
 
 ## Cambios de engine pendientes
 
