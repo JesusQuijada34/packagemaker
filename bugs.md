@@ -1,13 +1,12 @@
 # Cola de bugs y reportes — Influent Package Maker
 
-Última actualización: 2026-12-01 (ciclo 115: el reporte automático #33 confirma
-en el equipo de 2 núcleos que los ciclos 102, 105, 106 y 110 bajaron el arranque
-de 14,76 s a 3,46 s; este ciclo retira dos trabajos repetidos del desglose —el
-descifrado y la reescritura de la sesión en la fase «compuerta» y la
-construcción del landing oculto en «ventana: landing»—, ya publicado y probado.
-Sin respuestas nuevas en `CONFIRM.MD`. El seguimiento de **R-6d1e4a83** y
-**R-4f9c2b71** sigue en `docs/bugs_en_observacion.md` hasta el próximo reporte
-`StartupLag`; **R-7e3a1b95** sigue bloqueado por Q-032.)
+Última actualización: 2026-12-01 (ciclo 116: sin reportes nuevos ni respuestas
+en `CONFIRM.MD`. Se corrige el tramo reproducible de **R-7e3a1b95** —el landing
+de login se subía por encima del splash y tapaba la cortina, también al
+redimensionar— como **R-2c7d9f41**, ya publicado y probado. El resto de
+**R-7e3a1b95** sigue bloqueado a la espera de la captura del arranque en
+Windows. El seguimiento de **R-6d1e4a83**, **R-4f9c2b71** y **R-2c7d9f41**
+vive en `docs/bugs_en_observacion.md`.)
 Fuente: [issue #4 — Backlog de Reportes Técnicos](https://github.com/JesusQuijada34/packagemaker/issues/4),
 [issue #11](https://github.com/JesusQuijada34/packagemaker/issues/11),
 [issue #13](https://github.com/JesusQuijada34/packagemaker/issues/13),
@@ -26,7 +25,7 @@ viven en `CONFIRM.MD`, que es la única autoridad para responderlas.
 
 | ID | Tipo | Prioridad | Estado |
 |---|---|---|---|
-| R-7e3a1b95 | Bug — el splash no aparece primero: la ventana se pinta antes (issue #17) | Alta | Bloqueado: orden de Q-032; falta captura de Windows |
+| R-7e3a1b95 | Bug — el splash no aparece primero: la ventana se pinta antes (issue #17) | Alta | Bloqueado en parte: R-2c7d9f41 corrigió la cortina tapada por el landing; falta captura de Windows |
 | R-7c4b9e36 | Cambio de engine — método de compilación y rastreo de la 3.2.6 (issue #26) | Alta | Rastreo por fields **aplicado** (ciclo 109); el método de compilación sigue bloqueado sin la 3.2.6 |
 | R-9a4e2c83 | Cambio de engine — GitHub y CloudCube (issue #11) | Media | Aprobado Q-023; pendiente de implementación |
 | R-5f1b8d24 | Cambio de engine — updater como extensión (issue #11) | Media | Aprobado Q-024; pendiente de implementación |
@@ -73,13 +72,18 @@ Q-013 sigue «aplicada en parte»: la consulta y el aviso de parches ya están e
     splash (`landing.raise_()`): esa sí es una ruta donde la cortina queda
     debajo. No es el caso del reporte (usuario con sesión), pero explica un
     splash que «no se ve».
-- **Estado:** **bloqueado**. No se puede reproducir el fotograma intermedio en
-  Linux/offscreen y cualquier cambio de orden contradice la coreografía de
-  Q-032 aprobada por el propietario. Hace falta una captura o grabación del
-  arranque en el equipo del reporte (¿se ve la ventana completa, sólo la
-  titlebar o el landing?) y el desglose de `StartupTimeline` que ya emite el
-  ciclo 84.
-- **Solución aplicada:** ninguna todavía (no se toca sin evidencia).
+- **Estado:** **bloqueado en parte**. El tramo reproducible —sin sesión
+  cacheada, el landing se subía por encima del splash y tapaba la cortina, y
+  volvía a taparla al redimensionar con el landing activo— se corrigió como
+  **R-2c7d9f41** (ciclo 116, `tests/test_splash_curtain_order.py`). Lo que
+  queda del reporte (con sesión, la ventana se pinta antes que el splash) no se
+  puede reproducir en Linux/offscreen y cualquier cambio de orden contradice la
+  coreografía de Q-032 aprobada por el propietario. Hace falta una captura o
+  grabación del arranque en el equipo del reporte (¿se ve la ventana completa,
+  sólo la titlebar o el landing?) y el desglose de `StartupTimeline` que ya
+  emite el ciclo 84.
+- **Solución aplicada:** R-2c7d9f41 (ciclo 116): la cortina vuelve a la primera
+  capa mientras se funde. El resto, ninguna todavía (no se toca sin evidencia).
 - **Commit / fecha de resolución:** —
 
 ## Cambios de engine pendientes

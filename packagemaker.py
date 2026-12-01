@@ -1412,6 +1412,7 @@ class PackageTodoGUI(QMainWindow):
             if landing is not None:
                 landing.setGeometry(self.content_container.rect())
                 landing.raise_()
+                self._raise_splash_over_landing()
         return super().eventFilter(obj, event)
 
     def animate_startup(self, instant=False):
@@ -1576,7 +1577,25 @@ class PackageTodoGUI(QMainWindow):
         self._landing_active = True
         self._set_landing_lock(True)
         landing.lock_to_parent()
+        self._raise_splash_over_landing()
         self._close_splash()
+
+    def _raise_splash_over_landing(self) -> None:
+        """Mantiene la cortina del splash encima del landing mientras se funde.
+
+        Landing y splash son hermanos de ``content_container`` y el landing
+        sube para capturar la interacción; sin volver a subir el splash, la
+        cortina queda debajo y desaparece de golpe en vez de desvanecerse
+        (R-2c7d9f41, issue #17).
+        """
+        splash = self.__dict__.get("_pm_splash")
+        if splash is None:
+            return
+        try:
+            if splash.isVisible():
+                splash.raise_()
+        except RuntimeError:
+            self._pm_splash = None
 
     def on_splash_finished(self) -> None:
         """Compatibilidad: la compuerta de sesión vive en ``start_session_gate``."""
@@ -1697,6 +1716,7 @@ class PackageTodoGUI(QMainWindow):
             if locked:
                 landing.lock_to_parent()
                 landing.raise_()
+                self._raise_splash_over_landing()
 
     def _show_github_profile(self) -> None:
         """Abre la página Perfil (Q-030); sin ella, muestra el diálogo clásico."""
@@ -4937,25 +4957,30 @@ class PackageTodoGUI(QMainWindow):
 
     def resizeEvent(self, event):
         super().resizeEvent(event)
-        landing = getattr(self, "github_landing", None)
         # Sólo se reposiciona el landing si está activo: sin esta guarda, el
         # redimensionar (o maximizar, o arrastrar el sidebar) volvía a mostrar
         # el landing oculto como una capa fantasma no interactiva.
+        self._lock_landing_under_the_splash()
+
+    def _lock_landing_under_the_splash(self) -> None:
+        """Ajusta el landing al padre sin tapar la cortina del splash."""
+        landing = self.__dict__.get("github_landing")
         if (
             landing is not None
             and getattr(self, "_landing_active", False)
             and landing.parentWidget() is self.content_container
         ):
             landing.lock_to_parent()
+            self._raise_splash_over_landing()
 
     def showEvent(self, event):
         super().showEvent(event)
-        landing = getattr(self, "github_landing", None)
+        landing = self.__dict__.get("github_landing")
         if getattr(self, "_landing_active", False) and landing is not None:
             # El layout obtiene su tamaño definitivo después del primer show.
             # Reajustar en el siguiente ciclo evita una capa de 640x480 sobre
             # una ventana redimensionada y elimina el solapamiento visible.
-            QTimer.singleShot(0, landing.lock_to_parent)
+            QTimer.singleShot(0, self._lock_landing_under_the_splash)
 
 
 main_window = None
@@ -5196,6 +5221,10 @@ def main():
         ),
     )
     splash_waiter.arm()
+    # La ventana necesita la referencia para mantener la cortina por encima del
+    # landing mientras se funde; se suelta cuando el splash termina de cerrarse.
+    main_window._pm_splash = splash
+    splash.finished.connect(lambda: setattr(main_window, "_pm_splash", None))
 
     splash_closed = {"done": False}
 

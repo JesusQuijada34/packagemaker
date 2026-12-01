@@ -1,3 +1,34 @@
+## 2026-12-01 — El landing de login ya no tapa la cortina del splash (issue #17)
+
+Corrección visual del arranque. No cambia el motor, el formato del paquete ni
+el método de compilación.
+
+- **Qué pasaba.** Sin sesión cacheada, `show_github_landing()` mostraba el
+  landing y lo subía (`raise_()`) por encima del splash, que es su hermano
+  dentro de `content_container`. La cortina quedaba debajo desde ese instante:
+  el splash desaparecía de golpe en vez de fundirse y el landing «saltaba»
+  encima. El orden también se rompía al redimensionar o maximizar con el
+  landing activo, porque `resizeEvent`/`showEvent` volvían a subir el landing
+  después de que el filtro del `content_container` hubiera subido el splash.
+- **Causa raíz.** El splash no tenía forma de volver a la primera capa: era una
+  variable local de `main()` y la ventana no guardaba referencia.
+  `_set_landing_lock(True)` y `lock_to_parent()` suben el landing y nada lo
+  devolvía detrás.
+- **Solución.** `main()` deja la referencia en `main_window._pm_splash` (la
+  suelta al recibir `finished`) y `PackageTodoGUI._raise_splash_over_landing()`
+  vuelve a subir la cortina mientras siga visible. Se llama tras mostrar y
+  bloquear el landing, en el filtro de `Resize` del `content_container` y en
+  `_lock_landing_under_the_splash()`, que unifica `resizeEvent` y el reajuste
+  diferido de `showEvent`.
+- **Archivos.** `packagemaker.py`, `tests/test_splash_curtain_order.py`.
+- **Verificación.** Los cuatro casos de `tests/test_splash_curtain_order.py`
+  fallan con el código anterior (el landing quedaba como hijo superior y
+  recibía el punto central). Suite completa: 1.689 casos, 1 omitido y 64
+  subtests; `pyflakes` y `py_compile` limpios. Queda pendiente la comprobación
+  visual en Windows.
+- **Reportado por.** JesusQuijada34 (issue #17). Es un tramo de R-7e3a1b95,
+  que sigue abierto a la espera de la captura del arranque completo.
+
 ## 2026-12-01 — El arranque deja de descifrar la sesión y de construir el landing oculto (issue #33)
 
 Corrección de rendimiento del arranque. No cambia el motor, el formato del

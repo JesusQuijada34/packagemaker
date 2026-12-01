@@ -1,10 +1,13 @@
 # Confirmaciones del propietario — Influent Package Maker
 
-- **Última revisión:** 2026-12-01 (centésimo decimoquinto ciclo; sin respuestas nuevas; no hay ninguna pregunta que aplicar. Q-040 sigue anulada por instrucción del propietario: los bugs reproducibles se publican sin confirmación)
-- **Último commit de `CONFIRM.MD` procesado en este ciclo:** `40db62e`
-  (2026-12-01, autor `openhands <openhands@all-hands.dev>`; añadió la ficha
-  Q-041 desde el issue #32, sin respuestas del propietario). La última respuesta
-  del propietario sigue siendo el
+- **Última revisión:** 2026-12-01 (centésimo decimosexto ciclo; sin respuestas
+  nuevas; no hay ninguna pregunta que aplicar. Q-040 sigue anulada por
+  instrucción del propietario: los bugs reproducibles se publican sin
+  confirmación)
+- **Último commit de `CONFIRM.MD` procesado en este ciclo:** `976c3c9`
+  (2026-12-01, autor `openhands <openhands@all-hands.dev>`; sólo toca la
+  cabecera desde el commit de documentación del ciclo 115, sin respuestas del
+  propietario). La última respuesta del propietario sigue siendo el
   commit `501e5e0` (2026-11-29, autor
   `JesusQuijada34 <jesusquijada34.gh@gmail.com>`; `author.login =
   JesusQuijada34` verificado con la API de GitHub), que sólo toca este archivo.

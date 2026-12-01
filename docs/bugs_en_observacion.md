@@ -13,6 +13,7 @@ al ciclo anterior.
 | ID | Título | Prioridad | Corregido | Prueba de regresión |
 |---|---|---|---|---|
 | R-6d1e4a83 | Arranque con tirones: la fase «ventana» consumía casi todo (issues #19, #29, #30 y #33) | Alta | ciclos 102, 105, 106 y 115, 2026-12-01, commit `e8c4e19` | `tests/test_lazy_pages_startup.py` (6 casos), `tests/test_startup_theme_before_pages.py`, `tests/test_startup_i18n_performance.py`, `tests/test_session_cache.py`, `tests/test_landing_ghost_overlay.py` |
+| R-2c7d9f41 | El landing de login tapaba la cortina del splash y el desvanecido no se veía (issue #17) | Media | ciclo 116, 2026-12-01 | `tests/test_splash_curtain_order.py` (4 casos) |
 | R-4f9c2b71 | Arranque: la fase «fuente» enumeraba las familias seis veces y hasheaba 4 MB por resolución (issues #19, #29 y #30) | Media | ciclo 110, 2026-11-30 | `tests/test_font_startup_caching.py` (4 casos) |
 | R-2f9b7c14 | El tema claro no se aplicaba al contenido (issue #18, Q-036 A) | Alta | ciclo 101, 2026-11-30, commit `b73bb30` | `tests/test_theme_surfaces.py::test_content_surface_paints_light_and_dark`, `::test_page_text_styles_do_not_force_white_text` |
 | R-7f2b9c41 | El updater de los proyectos no podía instalar un `.iflapp` (Q-034 A) | Alta | ciclo 99, 2026-11-29 | `tests/test_template_updater_iflapp.py` (4 casos) |

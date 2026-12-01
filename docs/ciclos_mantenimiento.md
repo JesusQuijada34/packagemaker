@@ -1999,3 +1999,46 @@ reportes nuevos.
 **Pendiente.** R-7e3a1b95 espera la captura de Windows; R-6d1e4a83 y R-4f9c2b71
 siguen en observación hasta el próximo `StartupLag`; el método de compilación de
 la 3.2.6 (Q-037) sigue bloqueado sin la versión o la traza.
+
+## Centésimo decimosexto ciclo — 2026-12-01
+
+**Punto de partida.** Sin reportes nuevos desde el issue #33 (ciclo 115), sin
+pull requests abiertos y sin respuestas nuevas en `CONFIRM.MD` (último commit
+del archivo: `976c3c9`, sólo cabecera). La cola tenía 1 bug bloqueado
+(R-7e3a1b95) y 7 cambios de engine pendientes. La verificación de partida
+pasó limpia: 1.685 casos, 1 omitido, 64 subtests, `pyflakes` y `py_compile`.
+
+**Trabajo elegido.** El tramo reproducible de R-7e3a1b95 (issue #17): el
+landing de login se subía por encima del splash y tapaba la cortina.
+
+**Causa raíz.** El splash y el landing son hermanos de `content_container`.
+`show_github_landing()` → `_set_landing_lock(True)` → `lock_to_parent()` subían
+el landing, y nada devolvía el splash a la primera capa. El splash era una
+variable local de `main()`, así que la ventana no podía volver a subirlo. El
+mismo orden se rompía al redimensionar o maximizar con el landing activo:
+`resizeEvent` y el reajuste diferido de `showEvent` volvían a subir el landing
+después del filtro de `Resize` del `content_container`.
+
+**Corrección.** `main()` deja la referencia en `main_window._pm_splash` y la
+suelta al recibir `finished`. Nuevo `PackageTodoGUI._raise_splash_over_landing()`
+que sube la cortina mientras siga visible, llamado tras mostrar y bloquear el
+landing, en el filtro de `Resize` del `content_container` y en
+`_lock_landing_under_the_splash()`, que unifica `resizeEvent` y el reajuste
+diferido de `showEvent`.
+
+**Pruebas.** `tests/test_splash_curtain_order.py` (4 casos): los cuatro fallan
+con el código anterior porque el landing quedaba como hijo superior y recibía
+el punto central del contenedor. Suite completa: 1.689 casos, 1 omitido y 64
+subtests; `pyflakes` y `py_compile` limpios. Queda pendiente la comprobación
+visual en Windows.
+
+**Cierre.** R-2c7d9f41 se archiva en `docs/bugs_resueltos.md` y
+`CHANGELOG.md`; su seguimiento pasa a `docs/bugs_en_observacion.md`.
+R-7e3a1b95 sigue en la cola, bloqueado en parte: falta la captura del arranque
+completo en el equipo del reporte. No se prepara release: quedan cambios de
+engine aprobados y sin implementar y no ha pasado el periodo sin reportes
+nuevos.
+
+**Pendiente.** R-7e3a1b95 espera la captura de Windows; R-6d1e4a83,
+R-4f9c2b71 y R-2c7d9f41 siguen en observación; el método de compilación de la
+3.2.6 (Q-037) sigue bloqueado sin la versión o la traza.
