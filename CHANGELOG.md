@@ -1,3 +1,43 @@
+## 2026-12-01 — La notificación ya cabe entera en su ventana translúcida (`bugs.txt`, R-2b9e4c17)
+
+Corrección de bug. No cambia el motor, el formato del paquete ni el método de
+compilación.
+
+- **Qué pasaba.** Al crear un proyecto con las notificaciones activas, la
+  terminal de Windows se llenaba de `UpdateLayeredWindowIndirect failed …`
+  (seis por cada fundido de la notificación) y de
+  `QWidgetWindow(…, name="CentralWidgetWindow") must be a top level window`.
+- **Causa raíz.** La ventana de la notificación es translúcida y de nivel
+  superior, así que Windows la compone con `UpdateLayeredWindow` y exige que el
+  rectángulo sucio de cada fotograma —la tarjeta más su sombra— quepa dentro de
+  la ventana. La tarjeta medía 340x100 dentro de una ventana de 360x100 y se
+  dibujaba en (10, 10, 340, 100): el borde inferior quedaba 10 px fuera. La
+  sombra (`QGraphicsDropShadowEffect`, difuminado 20 y desplazada 4 px) añadía
+  más desbordamiento: su rectángulo medido era `(-10, -6, 380, 140)` frente a
+  una ventana de `(0, 0, 360, 100)`. Cada fotograma del fundido de opacidad
+  rechazaba ese rectángulo y la notificación no se pintaba.
+- **Solución.** `NotificationWidget` expone su geometría en constantes: tarjeta
+  340x100, margen de 25 px para la sombra (el máximo del hover, difuminado 25 y
+  desplazamiento 6) y ventana de 390x156. La tarjeta se coloca en (25, 25) y la
+  ventana contiene siempre el rectángulo que pinta el efecto, también con la
+  sombra del hover. `NotificationManager` alinea el borde de la tarjeta a
+  `MARGIN_RIGHT` y apila las notificaciones por la altura de la ventana, así que
+  dos avisos ya no se solapan. Al salir del hover, la tarjeta vuelve a su
+  geometría real; antes `rect().adjusted(10, 10, -10, -10)` la dejaba en 340x80.
+- **Archivos.** `lib/notificationSystem.py` y
+  `tests/test_notification_window_geometry.py`.
+- **Verificación.** `tests/test_notification_window_geometry.py` (5 casos): la
+  ventana contiene la tarjeta, contiene el rectángulo de la sombra base y del
+  hover, la tarjeta se restaura en su margen y dos notificaciones apiladas no se
+  solapan con la tarjeta a `MARGIN_RIGHT` del borde. Los cuatro primeros casos
+  fallan con la geometría anterior (contenedor y sombra fuera de la ventana).
+  Suite completa en verde y `pyflakes`/`py_compile` limpios. Queda pendiente la
+  confirmación visual en el equipo del reporte (Windows), donde el aviso
+  `must be a top level window` del mismo registro no se reproduce en Linux y
+  necesita la traza del equipo.
+- **Reportado por.** JesusQuijada34 (`bugs.txt`, salida de la terminal tras
+  crear un proyecto).
+
 ## 2026-12-01 — El CLI headless deja de responder en español (issue #14, R-9f3c1d58)
 
 Mejora de traducciones (Q-020). No cambia el motor, el formato del paquete ni el

@@ -1,13 +1,14 @@
 # Cola de bugs y reportes — Influent Package Maker
 
-Última actualización: 2026-12-01 (ciclo 120: sin reportes nuevos ni respuestas
-en `CONFIRM.MD`. El CLI headless deja de responder en español en las órdenes
-documentadas —`create`, `compile`/`--buildthis`, `moonfix`, `--list-*` e
-`--inspect`— con la preferencia guardada (**R-9f3c1d58**); quedan las órdenes
-avanzadas, `--help` y algunos textos de bibliotecas. **R-7e3a1b95** sigue
-bloqueado a la espera de la captura del arranque en Windows. El seguimiento de
-**R-6d1e4a83**, **R-4f9c2b71** y **R-2c7d9f41** vive en
-`docs/bugs_en_observacion.md`.)
+Última actualización: 2026-12-01 (ciclo 121: sin reportes nuevos ni respuestas
+en `CONFIRM.MD`. Se corrigió y archivó **R-2b9e4c17**: la ventana translúcida de
+la notificación no contenía la tarjeta ni su sombra, y Windows rechazaba cada
+fotograma del fundido con `UpdateLayeredWindowIndirect failed` (reporte de
+`bugs.txt`). Sigue pendiente **R-9f3c1d58** (el CLI de las órdenes documentadas
+ya sigue el idioma; quedan las órdenes avanzadas, `--help` y algunos textos de
+bibliotecas) y **R-7e3a1b95** sigue bloqueado a la espera de la captura del
+arranque en Windows. El seguimiento de **R-6d1e4a83**, **R-4f9c2b71** y
+**R-2c7d9f41** vive en `docs/bugs_en_observacion.md`.)
 Fuente: [issue #4 — Backlog de Reportes Técnicos](https://github.com/JesusQuijada34/packagemaker/issues/4),
 [issue #11](https://github.com/JesusQuijada34/packagemaker/issues/11),
 [issue #13](https://github.com/JesusQuijada34/packagemaker/issues/13),

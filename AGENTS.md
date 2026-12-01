@@ -161,6 +161,15 @@ Repo: `https://github.com/JesusQuijada34/packagemaker.git`, rama de trabajo `mai
   Cableada en `BuildThread._compile_binary` e `iflapp_ide.compile_project`.
 
 ## Trampas conocidas
+- **Ventanas translúcidas y sombras** (R-2b9e4c17, ciclo 121): una
+  ventana de nivel superior con `WA_TranslucentBackground` se compone en
+  Windows con `UpdateLayeredWindow`, que exige que el rectángulo sucio de
+  cada fotograma quepa dentro de la ventana. Si un `QGraphicsDropShadowEffect`
+  o un hijo se sale del rectángulo, cada fundido de `windowOpacity` falla
+  con `UpdateLayeredWindowIndirect failed` y la ventana no se pinta.
+  `NotificationWidget` guarda su geometría en constantes (`CARD_INSET`,
+  `WINDOW_WIDTH`, `WINDOW_HEIGHT`) y `tests/test_notification_window_geometry.py`
+  comprueba que la tarjeta y su sombra (base y hover) caben.
 - **Retraducción de widgets no emparentados** (Q-020, ciclo 114):
   `live_i18n.retranslate_tree()` recorre el árbol de la ventana, así que no
   alcanza un widget construido pero todavía sin padre. `SettingsPanel` crea sus

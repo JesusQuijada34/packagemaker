@@ -10,7 +10,7 @@ from dataclasses import dataclass, field
 from lib.i18n import tr
 try:
     from PyQt6.QtCore import (
-        Qt, QTimer, QPropertyAnimation, QEasingCurve, QPoint, pyqtSignal,
+        Qt, QTimer, QPropertyAnimation, QEasingCurve, QPoint, QRect, pyqtSignal,
         QObject, QParallelAnimationGroup
     )
     from PyQt6.QtWidgets import (
@@ -33,6 +33,8 @@ except ImportError:
     class QPixmap:
         def __init__(self, *args, **kwargs): pass
     class QPoint:
+        def __init__(self, *args, **kwargs): pass
+    class QRect:
         def __init__(self, *args, **kwargs): pass
 
 
@@ -115,6 +117,24 @@ class NotificationWidget(QWidget):
         "success": "✅"
     }
     
+    # Geometría de la tarjeta y de su sombra. La ventana es translúcida y de
+    # nivel superior, así que Windows la compone con ``UpdateLayeredWindow``:
+    # el rectángulo sucio de cada fotograma (la sombra incluida) tiene que
+    # caber dentro de la ventana. Antes la tarjeta medía 340x100 en una ventana
+    # de 360x100 y la sombra (difuminado 20, desplazada 4 px) se salía por los
+    # cuatro lados, de modo que cada fundido fallaba con
+    # «UpdateLayeredWindowIndirect failed» y la notificación no se pintaba.
+    CARD_WIDTH = 340
+    CARD_HEIGHT = 100
+    SHADOW_BLUR = 20
+    SHADOW_Y_OFFSET = 4
+    SHADOW_BLUR_HOVER = 25
+    SHADOW_Y_OFFSET_HOVER = 6
+    # Margen que reserva la ventana alrededor de la tarjeta para la sombra.
+    CARD_INSET = max(SHADOW_BLUR_HOVER, SHADOW_BLUR_HOVER - SHADOW_Y_OFFSET_HOVER)
+    WINDOW_WIDTH = CARD_WIDTH + 2 * CARD_INSET
+    WINDOW_HEIGHT = CARD_HEIGHT + 2 * CARD_INSET + SHADOW_Y_OFFSET_HOVER
+
     def __init__(self, data: NotificationData, parent=None):
         super().__init__(parent)
         self.data = data
@@ -126,6 +146,10 @@ class NotificationWidget(QWidget):
         self._setup_animations()
         self._setup_shadow()
         
+    def _card_geometry(self):
+        """Rectángulo de la tarjeta dentro de la ventana (deja sitio a la sombra)."""
+        return QRect(self.CARD_INSET, self.CARD_INSET, self.CARD_WIDTH, self.CARD_HEIGHT)
+
     def _setup_window(self):
         """Configurar ventana sin bordes, siempre encima"""
         self.setWindowFlags(
@@ -138,8 +162,8 @@ class NotificationWidget(QWidget):
         self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating)
         self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         
-        # Tamaño fijo estilo Windows 11
-        self.setFixedSize(360, 100)
+        # Tamaño fijo estilo Windows 11, con el margen de la sombra incluido.
+        self.setFixedSize(self.WINDOW_WIDTH, self.WINDOW_HEIGHT)
         
     def _setup_ui(self):
         """Configurar UI con estilo Windows 11"""
@@ -147,7 +171,7 @@ class NotificationWidget(QWidget):
         
         # Container principal con bordes redondeados
         self.container = QFrame(self)
-        self.container.setGeometry(10, 10, 340, 100)
+        self.container.setGeometry(self._card_geometry())
         self.container.setObjectName("notificationContainer")
         
         # Estilo con bordes redondeados y sombra suave
@@ -353,10 +377,10 @@ class NotificationWidget(QWidget):
         
     def _setup_shadow(self):
         """Configurar sombra suave tipo Windows 11"""
-        shadow = QGraphicsDropShadowEffect(self)
-        shadow.setBlurRadius(20)
+        shadow = QGraphicsDropShadowEffect(self.container)
+        shadow.setBlurRadius(self.SHADOW_BLUR)
         shadow.setXOffset(0)
-        shadow.setYOffset(4)
+        shadow.setYOffset(self.SHADOW_Y_OFFSET)
         shadow.setColor(QColor(0, 0, 0, 40))
         self.container.setGraphicsEffect(shadow)
         
@@ -416,8 +440,8 @@ class NotificationWidget(QWidget):
         # Sombra mas pronunciada
         shadow = self.container.graphicsEffect()
         if shadow:
-            shadow.setBlurRadius(25)
-            shadow.setYOffset(6)
+            shadow.setBlurRadius(self.SHADOW_BLUR_HOVER)
+            shadow.setYOffset(self.SHADOW_Y_OFFSET_HOVER)
             shadow.setColor(QColor(0, 0, 0, 60))
             
         super().enterEvent(event)
@@ -431,7 +455,7 @@ class NotificationWidget(QWidget):
             self._scale_animation.stop()
             
         current_geo = self.container.geometry()
-        original_geo = self.rect().adjusted(10, 10, -10, -10)
+        original_geo = self._card_geometry()
         
         self._restore_animation = QPropertyAnimation(self.container, b"geometry")
         self._restore_animation.setDuration(150)
@@ -443,8 +467,8 @@ class NotificationWidget(QWidget):
         # Restaurar sombra
         shadow = self.container.graphicsEffect()
         if shadow:
-            shadow.setBlurRadius(20)
-            shadow.setYOffset(4)
+            shadow.setBlurRadius(self.SHADOW_BLUR)
+            shadow.setYOffset(self.SHADOW_Y_OFFSET)
             shadow.setColor(QColor(0, 0, 0, 40))
             
         super().leaveEvent(event)
@@ -529,7 +553,8 @@ class NotificationManager(QObject):
     """
     
     MAX_NOTIFICATIONS = 5
-    NOTIFICATION_HEIGHT = 100
+    NOTIFICATION_WIDTH = NotificationWidget.WINDOW_WIDTH
+    NOTIFICATION_HEIGHT = NotificationWidget.WINDOW_HEIGHT
     NOTIFICATION_SPACING = 10
     MARGIN_RIGHT = 20
     MARGIN_BOTTOM = 20
@@ -626,10 +651,25 @@ class NotificationManager(QObject):
         screen = QApplication.primaryScreen().geometry()
         
         # X: alineado a la derecha con margen
-        x = screen.width() - 360 - self.MARGIN_RIGHT  # 360 = ancho notificacion
+        # Se alinea el borde de la tarjeta, no el de la ventana, que reserva
+        # un margen para la sombra.
+        x = (
+            screen.width()
+            - self.MARGIN_RIGHT
+            - NotificationWidget.CARD_INSET
+            - NotificationWidget.CARD_WIDTH
+        )
         
         # Y: desde abajo hacia arriba
-        y = screen.height() - self.MARGIN_BOTTOM - (index + 1) * (self.NOTIFICATION_HEIGHT + self.NOTIFICATION_SPACING)
+        # La pila avanza por la altura de la ventana para que dos
+        # notificaciones nunca se solapen.
+        y = (
+            screen.height()
+            - self.MARGIN_BOTTOM
+            - NotificationWidget.CARD_INSET
+            - NotificationWidget.CARD_HEIGHT
+            - index * (self.NOTIFICATION_HEIGHT + self.NOTIFICATION_SPACING)
+        )
         
         return QPoint(x, y)
         
