@@ -1,3 +1,52 @@
+## 2026-12-01 — El CLI headless deja de responder en español (issue #14, R-9f3c1d58)
+
+Mejora de traducciones (Q-020). No cambia el motor, el formato del paquete ni el
+método de compilación.
+
+- **Qué pasaba.** Con la interfaz en inglés (o en cualquiera de los otros doce
+  idiomas), `--list-compilers`, `--list-hardening`, `--list-fonts`,
+  `--list-addons`, `--list-engines`, `--inspect`, `create`, `compile`,
+  `--buildthis` y `moonfix` seguían contestando en español: «Compiladores
+  disponibles:», «[INFO] Creando proyecto en:», «[OK] Compilación completada
+  exitosamente», «[OK] Icono copiado a:», «Paquete :», «[ERROR] No se pudo leer
+  la cabecera: …».
+- **Causa raíz.** Dos capas. (1) `lib/cliHandler.py` escribía cada mensaje como
+  un literal en español en vez de pedirlo a `tr()`. (2) Aunque se hubiera
+  llamado, el CLI corre sin `QApplication` y `i18n.load_translation()` sale con
+  `False` cuando no hay aplicación, de modo que el catálogo `lang/<código>.json`
+  nunca se cargaba y `tr()` devolvía siempre el español.
+- **Solución.** `i18n.initialize_headless(lang)` fija el idioma y carga el
+  catálogo sin ventana, con la traducción automática apagada para que ningún
+  comando salga a la red; `_init_cli_language()` lee la preferencia guardada en
+  `data/pm.data` (y cae a español si el almacén no está disponible).
+  `handle_cli_action()` la invoca al entrar. Los mensajes pasan a 79 claves
+  `cli.*` declaradas en `tools/translations_cli.py` (`CLI_SOURCE`,
+  `CLI_ENGLISH` y `CLI_CURATED`), que `tools/generate_lang_files.py` inyecta en
+  los 14 catálogos; los marcadores `{path}`, `{error}`, `{count}`, `{methods}`,
+  `{platform}`, `{identity}`, `{base}`, `{fonts}`, `{notice}` y `{action}` se
+  conservan y se rellenan con `str.format()`. Los valores con alineación
+  (`{addon.section:6s}`) se quedan en el código y sólo se traduce la etiqueta.
+- **Archivos.** `lib/i18n.py`, `lib/cliHandler.py`,
+  `tools/translations_cli.py`, `tools/generate_lang_files.py`,
+  `lang/*.json` (los 14 catálogos), `tests/test_cli_i18n.py` y
+  `tests/test_i18n_curated.py` (cognados reales: «standard», «format»,
+  «section», «version», «project» y la plantilla `[ERROR] {error}`).
+- **Verificación.** `tests/test_cli_i18n.py` (8 casos): inicialización sin
+  `QApplication`, informes de compiladores, blindaje y fuentes en inglés,
+  lectura de la preferencia guardada, respaldo a español sin almacén, auditoría
+  de las 79 claves en los 14 catálogos y el aviso de «el proyecto ya existe»
+  traducido con una creación real. De extremo a extremo con la preferencia en
+  inglés: `create`, segundo `create` (aviso de duplicado), `--buildthis` con
+  `zipapp`, `--inspect` del `.iflapp` generado y `moonfix`. Suite completa: 1.712
+  casos, 1 omitido y 64 subtests; `pyflakes` y `py_compile` limpios.
+- **Reportado por.** JesusQuijada34 (`bugs.txt`: «las traducciones están
+  incompletas y la mayoría de la interfaz está en español al cambiar de
+  idioma»; issue #14). Del reporte quedan las órdenes avanzadas del CLI
+  (`--shell-plan`, `--shell-info`, integración de shell, `.mexf`, `.asksome` e
+  `--ide-*`), las descripciones de `--help` y algunos textos de bibliotecas
+  (`no instalado` de `lib/blindcubeEngine/compilers.py`, notas de
+  `lib/engines.py`).
+
 ## 2026-12-01 — Los diálogos y la barra de estado del editor dejan de estar en español (issue #14)
 
 Mejora de traducciones (Q-020). No cambia el motor, el formato del paquete ni el

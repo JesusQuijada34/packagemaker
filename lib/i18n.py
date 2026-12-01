@@ -186,6 +186,27 @@ class I18nManager:
         self._flat_es = _flat_catalog("es")
         self.load_translation(lang)
 
+    def initialize_headless(self, lang: str = "es") -> str:
+        """Fija el idioma sin ``QApplication`` (CLI, TUI y scripts).
+
+        ``load_translation()`` necesita un ``QCoreApplication`` para instalar el
+        ``QTranslator``, así que el CLI headless se quedaba en español aunque el
+        usuario hubiera elegido otro idioma. Aquí sólo se fija el catálogo de
+        ``lang/<código>.json`` y se apaga la traducción automática para que
+        ningún comando salga a la red.
+        """
+        self._app = None
+        self._auto_translate = False
+        self._flat_es = _flat_catalog("es")
+        code = str(lang or "es").strip().lower()[:2] or "es"
+        if code not in SUPPORTED_LANGUAGES:
+            code = "es"
+        if code != self._current_lang:
+            _reset_auto_translate_cooldowns()
+        self._current_lang = code
+        _load_lang_file(code)
+        return code
+
     def set_auto_translate(self, enabled: bool) -> None:
         self._auto_translate = enabled
 

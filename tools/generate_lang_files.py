@@ -412,9 +412,14 @@ def main() -> None:
     from tools.translations_editor import EDITOR_UI_CURATED
     from tools.translations_wizard import WIZARD_CURATED
     from tools.translations_issue import ISSUE_CURATED, REPORT_CURATED
+    from tools.translations_cli import CLI_CURATED, CLI_ENGLISH, CLI_SOURCE
 
     source = json.loads((LANG_DIR / "es.json").read_text(encoding="utf-8"))
     fallback = json.loads((LANG_DIR / "en.json").read_text(encoding="utf-8"))
+    # Los mensajes del CLI headless se declaran en ``translations_cli`` para no
+    # editar a mano los dos catálogos base en cada clave nueva.
+    source = _deep_merge(source, _nest(CLI_SOURCE))
+    fallback = _deep_merge(fallback, _nest(CLI_ENGLISH))
 
     for code, overlay in TRANSLATIONS.items():
         merged = _deep_merge(_deep_merge(source, fallback), _existing_overlay(code))
@@ -430,10 +435,18 @@ def main() -> None:
         merged = _deep_merge(merged, _nest(WIZARD_CURATED.get(code, {})))
         merged = _deep_merge(merged, _nest(ISSUE_CURATED.get(code, {})))
         merged = _deep_merge(merged, _nest(REPORT_CURATED.get(code, {})))
+        merged = _deep_merge(merged, _nest(CLI_CURATED.get(code, {})))
         merged["_meta"] = overlay["_meta"]
         out = LANG_DIR / f"{code}.json"
         out.write_text(
             json.dumps(merged, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        )
+        print(f"escrito {out.name}")
+
+    for code, catalog in (("es", source), ("en", fallback)):
+        out = LANG_DIR / f"{code}.json"
+        out.write_text(
+            json.dumps(catalog, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
         )
         print(f"escrito {out.name}")
 

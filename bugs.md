@@ -1,12 +1,13 @@
 # Cola de bugs y reportes — Influent Package Maker
 
-Última actualización: 2026-12-01 (ciclo 119: sin reportes nuevos ni respuestas
-en `CONFIRM.MD`. Se completa otra parte de Q-020: los diálogos Diff, Métricas y
-Acerca de, la tabla de atajos, los avisos y la barra de estado del editor ya
-siguen el idioma de la interfaz (**R-6b9f2d41**); del reporte sólo quedan los
-mensajes del CLI headless (**R-9f3c1d58**). **R-7e3a1b95** sigue bloqueado a la
-espera de la captura del arranque en Windows. El seguimiento de **R-6d1e4a83**,
-**R-4f9c2b71** y **R-2c7d9f41** vive en `docs/bugs_en_observacion.md`.)
+Última actualización: 2026-12-01 (ciclo 120: sin reportes nuevos ni respuestas
+en `CONFIRM.MD`. El CLI headless deja de responder en español en las órdenes
+documentadas —`create`, `compile`/`--buildthis`, `moonfix`, `--list-*` e
+`--inspect`— con la preferencia guardada (**R-9f3c1d58**); quedan las órdenes
+avanzadas, `--help` y algunos textos de bibliotecas. **R-7e3a1b95** sigue
+bloqueado a la espera de la captura del arranque en Windows. El seguimiento de
+**R-6d1e4a83**, **R-4f9c2b71** y **R-2c7d9f41** vive en
+`docs/bugs_en_observacion.md`.)
 Fuente: [issue #4 — Backlog de Reportes Técnicos](https://github.com/JesusQuijada34/packagemaker/issues/4),
 [issue #11](https://github.com/JesusQuijada34/packagemaker/issues/11),
 [issue #13](https://github.com/JesusQuijada34/packagemaker/issues/13),
@@ -33,14 +34,15 @@ viven en `CONFIRM.MD`, que es la única autoridad para responderlas.
 | R-9c3f5a28 | Cambio de engine — librería de paneles y pestañas (issue #14) | Media | Aprobado Q-028; pendiente de implementación |
 | R-3b7e2d94 | Cambio de engine — addons en `lib/addons/` y DLL (issue #14) | Media | Aprobado Q-031; pendiente de implementación |
 | Q-041 | Cambio de engine — plugin de autoactualización por portal web o git (issue #32) | Media | Pendiente de aprobación en `CONFIRM.MD` |
-| R-9f3c1d58 | Mejora — mensajes del CLI headless en español (issue #14, Q-020) | Baja | Pendiente |
+| R-9f3c1d58 | Mejora — mensajes del CLI headless en español (issue #14, Q-020) | Baja | Parcial: órdenes documentadas traducidas (ciclo 120); quedan órdenes avanzadas, `--help` y textos de bibliotecas |
 
 **9 entradas en la cola**: 1 bug (R-7e3a1b95, bloqueado por la coreografía de
 Q-032), 7 cambios de engine (5 aprobados y pendientes, más R-7c4b9e36, cuyo
 rastreo por fields ya está en `main` y sólo espera el método de compilación de la
-3.2.6, más Q-041, pendiente de aprobación) y 1 mejora de traducciones
-(R-9f3c1d58, los mensajes del CLI headless; la ventana del editor ya está
-traducida entera, ciclos 118 y 119).
+3.2.6, más Q-041, pendiente de aprobación) y 1 mejora de traducciones parcial
+(R-9f3c1d58: la ventana del editor y el CLI de las órdenes documentadas ya
+siguen el idioma, ciclos 118, 119 y 120; quedan las órdenes avanzadas del CLI,
+`--help` y algunos textos de bibliotecas).
 Q-013 sigue «aplicada en parte»: la consulta y el aviso de parches ya están en
 `main`; la descarga y la aplicación siguen pendientes.
 
@@ -99,23 +101,30 @@ Q-013 sigue «aplicada en parte»: la consulta y el aviso de parches ya están e
 - **Prioridad:** Baja.
 - **Descripción:** la ventana del editor ya está traducida entera —menús,
   consola, búsqueda (**R-5d2e8a41**, ciclo 118) y diálogos Diff, Métricas y
-  Acerca de, atajos, avisos y barra de estado (**R-6b9f2d41**, ciclo 119)—.
-  Quedan en español los mensajes del CLI headless («[INFO] Creando proyecto
-  en:», «[OK] Icono copiado a:», «Compiladores disponibles:», «[WARN] FlatCube
-  v1 es legacy…», «No se pudo leer la cabecera», …), que son varios centenares
-  de cadenas repartidas por `lib/cliHandler.py`. Los usuarios con la interfaz en
-  otro idioma siguen viendo esas cadenas en español.
+  Acerca de, atajos, avisos y barra de estado (**R-6b9f2d41**, ciclo 119)— y,
+  desde el ciclo 120 (**R-9f3c1d58**), el CLI de las órdenes documentadas
+  responde en el idioma elegido: `--list-compilers`, `--list-engines`,
+  `--list-hardening`, `--list-addons`, `--list-fonts`, `--inspect`, `create`,
+  `compile`/`--buildthis` y `moonfix`. **Siguen en español** los mensajes de las
+  órdenes avanzadas (`--shell-plan`, `--shell-info`,
+  `--install-shell-integration`, `--compile-mexf`, `--debug-mexf`,
+  `--install-asksome`, `--uninstall-asksome`, `--list-asksome`,
+  `--build-removeme`, `--ide-scan`, `--ide-compile`, `--ide-run`,
+  `--ide-debug`), las descripciones de `--help` y los textos que vienen de
+  bibliotecas (`no instalado` de `lib/blindcubeEngine/compilers.py` y las notas
+  de `lib/engines.py`).
 - **Pasos para reproducirlo:** Configuración → Idioma → English; ejecutar
-  `python packagemaker.py --list-compilers` o `--inspect <archivo>`.
-- **Estado:** pendiente. Sólo queda por traducir texto visible: no hay lógica,
-  motor ni formato de paquete en juego. Antes hay que decidir de dónde toma el
-  idioma el CLI (hoy `tr()` sin inicializar devuelve español): lo natural es
-  `i18n.initialize(None, <idioma guardado en pm.data>)` al entrar en el CLI,
-  para que los comandos headless respeten la preferencia sin abrir ventana.
-- **Solución aplicada:** los tramos de la ventana del editor (ciclos 118 y 119).
-  El bloque del CLI necesita sus claves y la inicialización de `i18n` en
-  `lib/cliHandler.py`.
-- **Commit / fecha de resolución:** —
+  `python packagemaker.py --shell-plan example.mexf` o `--ide-scan <carpeta>`.
+- **Estado:** parcial. Lo aplicado en el ciclo 120 no toca lógica, motor ni
+  formato de paquete. `i18n.initialize_headless()` carga el catálogo sin
+  `QApplication` y `_init_cli_language()` lee la preferencia de `data/pm.data`.
+- **Solución aplicada:** 79 claves `cli.*` en `tools/translations_cli.py`
+  (español, inglés y doce idiomas), inyectadas por
+  `tools/generate_lang_files.py` en los 14 catálogos, y `lib/cliHandler.py`
+  usando `tr()`. Verificado con `tests/test_cli_i18n.py` (8 casos) y de extremo
+  a extremo con la preferencia en inglés.
+- **Commit / fecha de resolución:** ciclo 120 (parcial); el tramo pendiente
+  sigue abierto.
 
 ## Cambios de engine pendientes
 

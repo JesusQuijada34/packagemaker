@@ -111,6 +111,15 @@ _IDENTICAL_BY_DESIGN = {
     "tui.project_col",
     "tui.project_header",
     "tui.no",
+    # Mensajes del CLI (R-9f3c1d58): «standard», «format», «section», «version»
+    # y «project» se escriben igual en varios de los idiomas de destino.
+    "cli.engines_standard",
+    "cli.label_format",
+    "cli.label_section",
+    "cli.pkg_version",
+    "cli.build_project",
+    # ``cli.err_generic`` sólo envuelve el mensaje del error con la etiqueta.
+    "cli.err_generic",
 }
 
 _NON_ENGLISH = ["fr", "de", "it", "pt", "nl", "pl", "tr", "ru", "ja", "ko", "zh", "ar"]

@@ -15,8 +15,26 @@ from pathlib import Path
 import xml.etree.ElementTree as ET
 
 from lib.file_ops import path_exists, path_is_dir, path_is_file
+from lib.i18n import i18n, tr
 from lib.projectNameFormatter import ProjectNameFormatter
 from lib.project_locator import locate_project
+
+
+def _init_cli_language():
+    """Fija el idioma del CLI con el que el usuario eligió en la interfaz.
+
+    El CLI corre sin ``QApplication``, así que nunca inicializaba ``i18n`` y
+    todos sus mensajes salían en español aunque la preferencia fuera otra
+    (R-9f3c1d58). Sin ventana ni red: sólo se carga ``lang/<código>.json``.
+    """
+    lang = "es"
+    try:
+        from lib.pm_data import get_pm_data
+
+        lang = get_pm_data().get_user("language", "es") or "es"
+    except Exception:
+        lang = "es"
+    return i18n.initialize_headless(lang)
 
 
 def _safe_print(message, stream=None):
@@ -91,7 +109,7 @@ def _canonical_folder_or_exit(publisher, app_id, version, platform, timestamp=No
             publisher, app_id, version, platform, timestamp
         )
     except ValueError as exc:
-        print(f"[ERROR] Metadatos de proyecto no válidos: {exc}")
+        print(tr("cli.err_invalid_metadata").format(error=exc))
         sys.exit(1)
 
 
@@ -100,7 +118,7 @@ def _normalize_publisher_or_exit(publisher):
     try:
         return ProjectNameFormatter.normalize_publisher(publisher)
     except ValueError as exc:
-        print(f"[ERROR] Metadatos de proyecto no válidos: {exc}")
+        print(tr("cli.err_invalid_metadata").format(error=exc))
         sys.exit(1)
 
 
@@ -139,7 +157,7 @@ def _validate_compiler_metadata(compiler, target_platform):
         metadata.get("platform") or platform,
     )
     if errors:
-        print("[ERROR] Metadatos de proyecto no válidos:")
+        print(tr("cli.err_invalid_metadata_header"))
         print(format_errors(errors))
         sys.exit(1)
 
@@ -159,11 +177,14 @@ def _resolve_compiler_name(compiler_name, engine_id):
 
     engine = get_engine(engine_id)
     print(
-        f"[INFO] Motor: {engine.display_name} "
-        f"(py{engine.python_version}, backend={engine.backend})"
+        tr("cli.engine_info").format(
+            name=engine.display_name,
+            version=engine.python_version,
+            backend=engine.backend,
+        )
     )
     if engine.is_legacy:
-        print("[WARN] FlatCube v1 es legacy y no recibe soporte.")
+        print(tr("cli.warn_flatcube_legacy"))
     return engine.backend or compiler_name
 
 
@@ -177,7 +198,7 @@ def _prepare_output_directory(output_path: Path) -> Path:
     try:
         output_path.mkdir(parents=True, exist_ok=True)
     except OSError as exc:
-        print(f"[ERROR] No se pudo preparar la carpeta de salida {output_path}: {exc}")
+        print(tr("cli.err_output_dir").format(path=output_path, error=exc))
         sys.exit(1)
     return output_path
 
@@ -384,15 +405,12 @@ class CLIHandler:
         unknown = [name for name in requested if name not in valid]
         if unknown:
             print(
-                f"[WARN] Métodos de blindaje desconocidos ignorados: {', '.join(unknown)}",
+                tr("cli.warn_unknown_hardening").format(methods=", ".join(unknown)),
                 file=sys.stderr,
             )
         selected = [name for name in requested if name in valid]
         if not selected:
-            print(
-                "[WARN] Ningún método de blindaje válido; el blindaje queda desactivado.",
-                file=sys.stderr,
-            )
+            print(tr("cli.warn_hardening_disabled"), file=sys.stderr)
         return selected
 
     def parse(self):
@@ -840,21 +858,21 @@ class VersionUpdateHelper:
             # Importar updater.py
             import updater
             
-            print("[INFO] Iniciando actualización de versión...")
-            print("[INFO] Verificando actualizaciones disponibles...")
+            print(tr("cli.update_start"))
+            print(tr("cli.update_checking"))
             
             # Ejecutar update_app con GUI (no silent)
             success = updater.update_app(silent=False, accept_license=False, cache_in_memory=True)
             
             if success:
-                print("[OK] Actualización completada exitosamente")
+                print(tr("cli.update_done"))
                 return True
             else:
-                print("[INFO] No se encontraron actualizaciones o la actualización fue cancelada")
+                print(tr("cli.update_none"))
                 return True  # Return True even if no update found, as it's not an error
                 
         except Exception as e:
-            print(f"[ERROR] Error durante la actualización: {e}")
+            print(tr("cli.update_error").format(error=e))
             import traceback
             traceback.print_exc()
             return False
@@ -869,9 +887,9 @@ class CompilerReportHelper:
         from lib.blindcubeEngine.compilers import available_backends
 
         report = available_backends(log_callback=_safe_print)
-        print("Compiladores disponibles:")
+        print(tr("cli.compilers_available"))
         for name, info in report.items():
-            status = "OK" if info["available"] else "NO DISPONIBLE"
+            status = "OK" if info["available"] else tr("cli.status_unavailable")
             print(f"  - {name:12s} {status:15s} {info['version']} ({info['display_name']})")
         return True
 
@@ -884,12 +902,14 @@ class EngineReportHelper:
     def report():
         from lib.engines import describe_engines
 
-        print("Motores de Package Maker:")
+        print(tr("cli.engines_title"))
         for row in describe_engines():
-            status = {"legacy": "LEGACY / SIN SOPORTE"}.get(row["status"], "ESTÁNDAR")
+            legacy = row["status"] == "legacy"
+            status = tr("cli.engines_legacy") if legacy else tr("cli.engines_standard")
             print(
                 f"  - {row['id']:10s} {row['name']:14s} {row['role']:10s} "
-                f"{status:22s} py{row['python']} backend={row['backend']} formato={row['format']}"
+                f"{status:22s} py{row['python']} backend={row['backend']} "
+                f"{tr('cli.label_format')}{row['format']}"
             )
             print(f"      {row['notes']}")
         return True
@@ -904,9 +924,9 @@ class HardeningReportHelper:
         from lib.blindcubeEngine.hardening import available_methods, method_names
 
         status = available_methods()
-        print("Métodos de blindaje disponibles:")
+        print(tr("cli.hardening_available"))
         for name in method_names():
-            state = "OK" if status.get(name) else "SIN HERRAMIENTA"
+            state = "OK" if status.get(name) else tr("cli.status_no_tool")
             print(f"  - {name:12s} {state}")
         return True
 
@@ -921,11 +941,12 @@ class AddonReportHelper:
 
         addons = load_addons_from_dirs(all_addons_dirs())
         skipped = getattr(type(addons[0]) if addons else None, "skipped", []) or []
-        print(f"Extensiones del sidebar ({len(addons)}):")
+        print(tr("cli.addons_title").format(count=len(addons)))
         for addon in addons:
             print(
-                f"  - {addon.id:10s} sección={addon.section:6s} "
-                f"orden={addon.order:<3d} icono={addon.icon:10s} builder={addon.builder}"
+                f"  - {addon.id:10s} {tr('cli.label_section')}{addon.section:6s} "
+                f"{tr('cli.label_order')}{addon.order:<3d} "
+                f"{tr('cli.label_icon')}{addon.icon:10s} builder={addon.builder}"
             )
         for error in skipped:
             print(f"  ! {error}")
@@ -939,13 +960,14 @@ class FontReportHelper:
     def report():
         from lib.font_manager import available_fonts_report
 
-        print("Fuentes de la interfaz:")
+        print(tr("cli.fonts_title"))
         for key, info in available_fonts_report().items():
-            cache = "EN CACHÉ" if info["cached"] else "AUSENTE"
+            cache = tr("cli.font_cached") if info["cached"] else tr("cli.font_missing")
             registered = info["registered"] or "-"
             print(
                 f"  - {key:14s} {info['family']:14s} {cache:9s} "
-                f"licencia={info['license']:11s} registrada={registered}"
+                f"{tr('cli.label_license')}{info['license']:11s} "
+                f"{tr('cli.label_registered')}{registered}"
             )
         return True
 
@@ -965,12 +987,12 @@ class FontReportHelper:
             keys = [part.strip() for part in text.split(",") if part.strip()]
             unknown = [key for key in keys if key not in FONT_REGISTRY]
             if unknown:
-                print(f"[ERROR] Fuentes desconocidas: {', '.join(unknown)}")
-                print(f"        Disponibles: {', '.join(FONT_REGISTRY)}")
+                print(tr("cli.fonts_unknown").format(fonts=", ".join(unknown)))
+                print(tr("cli.fonts_known").format(fonts=", ".join(FONT_REGISTRY)))
                 return False
 
         force = bool((data or {}).get("force"))
-        print(f"Descargando {len(keys)} fuente(s) desde Google Fonts...")
+        print(tr("cli.fonts_downloading").format(count=len(keys)))
         results = ensure_fonts(
             keys,
             download=True,
@@ -981,13 +1003,13 @@ class FontReportHelper:
         missing = [key for key, path in results.items() if not path]
         if ok:
             notice = write_license_notice()
-            print(f"[OK] Fuentes disponibles: {', '.join(ok)}")
+            print(tr("cli.fonts_ready").format(fonts=", ".join(ok)))
             if notice:
-                print(f"[OK] Aviso de licencias: {notice}")
+                print(tr("cli.fonts_license_notice").format(notice=notice))
             else:
-                print("[WARN] No se pudo escribir el aviso de licencias (caché de solo lectura)")
+                print(tr("cli.fonts_license_write_error"))
         if missing:
-            print(f"[WARN] No se pudieron obtener: {', '.join(missing)}")
+            print(tr("cli.fonts_missing").format(fonts=", ".join(missing)))
         return not missing
 
 
@@ -1006,12 +1028,12 @@ class PackageInspectHelper:
         # `--inspect-json` siga siendo parseable.
         errors = sys.stderr if data.get("json") else sys.stdout
         if not path:
-            print("[ERROR] Debes indicar la ruta del .iflapp con --inspect", file=errors)
+            print(tr("cli.err_missing_iflapp"), file=errors)
             return False
         try:
             header = iflapp_format.read_iflapp_header(path)
         except Exception as exc:
-            print(f"[ERROR] No se pudo leer la cabecera: {exc}", file=errors)
+            print(tr("cli.err_read_header").format(error=exc), file=errors)
             return False
 
         identity = header.identity()
@@ -1033,16 +1055,22 @@ class PackageInspectHelper:
                 )
             )
         else:
-            print(f"Paquete   : {path}")
-            print(f"Formato   : iflapp v{header.format_version} ({header.compression}/{header.encryption})")
-            print(f"Publisher : {identity['publisher']}")
-            print(f"App       : {identity['app']}  ({identity['name']})")
-            print(f"Version   : {identity['version']}")
-            print(f"Autor     : {identity['author']}")
-            print(f"Plataforma: {identity['platform']}")
-            print(f"Icono     : {len(header.icon)} bytes")
-            print(f"Archivos  : {header.file_count}")
-            print("Detalles  :")
+            print(tr("cli.pkg_package").format(path=path))
+            print(
+                tr("cli.pkg_format").format(
+                    version=header.format_version,
+                    compression=header.compression,
+                    encryption=header.encryption,
+                )
+            )
+            print(tr("cli.pkg_publisher").format(publisher=identity["publisher"]))
+            print(tr("cli.pkg_app").format(app=identity["app"], name=identity["name"]))
+            print(tr("cli.pkg_version").format(version=identity["version"]))
+            print(tr("cli.pkg_author").format(author=identity["author"]))
+            print(tr("cli.pkg_platform").format(platform=identity["platform"]))
+            print(tr("cli.pkg_icon").format(bytes=len(header.icon)))
+            print(tr("cli.pkg_files").format(count=header.file_count))
+            print(tr("cli.pkg_details"))
             for line in header.details_text().splitlines():
                 print(f"  {line}")
 
@@ -1052,11 +1080,11 @@ class PackageInspectHelper:
             try:
                 written = iflapp_format.export_header_assets(path, extract_dir)
             except (iflapp_format.IflappError, OSError) as exc:
-                print(f"[ERROR] {exc}", file=stream)
+                print(tr("cli.err_generic").format(error=exc), file=stream)
                 return False
             # En modo JSON stdout ya lleva el documento; los avisos van a stderr
             # para no invalidar la salida que consume la automatización.
-            print(f"[OK] Recursos de cabecera exportados: {written}", file=stream)
+            print(tr("cli.header_resources_exported").format(path=written), file=stream)
         return True
 
 
@@ -1586,6 +1614,8 @@ def handle_cli_action(action, data, gui_class, compact=False, shell_mode=False, 
         Instancia de ventana GUI, True/False para acciones de shell o None
 
     """
+    _init_cli_language()
+
     # Primero intentar manejar como acción de shell (sin GUI)
     shell_result = _handle_shell_actions(action, data)
     if shell_result is not None:
@@ -1624,12 +1654,12 @@ def handle_cli_action(action, data, gui_class, compact=False, shell_mode=False, 
         # silencio borra el trabajo del usuario, así que hace falta `--force`.
         if path_exists(project_path):
             if not kwargs.get('force'):
-                print(f"[ERROR] El proyecto ya existe: {project_path}")
-                print("        Usa --force para sobrescribirlo.")
+                print(tr("cli.err_project_exists").format(path=project_path))
+                print(tr("cli.project_exists_hint"))
                 sys.exit(1)
-            print(f"[WARN] Sobrescribiendo el proyecto existente: {project_path}")
+            print(tr("cli.warn_project_overwrite").format(path=project_path))
 
-        print(f"[INFO] Creando proyecto en: {project_path}")
+        print(tr("cli.project_creating").format(path=project_path))
         try:
             create_project_from_templates(
                 project_path,
@@ -1651,16 +1681,16 @@ def handle_cli_action(action, data, gui_class, compact=False, shell_mode=False, 
             if icon_source is not None:
                 import shutil
                 shutil.copy(str(icon_source), str(icon_dest))
-                print(f"[OK] Icono copiado a: {icon_dest}")
+                print(tr("cli.icon_copied").format(path=icon_dest))
             else:
-                print("[WARN] No se encontró app/app-icon.ico; el proyecto queda sin icono.")
+                print(tr("cli.warn_no_icon"))
         except OSError as exc:
             # Carpeta base sin permisos, ruta bajo un archivo o unidad ausente:
             # sin este límite el CLI moría con traceback tras crear a medias.
-            print(f"[ERROR] No se pudo crear el proyecto en {project_path}: {exc}")
+            print(tr("cli.err_project_create").format(path=project_path, error=exc))
             sys.exit(1)
         
-        _safe_print(f"\n  ✔ Proyecto creado en: {project_path}\n")
+        _safe_print("\n" + tr("cli.project_created").format(path=project_path) + "\n")
         return None
     
     elif action == 'compile_project' and kwargs.get('headless'):
@@ -1685,7 +1715,11 @@ def handle_cli_action(action, data, gui_class, compact=False, shell_mode=False, 
         )
         
         if not project_path:
-            print(f"[ERROR] No se encontró proyecto que coincida con {publisher}.{app_id} en {base_path}")
+            print(
+                tr("cli.err_project_not_found").format(
+                    identity=f"{publisher}.{app_id}", base=base_path
+                )
+            )
             sys.exit(1)
         
         # Salida explícita si se pidió; si no, la compartida con `--buildthis`:
@@ -1710,10 +1744,10 @@ def handle_cli_action(action, data, gui_class, compact=False, shell_mode=False, 
             kwargs.get('compiler'), kwargs.get('engine')
         )
 
-        print("[INFO] Iniciando compilación headless...")
-        print(f"[INFO] Proyecto: {project_path}")
-        print(f"[INFO] Salida: {output_path}")
-        print(f"[INFO] Plataforma objetivo: {target_platform}")
+        print(tr("cli.build_start_headless"))
+        print(tr("cli.build_project").format(path=project_path))
+        print(tr("cli.build_output").format(path=output_path))
+        print(tr("cli.build_target").format(platform=target_platform))
         compiler = FlangCompiler(
             project_path,
             output_path,
@@ -1751,14 +1785,18 @@ def handle_cli_action(action, data, gui_class, compact=False, shell_mode=False, 
             iflapp_file = output_path / ProjectNameFormatter.format_iflapp_filename(publisher, app, version, platform_suffix)
 
             if compiler.hardening_methods:
-                print(f"[INFO] Aplicando blindaje: {', '.join(compiler.hardening_methods)}")
+                print(
+                    tr("cli.build_hardening").format(
+                        methods=", ".join(compiler.hardening_methods)
+                    )
+                )
                 compiler.apply_hardening(package_path)
 
             if not compiler.compress_to_iflapp(package_path, iflapp_file):
                 sys.exit(1)
 
             if optimize:
-                print("[INFO] Optimizando binarios...")
+                print(tr("cli.build_optimizing"))
                 if not compiler.optimize_binaries():
                     sys.exit(1)
 
@@ -1766,8 +1804,8 @@ def handle_cli_action(action, data, gui_class, compact=False, shell_mode=False, 
             if kwargs.get('dropper'):
                 compiler.create_dropper(iflapp_file)
 
-            print("[OK] Compilación completada exitosamente")
-            print(f"[INFO] Paquete generado: {iflapp_file}")
+            print(tr("cli.build_done"))
+            print(tr("cli.build_package").format(path=iflapp_file))
             
             # El artefacto ya existe; limpiar paquete temporal y proyecto fuente.
             compiler._cleanup_package_folder(package_path, iflapp_file)
@@ -1775,7 +1813,7 @@ def handle_cli_action(action, data, gui_class, compact=False, shell_mode=False, 
         except OSError as exc:
             # Proyecto de solo lectura, `dist/` bloqueado o ruta bajo un archivo:
             # el CLI informa y sale con código 1 en lugar de mostrar un traceback.
-            print(f"[ERROR] La compilación falló por un problema del sistema de archivos: {exc}")
+            print(tr("cli.err_build_filesystem").format(error=exc))
             sys.exit(1)
         finally:
             if hasattr(compiler, '_cleanup_build_artifacts'):
@@ -1790,11 +1828,11 @@ def handle_cli_action(action, data, gui_class, compact=False, shell_mode=False, 
         
         # Verificar que la ruta existe y tiene details.xml
         if not path_exists(project_path):
-            print(f"[ERROR] La ruta especificada no existe o no es accesible: {project_path}")
+            print(tr("cli.err_path_missing").format(path=project_path))
             sys.exit(1)
         
         if not path_is_file(project_path / 'details.xml'):
-            print(f"[ERROR] La ruta especificada no es un proyecto válido (falta details.xml o no se puede leer): {project_path}")
+            print(tr("cli.err_not_a_project").format(path=project_path))
             sys.exit(1)
         
         # Usar la salida explícita de CI cuando se proporciona; de lo contrario,
@@ -1813,7 +1851,7 @@ def handle_cli_action(action, data, gui_class, compact=False, shell_mode=False, 
             'Windows' if sys.platform.startswith('win') else 'Linux'
         )
 
-        print("[INFO] Iniciando compilación del proyecto actual...")
+        print(tr("cli.build_start_current"))
 
         # Motor explícito: si se indica, su backend manda; si no, se conserva el
         # comportamiento previo (backend por defecto, Nuitka).
@@ -1821,9 +1859,9 @@ def handle_cli_action(action, data, gui_class, compact=False, shell_mode=False, 
             kwargs.get('compiler'), kwargs.get('engine')
         )
 
-        print(f"[INFO] Proyecto: {project_path}")
-        print(f"[INFO] Salida: {output_path}")
-        print(f"[INFO] Plataforma objetivo (detectada): {target_platform}")
+        print(tr("cli.build_project").format(path=project_path))
+        print(tr("cli.build_output").format(path=output_path))
+        print(tr("cli.build_target_detected").format(platform=target_platform))
         compiler = FlangCompiler(
             project_path,
             output_path,
@@ -1859,7 +1897,11 @@ def handle_cli_action(action, data, gui_class, compact=False, shell_mode=False, 
             iflapp_file = output_path / ProjectNameFormatter.format_iflapp_filename(publisher, app, version, platform_suffix)
 
             if compiler.hardening_methods:
-                print(f"[INFO] Aplicando blindaje: {', '.join(compiler.hardening_methods)}")
+                print(
+                    tr("cli.build_hardening").format(
+                        methods=", ".join(compiler.hardening_methods)
+                    )
+                )
                 compiler.apply_hardening(package_path)
 
             if not compiler.compress_to_iflapp(package_path, iflapp_file):
@@ -1869,8 +1911,8 @@ def handle_cli_action(action, data, gui_class, compact=False, shell_mode=False, 
             if kwargs.get('dropper'):
                 compiler.create_dropper(iflapp_file)
 
-            print("[OK] Compilación completada exitosamente")
-            print(f"[INFO] Paquete generado: {iflapp_file}")
+            print(tr("cli.build_done"))
+            print(tr("cli.build_package").format(path=iflapp_file))
             
             # El artefacto ya existe; limpiar paquete temporal y proyecto fuente.
             compiler._cleanup_package_folder(package_path, iflapp_file)
@@ -1878,7 +1920,7 @@ def handle_cli_action(action, data, gui_class, compact=False, shell_mode=False, 
         except OSError as exc:
             # Proyecto de solo lectura, `dist/` bloqueado o ruta bajo un archivo:
             # el CLI informa y sale con código 1 en lugar de mostrar un traceback.
-            print(f"[ERROR] La compilación falló por un problema del sistema de archivos: {exc}")
+            print(tr("cli.err_build_filesystem").format(error=exc))
             sys.exit(1)
         finally:
             if hasattr(compiler, '_cleanup_build_artifacts'):
@@ -1921,7 +1963,11 @@ def handle_cli_action(action, data, gui_class, compact=False, shell_mode=False, 
         )
         
         if not project_path:
-            print(f"[ERROR] No se encontró proyecto que coincida con {publisher}.{app_id} en {base_path}")
+            print(
+                tr("cli.err_project_not_found").format(
+                    identity=f"{publisher}.{app_id}", base=base_path
+                )
+            )
             sys.exit(1)
         
         details_path = project_path / 'details.xml'
@@ -1961,7 +2007,7 @@ def handle_cli_action(action, data, gui_class, compact=False, shell_mode=False, 
                 # _safe_print degrada el símbolo en consolas cp1252; sin él el
                 # aviso lanzaba UnicodeEncodeError y abortaba MoonFix.
                 _safe_print(
-                    f"[WARN] Advertencia: no se pudo leer details.xml: {e}",
+                    tr("cli.warn_details_unreadable").format(error=e),
                     stream=sys.stderr,
                 )
 
@@ -1974,8 +2020,8 @@ def handle_cli_action(action, data, gui_class, compact=False, shell_mode=False, 
                 platform_value = 'AlphaCube'
 
         description = 'Proyecto reparado por MoonFix'
-        print(f"[INFO] Ejecutando MoonFix para: {project_path}")
-        print(f"[INFO] Plataforma objetivo (leída del paquete): {platform_value}")
+        print(tr("cli.moonfix_start").format(path=project_path))
+        print(tr("cli.moonfix_target").format(platform=platform_value))
 
         try:
             result = repair_project_from_templates(
@@ -1989,22 +2035,22 @@ def handle_cli_action(action, data, gui_class, compact=False, shell_mode=False, 
                 description=description,
             )
         except ValueError as exc:
-            print(f"[ERROR] Metadatos de proyecto no válidos: {exc}")
+            print(tr("cli.err_invalid_metadata").format(error=exc))
             sys.exit(1)
         except OSError as exc:
             # Proyecto de solo lectura, carpeta borrada a mitad o ruta bajo un
             # archivo: el CLI no debe terminar con traceback.
-            print(f"[ERROR] No se pudo reparar el proyecto {project_path}: {exc}")
+            print(tr("cli.err_project_repair").format(path=project_path, error=exc))
             sys.exit(1)
         repaired_files = result.get('files', [])
-        print(f"[OK] MoonFix completado. Archivos reparados/restaurados: {len(repaired_files)}")
+        print(tr("cli.moonfix_done").format(count=len(repaired_files)))
         for item in repaired_files:
             print(f"  - {item}")
         return None
     
     # Si no es shell action ni headless, necesitamos GUI
     if gui_class is None:
-        print(f"[ERROR] Acción '{action}' requiere GUI pero no se proporcionó clase")
+        print(tr("cli.err_needs_gui").format(action=action))
         return None
     
     from PyQt6.QtWidgets import QApplication
@@ -2017,6 +2063,6 @@ def handle_cli_action(action, data, gui_class, compact=False, shell_mode=False, 
     
     # Manejar acción GUI
     if not _handle_gui_actions(window, action, data):
-        print(f"[AVISO] Acción desconocida: {action}")
+        print(tr("cli.warn_unknown_action").format(action=action))
     
     return window
