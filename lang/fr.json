@@ -1290,6 +1290,27 @@
     "preview_exported": "[OK] Aperçu exporté : {path}",
     "preview_no_icon": "[INFO] Le paquet n'a pas d'icône exportable (ou Pillow est absent).",
     "shell_integration_written": "[OK] Intégration écrite : {path}",
-    "err_shell_integration": "[ERROR] Impossible d'enregistrer l'intégration du shell."
+    "err_shell_integration": "[ERROR] Impossible d'enregistrer l'intégration du shell.",
+    "err_ide_scan_arg": "[ERROR] Indiquez le dossier du projet avec --ide-scan",
+    "err_ide_compile_arg": "[ERROR] Indiquez le dossier du projet avec --ide-compile",
+    "err_ide_run_arg": "[ERROR] Indiquez le script avec --ide-run ou --ide-debug",
+    "err_script_unavailable": "[ERROR] Le script n'existe pas ou est inaccessible : {script}",
+    "err_ide_compile": "[ERROR] Impossible de compiler le projet : {error}",
+    "ide_project": "Projet    : {path}",
+    "ide_identity": "Identité  : {identity}",
+    "ide_platform": "Plateforme: {platform}",
+    "ide_scripts": "Programmes: {scripts}",
+    "ide_entry": "Entrée    : {entry}",
+    "ide_icon": "Icône     : {icon}",
+    "ide_backend": "Compilateur: {backend}",
+    "ide_artifacts": "Artefacts : {count}",
+    "ide_missing": "[WARN] Manquants : {items}",
+    "ide_none": "(aucun)",
+    "ide_no_entry": "(aucun point d'entrée)",
+    "ide_no_icon": "(aucune icône)",
+    "ide_mexf_present": ".mexf     : oui",
+    "ide_mexf_absent": ".mexf     : non",
+    "ide_debugging": "Débogage de {script} : {count} arrêt(s)",
+    "ide_exit_code": "[{status}] code de sortie : {code}"
   }
 }

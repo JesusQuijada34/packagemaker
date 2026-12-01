@@ -1290,6 +1290,27 @@
     "preview_exported": "[OK] プレビューをエクスポートしました: {path}",
     "preview_no_icon": "[INFO] このパッケージにはエクスポート可能なアイコンがありません（または Pillow がありません）。",
     "shell_integration_written": "[OK] 統合を書き込みました: {path}",
-    "err_shell_integration": "[ERROR] シェル統合を登録できませんでした。"
+    "err_shell_integration": "[ERROR] シェル統合を登録できませんでした。",
+    "err_ide_scan_arg": "[ERROR] --ide-scan でプロジェクトフォルダを指定してください",
+    "err_ide_compile_arg": "[ERROR] --ide-compile でプロジェクトフォルダを指定してください",
+    "err_ide_run_arg": "[ERROR] --ide-run または --ide-debug でスクリプトを指定してください",
+    "err_script_unavailable": "[ERROR] スクリプトが存在しないかアクセスできません: {script}",
+    "err_ide_compile": "[ERROR] プロジェクトをコンパイルできませんでした: {error}",
+    "ide_project": "プロジェクト: {path}",
+    "ide_identity": "識別情報  : {identity}",
+    "ide_platform": "プラットフォーム: {platform}",
+    "ide_scripts": "スクリプト: {scripts}",
+    "ide_entry": "エントリ  : {entry}",
+    "ide_icon": "アイコン  : {icon}",
+    "ide_backend": "コンパイラ: {backend}",
+    "ide_artifacts": "成果物    : {count}",
+    "ide_missing": "[WARN] 不足: {items}",
+    "ide_none": "(なし)",
+    "ide_no_entry": "(エントリポイントなし)",
+    "ide_no_icon": "(アイコンなし)",
+    "ide_mexf_present": ".mexf     : あり",
+    "ide_mexf_absent": ".mexf     : なし",
+    "ide_debugging": "{script} をデバッグ中: {count} 件の停止",
+    "ide_exit_code": "[{status}] 終了コード: {code}"
   }
 }

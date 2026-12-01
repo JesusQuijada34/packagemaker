@@ -1290,6 +1290,27 @@
     "preview_exported": "[OK] Vista previa exportada: {path}",
     "preview_no_icon": "[INFO] El paquete no tiene icono exportable (o falta Pillow).",
     "shell_integration_written": "[OK] Integración escrita: {path}",
-    "err_shell_integration": "[ERROR] No se pudo registrar la integración del shell."
+    "err_shell_integration": "[ERROR] No se pudo registrar la integración del shell.",
+    "err_ide_scan_arg": "[ERROR] Debes indicar la carpeta del proyecto con --ide-scan",
+    "err_ide_compile_arg": "[ERROR] Debes indicar la carpeta del proyecto con --ide-compile",
+    "err_ide_run_arg": "[ERROR] Debes indicar el guion con --ide-run o --ide-debug",
+    "err_script_unavailable": "[ERROR] No existe el guion o no es accesible: {script}",
+    "err_ide_compile": "[ERROR] No se pudo compilar el proyecto: {error}",
+    "ide_project": "Proyecto  : {path}",
+    "ide_identity": "Identidad : {identity}",
+    "ide_platform": "Plataforma: {platform}",
+    "ide_scripts": "Guiones   : {scripts}",
+    "ide_entry": "Entrada   : {entry}",
+    "ide_icon": "Icono     : {icon}",
+    "ide_backend": "Compilador: {backend}",
+    "ide_artifacts": "Artefactos: {count}",
+    "ide_missing": "[WARN] Faltan: {items}",
+    "ide_none": "(ninguno)",
+    "ide_no_entry": "(sin punto de entrada)",
+    "ide_no_icon": "(sin icono)",
+    "ide_mexf_present": ".mexf     : sí",
+    "ide_mexf_absent": ".mexf     : no",
+    "ide_debugging": "Depurando {script}: {count} parada(s)",
+    "ide_exit_code": "[{status}] código de salida: {code}"
   }
 }

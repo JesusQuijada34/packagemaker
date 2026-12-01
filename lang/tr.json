@@ -1290,6 +1290,27 @@
     "preview_exported": "[OK] Önizleme dışa aktarıldı: {path}",
     "preview_no_icon": "[INFO] Paketin dışa aktarılabilir simgesi yok (veya Pillow eksik).",
     "shell_integration_written": "[OK] Entegrasyon yazıldı: {path}",
-    "err_shell_integration": "[ERROR] Kabuk entegrasyonu kaydedilemedi."
+    "err_shell_integration": "[ERROR] Kabuk entegrasyonu kaydedilemedi.",
+    "err_ide_scan_arg": "[ERROR] Proje klasörünü --ide-scan ile belirtin",
+    "err_ide_compile_arg": "[ERROR] Proje klasörünü --ide-compile ile belirtin",
+    "err_ide_run_arg": "[ERROR] Betiği --ide-run veya --ide-debug ile belirtin",
+    "err_script_unavailable": "[ERROR] Betik yok veya erişilemiyor: {script}",
+    "err_ide_compile": "[ERROR] Proje derlenemedi: {error}",
+    "ide_project": "Proje     : {path}",
+    "ide_identity": "Kimlik    : {identity}",
+    "ide_platform": "Hedef     : {platform}",
+    "ide_scripts": "Betikler  : {scripts}",
+    "ide_entry": "Giriş     : {entry}",
+    "ide_icon": "Simge     : {icon}",
+    "ide_backend": "Derleyici : {backend}",
+    "ide_artifacts": "Çıktılar  : {count}",
+    "ide_missing": "[WARN] Eksik: {items}",
+    "ide_none": "(yok)",
+    "ide_no_entry": "(giriş noktası yok)",
+    "ide_no_icon": "(simge yok)",
+    "ide_mexf_present": ".mexf     : evet",
+    "ide_mexf_absent": ".mexf     : hayır",
+    "ide_debugging": "{script} hata ayıklanıyor: {count} durak",
+    "ide_exit_code": "[{status}] çıkış kodu: {code}"
   }
 }

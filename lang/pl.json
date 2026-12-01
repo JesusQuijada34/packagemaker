@@ -1290,6 +1290,27 @@
     "preview_exported": "[OK] Wyeksportowano podgląd: {path}",
     "preview_no_icon": "[INFO] Pakiet nie ma ikony do wyeksportowania (lub brakuje Pillow).",
     "shell_integration_written": "[OK] Zapisano integrację: {path}",
-    "err_shell_integration": "[ERROR] Nie można zarejestrować integracji z powłoką."
+    "err_shell_integration": "[ERROR] Nie można zarejestrować integracji z powłoką.",
+    "err_ide_scan_arg": "[ERROR] Podaj folder projektu z --ide-scan",
+    "err_ide_compile_arg": "[ERROR] Podaj folder projektu z --ide-compile",
+    "err_ide_run_arg": "[ERROR] Podaj skrypt z --ide-run lub --ide-debug",
+    "err_script_unavailable": "[ERROR] Skrypt nie istnieje lub jest niedostępny: {script}",
+    "err_ide_compile": "[ERROR] Nie udało się skompilować projektu: {error}",
+    "ide_project": "Projekt   : {path}",
+    "ide_identity": "Tożsamość : {identity}",
+    "ide_platform": "Platforma : {platform}",
+    "ide_scripts": "Skrypty   : {scripts}",
+    "ide_entry": "Wejście   : {entry}",
+    "ide_icon": "Ikona     : {icon}",
+    "ide_backend": "Kompilator: {backend}",
+    "ide_artifacts": "Artefakty : {count}",
+    "ide_missing": "[WARN] Brakuje: {items}",
+    "ide_none": "(brak)",
+    "ide_no_entry": "(brak punktu wejścia)",
+    "ide_no_icon": "(brak ikony)",
+    "ide_mexf_present": ".mexf     : tak",
+    "ide_mexf_absent": ".mexf     : nie",
+    "ide_debugging": "Debugowanie {script}: {count} zatrzymań",
+    "ide_exit_code": "[{status}] kod wyjścia: {code}"
   }
 }

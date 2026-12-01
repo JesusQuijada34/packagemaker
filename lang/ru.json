@@ -1290,6 +1290,27 @@
     "preview_exported": "[OK] Предпросмотр экспортирован: {path}",
     "preview_no_icon": "[INFO] У пакета нет экспортируемого значка (или отсутствует Pillow).",
     "shell_integration_written": "[OK] Интеграция записана: {path}",
-    "err_shell_integration": "[ERROR] Не удалось зарегистрировать интеграцию с оболочкой."
+    "err_shell_integration": "[ERROR] Не удалось зарегистрировать интеграцию с оболочкой.",
+    "err_ide_scan_arg": "[ERROR] Укажите папку проекта с помощью --ide-scan",
+    "err_ide_compile_arg": "[ERROR] Укажите папку проекта с помощью --ide-compile",
+    "err_ide_run_arg": "[ERROR] Укажите скрипт с помощью --ide-run или --ide-debug",
+    "err_script_unavailable": "[ERROR] Скрипт не существует или недоступен: {script}",
+    "err_ide_compile": "[ERROR] Не удалось скомпилировать проект: {error}",
+    "ide_project": "Проект    : {path}",
+    "ide_identity": "Идентичность: {identity}",
+    "ide_platform": "Платформа : {platform}",
+    "ide_scripts": "Скрипты   : {scripts}",
+    "ide_entry": "Вход      : {entry}",
+    "ide_icon": "Значок    : {icon}",
+    "ide_backend": "Компилятор: {backend}",
+    "ide_artifacts": "Артефакты : {count}",
+    "ide_missing": "[WARN] Отсутствует: {items}",
+    "ide_none": "(нет)",
+    "ide_no_entry": "(нет точки входа)",
+    "ide_no_icon": "(нет значка)",
+    "ide_mexf_present": ".mexf     : да",
+    "ide_mexf_absent": ".mexf     : нет",
+    "ide_debugging": "Отладка {script}: {count} остановок",
+    "ide_exit_code": "[{status}] код выхода: {code}"
   }
 }

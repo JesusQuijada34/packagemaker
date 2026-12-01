@@ -1290,6 +1290,27 @@
     "preview_exported": "[OK] تم تصدير المعاينة: {path}",
     "preview_no_icon": "[INFO] لا تحتوي الحزمة على أيقونة قابلة للتصدير (أو أن Pillow مفقود).",
     "shell_integration_written": "[OK] كُتبت التكاملة: {path}",
-    "err_shell_integration": "[ERROR] تعذّر تسجيل تكاملة الصدفة."
+    "err_shell_integration": "[ERROR] تعذّر تسجيل تكاملة الصدفة.",
+    "err_ide_scan_arg": "[ERROR] حدّد مجلد المشروع باستخدام ‎--ide-scan",
+    "err_ide_compile_arg": "[ERROR] حدّد مجلد المشروع باستخدام ‎--ide-compile",
+    "err_ide_run_arg": "[ERROR] حدّد النص البرمجي باستخدام ‎--ide-run أو ‎--ide-debug",
+    "err_script_unavailable": "[ERROR] النص البرمجي غير موجود أو غير متاح: {script}",
+    "err_ide_compile": "[ERROR] تعذّر تصريف المشروع: {error}",
+    "ide_project": "المشروع   : {path}",
+    "ide_identity": "الهوية    : {identity}",
+    "ide_platform": "المنصة    : {platform}",
+    "ide_scripts": "النصوص    : {scripts}",
+    "ide_entry": "المدخل    : {entry}",
+    "ide_icon": "الأيقونة  : {icon}",
+    "ide_backend": "المترجم   : {backend}",
+    "ide_artifacts": "المخرجات  : {count}",
+    "ide_missing": "[WARN] مفقود: {items}",
+    "ide_none": "(لا يوجد)",
+    "ide_no_entry": "(لا نقطة دخول)",
+    "ide_no_icon": "(لا أيقونة)",
+    "ide_mexf_present": ".mexf     : نعم",
+    "ide_mexf_absent": ".mexf     : لا",
+    "ide_debugging": "تنقيح {script}: {count} توقف",
+    "ide_exit_code": "[{status}] رمز الخروج: {code}"
   }
 }

@@ -1290,6 +1290,27 @@
     "preview_exported": "[OK] 预览已导出：{path}",
     "preview_no_icon": "[INFO] 该软件包没有可导出的图标（或缺少 Pillow）。",
     "shell_integration_written": "[OK] 已写入集成：{path}",
-    "err_shell_integration": "[ERROR] 无法注册 Shell 集成。"
+    "err_shell_integration": "[ERROR] 无法注册 Shell 集成。",
+    "err_ide_scan_arg": "[ERROR] 请使用 --ide-scan 指定项目文件夹",
+    "err_ide_compile_arg": "[ERROR] 请使用 --ide-compile 指定项目文件夹",
+    "err_ide_run_arg": "[ERROR] 请使用 --ide-run 或 --ide-debug 指定脚本",
+    "err_script_unavailable": "[ERROR] 脚本不存在或无法访问：{script}",
+    "err_ide_compile": "[ERROR] 无法编译项目：{error}",
+    "ide_project": "项目      : {path}",
+    "ide_identity": "标识      : {identity}",
+    "ide_platform": "平台      : {platform}",
+    "ide_scripts": "脚本      : {scripts}",
+    "ide_entry": "入口      : {entry}",
+    "ide_icon": "图标      : {icon}",
+    "ide_backend": "编译器    : {backend}",
+    "ide_artifacts": "产物      : {count}",
+    "ide_missing": "[WARN] 缺少：{items}",
+    "ide_none": "（无）",
+    "ide_no_entry": "（无入口点）",
+    "ide_no_icon": "（无图标）",
+    "ide_mexf_present": ".mexf     : 有",
+    "ide_mexf_absent": ".mexf     : 无",
+    "ide_debugging": "正在调试 {script}：{count} 个断点停靠",
+    "ide_exit_code": "[{status}] 退出码：{code}"
   }
 }

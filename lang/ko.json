@@ -1290,6 +1290,27 @@
     "preview_exported": "[OK] 미리보기를 내보냈습니다: {path}",
     "preview_no_icon": "[INFO] 패키지에 내보낼 수 있는 아이콘이 없습니다(Pillow 누락 가능).",
     "shell_integration_written": "[OK] 통합이 작성되었습니다: {path}",
-    "err_shell_integration": "[ERROR] 셸 통합을 등록할 수 없습니다."
+    "err_shell_integration": "[ERROR] 셸 통합을 등록할 수 없습니다.",
+    "err_ide_scan_arg": "[ERROR] --ide-scan으로 프로젝트 폴더를 지정하세요",
+    "err_ide_compile_arg": "[ERROR] --ide-compile로 프로젝트 폴더를 지정하세요",
+    "err_ide_run_arg": "[ERROR] --ide-run 또는 --ide-debug로 스크립트를 지정하세요",
+    "err_script_unavailable": "[ERROR] 스크립트가 없거나 접근할 수 없습니다: {script}",
+    "err_ide_compile": "[ERROR] 프로젝트를 컴파일할 수 없습니다: {error}",
+    "ide_project": "프로젝트  : {path}",
+    "ide_identity": "식별 정보 : {identity}",
+    "ide_platform": "플랫폼    : {platform}",
+    "ide_scripts": "스크립트  : {scripts}",
+    "ide_entry": "진입점    : {entry}",
+    "ide_icon": "아이콘    : {icon}",
+    "ide_backend": "컴파일러  : {backend}",
+    "ide_artifacts": "산출물    : {count}",
+    "ide_missing": "[WARN] 누락: {items}",
+    "ide_none": "(없음)",
+    "ide_no_entry": "(진입점 없음)",
+    "ide_no_icon": "(아이콘 없음)",
+    "ide_mexf_present": ".mexf     : 예",
+    "ide_mexf_absent": ".mexf     : 아니요",
+    "ide_debugging": "{script} 디버깅 중: 중지 {count}개",
+    "ide_exit_code": "[{status}] 종료 코드: {code}"
   }
 }

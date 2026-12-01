@@ -1290,6 +1290,27 @@
     "preview_exported": "[OK] Voorbeeld geëxporteerd: {path}",
     "preview_no_icon": "[INFO] Het pakket heeft geen exporteerbaar pictogram (of Pillow ontbreekt).",
     "shell_integration_written": "[OK] Integratie geschreven: {path}",
-    "err_shell_integration": "[ERROR] Shellintegratie kon niet worden geregistreerd."
+    "err_shell_integration": "[ERROR] Shellintegratie kon niet worden geregistreerd.",
+    "err_ide_scan_arg": "[ERROR] Geef de projectmap op met --ide-scan",
+    "err_ide_compile_arg": "[ERROR] Geef de projectmap op met --ide-compile",
+    "err_ide_run_arg": "[ERROR] Geef het script op met --ide-run of --ide-debug",
+    "err_script_unavailable": "[ERROR] Het script bestaat niet of is niet bereikbaar: {script}",
+    "err_ide_compile": "[ERROR] Het project kon niet worden gecompileerd: {error}",
+    "ide_project": "Projectmap: {path}",
+    "ide_identity": "Identiteit: {identity}",
+    "ide_platform": "Doelplatform: {platform}",
+    "ide_scripts": "Programma's: {scripts}",
+    "ide_entry": "Ingang    : {entry}",
+    "ide_icon": "Pictogram : {icon}",
+    "ide_backend": "Backend   : {backend}",
+    "ide_artifacts": "Artefacten: {count}",
+    "ide_missing": "[WARN] Ontbreekt: {items}",
+    "ide_none": "(geen)",
+    "ide_no_entry": "(geen ingangspunt)",
+    "ide_no_icon": "(geen pictogram)",
+    "ide_mexf_present": ".mexf     : ja",
+    "ide_mexf_absent": ".mexf     : nee",
+    "ide_debugging": "Foutopsporing {script}: {count} stop(s)",
+    "ide_exit_code": "[{status}] exitcode: {code}"
   }
 }

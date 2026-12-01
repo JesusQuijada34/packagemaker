@@ -245,3 +245,51 @@ def test_shell_labels_follow_the_language(cli_language):
     assert tr("cli.shell_integration_written").format(path="/x").startswith("[OK] Integration written:")
     assert tr("cli.preview_exported").format(path="/x").startswith("[OK] Preview exported:")
     assert tr("cli.err_shell_integration").startswith("[ERROR] Could not register the shell integration")
+
+
+def test_ide_arguments_follow_the_language(cli_language, capsys):
+    """La familia ``--ide-*`` ya no responde en español (R-9f3c1d58, ciclo 123)."""
+    from lib.cliHandler import IflappIdeHelper
+
+    cli_language("en")
+    assert IflappIdeHelper.scan({"path": None}) is False
+    out = capsys.readouterr().out
+    assert "You must provide the project folder with --ide-scan" in out
+
+    assert IflappIdeHelper.compile({"path": None}) is False
+    out = capsys.readouterr().out
+    assert "You must provide the project folder with --ide-compile" in out
+
+    assert IflappIdeHelper.execute({"path": None}) is False
+    out = capsys.readouterr().out
+    assert "You must provide the script with --ide-run or --ide-debug" in out
+
+    assert IflappIdeHelper.execute({"path": "/nonexistent/guion.py"}) is False
+    out = capsys.readouterr().out
+    assert "The script does not exist or is not accessible" in out
+    for spanish in (
+        "Debes indicar la carpeta",
+        "Debes indicar el guion",
+        "No existe el guion",
+    ):
+        assert spanish not in out
+
+
+def test_ide_labels_follow_the_language(cli_language):
+    """Las etiquetas del escaneo y del compilado del IDE salen del catálogo."""
+    from lib.i18n import tr
+
+    cli_language("en")
+    assert tr("cli.ide_project").format(path="/x").startswith("Project")
+    assert tr("cli.ide_identity").format(identity="a.b 1.0").startswith("Identity")
+    assert tr("cli.ide_scripts").format(scripts="main.py").startswith("Scripts")
+    assert tr("cli.ide_none") == "(none)"
+    assert tr("cli.ide_no_entry") == "(no entry point)"
+    assert tr("cli.ide_no_icon") == "(no icon)"
+    assert tr("cli.ide_mexf_present").endswith("yes")
+    assert tr("cli.ide_mexf_absent").endswith("no")
+    assert tr("cli.ide_backend").format(backend="zipapp").startswith("Compiler")
+    assert tr("cli.ide_artifacts").format(count=2).startswith("Artifacts")
+    assert tr("cli.ide_debugging").format(script="main.py", count=3).startswith("Debugging")
+    assert tr("cli.ide_exit_code").format(status="OK", code=0).startswith("[OK] exit code")
+    assert tr("cli.ide_missing").format(items="x").startswith("[WARN] Missing")

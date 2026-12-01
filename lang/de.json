@@ -1290,6 +1290,27 @@
     "preview_exported": "[OK] Vorschau exportiert: {path}",
     "preview_no_icon": "[INFO] Das Paket hat kein exportierbares Symbol (oder Pillow fehlt).",
     "shell_integration_written": "[OK] Integration geschrieben: {path}",
-    "err_shell_integration": "[ERROR] Shell-Integration konnte nicht registriert werden."
+    "err_shell_integration": "[ERROR] Shell-Integration konnte nicht registriert werden.",
+    "err_ide_scan_arg": "[ERROR] Bitte den Projektordner mit --ide-scan angeben",
+    "err_ide_compile_arg": "[ERROR] Bitte den Projektordner mit --ide-compile angeben",
+    "err_ide_run_arg": "[ERROR] Bitte das Skript mit --ide-run oder --ide-debug angeben",
+    "err_script_unavailable": "[ERROR] Das Skript existiert nicht oder ist nicht erreichbar: {script}",
+    "err_ide_compile": "[ERROR] Das Projekt konnte nicht kompiliert werden: {error}",
+    "ide_project": "Projekt   : {path}",
+    "ide_identity": "Identität : {identity}",
+    "ide_platform": "Plattform : {platform}",
+    "ide_scripts": "Skripte   : {scripts}",
+    "ide_entry": "Einstieg  : {entry}",
+    "ide_icon": "Symbol    : {icon}",
+    "ide_backend": "Backend   : {backend}",
+    "ide_artifacts": "Artefakte : {count}",
+    "ide_missing": "[WARN] Fehlend: {items}",
+    "ide_none": "(keine)",
+    "ide_no_entry": "(kein Einstiegspunkt)",
+    "ide_no_icon": "(kein Symbol)",
+    "ide_mexf_present": ".mexf     : ja",
+    "ide_mexf_absent": ".mexf     : nein",
+    "ide_debugging": "Debuggen von {script}: {count} Halt(e)",
+    "ide_exit_code": "[{status}] Exit-Code: {code}"
   }
 }

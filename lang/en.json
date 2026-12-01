@@ -1290,6 +1290,27 @@
     "preview_exported": "[OK] Preview exported: {path}",
     "preview_no_icon": "[INFO] The package has no exportable icon (or Pillow is missing).",
     "shell_integration_written": "[OK] Integration written: {path}",
-    "err_shell_integration": "[ERROR] Could not register the shell integration."
+    "err_shell_integration": "[ERROR] Could not register the shell integration.",
+    "err_ide_scan_arg": "[ERROR] You must provide the project folder with --ide-scan",
+    "err_ide_compile_arg": "[ERROR] You must provide the project folder with --ide-compile",
+    "err_ide_run_arg": "[ERROR] You must provide the script with --ide-run or --ide-debug",
+    "err_script_unavailable": "[ERROR] The script does not exist or is not accessible: {script}",
+    "err_ide_compile": "[ERROR] Could not compile the project: {error}",
+    "ide_project": "Project   : {path}",
+    "ide_identity": "Identity  : {identity}",
+    "ide_platform": "Platform  : {platform}",
+    "ide_scripts": "Scripts   : {scripts}",
+    "ide_entry": "Entry     : {entry}",
+    "ide_icon": "Icon      : {icon}",
+    "ide_backend": "Compiler  : {backend}",
+    "ide_artifacts": "Artifacts : {count}",
+    "ide_missing": "[WARN] Missing: {items}",
+    "ide_none": "(none)",
+    "ide_no_entry": "(no entry point)",
+    "ide_no_icon": "(no icon)",
+    "ide_mexf_present": ".mexf     : yes",
+    "ide_mexf_absent": ".mexf     : no",
+    "ide_debugging": "Debugging {script}: {count} stop(s)",
+    "ide_exit_code": "[{status}] exit code: {code}"
   }
 }

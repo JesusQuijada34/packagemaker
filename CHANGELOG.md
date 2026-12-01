@@ -1,3 +1,36 @@
+## 2026-12-01 — El CLI del IDE responde en el idioma elegido (issue #14, R-9f3c1d58)
+
+Mejora de traducciones (Q-020). No cambia el motor, el formato del paquete ni el
+método de compilación.
+
+- **Qué pasaba.** Con la interfaz en inglés (o en cualquiera de los otros doce
+  idiomas), `--ide-scan`, `--ide-compile`, `--ide-run` y `--ide-debug` seguían
+  contestando en español: «Debes indicar la carpeta del proyecto con
+  --ide-scan», «No existe el guion o no es accesible», «Proyecto : …»,
+  «Identidad : …», «Guiones : …», «Depurando main.py: 2 parada(s)» y «código de
+  salida».
+- **Causa raíz.** `IflappIdeHelper` escribía sus mensajes y etiquetas como
+  literales en español; el tramo del ciclo 122 cubrió la familia del shell, no
+  la del IDE.
+- **Solución.** 21 claves `cli.*` nuevas en `tools/translations_cli.py`
+  (español, inglés y doce idiomas), inyectadas por
+  `tools/generate_lang_files.py` en los 14 catálogos. `IflappIdeHelper` pide sus
+  mensajes a `tr()` y reutiliza `cli.err_generic` para los fallos de escaneo,
+  compilado y depuración. Las etiquetas alineadas (`.mexf : sí/no`) se traducen
+  enteras con `cli.ide_mexf_present`/`cli.ide_mexf_absent`; las líneas que sólo
+  aportan estructura (`L{line} {function}  {variables}`) siguen siendo formato.
+- **Archivos.** `lib/cliHandler.py`, `tools/translations_cli.py`,
+  `lang/*.json` y `tests/test_cli_i18n.py`.
+- **Verificación.** Dos casos nuevos en `tests/test_cli_i18n.py`: los cuatro
+  avisos de argumento o archivo ausente salen en inglés y no en español, y las
+  etiquetas del escaneo, del compilado y de la depuración vienen del catálogo.
+  El auditor de catálogos exige traducción propia en los doce idiomas (se
+  ajustaron `Backend`/`Projectmap`/`Doelplatform`/`Hedef` para no coincidir con
+  el inglés). Suite completa en verde (1722 casos) y `pyflakes`/`py_compile`
+  limpios.
+- **Reportado por.** JesusQuijada34 (`bugs.txt`: «las traducciones están
+  incompletas…»; issue #14).
+
 ## 2026-12-01 — El CLI del shell responde en el idioma elegido (issue #14, R-9f3c1d58)
 
 Mejora de traducciones (Q-020). No cambia el motor, el formato del paquete ni el

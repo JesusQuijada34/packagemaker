@@ -1267,27 +1267,30 @@ class IflappIdeHelper:
         path = data.get("path")
         errors = sys.stderr if data.get("as_json") else sys.stdout
         if not path:
-            print("[ERROR] Debes indicar la carpeta del proyecto con --ide-scan", file=errors)
+            print(tr("cli.err_ide_scan_arg"), file=errors)
             return False
         try:
             project = scan_project(path)
         except (FileNotFoundError, OSError) as exc:
-            print(f"[ERROR] {exc}", file=errors)
+            print(tr("cli.err_generic").format(error=exc), file=errors)
             return False
         info = project.as_dict()
         if data.get("as_json"):
             print(json.dumps(info, ensure_ascii=False, indent=2))
             return True
         meta = info["metadata"]
-        print(f"Proyecto  : {info['root']}")
-        print(f"Identidad : {meta.get('publisher', '?')}.{meta.get('app', '?')} {meta.get('version', '?')}")
-        print(f"Plataforma: {meta.get('platform', '?')}")
-        print(f"Guiones   : {', '.join(info['scripts']) or '(ninguno)'}")
-        print(f"Entrada   : {info['entry'] or '(sin punto de entrada)'}")
-        print(f".mexf     : {'sí' if info['has_mexf'] else 'no'}")
-        print(f"Icono     : {info['icon'] or '(sin icono)'}")
+        scripts = ", ".join(info["scripts"]) or tr("cli.ide_none")
+        print(tr("cli.ide_project").format(path=info["root"]))
+        print(tr("cli.ide_identity").format(
+            identity=f"{meta.get('publisher', '?')}.{meta.get('app', '?')} {meta.get('version', '?')}"
+        ))
+        print(tr("cli.ide_platform").format(platform=meta.get("platform", "?")))
+        print(tr("cli.ide_scripts").format(scripts=scripts))
+        print(tr("cli.ide_entry").format(entry=info["entry"] or tr("cli.ide_no_entry")))
+        print(tr("cli.ide_mexf_present" if info["has_mexf"] else "cli.ide_mexf_absent"))
+        print(tr("cli.ide_icon").format(icon=info["icon"] or tr("cli.ide_no_icon")))
         if info["missing"]:
-            print(f"[WARN] Faltan: {', '.join(info['missing'])}")
+            print(tr("cli.ide_missing").format(items=", ".join(info["missing"])))
         return True
 
     @staticmethod
@@ -1296,7 +1299,7 @@ class IflappIdeHelper:
 
         path = data.get("path")
         if not path:
-            print("[ERROR] Debes indicar la carpeta del proyecto con --ide-compile")
+            print(tr("cli.err_ide_compile_arg"))
             return False
         backend = data.get("backend")
         try:
@@ -1306,15 +1309,15 @@ class IflappIdeHelper:
                 output_dir=data.get("output"),
             )
         except OSError as exc:
-            print(f"[ERROR] No se pudo compilar el proyecto: {exc}")
+            print(tr("cli.err_ide_compile").format(error=exc))
             return False
         for line in outcome.log:
             print(line)
-        print(f"Backend   : {outcome.backend}")
-        print(f"Artefactos: {len(outcome.outputs)}")
+        print(tr("cli.ide_backend").format(backend=outcome.backend))
+        print(tr("cli.ide_artifacts").format(count=len(outcome.outputs)))
         if outcome.failures:
             for failure in outcome.failures:
-                print(f"[ERROR] {failure}")
+                print(tr("cli.err_generic").format(error=failure))
             return False
         return True
 
@@ -1326,11 +1329,11 @@ class IflappIdeHelper:
 
         path = data.get("path")
         if not path:
-            print("[ERROR] Debes indicar el guion con --ide-run o --ide-debug")
+            print(tr("cli.err_ide_run_arg"))
             return False
         script = Path(path).expanduser().resolve()
         if not path_is_file(script):
-            print(f"[ERROR] No existe el guion o no es accesible: {script}")
+            print(tr("cli.err_script_unavailable").format(script=script))
             return False
         if data.get("debug"):
             breaks = data.get("breakpoints")
@@ -1339,16 +1342,16 @@ class IflappIdeHelper:
                 lines = [int(item) for item in str(breaks).split(",") if str(item).strip().isdigit()]
             outcome = debug_script(script, breakpoints=lines)
             if outcome.error:
-                print(f"[ERROR] {outcome.error}")
+                print(tr("cli.err_generic").format(error=outcome.error))
                 return False
-            print(f"Depurando {script.name}: {len(outcome.stops)} parada(s)")
+            print(tr("cli.ide_debugging").format(script=script.name, count=len(outcome.stops)))
             for stop in outcome.stops:
                 variables = ", ".join(f"{k}={v!r}" for k, v in list(stop.locals.items())[:6])
                 print(f"  L{stop.line} {stop.function}  {variables}")
             return True
         code, output = run_script(script)
         print(output)
-        print(f"[{'OK' if code == 0 else 'ERROR'}] código de salida: {code}")
+        print(tr("cli.ide_exit_code").format(status="OK" if code == 0 else "ERROR", code=code))
         return code == 0
 
 
