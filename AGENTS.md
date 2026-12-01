@@ -161,6 +161,16 @@ Repo: `https://github.com/JesusQuijada34/packagemaker.git`, rama de trabajo `mai
   Cableada en `BuildThread._compile_binary` e `iflapp_ide.compile_project`.
 
 ## Trampas conocidas
+- **Retraducción de widgets no emparentados** (Q-020, ciclo 114):
+  `live_i18n.retranslate_tree()` recorre el árbol de la ventana, así que no
+  alcanza un widget construido pero todavía sin padre. `SettingsPanel` crea sus
+  diez páginas de detalle de golpe y sólo las emparenta con el navegador al
+  abrirlas: `_retranslate_pages()` las retraduce desde `self._pages` y sólo
+  cuando el idioma cambió. Además, el índice inverso resuelve **por valor**, así
+  que un rótulo guardado con `.upper()` («APARIENCIA») no encuentra su clave;
+  `SectionCaption` guarda el texto sin transformar y aplica las mayúsculas al
+  pintar. Cualquier texto derivado (prefijos, sufijos, mayúsculas) necesita el
+  mismo tratamiento o se queda en el idioma anterior.
 - **Modo inmersivo** (`lib/immersive_titlebar.py`): Qt no entrega `MouseMove`
   pasivos a widgets sin `WA_MouseTracking`, así que un filtro de eventos de la
   ventana **nunca** ve el cursor sobre las páginas de contenido (el síntoma es
