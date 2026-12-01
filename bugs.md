@@ -1,19 +1,19 @@
 # Cola de bugs y reportes — Influent Package Maker
 
-Última actualización: 2026-12-01 (ciclo 114: Q-020 avanza en Configuración,
-cuyas páginas de detalle ya se retraducen aunque no se hayan abierto y cuyos
-rótulos de sección conservan las mayúsculas al cambiar de idioma. Sin reportes
-nuevos ni respuestas nuevas en `CONFIRM.MD`. Los issues #19, #29 y #30 son los
-reportes `StartupLag` anteriores a los ciclos 105, 106 y 110, y ya tienen
-respuesta. El seguimiento de **R-6d1e4a83** y **R-4f9c2b71** vive en
-`docs/bugs_en_observacion.md` hasta el próximo reporte `StartupLag`;
-**R-7e3a1b95** sigue bloqueado por Q-032.)
+Última actualización: 2026-12-01 (ciclo 115: el reporte automático #33 confirma
+en el equipo de 2 núcleos que los ciclos 102, 105, 106 y 110 bajaron el arranque
+de 14,76 s a 3,46 s; este ciclo retira dos trabajos repetidos del desglose —el
+descifrado y la reescritura de la sesión en la fase «compuerta» y la
+construcción del landing oculto en «ventana: landing»—, ya publicado y probado.
+Sin respuestas nuevas en `CONFIRM.MD`. El seguimiento de **R-6d1e4a83** y
+**R-4f9c2b71** sigue en `docs/bugs_en_observacion.md` hasta el próximo reporte
+`StartupLag`; **R-7e3a1b95** sigue bloqueado por Q-032.)
 Fuente: [issue #4 — Backlog de Reportes Técnicos](https://github.com/JesusQuijada34/packagemaker/issues/4),
 [issue #11](https://github.com/JesusQuijada34/packagemaker/issues/11),
 [issue #13](https://github.com/JesusQuijada34/packagemaker/issues/13),
 [issue #14](https://github.com/JesusQuijada34/packagemaker/issues/14),
 [issue #15](https://github.com/JesusQuijada34/packagemaker/issues/15) y
-[issues #17 a #30](https://github.com/JesusQuijada34/packagemaker/issues?q=is%3Aissue+is%3Aopen)
+[issues #17 a #33](https://github.com/JesusQuijada34/packagemaker/issues?q=is%3Aissue+is%3Aopen)
 Rama de trabajo: `main`
 
 Este archivo es la **cola activa**: sólo contiene lo pendiente. Los bugs ya

@@ -1,3 +1,44 @@
+## 2026-12-01 — El arranque deja de descifrar la sesión y de construir el landing oculto (issue #33)
+
+Corrección de rendimiento del arranque. No cambia el motor, el formato del
+paquete ni el método de compilación.
+
+- **Qué pasaba.** El reporte automático #33 (`StartupLag`, equipo de 2 núcleos
+  con Windows) desglosa los 3,46 s de «interfaz lista»: `ventana` 1,45 s
+  (`páginas` 0,86 / `landing` 0,19 / `tema` 0,12), `compuerta` 0,78 s,
+  `fuente` 0,54 s y `mostrar` 0,41 s. Confirma que los ciclos 102, 105, 106 y
+  110 bajaron el arranque desde los 14,76 s del issue #29.
+- **Causa raíz: dos trabajos repetidos en cada arranque.**
+  1. `restore_cached_session()` descifraba la caché de sesión —PBKDF2-SHA256 de
+     120.000 iteraciones— y reescribía `pm.data` aunque ya tuviera token y
+     login. Además la caché se descifraba una vez por consulta
+     (`restore_cached_session`, `has_cached_session`, `load_token`).
+  2. `_setup_github_landing()` construía el landing de login completo y lo
+     ocultaba. Con sesión cacheada no se ve nunca: se pagaban sus widgets, su
+     imagen de fondo y la detección de navegador en cada arranque.
+- **Solución.**
+  1. `lib/session_cache.py` guarda en memoria el último descifrado (con la ruta
+     como clave) y lo invalida al escribir o borrar la caché, así que cada
+     proceso deriva la clave una sola vez. `restore_cached_session()` sale sin
+     descifrar ni escribir cuando `pm.data` ya tiene token y login, y sólo
+     guarda si repuso algo de verdad.
+  2. `PackageTodoGUI` construye el landing la primera vez que hay que mostrarlo
+     (`_ensure_github_landing()`); entrar con sesión cacheada, el `resize` y el
+     `show` ya no lo crean.
+- **Archivos.** `lib/session_cache.py`, `lib/github_identity.py`,
+  `packagemaker.py`, `tests/test_session_cache.py`,
+  `tests/test_landing_ghost_overlay.py`.
+- **Verificación.** `test_restore_skips_the_decrypt_and_the_write_when_pm_data_has_the_session`,
+  `test_session_cache_decrypts_once_per_process` y
+  `test_landing_is_built_only_when_it_is_shown` fallan con el código anterior;
+  `test_resize_does_not_resurrect_landing_when_inactive` conserva la regresión
+  del landing fantasma. Medido en offscreen (mediana de 3 arranques):
+  construcción de la ventana 0,077 s → **0,028 s** (−64 %) y compuerta con
+  sesión en `pm.data` 0,0205 s → **0,0001 s** (1 descifrado → 0). Suite
+  completa: 1.685 casos, 1 omitido y 64 subtests; `pyflakes` y `py_compile`
+  limpios.
+- **Reportado por.** JesusQuijada34 (issue #33, reporte automático `StartupLag`).
+
 ## 2026-12-01 — La página de Reportes ya no desborda los márgenes en ventana normal (issue #31)
 
 Corrección de disposición. No cambia el motor, el formato del paquete ni el
