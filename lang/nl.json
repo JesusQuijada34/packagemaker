@@ -315,7 +315,24 @@
     "status_preparing": "Installatie voorbereiden...",
     "status_running_silent": "Installatieprogramma uitvoeren in stille modus...",
     "status_installing": "Installeren... (dit kan enkele minuten duren)",
-    "status_install_done": "Installatie voltooid"
+    "status_install_done": "Installatie voltooid",
+    "title_system": "Systeemupdate",
+    "updating_app": "{app} bijwerken",
+    "preparing": "Voorbereiden...",
+    "hide": "Verbergen",
+    "title_iflapp_installer": "IFLAPP-installatieprogramma",
+    "installing_package": "Pakket wordt geïnstalleerd...",
+    "destination": "Doel: {path}",
+    "package_installed": "Pakket geïnstalleerd",
+    "title_license": "Licentievoorwaarden",
+    "license_heading": "📜 Licentievoorwaarden - {app}",
+    "license_accept": "Ik heb de licentievoorwaarden gelezen en accepteer ze",
+    "reject_exit": "Weigeren en afsluiten",
+    "accept_continue": "Accepteren en doorgaan ✓",
+    "title_setup_installer": "Setup-installatieprogramma",
+    "installing_from_setup": "Installeren vanuit setup...",
+    "file_label": "Bestand: {name}",
+    "setup_installed": "Setup geïnstalleerd"
   },
   "dialog": {
     "create_project_title": "Project aanmaken",
@@ -843,7 +860,8 @@
   },
   "install_console": {
     "title": "Installatievoortgang",
-    "close": "Sluiten"
+    "close": "Sluiten",
+    "clear": "Console wissen"
   },
   "tray": {
     "show": "Tonen",

@@ -1,15 +1,12 @@
 # Cola de bugs y reportes — Influent Package Maker
 
-Última actualización: 2026-11-30 (ciclo 112: los flags del build se aceptan antes
-o después del subcomando. `--platform Linux create …` creaba un proyecto
-Knosthalij porque el subparser `create` pisaba el valor global, y
-`compile --compiler zipapp …` abortaba con «unrecognized arguments»;
-**R-8b1d4e62** archivado en `docs/bugs_resueltos.md` y `CHANGELOG.md`. Sin
-reportes nuevos ni respuestas nuevas en `CONFIRM.MD`. Los issues #19, #29 y #30
-son los reportes `StartupLag` anteriores a los ciclos 105, 106 y 110, y ya
-tienen respuesta. El seguimiento de **R-6d1e4a83** y **R-4f9c2b71** vive en
+Última actualización: 2026-12-01 (ciclo 113: Q-020 avanza con las ventanas del
+updater y la consola de instalación, que ya siguen el idioma. Sin reportes
+nuevos ni respuestas nuevas en `CONFIRM.MD`. Los issues #19, #29 y #30 son los
+reportes `StartupLag` anteriores a los ciclos 105, 106 y 110, y ya tienen
+respuesta. El seguimiento de **R-6d1e4a83** y **R-4f9c2b71** vive en
 `docs/bugs_en_observacion.md` hasta el próximo reporte `StartupLag`;
-**R-7e3a1b95** sigue bloqueado por Q-032.
+**R-7e3a1b95** sigue bloqueado por Q-032.)
 Fuente: [issue #4 — Backlog de Reportes Técnicos](https://github.com/JesusQuijada34/packagemaker/issues/4),
 [issue #11](https://github.com/JesusQuijada34/packagemaker/issues/11),
 [issue #13](https://github.com/JesusQuijada34/packagemaker/issues/13),
@@ -99,7 +96,7 @@ bloque `Q-xxx` de `CONFIRM.MD`; aquí queda el índice.
 | 10 | Q-014 | Eventos del sidebar y temas de temporada | Aprobado, pero **aplazado por el propietario** hasta tener un release estable sin reportes | medio |
 | 13 | Q-018 / Q-035 | El build del CLI no valida `details.xml` | **Aplicado** (opción A, ciclo 99); archivado | medio |
 | 14 | Q-019 (R-4d9e2b61) | Entorno aislado de compilación | **Aplicado** (ciclo 72); seguimiento de R-4d9e2b61 en `docs/bugs_en_observacion.md` | alto |
-| 15 | Q-020 | Traducción completa al cambiar de idioma | Aprobado; aplicado en parte | medio-alto |
+| 15 | Q-020 | Traducción completa al cambiar de idioma | Aprobado; aplicado en parte (ciclo 113: ventanas del updater y consola de instalación) | medio-alto |
 | 16 | Q-023 (R-9a4e2c83) | Conectar proyectos a GitHub y extensión CloudCube | Aprobado; pendiente | alto |
 | 17 | Q-024 (R-5f1b8d24) | El updater como extensión con notificaciones | Aprobado; pendiente | alto |
 | 18 | Q-025 (R-8e6a3c15) | Completar Leviathan y el action bar como control | Aprobado; pendiente | alto |

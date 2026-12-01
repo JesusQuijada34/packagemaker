@@ -315,7 +315,24 @@
     "status_preparing": "Подготовка установки...",
     "status_running_silent": "Запуск установщика в тихом режиме...",
     "status_installing": "Установка... (это может занять несколько минут)",
-    "status_install_done": "Установка завершена"
+    "status_install_done": "Установка завершена",
+    "title_system": "Обновление системы",
+    "updating_app": "Обновление {app}",
+    "preparing": "Подготовка...",
+    "hide": "Скрыть",
+    "title_iflapp_installer": "Установщик IFLAPP",
+    "installing_package": "Установка пакета...",
+    "destination": "Назначение: {path}",
+    "package_installed": "Пакет установлен",
+    "title_license": "Условия лицензии",
+    "license_heading": "📜 Условия лицензии - {app}",
+    "license_accept": "Я прочитал(а) и принимаю условия лицензии",
+    "reject_exit": "Отклонить и выйти",
+    "accept_continue": "Принять и продолжить ✓",
+    "title_setup_installer": "Установщик Setup",
+    "installing_from_setup": "Установка из программы установки...",
+    "file_label": "Файл: {name}",
+    "setup_installed": "Программа установки установлена"
   },
   "dialog": {
     "create_project_title": "Создать проект",
@@ -843,7 +860,8 @@
   },
   "install_console": {
     "title": "Прогресс установки",
-    "close": "Закрыть"
+    "close": "Закрыть",
+    "clear": "Очистить консоль"
   },
   "tray": {
     "show": "Показать",

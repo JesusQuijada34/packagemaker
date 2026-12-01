@@ -118,7 +118,7 @@ class ModernUpdaterWindow(QMainWindow):
         layout.setContentsMargins(0, 0, 0, 0)
         
         if HAS_LEVIATHAN:
-            self.title_bar = CustomTitleBar(self, title="System Updater")
+            self.title_bar = CustomTitleBar(self, title=tr("updater.title_system"))
             layout.addWidget(self.title_bar)
 
         content = QWidget()
@@ -131,12 +131,14 @@ class ModernUpdaterWindow(QMainWindow):
         self.icon_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
         c_lay.addWidget(self.icon_lbl)
         
-        self.lbl_main = QLabel(f"Actualizando {self.app_data['app']}")
+        self.lbl_main = QLabel(
+            tr("updater.updating_app").format(app=self.app_data["app"])
+        )
         self.lbl_main.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.lbl_main.setStyleSheet("font-family: 'Segoe UI'; font-weight: 700; font-size: 18px; color: white;")
         c_lay.addWidget(self.lbl_main)
         
-        self.lbl_status = QLabel("Preparando...")
+        self.lbl_status = QLabel(tr("updater.preparing"))
         self.lbl_status.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.lbl_status.setStyleSheet("color: #aaa; font-size: 13px;")
         c_lay.addWidget(self.lbl_status)
@@ -150,7 +152,7 @@ class ModernUpdaterWindow(QMainWindow):
         c_lay.addWidget(self.pbar)
         
         # Add hide button
-        self.btn_hide = QPushButton("Ocultar")
+        self.btn_hide = QPushButton(tr("updater.hide"))
         self.btn_hide.setStyleSheet("""
             QPushButton {
                 background: rgba(255,255,255,0.1);
@@ -237,7 +239,9 @@ class IFLAPPInstallerWindow(QMainWindow):
         layout.setContentsMargins(0, 0, 0, 0)
         
         if HAS_LEVIATHAN:
-            self.title_bar = CustomTitleBar(self, title="Instalador IFLAPP")
+            self.title_bar = CustomTitleBar(
+                self, title=tr("updater.title_iflapp_installer")
+            )
             layout.addWidget(self.title_bar)
         
         content = QWidget()
@@ -250,12 +254,14 @@ class IFLAPPInstallerWindow(QMainWindow):
         self.icon_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
         c_lay.addWidget(self.icon_lbl)
         
-        self.lbl_main = QLabel("Instalando paquete...")
+        self.lbl_main = QLabel(tr("updater.installing_package"))
         self.lbl_main.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.lbl_main.setStyleSheet("font-family: 'Segoe UI'; font-weight: 700; font-size: 18px; color: white;")
         c_lay.addWidget(self.lbl_main)
         
-        self.lbl_status = QLabel(f"Destino: {self.target_dir}")
+        self.lbl_status = QLabel(
+            tr("updater.destination").format(path=self.target_dir)
+        )
         self.lbl_status.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.lbl_status.setStyleSheet("color: #aaa; font-size: 13px;")
         c_lay.addWidget(self.lbl_status)
@@ -286,7 +292,7 @@ class IFLAPPInstallerWindow(QMainWindow):
         self.thread.quit()
         if ok:
             self.lbl_status.setText(tr("updater.install_done"))
-            self.lbl_main.setText("Paquete instalado")
+            self.lbl_main.setText(tr("updater.package_installed"))
             self.icon_lbl.setText("✅")
             QTimer.singleShot(2000, self.close)
         else:
@@ -375,7 +381,7 @@ class LicenseTermsDialog(QMainWindow):
         layout.setContentsMargins(0, 0, 0, 0)
         
         if HAS_LEVIATHAN:
-            self.title_bar = CustomTitleBar(self, title="Términos de Licencia")
+            self.title_bar = CustomTitleBar(self, title=tr("updater.title_license"))
             layout.addWidget(self.title_bar)
         
         content = QWidget()
@@ -384,7 +390,9 @@ class LicenseTermsDialog(QMainWindow):
         c_lay.setSpacing(15)
         
         # Título
-        lbl_title = QLabel(f"📜 Términos de Licencia - {self.app_name}")
+        lbl_title = QLabel(
+            tr("updater.license_heading").format(app=self.app_name)
+        )
         lbl_title.setStyleSheet("font-family: 'Segoe UI'; font-weight: 700; font-size: 16px; color: white;")
         lbl_title.setAlignment(Qt.AlignmentFlag.AlignCenter)
         c_lay.addWidget(lbl_title)
@@ -420,21 +428,21 @@ Para continuar con la instalación, debe aceptar estos términos."""
         c_lay.addWidget(self.txt_license)
         
         # Checkbox de aceptación
-        self.chk_accept = QCheckBox("He leído y acepto los términos de licencia")
+        self.chk_accept = QCheckBox(tr("updater.license_accept"))
         self.chk_accept.stateChanged.connect(self.on_accept_changed)
         c_lay.addWidget(self.chk_accept)
         
         # Botones
         btn_layout = QHBoxLayout()
         
-        self.btn_reject = QPushButton("Rechazar y Salir")
+        self.btn_reject = QPushButton(tr("updater.reject_exit"))
         self.btn_reject.setObjectName("rejectBtn")
         self.btn_reject.clicked.connect(self.on_reject)
         btn_layout.addWidget(self.btn_reject)
         
         btn_layout.addStretch()
         
-        self.btn_accept = QPushButton("Aceptar y Continuar ✓")
+        self.btn_accept = QPushButton(tr("updater.accept_continue"))
         self.btn_accept.setEnabled(False)
         self.btn_accept.clicked.connect(self.on_accept)
         btn_layout.addWidget(self.btn_accept)
@@ -487,7 +495,9 @@ class EXEInstallerWindow(QMainWindow):
         layout.setContentsMargins(0, 0, 0, 0)
         
         if HAS_LEVIATHAN:
-            self.title_bar = CustomTitleBar(self, title="Instalador Setup")
+            self.title_bar = CustomTitleBar(
+                self, title=tr("updater.title_setup_installer")
+            )
             layout.addWidget(self.title_bar)
         
         content = QWidget()
@@ -500,12 +510,14 @@ class EXEInstallerWindow(QMainWindow):
         self.icon_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
         c_lay.addWidget(self.icon_lbl)
         
-        self.lbl_main = QLabel("Instalando desde setup...")
+        self.lbl_main = QLabel(tr("updater.installing_from_setup"))
         self.lbl_main.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.lbl_main.setStyleSheet("font-family: 'Segoe UI'; font-weight: 700; font-size: 18px; color: white;")
         c_lay.addWidget(self.lbl_main)
         
-        self.lbl_status = QLabel(f"Archivo: {self.filename}")
+        self.lbl_status = QLabel(
+            tr("updater.file_label").format(name=self.filename)
+        )
         self.lbl_status.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.lbl_status.setStyleSheet("color: #aaa; font-size: 13px;")
         c_lay.addWidget(self.lbl_status)
@@ -535,7 +547,7 @@ class EXEInstallerWindow(QMainWindow):
         self.thread.quit()
         if ok:
             self.lbl_status.setText(tr("updater.install_done"))
-            self.lbl_main.setText("Setup instalado")
+            self.lbl_main.setText(tr("updater.setup_installed"))
             self.icon_lbl.setText("✅")
             QTimer.singleShot(2000, self.close)
         else:

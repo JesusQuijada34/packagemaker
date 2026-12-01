@@ -315,7 +315,24 @@
     "status_preparing": "正在准备安装...",
     "status_running_silent": "正在以静默模式运行安装程序...",
     "status_installing": "正在安装... (可能需要几分钟)",
-    "status_install_done": "安装完成"
+    "status_install_done": "安装完成",
+    "title_system": "系统更新程序",
+    "updating_app": "正在更新 {app}",
+    "preparing": "正在准备...",
+    "hide": "隐藏",
+    "title_iflapp_installer": "IFLAPP 安装程序",
+    "installing_package": "正在安装软件包...",
+    "destination": "目标位置：{path}",
+    "package_installed": "软件包已安装",
+    "title_license": "许可条款",
+    "license_heading": "📜 许可条款 - {app}",
+    "license_accept": "我已阅读并接受许可条款",
+    "reject_exit": "拒绝并退出",
+    "accept_continue": "接受并继续 ✓",
+    "title_setup_installer": "安装程序设置",
+    "installing_from_setup": "正在从安装程序安装...",
+    "file_label": "文件：{name}",
+    "setup_installed": "安装程序已安装"
   },
   "dialog": {
     "create_project_title": "创建项目",
@@ -843,7 +860,8 @@
   },
   "install_console": {
     "title": "安装进度",
-    "close": "关闭"
+    "close": "关闭",
+    "clear": "清空控制台"
   },
   "tray": {
     "show": "显示",

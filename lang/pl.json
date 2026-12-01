@@ -315,7 +315,24 @@
     "status_preparing": "Przygotowywanie instalacji...",
     "status_running_silent": "Uruchamianie instalatora w trybie cichym...",
     "status_installing": "Instalowanie... (moze to potrwac kilka minut)",
-    "status_install_done": "Instalacja zakonczona"
+    "status_install_done": "Instalacja zakonczona",
+    "title_system": "Aktualizacja systemu",
+    "updating_app": "Aktualizowanie {app}",
+    "preparing": "Przygotowywanie...",
+    "hide": "Ukryj",
+    "title_iflapp_installer": "Instalator IFLAPP",
+    "installing_package": "Instalowanie pakietu...",
+    "destination": "Miejsce docelowe: {path}",
+    "package_installed": "Pakiet zainstalowany",
+    "title_license": "Warunki licencji",
+    "license_heading": "📜 Warunki licencji - {app}",
+    "license_accept": "Przeczytałem i akceptuję warunki licencji",
+    "reject_exit": "Odrzuć i wyjdź",
+    "accept_continue": "Akceptuj i kontynuuj ✓",
+    "title_setup_installer": "Instalator Setup",
+    "installing_from_setup": "Instalowanie z programu instalacyjnego...",
+    "file_label": "Plik: {name}",
+    "setup_installed": "Program instalacyjny zainstalowany"
   },
   "dialog": {
     "create_project_title": "Utwórz projekt",
@@ -843,7 +860,8 @@
   },
   "install_console": {
     "title": "Postep instalacji",
-    "close": "Zamknij"
+    "close": "Zamknij",
+    "clear": "Wyczyść konsolę"
   },
   "tray": {
     "show": "Pokaz",

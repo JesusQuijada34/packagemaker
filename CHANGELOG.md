@@ -1,3 +1,43 @@
+## 2026-12-01 — Las ventanas del updater y la consola de instalación siguen el idioma (Q-020)
+
+Mejora de i18n. No cambia el motor, el formato del paquete ni el método de
+compilación: sólo sustituye textos fijos en español por claves de catálogo.
+
+- **Qué pasaba.** `lib/coreUpdater/windows.py` mezclaba `tr()` con literales:
+  «System Updater», «Actualizando {app}», «Preparando...», «Ocultar»,
+  «Instalador IFLAPP», «Instalando paquete...», «Destino: …», «Paquete
+  instalado», «Términos de Licencia», «📜 Términos de Licencia - {app}»,
+  «He leído y acepto los términos de licencia», «Rechazar y Salir», «Aceptar y
+  Continuar ✓», «Instalador Setup», «Instalando desde setup...», «Archivo: …» y
+  «Setup instalado». `lib/coreUpdater/installConsoleDialog.py` fijaba «Limpiar
+  Consola» y el splash de `lib/coreUpdater/installer.py` mostraba «Instalando
+  paquete...». Al cambiar el idioma, la actualización y la instalación de
+  paquetes seguían en español, justo lo que reporta Q-020.
+- **Solución.** 18 claves nuevas en `lang/es.json` y `lang/en.json`
+  (`updater.title_system`, `updating_app`, `preparing`, `hide`,
+  `title_iflapp_installer`, `installing_package`, `destination`,
+  `package_installed`, `title_license`, `license_heading`, `license_accept`,
+  `reject_exit`, `accept_continue`, `title_setup_installer`,
+  `installing_from_setup`, `file_label`, `setup_installed` e
+  `install_console.clear`), traducidas a los 12 idiomas restantes en
+  `tools/translations_curated.py` (`_UPDATER_LABELS`) y volcadas con
+  `python -m tools.generate_lang_files`. Los widgets llaman a `tr()` y
+  conservan sus marcadores `{app}`, `{path}` y `{name}`.
+- **Archivos.** `lib/coreUpdater/windows.py`,
+  `lib/coreUpdater/installConsoleDialog.py`, `lib/coreUpdater/installer.py`,
+  `lang/*.json`,
+  `tools/translations_curated.py`, `tests/test_updater_windows_i18n.py`,
+  `tests/test_i18n_curated.py`.
+- **Verificación.** `tests/test_updater_windows_i18n.py` construye las cuatro
+  ventanas y la consola con la interfaz en inglés y sin red: exige «Updating
+  demo», «Preparing...», «Hide», «Installing package...», «Destination: …»,
+  «I have read and accept the license terms», «Decline and Exit», «Accept and
+  Continue ✓», «Installing from setup...», «File: setup.exe» y «Clear Console».
+  También comprueba que las 18 claves existen en los 14 catálogos, que ninguna
+  queda en inglés (salvo «File» en italiano) y que conservan los marcadores.
+  «File» es la palabra italiana y se añadió a `_IDENTICAL_BY_DESIGN` de
+  `tests/test_i18n_curated.py`.
+
 ## 2026-11-30 — Los flags del CLI valen antes o después del subcomando (R-8b1d4e62)
 
 Corrección del CLI. No cambia el motor, el formato del paquete ni el método de

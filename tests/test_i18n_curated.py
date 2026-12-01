@@ -85,6 +85,8 @@ _IDENTICAL_BY_DESIGN = {
     "profile.repositories",
     # «Project» es también la palabra neerlandesa del diálogo «Abrir con…».
     "openwith.project",
+    # «File» es la palabra italiana del updater; el resto de idiomas la traduce.
+    "updater.file_label",
     # Cognados reales (Version/System/Name/Project/No) y el nombre del
     # intérprete, que no se traduce.
     "tui.about_python",

@@ -315,7 +315,24 @@
     "status_preparing": "Preparazione dell'installazione...",
     "status_running_silent": "Esecuzione del programma di installazione in modalita silenziosa...",
     "status_installing": "Installazione... (potrebbe richiedere alcuni minuti)",
-    "status_install_done": "Installazione completata"
+    "status_install_done": "Installazione completata",
+    "title_system": "Aggiornamento del sistema",
+    "updating_app": "Aggiornamento di {app}",
+    "preparing": "Preparazione...",
+    "hide": "Nascondi",
+    "title_iflapp_installer": "Programma di installazione IFLAPP",
+    "installing_package": "Installazione del pacchetto...",
+    "destination": "Destinazione: {path}",
+    "package_installed": "Pacchetto installato",
+    "title_license": "Termini di licenza",
+    "license_heading": "📜 Termini di licenza - {app}",
+    "license_accept": "Ho letto e accetto i termini di licenza",
+    "reject_exit": "Rifiuta ed esci",
+    "accept_continue": "Accetta e continua ✓",
+    "title_setup_installer": "Programma di installazione Setup",
+    "installing_from_setup": "Installazione dal setup...",
+    "file_label": "File: {name}",
+    "setup_installed": "Setup installato"
   },
   "dialog": {
     "create_project_title": "Crea progetto",
@@ -843,7 +860,8 @@
   },
   "install_console": {
     "title": "Avanzamento installazione",
-    "close": "Chiudi"
+    "close": "Chiudi",
+    "clear": "Svuota console"
   },
   "tray": {
     "show": "Mostra",

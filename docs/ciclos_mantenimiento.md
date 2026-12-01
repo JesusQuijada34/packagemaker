@@ -1900,3 +1900,47 @@ siguen en observación hasta el próximo `StartupLag`; el método de compilació
 la 3.2.6 (Q-037) sigue bloqueado sin la versión o la traza. No se prepara
 release: quedan cambios de engine aprobados y sin implementar y no ha pasado el
 periodo sin reportes nuevos.
+
+## Centésimo decimotercer ciclo — 2026-12-01
+
+**Triaje.** Sin reportes nuevos ni respuestas nuevas en `CONFIRM.MD` (0
+preguntas pendientes). Los issues #19, #29 y #30 siguen siendo reportes
+`StartupLag` ya respondidos y anteriores a las mitigaciones de los ciclos 105,
+106 y 110; el resto del backlog es engine aprobado o bloqueado. No hay pull
+requests abiertos. La cola de `bugs.md` mantiene sus 7 entradas: el bug
+R-7e3a1b95 bloqueado por Q-032 y seis cambios de engine.
+
+**Trabajo elegido (Q-020, mejora normal de i18n).** El propietario reportó que
+al cambiar de idioma parte de la interfaz sigue en español. Quedaban textos
+fijos en las ventanas del updater y en la consola de instalación, que se
+muestran al actualizar o instalar un paquete:
+
+- `lib/coreUpdater/windows.py`: «System Updater», «Actualizando {app}»,
+  «Preparando...», «Ocultar», «Instalador IFLAPP», «Instalando paquete...»,
+  «Destino: …», «Paquete instalado», «Términos de Licencia», «📜 Términos de
+  Licencia - {app}», «He leído y acepto los términos de licencia», «Rechazar y
+  Salir», «Aceptar y Continuar ✓», «Instalador Setup», «Instalando desde
+  setup...», «Archivo: …» y «Setup instalado».
+- `lib/coreUpdater/installConsoleDialog.py`: «Limpiar Consola».
+
+**Corrección.** 18 claves nuevas en `lang/es.json` y `lang/en.json`
+(`updater.*` e `install_console.clear`), traducidas a los 12 idiomas restantes
+en `tools/translations_curated.py` (`_UPDATER_LABELS`) y volcadas con
+`python -m tools.generate_lang_files`. Los widgets pasan a `tr()` y conservan
+los marcadores `{app}`, `{path}` y `{name}`.
+
+**Pruebas.** `tests/test_updater_windows_i18n.py` construye las cuatro ventanas
+y la consola con la interfaz en inglés y sin red, y exige los textos ingleses
+del catálogo; además verifica que las 18 claves existen en los 14 catálogos,
+que ninguna queda en inglés (salvo «File» en italiano, cognado real) y que los
+marcadores sobreviven. `tests/test_i18n_curated.py` recibió ese cognado en
+`_IDENTICAL_BY_DESIGN`. Suite completa, `pyflakes` y `py_compile` limpios.
+
+**Cierre.** Q-020 avanza otro tramo y sigue «aplicado en parte» en `bugs.md` y
+`CONFIRM.MD`; no hay entrada de bug que purgar. No se prepara release: quedan
+cambios de engine aprobados y sin implementar y no ha pasado el periodo sin
+reportes nuevos.
+
+**Pendiente.** R-7e3a1b95 espera la captura de Windows; R-6d1e4a83 y R-4f9c2b71
+siguen en observación hasta el próximo `StartupLag`; el método de compilación de
+la 3.2.6 (Q-037) sigue bloqueado sin la versión o la traza.

@@ -20,6 +20,7 @@ except ImportError:
 
 from .core import log, _rXml, _rXml_r, _fR, _fR_exe
 from lib import leviathan_bridge
+from lib.i18n import tr
 
 # Windows y GUI con fallback
 try:
@@ -151,7 +152,7 @@ def install_iflapp(iflapp_path, target_dir=None, silent=False):
             try:
                 splash = InmersiveSplash(
                     brand="IFLAPP Installer",
-                    tagline="Instalando paquete...",
+                    tagline=tr("updater.installing_package"),
                     accent="#2486ff",
                     duration=1500
                 )

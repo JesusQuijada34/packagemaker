@@ -40,7 +40,27 @@ def _assert_frameless(window) -> None:
     assert window.windowFlags() & Qt.WindowType.FramelessWindowHint
 
 
-def test_modern_updater_window_constructs():
+@pytest.fixture()
+def no_autostart(monkeypatch):
+    """Evita que el ``QTimer`` de 500 ms lance una descarga real al construir.
+
+    Sin esto la ventana cerrada arranca un hilo que se queda resolviendo
+    ``example.invalid`` y Qt aborta el proceso más adelante.
+    """
+    from lib.coreUpdater import windows
+
+    monkeypatch.setattr(windows.ModernUpdaterWindow, "start_install", lambda *a, **k: None)
+    monkeypatch.setattr(
+        windows.IFLAPPInstallerWindow, "start_installation", lambda *a, **k: None
+    )
+    monkeypatch.setattr(
+        windows.EXEInstallerWindow, "start_installation", lambda *a, **k: None
+    )
+    monkeypatch.setattr(windows, "set_updater_window", lambda *a, **k: None)
+    monkeypatch.setattr(windows, "get_tray_icon", lambda: object())
+
+
+def test_modern_updater_window_constructs(no_autostart):
     _ensure_app()
     from lib.coreUpdater import windows
 
@@ -56,7 +76,7 @@ def test_modern_updater_window_constructs():
         window.deleteLater()
 
 
-def test_iflapp_installer_window_constructs(tmp_path):
+def test_iflapp_installer_window_constructs(tmp_path, no_autostart):
     _ensure_app()
     from lib.coreUpdater import windows
 
@@ -80,7 +100,7 @@ def test_license_terms_dialog_constructs():
         dialog.deleteLater()
 
 
-def test_exe_installer_window_constructs():
+def test_exe_installer_window_constructs(no_autostart):
     _ensure_app()
     from lib.coreUpdater import windows
 

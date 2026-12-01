@@ -315,7 +315,24 @@
     "status_preparing": "설치 준비 중...",
     "status_running_silent": "설치 프로그램을 자동 모드로 실행 중...",
     "status_installing": "설치 중... (몇 분 정도 걸릴 수 있습니다)",
-    "status_install_done": "설치 완료"
+    "status_install_done": "설치 완료",
+    "title_system": "시스템 업데이터",
+    "updating_app": "{app} 업데이트 중",
+    "preparing": "준비 중...",
+    "hide": "숨기기",
+    "title_iflapp_installer": "IFLAPP 설치 프로그램",
+    "installing_package": "패키지 설치 중...",
+    "destination": "대상: {path}",
+    "package_installed": "패키지가 설치되었습니다",
+    "title_license": "라이선스 조건",
+    "license_heading": "📜 라이선스 조건 - {app}",
+    "license_accept": "라이선스 조건을 읽었으며 이에 동의합니다",
+    "reject_exit": "거부하고 종료",
+    "accept_continue": "동의하고 계속 ✓",
+    "title_setup_installer": "설치 프로그램",
+    "installing_from_setup": "설치 프로그램에서 설치 중...",
+    "file_label": "파일: {name}",
+    "setup_installed": "설치 프로그램이 설치되었습니다"
   },
   "dialog": {
     "create_project_title": "프로젝트 만들기",
@@ -843,7 +860,8 @@
   },
   "install_console": {
     "title": "설치 진행률",
-    "close": "닫기"
+    "close": "닫기",
+    "clear": "콘솔 지우기"
   },
   "tray": {
     "show": "표시",

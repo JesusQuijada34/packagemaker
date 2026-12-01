@@ -1,9 +1,9 @@
 # Confirmaciones del propietario — Influent Package Maker
 
-- **Última revisión:** 2026-11-30 (centésimo duodécimo ciclo; sin respuestas nuevas; no hay ninguna pregunta que aplicar. Q-040 sigue anulada por instrucción del propietario: los bugs reproducibles se publican sin confirmación)
-- **Último commit de `CONFIRM.MD` procesado en este ciclo:** `e620d87`
+- **Última revisión:** 2026-12-01 (centésimo decimotercer ciclo; sin respuestas nuevas; no hay ninguna pregunta que aplicar. Q-040 sigue anulada por instrucción del propietario: los bugs reproducibles se publican sin confirmación)
+- **Último commit de `CONFIRM.MD` procesado en este ciclo:** `439f940`
   (2026-11-30, autor `openhands <openhands@all-hands.dev>`; sólo tocaba la
-  cabecera del ciclo 111, sin respuestas nuevas). La última respuesta del
+  cabecera del ciclo 112, sin respuestas nuevas). La última respuesta del
   propietario sigue siendo el
   commit `501e5e0` (2026-11-29, autor
   `JesusQuijada34 <jesusquijada34.gh@gmail.com>`; `author.login =
@@ -177,7 +177,7 @@ no respondidas. El detalle técnico de cada punto vive en `bugs.md`
   pérdida del formulario). `lib/live_i18n.py` resuelve el texto visible a su
   clave y lo retraduce en el sitio; `apply_ui_language()` lo invoca al final.
   El bug R-8a3f1c72 queda resuelto con esta implementación.
-- **Estado:** aprobada el 2026-11-26 (commit `73dcdcd`); la opción A ya se aplicó sin reconstruir páginas (ciclos 58 y 59) y falta completar los textos que siguen sin traducir.
+- **Estado:** aprobada el 2026-11-26 (commit `73dcdcd`); la opción A ya se aplicó sin reconstruir páginas (ciclos 58 y 59) y falta completar los textos que siguen sin traducir. Ciclo 113: las ventanas del updater y la consola de instalación ya usan `tr()` en los 14 idiomas (18 claves nuevas, `_UPDATER_LABELS`); sigue pendiente el editor (`pmCodeEditor.py`).
 
 ### Q-023 — Conectar proyectos a repositorios de GitHub y extensión CloudCube
 - **Tipo:** cambio de engine

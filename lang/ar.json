@@ -315,7 +315,24 @@
     "status_preparing": "جارٍ التحضير للتثبيت...",
     "status_running_silent": "جارٍ تشغيل المثبّت في الوضع الصامت...",
     "status_installing": "جارٍ التثبيت... (قد يستغرق بضع دقائق)",
-    "status_install_done": "اكتمل التثبيت"
+    "status_install_done": "اكتمل التثبيت",
+    "title_system": "محدّث النظام",
+    "updating_app": "جارٍ تحديث {app}",
+    "preparing": "جارٍ التحضير...",
+    "hide": "إخفاء",
+    "title_iflapp_installer": "مثبّت IFLAPP",
+    "installing_package": "جارٍ تثبيت الحزمة...",
+    "destination": "الوجهة: {path}",
+    "package_installed": "تم تثبيت الحزمة",
+    "title_license": "شروط الترخيص",
+    "license_heading": "📜 شروط الترخيص - {app}",
+    "license_accept": "لقد قرأت شروط الترخيص وأوافق عليها",
+    "reject_exit": "رفض والخروج",
+    "accept_continue": "قبول والمتابعة ✓",
+    "title_setup_installer": "مثبّت الإعداد",
+    "installing_from_setup": "جارٍ التثبيت من الإعداد...",
+    "file_label": "الملف: {name}",
+    "setup_installed": "تم تثبيت الإعداد"
   },
   "dialog": {
     "create_project_title": "إنشاء مشروع",
@@ -843,7 +860,8 @@
   },
   "install_console": {
     "title": "تقدم التثبيت",
-    "close": "إغلاق"
+    "close": "إغلاق",
+    "clear": "مسح وحدة التحكم"
   },
   "tray": {
     "show": "إظهار",

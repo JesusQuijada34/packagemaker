@@ -315,7 +315,24 @@
     "status_preparing": "Yukleme hazirlaniyor...",
     "status_running_silent": "Yukleyici sessiz modda calistiriliyor...",
     "status_installing": "Yukleniyor... (birkac dakika surebilir)",
-    "status_install_done": "Yukleme tamamlandi"
+    "status_install_done": "Yukleme tamamlandi",
+    "title_system": "Sistem Güncellemesi",
+    "updating_app": "{app} güncelleniyor",
+    "preparing": "Hazırlanıyor...",
+    "hide": "Gizle",
+    "title_iflapp_installer": "IFLAPP Yükleyici",
+    "installing_package": "Paket yükleniyor...",
+    "destination": "Hedef: {path}",
+    "package_installed": "Paket yüklendi",
+    "title_license": "Lisans Koşulları",
+    "license_heading": "📜 Lisans Koşulları - {app}",
+    "license_accept": "Lisans koşullarını okudum ve kabul ediyorum",
+    "reject_exit": "Reddet ve Çık",
+    "accept_continue": "Kabul Et ve Devam Et ✓",
+    "title_setup_installer": "Setup Yükleyici",
+    "installing_from_setup": "Setup üzerinden yükleniyor...",
+    "file_label": "Dosya: {name}",
+    "setup_installed": "Setup yüklendi"
   },
   "dialog": {
     "create_project_title": "Proje oluştur",
@@ -843,7 +860,8 @@
   },
   "install_console": {
     "title": "Yukleme ilerlemesi",
-    "close": "Kapat"
+    "close": "Kapat",
+    "clear": "Konsolu Temizle"
   },
   "tray": {
     "show": "Goster",

@@ -129,7 +129,7 @@ class InstallConsoleDialog(QDialog):
         btn_layout = QHBoxLayout()
         btn_layout.setContentsMargins(10, 10, 10, 10)
         
-        self.btn_clear = QPushButton("Limpiar Consola")
+        self.btn_clear = QPushButton(tr("install_console.clear"))
         self.btn_clear.setFixedHeight(32)
         self.btn_clear.clicked.connect(self.clear_log)
         self.btn_clear.setEnabled(True)

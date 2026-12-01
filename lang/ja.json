@@ -315,7 +315,24 @@
     "status_preparing": "インストールを準備中...",
     "status_running_silent": "インストーラーをサイレントモードで実行中...",
     "status_installing": "インストール中... (数分かかる場合があります)",
-    "status_install_done": "インストールが完了しました"
+    "status_install_done": "インストールが完了しました",
+    "title_system": "システムアップデーター",
+    "updating_app": "{app} を更新しています",
+    "preparing": "準備中...",
+    "hide": "非表示",
+    "title_iflapp_installer": "IFLAPP インストーラー",
+    "installing_package": "パッケージをインストールしています...",
+    "destination": "保存先: {path}",
+    "package_installed": "パッケージをインストールしました",
+    "title_license": "ライセンス条項",
+    "license_heading": "📜 ライセンス条項 - {app}",
+    "license_accept": "ライセンス条項を読み、同意します",
+    "reject_exit": "拒否して終了",
+    "accept_continue": "同意して続行 ✓",
+    "title_setup_installer": "セットアップインストーラー",
+    "installing_from_setup": "セットアップからインストールしています...",
+    "file_label": "ファイル: {name}",
+    "setup_installed": "セットアップをインストールしました"
   },
   "dialog": {
     "create_project_title": "プロジェクトを作成",
@@ -843,7 +860,8 @@
   },
   "install_console": {
     "title": "インストールの進行状況",
-    "close": "閉じる"
+    "close": "閉じる",
+    "clear": "コンソールをクリア"
   },
   "tray": {
     "show": "表示",

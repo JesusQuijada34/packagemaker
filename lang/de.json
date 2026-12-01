@@ -315,7 +315,24 @@
     "status_preparing": "Installation wird vorbereitet...",
     "status_running_silent": "Installer wird im stillen Modus ausgefuhrt...",
     "status_installing": "Installation... (dies kann einige Minuten dauern)",
-    "status_install_done": "Installation abgeschlossen"
+    "status_install_done": "Installation abgeschlossen",
+    "title_system": "Systemaktualisierung",
+    "updating_app": "Aktualisiere {app}",
+    "preparing": "Vorbereitung...",
+    "hide": "Ausblenden",
+    "title_iflapp_installer": "IFLAPP-Installer",
+    "installing_package": "Paket wird installiert...",
+    "destination": "Ziel: {path}",
+    "package_installed": "Paket installiert",
+    "title_license": "Lizenzbedingungen",
+    "license_heading": "📜 Lizenzbedingungen - {app}",
+    "license_accept": "Ich habe die Lizenzbedingungen gelesen und akzeptiere sie",
+    "reject_exit": "Ablehnen und beenden",
+    "accept_continue": "Akzeptieren und fortfahren ✓",
+    "title_setup_installer": "Setup-Installer",
+    "installing_from_setup": "Installation aus dem Setup...",
+    "file_label": "Datei: {name}",
+    "setup_installed": "Setup installiert"
   },
   "dialog": {
     "create_project_title": "Projekt erstellen",
@@ -843,7 +860,8 @@
   },
   "install_console": {
     "title": "Installationsfortschritt",
-    "close": "Schliessen"
+    "close": "Schliessen",
+    "clear": "Konsole leeren"
   },
   "tray": {
     "show": "Anzeigen",
