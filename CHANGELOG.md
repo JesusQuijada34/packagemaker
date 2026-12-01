@@ -1,3 +1,49 @@
+## 2026-12-01 — El editor de código deja de estar en español (issue #14)
+
+Mejora de traducciones. No cambia el motor, el formato del paquete ni el método
+de compilación.
+
+- **Qué pasaba.** La ventana de `pmCodeEditor` (la que abre «Abrir con…»)
+  escribía en duro los menús, la consola y el diálogo de búsqueda: con la
+  interfaz en inglés o en cualquiera de los otros doce idiomas seguían
+  apareciendo «Archivo», «Herramientas», «Limpiar», «Detener», «Buscar y
+  Reemplazar», «Reemplazar todo», «[Proceso detenido por el usuario]», etc. Era
+  la parte que faltaba del reporte del propietario sobre las traducciones
+  incompletas.
+- **Causa raíz.** Esos rótulos se pasaban como literales a `QAction`,
+  `QPushButton`, `QLabel` y `setPlaceholderText()` en vez de pedirlos a `tr()`.
+  Sólo unos pocos controles del mismo archivo (`editor.run`,
+  `editor.case_sensitive`, `common.close`…) usaban el catálogo, así que el
+  contraste se notaba dentro de la propia ventana.
+- **Solución.** 54 claves nuevas en el espacio `editor.*` (menús y acciones,
+  consola y diálogo de búsqueda) en `lang/es.json` y `lang/en.json`, con sus
+  doce traducciones en `tools/translations_editor.py` (`EDITOR_UI_CURATED`,
+  integrado en `tools/generate_lang_files.py` como las demás capas curadas) y
+  `pmCodeEditor.py` usando `tr()` en cada rótulo. Los marcadores `{code}`,
+  `{error}` y `{count}` se conservan: los mensajes de la consola y el recuento
+  del reemplazo se rellenan con `str.format()`. Además, `main()` del editor
+  carga el catálogo con el nuevo `_init_i18n()`: «Abrir con…» lanza
+  `pmCodeEditor.py` como proceso propio y, sin inicializar `i18n`, `tr()`
+  devolvía la clave cruda («editor.menu_file»).
+- **Archivos.** `pmCodeEditor.py`, `tools/translations_editor.py`,
+  `tools/generate_lang_files.py`, `lang/*.json` (los 14 catálogos),
+  `tests/test_editor_ui_i18n.py` y `tests/test_i18n_curated.py` (dos cognados
+  reales, «Console» y «Help»).
+- **Verificación.** `tests/test_editor_ui_i18n.py` (7 casos) construye la
+  ventana real con la interfaz en inglés y comprueba los cinco menús, las
+  acciones de Archivo/Editar/Herramientas, la consola (rótulos, tooltips y
+  marcador) y el diálogo de búsqueda; audita que las 54 claves estén traducidas
+  en los doce catálogos, que el aviso de reemplazo conserve `{count}` y que
+  ningún rótulo vuelva a escribirse en duro; y `_init_i18n()` carga el idioma
+  guardado en `pm.data` al abrir el editor como proceso propio. Suite completa:
+  1.699 casos, 1 omitido y 64 subtests; `pyflakes` y `py_compile` limpios.
+  Comprobado a mano en español: los rótulos son idénticos a los de antes del
+  cambio.
+- **Reportado por.** JesusQuijada34 (`bugs.txt`: «las traducciones están
+  incompletas y la mayoría de la interfaz está en español al cambiar de
+  idioma»; issue #14). Forma parte de la mejora Q-020, que sigue abierta para
+  los diálogos Diff/Métricas/Acerca de y los mensajes del CLI.
+
 ## 2026-12-01 — `--version` ya no lanza el updater (R-4d2a7e18)
 
 Corrección de CLI. No cambia el motor, el formato del paquete ni el método de

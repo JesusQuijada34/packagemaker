@@ -755,9 +755,7 @@ class ConsolePanel(QWidget):
 
     def set_python_path(self, python_path: str):
         self._python_path = python_path or sys.executable
-        self.input_field.setPlaceholderText(
-            "Python, pip (!cmd) o código — ej: pip install requests"
-        )
+        self.input_field.setPlaceholderText(tr("editor.console_hint"))
     
     def _setup_ui(self):
         layout = QVBoxLayout(self)
@@ -766,17 +764,17 @@ class ConsolePanel(QWidget):
         
         # Header
         header = QHBoxLayout()
-        title = QLabel("Consola")
+        title = QLabel(tr("editor.console_title"))
         title.setStyleSheet(f"font-weight: bold; padding: 5px; color: {EDITOR_ACCENT};")
         header.addWidget(title)
         
         # Botones de control
-        self.clear_btn = QPushButton("Limpiar")
+        self.clear_btn = QPushButton(tr("editor.console_clear"))
         self.clear_btn.setMaximumWidth(70)
         self.clear_btn.clicked.connect(self.clear)
         header.addWidget(self.clear_btn)
         
-        self.stop_btn = QPushButton("Detener")
+        self.stop_btn = QPushButton(tr("editor.console_stop"))
         self.stop_btn.setMaximumWidth(70)
         self.stop_btn.clicked.connect(self.stop_process)
         self.stop_btn.setEnabled(False)
@@ -787,7 +785,7 @@ class ConsolePanel(QWidget):
         # Indicador de estado
         self.status_label = QLabel("●")
         self.status_label.setStyleSheet("color: #4CAF50; font-size: 12px;")
-        self.status_label.setToolTip("Listo")
+        self.status_label.setToolTip(tr("editor.console_ready"))
         header.addWidget(self.status_label)
         
         layout.addLayout(header)
@@ -824,7 +822,7 @@ class ConsolePanel(QWidget):
                 font-family: Consolas, monospace;
             }
         """)
-        self.input_field.setPlaceholderText("Comando Python o shell...")
+        self.input_field.setPlaceholderText(tr("editor.console_placeholder"))
         self.input_field.returnPressed.connect(self._execute_input)
         input_layout.addWidget(self.input_field)
         
@@ -928,10 +926,10 @@ class ConsolePanel(QWidget):
         self.stop_btn.setEnabled(running)
         if running:
             self.status_label.setStyleSheet("color: #FFC107; font-size: 12px;")
-            self.status_label.setToolTip("Ejecutando...")
+            self.status_label.setToolTip(tr("editor.console_running"))
         else:
             self.status_label.setStyleSheet("color: #4CAF50; font-size: 12px;")
-            self.status_label.setToolTip("Listo")
+            self.status_label.setToolTip(tr("editor.console_ready"))
     
     def stop_process(self):
         """Detiene el proceso en ejecución."""
@@ -940,7 +938,7 @@ class ConsolePanel(QWidget):
             self._process.waitForFinished(2000)
             if self._process.state() != QProcess.ProcessState.NotRunning:
                 self._process.kill()
-            self.append_output("[Proceso detenido por el usuario]", is_error=True)
+            self.append_output(tr("editor.console_stopped"), is_error=True)
             self._set_running(False)
     
     def _get_working_dir(self) -> str:
@@ -999,7 +997,9 @@ class ConsolePanel(QWidget):
             try:
                 cmd_list = self._normalize_shell_command_list(command)
             except ValueError as exc:
-                self.append_output(f"[ERROR] Comando no válido: {exc}", is_error=True)
+                self.append_output(
+                    tr("editor.console_invalid_command").format(error=exc), is_error=True
+                )
                 return
             self.run_command_list(cmd_list, working_dir=self._get_working_dir())
         else:
@@ -1051,7 +1051,7 @@ class ConsolePanel(QWidget):
         self._process.start(program, args)
 
         if not self._process.waitForStarted(5000):
-            self.append_output("Error: no se pudo iniciar el proceso", is_error=True)
+            self.append_output(tr("editor.console_start_failed"), is_error=True)
             self._set_running(False)
             return False
         return True
@@ -1068,7 +1068,9 @@ class ConsolePanel(QWidget):
         except ValueError as exc:
             # ``shlex`` lanza ValueError con comillas sin cerrar; la consola es
             # un slot de Qt y una excepción sin capturar abortaba el editor.
-            self.append_output(f"[ERROR] Comando no válido: {exc}", is_error=True)
+            self.append_output(
+                tr("editor.console_invalid_command").format(error=exc), is_error=True
+            )
             return False
         return self.run_command_list(parts, working_dir) if parts else False
     
@@ -1090,9 +1092,11 @@ class ConsolePanel(QWidget):
         """Maneja la finalización del proceso."""
         self._set_running(False)
         if exit_code == 0:
-            self.append_output("[Proceso finalizado exitosamente]")
+            self.append_output(tr("editor.console_finished"))
         else:
-            self.append_output(f"[Proceso finalizado con código: {exit_code}]", is_error=True)
+            self.append_output(
+                tr("editor.console_finished_code").format(code=exit_code), is_error=True
+            )
 
 
 # =============================================================================
@@ -1392,7 +1396,7 @@ class FindDialog(QDialog):
     def __init__(self, editor, parent=None):
         super().__init__(parent)
         self.editor = editor
-        self.setWindowTitle("Buscar y Reemplazar")
+        self.setWindowTitle(tr("editor.find_title"))
         self.setMinimumSize(400, 150)
         self.setStyleSheet(DARK_QSS)
         self._setup_ui()
@@ -1403,18 +1407,18 @@ class FindDialog(QDialog):
         
         # Buscar
         find_layout = QHBoxLayout()
-        find_layout.addWidget(QLabel("Buscar:"))
+        find_layout.addWidget(QLabel(tr("editor.find_label")))
         self.find_input = QLineEdit()
-        self.find_input.setPlaceholderText("Texto a buscar...")
+        self.find_input.setPlaceholderText(tr("editor.find_placeholder"))
         self.find_input.returnPressed.connect(self.find_next)
         find_layout.addWidget(self.find_input)
         layout.addLayout(find_layout)
         
         # Reemplazar
         replace_layout = QHBoxLayout()
-        replace_layout.addWidget(QLabel("Reemplazar:"))
+        replace_layout.addWidget(QLabel(tr("editor.replace_label")))
         self.replace_input = QLineEdit()
-        self.replace_input.setPlaceholderText("Texto de reemplazo...")
+        self.replace_input.setPlaceholderText(tr("editor.replace_placeholder"))
         replace_layout.addWidget(self.replace_input)
         layout.addLayout(replace_layout)
         
@@ -1429,11 +1433,11 @@ class FindDialog(QDialog):
         
         # Botones
         btn_layout = QHBoxLayout()
-        self.find_btn = QPushButton("Buscar siguiente")
+        self.find_btn = QPushButton(tr("editor.find_next"))
         self.find_btn.clicked.connect(self.find_next)
-        self.replace_btn = QPushButton("Reemplazar")
+        self.replace_btn = QPushButton(tr("editor.replace"))
         self.replace_btn.clicked.connect(self.replace)
-        self.replace_all_btn = QPushButton("Reemplazar todo")
+        self.replace_all_btn = QPushButton(tr("editor.replace_all"))
         self.replace_all_btn.clicked.connect(self.replace_all)
         self.close_btn = QPushButton(tr("common.close"))
         self.close_btn.clicked.connect(self.close)
@@ -1482,8 +1486,11 @@ class FindDialog(QDialog):
         new_content = content.replace(find_text, replace_text)
         self.editor.setPlainText(new_content)
         
-        QMessageBox.information(self, "Reemplazo completo", 
-                               f"Se reemplazaron {count} ocurrencias.")
+        QMessageBox.information(
+            self,
+            tr("editor.replace_done_title"),
+            tr("editor.replace_done_message").format(count=count),
+        )
 
 
 # =============================================================================
@@ -2120,101 +2127,101 @@ class EditorWindow(QMainWindow):
         menubar = self.menuBar()
         
         # === MENÚ ARCHIVO ===
-        file_menu = menubar.addMenu("&Archivo")
+        file_menu = menubar.addMenu(tr("editor.menu_file"))
 
-        dashboard_action = QAction("Volver al &dashboard", self)
+        dashboard_action = QAction(tr("editor.action_dashboard"), self)
         dashboard_action.setShortcut(QKeySequence("Ctrl+Shift+D"))
         dashboard_action.triggered.connect(self.back_to_dashboard)
         file_menu.addAction(dashboard_action)
 
         file_menu.addSeparator()
         
-        new_action = QAction("&Nuevo", self)
+        new_action = QAction(tr("editor.action_new"), self)
         new_action.setShortcut(QKeySequence.StandardKey.New)
         new_action.triggered.connect(self.new_file)
         file_menu.addAction(new_action)
         
-        open_action = QAction("&Abrir...", self)
+        open_action = QAction(tr("editor.action_open"), self)
         open_action.setShortcut(QKeySequence.StandardKey.Open)
         open_action.triggered.connect(self.open_file_dialog)
         file_menu.addAction(open_action)
         
-        open_project_action = QAction("Abrir &Proyecto...", self)
+        open_project_action = QAction(tr("editor.action_open_project"), self)
         open_project_action.setShortcut(QKeySequence("Ctrl+Shift+O"))
         open_project_action.triggered.connect(self.open_project_dialog)
         file_menu.addAction(open_project_action)
         
         file_menu.addSeparator()
         
-        save_action = QAction("&Guardar", self)
+        save_action = QAction(tr("editor.action_save"), self)
         save_action.setShortcut(QKeySequence.StandardKey.Save)
         save_action.triggered.connect(self.save_file)
         file_menu.addAction(save_action)
         
-        save_as_action = QAction("Guardar &como...", self)
+        save_as_action = QAction(tr("editor.action_save_as"), self)
         save_as_action.setShortcut(QKeySequence("Ctrl+Shift+S"))
         save_as_action.triggered.connect(self.save_file_as)
         file_menu.addAction(save_as_action)
         
         file_menu.addSeparator()
         
-        exit_action = QAction("&Salir", self)
+        exit_action = QAction(tr("editor.action_exit"), self)
         exit_action.setShortcut(QKeySequence("Alt+F4"))
         exit_action.triggered.connect(self.close)
         file_menu.addAction(exit_action)
         
         # === MENÚ EDITAR ===
-        edit_menu = menubar.addMenu("&Editar")
+        edit_menu = menubar.addMenu(tr("editor.menu_edit"))
         
-        undo_action = QAction("&Deshacer", self)
+        undo_action = QAction(tr("editor.action_undo"), self)
         undo_action.setShortcut(QKeySequence.StandardKey.Undo)
         undo_action.triggered.connect(self.editor.undo)
         edit_menu.addAction(undo_action)
         
-        redo_action = QAction("&Rehacer", self)
+        redo_action = QAction(tr("editor.action_redo"), self)
         redo_action.setShortcut(QKeySequence.StandardKey.Redo)
         redo_action.triggered.connect(self.editor.redo)
         edit_menu.addAction(redo_action)
         
         edit_menu.addSeparator()
         
-        cut_action = QAction("Cor&tar", self)
+        cut_action = QAction(tr("editor.action_cut"), self)
         cut_action.setShortcut(QKeySequence.StandardKey.Cut)
         cut_action.triggered.connect(self.editor.cut)
         edit_menu.addAction(cut_action)
         
-        copy_action = QAction("&Copiar", self)
+        copy_action = QAction(tr("editor.action_copy"), self)
         copy_action.setShortcut(QKeySequence.StandardKey.Copy)
         copy_action.triggered.connect(self.editor.copy)
         edit_menu.addAction(copy_action)
         
-        paste_action = QAction("&Pegar", self)
+        paste_action = QAction(tr("editor.action_paste"), self)
         paste_action.setShortcut(QKeySequence.StandardKey.Paste)
         paste_action.triggered.connect(self.editor.paste)
         edit_menu.addAction(paste_action)
         
         edit_menu.addSeparator()
         
-        find_action = QAction("&Buscar...", self)
+        find_action = QAction(tr("editor.action_find"), self)
         find_action.setShortcut(QKeySequence.StandardKey.Find)
         find_action.triggered.connect(self.show_find_dialog)
         edit_menu.addAction(find_action)
         
-        goto_action = QAction("Ir a línea...", self)
+        goto_action = QAction(tr("editor.action_goto"), self)
         goto_action.setShortcut(QKeySequence("Ctrl+G"))
         goto_action.triggered.connect(self.goto_line)
         edit_menu.addAction(goto_action)
         
         # === MENÚ VER ===
-        view_menu = menubar.addMenu("&Ver")
+        view_menu = menubar.addMenu(tr("editor.menu_view"))
         
-        explorer_action = QAction("Panel &Explorador", self)
+        explorer_action = QAction(tr("editor.action_explorer"), self)
         explorer_action.setCheckable(True)
         explorer_action.setChecked(True)
         explorer_action.triggered.connect(self.toggle_explorer)
         view_menu.addAction(explorer_action)
         
-        console_action = QAction("Panel &Consola", self)
+        console_action = QAction(tr("editor.action_console"), self)
         console_action.setCheckable(True)
         console_action.setChecked(True)
         console_action.triggered.connect(self.toggle_console)
@@ -2222,64 +2229,64 @@ class EditorWindow(QMainWindow):
         
         view_menu.addSeparator()
         
-        metrics_action = QAction("&Métricas de código", self)
+        metrics_action = QAction(tr("editor.action_metrics"), self)
         metrics_action.triggered.connect(self.show_metrics)
         view_menu.addAction(metrics_action)
         
         # === MENÚ HERRAMIENTAS ===
-        tools_menu = menubar.addMenu("Herra&mientas")
+        tools_menu = menubar.addMenu(tr("editor.menu_tools"))
         
-        run_action = QAction("&Ejecutar script", self)
+        run_action = QAction(tr("editor.action_run_script"), self)
         run_action.setShortcut(QKeySequence("F5"))
         run_action.triggered.connect(self.run_script)
         tools_menu.addAction(run_action)
         
         tools_menu.addSeparator()
         
-        diff_action = QAction("&Comparar archivos (Diff)", self)
+        diff_action = QAction(tr("editor.action_diff"), self)
         diff_action.triggered.connect(self.show_diff_dialog)
         tools_menu.addAction(diff_action)
         
-        diff_current_action = QAction("Comparar con &archivo...", self)
+        diff_current_action = QAction(tr("editor.action_diff_current"), self)
         diff_current_action.triggered.connect(self.diff_current_file)
         tools_menu.addAction(diff_current_action)
         
         tools_menu.addSeparator()
         
-        syntax_action = QAction("Verificar &sintaxis", self)
+        syntax_action = QAction(tr("editor.action_syntax"), self)
         syntax_action.setShortcut(QKeySequence("F6"))
         syntax_action.triggered.connect(self.check_syntax)
         tools_menu.addAction(syntax_action)
 
         tools_menu.addSeparator()
 
-        select_interpreter_action = QAction("Seleccionar intérprete Python...", self)
+        select_interpreter_action = QAction(tr("editor.action_select_interpreter"), self)
         select_interpreter_action.triggered.connect(self.select_python_interpreter)
         tools_menu.addAction(select_interpreter_action)
 
-        config_interpreter_action = QAction("Configurar intérpretes...", self)
+        config_interpreter_action = QAction(tr("editor.action_config_interpreter"), self)
         config_interpreter_action.triggered.connect(self.show_interpreter_config)
         tools_menu.addAction(config_interpreter_action)
 
         tools_menu.addSeparator()
 
-        check_deps_action = QAction("Verificar &dependencias", self)
+        check_deps_action = QAction(tr("editor.action_check_deps"), self)
         check_deps_action.setShortcut(QKeySequence("F7"))
         check_deps_action.triggered.connect(self.check_dependencies)
         tools_menu.addAction(check_deps_action)
 
-        gen_req_action = QAction("Generar requirements.txt", self)
+        gen_req_action = QAction(tr("editor.action_gen_requirements"), self)
         gen_req_action.triggered.connect(self.check_dependencies)
         tools_menu.addAction(gen_req_action)
         
         # === MENÚ AYUDA ===
-        help_menu = menubar.addMenu("A&yuda")
+        help_menu = menubar.addMenu(tr("editor.menu_help"))
         
-        about_action = QAction("&Acerca de", self)
+        about_action = QAction(tr("editor.action_about"), self)
         about_action.triggered.connect(self.show_about)
         help_menu.addAction(about_action)
         
-        shortcuts_action = QAction("Ata&jos de teclado", self)
+        shortcuts_action = QAction(tr("editor.action_shortcuts"), self)
         shortcuts_action.triggered.connect(self.show_shortcuts)
         help_menu.addAction(shortcuts_action)
     
@@ -2751,10 +2758,28 @@ def _open_editor_from_dashboard(file_path, project_path, python_path):
     editor.show()
 
 
+def _init_i18n(app):
+    """Carga el idioma del usuario en el proceso del editor.
+
+    El editor también se abre como proceso propio (`openWithDialog` ejecuta
+    este archivo), y sin inicializar el catálogo `tr()` devolvía la clave
+    cruda: los menús mostraban `editor.menu_file`.
+    """
+    from lib.i18n import i18n, system_default_language
+    from lib.pm_data import get_pm_data
+
+    store = get_pm_data()
+    language = store.get_user("language", "") or system_default_language()
+    auto_translate = store.get_user("auto_translate", True)
+    i18n.initialize(app, language, auto_translate=bool(auto_translate))
+    return i18n.get_current_lang()
+
+
 def main():
     app = QApplication(sys.argv)
     app.setStyle("Fusion")
     app.setStyleSheet(DARK_QSS)
+    _init_i18n(app)
 
     python_path = resolve_python_path()
     if not python_path:

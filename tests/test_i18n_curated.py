@@ -85,6 +85,11 @@ _IDENTICAL_BY_DESIGN = {
     "profile.repositories",
     # «Project» es también la palabra neerlandesa del diálogo «Abrir con…».
     "openwith.project",
+    # «Console» y «Help» son las palabras propias en francés, italiano y
+    # neerlandés para la consola y la ayuda del editor; no son cadenas sin
+    # traducir (ciclo 118).
+    "editor.console_title",
+    "editor.menu_help",
     # «File» es la palabra italiana del updater; el resto de idiomas la traduce.
     "updater.file_label",
     # Cognados reales (Version/System/Name/Project/No) y el nombre del
