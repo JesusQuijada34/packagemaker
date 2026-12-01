@@ -144,3 +144,57 @@ def test_landing_reset_and_reveal_api(isolated):
         assert hasattr(landing, "reveal")
     finally:
         landing.close()
+
+
+def test_restore_skips_the_decrypt_and_the_write_when_pm_data_has_the_session(
+    isolated, monkeypatch
+):
+    """El arranque no repite trabajo si ``pm.data`` ya tiene la sesión.
+
+    R-6d1e4a83 (issue #33): ``restore_cached_session()`` descifraba la caché
+    (PBKDF2 de 120.000 iteraciones) y reescribía ``pm.data`` en cada arranque
+    aunque no hubiera nada que restaurar. Esa fase «compuerta» se medía aparte.
+    """
+    from lib import github_identity, session_cache
+    from lib.github_identity import GitHubProfile
+
+    github_identity.persist_session(
+        "ghp_live", GitHubProfile(login="octocat", name="Octo")
+    )
+    decryptions = []
+    monkeypatch.setattr(
+        session_cache, "load_session", lambda: decryptions.append(1) or None
+    )
+    writes = []
+    store = github_identity._store()
+    monkeypatch.setattr(store, "save", lambda *a, **k: writes.append(1))
+
+    profile = github_identity.restore_cached_session()
+
+    assert profile.login == "octocat"
+    assert decryptions == [], "descifró la caché sin necesitarlo"
+    assert writes == [], "reescribió pm.data sin cambios"
+
+
+def test_session_cache_decrypts_once_per_process(isolated, monkeypatch):
+    """Varias consultas seguidas comparten un solo descifrado."""
+    from lib import session_cache
+
+    session_cache.save_session("ghp_token", {"login": "octocat"})
+    calls = []
+    real_decrypt = session_cache._decrypt
+    monkeypatch.setattr(
+        session_cache,
+        "_decrypt",
+        lambda blob: calls.append(1) or real_decrypt(blob),
+    )
+
+    assert session_cache.load_session()[0] == "ghp_token"
+    assert session_cache.load_session()[0] == "ghp_token"
+    assert session_cache.load_session()[0] == "ghp_token"
+    assert len(calls) == 1
+
+    # Guardar otra sesión invalida la copia en memoria.
+    session_cache.save_session("ghp_other", {"login": "hubot"})
+    assert session_cache.load_session()[0] == "ghp_other"
+    assert len(calls) == 2

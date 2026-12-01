@@ -122,13 +122,21 @@ def restore_cached_session() -> Optional["GitHubProfile"]:
 
     Devuelve el perfil restaurado, o ``None`` si no hay caché utilizable.
     """
+    store = _store()
+    token = sanitize_token(str(store.get_user(TOKEN_KEY, "") or ""))
+    login = str(store.get_user(LOGIN_KEY, "") or "")
+    if token and login:
+        # ``pm.data`` ya tiene la sesión: descifrar la caché y reescribir el
+        # archivo era trabajo repetido en cada arranque (fase «compuerta»).
+        return load_profile()
     cached = session_cache.load_session()
     if not cached:
         return None
-    token, profile_dict = cached
-    store = _store()
-    if not store.get_user(TOKEN_KEY, ""):
-        store.set_user(TOKEN_KEY, sanitize_token(token))
+    cached_token, profile_dict = cached
+    changed = False
+    if not token:
+        store.set_user(TOKEN_KEY, sanitize_token(cached_token))
+        changed = True
     for key, value in (
         (LOGIN_KEY, profile_dict.get("login", "")),
         (NAME_KEY, profile_dict.get("name", "")),
@@ -137,7 +145,9 @@ def restore_cached_session() -> Optional["GitHubProfile"]:
     ):
         if value and not store.get_user(key, ""):
             store.set_user(key, value)
-    store.save()
+            changed = True
+    if changed:
+        store.save()
     return load_profile()
 
 

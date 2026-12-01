@@ -96,6 +96,19 @@ def _decrypt(blob: bytes) -> Optional[bytes]:
     return _xor(ciphertext, _keystream(key, nonce, len(ciphertext)))
 
 
+# Último resultado descifrado y la ruta de la que salió. El arranque consulta
+# la caché varias veces (restaurar, comprobar y leer el token) y cada lectura
+# deriva la clave con 120.000 iteraciones de PBKDF2; con la copia en memoria se
+# descifra una sola vez por proceso (R-6d1e4a83, issue #33).
+_session_memo: Optional[Tuple[str, Tuple[str, Dict[str, Any]]]] = None
+
+
+def _forget_session() -> None:
+    """Descarta la copia en memoria tras escribir o borrar la caché."""
+    global _session_memo
+    _session_memo = None
+
+
 def save_session(token: str, profile: Dict[str, Any]) -> bool:
     """Guarda la sesión cifrada. Devuelve ``True`` si se escribió."""
     if not token:
@@ -107,6 +120,7 @@ def save_session(token: str, profile: Dict[str, Any]) -> bool:
         path = _cache_path()
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(_encrypt(payload))
+        _forget_session()
         return True
     except OSError:
         return False
@@ -114,10 +128,14 @@ def save_session(token: str, profile: Dict[str, Any]) -> bool:
 
 def load_session() -> Optional[Tuple[str, Dict[str, Any]]]:
     """Devuelve ``(token, profile)`` de la caché, o ``None`` si no hay."""
+    global _session_memo
     try:
         path = _cache_path()
         if not path.is_file():
+            _forget_session()
             return None
+        if _session_memo is not None and _session_memo[0] == str(path):
+            return _session_memo[1][0], dict(_session_memo[1][1])
         plaintext = _decrypt(path.read_bytes())
     except OSError:
         # ``data/`` ilegible (permisos): sin caché, el arranque sigue con
@@ -135,11 +153,14 @@ def load_session() -> Optional[Tuple[str, Dict[str, Any]]]:
     if not token:
         return None
     profile = data.get("profile")
-    return token, dict(profile) if isinstance(profile, dict) else {}
+    loaded = (token, dict(profile) if isinstance(profile, dict) else {})
+    _session_memo = (str(path), loaded)
+    return loaded[0], dict(loaded[1])
 
 
 def clear_session() -> None:
     """Elimina la caché cifrada de sesión."""
+    _forget_session()
     try:
         _cache_path().unlink(missing_ok=True)
     except OSError:
