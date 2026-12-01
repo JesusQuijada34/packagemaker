@@ -1,12 +1,12 @@
 # Cola de bugs y reportes — Influent Package Maker
 
-Última actualización: 2026-12-01 (ciclo 116: sin reportes nuevos ni respuestas
-en `CONFIRM.MD`. Se corrige el tramo reproducible de **R-7e3a1b95** —el landing
-de login se subía por encima del splash y tapaba la cortina, también al
-redimensionar— como **R-2c7d9f41**, ya publicado y probado. El resto de
-**R-7e3a1b95** sigue bloqueado a la espera de la captura del arranque en
-Windows. El seguimiento de **R-6d1e4a83**, **R-4f9c2b71** y **R-2c7d9f41**
-vive en `docs/bugs_en_observacion.md`.)
+Última actualización: 2026-12-01 (ciclo 117: sin reportes nuevos ni respuestas
+en `CONFIRM.MD`. Se corrige y publica un fallo de CLI detectado en la revisión
+—`--version` lanzaba el updater por una abreviatura accidental de
+`--version-update`, **R-4d2a7e18**—, que no toca esta cola. **R-7e3a1b95**
+sigue bloqueado a la espera de la captura del arranque en Windows. El
+seguimiento de **R-6d1e4a83**, **R-4f9c2b71** y **R-2c7d9f41** vive en
+`docs/bugs_en_observacion.md`.)
 Fuente: [issue #4 — Backlog de Reportes Técnicos](https://github.com/JesusQuijada34/packagemaker/issues/4),
 [issue #11](https://github.com/JesusQuijada34/packagemaker/issues/11),
 [issue #13](https://github.com/JesusQuijada34/packagemaker/issues/13),

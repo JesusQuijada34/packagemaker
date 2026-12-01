@@ -1,3 +1,32 @@
+## 2026-12-01 — `--version` ya no lanza el updater (R-4d2a7e18)
+
+Corrección de CLI. No cambia el motor, el formato del paquete ni el método de
+compilación.
+
+- **Qué pasaba.** `python packagemaker.py --version` no mostraba la versión:
+  ejecutaba el updater («Iniciando actualización de versión…», consulta de red
+  y posible descarga/reemplazo de la instalación). En un equipo con una release
+  nueva, un simple `--version` podía actualizar la aplicación sin pedirlo.
+- **Causa raíz.** `_setup_arguments()` sólo declaraba `--app-version` y
+  `--version-update`. Con `allow_abbrev` activo (el valor por defecto de
+  `argparse`), `--version` era un prefijo válido de `--version-update` y se
+  resolvía como tal, en vez de pedir la versión.
+- **Solución.** `--app-version` y `--version` comparten `dest='app_version'`,
+  así que ambos imprimen la versión canónica de `details.xml`;
+  `--version-update` sigue siendo el único que consulta y aplica
+  actualizaciones. El `--version` de los subcomandos `create`/`compile`/
+  `moonfix` (versión del proyecto) no cambia.
+- **Archivos.** `lib/cliHandler.py`, `tests/test_cli_version_reporting.py`.
+- **Verificación.** `test_version_flag_reports_details_xml_version` (subprocess)
+  y `test_version_flag_is_not_the_update_flag` fallan con el código anterior;
+  `test_subcommand_version_still_parses_the_project_version` conserva el
+  `--version` de los subcomandos. Comprobado a mano: `--version` imprime
+  `Influent Package Maker v3.2.7-26.05-20.13` y `--version-update` sigue
+  consultando el repositorio. Suite completa: 1.692 casos, 1 omitido y 64
+  subtests; `pyflakes` y `py_compile` limpios.
+- **Reportado por.** Auditoría interna de mantenimiento (ciclo 117), al probar
+  los comandos headless de extremo a extremo.
+
 ## 2026-12-01 — El landing de login ya no tapa la cortina del splash (issue #17)
 
 Corrección visual del arranque. No cambia el motor, el formato del paquete ni

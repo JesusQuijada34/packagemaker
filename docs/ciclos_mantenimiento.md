@@ -2042,3 +2042,40 @@ nuevos.
 **Pendiente.** R-7e3a1b95 espera la captura de Windows; R-6d1e4a83,
 R-4f9c2b71 y R-2c7d9f41 siguen en observación; el método de compilación de la
 3.2.6 (Q-037) sigue bloqueado sin la versión o la traza.
+
+## Centésimo decimoséptimo ciclo — 2026-12-01
+
+**Punto de partida.** Sin reportes nuevos desde el issue #33 (ciclo 115), sin
+pull requests abiertos y sin respuestas nuevas en `CONFIRM.MD` (último commit
+del archivo: `69cd280`, sólo cabecera). La cola tenía 1 bug bloqueado
+(R-7e3a1b95) y 7 cambios de engine pendientes. La verificación de partida pasó
+limpia: 1.689 casos, 1 omitido, 64 subtests, `pyflakes` y `py_compile`.
+
+**Trabajo elegido.** Un fallo de CLI detectado al probar los comandos headless:
+`python packagemaker.py --version` no mostraba la versión; ejecutaba el updater.
+Es el punto 2 del marco del CEO (CLI roto) y no toca el motor.
+
+**Causa raíz.** `CLIHandler._setup_arguments()` sólo declaraba
+`--app-version` y `--version-update`. Con `allow_abbrev` activo (el valor por
+defecto de `argparse`), `--version` era un prefijo válido de
+`--version-update` y se resolvía como tal. En un equipo con release nueva, un
+`--version` podía descargar y reemplazar la instalación sin pedirlo.
+
+**Corrección.** `--app-version` y `--version` comparten `dest='app_version'`, así
+que ambos imprimen la versión canónica de `details.xml`; `--version-update`
+sigue siendo el único que consulta y aplica actualizaciones. El `--version` de
+los subcomandos `create`/`compile`/`moonfix` (versión del proyecto) no cambia.
+
+**Pruebas.** `tests/test_cli_version_reporting.py`: `--version` por subprocess y
+el parseo directo fallan con el código anterior; el caso del subcomando
+conserva la lectura de la versión del proyecto. Suite completa: 1.692 casos, 1
+omitido y 64 subtests; `pyflakes` y `py_compile` limpios.
+
+**Cierre.** R-4d2a7e18 se archiva en `docs/bugs_resueltos.md` y `CHANGELOG.md`.
+No hay entrada que purgar en `bugs.md` porque no estaba en la cola. No se
+prepara release: quedan cambios de engine aprobados y sin implementar y no ha
+pasado el periodo sin reportes nuevos.
+
+**Pendiente.** R-7e3a1b95 espera la captura de Windows; R-6d1e4a83,
+R-4f9c2b71 y R-2c7d9f41 siguen en observación; el método de compilación de la
+3.2.6 (Q-037) sigue bloqueado sin la versión o la traza.

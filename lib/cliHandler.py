@@ -241,7 +241,14 @@ class CLIHandler:
 
         # === Información ===
         info_group = self.parser.add_argument_group('Información')
-        info_group.add_argument('--app-version', action='store_true', help='Mostrar la versión de la aplicación')
+        # ``--version`` es un alias explícito de ``--app-version``: sin él,
+        # argparse lo tomaba como abreviatura de ``--version-update`` y el
+        # comando lanzaba el updater (red y posible reemplazo) en vez de
+        # imprimir la versión (R-4d2a7e18).
+        info_group.add_argument(
+            '--app-version', '--version', dest='app_version', action='store_true',
+            help='Mostrar la versión de la aplicación (también --version)'
+        )
         info_group.add_argument('--version-update', action='store_true', help='Actualizar la versión usando la lógica del updater')
 
         try:
