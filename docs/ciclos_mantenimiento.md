@@ -1944,3 +1944,58 @@ reportes nuevos.
 **Pendiente.** R-7e3a1b95 espera la captura de Windows; R-6d1e4a83 y R-4f9c2b71
 siguen en observación hasta el próximo `StartupLag`; el método de compilación de
 la 3.2.6 (Q-037) sigue bloqueado sin la versión o la traza.
+
+## Centésimo decimocuarto ciclo — 2026-12-01
+
+**Triaje.** Sin reportes nuevos: el último issue (#30) y su último comentario
+son del 2026-11-30, anteriores al ciclo 113, y no hay pull requests abiertos.
+`CONFIRM.MD` sigue con 0 preguntas pendientes y ninguna respuesta nueva del
+propietario. La cola de `bugs.md` mantiene sus 7 entradas (R-7e3a1b95 bloqueado
+y seis cambios de engine); no queda ninguna mejora pendiente aparte de Q-020,
+que sigue «aplicado en parte».
+
+**Trabajo elegido (Q-020, mejora normal de i18n).** Auditoría en ejecución de
+todas las páginas y de las diez páginas de detalle de Configuración, en los dos
+sentidos del cambio de idioma. Las páginas principales ya estaban cubiertas por
+los ciclos anteriores; el hueco estaba en Configuración.
+
+**Causa raíz (dos defectos encadenados).**
+
+1. `SettingsPanel` construye sus diez páginas de detalle de una vez en
+   `__init__`, pero sólo las emparenta con el `SettingsNavigator` al abrirlas.
+   `apply_ui_language()` retraduce con `retranslate_tree()`, que recorre el
+   árbol de la ventana: una página abierta por primera vez *después* del cambio
+   de idioma conservaba el idioma en el que se construyó.
+2. `section_caption()` guardaba el rótulo ya pasado a mayúsculas
+   (`text.upper()`). El índice inverso de `lib/live_i18n.py` resuelve por valor,
+   así que «APARIENCIA» no encontraba su clave y el rótulo nunca se traducía;
+   al retraducir el resto de la página, el encabezado quedaba en el idioma
+   anterior (o mezclaba mayúsculas y minúsculas si se forzaba).
+
+**Corrección.**
+
+- `lib/settings_cards.py`: `section_caption()` devuelve ahora un
+  `SectionCaption` que guarda el texto sin transformar (`_source`) y aplica
+  `.upper()` sólo al pintarlo; su `retranslate()` resuelve la clave con
+  `translated_text()` y vuelve a fijar el texto con el formato intacto.
+- `lib/settings_panel.py`: nuevo `_retranslate_pages()`, llamado desde
+  `retranslate()`, que recorre `root_page` y **todas** las entradas de
+  `self._pages` (emparentadas o no) con `retranslate_tree()` y retraduce sus
+  `SectionCaption`. Sólo trabaja cuando el idioma cambió (`_translated_language`),
+  así que el arranque no paga el recorrido.
+
+**Pruebas.** `tests/test_settings_language_switch.py` (3 casos, los tres fallan
+con el código anterior): las diez páginas de detalle quedan en inglés sin
+abrirlas, los rótulos conservan mayúsculas al ir y volver (APPEARANCE ↔
+APARIENCIA) y una página abierta después del cambio ya se muestra traducida.
+Verificado además a mano con es → en → fr → ja → es. Suite completa: 1.680
+casos y 1 omitido; `pyflakes` limpio.
+
+**Cierre.** Q-020 avanza otro tramo y sigue «aplicado en parte». No hay entrada
+de bug que purgar (R-7e3a1b95 sigue bloqueado). No se prepara release: quedan
+cambios de engine aprobados y sin implementar y no ha pasado el periodo sin
+reportes nuevos.
+
+**Pendiente.** R-7e3a1b95 espera la captura de Windows; R-6d1e4a83 y R-4f9c2b71
+siguen en observación hasta el próximo `StartupLag`; el método de compilación de
+la 3.2.6 (Q-037) sigue bloqueado sin la versión o la traza.

@@ -545,9 +545,34 @@ def card_icon(key: str, size: int = 20, dark: bool = True):
         return None
 
 
-def section_caption(text: str) -> "QLabel":
+class SectionCaption(QLabel):
+    """Rótulo diminuto en mayúsculas sobre un grupo de tarjetas.
+
+    Guarda el texto sin transformar porque el índice de traducciones resuelve
+    por valor: con ``"APARIENCIA"`` en pantalla, ``retranslate_tree`` no
+    encontraba la clave y el rótulo se quedaba en el idioma anterior.
+    """
+
+    def __init__(self, text: str) -> None:
+        super().__init__("")
+        self._source = ""
+        self.setText(text)
+
+    def setText(self, text: str) -> None:  # noqa: N802 - API de Qt
+        self._source = text or ""
+        super().setText(self._source.upper())
+
+    def retranslate(self) -> None:
+        from lib.live_i18n import translated_text
+
+        target = translated_text(self._source)
+        if target is not None and target != self._source:
+            self.setText(target)
+
+
+def section_caption(text: str) -> SectionCaption:
     """Rótulo diminuto en mayúsculas sobre un grupo de tarjetas."""
-    lbl = QLabel(text.upper())
+    lbl = SectionCaption(text)
     lbl.setStyleSheet(
         f"color:{TEXT_DIM};font-family:{FONT_STACK};font-size:10px;"
         "font-weight:700;letter-spacing:0.8px;background:transparent;"

@@ -81,6 +81,7 @@ from lib.pm_data import coerce_float, coerce_int, is_compiled_build
 from lib.settings_cards import (
     ARROW_EXTERNAL,
     ARROW_FORWARD,
+    SectionCaption,
     SettingsCard,
     SettingsDetailPage,
     SettingsListPage,
@@ -1008,6 +1009,7 @@ class SettingsPanel(QWidget):
         lista fija dejaba fuera las tarjetas nuevas (p. ej. Privacidad) y su
         flecha de retroceso aparecía sin nombre.
         """
+        self._retranslate_pages()
         for key, title_key in self._title_keys.items():
             if not title_key:
                 continue
@@ -1062,3 +1064,25 @@ class SettingsPanel(QWidget):
         self.refresh_account()
         self._refresh_addons_list()
         self._emit_navigation()
+
+    def _retranslate_pages(self) -> None:
+        """Retraduce las páginas de detalle aunque aún no se hayan abierto.
+
+        Se construyen todas al crear el panel, pero sólo se emparentan con el
+        navegador al abrirlas: ``retranslate_tree`` recorre el árbol de la
+        ventana y no las alcanzaba, así que una página abierta por primera vez
+        después de cambiar de idioma seguía en el anterior.
+        """
+        from lib.i18n import i18n
+        from lib.live_i18n import retranslate_tree
+
+        language = i18n.get_current_lang()
+        if language == getattr(self, "_translated_language", None):
+            return
+        pages = [self.root_page] if getattr(self, "root_page", None) else []
+        pages.extend(self._pages.values())
+        for page in pages:
+            retranslate_tree(page)
+            for caption in page.findChildren(SectionCaption):
+                caption.retranslate()
+        self._translated_language = language

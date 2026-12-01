@@ -1,3 +1,30 @@
+## 2026-12-01 — Configuración se retraduce aunque sus páginas no se hayan abierto (Q-020)
+
+Mejora de i18n. No cambia el motor, el formato del paquete ni el método de
+compilación.
+
+- **Qué pasaba.** Al cambiar de idioma, las páginas de detalle de Configuración
+  que aún no se habían abierto seguían en el idioma anterior. El panel las
+  construye todas al crearse, pero sólo las emparenta con el navegador al
+  abrirlas, y `retranslate_tree()` recorre el árbol de la ventana: nunca las
+  alcanzaba. Además, los rótulos de sección se guardaban en mayúsculas
+  (`text.upper()`), así que «APARIENCIA» no encontraba su clave en el índice
+  inverso —que resuelve por valor— y quedaba sin traducir.
+- **Solución.** `lib/settings_cards.py` añade `SectionCaption`, que guarda el
+  texto sin transformar y aplica `.upper()` al pintarlo; su `retranslate()`
+  vuelve a resolver la clave. `lib/settings_panel.py` añade
+  `_retranslate_pages()`, que retraduce `root_page` y todas las entradas de
+  `self._pages` (emparentadas o no) y sólo corre cuando el idioma cambió.
+- **Archivos.** `lib/settings_cards.py`, `lib/settings_panel.py`,
+  `tests/test_settings_language_switch.py`.
+- **Verificación.** `tests/test_settings_language_switch.py` (3 casos; los tres
+  fallan con el código anterior): las diez páginas de detalle quedan en inglés
+  sin abrirlas, los rótulos conservan mayúsculas en el viaje
+  es → en → es (APARIENCIA ↔ APPEARANCE) y una página abierta después del
+  cambio ya se muestra traducida. Comprobado a mano con es → en → fr → ja → es.
+  Suite completa: 1.680 casos y 1 omitido; `pyflakes` limpio.
+- **Reportado por.** JesusQuijada34 (Q-020, `bugs.txt`).
+
 ## 2026-12-01 — Las ventanas del updater y la consola de instalación siguen el idioma (Q-020)
 
 Mejora de i18n. No cambia el motor, el formato del paquete ni el método de

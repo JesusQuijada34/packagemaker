@@ -1,7 +1,8 @@
 # Cola de bugs y reportes — Influent Package Maker
 
-Última actualización: 2026-12-01 (ciclo 113: Q-020 avanza con las ventanas del
-updater y la consola de instalación, que ya siguen el idioma. Sin reportes
+Última actualización: 2026-12-01 (ciclo 114: Q-020 avanza en Configuración,
+cuyas páginas de detalle ya se retraducen aunque no se hayan abierto y cuyos
+rótulos de sección conservan las mayúsculas al cambiar de idioma. Sin reportes
 nuevos ni respuestas nuevas en `CONFIRM.MD`. Los issues #19, #29 y #30 son los
 reportes `StartupLag` anteriores a los ciclos 105, 106 y 110, y ya tienen
 respuesta. El seguimiento de **R-6d1e4a83** y **R-4f9c2b71** vive en
@@ -96,7 +97,7 @@ bloque `Q-xxx` de `CONFIRM.MD`; aquí queda el índice.
 | 10 | Q-014 | Eventos del sidebar y temas de temporada | Aprobado, pero **aplazado por el propietario** hasta tener un release estable sin reportes | medio |
 | 13 | Q-018 / Q-035 | El build del CLI no valida `details.xml` | **Aplicado** (opción A, ciclo 99); archivado | medio |
 | 14 | Q-019 (R-4d9e2b61) | Entorno aislado de compilación | **Aplicado** (ciclo 72); seguimiento de R-4d9e2b61 en `docs/bugs_en_observacion.md` | alto |
-| 15 | Q-020 | Traducción completa al cambiar de idioma | Aprobado; aplicado en parte (ciclo 113: ventanas del updater y consola de instalación) | medio-alto |
+| 15 | Q-020 | Traducción completa al cambiar de idioma | Aprobado; aplicado en parte (ciclo 114: páginas de detalle de Configuración y sus rótulos de sección) | medio-alto |
 | 16 | Q-023 (R-9a4e2c83) | Conectar proyectos a GitHub y extensión CloudCube | Aprobado; pendiente | alto |
 | 17 | Q-024 (R-5f1b8d24) | El updater como extensión con notificaciones | Aprobado; pendiente | alto |
 | 18 | Q-025 (R-8e6a3c15) | Completar Leviathan y el action bar como control | Aprobado; pendiente | alto |

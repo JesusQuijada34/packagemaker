@@ -1,6 +1,6 @@
 # Confirmaciones del propietario — Influent Package Maker
 
-- **Última revisión:** 2026-12-01 (centésimo decimotercer ciclo; sin respuestas nuevas; no hay ninguna pregunta que aplicar. Q-040 sigue anulada por instrucción del propietario: los bugs reproducibles se publican sin confirmación)
+- **Última revisión:** 2026-12-01 (centésimo decimocuarto ciclo; sin respuestas nuevas; no hay ninguna pregunta que aplicar. Q-040 sigue anulada por instrucción del propietario: los bugs reproducibles se publican sin confirmación)
 - **Último commit de `CONFIRM.MD` procesado en este ciclo:** `439f940`
   (2026-11-30, autor `openhands <openhands@all-hands.dev>`; sólo tocaba la
   cabecera del ciclo 112, sin respuestas nuevas). La última respuesta del
