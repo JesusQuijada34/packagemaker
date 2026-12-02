@@ -185,7 +185,18 @@ def _resolve_compiler_name(compiler_name, engine_id):
     )
     if engine.is_legacy:
         print(tr("cli.warn_flatcube_legacy"))
-    return engine.backend or compiler_name
+    resolved = engine.backend or compiler_name
+    # ``--engine`` fija el backend del motor, así que un ``--compiler`` distinto
+    # se descartaba en silencio y el build usaba otro backend del pedido.
+    if compiler_name and resolved and compiler_name != resolved:
+        print(
+            tr("cli.warn_engine_backend").format(
+                engine=engine.display_name,
+                backend=resolved,
+                requested=compiler_name,
+            )
+        )
+    return resolved
 
 
 def _prepare_output_directory(output_path: Path) -> Path:

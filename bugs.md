@@ -1,6 +1,13 @@
 # Cola de bugs y reportes — Influent Package Maker
 
-Última actualización: 2026-12-02 (ciclo 134: se corrigió **R-5e8c2d47**
+Última actualización: 2026-12-02 (ciclo 135: auditoría interna, sin reportes
+externos nuevos; se corrigieron **R-9d3e5a17** —la identidad parcial de la
+cabecera `.iflapp` perdía el autor que sí viajaba en el `details.xml`, y
+`--inspect` lo mostraba vacío en el paquete del repositorio— y **R-2a7c9f31**
+—`--compiler` se descartaba en silencio junto a `--engine`; ahora el CLI avisa
+del backend que se usará—. Ambos quedaron resueltos, probados y publicados en el
+mismo ciclo, así que no entran en la cola. Del ciclo 134: se corrigió
+**R-5e8c2d47**
 —la GPU de Reportes se lee del registro antes que de PowerShell, residual del
 issue #47— y se cerraron los reportes `StartupLag` #19, #29, #30 y #33, ya
 resueltos y verificados; el seguimiento de los tirones sigue en #37. Del

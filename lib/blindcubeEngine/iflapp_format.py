@@ -242,11 +242,12 @@ class IflappHeader:
         data = {key: str(self.raw.get(key, "") or "") for key in fields}
         data["created"] = str(self.raw.get("created", "") or "")
         data["generator"] = str(self.raw.get("generator", "") or "")
-        if any(data[key] for key in fields):
-            return data
+        # Los campos planos tienen prioridad; los que falten se completan con el
+        # ``details.xml`` en claro. Antes bastaba con que hubiera un campo plano
+        # para no completar el resto, y un paquete con identidad parcial
+        # mostraba el autor vacío aunque lo declarara.
         for key, value in _parse_details_identity(self.details).items():
-            data.setdefault(key, "")
-            if not data[key]:
+            if not data.get(key):
                 data[key] = value
         return data
 
@@ -497,11 +498,13 @@ def pack_iflapp(
     payload_digest = _sha256(payload_bytes)
 
     meta = dict(identity or {})
-    if not any(meta.get(key) for key in ("publisher", "app", "name", "version")):
-        # Sin identidad explícita, la tomamos del ``details.xml`` en claro para
-        # que la cabecera siempre permita leer el paquete sin descifrar.
-        for key, value in _parse_details_identity(details).items():
-            meta.setdefault(key, value)
+    # Los campos que no vengan en la identidad explícita se completan con el
+    # ``details.xml`` en claro, de modo que la cabecera siempre permita leer el
+    # paquete sin descifrar. Una identidad parcial (p. ej. sin ``author``, como
+    # la del propio repositorio) perdía esos campos.
+    for key, value in _parse_details_identity(details).items():
+        if not meta.get(key):
+            meta[key] = value
     flags = 0
     if compression != "none":
         flags |= _FLAG_COMPRESSED

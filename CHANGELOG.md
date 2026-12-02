@@ -1,3 +1,43 @@
+## 2026-12-02 — La identidad parcial de la cabecera perdía el autor y el CLI avisa cuando el motor descarta el backend (ciclo 135)
+
+Auditoría interna; ningún reporte externo nuevo. No cambia el motor, el formato
+del paquete ni el método de compilación: la cabecera `.iflapp` sigue teniendo los
+mismos campos y sólo se rellenan los que faltaban con datos que ya viajaban en
+claro en el `details.xml`.
+
+- **R-9d3e5a17 — `--inspect` mostraba «Autor :» vacío en el paquete del
+  repositorio.** `scripts/ci_build.py` empaqueta con una identidad parcial (sin
+  `author`), pero la cabecera lleva el `details.xml` con
+  `<author>JesusQuijada34</author>`. `IflappHeader.identity()` y `pack_iflapp()`
+  se rendían en cuanto encontraban un campo plano, así que los campos ausentes
+  no se completaban desde `details.xml` y el lector devolvía el autor vacío.
+  Ahora los campos planos siguen teniendo prioridad y los que falten se
+  completan desde el `details.xml` en claro, tanto al empaquetar como al leer.
+- **R-2a7c9f31 — `--compiler` se descartaba en silencio junto a `--engine`.**
+  `_resolve_compiler_name()` devuelve el backend del motor, de modo que
+  `--engine blindcube --compiler zipapp` compilaba con Nuitka sin decir nada
+  (es el orden que documentan las skills). El comportamiento se conserva —es
+  una decisión de motor—, pero ahora el CLI avisa con `cli.warn_engine_backend`
+  de qué backend se usará y qué `--compiler` se ignora. La skill `compiler`
+  deja de proponer la combinación y explica la precedencia.
+- **Archivos.** `lib/blindcubeEngine/iflapp_format.py`, `lib/cliHandler.py`,
+  `tools/translations_cli.py`, los 14 `lang/*.json` y
+  `.agents/skills/compiler/SKILL.md`.
+- **Verificación.** Cuatro pruebas nuevas en
+  `tests/test_iflapp_identity_merge.py`: identidad parcial completada con el
+  autor, la identidad explícita manda sobre `details.xml`, el resumen muestra el
+  autor y una cabecera sin campos planos sigue leyendo `details.xml`. Las tres
+  primeras fallaban antes del cambio. Dos más en
+  `tests/test_cli_compile_backend_options.py`: el aviso aparece cuando el motor
+  descarta el backend y no aparece cuando coinciden o falta uno. Suite completa
+  (1816 pasan, 1 omitida, 64 subtests) y `pyflakes`/`py_compile` limpios.
+  Comprobación real: `python scripts/ci_build.py` y
+  `--inspect dist/Influent.packagemaker.v3.2.7-26.05-20.13-AlphaCube.iflapp`
+  muestran `Autor : JesusQuijada34`; un proyecto creado y compilado con
+  `--compiler zipapp` se empaqueta, se inspecciona y `verify_iflapp()` devuelve
+  `valid`.
+- **Reportado por.** auditoría interna de mantenimiento (ciclo 135).
+
 ## 2026-12-02 — La GPU de Reportes ya no depende del tiempo de PowerShell (residual del issue #47, R-5e8c2d47)
 
 Corrección de la sonda que quedó pendiente al atender el issue #47. No cambia el

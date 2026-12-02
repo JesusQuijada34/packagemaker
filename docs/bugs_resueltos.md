@@ -4,10 +4,12 @@
 corrección vive en `CHANGELOG.md` y en el issue correspondiente. Este archivo
 es histórico: no se lee en los ciclos de mantenimiento.
 
-**238 entradas resueltas.**
+**240 entradas resueltas.**
 
 | ID | Título | Usuario | Fecha | Prioridad | Commit |
 |---|---|---|---|---|---|
+| R-9d3e5a17 | `--inspect` mostraba «Autor :» vacío: la identidad parcial de la cabecera no se completaba desde el `details.xml` en claro | auditoría interna de mantenimiento (ciclo 135), al comprobar el paquete del repositorio | 2026-12-02 | Media. | ciclo 135. |
+| R-2a7c9f31 | `--compiler` se descartaba en silencio junto a `--engine`; ahora el CLI avisa del backend que se usará y del que se ignora | auditoría interna de mantenimiento (ciclo 135), al compilar un proyecto de prueba | 2026-12-02 | Media. | ciclo 135. |
 | R-5e8c2d47 | La GPU de Reportes seguía desconocida en Windows lento: PowerShell con 4 s y vacío memorizado (residual del issue #47) | JesusQuijada34 (issue #47, auditoría del ciclo 134) | 2026-12-02 | Media. | ciclo 134. |
 | R-4f8b2d61 | Equipo y CPU desconocidos, desplegable de AIDE oscuro, iconos del Acerca de ilegibles y «FLARM» en la descripción (issue #47) | JesusQuijada34 (issue #47, reporte desde la aplicación) | 2026-12-02 | Media. | ciclo 133. |
 | R-4e7a1c93 | El aviso de commit nuevo no se veía con las notificaciones genéricas apagadas y el arranque respetaba el intervalo de 6 h (issue #46) | JesusQuijada34 (issue #46, reporte desde la aplicación) | 2026-12-02 | Media. | ciclo 132. |

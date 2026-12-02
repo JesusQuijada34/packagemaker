@@ -33,24 +33,33 @@ python packagemaker.py --list-hardening
 ## Compilar
 
 ```bash
-# Proyecto existente
+# Proyecto existente con el backend por defecto del motor
 python packagemaker.py --buildthis ruta/al/proyecto \
-  --engine blindcube --compiler zipapp --output dist/
+  --engine blindcube --output dist/
+
+# Elegir backend sin fijar motor (el motor se resuelve por el backend)
+python packagemaker.py --buildthis ruta/al/proyecto \
+  --compiler zipapp --output dist/
 
 # Subcomando compile
 python packagemaker.py compile \
   --name "Mi App" --shortname "mi-app" \
   --publisher "Influent" --version "1.0" \
-  --engine blindcube --compiler zipapp
+  --compiler zipapp
 
 # Alias legacy
 python packagemaker.py --compile-project ruta/al/proyecto \
-  --engine flatcube --compiler zipapp
+  --engine flatcube
 ```
 
 Los flags del build (`--engine`, `--compiler`, `--output`, `--platform`,
 `--password`, `--no-sandbox`, `--dropper`, `--harden`) funcionan antes o
 después del subcomando `compile`.
+
+`--engine` fija el backend del motor (BlindCube → `nuitka`, FlatCube →
+`pyinstaller`), así que manda sobre `--compiler`. Si se piden los dos y no
+coinciden, el build usa el del motor y el CLI lo avisa con
+`cli.warn_engine_backend`; para usar otro backend, omite `--engine`.
 
 ## Paquete del repositorio
 

@@ -70,6 +70,21 @@ def test_explicit_engine_wins_over_the_backend():
     assert _resolve_compiler_name("zipapp", None) == "zipapp"
 
 
+def test_a_backend_discarded_by_the_engine_is_warned(capsys):
+    """``--engine`` descartaba ``--compiler`` sin decirlo."""
+    assert _resolve_compiler_name("zipapp", "blindcube") == "nuitka"
+    output = capsys.readouterr().out
+    assert "--compiler zipapp" in output
+    assert "nuitka" in output
+
+
+def test_no_warning_when_the_backend_matches_or_is_absent(capsys):
+    _resolve_compiler_name("nuitka", "blindcube")
+    _resolve_compiler_name(None, "blindcube")
+    _resolve_compiler_name("zipapp", None)
+    assert "--compiler" not in capsys.readouterr().out
+
+
 def test_compile_keeps_the_sandbox_and_defaults_when_not_given(tmp_path):
     options = _options(["compile", *PROJECT], tmp_path)
     assert options["compiler"] is None

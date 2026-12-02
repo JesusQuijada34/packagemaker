@@ -1462,6 +1462,7 @@
     "help_list_fonts": "Mostrar el estado de las fuentes de la interfaz",
     "help_list_addons": "Listar las extensiones del sidebar (lib/addons/*.yaml)",
     "help_download_fonts": "Descargar fuentes (todas o lista separada por comas)",
-    "help_force_fonts": "Forzar la redescarga aunque estén en caché"
+    "help_force_fonts": "Forzar la redescarga aunque estén en caché",
+    "warn_engine_backend": "[WARN] El motor {engine} usa el backend {backend}; se ignora --compiler {requested}."
   }
 }

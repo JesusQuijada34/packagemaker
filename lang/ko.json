@@ -1462,7 +1462,8 @@
     "help_list_fonts": "Show the status of the interface fonts",
     "help_list_addons": "List the sidebar extensions (lib/addons/*.yaml)",
     "help_download_fonts": "Download fonts (all or a comma-separated list)",
-    "help_force_fonts": "Force re-download even if cached"
+    "help_force_fonts": "Force re-download even if cached",
+    "warn_engine_backend": "[WARN] {engine} 엔진은 {backend} 백엔드를 사용하므로 --compiler {requested}은(는) 무시됩니다."
   },
   "machine": "장치",
   "cpu": "프로세서",

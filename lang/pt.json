@@ -1462,7 +1462,8 @@
     "help_list_fonts": "Show the status of the interface fonts",
     "help_list_addons": "List the sidebar extensions (lib/addons/*.yaml)",
     "help_download_fonts": "Download fonts (all or a comma-separated list)",
-    "help_force_fonts": "Force re-download even if cached"
+    "help_force_fonts": "Force re-download even if cached",
+    "warn_engine_backend": "[WARN] O motor {engine} usa o backend {backend}; --compiler {requested} é ignorado."
   },
   "machine": "Dispositivo",
   "cpu": "Processador",

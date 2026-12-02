@@ -1462,6 +1462,7 @@
     "help_list_fonts": "Show the status of the interface fonts",
     "help_list_addons": "List the sidebar extensions (lib/addons/*.yaml)",
     "help_download_fonts": "Download fonts (all or a comma-separated list)",
-    "help_force_fonts": "Force re-download even if cached"
+    "help_force_fonts": "Force re-download even if cached",
+    "warn_engine_backend": "[WARN] The {engine} engine uses the {backend} backend; --compiler {requested} is ignored."
   }
 }
