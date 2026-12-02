@@ -1,13 +1,18 @@
 # Cola de bugs y reportes — Influent Package Maker
 
-Última actualización: 2026-12-02 (ciclo 125: se atendió la sugerencia del
-issue #38 —arranque animado desde abajo, **R-8a3c5e17**— y se cerró
-**R-9f3c1d58**: la ayuda de `--help` del CLI ya sigue el idioma elegido, con
-lo que ninguna salida del CLI queda en español al seleccionar otro idioma.
-No hay reportes nuevos ni respuestas en `CONFIRM.MD`. **R-7e3a1b95** sigue
-bloqueado a la espera de la captura del arranque en Windows. El seguimiento
-de **R-6d1e4a83**,
-**R-4f9c2b71** y **R-2c7d9f41** vive en `docs/bugs_en_observacion.md`.) En el ciclo 125 se corrigió y archivó **R-7c4b1e92** (issue #34, tema claro: campos negros, barra de acciones transparente y texto ilegible); no queda nada nuevo en la cola.
+Última actualización: 2026-12-02 (ciclo 125: del push `ef3d70d` se
+corrigieron **R-5b7d9e24** (issue #35: la tarjeta Configuración → AIDE ya
+refleja lo que se cambia en la página AIDE) y **R-4c9e2f73** (issue #34,
+completado por **R-7c4b1e92**: campos, textos, iconos y barra de acciones
+siguen el tema claro).
+**R-6a2d8b41** (issue #36, hilo Qt destruido) queda a la espera de una traza
+del reporte. El ciclo paralelo implementó el arranque animado del issue #38
+(**R-8a3c5e17**) y cerró **R-9f3c1d58** con la ayuda de `--help` traducida, así
+que ninguna salida del CLI queda en español. El propietario aprobó **Q-041** en
+`CONFIRM.MD` (commit `ef3d70d`, «hazlo inteligente»); queda pendiente de
+implementación. **R-7e3a1b95** sigue bloqueado a la espera de la captura del
+arranque en Windows. El seguimiento de **R-6d1e4a83**, **R-4f9c2b71**,
+**R-2c7d9f41** y **R-8a3c5e17** vive en `docs/bugs_en_observacion.md`.)
 Fuente: [issue #4 — Backlog de Reportes Técnicos](https://github.com/JesusQuijada34/packagemaker/issues/4),
 [issue #11](https://github.com/JesusQuijada34/packagemaker/issues/11),
 [issue #13](https://github.com/JesusQuijada34/packagemaker/issues/13),
@@ -27,19 +32,21 @@ viven en `CONFIRM.MD`, que es la única autoridad para responderlas.
 | ID | Tipo | Prioridad | Estado |
 |---|---|---|---|
 | R-7e3a1b95 | Bug — el splash no aparece primero: la ventana se pinta antes (issue #17) | Alta | Bloqueado en parte: R-2c7d9f41 corrigió la cortina tapada por el landing; falta captura de Windows |
+| R-6a2d8b41 | Bug — `QThread: Destroyed while thread '' is still running` (issue #36) | Media | Pendiente: falta la traza del reporte para fijar el hilo |
 | R-7c4b9e36 | Cambio de engine — método de compilación y rastreo de la 3.2.6 (issue #26) | Alta | Rastreo por fields **aplicado** (ciclo 109); el método de compilación sigue bloqueado sin la 3.2.6 |
 | R-9a4e2c83 | Cambio de engine — GitHub y CloudCube (issue #11) | Media | Aprobado Q-023; pendiente de implementación |
 | R-5f1b8d24 | Cambio de engine — updater como extensión (issue #11) | Media | Aprobado Q-024; pendiente de implementación |
 | R-8e6a3c15 | Cambio de engine — Leviathan y action bar como control (issue #11) | Media | Aprobado Q-025; pendiente de implementación |
 | R-9c3f5a28 | Cambio de engine — librería de paneles y pestañas (issue #14) | Media | Aprobado Q-028; pendiente de implementación |
 | R-3b7e2d94 | Cambio de engine — addons en `lib/addons/` y DLL (issue #14) | Media | Aprobado Q-031; pendiente de implementación |
-| Q-041 | Cambio de engine — plugin de autoactualización por portal web o git (issue #32) | Media | Pendiente de aprobación en `CONFIRM.MD` |
+| Q-041 | Cambio de engine — plugin de autoactualización por portal web o git (issue #32) | Media | Aprobado por el propietario (2026-12-02, commit `ef3d70d`, «hazlo inteligente»); pendiente de implementación |
 
-**8 entradas en la cola**: 1 bug (R-7e3a1b95, bloqueado por la coreografía de
-Q-032) y 7 cambios de engine (5 aprobados y pendientes, más R-7c4b9e36, cuyo
-rastreo por fields ya está en `main` y sólo espera el método de compilación de la
-3.2.6, más Q-041, pendiente de aprobación). No quedan mejoras normales
-pendientes: R-9f3c1d58 se cerró en el ciclo 125.
+**9 entradas en la cola**: 2 bugs (R-7e3a1b95 bloqueado por la coreografía de
+Q-032 y R-6a2d8b41 a la espera de traza) y 7 cambios de engine (6 aprobados y
+pendientes, más R-7c4b9e36 con el rastreo por fields ya en `main`). No quedan
+mejoras normales pendientes: R-9f3c1d58 se cerró en el ciclo 125 con la ayuda
+de `--help` traducida, y R-4c9e2f73 (issue #34) quedó completa con
+R-7c4b1e92.
 Q-013 sigue «aplicada en parte»: la consulta y el aviso de parches ya están en
 `main`; la descarga y la aplicación siguen pendientes.
 
@@ -88,6 +95,27 @@ Q-013 sigue «aplicada en parte»: la consulta y el aviso de parches ya están e
   capa mientras se funde. El resto, ninguna todavía (no se toca sin evidencia).
 - **Commit / fecha de resolución:** —
 
+### R-6a2d8b41 — `QThread: Destroyed while thread '' is still running` (issue #36)
+
+- **Usuario:** JesusQuijada34 (issue #36, reporte automático del capturador de
+  avisos de Qt).
+- **Fecha del reporte:** 2026-12-02.
+- **Prioridad:** Media (aviso crítico, sin reproducción todavía).
+- **Descripción:** al cerrar o cambiar de página, Qt avisa de que un `QThread`
+  se destruyó mientras seguía ejecutándose. El nombre del hilo llega vacío.
+- **Pasos para reproducirlo:** no hay pasos fiables. Los candidatos del
+  repositorio son `_RepositoryWorker` (`lib/profile_page.py`, hijo de la página
+  y sin espera al cerrar), `DependencyChecker`
+  (`lib/dependency_manager.py`, sin padre), `DownloadWorker`
+  (`lib/python_portable_manager.py`) y el `BuildThread` del motor; ninguno fija
+  `setObjectName()`, lo que explica el nombre vacío.
+- **Estado:** pendiente. Falta la traza o el contexto del reporte (página
+  abierta, build en curso, cierre de la aplicación) para no tocar el hilo
+  equivocado; un `wait()` genérico al cerrar puede colgar el cierre si la
+  descarga de red no termina.
+- **Solución aplicada:** ninguna.
+- **Commit / fecha de resolución:** —
+
 ## Cambios de engine pendientes
 
 Cambian comportamiento fundamental, UI o empaquetado y **sólo se implementan
@@ -102,41 +130,18 @@ bloque `Q-xxx` de `CONFIRM.MD`; aquí queda el índice.
 | 8 | Q-012 / F-005 | Tareas en segundo plano y barra marquee | Aprobado en parte: Q-033 retira el hilo de guardado; quedan marquee y PushBox | alto |
 | 9 | Q-013 / F-006 | Actualizaciones silenciosas de parches | **Aplicada en parte** (etapa 1: vigilancia y aviso, ciclo 79); falta descargar y aplicar el parche | alto |
 | 10 | Q-014 | Eventos del sidebar y temas de temporada | Aprobado, pero **aplazado por el propietario** hasta tener un release estable sin reportes | medio |
-| 13 | Q-018 / Q-035 | El build del CLI no valida `details.xml` | **Aplicado** (opción A, ciclo 99); archivado | medio |
-| 14 | Q-019 (R-4d9e2b61) | Entorno aislado de compilación | **Aplicado** (ciclo 72); seguimiento de R-4d9e2b61 en `docs/bugs_en_observacion.md` | alto |
 | 15 | Q-020 | Traducción completa al cambiar de idioma | Aprobado; aplicado en parte (ciclo 114: páginas de detalle de Configuración y sus rótulos de sección) | medio-alto |
 | 16 | Q-023 (R-9a4e2c83) | Conectar proyectos a GitHub y extensión CloudCube | Aprobado; pendiente | alto |
 | 17 | Q-024 (R-5f1b8d24) | El updater como extensión con notificaciones | Aprobado; pendiente | alto |
 | 18 | Q-025 (R-8e6a3c15) | Completar Leviathan y el action bar como control | Aprobado; pendiente | alto |
-| 19 | Q-027 (R-7b2c9e51) | Duración mínima del splash y reporte de tirones | **Aplicado** (ciclo 73); seguimiento de R-7b2c9e51 en `docs/bugs_en_observacion.md` | medio |
 | 20 | Q-028 (R-9c3f5a28) | Librería de paneles y pestañas verticales | Aprobado; pendiente | alto |
 | 23 | Q-031 (R-3b7e2d94) | Addons empaquetados en `lib/addons/` y addons DLL | Aprobado; pendiente | alto |
 | 24 | Q-037 (R-7c4b9e36) | Portar el método de compilación y rastreo de la 3.2.6 | Rastreo por fields **aplicado** (ciclo 109, commits `52c97d1` y `ce18b7a`); el método de compilación sigue bloqueado sin la 3.2.6 | alto |
 
-Ya implementados y verificados: la activación de la instancia viva (Q-039 B,
-ciclo 107: el segundo arranque trae al frente la ventana abierta por un canal
-local), splash dentro de la ventana principal, estilo
-UWP (Q-032, ciclo 80), perfil de GitHub como extensión y panel de
-cuenta (Q-030, ciclo 78), aislamiento BlindCube/FlatCube y `.blindkpkg`
-(Q-005), pruebas previas y diálogo `.env` (Q-006), rediseño de UI (Q-009),
-sidebar con hover y modo contraído (Q-010), la ventana con arrastre, snap y
-límite de tres gestos (Q-011/F-004, R-6a1f8c23 y R-2f8b6a31), el CLI del
-`updater.py` de las plantillas (Q-017, ciclo 70), el entorno de compilación
-aislado por proyecto con la tarjeta Red (Q-019, ciclo 72), la duración mínima
-del splash con el reporte de tirones (Q-027, ciclo 73) y la página de ayuda
-global con buscador (Q-021, ciclo 74). Q-029 (AIDE como chatbot) ya estaba
-cubierta por el asistente del ciclo 56 —dos proveedores, clave propia y
-contexto saneado—; sólo queda trasladar sus campos a Configuración.
 
-## Periodo de observación y release
+## Estado del release
 
-- **Seguimiento (fuera de esta cola):** R-6d1e4a83 (issues #19, #29 y #30) sigue el seguimiento en
-  `docs/bugs_en_observacion.md` hasta que el próximo reporte `StartupLag` del
-  equipo de 2 núcleos confirme la mejora de los ciclos 102, 105, 106 y 110 (este
-  último elimina la enumeración y el hash repetidos de fuentes en la fase
-  «fuente», R-4f9c2b71).
-  R-4d9e2b61 (Q-019), R-7b2c9e51 (Q-027) y R-8c4f1a72 (issue #10) siguen en el
-  mismo documento, pendientes de verificación en Windows.
+- **Seguimiento:** los casos en observación viven en `docs/bugs_en_observacion.md`; no se repiten en esta cola.
 - **Release:** no se prepara todavía: quedan cambios de engine de prioridad alta
   aprobados y pendientes, y falta el periodo sin reportes nuevos. El empaquetado
   `.iflapp` del propio repositorio (`scripts/ci_build.py`) funciona desde la

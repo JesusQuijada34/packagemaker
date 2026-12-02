@@ -315,3 +315,15 @@ def set_action_bar_busy(bar, busy: bool) -> None:
         activity.start()
     else:
         activity.stop()
+
+
+# Nombres públicos del tema de la barra (issue #34). Las páginas creadas bajo
+# demanda y el cambio de tema usan estas mismas construcciones.
+action_bar_qss = _bar_qss
+action_bar_title_qss = _title_qss
+action_bar_subtitle_qss = _subtitle_qss
+apply_action_bar_theme = apply_theme
+
+
+def action_button_qss(kind: str = "secondary", dark: bool = True) -> str:
+    return _button_qss(kind, ACCENT_COLOR, bool(dark))

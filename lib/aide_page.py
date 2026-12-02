@@ -162,6 +162,9 @@ class AidePage(QWidget):
     # widgets desde el hilo de la GUI. El backend entrega aquí y la señal
     # cruza al hilo correcto por conexión en cola.
     answered = pyqtSignal(object)
+    # La tarjeta Configuración → AIDE edita el mismo almacén: avisarle cuando
+    # el cambio se haga aquí para que no muestre el estado anterior (issue #35).
+    settingsChanged = pyqtSignal()
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -296,6 +299,7 @@ class AidePage(QWidget):
         if provider:
             aide_backend.save_settings(aide_provider=str(provider))
             self._refresh_state()
+            self.settingsChanged.emit()
 
     def _on_credentials_changed(self) -> None:
         values = {
@@ -308,9 +312,11 @@ class AidePage(QWidget):
             self.key_input.clear()
         aide_backend.save_settings(**values)
         self._refresh_state()
+        self.settingsChanged.emit()
 
     def _on_context_toggled(self, checked: bool) -> None:
         aide_backend.save_settings(aide_send_context=bool(checked))
+        self.settingsChanged.emit()
 
     def refresh_settings(self) -> None:
         """Relee los ajustes guardados (Configuración → AIDE) sin pisar lo escrito."""

@@ -1264,6 +1264,13 @@ class PackageTodoGUI(QMainWindow):
         if callable(refresh):
             refresh()
 
+    def _on_aide_page_settings_changed(self) -> None:
+        """La página AIDE avisa a la tarjeta de Configuración (issue #35)."""
+        panel = self.__dict__.get("settings_panel")
+        refresh = getattr(panel, "refresh_aide", None)
+        if callable(refresh):
+            refresh()
+
     def apply_ui_language(self):
         """Actualiza textos de la interfaz al idioma activo."""
         self.lbl_menu_main.setText(tr("app.main_menu"))
@@ -3573,7 +3580,9 @@ class PackageTodoGUI(QMainWindow):
     def build_aide_page(self):
         from lib.aide_page import AidePage
 
-        return AidePage()
+        page = AidePage()
+        page.settingsChanged.connect(self._on_aide_page_settings_changed)
+        return page
 
     def build_profile_page(self):
         """Perfil de GitHub como página propia (Q-030, issue #14)."""
