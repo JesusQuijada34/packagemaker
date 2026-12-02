@@ -1,13 +1,13 @@
 # -*- coding: utf-8 -*-
-"""Arranque: las fuentes se enumeran y verifican una sola vez.
+"""Arranque: las fuentes se resuelven por familia y se verifican una sola vez.
 
 En un equipo de 2 núcleos la fase «fuente» del arranque costaba 1,23 s
 (issue #29). La causa era trabajo repetido: ``app_font()`` se resuelve tres
 veces al arrancar y cada resolución enumeraba todas las familias instaladas
 (``QFontDatabase.families()``, la llamada más cara en Windows) y releía y
-hasheaba los ~4 MB de fuentes en caché. Estas pruebas fijan el contrato: una
-enumeración por proceso, un hash por archivo y re-escaneo sólo si la caché
-cambia.
+hasheaba los ~4 MB de fuentes en caché. Estas pruebas fijan el contrato: el
+arranque no enumera todas las familias (consulta la familia concreta con
+``QFontInfo``), un hash por archivo y re-escaneo sólo si la caché cambia.
 """
 
 import hashlib
