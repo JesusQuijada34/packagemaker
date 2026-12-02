@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import html
 import re
+import weakref
 from typing import Sequence, Tuple
 
 try:
@@ -30,10 +31,16 @@ except ImportError:  # pragma: no cover - entorno sin Qt
 
 
 from lib.design_tokens import (
+    ACTION_BAR_BG,
+    ACTION_BAR_BG_LIGHT,
+    ACTION_BAR_BORDER,
+    ACTION_BAR_BORDER_LIGHT,
     BORDER,
     TEXT_DIM,
+    TEXT_LIGHT,
     BUTTON_HEIGHT,
     FONT_STACK,
+    SIDEBAR_TEXT_GRAY,
     SURFACE,
     SURFACE_HOVER,
     SURFACE_PRESSED,
@@ -66,14 +73,80 @@ BAR_HEIGHT = 48
 BUTTON_MIN_WIDTH = 96
 TITLE_FONT_PX = TITLE_SIZE
 
-# Colores macOS translúcidos.
+# Tema activo y barras construidas: ``apply_action_bar_theme()`` las repinta
+# cuando el usuario cambia de tema, y las páginas creadas después de arrancar
+# nacen ya con el tema vigente (se construyen bajo demanda).
+_DARK = True
+_BARS: list = []
+
+
+def action_bar_qss(dark: bool = True) -> str:
+    background = ACTION_BAR_BG if dark else ACTION_BAR_BG_LIGHT
+    border = ACTION_BAR_BORDER if dark else ACTION_BAR_BORDER_LIGHT
+    return (
+        f"QWidget#PageActionBar{{background:{background};"
+        f"border:1px solid {border};border-radius:{WINDOW_RADIUS}px;}}"
+    )
+
+
+def action_bar_title_qss(dark: bool = True) -> str:
+    color = "#f5f7fb" if dark else TEXT_LIGHT
+    return (
+        f"color:{color};font-size:{TITLE_FONT_PX}px;font-weight:600;"
+        f"background:transparent;font-family:{FONT_STACK};"
+    )
+
+
+def action_bar_subtitle_qss(dark: bool = True) -> str:
+    color = TEXT_DIM if dark else SIDEBAR_TEXT_GRAY
+    return (
+        f"color:{color};font-size:12px;background:transparent;"
+        f"font-family:{FONT_STACK};padding:0 2px;"
+    )
+
+
+def action_button_qss(kind: str = "secondary", dark: bool = True) -> str:
+    if kind == "primary":
+        return primary_button_qss(ACCENT_COLOR)
+    if kind == "destructive":
+        return destructive_button_qss()
+    return secondary_button_qss(ACCENT_COLOR, dark=dark)
+
+
+def _style_button(btn, kind: str, dark: bool) -> None:
+    btn.setStyleSheet(action_button_qss(kind, dark))
+
+
+def apply_action_bar_theme(dark: bool) -> None:
+    """Repinta todas las barras y sus botones para el tema pedido."""
+    global _DARK
+    _DARK = bool(dark)
+    alive = []
+    for entry in list(_BARS):
+        bar_ref, title_ref, subtitle_ref, button_refs = entry
+        bar, title, subtitle = bar_ref(), title_ref(), subtitle_ref()
+        if bar is None or title is None or subtitle is None:
+            continue
+        try:
+            bar.setStyleSheet(action_bar_qss(dark))
+            title.setStyleSheet(action_bar_title_qss(dark))
+            subtitle.setStyleSheet(action_bar_subtitle_qss(dark))
+            for btn in (ref() for ref in button_refs):
+                if btn is not None:
+                    _style_button(btn, getattr(btn, "_pm_action_kind", "secondary"), dark)
+        except RuntimeError:
+            # El objeto C++ del widget ya fue destruido: se retira del registro.
+            continue
+        alive.append(entry)
+    _BARS[:] = alive
+
+
+# Hojas del tema oscuro resueltas una vez; las páginas que no fijen tema usan
+# éstas y ``apply_action_bar_theme()`` las repinta al cambiar (issue #34).
 STYLE_PRIMARY = primary_button_qss(ACCENT_COLOR)
 STYLE_SECONDARY = secondary_button_qss(ACCENT_COLOR)
 STYLE_DESTRUCTIVE = destructive_button_qss()
-STYLE_TITLE = (
-    f"color:#f5f7fb;font-size:{TITLE_FONT_PX}px;font-weight:600;"
-    f"background:transparent;font-family:{FONT_STACK};"
-)
+STYLE_TITLE = action_bar_title_qss(True)
 
 
 def make_action_button(text: str, kind: str = "primary", icon=None) -> "QPushButton":
@@ -87,12 +160,8 @@ def make_action_button(text: str, kind: str = "primary", icon=None) -> "QPushBut
     btn.setFocusPolicy(Qt.FocusPolicy.NoFocus)
     btn.setFixedHeight(BUTTON_HEIGHT)
     btn.setMinimumWidth(BUTTON_MIN_WIDTH)
-    style = {
-        "primary": STYLE_PRIMARY,
-        "secondary": STYLE_SECONDARY,
-        "destructive": STYLE_DESTRUCTIVE,
-    }.get(kind, STYLE_SECONDARY)
-    btn.setStyleSheet(style)
+    btn._pm_action_kind = kind
+    _style_button(btn, kind, _DARK)
     if icon is not None:
         try:
             btn.setIcon(icon)
@@ -136,10 +205,7 @@ def _apply_bar_shadow(bar) -> None:
         pass
 
 
-SUBTITLE_STYLE = (
-    f"color:{TEXT_DIM};font-size:12px;background:transparent;"
-    f"font-family:{FONT_STACK};padding:0 2px;"
-)
+SUBTITLE_STYLE = action_bar_subtitle_qss(True)
 
 
 _BOLD = re.compile(r"\*\*(.+?)\*\*")
@@ -187,10 +253,7 @@ def install_page_action_bar(
     bar.setObjectName("PageActionBar")
     bar.setFixedHeight(BAR_HEIGHT)
     bar.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
-    bar.setStyleSheet(
-        f"QWidget#PageActionBar{{background:rgba(255,255,255,0.04);"
-        f"border:1px solid rgba(255,255,255,0.07);border-radius:{WINDOW_RADIUS}px;}}"
-    )
+    bar.setStyleSheet(action_bar_qss(_DARK))
     _apply_bar_shadow(bar)
 
     row = QHBoxLayout(bar)
@@ -198,17 +261,20 @@ def install_page_action_bar(
     row.setSpacing(8)
 
     title_lbl = QLabel(title)
-    title_lbl.setStyleSheet(STYLE_TITLE)
+    title_lbl.setStyleSheet(action_bar_title_qss(_DARK))
     row.addWidget(title_lbl)
     row.addStretch()
 
     for btn in buttons:
+        if not hasattr(btn, "_pm_action_kind"):
+            btn._pm_action_kind = "secondary"
+        _style_button(btn, btn._pm_action_kind, _DARK)
         row.addWidget(btn)
 
     subtitle = QLabel("")
     subtitle.setObjectName("PageActionSubtitle")
     subtitle.setWordWrap(True)
-    subtitle.setStyleSheet(SUBTITLE_STYLE)
+    subtitle.setStyleSheet(action_bar_subtitle_qss(_DARK))
     subtitle.setVisible(False)
     bar.subtitle_label = subtitle
 
@@ -219,6 +285,15 @@ def install_page_action_bar(
     owner = parent_layout.parentWidget()
     if owner is not None:
         owner._pm_action_bar = bar
+
+    _BARS.append(
+        (
+            weakref.ref(bar),
+            weakref.ref(title_lbl),
+            weakref.ref(subtitle),
+            [weakref.ref(btn) for btn in buttons],
+        )
+    )
 
     parent_layout.insertWidget(0, bar)
     parent_layout.insertWidget(1, activity)

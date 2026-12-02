@@ -143,6 +143,26 @@ def test_refresh_does_not_copy_the_stored_key_into_the_page(window):
     assert "guardada" in window.page_aide.key_input.placeholderText().lower()
 
 
+def test_card_picks_up_what_the_page_saved(window):
+    """Issue #35: el cambio hecho en AIDE no se veía en Configuración."""
+    from lib import aide_backend
+
+    page = window.page_aide
+    panel = window.settings_panel
+    page.context_check.setChecked(True)
+    assert aide_backend.get_settings()["send_context"] is True
+    assert panel._aide_context.isChecked()
+
+    page.context_check.setChecked(False)
+    assert aide_backend.get_settings()["send_context"] is False
+    assert not panel._aide_context.isChecked()
+
+    panel._aide_provider.setCurrentIndex(panel._aide_provider.findData("copilot"))
+    page.provider_combo.setCurrentIndex(page.provider_combo.findData("openai"))
+    assert aide_backend.get_settings()["provider"] == "openai"
+    assert panel._aide_provider.currentData() == "openai"
+
+
 def test_retranslate_keeps_the_aide_card_in_the_new_language(window):
     panel = window.settings_panel
     i18n.i18n.load_translation("en")

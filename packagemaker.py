@@ -328,6 +328,7 @@ from lib.window_chrome import (
 )
 from lib.uwp_animations import play_bounce_down_close
 from lib.page_action_bar import (
+    apply_action_bar_theme,
     install_page_action_bar,
     make_action_button,
     make_icon_button,
@@ -1256,6 +1257,13 @@ class PackageTodoGUI(QMainWindow):
         if callable(refresh):
             refresh()
 
+    def _on_aide_page_settings_changed(self) -> None:
+        """La página AIDE avisa a la tarjeta de Configuración (issue #35)."""
+        panel = self.__dict__.get("settings_panel")
+        refresh = getattr(panel, "refresh_aide", None)
+        if callable(refresh):
+            refresh()
+
     def apply_ui_language(self):
         """Actualiza textos de la interfaz al idioma activo."""
         self.lbl_menu_main.setText(tr("app.main_menu"))
@@ -1911,6 +1919,10 @@ class PackageTodoGUI(QMainWindow):
 
         if hasattr(self, "settings_panel"):
             self.settings_panel.set_accent(accent)
+
+        # Las barras de acción de las páginas no heredan el tema del stack:
+        # llevan su propia hoja de estilo, así que hay que repintarlas (issue #34).
+        apply_action_bar_theme(dark)
 
         if hasattr(self, "sidebar_collapse_toggle"):
             set_qss(self.sidebar_collapse_toggle, 'packagemaker_067', append=False)
@@ -3544,7 +3556,9 @@ class PackageTodoGUI(QMainWindow):
     def build_aide_page(self):
         from lib.aide_page import AidePage
 
-        return AidePage()
+        page = AidePage()
+        page.settingsChanged.connect(self._on_aide_page_settings_changed)
+        return page
 
     def build_profile_page(self):
         """Perfil de GitHub como página propia (Q-030, issue #14)."""

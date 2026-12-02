@@ -1,14 +1,18 @@
 # Cola de bugs y reportes — Influent Package Maker
 
-Última actualización: 2026-12-02 (ciclo 124: sin reportes nuevos ni respuestas
-en `CONFIRM.MD`. Se avanzó **R-9f3c1d58**: la familia `.mexf`/`.asksome` del
-CLI —`--compile-mexf`, `--debug-mexf`, `--install-asksome`,
-`--uninstall-asksome`, `--list-asksome` y `--build-removeme`— ya responde en el
-idioma elegido, y los informes de compiladores y motores traducen el estado
-«no instalado» y las notas de los motores. Sigue pendiente **R-9f3c1d58** sólo
-por las descripciones de `--help`, y **R-7e3a1b95** sigue bloqueado a la espera
-de la captura del arranque en Windows. El seguimiento de **R-6d1e4a83**,
-**R-4f9c2b71** y **R-2c7d9f41** vive en `docs/bugs_en_observacion.md`.)
+Última actualización: 2026-12-02 (ciclo 125: entraron cuatro reportes nuevos del
+push `ef3d70d`. Se corrigió **R-5b7d9e24** (issue #35: la tarjeta
+Configuración → AIDE ya refleja lo que se cambia en la página AIDE) y la
+primera parte de **R-4c9e2f73** (issue #34: la barra de acciones ya tiene
+superficie gris y título oscuro en el tema claro); el resto de #34 sigue
+pendiente. **R-6a2d8b41** (issue #36, hilo Qt destruido) queda a la espera de
+una traza del reporte y **R-2f7c4a95** (issue #38, animación de entrada) en la
+cola de mejoras. El propietario aprobó **Q-041** en `CONFIRM.MD` (commit
+`ef3d70d`, «hazlo inteligente»); queda pendiente de implementación. Sigue
+pendiente **R-9f3c1d58** sólo por las descripciones de `--help`, y
+**R-7e3a1b95** sigue bloqueado a la espera de la captura del arranque en
+Windows. El seguimiento de **R-6d1e4a83**, **R-4f9c2b71** y **R-2c7d9f41** vive
+en `docs/bugs_en_observacion.md`.)
 Fuente: [issue #4 — Backlog de Reportes Técnicos](https://github.com/JesusQuijada34/packagemaker/issues/4),
 [issue #11](https://github.com/JesusQuijada34/packagemaker/issues/11),
 [issue #13](https://github.com/JesusQuijada34/packagemaker/issues/13),
@@ -28,22 +32,26 @@ viven en `CONFIRM.MD`, que es la única autoridad para responderlas.
 | ID | Tipo | Prioridad | Estado |
 |---|---|---|---|
 | R-7e3a1b95 | Bug — el splash no aparece primero: la ventana se pinta antes (issue #17) | Alta | Bloqueado en parte: R-2c7d9f41 corrigió la cortina tapada por el landing; falta captura de Windows |
+| R-4c9e2f73 | Bug — tema claro: controles, tarjetas y textos oscuros o invisibles (issue #34) | Alta | Parcial: barra de acciones corregida (ciclo 125); restan campos, tarjetas y controles |
+| R-6a2d8b41 | Bug — `QThread: Destroyed while thread '' is still running` (issue #36) | Media | Pendiente: falta la traza del reporte para fijar el hilo |
 | R-7c4b9e36 | Cambio de engine — método de compilación y rastreo de la 3.2.6 (issue #26) | Alta | Rastreo por fields **aplicado** (ciclo 109); el método de compilación sigue bloqueado sin la 3.2.6 |
 | R-9a4e2c83 | Cambio de engine — GitHub y CloudCube (issue #11) | Media | Aprobado Q-023; pendiente de implementación |
 | R-5f1b8d24 | Cambio de engine — updater como extensión (issue #11) | Media | Aprobado Q-024; pendiente de implementación |
 | R-8e6a3c15 | Cambio de engine — Leviathan y action bar como control (issue #11) | Media | Aprobado Q-025; pendiente de implementación |
 | R-9c3f5a28 | Cambio de engine — librería de paneles y pestañas (issue #14) | Media | Aprobado Q-028; pendiente de implementación |
 | R-3b7e2d94 | Cambio de engine — addons en `lib/addons/` y DLL (issue #14) | Media | Aprobado Q-031; pendiente de implementación |
-| Q-041 | Cambio de engine — plugin de autoactualización por portal web o git (issue #32) | Media | Pendiente de aprobación en `CONFIRM.MD` |
-| R-9f3c1d58 | Mejora — mensajes del CLI headless en español (issue #14, Q-020) | Baja | Parcial: órdenes documentadas, familia del shell, familia del IDE (ciclos 120-123) y familia .mexf/.asksome más textos de bibliotecas (124) traducidas; sólo quedan las descripciones de `--help` |
+| Q-041 | Cambio de engine — plugin de autoactualización por portal web o git (issue #32) | Media | Aprobado por el propietario (2026-12-02, commit `ef3d70d`, «hazlo inteligente»); pendiente de implementación |
+| R-2f7c4a95 | Mejora — animar la entrada de la ventana desde abajo (issue #38) | Baja | Pendiente |
+| R-9f3c1d58 | Mejora — mensajes del CLI headless en español (issue #14, Q-020) | Baja | Parcial: órdenes documentadas, familia del shell, familia del IDE y familia .mexf/.asksome más textos de bibliotecas traducidas; sólo quedan las descripciones de `--help` |
 
-**9 entradas en la cola**: 1 bug (R-7e3a1b95, bloqueado por la coreografía de
-Q-032), 7 cambios de engine (5 aprobados y pendientes, más R-7c4b9e36, cuyo
-rastreo por fields ya está en `main` y sólo espera el método de compilación de la
-3.2.6, más Q-041, pendiente de aprobación) y 1 mejora de traducciones parcial
-(R-9f3c1d58: la ventana del editor, el CLI de las órdenes documentadas, la
-familia del shell, la del IDE y la de `.mexf`/`.asksome` ya siguen el idioma,
-ciclos 118-124; sólo quedan las descripciones de `--help`).
+**12 entradas en la cola**: 3 bugs (R-7e3a1b95 bloqueado por la coreografía de
+Q-032, R-4c9e2f73 con la barra de acciones ya corregida y el resto pendiente, y
+R-6a2d8b41 a la espera de traza), 7 cambios de engine (6 aprobados y
+pendientes, más R-7c4b9e36 con el rastreo por fields ya en `main`) y 2 mejoras
+(R-2f7c4a95 y R-9f3c1d58, esta última parcial: la ventana del editor, el CLI de
+las órdenes documentadas, la familia del shell, la del IDE y la de
+`.mexf`/`.asksome` ya siguen el idioma, ciclos 118-124; sólo quedan las
+descripciones de `--help`).
 Q-013 sigue «aplicada en parte»: la consulta y el aviso de parches ya están en
 `main`; la descarga y la aplicación siguen pendientes.
 
@@ -92,6 +100,58 @@ Q-013 sigue «aplicada en parte»: la consulta y el aviso de parches ya están e
   capa mientras se funde. El resto, ninguna todavía (no se toca sin evidencia).
 - **Commit / fecha de resolución:** —
 
+### R-4c9e2f73 — El tema claro deja controles y tarjetas oscuros (issue #34)
+
+- **Usuario:** JesusQuijada34 (issue #34, reporte desde la aplicación).
+- **Fecha del reporte:** 2026-12-02.
+- **Prioridad:** Alta (todo el tema claro).
+- **Descripción:** en modo claro, los campos y botones de varias páginas siguen
+  con superficie oscura; la barra de acciones era transparente y su título
+  blanco sólo se leía por la sombra; las tarjetas de Configuración y sus textos
+  también quedan oscuros; MoonFix → «Modo por lotes» y AIDE → «Adjuntar contexto
+  del proyecto abierto (saneado)» no siguen los QSS comunes; los botones
+  pequeños de «Construir Paquete → Generar Dropper (.run)» y «Blindaje
+  adicional» no coinciden con los de `source/qss/qpushbutton.qss`; en Perfil el
+  botón «Salir» debería vivir en la barra de acciones como «Cerrar sesión»; y al
+  volver de una tarjeta de Configuración el título conserva una sombra recta a
+  los lados hasta cambiar de página.
+- **Pasos para reproducirlo:** Configuración → Aspecto → tema claro; recorrer
+  Crear, Construir, Configuración (cada tarjeta), MoonFix, AIDE, Acerca de y
+  Perfil.
+- **Estado:** parcial. El ciclo 125 corrigió la barra de acciones
+  (**R-4c9e2f73**): superficie gris, título oscuro y botones secundarios claros,
+  con repintado en `apply_theme()` y para las páginas creadas bajo demanda
+  (`tests/test_action_bar_theme.py`). Faltan los campos (`conf_field_stylesheet`
+  resuelve `SURFACE`/`BORDER`/`TEXT` oscuros), las tarjetas de Configuración, los
+  controles propios de AIDE y MoonFix, la sombra del título al volver de una
+  tarjeta y el botón «Cerrar sesión» de Perfil.
+- **Solución aplicada:** `ACTION_BAR_BG_LIGHT`/`ACTION_BAR_BORDER_LIGHT`,
+  `action_bar_qss()`/`action_bar_title_qss()`/`action_bar_subtitle_qss()`,
+  `secondary_button_qss(..., dark=False)` y `apply_action_bar_theme(dark)`
+  (`lib/design_tokens.py`, `lib/page_action_bar.py`, `packagemaker.py`).
+- **Commit / fecha de resolución:** ciclo 125 (parcial); el issue sigue abierto.
+
+### R-6a2d8b41 — `QThread: Destroyed while thread '' is still running` (issue #36)
+
+- **Usuario:** JesusQuijada34 (issue #36, reporte automático del capturador de
+  avisos de Qt).
+- **Fecha del reporte:** 2026-12-02.
+- **Prioridad:** Media (aviso crítico, sin reproducción todavía).
+- **Descripción:** al cerrar o cambiar de página, Qt avisa de que un `QThread`
+  se destruyó mientras seguía ejecutándose. El nombre del hilo llega vacío.
+- **Pasos para reproducirlo:** no hay pasos fiables. Los candidatos del
+  repositorio son `_RepositoryWorker` (`lib/profile_page.py`, hijo de la página
+  y sin espera al cerrar), `DependencyChecker`
+  (`lib/dependency_manager.py`, sin padre), `DownloadWorker`
+  (`lib/python_portable_manager.py`) y el `BuildThread` del motor; ninguno fija
+  `setObjectName()`, lo que explica el nombre vacío.
+- **Estado:** pendiente. Falta la traza o el contexto del reporte (página
+  abierta, build en curso, cierre de la aplicación) para no tocar el hilo
+  equivocado; un `wait()` genérico al cerrar puede colgar el cierre si la
+  descarga de red no termina.
+- **Solución aplicada:** ninguna.
+- **Commit / fecha de resolución:** —
+
 ## Mejoras pendientes
 
 ### R-9f3c1d58 — Los mensajes del CLI headless siguen en español (issue #14)
@@ -133,6 +193,23 @@ Q-013 sigue «aplicada en parte»: la consulta y el aviso de parches ya están e
 - **Commit / fecha de resolución:** ciclos 120, 122, 123 y 124 (parcial); queda
   abierto sólo por las descripciones de `--help`.
 
+### R-2f7c4a95 — Animar la entrada de la ventana desde abajo (issue #38)
+
+- **Usuario:** JesusQuijada34 (issue #38, «haz que al iniciar se anime
+  suavemente desde abajo»).
+- **Fecha del reporte:** 2026-12-02.
+- **Prioridad:** Baja.
+- **Descripción:** al abrir la aplicación, la ventana aparece de golpe; el
+  propietario pide una entrada suave desde abajo.
+- **Pasos para reproducirlo:** arrancar la aplicación y observar la primera
+  aparición de la ventana.
+- **Estado:** pendiente. Es una animación de UI sobre el ciclo de vida de la
+  ventana (Q-032/Q-008), así que se coordina con la coreografía del splash para
+  no reintroducir el «salto» que reporta R-7e3a1b95 ni el maximizado intermedio
+  de R-6c2e4d91.
+- **Solución aplicada:** ninguna.
+- **Commit / fecha de resolución:** —
+
 ## Cambios de engine pendientes
 
 Cambian comportamiento fundamental, UI o empaquetado y **sólo se implementan
@@ -157,6 +234,7 @@ bloque `Q-xxx` de `CONFIRM.MD`; aquí queda el índice.
 | 20 | Q-028 (R-9c3f5a28) | Librería de paneles y pestañas verticales | Aprobado; pendiente | alto |
 | 23 | Q-031 (R-3b7e2d94) | Addons empaquetados en `lib/addons/` y addons DLL | Aprobado; pendiente | alto |
 | 24 | Q-037 (R-7c4b9e36) | Portar el método de compilación y rastreo de la 3.2.6 | Rastreo por fields **aplicado** (ciclo 109, commits `52c97d1` y `ce18b7a`); el método de compilación sigue bloqueado sin la 3.2.6 | alto |
+| 25 | Q-041 | Plugin de autoactualización por portal web o git | **Aprobado** (2026-12-02, commit `ef3d70d`, «hazlo inteligente»); pendiente de implementación | alto |
 
 Ya implementados y verificados: la activación de la instancia viva (Q-039 B,
 ciclo 107: el segundo arranque trae al frente la ventana abierta por un canal
