@@ -78,6 +78,7 @@ from lib.design_tokens import (
 from lib.fluent_theme import apply_widget_style, conf_field_stylesheet
 from lib.i18n import tr
 from lib.pm_data import coerce_float, coerce_int, is_compiled_build
+from lib.pushbox import DEFAULT_STYLE, STYLE_IOS, STYLE_PUSHBOX, normalize_style
 from lib.settings_cards import (
     ARROW_EXTERNAL,
     ARROW_FORWARD,
@@ -258,6 +259,19 @@ class SettingsPanel(QWidget):
         display.currentIndexChanged.connect(self._schedule_save)
         self.widgets["conf_display_mode"] = display
         appearance.add_widget(self._labelled(tr("config.display_mode"), display))
+
+        pushbox = QComboBox()
+        pushbox.addItem(tr("config.pushbox_ios"), STYLE_IOS)
+        pushbox.addItem(tr("config.pushbox_native"), STYLE_PUSHBOX)
+        idx_pushbox = pushbox.findData(
+            normalize_style(user.get("notification_style", DEFAULT_STYLE))
+        )
+        if idx_pushbox >= 0:
+            pushbox.setCurrentIndex(idx_pushbox)
+        apply_widget_style(pushbox, conf_field_stylesheet)
+        self.widgets["conf_notification_style"] = pushbox
+        appearance.add_widget(self._labelled(tr("config.pushbox"), pushbox))
+        appearance.add_widget(self._hint(tr("config.pushbox_hint")))
 
         self.widgets["conf_sidebar_accent_slider"] = self._slider_row(
             appearance,
@@ -879,7 +893,7 @@ class SettingsPanel(QWidget):
             widget = self.widgets.get(key)
             if widget is not None:
                 widget.toggled.connect(self._schedule_save)
-        for key in ("conf_ui_density",):
+        for key in ("conf_ui_density", "conf_notification_style"):
             widget = self.widgets.get(key)
             if widget is not None:
                 widget.currentIndexChanged.connect(self._schedule_save)
@@ -1079,6 +1093,10 @@ class SettingsPanel(QWidget):
         if aide_provider is not None:
             aide_provider.setItemText(0, tr("aide.provider_copilot"))
             aide_provider.setItemText(1, tr("aide.provider_openai"))
+        pushbox = self.widgets.get("conf_notification_style")
+        if pushbox is not None:
+            pushbox.setItemText(0, tr("config.pushbox_ios"))
+            pushbox.setItemText(1, tr("config.pushbox_native"))
         aide_context = self.widgets.get("conf_aide_send_context")
         if aide_context is not None:
             aide_context.setText(tr("config.aide_send_context"))

@@ -5,6 +5,27 @@ detalle completo de cada pregunta resuelta. No se lee en los ciclos.
 
 ## Historial
 
+### Q-012 — Tareas en segundo plano, barra marquee y PushBox
+- **Tipo:** mejora
+- **Fecha:** 2026-11-23
+- **Qué se propone:** que las acciones largas no cuelguen la interfaz; mientras
+  haya trabajo, animar una barra marquee fina bajo todas las barras de acción y
+  sustituir el diálogo iOS por notificaciones nativas («PushBox») elegibles en
+  «Aspecto → PushBox».
+- **Respuesta del propietario (JesusQuijada34):** `[x] SÍ`  `[ ] NO`
+- **Decisión:** aprobada el 2026-11-25 (commit `bba72d6`) y confirmada en
+  **F-005** el 2026-11-26 (commit `73dcdcd`). El congelado original
+  (R-7c4a1e95) se corrigió en el ciclo 69 sin hilo de escritura. La barra
+  marquee global se aplicó en el ciclo 129 (R-2d8e6f14) y **PushBox** en el
+  ciclo 130: `lib/pushbox.py` expone `show_progress()` con la misma interfaz que
+  `IOSProgressDialog`, la preferencia `notification_style` (`ios`/`pushbox`)
+  vive en `data/pm.data` y se elige en «Aspecto», y
+  `lib/notificationSystem.py` permite actualizar título, mensaje y progreso en
+  vivo (`set_title`/`set_message`/`set_indeterminate`/`set_progress`).
+  Verificado con `tests/test_pushbox_notifications.py` (12 casos). Al probarlo
+  se corrigió además R-6f2b9d41 (filtro de eventos huérfano al cerrar el
+  diálogo iOS con el desenfoque de `leviathan_ui`).
+
 ### Q-039 — Cómo avisa del segundo arranque la instancia única (issue #25)
 - **Tipo:** mejora
 - **Fecha:** 2026-11-28

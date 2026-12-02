@@ -232,6 +232,21 @@ class IOSProgressDialog(QDialog):
         if overlay is not None:
             overlay.teardown()
         if self._blur_builder is not None:
+            # ``WipeWindow.apply()`` instala un filtro de eventos sobre este
+            # diálogo. Si se destruye el constructor sin retirar el filtro, el
+            # siguiente evento de pintura llama a un objeto C++ ya eliminado y
+            # Qt aborta el proceso (R-6f2b9d41).
+            try:
+                self.removeEventFilter(self._blur_builder)
+            except Exception:
+                pass
+            try:
+                # Sin padre, el objeto deja de pertenecer al diálogo: se
+                # destruye con su última referencia y no queda un
+                # ``DeferredDelete`` pendiente sobre un hijo ya eliminado.
+                self._blur_builder.setParent(None)
+            except Exception:
+                pass
             try:
                 self._blur_builder.deleteLater()
             except Exception:

@@ -1,10 +1,11 @@
 # Confirmaciones del propietario — Influent Package Maker
 
-- **Última revisión:** 2026-12-02 (centésimo vigésimo noveno ciclo; no hay
-  commits nuevos que toquen este archivo. Sigue vigente `ef3d70d`, que responde
-  **Q-041** con `[X, hazlo inteligente] SÍ`. No hay preguntas pendientes de
-  respuesta. Q-040 sigue anulada por instrucción del propietario: los bugs
-  reproducibles se publican sin confirmación)
+- **Última revisión:** 2026-12-02 (centésimo trigésimo ciclo; no hay
+  commits nuevos del propietario que toquen este archivo. Sigue vigente
+  `ef3d70d`, que responde **Q-041** con `[X, hazlo inteligente] SÍ`. No hay
+  preguntas pendientes de respuesta. **Q-012 quedó completa** en este ciclo y
+  pasa al Historial. Q-040 sigue anulada por instrucción del propietario: los
+  bugs reproducibles se publican sin confirmación)
 - **Último commit de `CONFIRM.MD` procesado:** `ef3d70d`
   (2026-12-01, autor `JesusQuijada34 <jesusquijada34.gh@gmail.com>`;
   `author.login = JesusQuijada34` verificado con la API de GitHub). El commit
@@ -21,13 +22,13 @@
   aprobación a medias por implementar (Q-037 —el rastreo de proyectos basado en
   los fields ya está en `main` desde el ciclo 109; falta el método de
   compilación, bloqueado sin la 3.2.6) más el backlog ya aprobado en ciclos
-  anteriores: Q-007/F-002, Q-008/F-003 (en parte), Q-011/F-004, Q-012/F-005
-  (marquee aplicado en el ciclo 129; queda PushBox), Q-013/F-006 (en parte), Q-020,
-  Q-023, Q-024, Q-025, Q-028, Q-031 y Q-041; Q-014 sigue aplazada por el
-  propietario.
-  Archivadas en el Historial: Q-001…Q-006, Q-009, Q-010, Q-015, Q-016, Q-017,
-  Q-018, Q-019, Q-021, Q-022, Q-026, Q-027, Q-029, Q-030, Q-032, Q-033, Q-034,
-  Q-035, Q-036, Q-038 y Q-039; 0 rechazadas.
+  anteriores: Q-007/F-002, Q-008/F-003 (en parte), Q-011/F-004,
+  Q-013/F-006 (en parte), Q-020, Q-023, Q-024, Q-025, Q-028, Q-031 y Q-041;
+  Q-014 sigue aplazada por el propietario. Q-012/F-005 quedó **completa** en el
+  ciclo 130 (marquee en el 129 y PushBox ahora) y pasa al Historial.
+  Archivadas en el Historial: Q-001…Q-006, Q-009, Q-010, Q-012, Q-015, Q-016,
+  Q-017, Q-018, Q-019, Q-021, Q-022, Q-026, Q-027, Q-029, Q-030, Q-032, Q-033,
+  Q-034, Q-035, Q-036, Q-038 y Q-039; 0 rechazadas.
 
 Cómo responder: marca exactamente una casilla por bloque (`[x] SÍ` o `[ ] NO`)
 con un commit normal (sin force push). Solo se aplican las respuestas cuyo
@@ -104,26 +105,6 @@ El propietario delegó la aprobación total al bot `owner-proxy` el 2026-12-02. 
   medio-alto. Detalle en `bugs.md` (R-6a1f8c23).
 - **Respuesta del propietario (JesusQuijada34):** `[x] SÍ`  `[ ] NO`
 - **Estado:** aprobada el 2026-11-25 (commit `bba72d6`) y confirmada en **F-004** el 2026-11-26 (commit `73dcdcd`). **Aplicada** en el ciclo 64 (commit `c346946`): arrastrar la titlebar maximizada restaura la ventana a su tamaño normal bajo el cursor y luego la mueve; un clic suelto no la desmaximiza. **Ciclo 65:** aplicado el límite de tres gestos (R-2f8b6a31): dos gestos maximizan o restauran y el tercero entra en pantalla completa, que ahora maximiza la ventana al entrar. Queda pendiente de verificación visual en Windows el ajuste a media pantalla (lo cubre el snap nativo del gestor de ventanas).
-
-### Q-012 — Tareas en segundo plano y barra marquee en las barras de acción
-- **Tipo:** mejora
-- **Fecha:** 2026-11-23
-- **Qué se propone:** que el guardado y las acciones largas trabajen en segundo
-  plano sin colgar la interfaz; mientras haya trabajo, oscurecer la ventana y
-  animar una barra marquee fina bajo todas las barras de acción (siempre
-  presente, inactiva hasta que haya una tarea). Las notificaciones nativas
-  sustituyen al diálogo iOS, elegible en «Aspecto → PushBox».
-- **Archivos/componentes afectados:** `lib/page_action_bar.py`,
-  `lib/settings_panel.py`, `lib/ios_progress_dialog.py`,
-  `lib/notificationSystem.py`, `lib/report.py`, `packagemaker.py`.
-- **Riesgo y efectos secundarios:** cambia el modelo de avisos y el ciclo de
-  guardado; escribir `pm.data` desde varios hilos puede provocar carreras.
-  Riesgo alto. (La parte de rendimiento que ya era un bug está corregida:
-  R-9e2b4d17.)
-- **Respuesta del propietario (JesusQuijada34):** `[x] SÍ`  `[ ] NO`
-- **Estado:** aprobada el 2026-11-25 (commit `bba72d6`) y confirmada en **F-005** el 2026-11-26 (commit `73dcdcd`). El congelado que la motivaba (R-7c4a1e95) está corregido en el ciclo 69 sin hilo de escritura: `set_qss()` ya no reinstala hojas idénticas y el guardado baja de ~120 ms a ~5 ms. Quedan pendientes la barra marquee permanente y las notificaciones nativas (PushBox); el alcance restante se confirma en **Q-033**.
-- **Nota del ciclo 99 (Q-033 aplicada):** la parte de rendimiento queda cubierta **sin** hilo de escritura (R-7c4a1e95); del alcance de Q-012 sólo siguen pendientes la barra marquee permanente y las notificaciones nativas (PushBox).
-- **Nota del ciclo 129:** la barra marquee ya está aplicada (R-2d8e6f14). El estado de trabajo es global: empaquetar y autoactualizarse por git la encienden, y al cambiar de página la barra nueva hereda el estado. Queda pendiente **PushBox**.
 
 ### Q-013 — Actualizaciones silenciosas de parches de seguridad
 - **Tipo:** cambio de engine
@@ -391,7 +372,7 @@ implementen tal como se describen. Sin esta marca no se modifica el engine.
 - **Riesgo:** alto; escritura concurrente de `pm.data` y cambio del modelo de
   avisos.
 - **Respuesta del propietario (JesusQuijada34):** `[x] SÍ`  `[ ] NO`
-- **Estado:** confirmación final aprobada el 2026-11-26 (commit `73dcdcd`). Barra marquee aplicada en el ciclo 129 (R-2d8e6f14); queda pendiente PushBox.
+- **Estado:** confirmación final aprobada el 2026-11-26 (commit `73dcdcd`). Barra marquee aplicada en el ciclo 129 (R-2d8e6f14) y PushBox en el ciclo 130 (Q-012 completa).
 
 ### F-006 — Q-013: actualizaciones silenciosas de parches de seguridad
 
@@ -420,6 +401,7 @@ El detalle completo de las preguntas resueltas está en
 
 | ID | Título | Decisión |
 |---|---|---|
+| Q-012 | Tareas en segundo plano, barra marquee y PushBox | aprobada el 2026-11-25 (commit `bba72d6`) y confirmada en **F-005** (commit `73dcdcd`); **completada** el 2026-12-02 en los ciclos 129-130: marquee global (R-2d8e6f14) y PushBox (preferencia `notification_style`, aviso flotante no modal y actualización en vivo). |
 | Q-039 | Cómo avisa del segundo arranque la instancia única (issue #25) | aprobada con la **opción B** el 2026-11-29 (commit `501e5e0`, |
 | Q-036 | Q-026: ¿se invierte también la superficie y el texto de las pestañas? | aprobada con la **opción A** el 2026-11-29 (commit `501e5e0`, autoría verificada con la API de GitHub) e **implementada** el 2026-11-30 en el ciclo 101 (commit `b73bb3... |
 | Q-026 | Sidebar translúcido y colores de pestañas por tema | aprobada el 2026-11-26 (commit `73dcdcd`, autoría verificada) y |

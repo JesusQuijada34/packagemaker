@@ -358,7 +358,7 @@ from lib.splash_window import IntegratedSplash
 from lib.startup_timing import SplashWaiter, StartupTimeline, minimum_splash_seconds
 from lib.window_manager_bridge import install_window_manager_bridges
 from lib.immersive_titlebar import install_immersive_titlebar
-from lib.ios_progress_dialog import show_ios_progress
+from lib.pushbox import normalize_style, show_progress
 from lib.alert_dialog import AlertDialog
 from lib.report import Reporter, classify_build_message
 # Los avisos usan el diálogo temático propio (blanco/negro, botones verticales
@@ -2259,8 +2259,8 @@ class PackageTodoGUI(QMainWindow):
             reporter.notify(text)
 
     def open_create_project_dialog(self):
-        """Abre el diálogo iOS de creación y ejecuta la verificación/creación."""
-        dialog = show_ios_progress(
+        """Abre el aviso de progreso y ejecuta la verificación/creación."""
+        dialog = show_progress(
             self,
             tr("create.progress_title"),
             tr("create.progress_checking"),
@@ -3136,7 +3136,7 @@ class PackageTodoGUI(QMainWindow):
             "notifications_enabled", "touch_mode", "ui_font_family",
             "auto_report_errors", "telemetry_enabled", "telemetry_endpoint",
             "network_mode", "custom_accent_color", "display_mode",
-            "patch_check_enabled",
+            "patch_check_enabled", "notification_style",
         )}
         user["base_dir"] = user.get("base_dir") or BASE_DIR
         user["fluthin_apps"] = user.get("fluthin_apps") or Fluthin_APPS
@@ -3160,6 +3160,7 @@ class PackageTodoGUI(QMainWindow):
         self.conf_fluthin_dir = widgets["conf_fluthin_dir"]
         self.conf_auto_translate = widgets["conf_auto_translate"]
         self.conf_ui_density = widgets["conf_ui_density"]
+        self.conf_notification_style = widgets["conf_notification_style"]
         self.conf_sidebar_accent_slider = widgets["conf_sidebar_accent_slider"]
         self.conf_card_opacity_slider = widgets["conf_card_opacity_slider"]
         self.conf_notifications = widgets["conf_notifications"]
@@ -3396,6 +3397,11 @@ class PackageTodoGUI(QMainWindow):
                 idx_den = self.conf_ui_density.findData(str(user.get("ui_density") or "normal"))
                 if idx_den >= 0:
                     self.conf_ui_density.setCurrentIndex(idx_den)
+                idx_pushbox = self.conf_notification_style.findData(
+                    normalize_style(store.get_user("notification_style", "ios"))
+                )
+                if idx_pushbox >= 0:
+                    self.conf_notification_style.setCurrentIndex(idx_pushbox)
                 self.conf_notifications.setChecked(bool(user.get("notifications_enabled", False)))
                 self.conf_telemetry.setChecked(
                     bool(store.get_user("auto_report_errors", True))
@@ -3466,6 +3472,7 @@ class PackageTodoGUI(QMainWindow):
         """Ajustes de usuario leídos del panel de tarjetas."""
         return {
             "ui_density": self.conf_ui_density.currentData(),
+            "notification_style": self.conf_notification_style.currentData(),
             "sidebar_accent_width": int(self.conf_sidebar_accent_slider.value()),
             "card_opacity": round(self.conf_card_opacity_slider.value() / 100.0, 3),
             "touch_mode": bool(self.conf_touch_mode.isChecked()),

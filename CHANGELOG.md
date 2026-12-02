@@ -1,3 +1,44 @@
+## 2026-12-02 — PushBox sustituye al diálogo iOS en las tareas largas (Q-012/F-005) y el diálogo cierra sin abortar Qt (R-6f2b9d41)
+
+Mejora aprobada en Q-012. No cambia el motor, el formato del paquete ni el
+método de compilación.
+
+- **Qué pasaba.** Q-012 pedía que las tareas largas no bloquearan la ventana con
+  el diálogo iOS. La barra marquee ya acompañaba al trabajo (ciclo 129), pero el
+  aviso seguía siendo modal y no existía forma de elegir otro canal. Al probar la
+  alternativa se descubrió que cerrar el diálogo iOS con `leviathan_ui`
+  instalado abortaba el proceso.
+- **Causa raíz.** (1) `_create_progress_dialog()` llamaba siempre a
+  `show_ios_progress()`; no había preferencia ni notificación actualizable en
+  vivo. (2) `IOSProgressDialog._teardown()` destruía el `WipeWindow` del
+  desenfoque con `deleteLater()` sin retirar el filtro de eventos que `apply()`
+  instala sobre el diálogo: el siguiente evento de pintura llamaba a un objeto
+  C++ eliminado y Qt abortaba el proceso (R-6f2b9d41).
+- **Solución.** `lib/pushbox.py` centraliza `current_style()` y `show_progress()`
+  con un adaptador `PushBoxProgress` que expone la misma API que el diálogo
+  (`set_title`, `set_message`, `set_indeterminate`, `set_progress`, `finish`).
+  La preferencia `notification_style` (`ios` por defecto, `pushbox`) se guarda
+  en `data/pm.data` y se elige en Configuración → Apariencia → «Avisos de
+  progreso». `NotificationWidget` permite actualizar título, mensaje y pasar de
+  marquee a progreso real. `_teardown()` retira el filtro, desvincula el
+  constructor del desenfoque y lo destruye, así que el diálogo iOS deja de
+  dejar un filtro huérfano.
+- **Archivos.** `lib/pushbox.py` (nuevo), `lib/notificationSystem.py`,
+  `lib/pm_data.py`, `lib/settings_panel.py`, `lib/ios_progress_dialog.py`,
+  `packagemaker.py`, `tools/translations_pushbox.py`,
+  `tools/generate_lang_files.py`, `lang/*.json`,
+  `tests/test_pushbox_notifications.py`,
+  `tests/test_ios_progress_dialog_teardown.py` y
+  `tests/test_i18n_curated.py`.
+- **Verificación.** 12 casos nuevos: la preferencia cae al diálogo iOS ante
+  valores desconocidos, el despachador devuelve cada estilo, la notificación
+  pasa de marquee a progreso real, la tarjeta de Apariencia refleja y guarda la
+  elección, y el cierre del diálogo retira el filtro del desenfoque antes de
+  destruirlo. Suite completa (1783 pasan, 1 omitida, 64 subtests) y
+  `pyflakes`/`py_compile` limpios.
+- **Aprobado por.** Q-012 (F-005) del propietario; cierra el alcance restante de
+  Q-012, que pasa al Historial de `CONFIRM.MD`.
+
 ## 2026-12-02 — El marquee de la barra de acciones acompaña al trabajo real (Q-012, R-2d8e6f14)
 
 Mejora de interfaz aprobada en Q-012. No cambia el motor, el formato del

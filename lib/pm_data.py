@@ -45,6 +45,9 @@ DEFAULT_USER: Dict[str, Any] = {
     "interface_color": "#0d1117",
     "auto_color": True,
     "notifications_enabled": False,
+    # Aviso de progreso de tareas largas (Q-012): «ios» usa el diálogo modal;
+    # «pushbox» usa la notificación flotante no modal.
+    "notification_style": "ios",
     "auto_report_errors": True,
     "default_editor": "",
     "custom_accent_color": _DEFAULT_ACCENT,

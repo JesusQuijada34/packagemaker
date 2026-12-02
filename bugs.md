@@ -1,6 +1,6 @@
 # Cola de bugs y reportes — Influent Package Maker
 
-Última actualización: 2026-12-02 (ciclo 129: la barra marquee de las
+Última actualización: 2026-12-02 (ciclo 130: **Q-012/F-005 queda completa** —PushBox ya es una preferencia de «Aspecto» y sustituye al diálogo iOS en la creación de proyectos, sin bloquear la ventana—; al probarla se reprodujo y corrigió **R-6f2b9d41**, el cierre del diálogo iOS con el desenfoque de `leviathan_ui` abortaba Qt por un filtro de eventos huérfano. En el ciclo 129, la barra marquee de las
 acciones ya acompaña al empaquetado y a la autoactualización por git
 —Q-012/F-005, **R-2d8e6f14**—; en el ciclo 128, **R-7f4a2c63** quedó corregido y
 archivado —el tramo `ventana_pagina_inicial` del ciclo 127 no tenía etiqueta en
@@ -150,7 +150,6 @@ bloque `Q-xxx` de `CONFIRM.MD`; aquí queda el índice.
 |---|---|---|---|---|
 | 3 | Q-007 / F-002 | Reorganización de `lib/` y renombrado a GlassCube | Aprobado; pendiente | alto |
 | 4 | Q-008 / F-003 (R-4f8a2c60) | Coreografía de splash y ventanas | Aprobado en parte; pendiente | medio-alto |
-| 8 | Q-012 / F-005 | Tareas en segundo plano y barra marquee | Aprobado en parte: marquee aplicado (ciclo 129, R-2d8e6f14); queda PushBox | alto |
 | 9 | Q-013 / F-006 | Actualizaciones silenciosas de parches | **Aplicada en parte** (etapa 1: vigilancia y aviso, ciclo 79); falta descargar y aplicar el parche | alto |
 | 10 | Q-014 | Eventos del sidebar y temas de temporada | Aprobado, pero **aplazado por el propietario** hasta tener un release estable sin reportes | medio |
 | 15 | Q-020 | Traducción completa al cambiar de idioma | Aprobado; aplicado en parte (ciclo 114: páginas de detalle de Configuración y sus rótulos de sección) | medio-alto |

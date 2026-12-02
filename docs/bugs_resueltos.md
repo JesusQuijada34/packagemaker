@@ -4,10 +4,11 @@
 corrección vive en `CHANGELOG.md` y en el issue correspondiente. Este archivo
 es histórico: no se lee en los ciclos de mantenimiento.
 
-**232 entradas resueltas.**
+**233 entradas resueltas.**
 
 | ID | Título | Usuario | Fecha | Prioridad | Commit |
 |---|---|---|---|---|---|
+| R-6f2b9d41 | Cerrar el diálogo de progreso iOS con el desenfoque de `leviathan_ui` dejaba un filtro de eventos huérfano y Qt abortaba el proceso | auditoría interna de mantenimiento (ciclo 130), al probar PushBox (Q-012) | 2026-12-02 | Media. | ciclo 130. |
 | R-7f4a2c63 | El tramo `ventana_pagina_inicial` del reporte `StartupLag` no tenía etiqueta en ningún catálogo (issue #37) | auditoría interna de mantenimiento (ciclo 128), al revisar el desglose del arranque | 2026-12-02 | Baja. | ciclo 128. |
 | R-3c8e1a57 | El desglose de «ventana» no separaba armazón, primera página, barra de estado, personalización ni cierre; el tema re-pulía barras idénticas (issue #37) | auditoría interna de mantenimiento (ciclo 128), al revisar el desglose del arranque | 2026-12-02 | Media. | ciclo 128. |
 | R-6b4c2e19 | El actualizador no aplicaba los commits nuevos: avisaba del parche pero no existía ninguna vía que lo instalara (issue #39, Q-041 vía git) | JesusQuijada34 (issue #39, reporte desde la aplicación) | 2026-12-02 | Alta. | ciclo 126. |

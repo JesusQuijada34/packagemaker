@@ -122,6 +122,8 @@ _IDENTICAL_BY_DESIGN = {
     "cli.err_generic",
     # «MIME» es un acrónimo y la etiqueta se escribe igual en todos los idiomas.
     "cli.shell_info_mime",
+    # PushBox es el nombre propio del sistema de notificaciones (Q-012).
+    "config.pushbox_native",
 }
 
 _NON_ENGLISH = ["fr", "de", "it", "pt", "nl", "pl", "tr", "ru", "ja", "ko", "zh", "ar"]

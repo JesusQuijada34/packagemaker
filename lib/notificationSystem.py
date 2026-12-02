@@ -168,6 +168,7 @@ class NotificationWidget(QWidget):
     def _setup_ui(self):
         """Configurar UI con estilo Windows 11"""
         colors = self.COLORS.get(self.data.notification_type, self.COLORS["info"])
+        self.progress_bar = None
         
         # Container principal con bordes redondeados
         self.container = QFrame(self)
@@ -218,6 +219,7 @@ class NotificationWidget(QWidget):
         """)
         title_label.setWordWrap(False)
         content_layout.addWidget(title_label)
+        self.title_label = title_label
         
         # Mensaje
         msg_label = QLabel(self.data.message)
@@ -232,6 +234,7 @@ class NotificationWidget(QWidget):
         msg_label.setWordWrap(True)
         msg_label.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
         content_layout.addWidget(msg_label)
+        self.message_label = msg_label
         
         # Barra de progreso/marquee
         if self.data.show_progress:
@@ -304,6 +307,32 @@ class NotificationWidget(QWidget):
         if self.data.clickable or self.data.on_click:
             self.container.setCursor(Qt.CursorShape.PointingHandCursor)
             
+    def set_title(self, text: str) -> None:
+        """Actualiza el título de una notificación ya visible."""
+        self.data.title = text
+        self.title_label.setText(text)
+
+    def set_message(self, text: str) -> None:
+        """Actualiza el mensaje de una notificación ya visible."""
+        self.data.message = text
+        self.message_label.setText(text)
+
+    def set_indeterminate(self, enabled: bool = True) -> None:
+        """Pone la barra en marquee (``True``) o en progreso real (``False``)."""
+        if self.progress_bar is None:
+            return
+        if enabled:
+            self.progress_bar.setRange(0, 0)
+        else:
+            self.progress_bar.setRange(0, 100)
+
+    def set_progress(self, value: int, maximum: int = 100) -> None:
+        """Reporta progreso real y sale del modo marquee."""
+        if self.progress_bar is None:
+            return
+        self.progress_bar.setMaximum(max(1, int(maximum)))
+        self.progress_bar.setValue(int(value))
+
     def _create_action_button(self, action: NotificationAction, colors: Dict[str, str]) -> QPushButton:
         """Crear boton de accion estilizado"""
         btn = QPushButton(action.text)
