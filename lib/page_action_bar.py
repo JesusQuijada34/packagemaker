@@ -34,6 +34,11 @@ from lib.design_tokens import (
     TEXT_DIM,
     BUTTON_HEIGHT,
     FONT_STACK,
+    LIGHT_BORDER,
+    LIGHT_SURFACE_HOVER,
+    LIGHT_SURFACE_PRESSED,
+    LIGHT_TEXT,
+    LIGHT_TEXT_DIM,
     SURFACE,
     SURFACE_HOVER,
     SURFACE_PRESSED,
@@ -44,9 +49,11 @@ from lib.design_tokens import (
     destructive_button_qss,
     primary_button_qss,
     secondary_button_qss,
+    theme_is_dark,
 )
 from lib.activity_bar import ActivityBar
 from lib.hover_animation import enable_hover_fade
+from lib.fluent_theme import apply_widget_style
 
 
 ACCENT_COLOR = active_accent()
@@ -66,7 +73,9 @@ BAR_HEIGHT = 48
 BUTTON_MIN_WIDTH = 96
 TITLE_FONT_PX = TITLE_SIZE
 
-# Colores macOS translúcidos.
+# Colores macOS translúcidos. Las constantes conservan la variante oscura para
+# los consumidores que las consultan; el tema real lo resuelve cada constructor
+# en el momento de aplicarlo.
 STYLE_PRIMARY = primary_button_qss(ACCENT_COLOR)
 STYLE_SECONDARY = secondary_button_qss(ACCENT_COLOR)
 STYLE_DESTRUCTIVE = destructive_button_qss()
@@ -74,6 +83,85 @@ STYLE_TITLE = (
     f"color:#f5f7fb;font-size:{TITLE_FONT_PX}px;font-weight:600;"
     f"background:transparent;font-family:{FONT_STACK};"
 )
+
+
+def _bar_qss(dark: "bool | None" = None) -> str:
+    """Fondo de la barra: gris sólido en claro, cristal en oscuro."""
+    dark = theme_is_dark() if dark is None else bool(dark)
+    bg = "rgba(255,255,255,0.04)" if dark else LIGHT_SURFACE_HOVER
+    border = "rgba(255,255,255,0.07)" if dark else LIGHT_BORDER
+    return (
+        "QWidget#PageActionBar{"
+        f"background:{bg};border:1px solid {border};"
+        f"border-radius:{WINDOW_RADIUS}px;}}"
+    )
+
+
+def _title_qss(dark: "bool | None" = None) -> str:
+    dark = theme_is_dark() if dark is None else bool(dark)
+    color = "#f5f7fb" if dark else LIGHT_TEXT
+    return (
+        f"color:{color};font-size:{TITLE_FONT_PX}px;font-weight:600;"
+        f"background:transparent;font-family:{FONT_STACK};"
+    )
+
+
+def _subtitle_qss(dark: "bool | None" = None) -> str:
+    dark = theme_is_dark() if dark is None else bool(dark)
+    color = TEXT_DIM if dark else LIGHT_TEXT_DIM
+    return (
+        f"color:{color};font-size:12px;background:transparent;"
+        f"font-family:{FONT_STACK};padding:0 2px;"
+    )
+
+
+def _button_qss(kind: str, accent: str, dark: bool) -> str:
+    if kind == "primary":
+        return primary_button_qss(accent)
+    if kind == "destructive":
+        return destructive_button_qss()
+    return secondary_button_qss(accent, dark)
+
+
+def _apply_button_theme(btn, accent: str, dark: bool) -> None:
+    kind = getattr(btn, "_pm_action_kind", "secondary")
+    btn.setStyleSheet(_button_qss(kind, accent, dark))
+    if hasattr(btn, "set_dark"):
+        try:
+            btn.set_dark(dark)
+        except Exception:
+            pass
+
+
+_BARS: "list" = []
+
+
+def apply_theme(dark: bool, accent: str = "") -> None:
+    """Repinta todas las barras de acción construidas para el tema dado."""
+    accent = accent or active_accent()
+    alive = []
+    for bar in _BARS:
+        try:
+            if bar is None:
+                continue
+            _apply_bar_theme(bar, accent, dark)
+            alive.append(bar)
+        except RuntimeError:
+            # El widget C++ ya fue destruido.
+            continue
+    _BARS[:] = alive
+
+
+def _apply_bar_theme(bar, accent: str, dark: bool) -> None:
+    bar.setStyleSheet(_bar_qss(dark))
+    title = getattr(bar, "title_label", None)
+    if title is not None:
+        title.setStyleSheet(_title_qss(dark))
+    subtitle = getattr(bar, "subtitle_label", None)
+    if subtitle is not None:
+        subtitle.setStyleSheet(_subtitle_qss(dark))
+    for btn in getattr(bar, "_pm_action_buttons", ()):
+        _apply_button_theme(btn, accent, dark)
 
 
 def make_action_button(text: str, kind: str = "primary", icon=None) -> "QPushButton":
@@ -87,12 +175,8 @@ def make_action_button(text: str, kind: str = "primary", icon=None) -> "QPushBut
     btn.setFocusPolicy(Qt.FocusPolicy.NoFocus)
     btn.setFixedHeight(BUTTON_HEIGHT)
     btn.setMinimumWidth(BUTTON_MIN_WIDTH)
-    style = {
-        "primary": STYLE_PRIMARY,
-        "secondary": STYLE_SECONDARY,
-        "destructive": STYLE_DESTRUCTIVE,
-    }.get(kind, STYLE_SECONDARY)
-    btn.setStyleSheet(style)
+    btn._pm_action_kind = kind if kind in ("primary", "secondary", "destructive") else "secondary"
+    btn.setStyleSheet(_button_qss(btn._pm_action_kind, ACCENT_COLOR, theme_is_dark()))
     if icon is not None:
         try:
             btn.setIcon(icon)
@@ -102,6 +186,20 @@ def make_action_button(text: str, kind: str = "primary", icon=None) -> "QPushBut
     return btn
 
 
+def _icon_button_qss(size: int, dark: "bool | None" = None) -> str:
+    dark = theme_is_dark() if dark is None else bool(dark)
+    surface = SURFACE if dark else LIGHT_SURFACE_HOVER
+    hover = SURFACE_HOVER if dark else LIGHT_SURFACE_PRESSED
+    pressed = SURFACE_PRESSED if dark else LIGHT_BORDER
+    border = BORDER if dark else LIGHT_BORDER
+    return (
+        f"QPushButton{{background:{surface};border:1px solid {border};"
+        f"border-radius:{size // 2}px;}}"
+        f"QPushButton:hover{{background:{hover};}}"
+        f"QPushButton:pressed{{background:{pressed};}}"
+    )
+
+
 def make_icon_button(icon, tooltip: str = "", size: int = 34) -> "QPushButton":
     """Botón circular que sólo muestra un icono (redes sociales, acciones)."""
     btn = QPushButton()
@@ -109,37 +207,16 @@ def make_icon_button(icon, tooltip: str = "", size: int = 34) -> "QPushButton":
     btn.setFocusPolicy(Qt.FocusPolicy.NoFocus)
     btn.setFixedSize(size, size)
     btn.setToolTip(tooltip or "")
-    btn.setStyleSheet(
-        f"QPushButton{{background:{SURFACE};border:1px solid {BORDER};"
-        f"border-radius:{size // 2}px;}}"
-        f"QPushButton:hover{{background:{SURFACE_HOVER};}}"
-        f"QPushButton:pressed{{background:{SURFACE_PRESSED};}}"
-    )
+    apply_widget_style(btn, _icon_button_qss, size)
     if icon is not None:
         try:
             btn.setIcon(icon)
         except Exception:
             pass
-    enable_hover_fade(btn, SURFACE_HOVER)
+    enable_hover_fade(
+        btn, SURFACE_HOVER if theme_is_dark() else LIGHT_SURFACE_PRESSED
+    )
     return btn
-
-
-def _apply_bar_shadow(bar) -> None:
-    """Sombra suave bajo la barra superior (relieve del cristal, Fase 3.2)."""
-    if not PYQT6_AVAILABLE:
-        return
-    try:
-        from lib.settings_cards import apply_soft_shadow
-
-        apply_soft_shadow(bar, blur=18, offset=4, alpha=90)
-    except Exception:
-        pass
-
-
-SUBTITLE_STYLE = (
-    f"color:{TEXT_DIM};font-size:12px;background:transparent;"
-    f"font-family:{FONT_STACK};padding:0 2px;"
-)
 
 
 _BOLD = re.compile(r"\*\*(.+?)\*\*")
@@ -183,34 +260,37 @@ def install_page_action_bar(
     expone además ``subtitle_label`` para la descripción de la página, que se
     dibuja debajo del título y fuera del recuadro de la barra.
     """
+    dark = theme_is_dark()
+    accent = active_accent()
     bar = QWidget()
     bar.setObjectName("PageActionBar")
     bar.setFixedHeight(BAR_HEIGHT)
     bar.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
-    bar.setStyleSheet(
-        f"QWidget#PageActionBar{{background:rgba(255,255,255,0.04);"
-        f"border:1px solid rgba(255,255,255,0.07);border-radius:{WINDOW_RADIUS}px;}}"
-    )
-    _apply_bar_shadow(bar)
+    apply_widget_style(bar, _bar_qss)
+    _BARS.append(bar)
 
     row = QHBoxLayout(bar)
     row.setContentsMargins(16, 0, 12, 0)
     row.setSpacing(8)
 
     title_lbl = QLabel(title)
-    title_lbl.setStyleSheet(STYLE_TITLE)
+    apply_widget_style(title_lbl, _title_qss)
     row.addWidget(title_lbl)
     row.addStretch()
 
     for btn in buttons:
         row.addWidget(btn)
+    bar._pm_action_buttons = tuple(buttons)
+    for btn in buttons:
+        _apply_button_theme(btn, accent, dark)
 
     subtitle = QLabel("")
     subtitle.setObjectName("PageActionSubtitle")
     subtitle.setWordWrap(True)
-    subtitle.setStyleSheet(SUBTITLE_STYLE)
+    apply_widget_style(subtitle, _subtitle_qss)
     subtitle.setVisible(False)
     bar.subtitle_label = subtitle
+    bar.title_label = title_lbl
 
     activity = ActivityBar(bar)
     activity.setObjectName("PageActivityBar")

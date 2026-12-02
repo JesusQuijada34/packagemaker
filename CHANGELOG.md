@@ -1,3 +1,42 @@
+## 2026-12-02 — El tema claro deja de pintar campos y barras en oscuro (issue #34, R-7c4b1e92)
+
+Corrección de tema (UI). No cambia el motor, el formato del paquete ni el método
+de compilación.
+
+- **Qué pasaba.** En tema claro los campos de configuración y el campo de autor
+  del proyecto se veían negros, la barra de acciones de las páginas quedaba
+  transparente sobre el fondo claro, su título seguía en blanco, el texto de
+  Ayuda/Perfil se lavaba sobre blanco y algunos botones con icono se quedaban
+  sin icono visible. Los botones de la barra también eran más pequeños de lo
+  que corresponde a una barra de acciones.
+- **Causa raíz.** Cuatro capas distintas: `PageActionBar` no tenía fondo
+  declarado con selector propio (el blanco translúcido se perdía sobre la
+  página clara) y sus rótulos usaban colores claros fijos;
+  `conf_field_stylesheet()` pasaba siempre `SURFACE`/`TEXT` oscuros a los
+  campos de Configuración; la regla `:disabled` de `qlineedit.qss` fijaba
+  `#242426` para todos los temas (el autor es un campo deshabilitado); y
+  Ayuda/Perfil usaban `TEXT_DIM`/`TEXT_SOFT` del tema oscuro. La hoja del
+  `QStackedWidget` también se aplicaba sin selector.
+- **Solución.** `PageActionBar` pinta `#F2F2F7` con borde `#D1D1D6` en claro y
+  conserva el cristal oscuro en oscuro; título `#1F2937` y subtítulo `#6B7280`
+  en claro. La hoja del stack queda acotada a `QStackedWidget`, los campos
+  piden sus colores a `input_qss`/`conf_field_stylesheet(dark=…)`, el fondo
+  deshabilitado sale de `DISABLED_BG` (claro `#E5E5EA`), Ayuda/Perfil usan
+  `LIGHT_TEXT*`, los iconos de botón se pintan con el gris de la sidebar y los
+  botones de acción tienen mínimo 96×34. Todos los controles comparten los
+  tokens y los QSS de `source/qss/`.
+- **Archivos.** `lib/design_tokens.py`, `lib/fluent_theme.py`,
+  `lib/page_action_bar.py`, `lib/settings_cards.py`, `lib/settings_panel.py`,
+  `lib/help_page.py`, `lib/profile_page.py`, `lib/report_page.py`,
+  `lib/aide_page.py`, `lib/app_icons.py`, `packagemaker.py`,
+  `source/qss/qframe.qss`, `source/qss/qlabel.qss`,
+  `source/qss/qlineedit.qss` y `tests/test_light_theme_controls.py`.
+- **Verificación.** `tests/test_light_theme_controls.py` (6 casos) falla en el
+  commit anterior —los campos claros, la barra gris, los textos y el pintado
+  blanco del input dentro del stack— y pasa con la corrección. Suite completa
+  en verde (1732 pasan, 1 omitida y 64 subtests), `pyflakes` limpio y
+  `py_compile` correcto. Barrido offscreen de las ocho páginas en claro.
+
 ## 2026-12-02 — La familia .mexf/.asksome del CLI responde en el idioma elegido (issue #14, R-9f3c1d58)
 
 Mejora de traducciones (Q-020). No cambia el motor, el formato del paquete ni el

@@ -8,7 +8,7 @@ idioma elegido, y los informes de compiladores y motores traducen el estado
 «no instalado» y las notas de los motores. Sigue pendiente **R-9f3c1d58** sólo
 por las descripciones de `--help`, y **R-7e3a1b95** sigue bloqueado a la espera
 de la captura del arranque en Windows. El seguimiento de **R-6d1e4a83**,
-**R-4f9c2b71** y **R-2c7d9f41** vive en `docs/bugs_en_observacion.md`.)
+**R-4f9c2b71** y **R-2c7d9f41** vive en `docs/bugs_en_observacion.md`.) En el ciclo 125 se corrigió y archivó **R-7c4b1e92** (issue #34, tema claro); no queda nada nuevo en la cola.
 Fuente: [issue #4 — Backlog de Reportes Técnicos](https://github.com/JesusQuijada34/packagemaker/issues/4),
 [issue #11](https://github.com/JesusQuijada34/packagemaker/issues/11),
 [issue #13](https://github.com/JesusQuijada34/packagemaker/issues/13),
