@@ -4,12 +4,12 @@
   haya cambios, **autoaprobación `owner-proxy`** para bugs, mejoras y cambios de
   engine compatibles/reversibles/probados, y **changelog obligatorio** antes de
   purgar un bug de `bugs.md`.
-- `bugs.md` queda solo con pendientes (8,5 KB): se retiraron los resúmenes
+- `bugs.md` queda solo con pendientes (12,7 KB tras integrar el ciclo 125): se retiraron los resúmenes
   históricos y las filas de engine ya aplicadas.
-- `docs/bugs_resueltos.md` pasa de 108 KB a 42 KB: índice de 223 entradas sin
+- `docs/bugs_resueltos.md` pasa de 108 KB a 41 KB: índice de 227 entradas sin
   la columna de solución; el detalle vive en `CHANGELOG.md`.
 - `docs/ciclos_mantenimiento.md` se mueve a `docs/archive/`.
-- `CONFIRM.MD` pasa de 65 KB a 33 KB: el historial completo se mueve a
+- `CONFIRM.MD` pasa de 65 KB a 34 KB: el historial completo se mueve a
   `docs/archive/confirm_history.md` y queda una tabla resumen.
 - La skill `owner-proxy` documenta la autoaprobación y sus restricciones.
 
@@ -2943,7 +2943,7 @@ Reportado por JesusQuijada34 en el issue #16 («error de gui») y en el issue #1
   (R-d23039c0, R-5d8e2a41 y R-4c8e1f27, todas del ciclo 25) y se indexan en
   `docs/bugs_resueltos.md` (162 → 166 entradas).
 - La bitácora de ciclos que vivía al final de `bugs.md` se traslada completa a
-  `docs/ciclos_mantenimiento.md`; `bugs.md` pasa de 87 KB a 40 KB y queda sólo
+  `docs/archive/ciclos_mantenimiento.md`; `bugs.md` pasa de 87 KB a 40 KB y queda sólo
   con lo pendiente, lo aprobado sin implementar y la tabla `En observación`.
 - **Issues #15 y #16:** se documenta la causa raíz real y la verificación. El
   issue #16 queda cerrado; el #15 sigue abierto por el splash dentro de la
