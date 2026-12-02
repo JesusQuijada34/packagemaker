@@ -54,9 +54,11 @@ from lib.design_tokens import (
     TEXT,
     TEXT_DIM,
     active_accent,
+    checkbox_qss,
     scrollbar_qss,
     with_alpha,
 )
+from lib.fluent_theme import apply_widget_style
 from lib.i18n import tr
 
 
@@ -259,6 +261,7 @@ class AidePage(QWidget):
 
         actions = QHBoxLayout()
         self.context_check = QCheckBox(_t("aide.attach_context"))
+        apply_widget_style(self.context_check, checkbox_qss)
         self.context_check.setChecked(bool(self._settings.get("send_context")))
         self.context_check.toggled.connect(self._on_context_toggled)
         actions.addWidget(self.context_check)

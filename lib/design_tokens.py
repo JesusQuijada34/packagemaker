@@ -46,14 +46,6 @@ SIDEBAR_BG_SOLID = "#282828"                    # respaldo sin blur
 SIDEBAR_BORDER_DARK = "#FFFFFF"
 SIDEBAR_BORDER_LIGHT = "#D1D1D6"
 
-# Superficie de la barra de acciones de cada página. En el tema claro el
-# blanco translúcido del cristal dejaba la barra invisible y el título blanco
-# ilegible (issue #34): allí se pinta un gris opaco y el título en negro.
-ACTION_BAR_BG = "rgba(255, 255, 255, 0.04)"
-ACTION_BAR_BORDER = "rgba(255, 255, 255, 0.07)"
-ACTION_BAR_BG_LIGHT = "rgba(15, 23, 42, 0.06)"
-ACTION_BAR_BORDER_LIGHT = "rgba(15, 23, 42, 0.10)"
-
 TITLEBAR_BG = "rgba(40, 40, 40, 0.85)"
 CONTENT_BG = "rgba(28, 28, 30, 0.82)"
 # Q-036 A (R-2f9b7c14): la superficie del contenido también se invierte con el
@@ -85,6 +77,42 @@ SIDEBAR_TEXT_SELECTED_DARK = SIDEBAR_TEXT_GRAY
 
 TEXT_LIGHT = "#000000"
 TEXT_MUTED_LIGHT = "#000000"
+
+# --- Paleta clara para controles -------------------------------------------
+# Los widgets que aplican QSS local (inputs, tarjetas, botones secundarios,
+# etiquetas de formulario) deben elegir estos valores cuando el tema es claro.
+# Antes los constructores QSS no tenían variante clara y el estilo local
+# ——que gana al de la hoja raíz—— dejaba cajas y textos oscuros sobre el fondo
+# blanco (issue #34).
+LIGHT_SURFACE = "#FFFFFF"
+LIGHT_SURFACE_HOVER = "#F2F2F7"
+LIGHT_SURFACE_PRESSED = "#E5E5EA"
+LIGHT_BORDER = "#D1D1D6"
+LIGHT_TEXT = "#1F2937"
+LIGHT_TEXT_MUTED = "#4B5563"
+LIGHT_TEXT_DIM = "#6B7280"
+LIGHT_TEXT_FAINT = "#9CA3AF"
+
+# Tema vigente para los constructores que no reciben ``dark`` explícito. Lo
+# fija ``fluent_theme.set_theme_dark`` desde ``apply_theme`` antes de construir
+# las páginas, de modo que un widget creado después de un cambio de tema nace
+# ya con la paleta correcta.
+_THEME_DARK = True
+
+
+def set_theme_dark(dark: bool) -> None:
+    """Fija el tema que usan los constructores QSS por defecto."""
+    global _THEME_DARK
+    _THEME_DARK = bool(dark)
+
+
+def theme_is_dark() -> bool:
+    """Devuelve ``True`` si el tema vigente es oscuro."""
+    return _THEME_DARK
+
+
+def _resolve_dark(dark: "bool | None") -> bool:
+    return _THEME_DARK if dark is None else bool(dark)
 
 DANGER = "#FF453A"
 DANGER_SOFT = "rgba(255, 69, 58, 0.16)"
@@ -265,33 +293,36 @@ def window_qss(accent: str = ACCENT) -> str:
     return qss_loader.qss("qmainwindow", WINDOW_BG=WINDOW_BG)
 
 
-def input_qss(accent: str = ACCENT) -> str:
+def input_qss(accent: str = ACCENT, dark: "bool | None" = None) -> str:
     """Inputs y combos: borde sutil y foco de 2px en el acento."""
+    dark = _resolve_dark(dark)
     return qss_loader.qss(
         "qlineedit",
         role="component",
-        SURFACE=SURFACE,
-        BORDER=BORDER,
+        SURFACE=SURFACE if dark else LIGHT_SURFACE,
+        BORDER=BORDER if dark else LIGHT_BORDER,
         CONTROL_RADIUS=CONTROL_RADIUS,
         INPUT_PADDING=INPUT_PADDING,
         INPUT_MIN_HEIGHT=INPUT_HEIGHT - 2,
-        TEXT=TEXT,
-        TEXT_DIM=TEXT_DIM,
+        TEXT=TEXT if dark else LIGHT_TEXT,
+        TEXT_DIM=TEXT_DIM if dark else LIGHT_TEXT_DIM,
+        DISABLED_BG="#242426" if dark else LIGHT_SURFACE_PRESSED,
         FONT_STACK=FONT_STACK,
         ACCENT=accent,
     )
 
 
-def combo_qss(accent: str = ACCENT) -> str:
+def combo_qss(accent: str = ACCENT, dark: "bool | None" = None) -> str:
     """Combo plano con chevron minimalista a la derecha."""
-    return input_qss(accent) + qss_loader.qss(
+    dark = _resolve_dark(dark)
+    return input_qss(accent, dark) + qss_loader.qss(
         "qcombobox",
         role="component",
-        SURFACE=SURFACE,
-        BORDER=BORDER,
+        SURFACE=SURFACE if dark else LIGHT_SURFACE,
+        BORDER=BORDER if dark else LIGHT_BORDER,
         CONTROL_RADIUS=CONTROL_RADIUS,
-        TEXT=TEXT,
-        TEXT_MUTED=TEXT_MUTED,
+        TEXT=TEXT if dark else LIGHT_TEXT,
+        TEXT_MUTED=TEXT_MUTED if dark else LIGHT_TEXT_MUTED,
         ACCENT=accent,
     )
 
@@ -313,34 +344,32 @@ def primary_button_qss(accent: str = ACCENT) -> str:
     )
 
 
-def secondary_button_qss(accent: str = ACCENT, dark: bool = True) -> str:
-    """Botón secundario: superficie gris con borde sutil; realce tenue del acento.
-
-    ``dark=False`` invierte la superficie para el tema claro: si no, el control
-    seguía siendo un rectángulo casi negro sobre el fondo claro (issue #34).
-    """
+def secondary_button_qss(accent: str = ACCENT, dark: "bool | None" = None) -> str:
+    """Botón secundario: superficie gris con borde sutil; realce tenue del acento."""
+    dark = _resolve_dark(dark)
     return qss_loader.qss(
         "qpushbutton",
         role="secondary",
-        SURFACE=SURFACE if dark else "#FFFFFF",
-        SURFACE_HOVER=SURFACE_HOVER if dark else "#E9E9EE",
-        BORDER=BORDER if dark else "#D1D1D6",
+        SURFACE=SURFACE if dark else LIGHT_SURFACE,
+        SURFACE_HOVER=SURFACE_HOVER if dark else LIGHT_SURFACE_HOVER,
+        BORDER=BORDER if dark else LIGHT_BORDER,
         CONTROL_RADIUS=CONTROL_RADIUS,
-        TEXT=TEXT if dark else TEXT_LIGHT,
-        TEXT_DIM=TEXT_DIM if dark else SIDEBAR_TEXT_GRAY,
+        TEXT=TEXT if dark else LIGHT_TEXT,
+        TEXT_DIM=TEXT_DIM if dark else LIGHT_TEXT_DIM,
         ACCENT=accent,
         ACCENT_SOFT=with_alpha(accent, 0.16),
         FONT_STACK=FONT_STACK,
     )
 
 
-def uwp_button_qss(accent: str = ACCENT) -> str:
+def uwp_button_qss(accent: str = ACCENT, dark: "bool | None" = None) -> str:
     """Botón de acción con geometría UWP: esquinas de 4px y acento del sistema.
 
     Se usa en los controles secundarios del panel de configuración para
     mantener la coherencia con el instalador (flarmhandler) sin arrastrar la
     píldora de macOS.
     """
+    dark = _resolve_dark(dark)
     base, hover, pressed = accent_states(accent)
     return qss_loader.qss(
         "qpushbutton",
@@ -348,8 +377,8 @@ def uwp_button_qss(accent: str = ACCENT) -> str:
         ACCENT=base,
         ACCENT_HOVER=hover,
         ACCENT_PRESSED=pressed,
-        TEXT=TEXT,
-        TEXT_DIM=TEXT_DIM,
+        TEXT=TEXT if dark else "#FFFFFF",
+        TEXT_DIM=TEXT_DIM if dark else LIGHT_TEXT_DIM,
         FONT_STACK=FONT_STACK,
     )
 
@@ -390,13 +419,20 @@ def destructive_button_qss() -> str:
 _ASSETS_DIR = Path(__file__).resolve().parent.parent / "assets"
 
 
-def checkbox_qss(accent: str = ACCENT, color: str = TEXT_MUTED, size: int = 13) -> str:
+def checkbox_qss(
+    accent: str = ACCENT,
+    color: "str | None" = None,
+    size: int = 13,
+    dark: "bool | None" = None,
+) -> str:
     """Load the shared checkbox QSS and resolve theme-specific values."""
+    dark = _resolve_dark(dark)
+    text_color = color or (TEXT_MUTED if dark else LIGHT_TEXT_MUTED)
     return qss_loader.qss(
         "qcheckbox",
         ACCENT=accent,
         ACCENT_SOFT=with_alpha(accent, 0.24),
-        TEXT_COLOR=color,
+        TEXT_COLOR=text_color,
         FONT_STACK=FONT_STACK,
         FONT_SIZE=int(size),
         CHECK_ICON=str((_ASSETS_DIR / "icons" / "checkbox-check.svg").resolve()).replace("\\", "/"),
@@ -404,46 +440,62 @@ def checkbox_qss(accent: str = ACCENT, color: str = TEXT_MUTED, size: int = 13) 
     )
 
 
-def radio_qss(accent: str = ACCENT) -> str:
+def radio_qss(accent: str = ACCENT, dark: "bool | None" = None) -> str:
     """Radio UWP: círculo gris, hover con relleno de acento y pressed interior."""
+    dark = _resolve_dark(dark)
     return qss_loader.qss(
         "qradiobutton",
-        TEXT_MUTED=TEXT_MUTED,
-        TEXT_DIM=TEXT_DIM,
-        TEXT_FAINT=TEXT_FAINT,
+        TEXT_MUTED=TEXT_MUTED if dark else LIGHT_TEXT_MUTED,
+        TEXT_DIM=TEXT_DIM if dark else LIGHT_TEXT_DIM,
+        TEXT_FAINT=TEXT_FAINT if dark else LIGHT_TEXT_FAINT,
         FONT_STACK=FONT_STACK,
-        SURFACE=SURFACE,
+        SURFACE=SURFACE if dark else LIGHT_SURFACE,
         ACCENT=accent,
         ACCENT_HOVER=ACCENT_HOVER,
     )
 
 
-def slider_qss(accent: str = ACCENT) -> str:
+def slider_qss(accent: str = ACCENT, dark: "bool | None" = None) -> str:
     """Slider estilo macOS: pista fina y pulgar blanco de 16px."""
-    return qss_loader.qss("qslider", BORDER=BORDER, ACCENT=accent)
+    dark = _resolve_dark(dark)
+    return qss_loader.qss(
+        "qslider", BORDER=BORDER if dark else LIGHT_BORDER, ACCENT=accent
+    )
 
 
-def section_label_qss() -> str:
+def section_label_qss(dark: "bool | None" = None) -> str:
     """Etiqueta de sección: mayúsculas, 12px, atenuada."""
+    dark = _resolve_dark(dark)
     return qss_loader.qss(
         "qlabel",
         role="section",
-        TEXT_DIM=TEXT_DIM,
+        TEXT_DIM=TEXT_DIM if dark else LIGHT_TEXT_DIM,
         SECTION_LABEL_SIZE=SECTION_LABEL_SIZE,
         FONT_STACK=FONT_STACK,
     )
 
 
-def title_qss() -> str:
+def title_qss(dark: "bool | None" = None) -> str:
     """Título de página: 20px semibold."""
+    dark = _resolve_dark(dark)
     return qss_loader.qss(
-        "qlabel", role="title", TITLE_SIZE=TITLE_SIZE, FONT_STACK=FONT_STACK
+        "qlabel",
+        role="title",
+        TITLE_SIZE=TITLE_SIZE,
+        TITLE_COLOR="#F5F7FB" if dark else LIGHT_TEXT,
+        FONT_STACK=FONT_STACK,
     )
 
 
-def mono_value_qss() -> str:
+def mono_value_qss(dark: "bool | None" = None) -> str:
     """Valor monoespaciado para la información del sistema."""
-    return qss_loader.qss("qlabel", role="mono", MONO_STACK=MONO_STACK)
+    dark = _resolve_dark(dark)
+    return qss_loader.qss(
+        "qlabel",
+        role="mono",
+        MONO_STACK=MONO_STACK,
+        MONO_COLOR="#C7C7CC" if dark else LIGHT_TEXT_MUTED,
+    )
 
 
 def sidebar_qss(dark: bool = True, accent: str = ACCENT) -> str:
@@ -466,9 +518,16 @@ def sidebar_qss(dark: bool = True, accent: str = ACCENT) -> str:
     )
 
 
-def card_qss() -> str:
+def card_qss(dark: "bool | None" = None) -> str:
     """Tarjeta/panel con radio de macOS."""
-    return qss_loader.qss("qframe", role="card", WINDOW_RADIUS=WINDOW_RADIUS)
+    dark = _resolve_dark(dark)
+    return qss_loader.qss(
+        "qframe",
+        role="card",
+        WINDOW_RADIUS=WINDOW_RADIUS,
+        CARD_BG="rgba(255,255,255,0.04)" if dark else LIGHT_SURFACE,
+        CARD_BORDER="rgba(255,255,255,0.08)" if dark else LIGHT_BORDER,
+    )
 
 
 def scrollbar_qss(dark: bool = True) -> str:

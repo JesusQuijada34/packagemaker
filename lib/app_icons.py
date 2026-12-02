@@ -18,7 +18,7 @@ except ImportError:
     class QPushButton:
         def __init__(self, *args, **kwargs): pass
 
-from lib.design_tokens import SIDEBAR_ICON_DARK, SIDEBAR_ICON_LIGHT
+from lib.design_tokens import SIDEBAR_ICON_DARK, SIDEBAR_ICON_LIGHT, theme_is_dark
 
 ACCENT = "#ffffff"
 ACCENT_LIGHT = "#ff8a65"
@@ -274,7 +274,7 @@ ICONS_SVG = {
 
 def icon_button(btn, key: str, size: int = 18) -> None:
     """Asigna icono a un QPushButton."""
-    btn.setIcon(get_icon(key, size))
+    btn.setIcon(get_icon(key, size, dark=theme_is_dark()))
     btn.setIconSize(QSize(size, size))
 
 

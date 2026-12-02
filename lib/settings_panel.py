@@ -75,7 +75,7 @@ from lib.design_tokens import (
     normalize_accent,
     uwp_button_qss,
 )
-from lib.fluent_theme import conf_field_stylesheet
+from lib.fluent_theme import apply_widget_style, conf_field_stylesheet
 from lib.i18n import tr
 from lib.pm_data import coerce_float, coerce_int, is_compiled_build
 from lib.settings_cards import (
@@ -223,7 +223,7 @@ class SettingsPanel(QWidget):
         idx = density.findData(str(user.get("ui_density") or "normal"))
         if idx >= 0:
             density.setCurrentIndex(idx)
-        density.setStyleSheet(conf_field_stylesheet())
+        apply_widget_style(density, conf_field_stylesheet)
         self.widgets["conf_ui_density"] = density
         appearance.add_widget(self._labelled(tr("config.ui_density"), density))
 
@@ -240,7 +240,7 @@ class SettingsPanel(QWidget):
         reset_accent = QPushButton(tr("config.accent_reset"))
         reset_accent.setFixedHeight(32)
         reset_accent.setCursor(Qt.CursorShape.PointingHandCursor)
-        reset_accent.setStyleSheet(uwp_button_qss())
+        apply_widget_style(reset_accent, uwp_button_qss)
         reset_accent.setEnabled(not self._accent_locked)
         reset_accent.clicked.connect(self._reset_accent)
         self.widgets["conf_accent_reset"] = reset_accent
@@ -254,7 +254,7 @@ class SettingsPanel(QWidget):
         idx_display = display.findData(str(user.get("display_mode") or ""))
         if idx_display >= 0:
             display.setCurrentIndex(idx_display)
-        display.setStyleSheet(conf_field_stylesheet())
+        apply_widget_style(display, conf_field_stylesheet)
         display.currentIndexChanged.connect(self._schedule_save)
         self.widgets["conf_display_mode"] = display
         appearance.add_widget(self._labelled(tr("config.display_mode"), display))
@@ -310,7 +310,7 @@ class SettingsPanel(QWidget):
         patch_btn = self.widgets["conf_patch_check_now"]
         patch_btn.setFixedHeight(36)
         patch_btn.setCursor(Qt.CursorShape.PointingHandCursor)
-        patch_btn.setStyleSheet(uwp_button_qss())
+        apply_widget_style(patch_btn, uwp_button_qss)
         patch_btn.clicked.connect(self.patchCheckRequested.emit)
         patch_row.addWidget(patch_btn)
 
@@ -393,7 +393,7 @@ class SettingsPanel(QWidget):
         fonts_btn = self.widgets["conf_fonts_btn"]
         fonts_btn.setFixedHeight(36)
         fonts_btn.setCursor(Qt.CursorShape.PointingHandCursor)
-        fonts_btn.setStyleSheet(uwp_button_qss())
+        apply_widget_style(fonts_btn, uwp_button_qss)
         fonts_btn.clicked.connect(self.fontsRequested.emit)
         fonts_row.addWidget(fonts_btn)
         fonts_row.addStretch()
@@ -446,7 +446,7 @@ class SettingsPanel(QWidget):
         self.widgets["conf_telemetry_endpoint"] = endpoint
         privacy.add_widget(endpoint)
         self._endpoint_field = QLineEdit(str(user.get("telemetry_endpoint", "") or ""))
-        self._endpoint_field.setStyleSheet(conf_field_stylesheet())
+        apply_widget_style(self._endpoint_field, conf_field_stylesheet)
         self._endpoint_field.setPlaceholderText("https://…")
         self.widgets["conf_telemetry_url"] = self._endpoint_field
         privacy.add_widget(
@@ -471,7 +471,7 @@ class SettingsPanel(QWidget):
         install_btn = self.widgets["conf_addons_install"]
         install_btn.setFixedHeight(36)
         install_btn.setCursor(Qt.CursorShape.PointingHandCursor)
-        install_btn.setStyleSheet(uwp_button_qss())
+        apply_widget_style(install_btn, uwp_button_qss)
         install_btn.clicked.connect(self._install_addon)
         addons_page.add_widget(install_btn)
         self._addons_list = QLabel("")
@@ -547,7 +547,7 @@ class SettingsPanel(QWidget):
             button = QPushButton(tr(label))
             button.setFixedHeight(36)
             button.setCursor(Qt.CursorShape.PointingHandCursor)
-            button.setStyleSheet(uwp_button_qss())
+            apply_widget_style(button, uwp_button_qss)
             button.clicked.connect(lambda _=False, name=handler: self._delegate(name))
             self.widgets[key] = button
             box.addWidget(button)
@@ -607,27 +607,27 @@ class SettingsPanel(QWidget):
         index = self._aide_provider.findData(str(settings.get("provider") or "copilot"))
         if index >= 0:
             self._aide_provider.setCurrentIndex(index)
-        self._aide_provider.setStyleSheet(conf_field_stylesheet())
+        apply_widget_style(self._aide_provider, conf_field_stylesheet)
         self._aide_provider.currentIndexChanged.connect(self._on_aide_provider_changed)
         self.widgets["conf_aide_provider"] = self._aide_provider
         page.add_widget(self._labelled(tr("config.aide_provider"), self._aide_provider))
 
         self._aide_endpoint = QLineEdit(str(settings.get("endpoint") or ""))
-        self._aide_endpoint.setStyleSheet(conf_field_stylesheet())
+        apply_widget_style(self._aide_endpoint, conf_field_stylesheet)
         self._aide_endpoint.setPlaceholderText("https://api.example.com/v1")
         self._aide_endpoint.editingFinished.connect(self._on_aide_field_changed)
         self.widgets["conf_aide_endpoint"] = self._aide_endpoint
         page.add_widget(self._labelled(tr("config.aide_endpoint"), self._aide_endpoint))
 
         self._aide_model = QLineEdit(str(settings.get("model") or ""))
-        self._aide_model.setStyleSheet(conf_field_stylesheet())
+        apply_widget_style(self._aide_model, conf_field_stylesheet)
         self._aide_model.setPlaceholderText(aide_backend.DEFAULT_MODEL)
         self._aide_model.editingFinished.connect(self._on_aide_field_changed)
         self.widgets["conf_aide_model"] = self._aide_model
         page.add_widget(self._labelled(tr("config.aide_model"), self._aide_model))
 
         self._aide_key = QLineEdit()
-        self._aide_key.setStyleSheet(conf_field_stylesheet())
+        apply_widget_style(self._aide_key, conf_field_stylesheet)
         self._aide_key.setEchoMode(QLineEdit.EchoMode.Password)
         self._aide_key.editingFinished.connect(self._on_aide_field_changed)
         self.widgets["conf_aide_key"] = self._aide_key
@@ -745,11 +745,11 @@ class SettingsPanel(QWidget):
 
     def _path_row(self, page, label_text, value, browse_slot):
         field = QLineEdit(value)
-        field.setStyleSheet(conf_field_stylesheet())
+        apply_widget_style(field, conf_field_stylesheet)
         button = QPushButton(tr("config.browse"))
         button.setFixedHeight(34)
         button.setCursor(Qt.CursorShape.PointingHandCursor)
-        button.setStyleSheet(uwp_button_qss())
+        apply_widget_style(button, uwp_button_qss)
         button.clicked.connect(browse_slot)
         row = QWidget()
         box = QHBoxLayout(row)
@@ -970,6 +970,13 @@ class SettingsPanel(QWidget):
         for page in self._pages.values():
             for child in page.findChildren(SettingsOptionRow):
                 child.set_accent(self._accent)
+
+    def set_dark(self, dark: bool) -> None:
+        """Repinta las tarjetas y filas del panel para el tema vigente."""
+        self.root_page.set_dark(dark)
+        for page in self._pages.values():
+            for child in page.findChildren(SettingsOptionRow):
+                child.set_dark(dark)
 
     def accent_color(self) -> str:
         """Acento elegido en el panel (hex ``#RRGGBB``)."""

@@ -1,12 +1,22 @@
 # Cola de bugs y reportes — Influent Package Maker
 
-Última actualización: 2026-12-02 (ciclo 126: se cerró **R-6b4c2e19** (issue #39), el actualizador ya aplica los commits nuevos por git: el botón «Actualizar ahora» hace `fetch` + `merge --ff-only` sobre un clon limpio de `main`, con confirmación y reversión. No queda ninguna entrada nueva pendiente en la cola. **Q-041** tiene la vía git implementada y falta la vía «portal web». Siguen abiertos **R-7e3a1b95** (bloqueado por la captura de Windows), **R-4c9e2f73** (resto del tema claro) y **R-6a2d8b41** (a la espera de traza). El seguimiento de **R-6d1e4a83**, **R-4f9c2b71**, **R-2c7d9f41** y **R-8a3c5e17** vive en `docs/bugs_en_observacion.md`.)
+Última actualización: 2026-12-02 (ciclo 126: se cerró **R-6b4c2e19**
+(issue #39), el actualizador ya aplica los commits nuevos por git con el botón
+«Actualizar ahora»: `fetch` + `merge --ff-only` sobre un clon limpio de `main`,
+con confirmación y reversión. **Q-041** tiene la vía git implementada y falta la
+vía «portal web». Siguen abiertos **R-7e3a1b95**, bloqueado por la captura del
+arranque en Windows, y **R-6a2d8b41**, a la espera de una traza. Del ciclo 125:
+**R-5b7d9e24** (issue #35) y **R-4c9e2f73** (issue #34, completado por
+**R-7c4b1e92**) quedaron cerrados, igual que el arranque animado **R-8a3c5e17**
+(issue #38) y **R-9f3c1d58** (`--help` traducido). El seguimiento de
+**R-6d1e4a83**, **R-4f9c2b71**, **R-2c7d9f41** y **R-8a3c5e17** vive en
+`docs/bugs_en_observacion.md`.)
 Fuente: [issue #4 — Backlog de Reportes Técnicos](https://github.com/JesusQuijada34/packagemaker/issues/4),
 [issue #11](https://github.com/JesusQuijada34/packagemaker/issues/11),
 [issue #13](https://github.com/JesusQuijada34/packagemaker/issues/13),
 [issue #14](https://github.com/JesusQuijada34/packagemaker/issues/14),
 [issue #15](https://github.com/JesusQuijada34/packagemaker/issues/15) y
-[issues #17 a #33](https://github.com/JesusQuijada34/packagemaker/issues?q=is%3Aissue+is%3Aopen)
+[issues #17 a #38](https://github.com/JesusQuijada34/packagemaker/issues?q=is%3Aissue+is%3Aopen)
 Rama de trabajo: `main`
 
 Este archivo es la **cola activa**: sólo contiene lo pendiente. Los bugs ya
@@ -20,7 +30,6 @@ viven en `CONFIRM.MD`, que es la única autoridad para responderlas.
 | ID | Tipo | Prioridad | Estado |
 |---|---|---|---|
 | R-7e3a1b95 | Bug — el splash no aparece primero: la ventana se pinta antes (issue #17) | Alta | Bloqueado en parte: R-2c7d9f41 corrigió la cortina tapada por el landing; falta captura de Windows |
-| R-4c9e2f73 | Bug — tema claro: controles, tarjetas y textos oscuros o invisibles (issue #34) | Alta | Parcial: barra de acciones corregida (ciclo 125); restan campos, tarjetas y controles |
 | R-6a2d8b41 | Bug — `QThread: Destroyed while thread '' is still running` (issue #36) | Media | Pendiente: falta la traza del reporte para fijar el hilo |
 | R-7c4b9e36 | Cambio de engine — método de compilación y rastreo de la 3.2.6 (issue #26) | Alta | Rastreo por fields **aplicado** (ciclo 109); el método de compilación sigue bloqueado sin la 3.2.6 |
 | R-9a4e2c83 | Cambio de engine — GitHub y CloudCube (issue #11) | Media | Aprobado Q-023; pendiente de implementación |
@@ -30,12 +39,12 @@ viven en `CONFIRM.MD`, que es la única autoridad para responderlas.
 | R-3b7e2d94 | Cambio de engine — addons en `lib/addons/` y DLL (issue #14) | Media | Aprobado Q-031; pendiente de implementación |
 | Q-041 | Cambio de engine — plugin de autoactualización por portal web o git (issue #32) | Media | Vía **git implementada** (ciclo 126, `lib/self_update.py`); falta la vía «portal web» |
 
-**10 entradas en la cola**: 3 bugs (R-7e3a1b95 bloqueado por la coreografía de
-Q-032, R-4c9e2f73 con la barra de acciones ya corregida y el resto pendiente, y
-R-6a2d8b41 a la espera de traza) y 7 cambios de engine (6 aprobados y
+**9 entradas en la cola**: 2 bugs (R-7e3a1b95 bloqueado por la coreografía de
+Q-032 y R-6a2d8b41 a la espera de traza) y 7 cambios de engine (6 aprobados y
 pendientes, más R-7c4b9e36 con el rastreo por fields ya en `main`). No quedan
 mejoras normales pendientes: R-9f3c1d58 se cerró en el ciclo 125 con la ayuda
-de `--help` traducida.
+de `--help` traducida, y R-4c9e2f73 (issue #34) quedó completa con
+R-7c4b1e92.
 Q-013 sigue «aplicada en parte»: la consulta y el aviso de parches ya están en
 `main`, y la aplicación por git llegó en el ciclo 126; la descarga por portal
 web sigue pendiente.
@@ -84,37 +93,6 @@ web sigue pendiente.
 - **Solución aplicada:** R-2c7d9f41 (ciclo 116): la cortina vuelve a la primera
   capa mientras se funde. El resto, ninguna todavía (no se toca sin evidencia).
 - **Commit / fecha de resolución:** —
-
-### R-4c9e2f73 — El tema claro deja controles y tarjetas oscuros (issue #34)
-
-- **Usuario:** JesusQuijada34 (issue #34, reporte desde la aplicación).
-- **Fecha del reporte:** 2026-12-02.
-- **Prioridad:** Alta (todo el tema claro).
-- **Descripción:** en modo claro, los campos y botones de varias páginas siguen
-  con superficie oscura; la barra de acciones era transparente y su título
-  blanco sólo se leía por la sombra; las tarjetas de Configuración y sus textos
-  también quedan oscuros; MoonFix → «Modo por lotes» y AIDE → «Adjuntar contexto
-  del proyecto abierto (saneado)» no siguen los QSS comunes; los botones
-  pequeños de «Construir Paquete → Generar Dropper (.run)» y «Blindaje
-  adicional» no coinciden con los de `source/qss/qpushbutton.qss`; en Perfil el
-  botón «Salir» debería vivir en la barra de acciones como «Cerrar sesión»; y al
-  volver de una tarjeta de Configuración el título conserva una sombra recta a
-  los lados hasta cambiar de página.
-- **Pasos para reproducirlo:** Configuración → Aspecto → tema claro; recorrer
-  Crear, Construir, Configuración (cada tarjeta), MoonFix, AIDE, Acerca de y
-  Perfil.
-- **Estado:** parcial. El ciclo 125 corrigió la barra de acciones
-  (**R-4c9e2f73**): superficie gris, título oscuro y botones secundarios claros,
-  con repintado en `apply_theme()` y para las páginas creadas bajo demanda
-  (`tests/test_action_bar_theme.py`). Faltan los campos (`conf_field_stylesheet`
-  resuelve `SURFACE`/`BORDER`/`TEXT` oscuros), las tarjetas de Configuración, los
-  controles propios de AIDE y MoonFix, la sombra del título al volver de una
-  tarjeta y el botón «Cerrar sesión» de Perfil.
-- **Solución aplicada:** `ACTION_BAR_BG_LIGHT`/`ACTION_BAR_BORDER_LIGHT`,
-  `action_bar_qss()`/`action_bar_title_qss()`/`action_bar_subtitle_qss()`,
-  `secondary_button_qss(..., dark=False)` y `apply_action_bar_theme(dark)`
-  (`lib/design_tokens.py`, `lib/page_action_bar.py`, `packagemaker.py`).
-- **Commit / fecha de resolución:** ciclo 125 (parcial); el issue sigue abierto.
 
 ### R-6a2d8b41 — `QThread: Destroyed while thread '' is still running` (issue #36)
 

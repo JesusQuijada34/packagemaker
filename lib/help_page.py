@@ -36,14 +36,39 @@ except ImportError:  # pragma: no cover - entorno sin Qt (CLI headless)
 
 from lib.design_tokens import (
     CONTENT_PADDING,
+    LIGHT_TEXT,
+    LIGHT_TEXT_MUTED,
+    TEXT,
     TEXT_DIM,
     TEXT_SOFT,
     card_qss,
     input_qss,
     scrollbar_qss,
+    theme_is_dark,
 )
 from lib.i18n import tr
+from lib.fluent_theme import apply_widget_style
 from lib.page_action_bar import install_page_action_bar
+
+
+def _intro_qss(dark: "bool | None" = None) -> str:
+    dark = theme_is_dark() if dark is None else bool(dark)
+    return f"color:{TEXT_DIM if dark else LIGHT_TEXT_MUTED};font-size:12px;"
+
+
+def _empty_qss(dark: "bool | None" = None) -> str:
+    dark = theme_is_dark() if dark is None else bool(dark)
+    return f"color:{TEXT_DIM if dark else LIGHT_TEXT_MUTED};font-size:13px;"
+
+
+def _card_title_qss(dark: "bool | None" = None) -> str:
+    dark = theme_is_dark() if dark is None else bool(dark)
+    return f"color:{TEXT if dark else LIGHT_TEXT};font-size:15px;font-weight:600;"
+
+
+def _body_qss(dark: "bool | None" = None) -> str:
+    dark = theme_is_dark() if dark is None else bool(dark)
+    return f"color:{TEXT_SOFT if dark else LIGHT_TEXT_MUTED};font-size:13px;"
 
 #: Temas de la ayuda, en el orden en que aparecen.
 TOPIC_IDS: Tuple[str, ...] = (
@@ -80,7 +105,7 @@ class HelpPage(QWidget):
         self.search_input = QLineEdit()
         self.search_input.setClearButtonEnabled(True)
         self.search_input.setPlaceholderText(tr("help.search_placeholder"))
-        self.search_input.setStyleSheet(input_qss())
+        apply_widget_style(self.search_input, input_qss)
         self.search_input.textChanged.connect(self._apply_filter)
         outer.addWidget(self.search_input)
 
@@ -110,7 +135,7 @@ class HelpPage(QWidget):
 
         self.intro_label = QLabel(tr("help.intro"))
         self.intro_label.setWordWrap(True)
-        self.intro_label.setStyleSheet(f"color:{TEXT_DIM};font-size:12px;")
+        apply_widget_style(self.intro_label, _intro_qss)
         self._body_layout.addWidget(self.intro_label)
 
         self._cards: Dict[str, Tuple[QFrame, QLabel, QLabel]] = {}
@@ -119,7 +144,7 @@ class HelpPage(QWidget):
 
         self.empty_label = QLabel(tr("help.empty"))
         self.empty_label.setWordWrap(True)
-        self.empty_label.setStyleSheet(f"color:{TEXT_DIM};font-size:13px;")
+        apply_widget_style(self.empty_label, _empty_qss)
         self.empty_label.setVisible(False)
         self._body_layout.addWidget(self.empty_label)
         self._body_layout.addStretch(1)
@@ -129,7 +154,7 @@ class HelpPage(QWidget):
     def _build_card(self, topic_id: str) -> Tuple[QFrame, QLabel, QLabel]:
         card = QFrame()
         card.setObjectName(f"HelpCard_{topic_id}")
-        card.setStyleSheet(card_qss())
+        apply_widget_style(card, card_qss)
 
         layout = QVBoxLayout(card)
         layout.setContentsMargins(20, 18, 20, 18)
@@ -137,12 +162,12 @@ class HelpPage(QWidget):
 
         title = QLabel(tr(f"help.topics.{topic_id}.title"))
         title.setWordWrap(True)
-        title.setStyleSheet("font-size:15px;font-weight:600;")
+        apply_widget_style(title, _card_title_qss)
         layout.addWidget(title)
 
         body = QLabel(tr(f"help.topics.{topic_id}.body"))
         body.setWordWrap(True)
-        body.setStyleSheet(f"color:{TEXT_SOFT};font-size:13px;")
+        apply_widget_style(body, _body_qss)
         layout.addWidget(body)
 
         self._body_layout.addWidget(card)

@@ -75,11 +75,18 @@ from lib.design_tokens import (
     BORDER,
     CARD_RADIUS,
     FONT_STACK,
+    LIGHT_BORDER,
+    LIGHT_SURFACE,
+    LIGHT_SURFACE_HOVER,
+    LIGHT_TEXT,
+    LIGHT_TEXT_DIM,
     SIDEBAR_TEXT_GRAY,
     SURFACE_ELEVATED,
     SURFACE_HOVER,
+    TEXT,
     TEXT_DIM,
     TITLE_SIZE,
+    theme_is_dark,
     with_alpha,
 )
 
@@ -103,6 +110,7 @@ class SettingsCard(QFrame):
         self.setCursor(Qt.CursorShape.PointingHandCursor)
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, False)
         self._accent = ACCENT
+        self._dark = theme_is_dark()
         self._selected = False
         self._hovered = False
         self._progress = 0.0
@@ -126,16 +134,10 @@ class SettingsCard(QFrame):
         text_box.setContentsMargins(0, 0, 0, 0)
         text_box.setSpacing(1)
         self.title_lbl = QLabel(title, self)
-        self.title_lbl.setStyleSheet(
-            f"font-family:{FONT_STACK};font-size:13px;"
-            "font-weight:600;background:transparent;border:none;"
-        )
+        self.title_lbl.setStyleSheet(self._title_qss())
         text_box.addWidget(self.title_lbl)
         self.subtitle_lbl = QLabel(subtitle, self)
-        self.subtitle_lbl.setStyleSheet(
-            f"color:{TEXT_DIM};font-family:{FONT_STACK};font-size:11px;"
-            "background:transparent;border:none;"
-        )
+        self.subtitle_lbl.setStyleSheet(self._subtitle_qss())
         self.subtitle_lbl.setVisible(bool(subtitle))
         text_box.addWidget(self.subtitle_lbl)
         layout.addLayout(text_box, 1)
@@ -148,6 +150,26 @@ class SettingsCard(QFrame):
         layout.addWidget(self.arrow_lbl)
 
     # --- Estado visual -------------------------------------------------
+    def _title_qss(self) -> str:
+        color = TEXT if self._dark else LIGHT_TEXT
+        return (
+            f"color:{color};font-family:{FONT_STACK};font-size:13px;"
+            "font-weight:600;background:transparent;border:none;"
+        )
+
+    def _subtitle_qss(self) -> str:
+        color = TEXT_DIM if self._dark else LIGHT_TEXT_DIM
+        return (
+            f"color:{color};font-family:{FONT_STACK};font-size:11px;"
+            "background:transparent;border:none;"
+        )
+
+    def set_dark(self, dark: bool) -> None:
+        self._dark = bool(dark)
+        self.title_lbl.setStyleSheet(self._title_qss())
+        self.subtitle_lbl.setStyleSheet(self._subtitle_qss())
+        self.update()
+
     def set_accent(self, accent: str) -> None:
         if accent:
             self._accent = str(accent)
@@ -217,8 +239,14 @@ class SettingsCard(QFrame):
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         rect = self.rect().adjusted(0, 0, -1, -1)
 
-        painter.setBrush(QColor(SURFACE_HOVER if self._hovered else SURFACE_ELEVATED))
-        pen = QPen(QColor(self._accent if self._selected else BORDER))
+        if self._dark:
+            fill = SURFACE_HOVER if self._hovered else SURFACE_ELEVATED
+            border = BORDER
+        else:
+            fill = LIGHT_SURFACE_HOVER if self._hovered else LIGHT_SURFACE
+            border = LIGHT_BORDER
+        painter.setBrush(QColor(fill))
+        pen = QPen(QColor(self._accent if self._selected else border))
         pen.setWidth(2 if self._selected else 1)
         painter.setPen(pen)
         painter.drawRoundedRect(rect, CARD_RADIUS, CARD_RADIUS)
@@ -330,6 +358,10 @@ class SettingsListPage(QWidget):
     def set_accent(self, accent: str) -> None:
         for card in self._cards:
             card.set_accent(accent)
+
+    def set_dark(self, dark: bool) -> None:
+        for card in self._cards:
+            card.set_dark(dark)
 
 
 class SettingsNavigator(QWidget):
@@ -455,6 +487,7 @@ class SettingsOptionRow(QFrame):
         self._checked = bool(checked)
         self._hovered = False
         self._accent = ACCENT
+        self._dark = theme_is_dark()
 
         layout = QHBoxLayout(self)
         layout.setContentsMargins(16, 8, 16, 8)
@@ -475,6 +508,10 @@ class SettingsOptionRow(QFrame):
 
     def value(self) -> str:
         return self._value
+
+    def set_dark(self, dark: bool) -> None:
+        self._dark = bool(dark)
+        self.update()
 
     def set_accent(self, accent: str) -> None:
         if accent:
@@ -514,8 +551,14 @@ class SettingsOptionRow(QFrame):
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         rect = self.rect().adjusted(0, 0, -1, -1)
-        painter.setBrush(QColor(SURFACE_HOVER if self._hovered else SURFACE_ELEVATED))
-        pen = QPen(QColor(self._accent if self._checked else BORDER))
+        if self._dark:
+            fill = SURFACE_HOVER if self._hovered else SURFACE_ELEVATED
+            border = BORDER
+        else:
+            fill = LIGHT_SURFACE_HOVER if self._hovered else LIGHT_SURFACE
+            border = LIGHT_BORDER
+        painter.setBrush(QColor(fill))
+        pen = QPen(QColor(self._accent if self._checked else border))
         pen.setWidth(2 if self._checked else 1)
         painter.setPen(pen)
         painter.drawRoundedRect(rect, CARD_RADIUS, CARD_RADIUS)
@@ -535,8 +578,10 @@ def apply_soft_shadow(widget, blur: int = 24, offset: int = 6, alpha: int = 140)
         pass
 
 
-def card_icon(key: str, size: int = 20, dark: bool = True):
+def card_icon(key: str, size: int = 20, dark: Optional[bool] = None):
     """Icono de tarjeta; nunca lanza si el tema no está disponible."""
+    if dark is None:
+        dark = theme_is_dark()
     try:
         from lib.app_icons import get_icon
 

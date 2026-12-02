@@ -39,18 +39,33 @@ except ImportError:  # pragma: no cover - entorno sin Qt (CLI headless)
 
 from lib.design_tokens import (
     CONTENT_PADDING,
+    LIGHT_TEXT_DIM,
+    LIGHT_TEXT_MUTED,
     TEXT_DIM,
     TEXT_SOFT,
     card_qss,
     scrollbar_qss,
+    theme_is_dark,
     uwp_button_qss,
 )
 from lib.i18n import tr
+from lib.fluent_theme import apply_widget_style
 from lib.page_action_bar import (
     install_page_action_bar,
     make_action_button,
     set_action_bar_busy,
 )
+
+
+def _dim_qss(dark: "bool | None" = None) -> str:
+    dark = theme_is_dark() if dark is None else bool(dark)
+    return f"color:{TEXT_DIM if dark else LIGHT_TEXT_DIM};font-size:12px;"
+
+
+def _soft_qss(dark: "bool | None" = None) -> str:
+    dark = theme_is_dark() if dark is None else bool(dark)
+    return f"color:{TEXT_SOFT if dark else LIGHT_TEXT_MUTED};font-size:12px;background:transparent;"
+
 
 #: Tamaño del avatar grande de la cabecera de perfil.
 AVATAR_SIZE = 72
@@ -110,8 +125,14 @@ class ProfilePage(QWidget):
 
         self.refresh_button = make_action_button(tr("profile.refresh"), "secondary")
         self.refresh_button.clicked.connect(self.refresh_repositories)
+        # Cerrar sesión vive en la barra de acciones de la página (issue #34),
+        # junto a actualizar, y no dentro de la tarjeta de identidad.
+        self.logout_button = make_action_button(tr("github.logout"), "secondary")
+        self.logout_button.clicked.connect(self._logout)
         self.action_bar, self.bar_title = install_page_action_bar(
-            outer, tr("sidebar.profile"), buttons=(self.refresh_button,)
+            outer,
+            tr("sidebar.profile"),
+            buttons=(self.refresh_button, self.logout_button),
         )
 
         self.scroll = QScrollArea()
@@ -156,7 +177,7 @@ class ProfilePage(QWidget):
     def _build_identity(self) -> QFrame:
         frame = QFrame()
         frame.setObjectName("ProfileIdentity")
-        frame.setStyleSheet(card_qss())
+        apply_widget_style(frame, card_qss)
 
         layout = QHBoxLayout(frame)
         layout.setContentsMargins(20, 18, 20, 18)
@@ -184,34 +205,32 @@ class ProfilePage(QWidget):
         self.login_label = QLabel("")
         self.login_label.setObjectName("ProfileLogin")
         self.login_label.setWordWrap(True)
-        self.login_label.setStyleSheet(f"color:{TEXT_DIM};font-size:12px;")
+        apply_widget_style(self.login_label, _dim_qss)
         column.addWidget(self.login_label)
 
         self.bio_label = QLabel("")
         self.bio_label.setObjectName("ProfileBio")
         self.bio_label.setWordWrap(True)
-        self.bio_label.setStyleSheet(f"color:{TEXT_SOFT};font-size:13px;")
+        apply_widget_style(self.bio_label, _soft_qss)
         column.addWidget(self.bio_label)
 
         self.stats_label = QLabel("")
         self.stats_label.setObjectName("ProfileStats")
         self.stats_label.setWordWrap(True)
-        self.stats_label.setStyleSheet(f"color:{TEXT_DIM};font-size:12px;")
+        apply_widget_style(self.stats_label, _dim_qss)
         column.addWidget(self.stats_label)
 
         self.guest_label = QLabel(tr("profile.guest"))
         self.guest_label.setObjectName("ProfileGuest")
         self.guest_label.setWordWrap(True)
-        self.guest_label.setStyleSheet(f"color:{TEXT_DIM};font-size:13px;")
+        apply_widget_style(self.guest_label, _dim_qss)
         column.addWidget(self.guest_label)
 
         actions = QHBoxLayout()
         actions.setContentsMargins(0, 0, 0, 0)
         actions.setSpacing(8)
         self.login_button = self._make_button(tr("github.sign_in"), self._login)
-        self.logout_button = self._make_button(tr("github.logout"), self._logout)
         actions.addWidget(self.login_button)
-        actions.addWidget(self.logout_button)
         actions.addStretch(1)
         column.addLayout(actions)
 
@@ -221,7 +240,7 @@ class ProfilePage(QWidget):
     def _build_repositories(self) -> QFrame:
         frame = QFrame()
         frame.setObjectName("ProfileRepositories")
-        frame.setStyleSheet(card_qss())
+        apply_widget_style(frame, card_qss)
 
         layout = QVBoxLayout(frame)
         layout.setContentsMargins(20, 18, 20, 18)
@@ -236,7 +255,7 @@ class ProfilePage(QWidget):
         self.status_label = QLabel("")
         self.status_label.setObjectName("ProfileRepositoriesStatus")
         self.status_label.setWordWrap(True)
-        self.status_label.setStyleSheet(f"color:{TEXT_DIM};font-size:12px;")
+        apply_widget_style(self.status_label, _dim_qss)
         layout.addWidget(self.status_label)
 
         self._repository_rows = QVBoxLayout()
@@ -251,7 +270,7 @@ class ProfilePage(QWidget):
         button = QPushButton(text)
         button.setFixedHeight(32)
         button.setCursor(Qt.CursorShape.PointingHandCursor)
-        button.setStyleSheet(uwp_button_qss())
+        apply_widget_style(button, uwp_button_qss)
         if handler is not None:
             button.clicked.connect(lambda: handler())
         return button
@@ -382,7 +401,7 @@ class ProfilePage(QWidget):
         text = QLabel(f"<b>{name}</b>" + (f" — {description}" if description else ""))
         text.setObjectName(f"ProfileRepository_{name}")
         text.setWordWrap(True)
-        text.setStyleSheet(f"color:{TEXT_SOFT};font-size:12px;background:transparent;")
+        apply_widget_style(text, _soft_qss)
         if language:
             text.setToolTip(language)
         layout.addWidget(text, 1)
@@ -392,7 +411,7 @@ class ProfilePage(QWidget):
             open_button = QPushButton(tr("profile.open"))
             open_button.setFixedHeight(26)
             open_button.setCursor(Qt.CursorShape.PointingHandCursor)
-            open_button.setStyleSheet(uwp_button_qss())
+            apply_widget_style(open_button, uwp_button_qss)
             open_button.clicked.connect(lambda _=False, link=url: _open_url(link))
             layout.addWidget(open_button, 0)
         return row
