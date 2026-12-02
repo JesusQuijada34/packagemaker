@@ -4,10 +4,11 @@
 corrección vive en `CHANGELOG.md` y en el issue correspondiente. Este archivo
 es histórico: no se lee en los ciclos de mantenimiento.
 
-**227 entradas resueltas.**
+**228 entradas resueltas.**
 
 | ID | Título | Usuario | Fecha | Prioridad | Commit |
 |---|---|---|---|---|---|
+| R-6f4a2c91 | `Ctrl+C` abría un issue de reporte automático «KeyboardInterrupt» (issue #40) | JesusQuijada34 (issue #40, reporte automático desde la aplicación) | 2026-12-02 | Baja. | ciclo 126. |
 | R-8a3c5e17 | El arranque no se veía deslizarse desde abajo: la animación se agotaba antes del primer fotograma y fundía una ventana translúcida (issue #38) | JesusQuijada34 (issue #38, sugerencia desde la aplicación) | 2026-12-02 | Baja. | ciclo 125. |
 | R-5b7d9e24 | La tarjeta Configuración → AIDE no reflejaba los cambios hechos en la página AIDE (issue #35) | JesusQuijada34 (issue #35, reporte desde la aplicación) | 2026-12-02 | Media. | ciclo 125. |
 | R-9f3c1d58 | La ayuda de `--help` del CLI seguía en español (issue #14, Q-020) | JesusQuijada34 (`bugs.txt`: traducciones incompletas; issue #14) | 2026-12-02 | Baja. | ciclo 125. |

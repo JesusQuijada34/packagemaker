@@ -73,12 +73,20 @@ def auto_report_enabled() -> bool:
         return True
 
 
+# Señales de control del intérprete, no fallos de la aplicación: Ctrl+C en la
+# consola y una salida deliberada no deben abrir un issue.
+_CONTROL_FLOW_EXCEPTIONS = (KeyboardInterrupt, SystemExit)
+
+
 def capture(exc_type: type, exc_value: BaseException, exc_tb, *, where: str = "") -> None:
     """Registra el fallo: lo envía si hay sesión y si no, lo encola.
 
     Nunca propaga una excepción: si el reporte falla, el fallo original sigue
-    su curso normal.
+    su curso normal. ``KeyboardInterrupt`` y ``SystemExit`` se ignoran porque
+    no son defectos del programa.
     """
+    if issubclass(exc_type, _CONTROL_FLOW_EXCEPTIONS):
+        return
     try:
         info = _describe(exc_type, exc_value)
         where = where or _context

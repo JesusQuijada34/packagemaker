@@ -1,3 +1,23 @@
+## 2026-12-02 — `Ctrl+C` deja de abrir un issue de reporte automático (issue #40, R-6f4a2c91)
+
+Corrección de un falso positivo del reporte automático. No cambia el motor, el
+formato del paquete ni el método de compilación.
+
+- **Qué pasaba.** Al pulsar `Ctrl+C` en la consola, la aplicación abría un issue
+  «[auto] KeyboardInterrupt» aunque no hubiera ningún defecto que corregir.
+- **Causa raíz.** `crash_capture.capture()` reportaba cualquier excepción no
+  controlada. El `sys.excepthook` de PyQt recibe `KeyboardInterrupt` cuando llega
+  SIGINT y el hook principal no filtraba señales de control del intérprete;
+  `_thread_excepthook` ya descartaba `SystemExit`, pero sólo en los hilos.
+- **Solución.** `capture()` ignora `KeyboardInterrupt` y `SystemExit` antes de
+  tocar la cola o la red. La traza sigue saliendo por el hook estándar, así que
+  la interrupción no se silencia.
+- **Archivos.** `lib/crash_capture.py` y `tests/test_report_extension.py`.
+- **Verificación.** Nuevos casos `test_keyboard_interrupt_is_not_reported` y
+  `test_system_exit_is_not_reported`: no se publica ni se encola nada. Suite
+  completa en verde (1744 passed, 1 skipped) y `pyflakes`/`py_compile` limpios.
+- **Reportado por.** JesusQuijada34 (issue #40, reporte automático desde la aplicación).
+
 ## 2026-12-02 — autoaprobación delegada y limpieza del área de trabajo
 
 - Prompts de los cuatro bots: ciclo **pull → push → revisión** hasta que no

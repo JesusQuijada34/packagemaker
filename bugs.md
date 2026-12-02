@@ -1,6 +1,8 @@
 # Cola de bugs y reportes — Influent Package Maker
 
-Última actualización: 2026-12-02 (ciclo 125: del push `ef3d70d` se
+Última actualización: 2026-12-02 (ciclo 126: **R-6f4a2c91** — issue #40: el
+`Ctrl+C` de la consola ya no abre un issue de reporte automático; el detalle
+está en `CHANGELOG.md`. Ciclo 125: del push `ef3d70d` se
 corrigieron **R-5b7d9e24** (issue #35: la tarjeta Configuración → AIDE ya
 refleja lo que se cambia en la página AIDE) y la primera parte de
 **R-4c9e2f73** (issue #34: la barra de acciones ya tiene superficie gris y
