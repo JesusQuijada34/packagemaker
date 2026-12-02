@@ -37,6 +37,74 @@ de compilación.
   en verde (1732 pasan, 1 omitida y 64 subtests), `pyflakes` limpio y
   `py_compile` correcto. Barrido offscreen de las ocho páginas en claro.
 
+## 2026-12-02 — La ayuda de `--help` del CLI responde en el idioma elegido (issue #14, R-9f3c1d58)
+
+Mejora de traducciones (Q-020). No cambia el motor, el formato del paquete ni el
+método de compilación.
+
+- **Qué pasaba.** Era el último tramo del CLI que seguía en español: la
+  descripción del programa, los títulos de los grupos («Opciones de Modo»,
+  «Información», «Integración con Shell», «Inspección de paquetes», …), los
+  subcomandos y las 75 descripciones de `--help` («Directorio externo para el
+  artefacto `.iflapp`», «Métodos de blindaje separados por comas…», …).
+- **Causa raíz.** El parser de `argparse` se construye en
+  `CLIHandler.__init__`, pero el idioma se inicializaba en
+  `handle_cli_action()`, que corre **después** de `parse()`. `argparse` resuelve
+  `--help` durante `parse()` y por eso el texto nacía en español aunque el
+  catálogo estuviera en otro idioma.
+- **Solución.** `CLIHandler.__init__` llama a `_init_cli_language()` antes de
+  construir el parser. Las descripciones, los títulos de grupo y los
+  subcomandos pasan a `tr()` con 86 claves `cli.help_*`, declaradas en el nuevo
+  `tools/translations_cli_help.py` (`HELP_SOURCE` en español y `HELP_ENGLISH` en
+  inglés) e inyectadas por `tools/generate_lang_files.py` en los 14 catálogos.
+  La ayuda es una superficie de desarrollo y se cura en español e inglés; los
+  doce idiomas restantes heredan el inglés del respaldo, de modo que nunca
+  vuelve a aparecer en español. Una traducción propia puede añadirse después
+  sin tocar el código.
+- **Archivos.** `lib/cliHandler.py`, `tools/translations_cli_help.py`,
+  `tools/generate_lang_files.py`, `lang/*.json`, `tests/test_cli_help_i18n.py`
+  y `tests/test_i18n_curated.py`.
+- **Verificación.** `tests/test_cli_help_i18n.py` (6 casos): las 86 claves
+  existen en los 14 catálogos; en los doce idiomas sin curar el valor es el
+  inglés (nunca el español); el parser construido en inglés y en español genera
+  la ayuda correspondiente sin filtrar el otro idioma; francés muestra inglés;
+  los títulos de grupo y los subcomandos se traducen; y el constructor
+  inicializa la preferencia guardada antes de parsear. Suite completa: 1732
+  pasan, 1 omitida y 64 subtests; `pyflakes` y `py_compile` limpios.
+- **Reportado por.** JesusQuijada34 (`bugs.txt`: «las traducciones están
+  incompletas…»; issue #14).
+## 2026-12-02 — El arranque entra deslizándose suavemente desde abajo (issue #38, R-8a3c5e17)
+
+Mejora de interfaz. No cambia el motor, el formato del paquete ni el método de
+compilación.
+
+- **Qué pasaba.** La ventana se colocaba por debajo del centro y se animaba en
+  `PackageTodoGUI.__init__`, antes de que `show()` pintara el primer fotograma.
+  En un equipo lento el deslizamiento podía agotarse antes de que la ventana y
+  el splash estuvieran en pantalla, así que la entrada se percibía como un
+  salto. Además se animaba `windowOpacity` sobre una ventana translúcida, el
+  camino que en Windows compone por capas y produce tirones.
+- **Causa raíz.** La animación se lanzaba en la construcción, no cuando la
+  ventana ya estaba visible, y dependía del fundido de una ventana con
+  `WA_TranslucentBackground`.
+- **Solución.** `prepare_startup_animation()` deja la geometría preparada
+  (ventana 4 % de la pantalla por debajo del centro) sin tocar la opacidad.
+  `start_startup_animation()` reproduce un único deslizamiento de `pos` con
+  `OutExpo` (800 ms) y `main` lo llama después de mostrar la ventana y el
+  splash; la ruta de acciones del CLI hace lo mismo. La opacidad queda en 1 y
+  no se anima.
+- **Archivos.** `packagemaker.py` (`STARTUP_SLIDE_MS`,
+  `prepare_startup_animation`, `start_startup_animation`, `main`) y
+  `tests/test_startup_entrance_animation.py`.
+- **Verificación.** Cuatro casos nuevos: la ventana nace por debajo de su
+  destino con opacidad 1; el deslizamiento llega a la posición final sin
+  cambiar la opacidad; sin preparación previa no hay movimiento; y `main`
+  arranca la animación después de `splash.show_splash()`. Suite completa en
+  verde (1730 pasan, 1 omitida y 64 subtests) y `pyflakes`/`py_compile`
+  limpios.
+- **Reportado por.** JesusQuijada34 (issue #38, sugerencia desde la
+  aplicación).
+
 ## 2026-12-02 — La familia .mexf/.asksome del CLI responde en el idioma elegido (issue #14, R-9f3c1d58)
 
 Mejora de traducciones (Q-020). No cambia el motor, el formato del paquete ni el
