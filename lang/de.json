@@ -1045,7 +1045,10 @@
     "kind": {
       "bug": "Anwendungsfehler",
       "crash": "Unerwarteter Absturz",
-      "suggestion": "Vorschlag oder Verbesserung"
+      "suggestion": "Vorschlag oder Verbesserung",
+      "ui": "Oberflächenproblem",
+      "performance": "Leistungsproblem",
+      "installation": "Installationsproblem"
     },
     "title_placeholder": "Kurzer Titel des Problems",
     "description_placeholder": "Was Sie getan haben, was Sie erwartet haben und was tatsächlich passiert ist…",
@@ -1169,7 +1172,13 @@
     "distribution_frozen": "eingefroren",
     "cpu_count": "CPU-Kerne",
     "language": "Sprache",
-    "unknown": "unbekannt"
+    "unknown": "unbekannt",
+    "machine": "Device",
+    "cpu": "Processor",
+    "gpu": "Graphics controller",
+    "ram_gb": "RAM (GB)",
+    "screen": "Screen",
+    "machine_id": "Device ID (anonymous)"
   },
   "updates": {
     "check_now": "Jetzt prüfen",
@@ -1451,5 +1460,11 @@
     "help_list_addons": "List the sidebar extensions (lib/addons/*.yaml)",
     "help_download_fonts": "Download fonts (all or a comma-separated list)",
     "help_force_fonts": "Force re-download even if cached"
-  }
+  },
+  "machine": "Gerät",
+  "cpu": "Prozessor",
+  "gpu": "Grafikkarte",
+  "ram_gb": "Arbeitsspeicher (GB)",
+  "screen": "Bildschirm",
+  "machine_id": "Geräte-ID (anonym)"
 }

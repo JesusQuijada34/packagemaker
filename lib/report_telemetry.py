@@ -9,10 +9,14 @@ ni credenciales. ``sanitize`` se aplica al texto libre antes de publicarlo.
 
 from __future__ import annotations
 
+import hashlib
+import os
 import platform
 import re
+import shutil
 import subprocess
 import sys
+import uuid
 from pathlib import Path
 from typing import Any, Dict, Optional
 
@@ -147,16 +151,191 @@ def _display(value: str) -> str:
     return value
 
 
+#: Las sondas de hardware lanzan procesos (PowerShell, lspci, sysctl) y el
+#: panel de Reportes refresca el entorno varias veces. Se leen una sola vez.
+_hardware_cache: Dict[str, Any] = {}
+
+
+def _run_text(args, timeout: float = 4.0) -> str:
+    try:
+        result = subprocess.run(
+            args, capture_output=True, text=True, timeout=timeout, check=False
+        )
+    except (OSError, subprocess.SubprocessError):
+        return ""
+    return (result.stdout or "").strip()
+
+
+def _read_text(path: str) -> str:
+    try:
+        return Path(path).read_text(encoding="utf-8", errors="replace").strip()
+    except OSError:
+        return ""
+
+
+def _machine_model() -> str:
+    if sys.platform.startswith("win"):
+        vendor = _run_text(
+            [
+                "powershell",
+                "-NoProfile",
+                "-Command",
+                "(Get-CimInstance Win32_ComputerSystem).Manufacturer",
+            ]
+        )
+        model = _run_text(
+            [
+                "powershell",
+                "-NoProfile",
+                "-Command",
+                "(Get-CimInstance Win32_ComputerSystem).Model",
+            ]
+        )
+        return " ".join(part for part in (vendor, model) if part)
+    if sys.platform == "darwin":
+        return _run_text(["sysctl", "-n", "hw.model"])
+    vendor = _read_text("/sys/class/dmi/id/sys_vendor")
+    model = _read_text("/sys/class/dmi/id/product_name")
+    return " ".join(part for part in (vendor, model) if part)
+
+
+def _cpu_model() -> str:
+    if sys.platform.startswith("win"):
+        return _run_text(
+            [
+                "powershell",
+                "-NoProfile",
+                "-Command",
+                "(Get-CimInstance Win32_Processor).Name",
+            ]
+        )
+    if sys.platform == "darwin":
+        return _run_text(["sysctl", "-n", "machdep.cpu.brand_string"])
+    for line in _read_text("/proc/cpuinfo").splitlines():
+        if line.lower().startswith("model name"):
+            return line.split(":", 1)[-1].strip()
+    return platform.processor()
+
+
+def _gpu_model() -> str:
+    if sys.platform.startswith("win"):
+        return _run_text(
+            [
+                "powershell",
+                "-NoProfile",
+                "-Command",
+                "Get-CimInstance Win32_VideoController | "
+                "ForEach-Object { $_.Name + ' ' + $_.DriverVersion }",
+            ]
+        ).replace("\r\n", ", ").replace("\n", ", ")
+    if sys.platform == "darwin":
+        text = _run_text(["system_profiler", "SPDisplaysDataType"], timeout=8)
+        for line in text.splitlines():
+            if "Chipset Model:" in line:
+                return line.split(":", 1)[-1].strip()
+        return ""
+    lspci = shutil.which("lspci")
+    if lspci:
+        text = _run_text([lspci, "-nn"])
+        for line in text.splitlines():
+            if any(tag in line for tag in ("VGA compatible", "3D controller", "Display controller")):
+                return line.split(": ", 1)[-1].strip()
+    return ""
+
+
+def _total_ram_gb() -> str:
+    try:
+        if sys.platform.startswith("win"):
+            import ctypes
+
+            class _MemoryStatus(ctypes.Structure):
+                _fields_ = [
+                    ("dwLength", ctypes.c_ulong),
+                    ("dwMemoryLoad", ctypes.c_ulong),
+                    ("ullTotalPhys", ctypes.c_ulonglong),
+                    ("ullAvailPhys", ctypes.c_ulonglong),
+                    ("ullTotalPageFile", ctypes.c_ulonglong),
+                    ("ullAvailPageFile", ctypes.c_ulonglong),
+                    ("ullTotalVirtual", ctypes.c_ulonglong),
+                    ("ullAvailVirtual", ctypes.c_ulonglong),
+                    ("ullAvailExtendedVirtual", ctypes.c_ulonglong),
+                ]
+
+            status = _MemoryStatus()
+            status.dwLength = ctypes.sizeof(_MemoryStatus)
+            if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(status)):
+                return f"{status.ullTotalPhys / (1024 ** 3):.1f}"
+            return ""
+        if sys.platform == "darwin":
+            value = _run_text(["sysctl", "-n", "hw.memsize"])
+            return f"{int(value) / (1024 ** 3):.1f}" if value.isdigit() else ""
+        pages = os.sysconf("SC_PHYS_PAGES")
+        page_size = os.sysconf("SC_PAGE_SIZE")
+        return f"{pages * page_size / (1024 ** 3):.1f}"
+    except Exception:
+        return ""
+
+
+def _screen_resolution() -> str:
+    try:
+        from PyQt6.QtGui import QGuiApplication
+
+        screen = QGuiApplication.primaryScreen()
+        if screen is None:
+            return ""
+        size = screen.geometry().size()
+        return f"{size.width()}x{size.height()}"
+    except Exception:
+        return ""
+
+
+def _machine_id() -> str:
+    """Identificador anónimo y estable de la máquina.
+
+    Permite saber si dos reportes vienen del mismo equipo sin publicar el
+    hostname, el usuario ni el identificador real del sistema.
+    """
+    parts = [platform.node()]
+    for path in ("/etc/machine-id", "/var/lib/dbus/machine-id"):
+        parts.append(_read_text(path))
+    try:
+        parts.append(str(uuid.getnode()))
+    except Exception:
+        pass
+    raw = "|".join(part for part in parts if part)
+    if not raw:
+        return ""
+    return hashlib.sha256(raw.encode("utf-8", "replace")).hexdigest()[:12]
+
+
+def _hardware() -> Dict[str, str]:
+    if _hardware_cache:
+        return _hardware_cache
+    _hardware_cache.update(
+        {
+            "machine": _machine_model(),
+            "cpu": _cpu_model(),
+            "gpu": _gpu_model(),
+            "ram_gb": _total_ram_gb(),
+            "screen": _screen_resolution(),
+            "machine_id": _machine_id(),
+        }
+    )
+    return _hardware_cache
+
+
 def collect_environment() -> Dict[str, Any]:
     """Instantánea del entorno para adjuntar al reporte.
 
     No incluye rutas de usuario, nombre de usuario del SO, hostname ni
-    variables de entorno.
+    variables de entorno. ``machine_id`` es un hash anónimo y estable que sólo
+    sirve para saber si dos reportes vienen del mismo equipo.
     """
     try:
-        cpu_count = __import__("os").cpu_count() or 0
+        cpu_count = os.cpu_count() or 0
     except Exception:
         cpu_count = 0
+    hardware = _hardware()
     return {
         "app_version": _display(_app_version()),
         "commit": _git_commit(),
@@ -168,6 +347,12 @@ def collect_environment() -> Dict[str, Any]:
         "qt_version": _qt_version(),
         "distribution": _distribution_label(),
         "cpu_count": cpu_count,
+        "cpu": _display(hardware.get("cpu") or _UNKNOWN),
+        "gpu": _display(hardware.get("gpu") or _UNKNOWN),
+        "ram_gb": hardware.get("ram_gb") or "",
+        "machine": _display(hardware.get("machine") or _UNKNOWN),
+        "screen": hardware.get("screen") or "",
+        "machine_id": hardware.get("machine_id") or "",
         "language": _ui_language(),
     }
 
@@ -224,9 +409,15 @@ def environment_markdown(environment: Dict[str, Any]) -> str:
         ("os", _env_label("os", "Sistema operativo")),
         ("os_version", _env_label("os_version", "Versión del SO")),
         ("architecture", _env_label("architecture", "Arquitectura")),
+        ("machine", _env_label("machine", "Equipo")),
+        ("cpu", _env_label("cpu", "Procesador")),
+        ("cpu_count", _env_label("cpu_count", "Núcleos de CPU")),
+        ("gpu", _env_label("gpu", "Controlador gráfico")),
+        ("ram_gb", _env_label("ram_gb", "Memoria RAM (GB)")),
+        ("screen", _env_label("screen", "Pantalla")),
+        ("machine_id", _env_label("machine_id", "ID de equipo (anónimo)")),
         ("qt_version", "Qt"),
         ("distribution", _env_label("distribution", "Distribución")),
-        ("cpu_count", _env_label("cpu_count", "Núcleos de CPU")),
         ("language", _env_label("language", "Idioma")),
     )
     rows = [

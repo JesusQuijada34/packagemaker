@@ -1045,7 +1045,10 @@
     "kind": {
       "bug": "Applicatiefout",
       "crash": "Onverwachte afsluiting",
-      "suggestion": "Suggestie of verbetering"
+      "suggestion": "Suggestie of verbetering",
+      "ui": "Interfaceprobleem",
+      "performance": "Prestatieprobleem",
+      "installation": "Installatieprobleem"
     },
     "title_placeholder": "Korte titel van het probleem",
     "description_placeholder": "Wat u deed, wat u verwachtte en wat er werkelijk gebeurde…",
@@ -1169,7 +1172,13 @@
     "distribution_frozen": "bevroren",
     "cpu_count": "CPU-kernen",
     "language": "Taal",
-    "unknown": "onbekend"
+    "unknown": "onbekend",
+    "machine": "Device",
+    "cpu": "Processor",
+    "gpu": "Graphics controller",
+    "ram_gb": "RAM (GB)",
+    "screen": "Screen",
+    "machine_id": "Device ID (anonymous)"
   },
   "updates": {
     "check_now": "Nu controleren",
@@ -1451,5 +1460,11 @@
     "help_list_addons": "List the sidebar extensions (lib/addons/*.yaml)",
     "help_download_fonts": "Download fonts (all or a comma-separated list)",
     "help_force_fonts": "Force re-download even if cached"
-  }
+  },
+  "machine": "Apparaat",
+  "cpu": "Processor",
+  "gpu": "Grafische kaart",
+  "ram_gb": "RAM (GB)",
+  "screen": "Scherm",
+  "machine_id": "Apparaat-ID (anoniem)"
 }

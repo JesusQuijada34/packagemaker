@@ -31,6 +31,62 @@ formato del paquete ni el método de compilación.
   Suite completa (1787 pasan, 1 omitida, 64 subtests) y `pyflakes` limpios.
 - **Reportado por.** JesusQuijada34 (issue #46, reporte desde la aplicación).
 
+## 2026-12-02 — Las notificaciones arrancan como primer servicio tras el splash y la tarjeta es más suave (issue #44)
+
+Mejora de interfaz. No cambia el motor, el formato del paquete ni el método de
+compilación.
+
+- **Qué pedía.** Que el servicio de notificaciones fuera lo primero que se
+  ejecutara después del splash, y que su interfaz fuera más pulida y suave.
+- **Causa.** `NotificationManager` se construía de forma perezosa en el primer
+  aviso, así que ese primer aviso pagaba la importación y la creación del
+  manager justo cuando debía aparecer. La tarjeta usaba un radio de 3 px y una
+  sombra de 20 px, más dura que el resto del sistema.
+- **Solución.** `PackageTodoGUI.start_notification_service()` calienta el
+  manager y `main()` lo llama inmediatamente después de `splash.finish()`,
+  antes de cualquier otro servicio; el tramo se marca como «notificaciones» en
+  la línea de tiempo del arranque. La tarjeta usa `border-radius: 12px` y una
+  sombra más amplia y difusa (24 px, 48 de alfa; 30 px al pasar el ratón), con
+  la geometría de la ventana recalculada a partir de las constantes para que la
+  sombra siga cabiendo.
+- **Archivos.** `lib/notificationSystem.py`, `packagemaker.py` y
+  `tests/test_notification_window_geometry.py`.
+- **Verificación.** Dos casos nuevos: la tarjeta declara el radio de 12 px y el
+  manager queda creado al llamar a `start_notification_service()`. Suite
+  completa y `pyflakes`/`py_compile` limpios.
+- **Reportado por.** JesusQuijada34 (issue #44, reporte desde la aplicación).
+
+## 2026-12-02 — Más categorías de reporte y datos de hardware para distinguir equipos (issue #42)
+
+Mejora de la página de Reportes. No cambia el motor, el formato del paquete ni
+el método de compilación.
+
+- **Qué pedía.** Añadir más tipos de reporte y de bug, y adjuntar datos del
+  equipo —incluido el controlador gráfico— para que dos reportes de máquinas
+  distintas no parezcan el mismo.
+- **Solución.** El desplegable de categorías pasa de tres a seis entradas:
+  error (`bug`), cierre (`crash`), sugerencia (`suggestion`), interfaz (`ui`),
+  rendimiento (`performance`) e instalación (`installation`). Cada categoría es
+  también la etiqueta del issue; se crearon las etiquetas `ui`, `performance` e
+  `installation` en el repositorio. `collect_environment()` añade `machine`
+  (fabricante y modelo), `cpu`, `gpu` (nombre y versión del controlador), `ram_gb`,
+  `screen` y `machine_id`. Las sondas de hardware se memoizan y cada una tiene
+  respaldo: DMI/`/proc` en Linux, PowerShell/CIM en Windows y `sysctl`/
+  `system_profiler` en macOS. `machine_id` es un hash SHA-256 truncado a 12
+  caracteres de hostname + machine-id + MAC: permite correlacionar reportes sin
+  publicar el hostname ni el identificador real del sistema.
+- **Privacidad.** No se envía el nombre de usuario del SO, ni rutas, ni el
+  hostname en claro, ni variables de entorno. El `machine_id` es anónimo.
+- **Archivos.** `lib/report_page.py`, `lib/report_telemetry.py`,
+  `tools/translations_curated.py`, `lang/*.json`,
+  `tests/test_report_hardware_and_kinds.py` y `tests/test_report_page_ui.py`.
+- **Verificación.** Cinco casos nuevos: el entorno incluye las claves de
+  hardware y el `machine_id` tiene formato hexadecimal de 12; las sondas se
+  memoizan; las seis categorías existen; y los 14 catálogos traducen tanto las
+  categorías nuevas como las etiquetas de hardware. Suite completa y
+  `pyflakes`/`py_compile` limpios.
+- **Reportado por.** JesusQuijada34 (issue #42, reporte desde la aplicación).
+
 ## 2026-12-02 — El hover del botón de retroceso respeta el tema y los combos usan chevron propio (issue #41, R-8b2f4d16 y R-3e9a7c52)
 
 Corrección de dos bugs de interfaz reportados desde la aplicación. No cambia el

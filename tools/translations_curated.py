@@ -8878,3 +8878,96 @@ _UPDATER_LABELS = {
 }
 for _code, _labels in _UPDATER_LABELS.items():
     CURATED.setdefault(_code, {}).update(_labels)
+
+
+# Categorías de reporte añadidas en el issue #42. Cada una se usa también como
+# etiqueta de GitHub; las etiquetas `ui`, `performance` e `installation` se
+# crean en el repositorio junto con esta capa.
+_REPORT_KIND_LABELS = {
+    "fr": {
+        "ui": "Problème d'interface",
+        "performance": "Problème de performance",
+        "installation": "Problème d'installation",
+    },
+    "de": {
+        "ui": "Oberflächenproblem",
+        "performance": "Leistungsproblem",
+        "installation": "Installationsproblem",
+    },
+    "it": {
+        "ui": "Problema dell'interfaccia",
+        "performance": "Problema di prestazioni",
+        "installation": "Problema di installazione",
+    },
+    "pt": {
+        "ui": "Problema de interface",
+        "performance": "Problema de desempenho",
+        "installation": "Problema de instalação",
+    },
+    "nl": {
+        "ui": "Interfaceprobleem",
+        "performance": "Prestatieprobleem",
+        "installation": "Installatieprobleem",
+    },
+    "pl": {
+        "ui": "Problem z interfejsem",
+        "performance": "Problem z wydajnością",
+        "installation": "Problem z instalacją",
+    },
+    "tr": {
+        "ui": "Arayüz sorunu",
+        "performance": "Performans sorunu",
+        "installation": "Kurulum sorunu",
+    },
+    "ru": {
+        "ui": "Проблема интерфейса",
+        "performance": "Проблема производительности",
+        "installation": "Проблема установки",
+    },
+    "ja": {
+        "ui": "インターフェースの問題",
+        "performance": "パフォーマンスの問題",
+        "installation": "インストールの問題",
+    },
+    "ko": {
+        "ui": "인터페이스 문제",
+        "performance": "성능 문제",
+        "installation": "설치 문제",
+    },
+    "zh": {
+        "ui": "界面问题",
+        "performance": "性能问题",
+        "installation": "安装问题",
+    },
+    "ar": {
+        "ui": "مشكلة في الواجهة",
+        "performance": "مشكلة في الأداء",
+        "installation": "مشكلة في التثبيت",
+    },
+}
+
+for _code, _labels in _REPORT_KIND_LABELS.items():
+    CURATED[_code].update(
+        {f"report.kind.{key}": value for key, value in _labels.items()}
+    )
+
+
+# Etiquetas de hardware añadidas al entorno del reporte en el issue #42.
+_ENV_HARDWARE_LABELS = {
+    "fr": ("Appareil", "Processeur", "Carte graphique", "Mémoire RAM (Go)", "Écran", "ID d'appareil (anonyme)"),
+    "de": ("Gerät", "Prozessor", "Grafikkarte", "Arbeitsspeicher (GB)", "Bildschirm", "Geräte-ID (anonym)"),
+    "it": ("Dispositivo", "Processore", "Scheda grafica", "Memoria RAM (GB)", "Schermo", "ID dispositivo (anonimo)"),
+    "pt": ("Dispositivo", "Processador", "Placa gráfica", "Memória RAM (GB)", "Ecrã", "ID do dispositivo (anónimo)"),
+    "nl": ("Apparaat", "Processor", "Grafische kaart", "RAM (GB)", "Scherm", "Apparaat-ID (anoniem)"),
+    "pl": ("Urządzenie", "Procesor", "Karta graficzna", "Pamięć RAM (GB)", "Ekran", "ID urządzenia (anonimowe)"),
+    "tr": ("Cihaz", "İşlemci", "Grafik denetleyicisi", "RAM (GB)", "Ekran", "Cihaz kimliği (anonim)"),
+    "ru": ("Устройство", "Процессор", "Графический контроллер", "Оперативная память (ГБ)", "Экран", "ID устройства (анонимный)"),
+    "ja": ("デバイス", "プロセッサ", "グラフィックコントローラー", "メモリ (GB)", "画面", "デバイスID（匿名）"),
+    "ko": ("장치", "프로세서", "그래픽 컨트롤러", "메모리 (GB)", "화면", "장치 ID(익명)"),
+    "zh": ("设备", "处理器", "显卡", "内存 (GB)", "屏幕", "设备 ID（匿名）"),
+    "ar": ("الجهاز", "المعالج", "وحدة الرسوميات", "الذاكرة (GB)", "الشاشة", "معرف الجهاز (مجهول)"),
+}
+
+_ENV_HARDWARE_KEYS = ("machine", "cpu", "gpu", "ram_gb", "screen", "machine_id")
+for _code, _values in _ENV_HARDWARE_LABELS.items():
+    CURATED[_code].update(dict(zip(_ENV_HARDWARE_KEYS, _values)))

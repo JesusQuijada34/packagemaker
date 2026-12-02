@@ -126,10 +126,10 @@ class NotificationWidget(QWidget):
     # «UpdateLayeredWindowIndirect failed» y la notificación no se pintaba.
     CARD_WIDTH = 340
     CARD_HEIGHT = 100
-    SHADOW_BLUR = 20
-    SHADOW_Y_OFFSET = 4
-    SHADOW_BLUR_HOVER = 25
-    SHADOW_Y_OFFSET_HOVER = 6
+    SHADOW_BLUR = 24
+    SHADOW_Y_OFFSET = 5
+    SHADOW_BLUR_HOVER = 30
+    SHADOW_Y_OFFSET_HOVER = 7
     # Margen que reserva la ventana alrededor de la tarjeta para la sombra.
     CARD_INSET = max(SHADOW_BLUR_HOVER, SHADOW_BLUR_HOVER - SHADOW_Y_OFFSET_HOVER)
     WINDOW_WIDTH = CARD_WIDTH + 2 * CARD_INSET
@@ -180,7 +180,7 @@ class NotificationWidget(QWidget):
             #notificationContainer {{
                 background-color: {colors['bg']};
                 border: 1px solid {colors['border']};
-                border-radius: 3px;
+                border-radius: 12px;
                 border-left: 3px solid {colors['accent']};
             }}
         """)
@@ -410,7 +410,7 @@ class NotificationWidget(QWidget):
         shadow.setBlurRadius(self.SHADOW_BLUR)
         shadow.setXOffset(0)
         shadow.setYOffset(self.SHADOW_Y_OFFSET)
-        shadow.setColor(QColor(0, 0, 0, 40))
+        shadow.setColor(QColor(0, 0, 0, 48))
         self.container.setGraphicsEffect(shadow)
         
     def _setup_animations(self):
@@ -498,7 +498,7 @@ class NotificationWidget(QWidget):
         if shadow:
             shadow.setBlurRadius(self.SHADOW_BLUR)
             shadow.setYOffset(self.SHADOW_Y_OFFSET)
-            shadow.setColor(QColor(0, 0, 0, 40))
+            shadow.setColor(QColor(0, 0, 0, 48))
             
         super().leaveEvent(event)
         
