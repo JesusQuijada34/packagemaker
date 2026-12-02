@@ -4,10 +4,10 @@
 color:__TEXT_DIM__;font-size:__SECTION_LABEL_SIZE__px;font-weight:600;letter-spacing:1px;text-transform:uppercase;background:transparent;font-family:__FONT_STACK__;
 
 /* @role: title */
-color:#F5F7FB;font-size:__TITLE_SIZE__px;font-weight:600;background:transparent;font-family:__FONT_STACK__;
+color:__TITLE_COLOR__;font-size:__TITLE_SIZE__px;font-weight:600;background:transparent;font-family:__FONT_STACK__;
 
 /* @role: mono */
-color:#C7C7CC;font-size:12px;font-family:__MONO_STACK__;background:transparent;
+color:__MONO_COLOR__;font-size:12px;font-family:__MONO_STACK__;background:transparent;
 
 /* @role: root */
 QLabel {

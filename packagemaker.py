@@ -328,7 +328,7 @@ from lib.window_chrome import (
 )
 from lib.uwp_animations import play_bounce_down_close
 from lib.page_action_bar import (
-    apply_action_bar_theme,
+    apply_theme as apply_action_bar_theme,
     install_page_action_bar,
     make_action_button,
     make_icon_button,
@@ -382,6 +382,7 @@ from lib.fluent_theme import (
     sidebar_button_stylesheet,
     sidebar_stylesheet,
     set_qss,
+    set_theme_dark,
     status_bar_stylesheet,
     system_theme_mode,
     titlebar_background_stylesheet,
@@ -1897,6 +1898,14 @@ class PackageTodoGUI(QMainWindow):
         base_bg, radius = self._window_base_and_radius()
         text_col = TEXT if dark else "#1f2937"
 
+        # Fija el tema antes de aplicar hojas: los constructores QSS locales y
+        # las barras ya construidas lo consultan para elegir su paleta.
+        set_theme_dark(dark)
+        try:
+            apply_action_bar_theme(dark, accent)
+        except Exception:
+            pass
+
         app = QApplication.instance()
         if app is not None:
             apply_global_stylesheet(app, accent, dark)
@@ -1934,10 +1943,7 @@ class PackageTodoGUI(QMainWindow):
 
         if hasattr(self, "settings_panel"):
             self.settings_panel.set_accent(accent)
-
-        # Las barras de acción de las páginas no heredan el tema del stack:
-        # llevan su propia hoja de estilo, así que hay que repintarlas (issue #34).
-        apply_action_bar_theme(dark)
+            self.settings_panel.set_dark(dark)
 
         if hasattr(self, "sidebar_collapse_toggle"):
             set_qss(self.sidebar_collapse_toggle, 'packagemaker_067', append=False)
@@ -2702,9 +2708,11 @@ class PackageTodoGUI(QMainWindow):
         options_row.setSpacing(18)
         self.dropper_checkbox = QCheckBox(tr("build.dropper"))
         self.dropper_checkbox.setToolTip(tr("build.dropper_tooltip"))
+        set_qss(self.dropper_checkbox, 'packagemaker_073', append=False)
         options_row.addWidget(self.dropper_checkbox)
         self.hardening_checkbox = QCheckBox(tr("build.hardening"))
         self.hardening_checkbox.setToolTip(tr("build.hardening_tooltip"))
+        set_qss(self.hardening_checkbox, 'packagemaker_073', append=False)
         options_row.addWidget(self.hardening_checkbox)
         options_row.addStretch()
         form_layout.addLayout(options_row, 7, 0, 1, 2)
@@ -3450,6 +3458,7 @@ class PackageTodoGUI(QMainWindow):
         top_row = QHBoxLayout()
         self.mf_batch_mode = QCheckBox(tr("moonfix.batch"))
         self.mf_batch_mode.setChecked(True)
+        set_qss(self.mf_batch_mode, 'packagemaker_073', append=False)
         top_row.addWidget(self.mf_batch_mode)
         top_row.addStretch()
         layout.addLayout(top_row)

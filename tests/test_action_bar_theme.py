@@ -31,16 +31,16 @@ def window(_qt_app):
 def test_bar_uses_a_gray_surface_in_light_theme():
     light = pab.action_bar_qss(False)
     dark = pab.action_bar_qss(True)
-    assert tokens.ACTION_BAR_BG_LIGHT in light
-    assert tokens.ACTION_BAR_BG not in light
-    assert tokens.ACTION_BAR_BG in dark
-    assert tokens.ACTION_BAR_BG_LIGHT not in dark
+    assert tokens.LIGHT_SURFACE_HOVER in light
+    assert tokens.LIGHT_BORDER in light
+    assert "rgba(255,255,255,0.04)" in dark
+    assert tokens.LIGHT_SURFACE_HOVER not in dark
 
 
 def test_title_and_subtitle_are_dark_on_light():
-    assert tokens.TEXT_LIGHT in pab.action_bar_title_qss(False)
+    assert tokens.LIGHT_TEXT in pab.action_bar_title_qss(False)
     assert "#f5f7fb" in pab.action_bar_title_qss(True)
-    assert tokens.SIDEBAR_TEXT_GRAY in pab.action_bar_subtitle_qss(False)
+    assert tokens.LIGHT_TEXT_DIM in pab.action_bar_subtitle_qss(False)
     assert tokens.TEXT_DIM in pab.action_bar_subtitle_qss(True)
 
 
@@ -58,13 +58,13 @@ def test_apply_theme_repaints_every_built_bar(window):
 
     window.last_theme_mode = "light"
     window.apply_theme()
-    assert tokens.ACTION_BAR_BG_LIGHT in bar.styleSheet()
-    assert tokens.TEXT_LIGHT in window.create_bar_title.styleSheet()
+    assert tokens.LIGHT_SURFACE_HOVER in bar.styleSheet()
+    assert tokens.LIGHT_TEXT in window.create_bar_title.styleSheet()
 
     window.last_theme_mode = "dark"
     window.apply_theme()
-    assert tokens.ACTION_BAR_BG in bar.styleSheet()
-    assert tokens.ACTION_BAR_BG_LIGHT not in bar.styleSheet()
+    assert "rgba(255,255,255,0.04)" in bar.styleSheet()
+    assert tokens.LIGHT_SURFACE_HOVER not in bar.styleSheet()
 
 
 def test_pages_built_after_the_theme_switch_are_born_styled(window):
@@ -73,5 +73,5 @@ def test_pages_built_after_the_theme_switch_are_born_styled(window):
 
     # ``page_aide`` se construye aquí por primera vez (R-6d1e4a83).
     bar = window.page_aide._pm_action_bar
-    assert tokens.ACTION_BAR_BG_LIGHT in bar.styleSheet()
-    assert tokens.TEXT_LIGHT in window.page_aide.bar_title.styleSheet()
+    assert tokens.LIGHT_SURFACE_HOVER in bar.styleSheet()
+    assert tokens.LIGHT_TEXT in window.page_aide.bar_title.styleSheet()

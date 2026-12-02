@@ -14,7 +14,7 @@ QLineEdit, QComboBox, QPlainTextEdit, QTextEdit {
 }
 QLineEdit:hover, QComboBox:hover { border-color: #5A5A5C; }
 QLineEdit:focus, QComboBox:focus { border: 2px solid __ACCENT__; }
-QLineEdit:disabled, QComboBox:disabled { color: __TEXT_DIM__; background: #242426; }
+QLineEdit:disabled, QComboBox:disabled { color: __TEXT_DIM__; background: __DISABLED_BG__; }
 
 /* @role: root */
 QLineEdit, QTextEdit, QPlainTextEdit {
@@ -46,7 +46,7 @@ QLineEdit:focus, QComboBox:focus { border: 2px solid __ACCENT__; }
 
 /* @role: readonly */
 QLineEdit, QComboBox {
-    background: #242426;
+    background: __DISABLED_BG__;
     border: 1px solid rgba(255,255,255,0.06);
     border-radius: __CONTROL_RADIUS__px;
     color: __TEXT_DIM__;

@@ -14,7 +14,6 @@ from __future__ import annotations
 
 import html
 import re
-import weakref
 from typing import Sequence, Tuple
 
 try:
@@ -31,16 +30,15 @@ except ImportError:  # pragma: no cover - entorno sin Qt
 
 
 from lib.design_tokens import (
-    ACTION_BAR_BG,
-    ACTION_BAR_BG_LIGHT,
-    ACTION_BAR_BORDER,
-    ACTION_BAR_BORDER_LIGHT,
     BORDER,
     TEXT_DIM,
-    TEXT_LIGHT,
     BUTTON_HEIGHT,
     FONT_STACK,
-    SIDEBAR_TEXT_GRAY,
+    LIGHT_BORDER,
+    LIGHT_SURFACE_HOVER,
+    LIGHT_SURFACE_PRESSED,
+    LIGHT_TEXT,
+    LIGHT_TEXT_DIM,
     SURFACE,
     SURFACE_HOVER,
     SURFACE_PRESSED,
@@ -51,9 +49,11 @@ from lib.design_tokens import (
     destructive_button_qss,
     primary_button_qss,
     secondary_button_qss,
+    theme_is_dark,
 )
 from lib.activity_bar import ActivityBar
 from lib.hover_animation import enable_hover_fade
+from lib.fluent_theme import apply_widget_style
 
 
 ACCENT_COLOR = active_accent()
@@ -73,80 +73,95 @@ BAR_HEIGHT = 48
 BUTTON_MIN_WIDTH = 96
 TITLE_FONT_PX = TITLE_SIZE
 
-# Tema activo y barras construidas: ``apply_action_bar_theme()`` las repinta
-# cuando el usuario cambia de tema, y las páginas creadas después de arrancar
-# nacen ya con el tema vigente (se construyen bajo demanda).
-_DARK = True
-_BARS: list = []
+# Colores macOS translúcidos. Las constantes conservan la variante oscura para
+# los consumidores que las consultan; el tema real lo resuelve cada constructor
+# en el momento de aplicarlo.
+STYLE_PRIMARY = primary_button_qss(ACCENT_COLOR)
+STYLE_SECONDARY = secondary_button_qss(ACCENT_COLOR)
+STYLE_DESTRUCTIVE = destructive_button_qss()
+STYLE_TITLE = (
+    f"color:#f5f7fb;font-size:{TITLE_FONT_PX}px;font-weight:600;"
+    f"background:transparent;font-family:{FONT_STACK};"
+)
 
 
-def action_bar_qss(dark: bool = True) -> str:
-    background = ACTION_BAR_BG if dark else ACTION_BAR_BG_LIGHT
-    border = ACTION_BAR_BORDER if dark else ACTION_BAR_BORDER_LIGHT
+def _bar_qss(dark: "bool | None" = None) -> str:
+    """Fondo de la barra: gris sólido en claro, cristal en oscuro."""
+    dark = theme_is_dark() if dark is None else bool(dark)
+    bg = "rgba(255,255,255,0.04)" if dark else LIGHT_SURFACE_HOVER
+    border = "rgba(255,255,255,0.07)" if dark else LIGHT_BORDER
     return (
-        f"QWidget#PageActionBar{{background:{background};"
-        f"border:1px solid {border};border-radius:{WINDOW_RADIUS}px;}}"
+        "QWidget#PageActionBar{"
+        f"background:{bg};border:1px solid {border};"
+        f"border-radius:{WINDOW_RADIUS}px;}}"
     )
 
 
-def action_bar_title_qss(dark: bool = True) -> str:
-    color = "#f5f7fb" if dark else TEXT_LIGHT
+def _title_qss(dark: "bool | None" = None) -> str:
+    dark = theme_is_dark() if dark is None else bool(dark)
+    color = "#f5f7fb" if dark else LIGHT_TEXT
     return (
         f"color:{color};font-size:{TITLE_FONT_PX}px;font-weight:600;"
         f"background:transparent;font-family:{FONT_STACK};"
     )
 
 
-def action_bar_subtitle_qss(dark: bool = True) -> str:
-    color = TEXT_DIM if dark else SIDEBAR_TEXT_GRAY
+def _subtitle_qss(dark: "bool | None" = None) -> str:
+    dark = theme_is_dark() if dark is None else bool(dark)
+    color = TEXT_DIM if dark else LIGHT_TEXT_DIM
     return (
         f"color:{color};font-size:12px;background:transparent;"
         f"font-family:{FONT_STACK};padding:0 2px;"
     )
 
 
-def action_button_qss(kind: str = "secondary", dark: bool = True) -> str:
+def _button_qss(kind: str, accent: str, dark: bool) -> str:
     if kind == "primary":
-        return primary_button_qss(ACCENT_COLOR)
+        return primary_button_qss(accent)
     if kind == "destructive":
         return destructive_button_qss()
-    return secondary_button_qss(ACCENT_COLOR, dark=dark)
+    return secondary_button_qss(accent, dark)
 
 
-def _style_button(btn, kind: str, dark: bool) -> None:
-    btn.setStyleSheet(action_button_qss(kind, dark))
-
-
-def apply_action_bar_theme(dark: bool) -> None:
-    """Repinta todas las barras y sus botones para el tema pedido."""
-    global _DARK
-    _DARK = bool(dark)
-    alive = []
-    for entry in list(_BARS):
-        bar_ref, title_ref, subtitle_ref, button_refs = entry
-        bar, title, subtitle = bar_ref(), title_ref(), subtitle_ref()
-        if bar is None or title is None or subtitle is None:
-            continue
+def _apply_button_theme(btn, accent: str, dark: bool) -> None:
+    kind = getattr(btn, "_pm_action_kind", "secondary")
+    btn.setStyleSheet(_button_qss(kind, accent, dark))
+    if hasattr(btn, "set_dark"):
         try:
-            bar.setStyleSheet(action_bar_qss(dark))
-            title.setStyleSheet(action_bar_title_qss(dark))
-            subtitle.setStyleSheet(action_bar_subtitle_qss(dark))
-            for btn in (ref() for ref in button_refs):
-                if btn is not None:
-                    _style_button(btn, getattr(btn, "_pm_action_kind", "secondary"), dark)
+            btn.set_dark(dark)
+        except Exception:
+            pass
+
+
+_BARS: "list" = []
+
+
+def apply_theme(dark: bool, accent: str = "") -> None:
+    """Repinta todas las barras de acción construidas para el tema dado."""
+    accent = accent or active_accent()
+    alive = []
+    for bar in _BARS:
+        try:
+            if bar is None:
+                continue
+            _apply_bar_theme(bar, accent, dark)
+            alive.append(bar)
         except RuntimeError:
-            # El objeto C++ del widget ya fue destruido: se retira del registro.
+            # El widget C++ ya fue destruido.
             continue
-        alive.append(entry)
     _BARS[:] = alive
 
 
-# Hojas del tema oscuro resueltas una vez; las páginas que no fijen tema usan
-# éstas y ``apply_action_bar_theme()`` las repinta al cambiar (issue #34).
-STYLE_PRIMARY = primary_button_qss(ACCENT_COLOR)
-STYLE_SECONDARY = secondary_button_qss(ACCENT_COLOR)
-STYLE_DESTRUCTIVE = destructive_button_qss()
-STYLE_TITLE = action_bar_title_qss(True)
+def _apply_bar_theme(bar, accent: str, dark: bool) -> None:
+    bar.setStyleSheet(_bar_qss(dark))
+    title = getattr(bar, "title_label", None)
+    if title is not None:
+        title.setStyleSheet(_title_qss(dark))
+    subtitle = getattr(bar, "subtitle_label", None)
+    if subtitle is not None:
+        subtitle.setStyleSheet(_subtitle_qss(dark))
+    for btn in getattr(bar, "_pm_action_buttons", ()):
+        _apply_button_theme(btn, accent, dark)
 
 
 def make_action_button(text: str, kind: str = "primary", icon=None) -> "QPushButton":
@@ -160,8 +175,8 @@ def make_action_button(text: str, kind: str = "primary", icon=None) -> "QPushBut
     btn.setFocusPolicy(Qt.FocusPolicy.NoFocus)
     btn.setFixedHeight(BUTTON_HEIGHT)
     btn.setMinimumWidth(BUTTON_MIN_WIDTH)
-    btn._pm_action_kind = kind
-    _style_button(btn, kind, _DARK)
+    btn._pm_action_kind = kind if kind in ("primary", "secondary", "destructive") else "secondary"
+    btn.setStyleSheet(_button_qss(btn._pm_action_kind, ACCENT_COLOR, theme_is_dark()))
     if icon is not None:
         try:
             btn.setIcon(icon)
@@ -171,6 +186,20 @@ def make_action_button(text: str, kind: str = "primary", icon=None) -> "QPushBut
     return btn
 
 
+def _icon_button_qss(size: int, dark: "bool | None" = None) -> str:
+    dark = theme_is_dark() if dark is None else bool(dark)
+    surface = SURFACE if dark else LIGHT_SURFACE_HOVER
+    hover = SURFACE_HOVER if dark else LIGHT_SURFACE_PRESSED
+    pressed = SURFACE_PRESSED if dark else LIGHT_BORDER
+    border = BORDER if dark else LIGHT_BORDER
+    return (
+        f"QPushButton{{background:{surface};border:1px solid {border};"
+        f"border-radius:{size // 2}px;}}"
+        f"QPushButton:hover{{background:{hover};}}"
+        f"QPushButton:pressed{{background:{pressed};}}"
+    )
+
+
 def make_icon_button(icon, tooltip: str = "", size: int = 34) -> "QPushButton":
     """Botón circular que sólo muestra un icono (redes sociales, acciones)."""
     btn = QPushButton()
@@ -178,34 +207,16 @@ def make_icon_button(icon, tooltip: str = "", size: int = 34) -> "QPushButton":
     btn.setFocusPolicy(Qt.FocusPolicy.NoFocus)
     btn.setFixedSize(size, size)
     btn.setToolTip(tooltip or "")
-    btn.setStyleSheet(
-        f"QPushButton{{background:{SURFACE};border:1px solid {BORDER};"
-        f"border-radius:{size // 2}px;}}"
-        f"QPushButton:hover{{background:{SURFACE_HOVER};}}"
-        f"QPushButton:pressed{{background:{SURFACE_PRESSED};}}"
-    )
+    apply_widget_style(btn, _icon_button_qss, size)
     if icon is not None:
         try:
             btn.setIcon(icon)
         except Exception:
             pass
-    enable_hover_fade(btn, SURFACE_HOVER)
+    enable_hover_fade(
+        btn, SURFACE_HOVER if theme_is_dark() else LIGHT_SURFACE_PRESSED
+    )
     return btn
-
-
-def _apply_bar_shadow(bar) -> None:
-    """Sombra suave bajo la barra superior (relieve del cristal, Fase 3.2)."""
-    if not PYQT6_AVAILABLE:
-        return
-    try:
-        from lib.settings_cards import apply_soft_shadow
-
-        apply_soft_shadow(bar, blur=18, offset=4, alpha=90)
-    except Exception:
-        pass
-
-
-SUBTITLE_STYLE = action_bar_subtitle_qss(True)
 
 
 _BOLD = re.compile(r"\*\*(.+?)\*\*")
@@ -249,34 +260,37 @@ def install_page_action_bar(
     expone además ``subtitle_label`` para la descripción de la página, que se
     dibuja debajo del título y fuera del recuadro de la barra.
     """
+    dark = theme_is_dark()
+    accent = active_accent()
     bar = QWidget()
     bar.setObjectName("PageActionBar")
     bar.setFixedHeight(BAR_HEIGHT)
     bar.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
-    bar.setStyleSheet(action_bar_qss(_DARK))
-    _apply_bar_shadow(bar)
+    apply_widget_style(bar, _bar_qss)
+    _BARS.append(bar)
 
     row = QHBoxLayout(bar)
     row.setContentsMargins(16, 0, 12, 0)
     row.setSpacing(8)
 
     title_lbl = QLabel(title)
-    title_lbl.setStyleSheet(action_bar_title_qss(_DARK))
+    apply_widget_style(title_lbl, _title_qss)
     row.addWidget(title_lbl)
     row.addStretch()
 
     for btn in buttons:
-        if not hasattr(btn, "_pm_action_kind"):
-            btn._pm_action_kind = "secondary"
-        _style_button(btn, btn._pm_action_kind, _DARK)
         row.addWidget(btn)
+    bar._pm_action_buttons = tuple(buttons)
+    for btn in buttons:
+        _apply_button_theme(btn, accent, dark)
 
     subtitle = QLabel("")
     subtitle.setObjectName("PageActionSubtitle")
     subtitle.setWordWrap(True)
-    subtitle.setStyleSheet(action_bar_subtitle_qss(_DARK))
+    apply_widget_style(subtitle, _subtitle_qss)
     subtitle.setVisible(False)
     bar.subtitle_label = subtitle
+    bar.title_label = title_lbl
 
     activity = ActivityBar(bar)
     activity.setObjectName("PageActivityBar")
@@ -285,15 +299,6 @@ def install_page_action_bar(
     owner = parent_layout.parentWidget()
     if owner is not None:
         owner._pm_action_bar = bar
-
-    _BARS.append(
-        (
-            weakref.ref(bar),
-            weakref.ref(title_lbl),
-            weakref.ref(subtitle),
-            [weakref.ref(btn) for btn in buttons],
-        )
-    )
 
     parent_layout.insertWidget(0, bar)
     parent_layout.insertWidget(1, activity)
@@ -310,3 +315,15 @@ def set_action_bar_busy(bar, busy: bool) -> None:
         activity.start()
     else:
         activity.stop()
+
+
+# Nombres públicos del tema de la barra (issue #34). Las páginas creadas bajo
+# demanda y el cambio de tema usan estas mismas construcciones.
+action_bar_qss = _bar_qss
+action_bar_title_qss = _title_qss
+action_bar_subtitle_qss = _subtitle_qss
+apply_action_bar_theme = apply_theme
+
+
+def action_button_qss(kind: str = "secondary", dark: bool = True) -> str:
+    return _button_qss(kind, ACCENT_COLOR, bool(dark))

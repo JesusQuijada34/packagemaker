@@ -63,6 +63,7 @@ from lib.design_tokens import (
 from lib.page_action_bar import install_page_action_bar, make_action_button
 
 from lib.i18n import tr
+from lib.fluent_theme import apply_widget_style
 
 
 def _t(key: str, **kwargs) -> str:
@@ -251,7 +252,7 @@ class ReportPage(QWidget):
     def _card(self, title_key: str, hint_key: str = "") -> Tuple[QFrame, QVBoxLayout]:
         card = QFrame()
         card.setObjectName("ReportCard")
-        card.setStyleSheet(card_qss())
+        apply_widget_style(card, card_qss)
         layout = QVBoxLayout(card)
         layout.setContentsMargins(20, 18, 20, 18)
         layout.setSpacing(10)
@@ -292,7 +293,7 @@ class ReportPage(QWidget):
         card, layout = self._card("report.form_title", "report.form_hint")
 
         self.kind_combo = QComboBox()
-        self.kind_combo.setStyleSheet(input_qss())
+        apply_widget_style(self.kind_combo, input_qss)
         self._kind_labels = [
             tr("report.kind.bug"),
             tr("report.kind.crash"),
@@ -304,13 +305,13 @@ class ReportPage(QWidget):
         self.title_input = QLineEdit()
         self.title_input.setPlaceholderText(tr("report.title_placeholder"))
         self.title_input.setMaxLength(160)
-        self.title_input.setStyleSheet(input_qss())
+        apply_widget_style(self.title_input, input_qss)
         layout.addWidget(self.title_input)
 
         self.description_input = QPlainTextEdit()
         self.description_input.setPlaceholderText(tr("report.description_placeholder"))
         self.description_input.setMinimumHeight(140)
-        self.description_input.setStyleSheet(input_qss())
+        apply_widget_style(self.description_input, input_qss)
         layout.addWidget(self.description_input)
 
         self.include_logs = QCheckBox(tr("report.include_logs"))
@@ -324,11 +325,11 @@ class ReportPage(QWidget):
 
         row = QHBoxLayout()
         self.attach_btn = QPushButton(tr("report.attach"))
-        self.attach_btn.setStyleSheet(secondary_button_qss())
+        apply_widget_style(self.attach_btn, secondary_button_qss)
         self.attach_btn.clicked.connect(self._on_attach_clicked)
         row.addWidget(self.attach_btn)
         self.clear_attach_btn = QPushButton(tr("report.attach_clear"))
-        self.clear_attach_btn.setStyleSheet(secondary_button_qss())
+        apply_widget_style(self.clear_attach_btn, secondary_button_qss)
         self.clear_attach_btn.clicked.connect(self._on_clear_attachment)
         self.clear_attach_btn.setEnabled(False)
         row.addWidget(self.clear_attach_btn)
@@ -350,11 +351,11 @@ class ReportPage(QWidget):
 
         row = QHBoxLayout()
         self.resend_btn = QPushButton(tr("report.queue_resend"))
-        self.resend_btn.setStyleSheet(secondary_button_qss())
+        apply_widget_style(self.resend_btn, secondary_button_qss)
         self.resend_btn.clicked.connect(self._on_resend_queue)
         row.addWidget(self.resend_btn)
         self.discard_btn = QPushButton(tr("report.queue_discard"))
-        self.discard_btn.setStyleSheet(secondary_button_qss())
+        apply_widget_style(self.discard_btn, secondary_button_qss)
         self.discard_btn.clicked.connect(self._on_discard_queue)
         row.addWidget(self.discard_btn)
         row.addStretch(1)
