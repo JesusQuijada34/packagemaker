@@ -2,11 +2,17 @@
 
 import os
 import sys
-from typing import Optional
+import weakref
+from typing import Callable, Optional
 
 from lib import qss_loader
 from lib.design_tokens import (
+    LIGHT_TEXT_DIM,
+    LIGHT_TEXT_MUTED,
     ACCENT,
+    ACCENT_PRESSED,
+    set_theme_dark as _set_tokens_theme,
+    theme_is_dark,
     AVATAR_FONT_SIZE,
     AVATAR_RADIUS,
     BORDER,
@@ -254,6 +260,191 @@ INLINE_STYLES = {key: stylesheet for group in STYLE_GROUPS for key, stylesheet i
 
 WINUI3_CHECKBOX_QSS = INLINE_STYLES["packagemaker_073"]
 
+# --- Estilos en línea que dependen del tema --------------------------------
+# Las claves de ``INLINE_STYLES`` que llevan color de superficie o de texto se
+# recalculan al cambiar de tema. Un widget que usa una de estas claves queda
+# registrado y se vuelve a pintar cuando ``apply_theme`` llama a
+# ``set_theme_dark``; sin esto el QSS local (que gana a la hoja raíz) seguía
+# oscuro en modo claro (issue #34).
+_LIGHT_FORM_LABEL = (
+    f"font-family:'Inter Regular';font-size:14px;color:{LIGHT_TEXT_MUTED};"
+    "font-weight:500;background:transparent;"
+)
+_DARK_FORM_LABEL = (
+    "font-family:'Inter Regular';font-size:14px;color:#cccccc;"
+    "font-weight:500;background:transparent;"
+)
+_LIGHT_OUTLINE_BUTTON = (
+    "QPushButton{background-color:transparent;border:1px solid "
+    "rgba(15,23,42,0.14);border-radius:4px;font-weight:bold;}"
+    "QPushButton:hover{background-color:transparent;}"
+    "QPushButton:pressed{background-color:transparent;border-color:"
+    "rgba(15,23,42,0.08);}"
+)
+
+THEME_KEY_FACTORIES: dict[str, Callable[[bool], str]] = {
+    "packagemaker_072": lambda dark: input_qss(ACCENT, dark),
+    "packagemaker_079": lambda dark: input_qss(ACCENT, dark),
+    "packagemaker_056": lambda dark: input_qss(ACCENT, dark),
+    "packagemaker_080": lambda dark: radio_qss(ACCENT, dark),
+    "packagemaker_073": lambda dark: checkbox_qss(ACCENT, None, 13, dark),
+    "packagemaker_114": lambda dark: checkbox_qss(ACCENT, None, 13, dark),
+    "packagemaker_115": lambda dark: checkbox_qss(ACCENT, None, 13, dark),
+    "packagemaker_116": lambda dark: checkbox_qss(ACCENT, None, 13, dark),
+    "packagemaker_049": lambda dark: checkbox_qss(ACCENT, None, 13, dark),
+    "packagemaker_055": lambda dark: checkbox_qss(ACCENT, None, 13, dark),
+    "packagemaker_125": lambda dark: checkbox_qss(ACCENT, None, 13, dark),
+    "packagemaker_126": lambda dark: checkbox_qss(ACCENT, None, 13, dark),
+    "packagemaker_127": lambda dark: checkbox_qss(ACCENT, None, 13, dark),
+    "packagemaker_128": lambda dark: checkbox_qss(ACCENT, None, 13, dark),
+    "packagemaker_088": lambda dark: mono_value_qss(dark),
+    "packagemaker_085": lambda dark: mono_value_qss(dark),
+    "packagemaker_071": lambda dark: _DARK_FORM_LABEL if dark else _LIGHT_FORM_LABEL,
+    "packagemaker_078": lambda dark: _DARK_FORM_LABEL if dark else _LIGHT_FORM_LABEL,
+    "packagemaker_054": lambda dark: (
+        "color:#9aa4b2;font-size:12px;background:transparent;"
+        if dark
+        else f"color:{LIGHT_TEXT_MUTED};font-size:12px;background:transparent;"
+    ),
+    "packagemaker_038": lambda dark: (
+        f"color:{TEXT_DIM};font-size:{SECTION_LABEL_SIZE}px;font-weight:600;"
+        "letter-spacing:1px;margin-top:24px;margin-bottom:12px;background:transparent;"
+        "text-transform:uppercase;"
+        if dark
+        else f"color:{LIGHT_TEXT_DIM};font-size:{SECTION_LABEL_SIZE}px;font-weight:600;"
+        "letter-spacing:1px;margin-top:24px;margin-bottom:12px;background:transparent;"
+        "text-transform:uppercase;"
+    ),
+    "packagemaker_050": lambda dark: (
+        f"color:{TEXT_DIM};font-size:11px;background:transparent;"
+        if dark
+        else f"color:{LIGHT_TEXT_DIM};font-size:11px;background:transparent;"
+    ),
+    "packagemaker_084": lambda dark: (
+        f"color:{TEXT_DIM};font-size:{SECTION_LABEL_SIZE}px;font-family:{FONT_STACK};"
+        if dark
+        else f"color:{LIGHT_TEXT_DIM};font-size:{SECTION_LABEL_SIZE}px;font-family:{FONT_STACK};"
+    ),
+    "packagemaker_060": lambda dark: (
+        f"font-size:14px;color:{TEXT_DIM};background:transparent;"
+        if dark
+        else f"font-size:14px;color:{LIGHT_TEXT_DIM};background:transparent;"
+    ),
+    "packagemaker_061": lambda dark: (
+        f"color:{TEXT_DIM};font-size:14px;line-height:1.5;background:transparent;"
+        if dark
+        else f"color:{LIGHT_TEXT_MUTED};font-size:14px;line-height:1.5;background:transparent;"
+    ),
+    "packagemaker_087": lambda dark: (
+        f"color:{TEXT_DIM};font-weight:600;font-size:12px;background:transparent;"
+        if dark
+        else f"color:{LIGHT_TEXT_DIM};font-weight:600;font-size:12px;background:transparent;"
+    ),
+    "packagemaker_033": lambda dark: (
+        "color:#aaa;margin-left:10px;background-color:transparent;"
+        if dark
+        else f"color:{LIGHT_TEXT_MUTED};margin-left:10px;background-color:transparent;"
+    ),
+    "packagemaker_156": lambda dark: (
+        "QLineEdit{color:#888;font-style:italic;}"
+        if dark
+        else f"QLineEdit{{color:{LIGHT_TEXT_DIM};font-style:italic;}}"
+    ),
+    "packagemaker_013": lambda dark: (
+        "QPushButton{background-color:transparent;border:1px solid "
+        "rgba(255,255,255,0.08);border-radius:4px;font-weight:bold;}"
+        "QPushButton:hover{background-color:transparent;}"
+        "QPushButton:pressed{background-color:transparent;border-color:"
+        "rgba(255,255,255,0.05);}"
+        if dark
+        else _LIGHT_OUTLINE_BUTTON
+    ),
+    "packagemaker_032": lambda dark: (
+        "QPushButton{background-color:transparent;border:1px solid "
+        "rgba(255,255,255,0.08);border-radius:4px;font-weight:bold;}"
+        "QPushButton:hover{background-color:transparent;}"
+        "QPushButton:pressed{background-color:transparent;border-color:"
+        "rgba(255,255,255,0.05);}"
+        if dark
+        else _LIGHT_OUTLINE_BUTTON
+    ),
+    "packagemaker_041": lambda dark: (
+        "QFrame{background:rgba(255,152,0,0.12);border:1px solid "
+        "rgba(255,152,0,0.35);border-radius:6px;}"
+        if dark
+        else "QFrame{background:rgba(255,152,0,0.16);border:1px solid "
+        "rgba(217,90,0,0.45);border-radius:6px;}"
+    ),
+    "packagemaker_042": lambda dark: (
+        "color:#ffcc80;font-size:12px;background:transparent;"
+        if dark
+        else f"color:{ACCENT_PRESSED};font-size:12px;background:transparent;"
+    ),
+}
+
+_THEME_WIDGETS: "list[weakref.ref]" = []
+
+
+def _set_inline_style(key: str, value: str) -> None:
+    INLINE_STYLES[key] = value
+    for group in STYLE_GROUPS:
+        if key in group:
+            group[key] = value
+
+
+def set_theme_dark(dark: bool) -> None:
+    """Cambia el tema vigente y repinta los widgets registrados."""
+    _set_tokens_theme(dark)
+    for key, factory in THEME_KEY_FACTORIES.items():
+        try:
+            _set_inline_style(key, factory(bool(dark)))
+        except Exception:
+            continue
+    restyle_themed_widgets()
+
+
+def _register_theme_widget(widget) -> None:
+    try:
+        _THEME_WIDGETS[:] = [ref for ref in _THEME_WIDGETS if ref() is not None]
+        if not any(ref() is widget for ref in _THEME_WIDGETS):
+            _THEME_WIDGETS.append(weakref.ref(widget))
+    except TypeError:
+        pass
+
+
+def apply_widget_style(widget, factory: Callable[..., str], *args, **kwargs):
+    """Aplica un constructor QSS y recuerda cómo repintarlo al cambiar tema."""
+    widget.setStyleSheet(factory(*args, **kwargs))
+    widget._pm_theme_factory = (factory, args, kwargs)
+    _register_theme_widget(widget)
+
+
+def restyle_themed_widgets() -> None:
+    """Vuelve a aplicar los estilos dependientes del tema ya construidos."""
+    alive = []
+    for ref in list(_THEME_WIDGETS):
+        widget = ref()
+        if widget is None:
+            continue
+        try:
+            factory_rec = getattr(widget, "_pm_theme_factory", None)
+            if factory_rec is not None:
+                factory, args, kwargs = factory_rec
+                widget.setStyleSheet(factory(*args, **kwargs))
+            else:
+                chain = getattr(widget, "_pm_qss_chain", None)
+                if chain:
+                    widget.setStyleSheet("")
+                    for key, values, append in chain:
+                        set_qss(widget, key, values=values, append=append)
+            alive.append(ref)
+        except RuntimeError:
+            # El objeto C++ fue destruido aunque el wrapper Python siga vivo.
+            continue
+        except Exception:
+            continue
+    _THEME_WIDGETS[:] = alive
+
 
 def qss_value(value, conversion=None, format_spec=""):
     """Apply Python f-string conversion/formatting to a QSS placeholder."""
@@ -268,12 +459,24 @@ def qss_value(value, conversion=None, format_spec=""):
 
 def set_qss(widget, stylesheet, values=(), append=False):
     """Apply a centralized stylesheet or a named extracted QSS template."""
+    key = None
     if isinstance(stylesheet, str) and stylesheet in INLINE_STYLES:
-        stylesheet = INLINE_STYLES[stylesheet]
+        key = stylesheet
+        stylesheet = INLINE_STYLES[key]
         for index, value in enumerate(values):
             stylesheet = stylesheet.replace(f"\x00QSS_SLOT_{index}\x00", str(value))
     elif values:
         raise ValueError("QSS values were supplied for a non-template stylesheet.")
+
+    if key is not None:
+        if append:
+            chain = list(getattr(widget, "_pm_qss_chain", []))
+        else:
+            chain = []
+        chain.append((key, tuple(values), append))
+        widget._pm_qss_chain = chain
+        if key in THEME_KEY_FACTORIES:
+            _register_theme_widget(widget)
 
     if append:
         current = widget.styleSheet().rstrip()
@@ -446,8 +649,14 @@ def checkbox_stylesheet(accent=ACCENT, color=TEXT_MUTED, size=13):
 
 
 def content_surface_stylesheet(dark: bool = True) -> str:
-    """Fondo del stack de páginas según el tema (Q-036 A)."""
-    return f"background:{CONTENT_BG if dark else CONTENT_BG_LIGHT};border:none;"
+    """Fondo del stack de páginas según el tema (Q-036 A).
+
+    La regla debe ir **calificada** con ``QStackedWidget``. Sin selector, Qt la
+    aplica también a todos los descendientes y pisaba el fondo y el borde que la
+    hoja raíz da a cada input, tarjeta y etiqueta: en tema claro los controles
+    quedaban planos y sin borde (issue #34).
+    """
+    return f"QStackedWidget{{background:{CONTENT_BG if dark else CONTENT_BG_LIGHT};border:none;}}"
 
 
 def application_stylesheet(dark: bool = True, accent: str = ACCENT) -> str:
@@ -643,14 +852,17 @@ def error_container_stylesheet(accent: str = ACCENT) -> str:
     )
 
 
-def conf_field_stylesheet(readonly=False):
+def conf_field_stylesheet(readonly=False, dark: Optional[bool] = None):
+    if dark is None:
+        dark = theme_is_dark()
     values = {
-        "SURFACE": SURFACE,
-        "BORDER": BORDER,
+        "SURFACE": SURFACE if dark else "#FFFFFF",
+        "BORDER": BORDER if dark else "#B6BAC3",
+        "TEXT": TEXT if dark else "#000000",
+        "TEXT_DIM": TEXT_DIM if dark else LIGHT_TEXT_DIM,
+        "TEXT_MUTED": TEXT_MUTED if dark else LIGHT_TEXT_MUTED,
+        "DISABLED_BG": "#242426" if dark else "#E5E5EA",
         "CONTROL_RADIUS": CONTROL_RADIUS,
-        "TEXT": TEXT,
-        "TEXT_DIM": TEXT_DIM,
-        "TEXT_MUTED": TEXT_MUTED,
         "INPUT_PADDING": INPUT_PADDING,
         "INPUT_MIN_HEIGHT": INPUT_HEIGHT - 2,
         "ACCENT": ACCENT,

@@ -8,6 +8,45 @@
 - README reescrito con inicio rápido, CLI, compilación FlatCube/BlindCube,
   pruebas, estructura, skills, solución de problemas y licencia.
 
+## 2026-12-02 — El tema claro deja de pintar campos y barras en oscuro (issue #34, R-7c4b1e92)
+
+Corrección de tema (UI). No cambia el motor, el formato del paquete ni el método
+de compilación.
+
+- **Qué pasaba.** En tema claro los campos de configuración y el campo de autor
+  del proyecto se veían negros, la barra de acciones de las páginas quedaba
+  transparente sobre el fondo claro, su título seguía en blanco, el texto de
+  Ayuda/Perfil se lavaba sobre blanco y algunos botones con icono se quedaban
+  sin icono visible. Los botones de la barra también eran más pequeños de lo
+  que corresponde a una barra de acciones.
+- **Causa raíz.** Cuatro capas distintas: `PageActionBar` no tenía fondo
+  declarado con selector propio (el blanco translúcido se perdía sobre la
+  página clara) y sus rótulos usaban colores claros fijos;
+  `conf_field_stylesheet()` pasaba siempre `SURFACE`/`TEXT` oscuros a los
+  campos de Configuración; la regla `:disabled` de `qlineedit.qss` fijaba
+  `#242426` para todos los temas (el autor es un campo deshabilitado); y
+  Ayuda/Perfil usaban `TEXT_DIM`/`TEXT_SOFT` del tema oscuro. La hoja del
+  `QStackedWidget` también se aplicaba sin selector.
+- **Solución.** `PageActionBar` pinta `#F2F2F7` con borde `#D1D1D6` en claro y
+  conserva el cristal oscuro en oscuro; título `#1F2937` y subtítulo `#6B7280`
+  en claro. La hoja del stack queda acotada a `QStackedWidget`, los campos
+  piden sus colores a `input_qss`/`conf_field_stylesheet(dark=…)`, el fondo
+  deshabilitado sale de `DISABLED_BG` (claro `#E5E5EA`), Ayuda/Perfil usan
+  `LIGHT_TEXT*`, los iconos de botón se pintan con el gris de la sidebar y los
+  botones de acción tienen mínimo 96×34. Todos los controles comparten los
+  tokens y los QSS de `source/qss/`.
+- **Archivos.** `lib/design_tokens.py`, `lib/fluent_theme.py`,
+  `lib/page_action_bar.py`, `lib/settings_cards.py`, `lib/settings_panel.py`,
+  `lib/help_page.py`, `lib/profile_page.py`, `lib/report_page.py`,
+  `lib/aide_page.py`, `lib/app_icons.py`, `packagemaker.py`,
+  `source/qss/qframe.qss`, `source/qss/qlabel.qss`,
+  `source/qss/qlineedit.qss` y `tests/test_light_theme_controls.py`.
+- **Verificación.** `tests/test_light_theme_controls.py` (6 casos) falla en el
+  commit anterior —los campos claros, la barra gris, los textos y el pintado
+  blanco del input dentro del stack— y pasa con la corrección. Suite completa
+  en verde (1732 pasan, 1 omitida y 64 subtests), `pyflakes` limpio y
+  `py_compile` correcto. Barrido offscreen de las ocho páginas en claro.
+
 ## 2026-12-02 — autoaprobación delegada y limpieza del área de trabajo
 
 - Prompts de los cuatro bots: ciclo **pull → push → revisión** hasta que no
@@ -49,7 +88,7 @@ paquete ni el método de compilación.
   (10 casos). Suite completa sin regresiones y `pyflakes`/`py_compile` limpios.
 - **Reportado por.** JesusQuijada34 (issue #35, reporte desde la aplicación).
 
-## 2026-12-02 — La barra de acciones deja de ser invisible en el tema claro (issue #34, parcial)
+## 2026-12-02 — La barra de acciones deja de ser invisible en el tema claro (issue #34, R-4c9e2f73, completada por R-7c4b1e92)
 
 Corrección de un defecto visual del tema claro. No cambia el motor, el formato
 del paquete ni el método de compilación.
@@ -76,9 +115,9 @@ del paquete ni el método de compilación.
   página construida después del cambio de tema. Las pruebas de
   `tests/test_hover_and_tokens.py`, `tests/test_page_action_bar_and_compilers.py`
   y `tests/test_ui_audit_regressions.py` siguen en verde.
-- **Pendiente del issue #34.** Los campos de Configuración, las tarjetas de la
-  página y los controles de AIDE/MoonFix siguen con hoja de estilo propia
-  resuelta en oscuro; requieren el mismo tratamiento por control.
+- **Completada después.** `R-7c4b1e92` (ciclo 125) dio el mismo tratamiento a
+  los campos, tarjetas, textos e iconos; la barra conserva la superficie gris
+  y el repintado que describe esta entrada.
 - **Reportado por.** JesusQuijada34 (issue #34, reporte desde la aplicación).
 
 ## 2026-12-02 — La ayuda de `--help` del CLI responde en el idioma elegido (issue #14, R-9f3c1d58)
