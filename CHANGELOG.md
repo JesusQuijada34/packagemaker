@@ -13,6 +13,64 @@
   `docs/archive/confirm_history.md` y queda una tabla resumen.
 - La skill `owner-proxy` documenta la autoaprobación y sus restricciones.
 
+## 2026-12-02 — La tarjeta Configuración → AIDE refleja lo que se cambia en AIDE (issue #35, R-5b7d9e24)
+
+Corrección de un bug de sincronización. No cambia el motor, el formato del
+paquete ni el método de compilación.
+
+- **Qué pasaba.** Con «Adjuntar contexto del proyecto» activado desde
+  Configuración → AIDE, al desactivarlo desde la página AIDE la tarjeta seguía
+  mostrando la casilla marcada (y lo mismo con el proveedor, el endpoint y el
+  modelo): parecía que el ajuste no se aplicaba.
+- **Causa raíz.** La sincronización era de un solo sentido. La tarjeta emitía
+  `SettingsPanel.aideSettingsChanged` y `PackageTodoGUI` refrescaba la página
+  AIDE, pero `AidePage._on_context_toggled`, `_on_provider_changed` y
+  `_on_credentials_changed` sólo escribían en `aide_backend.save_settings()`:
+  nadie avisaba a la tarjeta, que conservaba el estado con el que se construyó.
+- **Solución.** `AidePage` emite la señal `settingsChanged` tras guardar, y
+  `PackageTodoGUI._on_aide_page_settings_changed()` llama a
+  `SettingsPanel.refresh_aide()`, que relee el almacén y actualiza los controles
+  con las señales bloqueadas (sin bucles ni guardados espurios).
+- **Archivos.** `lib/aide_page.py`, `packagemaker.py` y
+  `tests/test_aide_settings_card.py`.
+- **Verificación.** Nuevo caso `test_card_picks_up_what_the_page_saved`: la
+  casilla y el proveedor cambiados en la página se ven en la tarjeta, y el
+  almacén guarda el último valor. `tests/test_aide_settings_card.py` en verde
+  (10 casos). Suite completa sin regresiones y `pyflakes`/`py_compile` limpios.
+- **Reportado por.** JesusQuijada34 (issue #35, reporte desde la aplicación).
+
+## 2026-12-02 — La barra de acciones deja de ser invisible en el tema claro (issue #34, parcial)
+
+Corrección de un defecto visual del tema claro. No cambia el motor, el formato
+del paquete ni el método de compilación.
+
+- **Qué pasaba.** En modo claro la barra de acciones de cada página conservaba
+  el velo blanco translúcido del tema oscuro y su título seguía en blanco: sólo
+  se leía por la sombra del texto. Los botones secundarios de la barra eran
+  rectángulos casi negros sobre el fondo claro.
+- **Causa raíz.** `lib/page_action_bar.py` resolvía sus colores al importar el
+  módulo con los tokens oscuros y nunca los recalculaba; `apply_theme()` no
+  tenía forma de repintar las barras porque no llevaba registro de ellas.
+- **Solución.** El tema claro usa una superficie gris (`ACTION_BAR_BG_LIGHT`),
+  título en negro y subtítulo en el gris de la barra lateral.
+  `make_action_button()` marca cada botón con su tipo y
+  `apply_action_bar_theme(dark)` repinta barras, títulos, subtítulos y botones;
+  `apply_theme()` la llama en cada cambio e `install_page_action_bar()` aplica
+  el tema vigente para que las páginas creadas bajo demanda (R-6d1e4a83) no
+  nazcan con el estilo anterior. `secondary_button_qss()` acepta `dark=False`
+  para invertir la superficie del botón.
+- **Archivos.** `lib/design_tokens.py`, `lib/page_action_bar.py`,
+  `packagemaker.py` y `tests/test_action_bar_theme.py`.
+- **Verificación.** Cinco casos nuevos: QSS claro/oscuro de la barra, título y
+  subtítulo, botón secundario claro, repintado de las barras ya construidas y
+  página construida después del cambio de tema. Las pruebas de
+  `tests/test_hover_and_tokens.py`, `tests/test_page_action_bar_and_compilers.py`
+  y `tests/test_ui_audit_regressions.py` siguen en verde.
+- **Pendiente del issue #34.** Los campos de Configuración, las tarjetas de la
+  página y los controles de AIDE/MoonFix siguen con hoja de estilo propia
+  resuelta en oscuro; requieren el mismo tratamiento por control.
+- **Reportado por.** JesusQuijada34 (issue #34, reporte desde la aplicación).
+
 ## 2026-12-02 — La ayuda de `--help` del CLI responde en el idioma elegido (issue #14, R-9f3c1d58)
 
 Mejora de traducciones (Q-020). No cambia el motor, el formato del paquete ni el
@@ -2885,7 +2943,7 @@ Reportado por JesusQuijada34 en el issue #16 («error de gui») y en el issue #1
   (R-d23039c0, R-5d8e2a41 y R-4c8e1f27, todas del ciclo 25) y se indexan en
   `docs/bugs_resueltos.md` (162 → 166 entradas).
 - La bitácora de ciclos que vivía al final de `bugs.md` se traslada completa a
-  `docs/archive/ciclos_mantenimiento.md`; `bugs.md` pasa de 87 KB a 40 KB y queda sólo
+  `docs/ciclos_mantenimiento.md`; `bugs.md` pasa de 87 KB a 40 KB y queda sólo
   con lo pendiente, lo aprobado sin implementar y la tabla `En observación`.
 - **Issues #15 y #16:** se documenta la causa raíz real y la verificación. El
   issue #16 queda cerrado; el #15 sigue abierto por el splash dentro de la

@@ -46,6 +46,14 @@ SIDEBAR_BG_SOLID = "#282828"                    # respaldo sin blur
 SIDEBAR_BORDER_DARK = "#FFFFFF"
 SIDEBAR_BORDER_LIGHT = "#D1D1D6"
 
+# Superficie de la barra de acciones de cada página. En el tema claro el
+# blanco translúcido del cristal dejaba la barra invisible y el título blanco
+# ilegible (issue #34): allí se pinta un gris opaco y el título en negro.
+ACTION_BAR_BG = "rgba(255, 255, 255, 0.04)"
+ACTION_BAR_BORDER = "rgba(255, 255, 255, 0.07)"
+ACTION_BAR_BG_LIGHT = "rgba(15, 23, 42, 0.06)"
+ACTION_BAR_BORDER_LIGHT = "rgba(15, 23, 42, 0.10)"
+
 TITLEBAR_BG = "rgba(40, 40, 40, 0.85)"
 CONTENT_BG = "rgba(28, 28, 30, 0.82)"
 # Q-036 A (R-2f9b7c14): la superficie del contenido también se invierte con el
@@ -305,17 +313,21 @@ def primary_button_qss(accent: str = ACCENT) -> str:
     )
 
 
-def secondary_button_qss(accent: str = ACCENT) -> str:
-    """Botón secundario: superficie gris con borde sutil; realce tenue del acento."""
+def secondary_button_qss(accent: str = ACCENT, dark: bool = True) -> str:
+    """Botón secundario: superficie gris con borde sutil; realce tenue del acento.
+
+    ``dark=False`` invierte la superficie para el tema claro: si no, el control
+    seguía siendo un rectángulo casi negro sobre el fondo claro (issue #34).
+    """
     return qss_loader.qss(
         "qpushbutton",
         role="secondary",
-        SURFACE=SURFACE,
-        SURFACE_HOVER=SURFACE_HOVER,
-        BORDER=BORDER,
+        SURFACE=SURFACE if dark else "#FFFFFF",
+        SURFACE_HOVER=SURFACE_HOVER if dark else "#E9E9EE",
+        BORDER=BORDER if dark else "#D1D1D6",
         CONTROL_RADIUS=CONTROL_RADIUS,
-        TEXT=TEXT,
-        TEXT_DIM=TEXT_DIM,
+        TEXT=TEXT if dark else TEXT_LIGHT,
+        TEXT_DIM=TEXT_DIM if dark else SIDEBAR_TEXT_GRAY,
         ACCENT=accent,
         ACCENT_SOFT=with_alpha(accent, 0.16),
         FONT_STACK=FONT_STACK,

@@ -4,10 +4,12 @@
 corrección vive en `CHANGELOG.md` y en el issue correspondiente. Este archivo
 es histórico: no se lee en los ciclos de mantenimiento.
 
-**223 entradas resueltas.**
+**227 entradas resueltas.**
 
 | ID | Título | Usuario | Fecha | Prioridad | Commit |
 |---|---|---|---|---|---|
+| R-8a3c5e17 | El arranque no se veía deslizarse desde abajo: la animación se agotaba antes del primer fotograma y fundía una ventana translúcida (issue #38) | JesusQuijada34 (issue #38, sugerencia desde la aplicación) | 2026-12-02 | Baja. | ciclo 125. |
+| R-5b7d9e24 | La tarjeta Configuración → AIDE no reflejaba los cambios hechos en la página AIDE (issue #35) | JesusQuijada34 (issue #35, reporte desde la aplicación) | 2026-12-02 | Media. | ciclo 125. |
 | R-9f3c1d58 | La ayuda de `--help` del CLI seguía en español (issue #14, Q-020) | JesusQuijada34 (`bugs.txt`: traducciones incompletas; issue #14) | 2026-12-02 | Baja. | ciclo 125. |
 | R-2b9e4c17 | La notificación no cabía en su ventana translúcida (`UpdateLayeredWindowIndirect failed`, `bugs.txt`) | JesusQuijada34 (`bugs.txt`, salida de la terminal al crear un proyecto) | 2026-12-01 | Media. | ciclo 121. |
 | R-6b9f2d41 | Los diálogos y la barra de estado del editor seguían en español (issue #14, Q-020) | JesusQuijada34 (`bugs.txt`: traducciones incompletas; issue #14) | 2026-12-01 | Baja. | ciclo 119. |
@@ -18,9 +20,9 @@ es histórico: no se lee en los ciclos de mantenimiento.
 | R-8b1d4e62 | Los flags del CLI se ignoraban o se rechazaban según su posición respecto al subcomando | auditoría interna de mantenimiento (ciclo 112), al probar el CLI de extremo a extremo | 2026-11-30 | Media. | ciclo 112. |
 | R-6b2f4d18 | El subcomando `compile` ignoraba el backend, la salida, la plataforma y el motor pedidos | auditoría interna de mantenimiento (ciclo 111), al probar el build headless de extremo a extremo | 2026-11-30 | Media. | ciclo 111. |
 | R-4f9c2b71 | Arranque: la fase «fuente» repetía la enumeración de familias y el hash de las fuentes (mejora) | auditoría interna de mantenimiento (ciclo 110), sobre los reportes `StartupLag` de los issues #19, #29 y #30 | 2026-11-30 | Media. | ciclo 110. |
-| Q-037 (rastreo) | Rastreo de proyectos por los campos de `details.xml` (issue #26) | JesusQuijada34 (issue #26; aprobación en `CONFIRM.MD`) | 2026-11-30 | Alta. | `52c97d1`, `ce18b7a` (ciclo 109). | `locate_project()` derivaba la identidad del nombre de la carpeta y sólo caía a `details.xml` para carpetas no canónicas; la versión se leía pero no se comparaba y la plataforma se comparaba en crudo, así que los alias `Linux`/`Windows`/`multi` no coincidían. Con dos proyectos del mismo publisher/app ganaba el más reciente por fecha. Ahora el rastreo compara primero los campos (publisher, app, plataforma y versión, con alias y `1.0` == `1.0.0`) y deja el nombre de la carpeta como respaldo para reparar metadatos antiguos; `BuildThread` pasa `self.version` y expone `repo_path`, y el CLI pasa `version_base`. La marca temporal del `details.xml` real (`vX.x-YY.MM-HH.MM`) se descarta antes de comparar. Verificado con `tests/test_project_locator_fields.py` (9 casos, 7 fallan con el código anterior) y de extremo a extremo con dos proyectos creados por el CLI. El método de compilación de la 3.2.6 sigue bloqueado sin esa versión y una traza. |
+| Q-037 (rastreo) | Rastreo de proyectos por los campos de `details.xml` (issue #26) | JesusQuijada34 (issue #26; aprobación en `CONFIRM.MD`) | 2026-11-30 | Alta. | `52c97d1`, `ce18b7a` (ciclo 109). |
 | R-3c8e4b72 | Configuración sin color de acento ni modo de ventana (mejora) | JesusQuijada34 (`bugs.txt`, commit `bba72d6`) | 2026-11-30 | Baja. | `7e7b0c1` (ciclo 108). |
-| Q-039 B | El segundo arranque no avisaba en el ejecutable de Windows (issue #25) | JesusQuijada34 (issue #25; aprobación en `CONFIRM.MD`) | 2026-11-28 | Baja. | `2648c23` (ciclo 107). | El cerrojo de instancia única ya rechazaba el segundo proceso, pero sólo avisaba por `stderr`, invisible en un ejecutable sin consola. La primera instancia escucha un `QLocalServer` cuyo nombre se deriva de la ruta del cerrojo; el segundo arranque envía `activate` antes de salir y `PackageTodoGUI.bring_to_front()` restaura, muestra, sube y enfoca la ventana. Sin Qt se conserva el aviso por `stderr`. Verificado con `tests/test_single_instance_activation.py` (6 casos, incluido un proceso aparte y la ventana real). Queda pendiente la prueba en un ejecutable de Windows. |
+| Q-039 B | El segundo arranque no avisaba en el ejecutable de Windows (issue #25) | JesusQuijada34 (issue #25; aprobación en `CONFIRM.MD`) | 2026-11-28 | Baja. | `2648c23` (ciclo 107). |
 | R-0b8d2c47 | README sin capturas ni pasos de instalación (issue #27) | JoseSuppini34 (issue #27) | 2026-11-28 | Baja. | `160dce3` (ciclo 104). |
 | R-4f1c8d27 | Nuitka abortaba con el destino de datos `.` (issue #28) | MaribelAguilera34 (issue #28) | 2026-11-30 | Alta. | `3cf60a6` (ciclo 103). |
 | R-8a3d6e15 | `pack_iflapp()` no ampliaba la cabecera (issue #28) | MaribelAguilera34 (issue #28) | 2026-11-30 | Alta. | `3cf60a6` (ciclo 103). |

@@ -1,42 +1,42 @@
 # Confirmaciones del propietario — Influent Package Maker
 
-- **Última revisión:** 2026-12-02 (centésimo vigésimo quinto ciclo; sin
-  respuestas nuevas; no hay ninguna pregunta que aplicar. Q-040 sigue anulada
-  por instrucción del propietario: los bugs reproducibles se publican sin
+- **Última revisión:** 2026-12-02 (centésimo vigésimo quinto ciclo; se procesa
+  el commit `ef3d70d` del propietario, que responde **Q-041** con
+  `[X, hazlo inteligente] SÍ`. No hay más respuestas. Q-040 sigue anulada por
+  instrucción del propietario: los bugs reproducibles se publican sin
   confirmación)
-- **Último commit de `CONFIRM.MD` procesado en este ciclo:** `7dacc6b`
-  (2026-12-01, autor `openhands-agent`; cierra el ciclo 122, sin respuestas del
-  propietario). La última respuesta del propietario sigue siendo el commit
-  `501e5e0` (2026-11-29, autor
-  `JesusQuijada34 <jesusquijada34.gh@gmail.com>`; `author.login =
-  JesusQuijada34` verificado con la API de GitHub), que sólo toca este archivo.
-  En este ciclo no hay respuestas nuevas; no se aplica ninguna aprobación.
-- **Commits anteriores procesados:** `00e6faa` (ciclo 110) y `f9117a9` y
-  `629beaf` (ciclos 104 y 99, autor `openhands-agent`; sólo cabecera),
-  `f64c65f` (ciclo 97, autor
-  `openhands-agent`; sólo cabecera) y `0addecb` (2026-11-26,
-  `JesusQuijada34`), que marcó Q-032 y ya está aplicada.
+- **Último commit de `CONFIRM.MD` procesado en este ciclo:** `ef3d70d`
+  (2026-12-01, autor `JesusQuijada34 <jesusquijada34.gh@gmail.com>`;
+  `author.login = JesusQuijada34` verificado con la API de GitHub). El commit
+  sólo toca `.gitignore` y este archivo y **aprueba Q-041** con la nota «hazlo
+  inteligente»; la aprobación queda registrada aquí y en `bugs.md`, pendiente de
+  implementación por etapas.
+- **Commits anteriores procesados:** `7dacc6b` (ciclo 122), `00e6faa` (ciclo
+  110), `f9117a9` y `629beaf` (ciclos 104 y 99), `f64c65f` (ciclo 97) y
+  `0addecb` (2026-11-26, `JesusQuijada34`), que marcó Q-032 y ya está aplicada.
 - **Aprobadores:** JesusQuijada34 (GitHub `JesusQuijada34`) y el bot `owner-proxy` con autoaprobación registrada (`[x] AUTO (owner-proxy)` + `[auto-owner-proxy]`).
-- **Estado:** **1 pregunta pendiente de respuesta (Q-041, añadida el 2026-12-01 desde el issue #32: plugin de autoactualización por portal web o git)**. Q-040 queda anulada (ver Historial). Queda 1
+- **Estado:** **0 preguntas pendientes de respuesta**. Q-041 quedó aprobada el
+  2026-12-02 (commit `ef3d70d`, «hazlo inteligente») y pasa al backlog de
+  cambios de engine pendientes de implementación. Queda 1
   aprobación a medias por implementar (Q-037 —el rastreo de proyectos basado en
   los fields ya está en `main` desde el ciclo 109; falta el método de
   compilación, bloqueado sin la 3.2.6) más el backlog ya aprobado en ciclos
   anteriores: Q-007/F-002, Q-008/F-003 (en parte), Q-011/F-004, Q-012/F-005
   (sólo barra marquee y PushBox desde Q-033), Q-013/F-006 (en parte), Q-020,
-  Q-023, Q-024, Q-025, Q-028 y Q-031; Q-014 sigue aplazada por el propietario.
+  Q-023, Q-024, Q-025, Q-028, Q-031 y Q-041; Q-014 sigue aplazada por el
+  propietario.
   Archivadas en el Historial: Q-001…Q-006, Q-009, Q-010, Q-015, Q-016, Q-017,
   Q-018, Q-019, Q-021, Q-022, Q-026, Q-027, Q-029, Q-030, Q-032, Q-033, Q-034,
   Q-035, Q-036, Q-038 y Q-039; 0 rechazadas.
 
-Cómo responder: el propietario marca exactamente una casilla por bloque
-(`[x] SÍ` o `[x] NO`) con un commit normal (sin force push). El bot puede
-marcar `[x] AUTO (owner-proxy)` **solo** si el cambio cumple la sección 21 del
-prompt y el commit es del autor `openhands` con el marcador
-`[auto-owner-proxy]`. Solo se aplican las respuestas del propietario o las
-autoaprobaciones válidas; el silencio, una casilla ambigua o una aprobación de
-otro usuario se tratan como no respondidas. El detalle técnico de cada punto
-vive en `bugs.md`
+Cómo responder: marca exactamente una casilla por bloque (`[x] SÍ` o `[ ] NO`)
+con un commit normal (sin force push). Solo se aplican las respuestas cuyo
+último commit que toca este archivo tenga como autor a `JesusQuijada34`; el
+silencio, una casilla ambigua o una aprobación de otro usuario se tratan como
+no respondidas. El detalle técnico de cada punto vive en `bugs.md`
 (secciones «Mejoras: estado de aprobación» y «Cambios de engine pendientes»).
+
+El bot puede marcar `[x] AUTO (owner-proxy)` **solo** si el cambio cumple la sección 21 del prompt y el commit es del autor `openhands` con el marcador `[auto-owner-proxy]`. Las autoaprobaciones válidas se aplican igual que las del propietario.
 
 ---
 
@@ -324,9 +324,15 @@ vive en `bugs.md`
   archivo en Windows y permisos en POSIX. Un fallo puede dejar la aplicación
   sin arrancar. Se relaciona con Q-013/F-006 (etapa 2) y Q-024, ya aprobados.
 - **Respuesta del propietario (JesusQuijada34):** `[X, hazlo inteligente] SÍ`  `[ ] NO`
-- **Estado:** pendiente de aprobación. No se implementa hasta que el
-  propietario marque `[x] SÍ` y defina qué método (portal, git o ambos) y qué
-  verificación de integridad se exige.
+- **Nota del propietario (commit `ef3d70d`, 2026-12-02):** «hazlo inteligente»:
+  el propietario delega la elección de método e integridad. Se implementará por
+  etapas: primero el aviso (ya existe con `lib/patch_watch.py`), después la
+  actualización por portal web con descarga verificada por firma/checksum y
+  reversión, y por último la vía git (`fetch`/`pull` sobre el clon local), cada
+  una apagable y respetando el modo red «uso medido».
+- **Estado:** **aprobada el 2026-12-02** (commit `ef3d70d`). Pendiente de
+  implementación; no se toca el engine hasta que empiece la etapa
+  correspondiente, con su prueba y su entrada de changelog.
 
 ---
 
@@ -406,14 +412,14 @@ El detalle completo de las preguntas resueltas está en
 
 | ID | Título | Decisión |
 |---|---|---|
-| Q-039 | Cómo avisa del segundo arranque la instancia única (issue #25) | `[X, B] SÍ`  `[ ] NO` (indica A, B o C en una nota) |
-| Q-036 | Q-026: ¿se invierte también la superficie y el texto de las pestañas? | `[X, A] SÍ`  `[ ] NO` (indica A, B o C en una nota) |
-| Q-026 | Sidebar translúcido y colores de pestañas por tema | `[x] SÍ`  `[ ] NO` |
-| Q-038 | El doble clic de la titlebar maximiza antes del tercer gesto | `[X, B] SÍ`  `[ ] NO` |
-| Q-018 | El build del CLI no valida `details.xml` y adivina la versión | `[x] SÍ`  `[ ] NO` |
-| Q-033 | Alcance restante de Q-012 sin hilo de guardado (R-7c4a1e95) | `[x] SÍ`  `[ ] NO` |
-| Q-034 | Cómo instalar un `.iflapp` desde el updater de los proyectos | `[X, A] SÍ`  `[ ] NO` (indica A, B o C en una nota) |
-| Q-035 | Q-018: ¿bloqueo duro o aviso en el build headless? | `[X, A] SÍ`  `[ ] NO` (indica A o B en una nota) |
+| Q-039 | Cómo avisa del segundo arranque la instancia única (issue #25) | aprobada con la **opción B** el 2026-11-29 (commit `501e5e0`, |
+| Q-036 | Q-026: ¿se invierte también la superficie y el texto de las pestañas? | aprobada con la **opción A** el 2026-11-29 (commit `501e5e0`, autoría verificada con la API de GitHub) e **implementada** el 2026-11-30 en el ciclo 101 (commit `b73bb3... |
+| Q-026 | Sidebar translúcido y colores de pestañas por tema | aprobada el 2026-11-26 (commit `73dcdcd`, autoría verificada) y |
+| Q-038 | El doble clic de la titlebar maximiza antes del tercer gesto | aprobada con la **opción B** (retrasar ~300 ms el maximizado del doble clic) el 2026-11-29 (commit `501e5e0`, autoría verificada con la API de GitHub) e **implementada... |
+| Q-018 | El build del CLI no valida `details.xml` y adivina la versión | aprobada el 2026-11-26 (commit `73dcdcd`, autoría verificada); |
+| Q-033 | Alcance restante de Q-012 sin hilo de guardado (R-7c4a1e95) | aprobada el 2026-11-29 (commit `501e5e0`, autoría verificada con |
+| Q-034 | Cómo instalar un `.iflapp` desde el updater de los proyectos | aprobada con la **opción A** (`[X, A] SÍ`) el 2026-11-29 |
+| Q-035 | Q-018: ¿bloqueo duro o aviso en el build headless? | aprobada con la **opción A** (`[X, A] SÍ`) el 2026-11-29 |
 | Q-032 | Splash dentro de la ventana principal, estilo UWP (issue #15) | aprobada el 2026-11-26 (commit `0addecb`, autoría verificada con |
 | Q-029 | AIDE como chatbot con backend, API, servidor y puerto | aprobada el 2026-11-26 (commit `73dcdcd`, autoría verificada con |
 | Q-030 | Perfil de GitHub como extensión y orden del sidebar | aprobada el 2026-11-26 (commit `73dcdcd`, autoría verificada con |
@@ -431,5 +437,5 @@ El detalle completo de las preguntas resueltas está en
 | Q-006 | Pruebas previas y diálogo `.env` en BlindCube | aprobada. `[x] SÍ` en el commit `0ac5457` (2026-11-23). |
 | Q-009 | Rediseño de UI (acento naranja, tarjetas iOS, configuración) | aprobada con la nota «ya se propuso anteriormente, pero revisa |
 | Q-010 | Sidebar: hover y modo contraído (R-5b1d9e47) | aprobada con la nota «se hizo pero el parpadeo sigue, los iconos |
-| Q-040 | (ANULADA) Publicar las dos correcciones de empaquetado del issue #28 | `[ ] SÍ`  `[ ] NO` |
+| Q-040 | (ANULADA) Publicar las dos correcciones de empaquetado del issue #28 | **anulada el 2026-11-30** por instrucción del propietario: los bugs reproducibles se publican sin confirmación. No requiere respuesta; las correcciones se publican en ... |
 
