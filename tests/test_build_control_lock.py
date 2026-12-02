@@ -77,20 +77,9 @@ def test_set_build_running_toggles_every_control(monkeypatch):
 
     from packagemaker import PackageTodoGUI
 
-    class FakeProgress:
-        def __init__(self):
-            self.visible = None
-            self.marquee = None
-
-        def setVisible(self, value):  # noqa: N802
-            self.visible = value
-
-        def setMarquee(self, value):  # noqa: N802
-            self.marquee = value
-
     class Harness:
         def __init__(self):
-            self.build_progress = FakeProgress()
+            self.build_action_bar = None
             self.busy_calls = []
 
         def _build_controls(self):
@@ -99,6 +88,9 @@ def test_set_build_running_toggles_every_control(monkeypatch):
         def _set_page_busy(self, busy, source="page"):
             self.busy_calls.append((busy, source))
 
+        def _restore_page_description(self, page_id):
+            self.restored = page_id
+
     harness = Harness()
     harness._set_build_running = types.MethodType(
         PackageTodoGUI._set_build_running, harness
@@ -106,10 +98,9 @@ def test_set_build_running_toggles_every_control(monkeypatch):
 
     harness._set_build_running(True)
     assert all(not c.enabled for c in controls)
-    assert harness.build_progress.visible is True
     assert harness.busy_calls == [(True, "build")]
 
     harness._set_build_running(False)
     assert all(c.enabled for c in controls)
-    assert harness.build_progress.visible is False
     assert harness.busy_calls[-1] == (False, "build")
+    assert harness.restored == "build"

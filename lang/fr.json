@@ -106,6 +106,8 @@
     "default_editor": "Éditeur par défaut",
     "editor_placeholder": "Ex. : code, gedit, notepad",
     "touch_mode_hint": "Glissez avec deux doigts pour changer de section.",
+    "live_mode": "Mode en direct",
+    "live_mode_hint": "Affiche l'étape actuelle pendant la création ou la compilation et vérifie GitHub régulièrement.",
     "confirm": "Confirmer",
     "section_general_hint": "Dossiers de travail et traduction automatique",
     "section_language_hint": "Langue de l'interface",
@@ -1024,7 +1026,8 @@
       "verificacion": "vérification",
       "compuerta": "porte",
       "show": "affichage",
-      "splash_visible": "splash visible"
+      "splash_visible": "splash visible",
+      "notificaciones": "notifications"
     }
   },
   "sysinfo": {

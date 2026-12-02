@@ -106,6 +106,8 @@
     "default_editor": "默认编辑器",
     "editor_placeholder": "例如：code、gedit、notepad",
     "touch_mode_hint": "用双指滑动切换分区。",
+    "live_mode": "实时模式",
+    "live_mode_hint": "在创建或构建时显示当前步骤，并经常检查 GitHub。",
     "confirm": "确认",
     "section_general_hint": "工作路径与自动翻译",
     "section_language_hint": "界面语言",
@@ -1024,7 +1026,8 @@
       "verificacion": "验证",
       "compuerta": "闸门",
       "show": "显示",
-      "splash_visible": "启动画面可见"
+      "splash_visible": "启动画面可见",
+      "notificaciones": "通知"
     }
   },
   "sysinfo": {

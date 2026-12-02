@@ -60,6 +60,7 @@ def window(qt_app, isolated_store, monkeypatch):
     # podría llegar después, así que aquí se bloquea el de arranque y la red
     # se sustituye por un estado fijo.
     monkeypatch.setattr(patch_watch, "should_check", lambda *a, **k: False)
+    monkeypatch.setattr(patch_watch, "should_check_seconds", lambda *a, **k: False)
     monkeypatch.setattr(
         patch_watch,
         "check_for_patch",
@@ -139,6 +140,7 @@ def test_patch_available_uses_the_notification_when_enabled(window, monkeypatch)
 
 def test_startup_check_respects_the_interval(window, monkeypatch):
     monkeypatch.setattr(patch_watch, "should_check", lambda *a, **k: False)
+    monkeypatch.setattr(patch_watch, "should_check_seconds", lambda *a, **k: False)
     window._patch_thread = None
     window._start_patch_watch()
     assert window._patch_thread is None
@@ -154,6 +156,7 @@ def test_watch_rechecks_on_a_timer_without_user_action(window, monkeypatch):
 
     calls = []
     monkeypatch.setattr(patch_watch, "should_check", lambda *a, **k: True)
+    monkeypatch.setattr(patch_watch, "should_check_seconds", lambda *a, **k: True)
     monkeypatch.setattr(
         patch_watch,
         "check_for_patch",

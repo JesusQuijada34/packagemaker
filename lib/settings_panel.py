@@ -311,6 +311,14 @@ class SettingsPanel(QWidget):
         notices.add_widget(touch)
         notices.add_widget(self._hint(tr("config.touch_mode_hint")))
 
+        # Modo en vivo (issue #43): progreso paso a paso al crear/compilar y
+        # vigilancia de commits de GitHub cada dos minutos.
+        live = QCheckBox(tr("config.live_mode"))
+        live.setChecked(bool(user.get("live_mode", True)))
+        self.widgets["conf_live_mode"] = live
+        notices.add_widget(live)
+        notices.add_widget(self._hint(tr("config.live_mode_hint")))
+
         # Parches y commits nuevos (Q-013/F-006, primera etapa: sólo consulta).
         patch_check = QCheckBox(tr("config.patch_check"))
         patch_check.setChecked(bool(user.get("patch_check_enabled", True)))
@@ -889,6 +897,7 @@ class SettingsPanel(QWidget):
             "conf_telemetry",
             "conf_telemetry_endpoint",
             "conf_patch_check",
+            "conf_live_mode",
         ):
             widget = self.widgets.get(key)
             if widget is not None:
@@ -1077,6 +1086,9 @@ class SettingsPanel(QWidget):
         hint = self.widgets.get("conf_account_hint")
         if hint is not None:
             hint.setText(tr("config.account_hint"))
+        live_mode = self.widgets.get("conf_live_mode")
+        if live_mode is not None:
+            live_mode.setText(tr("config.live_mode"))
         patch_check = self.widgets.get("conf_patch_check")
         if patch_check is not None:
             patch_check.setText(tr("config.patch_check"))

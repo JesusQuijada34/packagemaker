@@ -13,7 +13,7 @@ import sys
 import time
 import xml.etree.ElementTree as ET
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional
 from xml.dom import minidom
 
 from lib.makeselfEngine.naming import ProjectNameFormatter
@@ -275,6 +275,7 @@ def create_project_from_templates(
     version_base: str = "1.0.0",
     description: str = "",
     timestamp: Optional[str] = None,
+    progress: Optional[Callable[[int, int], None]] = None,
 ) -> Dict[str, Any]:
     """
     Crea un proyecto completo usando plantillas en src/templates/.
@@ -298,16 +299,6 @@ def create_project_from_templates(
     )
     created: List[str] = []
 
-    for folder in DEFAULT_FOLDERS:
-        (project_path / folder).mkdir(exist_ok=True)
-        marker_vars = {**variables, "FOLDER": folder}
-        marker_path = project_path / folder / f".{folder}-container"
-        marker_path.write_text(
-            render_template("project/container.marker.template", marker_vars),
-            encoding="utf-8",
-        )
-        created.append(str(marker_path.relative_to(project_path)))
-
     mappings = [
         ("project/main.py.template", project_path / f"{variables['APP']}.py"),
         ("project/README.md.template", project_path / "README.md"),
@@ -327,13 +318,33 @@ def create_project_from_templates(
             ("project/manifest.res.template", project_path / "manifest.res")
         )
 
+    reader_expected = _iflapp_reader_source().is_file()
+    total = len(DEFAULT_FOLDERS) + len(mappings) + int(reader_expected) + 1
+
+    def _report() -> None:
+        if progress is not None:
+            progress(len(created), total)
+
+    for folder in DEFAULT_FOLDERS:
+        (project_path / folder).mkdir(exist_ok=True)
+        marker_vars = {**variables, "FOLDER": folder}
+        marker_path = project_path / folder / f".{folder}-container"
+        marker_path.write_text(
+            render_template("project/container.marker.template", marker_vars),
+            encoding="utf-8",
+        )
+        created.append(str(marker_path.relative_to(project_path)))
+        _report()
+
     for rel_template, out_path in mappings:
         write_template(out_path, rel_template, variables)
         created.append(str(out_path.relative_to(project_path)))
+        _report()
 
     reader = _copy_iflapp_reader(project_path, overwrite=True)
     if reader:
         created.append(reader)
+        _report()
 
     (project_path / "assets" / ".assets-container").touch(exist_ok=True)
     (project_path / "app" / ".app-container").touch(exist_ok=True)
@@ -341,6 +352,7 @@ def create_project_from_templates(
 
     write_details_xml(project_path, variables)
     created.append("details.xml")
+    _report()
 
     return {
         "path": str(project_path),

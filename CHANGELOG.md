@@ -1,3 +1,35 @@
+## 2026-12-02 — Modo en vivo para el updater, la creación y la compilación (issue #43)
+
+Mejora de interfaz y del updater. No cambia el motor, el formato del paquete ni
+el método de compilación; `create_project_from_templates` sólo gana un callback
+opcional compatible con las llamadas existentes.
+
+- **Qué pedía.** Que el updater avisara de los commits de GitHub en tiempo real,
+  una opción de «modo en vivo» al crear o compilar para saber qué está pasando,
+  que la compilación usara la barra de la action bar y que la creación dejara el
+  diálogo iOS y mostrara el avance real archivo por archivo.
+- **Causa.** La vigilancia de parches consultaba cada 6 h y la barra de la
+  action bar sólo tenía modo marquee; la compilación mantenía una
+  `LeviathanProgressBar` aparte y la creación abría un `show_progress` de
+  PushBox que no reflejaba el avance de las plantillas.
+- **Solución.** `live_mode` (activado por defecto en Ajustes → Notificaciones)
+  hace que `patch_watch` consulte GitHub cada dos minutos —con un temporizador
+  de 30 s— y que la creación y la compilación publiquen el paso actual bajo el
+  título. La compilación ya no crea su propia barra: usa el marquee de la action
+  bar. La creación usa el mismo control en modo determinado: cada archivo
+  escrito por `create_project_from_templates` avanza la barra y, en modo en
+  vivo, muestra `Generando… n/total`. `ActivityBar` gana `set_progress()` para
+  pintar el relleno determinado y volver al marquee con `start()`.
+- **Archivos.** `lib/patch_watch.py`, `lib/activity_bar.py`,
+  `lib/page_action_bar.py`, `lib/makeselfEngine/templates.py`,
+  `lib/settings_panel.py`, `packagemaker.py`, los 14 catálogos `lang/*.json`,
+  `tools/translations_curated.py` y `tests/test_live_mode.py` (más
+  `tests/test_build_control_lock.py` actualizado).
+- **Verificación.** Casos nuevos para el intervalo en segundos, el callback por
+  archivo, el relleno determinado y las claves de idioma; suite completa y
+  `pyflakes`/`py_compile` limpios.
+- **Reportado por.** JesusQuijada34 (issue #43, reporte desde la aplicación).
+
 ## 2026-12-02 — Las notificaciones arrancan como primer servicio tras el splash y la tarjeta es más suave (issue #44)
 
 Mejora de interfaz. No cambia el motor, el formato del paquete ni el método de

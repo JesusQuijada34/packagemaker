@@ -340,6 +340,14 @@ def set_action_bar_busy(bar, busy: bool) -> None:
         activity.stop()
 
 
+def set_action_bar_progress(bar, value: float, maximum: float = 100.0) -> None:
+    """Muestra progreso determinado (creación de proyecto, paso a paso)."""
+    activity = getattr(bar, "activity_bar", None)
+    if activity is None:
+        return
+    activity.set_progress(value, maximum)
+
+
 # Nombres públicos del tema de la barra (issue #34). Las páginas creadas bajo
 # demanda y el cambio de tema usan estas mismas construcciones.
 action_bar_qss = _bar_qss
