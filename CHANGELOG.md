@@ -1,3 +1,36 @@
+## 2026-12-02 — El aviso de actualización ya no depende de las notificaciones genéricas (issue #46, R-4e7a1c93)
+
+Corrección de un bug reportado desde la aplicación. No cambia el motor, el
+formato del paquete ni el método de compilación.
+
+- **Qué pasaba.** El updater integrado consultaba el repositorio, pero el
+  usuario no veía el aviso de un commit nuevo: con el ajuste genérico
+  «Notificaciones» apagado (valor por defecto), `_notify_user()` no hacía nada y
+  el único rastro era un mensaje de 12 s en la barra de estado. Además, la
+  comprobación de arranque respetaba el intervalo de 6 h, así que abrir la
+  ventana no siempre refrescaba el estado.
+- **Causa raíz.** (1) `_on_patch_checked()` llamaba a `_notify_user()` sin
+  distinguir el aviso de actualización del resto; ese método abortaba si
+  `notifications_enabled` era falso, que es el valor por defecto. (2)
+  `_start_patch_watch()` aplicaba `should_check()` también en el arranque, de
+  modo que una comprobación reciente impedía ver commits nuevos al abrir la
+  app.
+- **Solución.** `_notify_user()` acepta `force`; los avisos de actualización
+  (parche disponible, error al actualizar y resultado de la autoactualización)
+  lo usan para depender de «Avisar de parches y commits nuevos»
+  (`patch_check_enabled`, activado por defecto) en vez del interruptor
+  genérico. El arranque llama a `_start_patch_watch(force=True)`, que se salta
+  sólo el intervalo de 6 h y sigue respetando `patch_check_enabled`; el
+  temporizador mantiene el intervalo. Los avisos de release siguen pendientes
+  de la vía «portal web» de Q-041; la última release publicada es la misma que
+  la versión del usuario, así que ahora no hay ninguna nueva que anunciar.
+- **Archivos.** `packagemaker.py`, `tests/test_patch_watch_ui.py`.
+- **Verificación.** Dos pruebas nuevas: el aviso de parche llega al gestor de
+  notificaciones con `notifications_enabled=False`, y el arranque comprueba
+  aunque el intervalo no haya vencido pero no lo hace con el ajuste apagado.
+  Suite completa (1787 pasan, 1 omitida, 64 subtests) y `pyflakes` limpios.
+- **Reportado por.** JesusQuijada34 (issue #46, reporte desde la aplicación).
+
 ## 2026-12-02 — El hover del botón de retroceso respeta el tema y los combos usan chevron propio (issue #41, R-8b2f4d16 y R-3e9a7c52)
 
 Corrección de dos bugs de interfaz reportados desde la aplicación. No cambia el

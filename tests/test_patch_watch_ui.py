@@ -55,10 +55,9 @@ def window(qt_app, isolated_store, monkeypatch):
     # El conftest desactiva la vigilancia para toda la suite; aquí se prueba,
     # así que se quita el interruptor y se sustituye la red.
     monkeypatch.delenv(patch_watch.DISABLE_ENV, raising=False)
-    # El arranque de la ventana lanza su propia consulta si ``should_check``
-    # lo permite. Ese hilo competiría con el que lanza cada test y su estado
-    # podría llegar después, así que aquí se bloquea el de arranque y la red
-    # se sustituye por un estado fijo.
+    # El arranque consulta siempre (force=True) y su hilo competiría con el que
+    # lanza cada test, así que se apaga el ajuste sólo durante la construcción.
+    # La red se sustituye por un estado fijo.
     monkeypatch.setattr(patch_watch, "should_check", lambda *a, **k: False)
     monkeypatch.setattr(
         patch_watch,
@@ -67,7 +66,9 @@ def window(qt_app, isolated_store, monkeypatch):
     )
     import packagemaker as pm
 
+    isolated_store.set_user("patch_check_enabled", False)
     win = pm.PackageTodoGUI()
+    isolated_store.set_user("patch_check_enabled", True)
     win.page_config  # las páginas se construyen al abrirlas (R-6d1e4a83)
     yield win
     win.close()
@@ -241,3 +242,63 @@ def test_finished_self_update_marks_the_patch_as_applied(window):
     assert window.conf_patch_status.text() == window._patch_status_text(
         window._patch_status
     )
+
+
+def test_patch_available_notifies_with_generic_notifications_off(
+    window, isolated_store, monkeypatch
+):
+    """Issue #46: el aviso de parche no puede depender del interruptor genérico.
+
+    Con ``notifications_enabled`` en su valor por defecto (apagado), el único
+    aviso era un mensaje de 12 s en la barra de estado y se perdía. El aviso de
+    actualización depende de «Avisar de parches y commits nuevos»
+    (``patch_check_enabled``), que está activado por defecto.
+    """
+    isolated_store.set_user("notifications_enabled", False)
+    calls = []
+
+    class _Manager:
+        def notify(self, *args, **kwargs):
+            calls.append((args, kwargs))
+
+    monkeypatch.setattr(
+        "lib.notificationSystem.get_notification_manager", lambda: _Manager()
+    )
+    window._on_patch_checked(
+        _status(patch_watch.STATUS_AVAILABLE, remote="f" * 40, message="fix: algo")
+    )
+    assert calls, (
+        "el aviso de parche debe mostrarse aunque las notificaciones genéricas "
+        "estén apagadas"
+    )
+
+
+def test_startup_check_skips_the_interval_but_respects_the_setting(
+    window, isolated_store, monkeypatch
+):
+    """Issue #46: abrir la ventana debe consultar aunque no hayan pasado 6 h.
+
+    El intervalo de 6 h se aplica al temporizador, no al arranque; el ajuste
+    «Avisar de parches y commits nuevos» se sigue respetando.
+    """
+    calls = []
+    monkeypatch.setattr(patch_watch, "should_check", lambda *a, **k: False)
+    monkeypatch.setattr(
+        patch_watch,
+        "check_for_patch",
+        lambda **kwargs: calls.append(kwargs) or _status(patch_watch.STATUS_UP_TO_DATE),
+    )
+
+    window._patch_thread = None
+    window._start_patch_watch(force=True)
+    assert window._patch_thread is not None
+    window._patch_thread.join(timeout=5)
+    assert calls, "el arranque debe comprobar aunque el intervalo no haya vencido"
+
+    isolated_store.set_user("patch_check_enabled", False)
+    calls.clear()
+    window._patch_thread = None
+    window._start_patch_watch(force=True)
+    assert window._patch_thread is None
+    assert calls == []
+

@@ -1118,7 +1118,11 @@ class PackageTodoGUI(QMainWindow):
         self.setup_touch_gestures()
 
         i18n.register_ui_refresh(self.apply_ui_language)
-        self._start_patch_watch()
+        # El arranque siempre consulta (respeta el ajuste, no el intervalo de
+        # 6 h): así un commit nuevo aparece al abrir la ventana aunque la
+        # última comprobación fuera reciente. El temporizador sigue aplicando
+        # el intervalo para no consultar en cada tick.
+        self._start_patch_watch(force=True)
         self._install_patch_timer()
         self._startup_mark("ventana_cierre")
 
@@ -1201,9 +1205,10 @@ class PackageTodoGUI(QMainWindow):
     def _start_patch_watch(self, force: bool = False, enabled: bool = None) -> None:
         """Consulta el repositorio en segundo plano sin bloquear la interfaz.
 
-        Sin ``force`` respeta el ajuste y el intervalo; la interfaz nunca espera
-        a la red porque el trabajo ocurre en un hilo daemon y el resultado
-        vuelve por ``patchChecked``.
+        Sin ``force`` respeta el ajuste y el intervalo; con ``force`` se salta
+        sólo el intervalo (el ajuste ``patch_check_enabled`` se respeta
+        siempre). La interfaz nunca espera a la red porque el trabajo ocurre en
+        un hilo daemon y el resultado vuelve por ``patchChecked``.
         """
         from lib import patch_watch
 
@@ -1212,9 +1217,10 @@ class PackageTodoGUI(QMainWindow):
         store = get_pm_data()
         if enabled is None:
             enabled = bool(store.get_user("patch_check_enabled", True))
-        if not force and (
-            not enabled
-            or not patch_watch.should_check(patch_watch.DEFAULT_INTERVAL_HOURS)
+        if not enabled:
+            return
+        if not force and not patch_watch.should_check(
+            patch_watch.DEFAULT_INTERVAL_HOURS
         ):
             return
         thread = getattr(self, "_patch_thread", None)
@@ -1250,7 +1256,7 @@ class PackageTodoGUI(QMainWindow):
         self._refresh_self_update_button()
         if status.has_patch:
             self.status_bar.showMessage(text, 12000)
-            self._notify_user("info", tr("updates.title"), text)
+            self._notify_user("info", tr("updates.title"), text, force=True)
         elif status.kind == patch_watch.STATUS_UP_TO_DATE:
             self.status_bar.showMessage(text, 6000)
 
@@ -1301,7 +1307,7 @@ class PackageTodoGUI(QMainWindow):
         if not pending.can_apply:
             text = tr("updates.self_update_error").format(error=pending.reason)
             self.status_bar.showMessage(text, 12000)
-            self._notify_user("warning", tr("updates.title"), text)
+            self._notify_user("warning", tr("updates.title"), text, force=True)
             self._refresh_self_update_button()
             return
         if not self._confirm_self_update():
@@ -1356,7 +1362,7 @@ class PackageTodoGUI(QMainWindow):
             text = tr("updates.self_update_error").format(error=result.detail or "")
             mode = "warning"
         self.status_bar.showMessage(text, 20000)
-        self._notify_user(mode, tr("updates.title"), text)
+        self._notify_user(mode, tr("updates.title"), text, force=True)
         self._refresh_self_update_button()
 
     def _on_aide_settings_changed(self) -> None:
@@ -3210,14 +3216,21 @@ class PackageTodoGUI(QMainWindow):
             )
         self._refresh_self_update_button()
 
-    def _notify_user(self, mode: str, title: str, message: str) -> bool:
+    def _notify_user(
+        self, mode: str, title: str, message: str, force: bool = False
+    ) -> bool:
         """Publica una notificación animada si el usuario las tiene activas.
 
-        Devuelve ``True`` cuando la notificación sustituye al modal; con el
-        ajuste desactivado (valor por defecto) el aviso sigue siendo un diálogo.
+        Devuelve ``True`` cuando la notificación se muestra. ``force`` la usa el
+        aviso de actualización (issue #46): depende de «Avisar de parches y
+        commits nuevos» (``patch_check_enabled``), no del interruptor genérico
+        ``notifications_enabled``, para que un commit nuevo no se quede sólo en
+        un mensaje de 12 s en la barra de estado.
         """
         try:
-            if not bool(get_pm_data().get_user("notifications_enabled", False)):
+            if not force and not bool(
+                get_pm_data().get_user("notifications_enabled", False)
+            ):
                 return False
             from lib.notificationSystem import get_notification_manager
 

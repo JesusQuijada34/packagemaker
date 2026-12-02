@@ -4,10 +4,11 @@
 corrección vive en `CHANGELOG.md` y en el issue correspondiente. Este archivo
 es histórico: no se lee en los ciclos de mantenimiento.
 
-**235 entradas resueltas.**
+**236 entradas resueltas.**
 
 | ID | Título | Usuario | Fecha | Prioridad | Commit |
 |---|---|---|---|---|---|
+| R-4e7a1c93 | El aviso de commit nuevo no se veía con las notificaciones genéricas apagadas y el arranque respetaba el intervalo de 6 h (issue #46) | JesusQuijada34 (issue #46, reporte desde la aplicación) | 2026-12-02 | Media. | ciclo 132. |
 | R-8b2f4d16 | En tema claro, el hover del botón de retroceso de Configuración se teñía de gris oscuro (issue #41) | JesusQuijada34 (issue #41, reporte desde la aplicación) | 2026-12-02 | Media. | ciclo 131. |
 | R-3e9a7c52 | Los desplegables mostraban la flecha nativa de Win32 en vez del chevron del sistema (issue #41) | JesusQuijada34 (issue #41, reporte desde la aplicación) | 2026-12-02 | Media. | ciclo 131. |
 | R-6f2b9d41 | Cerrar el diálogo de progreso iOS con el desenfoque de `leviathan_ui` dejaba un filtro de eventos huérfano y Qt abortaba el proceso | auditoría interna de mantenimiento (ciclo 130), al probar PushBox (Q-012) | 2026-12-02 | Media. | ciclo 130. |

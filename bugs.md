@@ -1,6 +1,9 @@
 # Cola de bugs y reportes — Influent Package Maker
 
-Última actualización: 2026-12-02 (ciclo 132: se registró el **issue #45** como
+Última actualización: 2026-12-02 (ciclo 132: se corrigió el **issue #46**
+—**R-4e7a1c93**—: el aviso de commit nuevo ya no depende del interruptor
+genérico de notificaciones y el arranque comprueba sin esperar el intervalo de
+6 h. También se registró el **issue #45** como
 **Q-042**, un cambio de engine para migrar los controles y sus QSS a Leviathan y
 añadir `actionbar`, `flexsidebar` y `btable`; queda en cola tras las issues
 abiertas, como pidió el propietario, y no se implementa en este ciclo. Del ciclo 131: el issue #41 quedó corregido y
