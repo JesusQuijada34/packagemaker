@@ -1,6 +1,10 @@
 # Cola de bugs y reportes — Influent Package Maker
 
-Última actualización: 2026-12-02 (ciclo 133: se corrigió el **issue #47**
+Última actualización: 2026-12-02 (ciclo 134: se corrigió **R-5e8c2d47**
+—la GPU de Reportes se lee del registro antes que de PowerShell, residual del
+issue #47— y se cerraron los reportes `StartupLag` #19, #29, #30 y #33, ya
+resueltos y verificados; el seguimiento de los tirones sigue en #37. Del
+ciclo 133: se corrigió el **issue #47**
 —**R-4f8b2d61**—: Reportes muestra el equipo y el procesador reales en Windows
 (registro primero, PowerShell de respaldo), el desplegable de AIDE sigue el
 tema claro, los iconos del Acerca de se ven en tema claro y la descripción
