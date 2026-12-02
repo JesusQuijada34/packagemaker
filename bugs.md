@@ -124,12 +124,12 @@ Q-013 sigue «aplicada en parte»: la consulta y el aviso de parches ya están e
   catálogo sin `QApplication` y `_init_cli_language()` lee la preferencia de
   `data/pm.data`.
 - **Solución aplicada:** 79 claves `cli.*` en el ciclo 120, 18 más en el 122
-  (familia del shell), 21 más en el 123 (familia del IDE) y 35 más en el 124
-  (familia `.mexf`/`.asksome`, estado de compiladores y textos de motores), en
-  `tools/translations_cli.py` (español, inglés y doce idiomas), inyectadas por
-  `tools/generate_lang_files.py` en los 14 catálogos, y `lib/cliHandler.py`
-  usando `tr()`. Verificado con `tests/test_cli_i18n.py` (17 casos) y de
-  extremo a extremo con la preferencia en inglés.
+  (familia del shell), 21 más en el 123 (familia del IDE) y 40 más en el 124
+  (familia `.mexf`/`.asksome`, estado y nombres de compiladores y textos de
+  motores), en `tools/translations_cli.py` (español, inglés y doce idiomas),
+  inyectadas por `tools/generate_lang_files.py` en los 14 catálogos, y
+  `lib/cliHandler.py` usando `tr()`. Verificado con `tests/test_cli_i18n.py`
+  (17 casos) y de extremo a extremo con la preferencia en inglés.
 - **Commit / fecha de resolución:** ciclos 120, 122, 123 y 124 (parcial); queda
   abierto sólo por las descripciones de `--help`.
 

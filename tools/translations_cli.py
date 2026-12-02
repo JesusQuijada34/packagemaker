@@ -131,6 +131,11 @@ CLI_SOURCE: Dict[str, str] = {
     "cli.engine_desc_blindcube": "Sandbox multi-OS con cifrado de extremo a extremo. Ideal para apps de escritorio, tiendas y servidores.",
     "cli.engine_desc_flatcube": "Sandbox básico. Ideal para entornos portables o viajes.",
     "cli.engine_desc_makeself": "Creación inicial de proyectos de Package Maker.",
+    "cli.compiler_display_nuitka": "Nuitka (C/C++ nativo, embebido)",
+    "cli.compiler_display_pyinstaller": "PyInstaller (embebido)",
+    "cli.compiler_display_zipapp": "zipapp (stdlib, .pyz portable)",
+    "cli.compiler_display_cxfreeze": "cx_Freeze (binario congelado)",
+    "cli.compiler_display_pyoxidizer": "PyOxidizer (binario Rust autocontenido)",
 }
 
 CLI_ENGLISH: Dict[str, str] = {
@@ -248,6 +253,11 @@ CLI_ENGLISH: Dict[str, str] = {
     "cli.engine_desc_blindcube": "Multi-OS sandbox with end-to-end encryption. Ideal for desktop apps, stores and servers.",
     "cli.engine_desc_flatcube": "Basic sandbox. Ideal for portable environments or travel.",
     "cli.engine_desc_makeself": "Initial creation of Package Maker projects.",
+    "cli.compiler_display_nuitka": "Nuitka (native C/C++, embedded)",
+    "cli.compiler_display_pyinstaller": "PyInstaller (embedded)",
+    "cli.compiler_display_zipapp": "zipapp (stdlib, portable .pyz)",
+    "cli.compiler_display_cxfreeze": "cx_Freeze (frozen binary)",
+    "cli.compiler_display_pyoxidizer": "PyOxidizer (self-contained Rust binary)",
 }
 
 CLI_CURATED: Dict[str, Dict[str, str]] = {}
@@ -2340,4 +2350,90 @@ CLI_CURATED["ar"].update({
     "cli.engine_desc_makeself": "الإنشاء الأولي لمشاريع Package Maker.",
 })
 
+
+
+CLI_CURATED["fr"].update({
+    "cli.compiler_display_nuitka": "Nuitka (C/C++ natif, intégré)",
+    "cli.compiler_display_pyinstaller": "PyInstaller (intégré)",
+    "cli.compiler_display_zipapp": "zipapp (stdlib, .pyz portatif)",
+    "cli.compiler_display_cxfreeze": "cx_Freeze (binaire figé)",
+    "cli.compiler_display_pyoxidizer": "PyOxidizer (binaire Rust autonome)",
+})
+CLI_CURATED["de"].update({
+    "cli.compiler_display_nuitka": "Nuitka (natives C/C++, eingebettet)",
+    "cli.compiler_display_pyinstaller": "PyInstaller (eingebettet)",
+    "cli.compiler_display_zipapp": "zipapp (stdlib, tragbare .pyz)",
+    "cli.compiler_display_cxfreeze": "cx_Freeze (eingefrorene Binärdatei)",
+    "cli.compiler_display_pyoxidizer": "PyOxidizer (eigenständige Rust-Binärdatei)",
+})
+CLI_CURATED["it"].update({
+    "cli.compiler_display_nuitka": "Nuitka (C/C++ nativo, integrato)",
+    "cli.compiler_display_pyinstaller": "PyInstaller (integrato)",
+    "cli.compiler_display_zipapp": "zipapp (stdlib, .pyz portabile)",
+    "cli.compiler_display_cxfreeze": "cx_Freeze (binario congelato)",
+    "cli.compiler_display_pyoxidizer": "PyOxidizer (binario Rust autonomo)",
+})
+CLI_CURATED["pt"].update({
+    "cli.compiler_display_nuitka": "Nuitka (C/C++ nativo, integrado)",
+    "cli.compiler_display_pyinstaller": "PyInstaller (integrado)",
+    "cli.compiler_display_zipapp": "zipapp (stdlib, .pyz portátil)",
+    "cli.compiler_display_cxfreeze": "cx_Freeze (binário congelado)",
+    "cli.compiler_display_pyoxidizer": "PyOxidizer (binário Rust autónomo)",
+})
+CLI_CURATED["nl"].update({
+    "cli.compiler_display_nuitka": "Nuitka (native C/C++, ingebed)",
+    "cli.compiler_display_pyinstaller": "PyInstaller (ingebed)",
+    "cli.compiler_display_zipapp": "zipapp (stdlib, draagbare .pyz)",
+    "cli.compiler_display_cxfreeze": "cx_Freeze (bevroren binair bestand)",
+    "cli.compiler_display_pyoxidizer": "PyOxidizer (zelfstandige Rust-binary)",
+})
+CLI_CURATED["pl"].update({
+    "cli.compiler_display_nuitka": "Nuitka (natywny C/C++, osadzony)",
+    "cli.compiler_display_pyinstaller": "PyInstaller (osadzony)",
+    "cli.compiler_display_zipapp": "zipapp (stdlib, przenośny .pyz)",
+    "cli.compiler_display_cxfreeze": "cx_Freeze (zamrożony plik binarny)",
+    "cli.compiler_display_pyoxidizer": "PyOxidizer (samodzielny plik binarny Rust)",
+})
+CLI_CURATED["tr"].update({
+    "cli.compiler_display_nuitka": "Nuitka (yerel C/C++, gömülü)",
+    "cli.compiler_display_pyinstaller": "PyInstaller (gömülü)",
+    "cli.compiler_display_zipapp": "zipapp (stdlib, taşınabilir .pyz)",
+    "cli.compiler_display_cxfreeze": "cx_Freeze (dondurulmuş ikili)",
+    "cli.compiler_display_pyoxidizer": "PyOxidizer (bağımsız Rust ikilisi)",
+})
+CLI_CURATED["ru"].update({
+    "cli.compiler_display_nuitka": "Nuitka (нативный C/C++, встроенный)",
+    "cli.compiler_display_pyinstaller": "PyInstaller (встроенный)",
+    "cli.compiler_display_zipapp": "zipapp (stdlib, переносимый .pyz)",
+    "cli.compiler_display_cxfreeze": "cx_Freeze (замороженный бинарник)",
+    "cli.compiler_display_pyoxidizer": "PyOxidizer (автономный бинарник Rust)",
+})
+CLI_CURATED["ja"].update({
+    "cli.compiler_display_nuitka": "Nuitka (ネイティブ C/C++、組み込み)",
+    "cli.compiler_display_pyinstaller": "PyInstaller (組み込み)",
+    "cli.compiler_display_zipapp": "zipapp (stdlib、ポータブル .pyz)",
+    "cli.compiler_display_cxfreeze": "cx_Freeze (凍結バイナリ)",
+    "cli.compiler_display_pyoxidizer": "PyOxidizer (自己完結型 Rust バイナリ)",
+})
+CLI_CURATED["ko"].update({
+    "cli.compiler_display_nuitka": "Nuitka (네이티브 C/C++, 내장)",
+    "cli.compiler_display_pyinstaller": "PyInstaller (내장)",
+    "cli.compiler_display_zipapp": "zipapp (stdlib, 이식 가능한 .pyz)",
+    "cli.compiler_display_cxfreeze": "cx_Freeze (프리즈된 바이너리)",
+    "cli.compiler_display_pyoxidizer": "PyOxidizer (자체 포함 Rust 바이너리)",
+})
+CLI_CURATED["zh"].update({
+    "cli.compiler_display_nuitka": "Nuitka（原生 C/C++，内嵌）",
+    "cli.compiler_display_pyinstaller": "PyInstaller（内嵌）",
+    "cli.compiler_display_zipapp": "zipapp（stdlib，可移植 .pyz）",
+    "cli.compiler_display_cxfreeze": "cx_Freeze（冻结二进制）",
+    "cli.compiler_display_pyoxidizer": "PyOxidizer（自包含 Rust 二进制）",
+})
+CLI_CURATED["ar"].update({
+    "cli.compiler_display_nuitka": "Nuitka (C/C++ أصلي، مضمّن)",
+    "cli.compiler_display_pyinstaller": "PyInstaller (مضمّن)",
+    "cli.compiler_display_zipapp": "zipapp (stdlib، ‎.pyz محمول)",
+    "cli.compiler_display_cxfreeze": "cx_Freeze (ثنائي مجمّد)",
+    "cli.compiler_display_pyoxidizer": "PyOxidizer (ثنائي Rust مستقل)",
+})
 

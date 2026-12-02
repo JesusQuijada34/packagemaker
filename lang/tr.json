@@ -1346,6 +1346,11 @@
     "engine_note_legacy": "Eski / desteklenmiyor",
     "engine_desc_blindcube": "Uçtan uca şifrelemeli çok işletim sistemli sandbox. Masaüstü uygulamalar, mağazalar ve sunucular için ideal.",
     "engine_desc_flatcube": "Temel sandbox. Taşınabilir ortamlar veya seyahat için ideal.",
-    "engine_desc_makeself": "Package Maker projelerinin ilk oluşturulması."
+    "engine_desc_makeself": "Package Maker projelerinin ilk oluşturulması.",
+    "compiler_display_nuitka": "Nuitka (yerel C/C++, gömülü)",
+    "compiler_display_pyinstaller": "PyInstaller (gömülü)",
+    "compiler_display_zipapp": "zipapp (stdlib, taşınabilir .pyz)",
+    "compiler_display_cxfreeze": "cx_Freeze (dondurulmuş ikili)",
+    "compiler_display_pyoxidizer": "PyOxidizer (bağımsız Rust ikilisi)"
   }
 }

@@ -1346,6 +1346,11 @@
     "engine_note_legacy": "レガシー / サポート対象外",
     "engine_desc_blindcube": "エンドツーエンド暗号化を備えたマルチ OS サンドボックス。デスクトップアプリ、ストア、サーバーに最適です。",
     "engine_desc_flatcube": "基本サンドボックス。ポータブル環境や旅行に最適です。",
-    "engine_desc_makeself": "Package Maker プロジェクトの初期作成。"
+    "engine_desc_makeself": "Package Maker プロジェクトの初期作成。",
+    "compiler_display_nuitka": "Nuitka (ネイティブ C/C++、組み込み)",
+    "compiler_display_pyinstaller": "PyInstaller (組み込み)",
+    "compiler_display_zipapp": "zipapp (stdlib、ポータブル .pyz)",
+    "compiler_display_cxfreeze": "cx_Freeze (凍結バイナリ)",
+    "compiler_display_pyoxidizer": "PyOxidizer (自己完結型 Rust バイナリ)"
   }
 }

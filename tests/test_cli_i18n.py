@@ -379,6 +379,8 @@ def test_compiler_and_engine_reports_translate_library_texts(cli_language, capsy
     EngineReportHelper.report()
     out = capsys.readouterr().out
     assert "not installed" in out
+    assert "native C/C++, embedded" in out
     assert "Legacy / unsupported" in out
     assert "no instalado" not in out
+    assert "nativo, embebido" not in out
     assert "Legacy / sin soporte" not in out

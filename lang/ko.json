@@ -1346,6 +1346,11 @@
     "engine_note_legacy": "레거시 / 지원 안 함",
     "engine_desc_blindcube": "종단 간 암호화를 갖춘 멀티 OS 샌드박스. 데스크톱 앱, 스토어, 서버에 적합합니다.",
     "engine_desc_flatcube": "기본 샌드박스. 휴대용 환경이나 여행에 적합합니다.",
-    "engine_desc_makeself": "Package Maker 프로젝트의 초기 생성."
+    "engine_desc_makeself": "Package Maker 프로젝트의 초기 생성.",
+    "compiler_display_nuitka": "Nuitka (네이티브 C/C++, 내장)",
+    "compiler_display_pyinstaller": "PyInstaller (내장)",
+    "compiler_display_zipapp": "zipapp (stdlib, 이식 가능한 .pyz)",
+    "compiler_display_cxfreeze": "cx_Freeze (프리즈된 바이너리)",
+    "compiler_display_pyoxidizer": "PyOxidizer (자체 포함 Rust 바이너리)"
   }
 }

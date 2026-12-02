@@ -1346,6 +1346,11 @@
     "engine_note_legacy": "Przestarzały / nieobsługiwany",
     "engine_desc_blindcube": "Piaskownica multi-OS z szyfrowaniem end-to-end. Idealna dla aplikacji desktopowych, sklepów i serwerów.",
     "engine_desc_flatcube": "Podstawowa piaskownica. Idealna do środowisk przenośnych lub podróży.",
-    "engine_desc_makeself": "Początkowe tworzenie projektów Package Maker."
+    "engine_desc_makeself": "Początkowe tworzenie projektów Package Maker.",
+    "compiler_display_nuitka": "Nuitka (natywny C/C++, osadzony)",
+    "compiler_display_pyinstaller": "PyInstaller (osadzony)",
+    "compiler_display_zipapp": "zipapp (stdlib, przenośny .pyz)",
+    "compiler_display_cxfreeze": "cx_Freeze (zamrożony plik binarny)",
+    "compiler_display_pyoxidizer": "PyOxidizer (samodzielny plik binarny Rust)"
   }
 }

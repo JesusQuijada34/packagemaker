@@ -1346,6 +1346,11 @@
     "engine_note_legacy": "旧版 / 不受支持",
     "engine_desc_blindcube": "具有端到端加密的多操作系统沙箱。适用于桌面应用、商店和服务器。",
     "engine_desc_flatcube": "基础沙箱。适用于便携环境或旅行。",
-    "engine_desc_makeself": "Package Maker 项目的初始创建。"
+    "engine_desc_makeself": "Package Maker 项目的初始创建。",
+    "compiler_display_nuitka": "Nuitka（原生 C/C++，内嵌）",
+    "compiler_display_pyinstaller": "PyInstaller（内嵌）",
+    "compiler_display_zipapp": "zipapp（stdlib，可移植 .pyz）",
+    "compiler_display_cxfreeze": "cx_Freeze（冻结二进制）",
+    "compiler_display_pyoxidizer": "PyOxidizer（自包含 Rust 二进制）"
   }
 }

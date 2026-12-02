@@ -1346,6 +1346,11 @@
     "engine_note_legacy": "Verouderd / niet ondersteund",
     "engine_desc_blindcube": "Multi-OS-sandbox met end-to-end-versleuteling. Ideaal voor desktop-apps, winkels en servers.",
     "engine_desc_flatcube": "Basis-sandbox. Ideaal voor draagbare omgevingen of reizen.",
-    "engine_desc_makeself": "Eerste aanmaak van Package Maker-projecten."
+    "engine_desc_makeself": "Eerste aanmaak van Package Maker-projecten.",
+    "compiler_display_nuitka": "Nuitka (native C/C++, ingebed)",
+    "compiler_display_pyinstaller": "PyInstaller (ingebed)",
+    "compiler_display_zipapp": "zipapp (stdlib, draagbare .pyz)",
+    "compiler_display_cxfreeze": "cx_Freeze (bevroren binair bestand)",
+    "compiler_display_pyoxidizer": "PyOxidizer (zelfstandige Rust-binary)"
   }
 }

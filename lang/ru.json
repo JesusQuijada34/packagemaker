@@ -1346,6 +1346,11 @@
     "engine_note_legacy": "Устаревший / без поддержки",
     "engine_desc_blindcube": "Мульти-ОС песочница со сквозным шифрованием. Идеально для настольных приложений, магазинов и серверов.",
     "engine_desc_flatcube": "Базовая песочница. Идеально для портативных сред или поездок.",
-    "engine_desc_makeself": "Начальное создание проектов Package Maker."
+    "engine_desc_makeself": "Начальное создание проектов Package Maker.",
+    "compiler_display_nuitka": "Nuitka (нативный C/C++, встроенный)",
+    "compiler_display_pyinstaller": "PyInstaller (встроенный)",
+    "compiler_display_zipapp": "zipapp (stdlib, переносимый .pyz)",
+    "compiler_display_cxfreeze": "cx_Freeze (замороженный бинарник)",
+    "compiler_display_pyoxidizer": "PyOxidizer (автономный бинарник Rust)"
   }
 }

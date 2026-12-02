@@ -893,7 +893,7 @@ class CompilerReportHelper:
             version = info["version"]
             if not info["available"] and version == "no instalado":
                 version = tr("cli.status_not_installed")
-            print(f"  - {name:12s} {status:15s} {version} ({info['display_name']})")
+            print(f"  - {name:12s} {status:15s} {version} ({tr(info['display_name'])})")
         return True
 
 

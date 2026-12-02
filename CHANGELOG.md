@@ -13,20 +13,23 @@ método de compilación.
   «Removedor nativo», «eliminado: …», «desinstalado», «Sin artefactos .asksome
   instalados» e «Instalados en …». Además, `--list-compilers` dejaba
   «no instalado» en la versión de los backends ausentes y `--list-engines`
-  imprimía las notas y descripciones de los motores en español.
+  imprimía las notas y descripciones de los motores en español. Los nombres
+  visibles de los compiladores también llevaban el texto en español
+  («Nuitka (C/C++ nativo, embebido)»).
 - **Causa raíz.** `MexfCompileHelper`, `MexfDebugHelper` y
   `AsksomeInstallHelper` escribían sus mensajes como literales; el tramo del
   ciclo 123 cubrió la familia del IDE, no la de `.mexf`/`.asksome`.
   `CompilerReportHelper` y `EngineReportHelper` volcaban sin traducir las
   cadenas que vienen de las bibliotecas de motores.
-- **Solución.** 35 claves `cli.*` nuevas en `tools/translations_cli.py`
+- **Solución.** 40 claves `cli.*` nuevas en `tools/translations_cli.py`
   (español, inglés y doce idiomas), inyectadas por
   `tools/generate_lang_files.py` en los 14 catálogos. Los tres helpers piden
   sus mensajes a `tr()` y reutilizan las etiquetas ya traducidas del informe de
   paquete (`cli.pkg_publisher`, `cli.pkg_app`, `cli.pkg_version`,
   `cli.pkg_platform`, `cli.err_generic`). `CompilerReportHelper` traduce el
-  estado «no instalado» y `EngineReportHelper` pasa las notas del motor por
-  `tr()`, que resuelve por el texto español del catálogo.
+  estado «no instalado» y el nombre visible de cada backend, y
+  `EngineReportHelper` pasa las notas del motor por `tr()`, que resuelve por el
+  texto español del catálogo.
 - **Archivos.** `lib/cliHandler.py`, `tools/translations_cli.py`,
   `lang/*.json` y `tests/test_cli_i18n.py`.
 - **Verificación.** Cuatro casos nuevos en `tests/test_cli_i18n.py`: los

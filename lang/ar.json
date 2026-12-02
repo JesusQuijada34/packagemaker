@@ -1346,6 +1346,11 @@
     "engine_note_legacy": "قديم / غير مدعوم",
     "engine_desc_blindcube": "صندوق رمل متعدد أنظمة التشغيل بتشفير من طرف إلى طرف. مثالي لتطبيقات سطح المكتب والمتاجر والخوادم.",
     "engine_desc_flatcube": "صندوق رمل أساسي. مثالي للبيئات المحمولة أو السفر.",
-    "engine_desc_makeself": "الإنشاء الأولي لمشاريع Package Maker."
+    "engine_desc_makeself": "الإنشاء الأولي لمشاريع Package Maker.",
+    "compiler_display_nuitka": "Nuitka (C/C++ أصلي، مضمّن)",
+    "compiler_display_pyinstaller": "PyInstaller (مضمّن)",
+    "compiler_display_zipapp": "zipapp (stdlib، ‎.pyz محمول)",
+    "compiler_display_cxfreeze": "cx_Freeze (ثنائي مجمّد)",
+    "compiler_display_pyoxidizer": "PyOxidizer (ثنائي Rust مستقل)"
   }
 }

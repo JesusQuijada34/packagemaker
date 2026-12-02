@@ -1346,6 +1346,11 @@
     "engine_note_legacy": "Legacy / non supportato",
     "engine_desc_blindcube": "Sandbox multi-OS con crittografia end-to-end. Ideale per app desktop, negozi e server.",
     "engine_desc_flatcube": "Sandbox di base. Ideale per ambienti portatili o viaggi.",
-    "engine_desc_makeself": "Creazione iniziale dei progetti Package Maker."
+    "engine_desc_makeself": "Creazione iniziale dei progetti Package Maker.",
+    "compiler_display_nuitka": "Nuitka (C/C++ nativo, integrato)",
+    "compiler_display_pyinstaller": "PyInstaller (integrato)",
+    "compiler_display_zipapp": "zipapp (stdlib, .pyz portabile)",
+    "compiler_display_cxfreeze": "cx_Freeze (binario congelato)",
+    "compiler_display_pyoxidizer": "PyOxidizer (binario Rust autonomo)"
   }
 }
