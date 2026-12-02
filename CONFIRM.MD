@@ -1,6 +1,6 @@
 # Confirmaciones del propietario — Influent Package Maker
 
-- **Última revisión:** 2026-12-02 (centésimo vigésimo octavo ciclo; no hay
+- **Última revisión:** 2026-12-02 (centésimo vigésimo noveno ciclo; no hay
   commits nuevos que toquen este archivo. Sigue vigente `ef3d70d`, que responde
   **Q-041** con `[X, hazlo inteligente] SÍ`. No hay preguntas pendientes de
   respuesta. Q-040 sigue anulada por instrucción del propietario: los bugs
@@ -22,7 +22,7 @@
   los fields ya está en `main` desde el ciclo 109; falta el método de
   compilación, bloqueado sin la 3.2.6) más el backlog ya aprobado en ciclos
   anteriores: Q-007/F-002, Q-008/F-003 (en parte), Q-011/F-004, Q-012/F-005
-  (sólo barra marquee y PushBox desde Q-033), Q-013/F-006 (en parte), Q-020,
+  (marquee aplicado en el ciclo 129; queda PushBox), Q-013/F-006 (en parte), Q-020,
   Q-023, Q-024, Q-025, Q-028, Q-031 y Q-041; Q-014 sigue aplazada por el
   propietario.
   Archivadas en el Historial: Q-001…Q-006, Q-009, Q-010, Q-015, Q-016, Q-017,
@@ -123,6 +123,7 @@ El propietario delegó la aprobación total al bot `owner-proxy` el 2026-12-02. 
 - **Respuesta del propietario (JesusQuijada34):** `[x] SÍ`  `[ ] NO`
 - **Estado:** aprobada el 2026-11-25 (commit `bba72d6`) y confirmada en **F-005** el 2026-11-26 (commit `73dcdcd`). El congelado que la motivaba (R-7c4a1e95) está corregido en el ciclo 69 sin hilo de escritura: `set_qss()` ya no reinstala hojas idénticas y el guardado baja de ~120 ms a ~5 ms. Quedan pendientes la barra marquee permanente y las notificaciones nativas (PushBox); el alcance restante se confirma en **Q-033**.
 - **Nota del ciclo 99 (Q-033 aplicada):** la parte de rendimiento queda cubierta **sin** hilo de escritura (R-7c4a1e95); del alcance de Q-012 sólo siguen pendientes la barra marquee permanente y las notificaciones nativas (PushBox).
+- **Nota del ciclo 129:** la barra marquee ya está aplicada (R-2d8e6f14). El estado de trabajo es global: empaquetar y autoactualizarse por git la encienden, y al cambiar de página la barra nueva hereda el estado. Queda pendiente **PushBox**.
 
 ### Q-013 — Actualizaciones silenciosas de parches de seguridad
 - **Tipo:** cambio de engine
@@ -390,7 +391,7 @@ implementen tal como se describen. Sin esta marca no se modifica el engine.
 - **Riesgo:** alto; escritura concurrente de `pm.data` y cambio del modelo de
   avisos.
 - **Respuesta del propietario (JesusQuijada34):** `[x] SÍ`  `[ ] NO`
-- **Estado:** confirmación final aprobada el 2026-11-26 (commit `73dcdcd`); pendiente de implementación.
+- **Estado:** confirmación final aprobada el 2026-11-26 (commit `73dcdcd`). Barra marquee aplicada en el ciclo 129 (R-2d8e6f14); queda pendiente PushBox.
 
 ### F-006 — Q-013: actualizaciones silenciosas de parches de seguridad
 

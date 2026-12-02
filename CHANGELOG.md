@@ -1,3 +1,28 @@
+## 2026-12-02 — El marquee de la barra de acciones acompaña al trabajo real (Q-012, R-2d8e6f14)
+
+Mejora de interfaz aprobada en Q-012. No cambia el motor, el formato del
+paquete ni el método de compilación.
+
+- **Qué pasaba.** La barra marquee de `lib/activity_bar.py` existía y cada
+  página montaba la suya, pero sólo el guardado de ajustes y la página de perfil
+  la encendían. Empaquetar y autoactualizarse por git —las dos operaciones más
+  largas— dejaban la barra quieta.
+- **Causa raíz.** `_set_page_busy()` sólo miraba la página visible en el
+  instante de la llamada y nadie lo llamaba desde `_set_build_running()` ni
+  desde la autoactualización; al cambiar de página se perdía el estado.
+- **Solución.** El trabajo en curso es global (`_busy_sources`): cada tarea
+  tiene su origen y el marquee sigue encendido mientras quede una.
+  `switch_page()` vuelve a aplicarlo a la barra de la página nueva, y el
+  empaquetado y la autoactualización lo encienden y lo apagan.
+- **Archivos.** `packagemaker.py`, `tests/test_activity_bar_and_subtitle.py`
+  y `tests/test_build_control_lock.py`.
+- **Verificación.** Tres casos nuevos: el estado sigue a la página visible, el
+  build enciende y apaga el marquee y dos tareas superpuestas no lo apagan
+  antes de tiempo. Suite completa (1771 pasan, 1 omitida) y
+  `pyflakes`/`py_compile` limpios.
+- **Aprobado por.** Q-012 (F-005) del propietario; completa la parte de barra
+  marquee que quedaba pendiente. Sigue pendiente PushBox.
+
 ## 2026-12-02 — Las fases nuevas del arranque se traducen y el tema no re-pule dos veces (issue #37, R-7f4a2c63 y R-3c8e1a57)
 
 Corrección de una regresión de i18n y dos mejoras medibles del arranque. No

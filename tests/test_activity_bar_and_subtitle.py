@@ -117,3 +117,52 @@ def test_activity_bar_paints_in_both_states(_app):
 
     assert idle.pixelColor(0, 0) != active.pixelColor(0, 0)
     bar.stop()
+
+
+@pytest.fixture()
+def window(_qt_app):
+    import lib.i18n as i18n
+    import packagemaker
+
+    i18n.i18n.initialize(_qt_app, "es")
+    win = packagemaker.PackageTodoGUI()
+    yield win
+    win.close()
+    _qt_app.processEvents()
+
+
+def test_busy_state_follows_the_visible_page(window):
+    """Si el trabajo sigue vivo al cambiar de página, la barra nueva se anima."""
+    window.switch_page(0)
+    window._set_page_busy(True, "build")
+    assert window.page_create._pm_action_bar.activity_bar.is_active() is True
+
+    window.switch_page(window._addon_index["build"])
+    assert window.page_build._pm_action_bar.activity_bar.is_active() is True
+
+    window._set_page_busy(False, "build")
+    assert window.page_build._pm_action_bar.activity_bar.is_active() is False
+
+
+def test_build_lights_and_stops_the_marquee(window):
+    window.switch_page(window._addon_index["build"])
+    bar = window.page_build._pm_action_bar
+
+    window._set_build_running(True)
+    assert bar.activity_bar.is_active() is True
+
+    window._set_build_running(False)
+    assert bar.activity_bar.is_active() is False
+
+
+def test_marquee_stays_on_until_the_last_job_ends(window):
+    window.switch_page(0)
+    bar = window.page_create._pm_action_bar
+
+    window._set_page_busy(True, "build")
+    window._set_page_busy(True, "self-update")
+    window._set_page_busy(False, "build")
+    assert bar.activity_bar.is_active() is True
+
+    window._set_page_busy(False, "self-update")
+    assert bar.activity_bar.is_active() is False

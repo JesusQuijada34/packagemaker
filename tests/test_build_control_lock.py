@@ -91,9 +91,13 @@ def test_set_build_running_toggles_every_control(monkeypatch):
     class Harness:
         def __init__(self):
             self.build_progress = FakeProgress()
+            self.busy_calls = []
 
         def _build_controls(self):
             return controls
+
+        def _set_page_busy(self, busy, source="page"):
+            self.busy_calls.append((busy, source))
 
     harness = Harness()
     harness._set_build_running = types.MethodType(
@@ -103,7 +107,9 @@ def test_set_build_running_toggles_every_control(monkeypatch):
     harness._set_build_running(True)
     assert all(not c.enabled for c in controls)
     assert harness.build_progress.visible is True
+    assert harness.busy_calls == [(True, "build")]
 
     harness._set_build_running(False)
     assert all(c.enabled for c in controls)
     assert harness.build_progress.visible is False
+    assert harness.busy_calls[-1] == (False, "build")

@@ -796,6 +796,10 @@ class PackageTodoGUI(QMainWindow):
         # total lo sigue midiendo ``main``; estos tramos dicen en qué se fue.
         self._startup_subphases = []
         self._startup_subphase_clock = time.perf_counter()
+        # Trabajo en curso que enciende el marquee de la barra de acciones
+        # (Q-012). El estado es global: si el usuario cambia de página con una
+        # compilación en marcha, la barra de la página nueva también se anima.
+        self._busy_sources = set()
         self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.compact_mode = compact_mode
         self.shell_mode = shell_mode
@@ -1313,6 +1317,7 @@ class PackageTodoGUI(QMainWindow):
             daemon=True,
             name="pm-self-update",
         )
+        self._set_page_busy(True, "self-update")
         self._self_update_thread.start()
 
     def _confirm_self_update(self) -> bool:
@@ -1335,6 +1340,7 @@ class PackageTodoGUI(QMainWindow):
     def _on_self_update_finished(self, result) -> None:
         from lib import patch_watch
 
+        self._set_page_busy(False, "self-update")
         if result.ok:
             self._patch_status = patch_watch.PatchStatus(
                 patch_watch.STATUS_UP_TO_DATE,
@@ -1884,6 +1890,7 @@ class PackageTodoGUI(QMainWindow):
         if current_widget == next_widget:
             return
         self.stack.setCurrentIndex(index)
+        self._apply_page_busy()
         if is_frameless_maximized(self):
             return
         self._fade_in_widget(next_widget)
@@ -3057,6 +3064,7 @@ class PackageTodoGUI(QMainWindow):
         self.build_progress.setVisible(running)
         if running:
             self.build_progress.setMarquee(True)
+        self._set_page_busy(running, "build")
 
     def _on_build_progress(self, msg):
         """Progreso continuo: solo barra de estado, sin abrir diálogos."""
@@ -3241,10 +3249,22 @@ class PackageTodoGUI(QMainWindow):
         except Exception as exc:
             print(f"[i18n] {exc}")
 
-    def _set_page_busy(self, busy: bool) -> None:
-        """Enciende el marquee de la barra de la página visible."""
+    def _set_page_busy(self, busy: bool, source: str = "page") -> None:
+        """Enciende el marquee de la barra de la página visible.
+
+        Cada trabajo se identifica con *source*: mientras quede uno activo, el
+        marquee sigue encendido aunque otro termine.
+        """
+        if busy:
+            self._busy_sources.add(source)
+        else:
+            self._busy_sources.discard(source)
+        self._apply_page_busy()
+
+    def _apply_page_busy(self) -> None:
+        """Refleja el trabajo en curso en la barra de la página visible."""
         bar = getattr(self.stack.currentWidget(), "_pm_action_bar", None)
-        set_action_bar_busy(bar, busy)
+        set_action_bar_busy(bar, bool(self._busy_sources))
 
     def _on_settings_changed(self) -> None:
         """Guardado automático disparado por cualquier cambio en el panel."""
