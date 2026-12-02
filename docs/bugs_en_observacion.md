@@ -12,6 +12,7 @@ al ciclo anterior.
 
 | ID | Título | Prioridad | Corregido | Prueba de regresión |
 |---|---|---|---|---|
+| R-8a3c5e17 | El arranque no se veía deslizarse desde abajo: la animación se agotaba antes del primer fotograma y fundía una ventana translúcida (issue #38) | Media | ciclo 125, 2026-12-02 | `tests/test_startup_entrance_animation.py` (4 casos). Falta la confirmación visual en el equipo Windows del reporte. |
 | R-2b9e4c17 | La notificación no cabía en su ventana translúcida y Windows rechazaba cada fundido (`UpdateLayeredWindowIndirect failed`, `bugs.txt`) | Media | ciclo 121, 2026-12-01 | `tests/test_notification_window_geometry.py` (5 casos). Falta la confirmación visual en Windows y la traza del aviso `must be a top level window` del mismo registro. |
 | R-6d1e4a83 | Arranque con tirones: la fase «ventana» consumía casi todo (issues #19, #29, #30 y #33) | Alta | ciclos 102, 105, 106 y 115, 2026-12-01, commit `e8c4e19` | `tests/test_lazy_pages_startup.py` (6 casos), `tests/test_startup_theme_before_pages.py`, `tests/test_startup_i18n_performance.py`, `tests/test_session_cache.py`, `tests/test_landing_ghost_overlay.py` |
 | R-2c7d9f41 | El landing de login tapaba la cortina del splash y el desvanecido no se veía (issue #17) | Media | ciclo 116, 2026-12-01 | `tests/test_splash_curtain_order.py` (4 casos) |

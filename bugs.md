@@ -1,6 +1,8 @@
 # Cola de bugs y reportes — Influent Package Maker
 
-Última actualización: 2026-12-02 (ciclo 124: sin reportes nuevos ni respuestas
+Última actualización: 2026-12-02 (ciclo 125: se atendió la sugerencia del
+issue #38 —arranque animado desde abajo, **R-8a3c5e17**—; la cola de pendientes
+no cambia. Ciclo 124: sin reportes nuevos ni respuestas
 en `CONFIRM.MD`. Se avanzó **R-9f3c1d58**: la familia `.mexf`/`.asksome` del
 CLI —`--compile-mexf`, `--debug-mexf`, `--install-asksome`,
 `--uninstall-asksome`, `--list-asksome` y `--build-removeme`— ya responde en el
