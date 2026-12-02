@@ -1,15 +1,17 @@
 # Cola de bugs y reportes — Influent Package Maker
 
-Última actualización: 2026-12-02 (ciclo 126: se cerró **R-6b4c2e19**
-(issue #39), el actualizador ya aplica los commits nuevos por git con el botón
-«Actualizar ahora»: `fetch` + `merge --ff-only` sobre un clon limpio de `main`,
-con confirmación y reversión. **Q-041** tiene la vía git implementada y falta la
-vía «portal web». Siguen abiertos **R-7e3a1b95**, bloqueado por la captura del
-arranque en Windows, y **R-6a2d8b41**, a la espera de una traza. Del ciclo 125:
-**R-5b7d9e24** (issue #35) y **R-4c9e2f73** (issue #34, completado por
-**R-7c4b1e92**) quedaron cerrados, igual que el arranque animado **R-8a3c5e17**
-(issue #38) y **R-9f3c1d58** (`--help` traducido). El seguimiento de
-**R-6d1e4a83**, **R-4f9c2b71**, **R-2c7d9f41** y **R-8a3c5e17** vive en
+Última actualización: 2026-12-02 (ciclos 126 en paralelo: se cerraron
+**R-6b4c2e19** —issue #39: el actualizador ya aplica los commits nuevos por
+git con el botón «Actualizar ahora», `fetch` + `merge --ff-only` sobre un clon
+limpio de `main`, con confirmación y reversión; **Q-041** tiene la vía git
+implementada y falta la vía «portal web»— y **R-6f4a2c91** —issue #40: el
+`Ctrl+C` de la consola ya no abre un issue de reporte automático—. Siguen
+abiertos **R-7e3a1b95**, bloqueado por la captura del arranque en Windows, y
+**R-6a2d8b41**, a la espera de una traza. Del ciclo 125: **R-5b7d9e24**
+(issue #35) y **R-4c9e2f73** (issue #34, completado por **R-7c4b1e92**)
+quedaron cerrados, igual que el arranque animado **R-8a3c5e17** (issue #38) y
+**R-9f3c1d58** (`--help` traducido). El seguimiento de **R-6d1e4a83**,
+**R-4f9c2b71**, **R-2c7d9f41** y **R-8a3c5e17** vive en
 `docs/bugs_en_observacion.md`.)
 Fuente: [issue #4 — Backlog de Reportes Técnicos](https://github.com/JesusQuijada34/packagemaker/issues/4),
 [issue #11](https://github.com/JesusQuijada34/packagemaker/issues/11),

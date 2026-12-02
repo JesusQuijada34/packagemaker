@@ -291,6 +291,41 @@ class CrashCaptureTest(unittest.TestCase):
             except ValueError:
                 crash_capture.capture(*sys.exc_info())  # no debe propagar
 
+    def test_keyboard_interrupt_is_not_reported(self):
+        """Ctrl+C en la consola no es un fallo de la aplicación (issue #40)."""
+        sent = []
+
+        with mock.patch.object(github_issue_reporter, "_token", return_value="tok"), \
+                mock.patch.object(
+                    github_issue_reporter,
+                    "report_exception",
+                    lambda *a, **k: sent.append(a) or github_issue_reporter.Result(ok=True),
+                ):
+            try:
+                raise KeyboardInterrupt()
+            except KeyboardInterrupt:
+                crash_capture.capture(*sys.exc_info(), where="arranque")
+
+        self.assertEqual(sent, [])
+        self.assertEqual(report_queue.count(), 0)
+
+    def test_system_exit_is_not_reported(self):
+        sent = []
+
+        with mock.patch.object(github_issue_reporter, "_token", return_value="tok"), \
+                mock.patch.object(
+                    github_issue_reporter,
+                    "report_exception",
+                    lambda *a, **k: sent.append(a) or github_issue_reporter.Result(ok=True),
+                ):
+            try:
+                raise SystemExit(0)
+            except SystemExit:
+                crash_capture.capture(*sys.exc_info(), where="arranque")
+
+        self.assertEqual(sent, [])
+        self.assertEqual(report_queue.count(), 0)
+
 
 class AutoReportSettingTest(unittest.TestCase):
     def setUp(self):

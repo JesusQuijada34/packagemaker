@@ -4,11 +4,12 @@
 corrección vive en `CHANGELOG.md` y en el issue correspondiente. Este archivo
 es histórico: no se lee en los ciclos de mantenimiento.
 
-**229 entradas resueltas.**
+**230 entradas resueltas.**
 
 | ID | Título | Usuario | Fecha | Prioridad | Commit |
 |---|---|---|---|---|---|
 | R-6b4c2e19 | El actualizador no aplicaba los commits nuevos: avisaba del parche pero no existía ninguna vía que lo instalara (issue #39, Q-041 vía git) | JesusQuijada34 (issue #39, reporte desde la aplicación) | 2026-12-02 | Alta. | ciclo 126. |
+| R-6f4a2c91 | `Ctrl+C` abría un issue de reporte automático «KeyboardInterrupt» (issue #40) | JesusQuijada34 (issue #40, reporte automático desde la aplicación) | 2026-12-02 | Baja. | ciclo 126. |
 | R-7c4b1e92 | El tema claro pintaba campos negros, la barra de acciones transparente y textos ilegibles; completa R-4c9e2f73 (issue #34) | JesusQuijada34 (issue #34, reporte desde la aplicación) | 2026-12-02 | Media. | ciclo 125. |
 | R-8a3c5e17 | El arranque no se veía deslizarse desde abajo: la animación se agotaba antes del primer fotograma y fundía una ventana translúcida (issue #38) | JesusQuijada34 (issue #38, sugerencia desde la aplicación) | 2026-12-02 | Baja. | ciclo 125. |
 | R-5b7d9e24 | La tarjeta Configuración → AIDE no reflejaba los cambios hechos en la página AIDE (issue #35) | JesusQuijada34 (issue #35, reporte desde la aplicación) | 2026-12-02 | Media. | ciclo 125. |
