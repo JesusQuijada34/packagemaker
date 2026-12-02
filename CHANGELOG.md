@@ -1,3 +1,13 @@
+## 2026-12-02 — autoaprobación total, skills de agente y README
+
+- El propietario delegó la aprobación total al bot `owner-proxy`: puede aprobar
+  cualquier cambio del proyecto, incluidos los de engine, si cumple las
+  restricciones duras y lo registra en `CHANGELOG.md`/`CONFIRM.MD`.
+- Nuevas skills: `package-lifecycle`, `compiler`, `testing`, `debugging`,
+  `release`, `i18n`, `ui-theme`, `cli` y `repo-maintenance`.
+- README reescrito con inicio rápido, CLI, compilación FlatCube/BlindCube,
+  pruebas, estructura, skills, solución de problemas y licencia.
+
 ## 2026-12-02 — autoaprobación delegada y limpieza del área de trabajo
 
 - Prompts de los cuatro bots: ciclo **pull → push → revisión** hasta que no
