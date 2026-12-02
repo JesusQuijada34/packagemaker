@@ -181,7 +181,6 @@ cython_debug/
 .cursorindexingignore
 updater_log.txt
 config/settings.json
-data/pm.data
 
 # pmCodeEditor - Python portables descargados (no versionar)
 data/pmCodeEditor/python/
@@ -194,6 +193,7 @@ data/fonts/
 /data
 applog.txt
 *.bat
+data/*.*
 
 # Informe de fallo que Nuitka deja en el directorio de trabajo
 nuitka-crash-report.xml

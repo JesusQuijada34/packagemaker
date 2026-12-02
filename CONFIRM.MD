@@ -320,7 +320,7 @@ no respondidas. El detalle técnico de cada punto vive en `bugs.md`
   reversión si falla, respeto del modo red «uso medido» y manejo de bloqueos de
   archivo en Windows y permisos en POSIX. Un fallo puede dejar la aplicación
   sin arrancar. Se relaciona con Q-013/F-006 (etapa 2) y Q-024, ya aprobados.
-- **Respuesta del propietario (JesusQuijada34):** `[ ] SÍ`  `[ ] NO`
+- **Respuesta del propietario (JesusQuijada34):** `[X, hazlo inteligente] SÍ`  `[ ] NO`
 - **Estado:** pendiente de aprobación. No se implementa hasta que el
   propietario marque `[x] SÍ` y defina qué método (portal, git o ambos) y qué
   verificación de integridad se exige.

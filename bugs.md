@@ -1,10 +1,12 @@
 # Cola de bugs y reportes — Influent Package Maker
 
-Última actualización: 2026-12-02 (ciclo 125: sin reportes nuevos ni respuestas
-en `CONFIRM.MD`. Se cerró **R-9f3c1d58**: la ayuda de `--help` del CLI ya sigue
-el idioma elegido, con lo que ninguna salida del CLI queda en español al
-seleccionar otro idioma. **R-7e3a1b95** sigue bloqueado a la espera de la
-captura del arranque en Windows. El seguimiento de **R-6d1e4a83**,
+Última actualización: 2026-12-02 (ciclo 125: se atendió la sugerencia del
+issue #38 —arranque animado desde abajo, **R-8a3c5e17**— y se cerró
+**R-9f3c1d58**: la ayuda de `--help` del CLI ya sigue el idioma elegido, con
+lo que ninguna salida del CLI queda en español al seleccionar otro idioma.
+No hay reportes nuevos ni respuestas en `CONFIRM.MD`. **R-7e3a1b95** sigue
+bloqueado a la espera de la captura del arranque en Windows. El seguimiento
+de **R-6d1e4a83**,
 **R-4f9c2b71** y **R-2c7d9f41** vive en `docs/bugs_en_observacion.md`.)
 Fuente: [issue #4 — Backlog de Reportes Técnicos](https://github.com/JesusQuijada34/packagemaker/issues/4),
 [issue #11](https://github.com/JesusQuijada34/packagemaker/issues/11),
