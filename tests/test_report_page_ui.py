@@ -17,7 +17,7 @@ from PyQt6.QtCore import Qt  # noqa: E402
 from PyQt6.QtWidgets import QApplication  # noqa: E402
 
 from lib import github_issue_reporter, report_queue  # noqa: E402
-from lib.report_page import ReportPage, _environment_html  # noqa: E402
+from lib.report_page import KIND_KEYS, ReportPage, _environment_html  # noqa: E402
 
 _APP = None
 
@@ -47,7 +47,7 @@ def isolated_queue(tmp_path, monkeypatch):
 def test_page_builds_with_all_sections(page):
     assert page.title_input is not None
     assert page.description_input is not None
-    assert page.kind_combo.count() == 3
+    assert page.kind_combo.count() == len(KIND_KEYS)
     assert page.send_btn.text()
     assert "PackageMaker" in page.env_label.text()
 

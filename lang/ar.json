@@ -1045,7 +1045,10 @@
     "kind": {
       "bug": "خطأ في التطبيق",
       "crash": "إغلاق غير متوقع",
-      "suggestion": "اقتراح أو تحسين"
+      "suggestion": "اقتراح أو تحسين",
+      "ui": "مشكلة في الواجهة",
+      "performance": "مشكلة في الأداء",
+      "installation": "مشكلة في التثبيت"
     },
     "title_placeholder": "عنوان قصير للمشكلة",
     "description_placeholder": "ما فعلته، وما توقعته، وما حدث فعلاً…",
@@ -1169,7 +1172,13 @@
     "distribution_frozen": "مجمّدة",
     "cpu_count": "أنوية المعالج",
     "language": "اللغة",
-    "unknown": "غير معروف"
+    "unknown": "غير معروف",
+    "machine": "Device",
+    "cpu": "Processor",
+    "gpu": "Graphics controller",
+    "ram_gb": "RAM (GB)",
+    "screen": "Screen",
+    "machine_id": "Device ID (anonymous)"
   },
   "updates": {
     "check_now": "تحقق الآن",
@@ -1451,5 +1460,11 @@
     "help_list_addons": "List the sidebar extensions (lib/addons/*.yaml)",
     "help_download_fonts": "Download fonts (all or a comma-separated list)",
     "help_force_fonts": "Force re-download even if cached"
-  }
+  },
+  "machine": "الجهاز",
+  "cpu": "المعالج",
+  "gpu": "وحدة الرسوميات",
+  "ram_gb": "الذاكرة (GB)",
+  "screen": "الشاشة",
+  "machine_id": "معرف الجهاز (مجهول)"
 }

@@ -3,7 +3,9 @@
 Última actualización: 2026-12-02 (ciclo 131: el issue #41 quedó corregido y
 archivado —**R-8b2f4d16** y **R-3e9a7c52**—; en tema claro el hover del botón de
 retroceso ya no se oscurece y todos los desplegables usan el chevron propio del
-sistema de diseño. Del ciclo 130: **Q-012/F-005 queda completa** —PushBox ya es una preferencia de «Aspecto» y sustituye al diálogo iOS en la creación de proyectos, sin bloquear la ventana—; al probarla se reprodujo y corrigió **R-6f2b9d41**, el cierre del diálogo iOS con el desenfoque de `leviathan_ui` abortaba Qt por un filtro de eventos huérfano. En el ciclo 129, la barra marquee de las
+sistema de diseño. El issue #42 añadió tres categorías de reporte (`ui`,
+`performance`, `installation`) y datos de hardware al entorno —equipo, CPU, GPU,
+RAM, pantalla e ID anónimo—. Del ciclo 130: **Q-012/F-005 queda completa** —PushBox ya es una preferencia de «Aspecto» y sustituye al diálogo iOS en la creación de proyectos, sin bloquear la ventana—; al probarla se reprodujo y corrigió **R-6f2b9d41**, el cierre del diálogo iOS con el desenfoque de `leviathan_ui` abortaba Qt por un filtro de eventos huérfano. En el ciclo 129, la barra marquee de las
 acciones ya acompaña al empaquetado y a la autoactualización por git
 —Q-012/F-005, **R-2d8e6f14**—; en el ciclo 128, **R-7f4a2c63** quedó corregido y
 archivado —el tramo `ventana_pagina_inicial` del ciclo 127 no tenía etiqueta en

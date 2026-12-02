@@ -1045,7 +1045,10 @@
     "kind": {
       "bug": "Błąd aplikacji",
       "crash": "Nieoczekiwane zamknięcie",
-      "suggestion": "Sugestia lub ulepszenie"
+      "suggestion": "Sugestia lub ulepszenie",
+      "ui": "Problem z interfejsem",
+      "performance": "Problem z wydajnością",
+      "installation": "Problem z instalacją"
     },
     "title_placeholder": "Krótki tytuł problemu",
     "description_placeholder": "Co zrobiłeś, czego oczekiwałeś i co się faktycznie stało…",
@@ -1169,7 +1172,13 @@
     "distribution_frozen": "zamrożona",
     "cpu_count": "Rdzenie procesora",
     "language": "Język",
-    "unknown": "nieznana"
+    "unknown": "nieznana",
+    "machine": "Device",
+    "cpu": "Processor",
+    "gpu": "Graphics controller",
+    "ram_gb": "RAM (GB)",
+    "screen": "Screen",
+    "machine_id": "Device ID (anonymous)"
   },
   "updates": {
     "check_now": "Sprawdź teraz",
@@ -1451,5 +1460,11 @@
     "help_list_addons": "List the sidebar extensions (lib/addons/*.yaml)",
     "help_download_fonts": "Download fonts (all or a comma-separated list)",
     "help_force_fonts": "Force re-download even if cached"
-  }
+  },
+  "machine": "Urządzenie",
+  "cpu": "Procesor",
+  "gpu": "Karta graficzna",
+  "ram_gb": "Pamięć RAM (GB)",
+  "screen": "Ekran",
+  "machine_id": "ID urządzenia (anonimowe)"
 }

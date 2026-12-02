@@ -1045,7 +1045,10 @@
     "kind": {
       "bug": "Ошибка приложения",
       "crash": "Неожиданное закрытие",
-      "suggestion": "Предложение или улучшение"
+      "suggestion": "Предложение или улучшение",
+      "ui": "Проблема интерфейса",
+      "performance": "Проблема производительности",
+      "installation": "Проблема установки"
     },
     "title_placeholder": "Краткое название проблемы",
     "description_placeholder": "Что вы сделали, что ожидали и что произошло на самом деле…",
@@ -1169,7 +1172,13 @@
     "distribution_frozen": "замороженная",
     "cpu_count": "Ядра процессора",
     "language": "Язык",
-    "unknown": "неизвестно"
+    "unknown": "неизвестно",
+    "machine": "Device",
+    "cpu": "Processor",
+    "gpu": "Graphics controller",
+    "ram_gb": "RAM (GB)",
+    "screen": "Screen",
+    "machine_id": "Device ID (anonymous)"
   },
   "updates": {
     "check_now": "Проверить сейчас",
@@ -1451,5 +1460,11 @@
     "help_list_addons": "List the sidebar extensions (lib/addons/*.yaml)",
     "help_download_fonts": "Download fonts (all or a comma-separated list)",
     "help_force_fonts": "Force re-download even if cached"
-  }
+  },
+  "machine": "Устройство",
+  "cpu": "Процессор",
+  "gpu": "Графический контроллер",
+  "ram_gb": "Оперативная память (ГБ)",
+  "screen": "Экран",
+  "machine_id": "ID устройства (анонимный)"
 }

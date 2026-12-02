@@ -1045,7 +1045,10 @@
     "kind": {
       "bug": "Application error",
       "crash": "Unexpected crash",
-      "suggestion": "Suggestion or improvement"
+      "suggestion": "Suggestion or improvement",
+      "ui": "Interface problem",
+      "performance": "Performance problem",
+      "installation": "Installation problem"
     },
     "title_placeholder": "Short title for the problem",
     "description_placeholder": "What you did, what you expected and what actually happened…",
@@ -1169,7 +1172,13 @@
     "distribution_frozen": "frozen",
     "cpu_count": "CPU cores",
     "language": "Language",
-    "unknown": "unknown"
+    "unknown": "unknown",
+    "machine": "Device",
+    "cpu": "Processor",
+    "gpu": "Graphics controller",
+    "ram_gb": "RAM (GB)",
+    "screen": "Screen",
+    "machine_id": "Device ID (anonymous)"
   },
   "updates": {
     "check_now": "Check now",

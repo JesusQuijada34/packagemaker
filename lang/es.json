@@ -1045,7 +1045,10 @@
     "kind": {
       "bug": "Error de la aplicación",
       "crash": "Cierre inesperado",
-      "suggestion": "Sugerencia o mejora"
+      "suggestion": "Sugerencia o mejora",
+      "ui": "Problema de interfaz",
+      "performance": "Problema de rendimiento",
+      "installation": "Problema de instalación"
     },
     "title_placeholder": "Título breve del problema",
     "description_placeholder": "Qué hiciste, qué esperabas y qué ocurrió en realidad…",
@@ -1169,7 +1172,13 @@
     "distribution_frozen": "congelada",
     "cpu_count": "Núcleos de CPU",
     "language": "Idioma",
-    "unknown": "desconocida"
+    "unknown": "desconocida",
+    "machine": "Equipo",
+    "cpu": "Procesador",
+    "gpu": "Controlador gráfico",
+    "ram_gb": "Memoria RAM (GB)",
+    "screen": "Pantalla",
+    "machine_id": "ID de equipo (anónimo)"
   },
   "updates": {
     "check_now": "Comprobar ahora",

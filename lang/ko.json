@@ -1045,7 +1045,10 @@
     "kind": {
       "bug": "애플리케이션 오류",
       "crash": "예기치 않은 종료",
-      "suggestion": "제안 또는 개선"
+      "suggestion": "제안 또는 개선",
+      "ui": "인터페이스 문제",
+      "performance": "성능 문제",
+      "installation": "설치 문제"
     },
     "title_placeholder": "문제의 짧은 제목",
     "description_placeholder": "무엇을 했고, 무엇을 기대했으며, 실제로 무슨 일이 일어났는지…",
@@ -1169,7 +1172,13 @@
     "distribution_frozen": "고정됨",
     "cpu_count": "CPU 코어 수",
     "language": "언어",
-    "unknown": "알 수 없음"
+    "unknown": "알 수 없음",
+    "machine": "Device",
+    "cpu": "Processor",
+    "gpu": "Graphics controller",
+    "ram_gb": "RAM (GB)",
+    "screen": "Screen",
+    "machine_id": "Device ID (anonymous)"
   },
   "updates": {
     "check_now": "지금 확인",
@@ -1451,5 +1460,11 @@
     "help_list_addons": "List the sidebar extensions (lib/addons/*.yaml)",
     "help_download_fonts": "Download fonts (all or a comma-separated list)",
     "help_force_fonts": "Force re-download even if cached"
-  }
+  },
+  "machine": "장치",
+  "cpu": "프로세서",
+  "gpu": "그래픽 컨트롤러",
+  "ram_gb": "메모리 (GB)",
+  "screen": "화면",
+  "machine_id": "장치 ID(익명)"
 }

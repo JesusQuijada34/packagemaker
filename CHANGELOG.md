@@ -1,3 +1,34 @@
+## 2026-12-02 — Más categorías de reporte y datos de hardware para distinguir equipos (issue #42)
+
+Mejora de la página de Reportes. No cambia el motor, el formato del paquete ni
+el método de compilación.
+
+- **Qué pedía.** Añadir más tipos de reporte y de bug, y adjuntar datos del
+  equipo —incluido el controlador gráfico— para que dos reportes de máquinas
+  distintas no parezcan el mismo.
+- **Solución.** El desplegable de categorías pasa de tres a seis entradas:
+  error (`bug`), cierre (`crash`), sugerencia (`suggestion`), interfaz (`ui`),
+  rendimiento (`performance`) e instalación (`installation`). Cada categoría es
+  también la etiqueta del issue; se crearon las etiquetas `ui`, `performance` e
+  `installation` en el repositorio. `collect_environment()` añade `machine`
+  (fabricante y modelo), `cpu`, `gpu` (nombre y versión del controlador), `ram_gb`,
+  `screen` y `machine_id`. Las sondas de hardware se memoizan y cada una tiene
+  respaldo: DMI/`/proc` en Linux, PowerShell/CIM en Windows y `sysctl`/
+  `system_profiler` en macOS. `machine_id` es un hash SHA-256 truncado a 12
+  caracteres de hostname + machine-id + MAC: permite correlacionar reportes sin
+  publicar el hostname ni el identificador real del sistema.
+- **Privacidad.** No se envía el nombre de usuario del SO, ni rutas, ni el
+  hostname en claro, ni variables de entorno. El `machine_id` es anónimo.
+- **Archivos.** `lib/report_page.py`, `lib/report_telemetry.py`,
+  `tools/translations_curated.py`, `lang/*.json`,
+  `tests/test_report_hardware_and_kinds.py` y `tests/test_report_page_ui.py`.
+- **Verificación.** Cinco casos nuevos: el entorno incluye las claves de
+  hardware y el `machine_id` tiene formato hexadecimal de 12; las sondas se
+  memoizan; las seis categorías existen; y los 14 catálogos traducen tanto las
+  categorías nuevas como las etiquetas de hardware. Suite completa y
+  `pyflakes`/`py_compile` limpios.
+- **Reportado por.** JesusQuijada34 (issue #42, reporte desde la aplicación).
+
 ## 2026-12-02 — El hover del botón de retroceso respeta el tema y los combos usan chevron propio (issue #41, R-8b2f4d16 y R-3e9a7c52)
 
 Corrección de dos bugs de interfaz reportados desde la aplicación. No cambia el

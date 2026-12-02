@@ -117,7 +117,7 @@ def _environment_html(markdown: str) -> str:
     return "".join(parts)
 
 
-KIND_KEYS = ("bug", "crash", "suggestion")
+KIND_KEYS = ("bug", "crash", "suggestion", "ui", "performance", "installation")
 
 MAX_DESCRIPTION_CHARS = 8000
 
@@ -295,11 +295,7 @@ class ReportPage(QWidget):
 
         self.kind_combo = QComboBox()
         apply_widget_style(self.kind_combo, combo_qss)
-        self._kind_labels = [
-            tr("report.kind.bug"),
-            tr("report.kind.crash"),
-            tr("report.kind.suggestion"),
-        ]
+        self._kind_labels = [tr(f"report.kind.{key}") for key in KIND_KEYS]
         self.kind_combo.addItems(self._kind_labels)
         layout.addWidget(self.kind_combo)
 
@@ -571,9 +567,8 @@ class ReportPage(QWidget):
         self.bar_title.setText(tr("sidebar.report"))
         self.send_btn.setText(tr("report.send"))
         self.refresh_btn.setText(tr("report.refresh"))
-        self.kind_combo.setItemText(0, tr("report.kind.bug"))
-        self.kind_combo.setItemText(1, tr("report.kind.crash"))
-        self.kind_combo.setItemText(2, tr("report.kind.suggestion"))
+        for index, key in enumerate(KIND_KEYS):
+            self.kind_combo.setItemText(index, tr(f"report.kind.{key}"))
         self.title_input.setPlaceholderText(tr("report.title_placeholder"))
         self.description_input.setPlaceholderText(tr("report.description_placeholder"))
         self.include_logs.setText(tr("report.include_logs"))

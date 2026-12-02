@@ -1045,7 +1045,10 @@
     "kind": {
       "bug": "Uygulama hatası",
       "crash": "Beklenmeyen kapanma",
-      "suggestion": "Öneri veya iyileştirme"
+      "suggestion": "Öneri veya iyileştirme",
+      "ui": "Arayüz sorunu",
+      "performance": "Performans sorunu",
+      "installation": "Kurulum sorunu"
     },
     "title_placeholder": "Sorunun kısa başlığı",
     "description_placeholder": "Ne yaptınız, ne bekliyordunuz ve gerçekte ne oldu…",
@@ -1169,7 +1172,13 @@
     "distribution_frozen": "dondurulmuş",
     "cpu_count": "İşlemci çekirdeği",
     "language": "Dil",
-    "unknown": "bilinmiyor"
+    "unknown": "bilinmiyor",
+    "machine": "Device",
+    "cpu": "Processor",
+    "gpu": "Graphics controller",
+    "ram_gb": "RAM (GB)",
+    "screen": "Screen",
+    "machine_id": "Device ID (anonymous)"
   },
   "updates": {
     "check_now": "Şimdi denetle",
@@ -1451,5 +1460,11 @@
     "help_list_addons": "List the sidebar extensions (lib/addons/*.yaml)",
     "help_download_fonts": "Download fonts (all or a comma-separated list)",
     "help_force_fonts": "Force re-download even if cached"
-  }
+  },
+  "machine": "Cihaz",
+  "cpu": "İşlemci",
+  "gpu": "Grafik denetleyicisi",
+  "ram_gb": "RAM (GB)",
+  "screen": "Ekran",
+  "machine_id": "Cihaz kimliği (anonim)"
 }
