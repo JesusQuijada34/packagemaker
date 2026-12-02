@@ -1,7 +1,9 @@
 # Confirmaciones del propietario — Influent Package Maker
 
-- **Última revisión:** 2026-12-02 (centésimo trigésimo sexto ciclo; no hay
-  commits nuevos del propietario que toquen este archivo. En el ciclo 136 sólo
+- **Última revisión:** 2026-12-02 (centésimo trigésimo séptimo ciclo; se
+  completó **Q-020** con el tramo del editor —diálogo de Python, selectores de
+  archivo, lista de intérpretes y posición del cursor— y pasa al Historial. No
+  hay commits nuevos del propietario que toquen este archivo. En el ciclo 136 sólo
   se publicó una mejora de rendimiento del arranque —resolver la tipografía con
   `QFontInfo` en vez de enumerar todas las familias, issue #37— y una
   corrección interna del registro de fuentes (**R-4c8a9e21**); ninguna es un
@@ -30,12 +32,14 @@
   los fields ya está en `main` desde el ciclo 109; falta el método de
   compilación, bloqueado sin la 3.2.6) más el backlog ya aprobado en ciclos
   anteriores: Q-007/F-002, Q-008/F-003 (en parte), Q-011/F-004,
-  Q-013/F-006 (en parte), Q-020, Q-023, Q-024, Q-025, Q-028, Q-031 y Q-041;
+  Q-013/F-006 (en parte), Q-023, Q-024, Q-025, Q-028, Q-031 y Q-041;
   Q-014 sigue aplazada por el propietario. Q-012/F-005 quedó **completa** en el
-  ciclo 130 (marquee en el 129 y PushBox ahora) y pasa al Historial.
+  ciclo 130 (marquee en el 129 y PushBox ahora) y pasa al Historial. Q-020
+  quedó **completa** en el ciclo 137 (el editor ya traduce todos sus textos) y
+  también pasa al Historial.
   Archivadas en el Historial: Q-001…Q-006, Q-009, Q-010, Q-012, Q-015, Q-016,
-  Q-017, Q-018, Q-019, Q-021, Q-022, Q-026, Q-027, Q-029, Q-030, Q-032, Q-033,
-  Q-034, Q-035, Q-036, Q-038 y Q-039; 0 rechazadas.
+  Q-017, Q-018, Q-019, Q-020, Q-021, Q-022, Q-026, Q-027, Q-029, Q-030, Q-032,
+  Q-033, Q-034, Q-035, Q-036, Q-038 y Q-039; 0 rechazadas.
 
 Cómo responder: marca exactamente una casilla por bloque (`[x] SÍ` o `[ ] NO`)
 con un commit normal (sin force push). Solo se aplican las respuestas cuyo
@@ -146,37 +150,6 @@ El propietario delegó la aprobación total al bot `owner-proxy` el 2026-12-02. 
 - **Respuesta del propietario (JesusQuijada34):** `[x] SÍ`  `[ ] NO`
 - **Nota del propietario (commit `bba72d6`):** «si, reemplazando por completo el recuadro del sidebar"Contexto"»
 - **Estado:** aprobada el 2026-11-25 (commit `bba72d6`), pero **aplazada por el propietario** en `bugs.txt`: «lo de los eventos y ads no va todavia, queda como feature pendiente despues de que este libre, sin reportes, un release estable funcionando». No se implementa hasta que lo reactive; no requiere confirmación final nueva.
-
-### Q-020 — Traducir toda la interfaz al cambiar de idioma
-- **Tipo:** cambio de engine (UI)
-- **Fecha:** 2026-11-25
-- **Qué se propone:** el reporte del propietario confirma que al cambiar de
-  idioma la mayor parte de la interfaz sigue en español. `apply_ui_language()`
-  sólo actualiza el sidebar, la descripción, el interruptor de sandbox y el
-  selector de motor; las páginas de creación, compilación y configuración, las
-  tarjetas, «Acerca de» y el botón de cerrar sesión de GitHub se construyen una
-  sola vez con `tr()` o con texto fijo. Opciones: **A)** reconstruir las páginas
-  en caliente conservando la página activa y los datos del formulario (mejor
-  UX, más riesgo); **B)** reiniciar la aplicación automáticamente tras guardar
-  el idioma (simple y fiable, pero cierra la ventana); **C)** mantener la
-  actualización instantánea actual y mostrar el banner de reinicio para el
-  resto (menor riesgo, no cumple del todo el reporte). Recomendación: A, con B
-  como respaldo si la reconstrucción falla.
-- **Archivos/componentes afectados:** `packagemaker.py`
-  (`apply_ui_language` y construcción de páginas), `lib/pm_dashboard.py`,
-  `lib/settings_panel.py`, `lib/settings_cards.py`,
-  `lib/github_profile_card.py`, `lib/alert_dialog.py`, `lang/*.json`.
-- **Riesgo y efectos secundarios:** pérdida del estado de los formularios,
-  widgets duplicados o referencias colgantes si la reconstrucción no es
-  completa. Riesgo medio-alto.
-- **Respuesta del propietario (JesusQuijada34):** `[x] SÍ`  `[ ] NO`
-  (indica A, B o C junto a la casilla)
-- **Nota del agente (2026-11-25):** se aplicó la **opción A sin reconstruir
-  páginas**, que evita el riesgo que describía este punto (widgets duplicados y
-  pérdida del formulario). `lib/live_i18n.py` resuelve el texto visible a su
-  clave y lo retraduce en el sitio; `apply_ui_language()` lo invoca al final.
-  El bug R-8a3f1c72 queda resuelto con esta implementación.
-- **Estado:** aprobada el 2026-11-26 (commit `73dcdcd`); la opción A ya se aplicó sin reconstruir páginas (ciclos 58 y 59) y falta completar los textos que siguen sin traducir. Ciclo 113: las ventanas del updater y la consola de instalación ya usan `tr()` en los 14 idiomas (18 claves nuevas, `_UPDATER_LABELS`); sigue pendiente el editor (`pmCodeEditor.py`).
 
 ### Q-023 — Conectar proyectos a repositorios de GitHub y extensión CloudCube
 - **Tipo:** cambio de engine
@@ -447,6 +420,7 @@ El detalle completo de las preguntas resueltas está en
 
 | ID | Título | Decisión |
 |---|---|---|
+| Q-020 | Traducir toda la interfaz al cambiar de idioma | aprobada el 2026-11-26 (commit `73dcdcd`) y aplicada sin reconstruir páginas (ciclos 58-59, 113-114); **completada** el 2026-12-02 en el ciclo 137: el editor traduce el diálogo de Python, los selectores de archivo, la lista de intérpretes y la posición del cursor. |
 | Q-012 | Tareas en segundo plano, barra marquee y PushBox | aprobada el 2026-11-25 (commit `bba72d6`) y confirmada en **F-005** (commit `73dcdcd`); **completada** el 2026-12-02 en los ciclos 129-130: marquee global (R-2d8e6f14) y PushBox (preferencia `notification_style`, aviso flotante no modal y actualización en vivo). |
 | Q-039 | Cómo avisa del segundo arranque la instancia única (issue #25) | aprobada con la **opción B** el 2026-11-29 (commit `501e5e0`, |
 | Q-036 | Q-026: ¿se invierte también la superficie y el texto de las pestañas? | aprobada con la **opción A** el 2026-11-29 (commit `501e5e0`, autoría verificada con la API de GitHub) e **implementada** el 2026-11-30 en el ciclo 101 (commit `b73bb3... |

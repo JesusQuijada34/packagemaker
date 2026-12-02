@@ -1514,7 +1514,9 @@ class PythonSetupDialog(QDialog):
         self.load_versions()
 
     def init_ui(self):
-        self.setWindowTitle("Python Setup - PackageMaker IDE")
+        self.setWindowTitle(
+            tr("editor.python_setup_window_title").format(app="PackageMaker")
+        )
         self.setMinimumSize(700, 550)
         self.resize(700, 550)
         
@@ -1541,7 +1543,7 @@ class PythonSetupDialog(QDialog):
         title_bar_layout.setSpacing(0)
 
         # Window title
-        title_label = QLabel("Python Setup")
+        title_label = QLabel(tr("editor.python_setup_heading"))
         title_label.setStyleSheet("""
             QLabel {
                 font-size: 12px;
@@ -1644,7 +1646,7 @@ class PythonSetupDialog(QDialog):
         info_layout.setContentsMargins(20, 16, 20, 16)
         info_layout.setSpacing(8)
 
-        info_title = QLabel("Python Environment Setup")
+        info_title = QLabel(tr("editor.python_env_title"))
         info_title.setStyleSheet("""
             QLabel {
                 font-size: 16px;
@@ -1655,10 +1657,7 @@ class PythonSetupDialog(QDialog):
         """)
         info_layout.addWidget(info_title)
 
-        info_text = QLabel(
-            "Configure your Python interpreter. Choose a portable version for consistency "
-            "or use your system Python."
-        )
+        info_text = QLabel(tr("editor.python_env_hint"))
         info_text.setStyleSheet("""
             QLabel {
                 font-size: 13px;
@@ -1686,10 +1685,7 @@ class PythonSetupDialog(QDialog):
             warn_layout = QVBoxLayout(warn_card)
             warn_layout.setContentsMargins(16, 12, 16, 12)
             
-            warn_label = QLabel(
-                "⚠️ Portable Python is only available on Windows. "
-                "Your system Python will be used on this platform."
-            )
+            warn_label = QLabel(tr("editor.python_portable_windows_only"))
             warn_label.setStyleSheet("""
                 QLabel {
                     font-size: 12px;
@@ -1703,7 +1699,7 @@ class PythonSetupDialog(QDialog):
             content_layout.addWidget(warn_card)
 
         # Options section
-        options_label = QLabel("Installation Options")
+        options_label = QLabel(tr("editor.python_install_options"))
         options_label.setStyleSheet("""
             QLabel {
                 font-size: 13px;
@@ -1717,7 +1713,9 @@ class PythonSetupDialog(QDialog):
 
         # Radio buttons with modern styling
         self.radio_recommended = QRadioButton(
-            f"Download recommended version (Python {self.manager.get_default_version()})"
+            tr("editor.python_download_recommended").format(
+                version=self.manager.get_default_version()
+            )
         )
         self.radio_recommended.setChecked(True)
         self.radio_recommended.setEnabled(sys.platform == "win32")
@@ -1745,7 +1743,7 @@ class PythonSetupDialog(QDialog):
         """)
         content_layout.addWidget(self.radio_recommended)
 
-        self.radio_choose = QRadioButton("Choose specific version")
+        self.radio_choose = QRadioButton(tr("editor.python_choose_version"))
         self.radio_choose.setEnabled(sys.platform == "win32")
         self.radio_choose.setStyleSheet(f"""
             QRadioButton {{
@@ -1836,7 +1834,7 @@ class PythonSetupDialog(QDialog):
         button_bar = QHBoxLayout()
         button_bar.setSpacing(12)
 
-        self.btn_skip = QPushButton("Use System Python")
+        self.btn_skip = QPushButton(tr("editor.python_use_system"))
         self.btn_skip.setCursor(Qt.CursorShape.PointingHandCursor)
         self.btn_skip.setMinimumHeight(36)
         self.btn_skip.setStyleSheet("""
@@ -1868,7 +1866,7 @@ class PythonSetupDialog(QDialog):
 
         button_bar.addStretch()
 
-        self.btn_next = QPushButton("Continue")
+        self.btn_next = QPushButton(tr("editor.python_continue"))
         self.btn_next.setCursor(Qt.CursorShape.PointingHandCursor)
         self.btn_next.setMinimumSize(120, 36)
         self.btn_next.setStyleSheet(f"""
@@ -1955,7 +1953,7 @@ class PythonSetupDialog(QDialog):
         self.btn_skip.setEnabled(False)
         self.progress_bar.setVisible(True)
         self.progress_bar.setValue(0)
-        self.status_label.setText(f"Descargando Python {version}...")
+        self.status_label.setText(tr("editor.python_downloading").format(version=version))
 
         self.manager.installation_progress.connect(self.on_installation_progress)
         self.manager.installation_finished.connect(self.on_installation_finished)
@@ -1985,7 +1983,7 @@ class PythonSetupDialog(QDialog):
         self.accept()
 
     def _finish_error(self, version: str):
-        self.status_label.setText(f"Error instalando Python {version}")
+        self.status_label.setText(tr("editor.python_install_error").format(version=version))
         self.btn_next.setEnabled(True)
         self.btn_skip.setEnabled(True)
         self.progress_bar.setVisible(False)
@@ -2303,7 +2301,7 @@ class EditorWindow(QMainWindow):
         self.status_bar = QStatusBar()
         self.setStatusBar(self.status_bar)
         
-        self.cursor_label = QLabel("Ln 1, Col 1")
+        self.cursor_label = QLabel(tr("editor.cursor_position").format(line=1, col=1))
         self.status_bar.addWidget(self.cursor_label)
         
         self.status_bar.addWidget(QLabel(" | "))
@@ -2353,7 +2351,7 @@ class EditorWindow(QMainWindow):
     
     def open_project_dialog(self):
         from PyQt6.QtWidgets import QFileDialog
-        path = QFileDialog.getExistingDirectory(self, "Seleccionar carpeta de proyecto")
+        path = QFileDialog.getExistingDirectory(self, tr("editor.select_project_folder"))
         if path:
             self.project_path = path
             self.file_explorer.set_project_path(path)
@@ -2361,8 +2359,8 @@ class EditorWindow(QMainWindow):
     
     def open_file_dialog(self):
         path, _ = QFileDialog.getOpenFileName(
-            self, "Abrir archivo", "",
-            "Todos los archivos (*.*)"
+            self, tr("editor.open_file_title"), "",
+            tr("editor.all_files_filter")
         )
         if path:
             self.open_file(path)
@@ -2380,7 +2378,7 @@ class EditorWindow(QMainWindow):
             
             ext = os.path.splitext(path)[1].lower()
             type_map = {
-                '.py': 'Python', '.txt': 'Texto', '.md': 'Markdown',
+                '.py': 'Python', '.txt': tr("editor.file_type_text"), '.md': 'Markdown',
                 '.json': 'JSON', '.xml': 'XML', '.yaml': 'YAML', '.yml': 'YAML'
             }
             self.file_type_label.setText(type_map.get(ext, tr("editor.file_type_text")))
@@ -2562,12 +2560,14 @@ class EditorWindow(QMainWindow):
             if python_exe and python_exe.exists():
                 path = str(python_exe)
                 if path not in seen:
-                    interpreters.append((f"Python {version} (Portable)", path))
+                    interpreters.append(
+                        (tr("editor.interpreter_portable").format(version=version), path)
+                    )
                     seen.add(path)
 
         for label, finder in (
-            ("Python del sistema", "python"),
-            ("Python3 del sistema", "python3"),
+            (tr("editor.interpreter_system"), "python"),
+            (tr("editor.interpreter_system3"), "python3"),
         ):
             found = shutil.which(finder)
             if found and found not in seen:
@@ -2576,11 +2576,16 @@ class EditorWindow(QMainWindow):
 
         current = sys.executable
         if current not in seen:
-            interpreters.append((f"Python del editor ({sys.version_info.major}.{sys.version_info.minor})", current))
+            interpreters.append((
+                tr("editor.interpreter_editor").format(
+                    major=sys.version_info.major, minor=sys.version_info.minor
+                ),
+                current,
+            ))
             seen.add(current)
 
         if self.python_path and self.python_path not in seen:
-            interpreters.append(("Python seleccionado", self.python_path))
+            interpreters.append((tr("editor.interpreter_selected"), self.python_path))
 
         return interpreters
 
@@ -2617,7 +2622,7 @@ class EditorWindow(QMainWindow):
         btn_download.clicked.connect(lambda: self._download_new_interpreter(dialog))
         btn_row.addWidget(btn_download)
         btn_row.addStretch()
-        btn_ok = QPushButton("Usar seleccionado")
+        btn_ok = QPushButton(tr("editor.use_selected"))
         btn_ok.setDefault(True)
         btn_cancel = QPushButton(tr("common.cancel"))
         btn_ok.clicked.connect(dialog.accept)
@@ -2766,7 +2771,9 @@ class EditorWindow(QMainWindow):
         cursor = self.editor.textCursor()
         line = cursor.blockNumber() + 1
         col = cursor.columnNumber() + 1
-        self.cursor_label.setText(f"Ln {line}, Col {col}")
+        self.cursor_label.setText(
+            tr("editor.cursor_position").format(line=line, col=col)
+        )
     
     def update_title(self):
         name = os.path.basename(self.file_path) if self.file_path else tr("editor.untitled")

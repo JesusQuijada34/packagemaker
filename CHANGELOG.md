@@ -1,3 +1,37 @@
+## 2026-12-02 — El editor de código traduce su diálogo de Python, los selectores de archivo y la lista de intérpretes (ciclo 137)
+
+Cierre del tramo del editor que quedaba de Q-020 (issue #14). No cambia el
+motor, el formato del paquete ni el método de compilación.
+
+- **Qué quedaba sin traducir.** `pmCodeEditor.PythonSetupDialog` escribía en
+  inglés fijo el título, la explicación del entorno, el aviso de Windows, las
+  opciones de instalación, los radios de versión y los botones «Use System
+  Python»/«Continue»; el estado de descarga y el de error estaban en español
+  fijo. `EditorWindow` seguía con los rótulos de los diálogos de carpeta y
+  archivo («Seleccionar carpeta de proyecto», «Abrir archivo», «Todos los
+  archivos (*.*)»), la etiqueta de tipo de archivo «Texto», la lista de
+  intérpretes («Python del sistema», «Python3 del sistema», «Python del editor
+  (…)», «Python seleccionado», «Python {version} (Portable)»), el botón «Usar
+  seleccionado» y la posición del cursor («Ln {line}, Col {col}»).
+- **Solución.** Todos piden su texto a `tr()` con 21 claves `editor.*` nuevas
+  (`editor.python_setup_*`, `editor.interpreter_*`, `editor.cursor_position`,
+  `editor.select_project_folder`, `editor.open_file_title`,
+  `editor.use_selected`). Se reutilizan `editor.all_files_filter` y
+  `editor.file_type_text`, que ya existían. Las traducciones viven en
+  `tools/translations_editor.py` y el generador las escribe en los 14
+  catálogos.
+- **Archivos.** `pmCodeEditor.py`, `tools/translations_editor.py`, los 14
+  `lang/*.json` y `tests/test_editor_dialogs_i18n.py`.
+- **Verificación.** Tres pruebas nuevas: el diálogo de Python portable muestra
+  título, rótulos, radios y botones en inglés; la lista de intérpretes y la
+  posición del cursor siguen el idioma; y una guarda comprueba que no vuelven
+  los literales fijos. Suite completa: 1822 pasan, 1 omitida, 64 subtests;
+  `pyflakes` y `py_compile` limpios.
+- **Reportado por.** JesusQuijada34 (issue #14, «traducciones incompletas»;
+  Q-020) y auditoría interna de mantenimiento.
+
+
+
 ## 2026-12-02 — El arranque resuelve la tipografía sin recorrer todas las familias y registrar dos veces una fuente ya no pierde su familia (ciclo 136)
 
 Mejora de rendimiento del arranque (issue #37) y corrección de un fallo

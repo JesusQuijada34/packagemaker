@@ -1,6 +1,10 @@
 # Cola de bugs y reportes — Influent Package Maker
 
-Última actualización: 2026-12-02 (ciclo 135: auditoría interna, sin reportes
+Última actualización: 2026-12-02 (ciclo 137: se completó **Q-020** con el
+tramo del editor —diálogo de configuración de Python, selectores de archivo y
+carpeta, lista de intérpretes y posición del cursor—, probado y publicado; la
+pregunta pasa al Historial de `CONFIRM.MD` y no entra en la cola. Ciclo 135:
+auditoría interna, sin reportes
 externos nuevos; se corrigieron **R-9d3e5a17** —la identidad parcial de la
 cabecera `.iflapp` perdía el autor que sí viajaba en el `details.xml`, y
 `--inspect` lo mostraba vacío en el paquete del repositorio— y **R-2a7c9f31**
@@ -193,7 +197,7 @@ bloque `Q-xxx` de `CONFIRM.MD`; aquí queda el índice.
 | 4 | Q-008 / F-003 (R-4f8a2c60) | Coreografía de splash y ventanas | Aprobado en parte; pendiente | medio-alto |
 | 9 | Q-013 / F-006 | Actualizaciones silenciosas de parches | **Aplicada en parte** (etapa 1: vigilancia y aviso, ciclo 79); falta descargar y aplicar el parche | alto |
 | 10 | Q-014 | Eventos del sidebar y temas de temporada | Aprobado, pero **aplazado por el propietario** hasta tener un release estable sin reportes | medio |
-| 15 | Q-020 | Traducción completa al cambiar de idioma | Aprobado; aplicado en parte (ciclo 114: páginas de detalle de Configuración y sus rótulos de sección) | medio-alto |
+| 15 | Q-020 | Traducción completa al cambiar de idioma | **Completa** (ciclo 137: el editor ya traduce todos sus textos) | medio-alto |
 | 16 | Q-023 (R-9a4e2c83) | Conectar proyectos a GitHub y extensión CloudCube | Aprobado; pendiente | alto |
 | 17 | Q-024 (R-5f1b8d24) | El updater como extensión con notificaciones | Aprobado; pendiente | alto |
 | 18 | Q-025 (R-8e6a3c15) | Completar Leviathan y el action bar como control | Aprobado; pendiente | alto |

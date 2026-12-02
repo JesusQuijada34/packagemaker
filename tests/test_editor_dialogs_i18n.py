@@ -128,3 +128,66 @@ def test_editor_has_no_hardcoded_spanish_dialog_text():
         "Deps: verificando",
     ):
         assert literal not in source, f"queda texto en español: {literal!r}"
+
+
+def test_python_setup_dialog_follows_the_language_offline(offline_english):
+    """El diálogo de Python portable también pide sus textos a ``tr()``."""
+    _app()
+    from PyQt6.QtWidgets import QLabel, QPushButton, QRadioButton
+
+    from pmCodeEditor import PythonSetupDialog
+
+    dialog = PythonSetupDialog()
+    try:
+        assert dialog.windowTitle() == "Python Setup - PackageMaker IDE"
+        labels = [label.text() for label in dialog.findChildren(QLabel)]
+        assert "Python Environment Setup" in labels, labels
+        assert "Installation Options" in labels, labels
+        radios = [radio.text() for radio in dialog.findChildren(QRadioButton)]
+        assert any(text.startswith("Download recommended version (Python ") for text in radios), radios
+        assert "Choose specific version" in radios, radios
+        buttons = [button.text() for button in dialog.findChildren(QPushButton)]
+        assert "Use System Python" in buttons and "Continue" in buttons, buttons
+        assert "Descargando" not in dialog.status_label.text()
+    finally:
+        dialog.deleteLater()
+
+
+def test_interpreter_list_and_cursor_follow_the_language_offline(offline_english):
+    _app()
+    import pmCodeEditor
+    from lib.i18n import tr
+
+    window = pmCodeEditor.EditorWindow()
+    try:
+        labels = [name for name, _path in window._get_available_interpreters()]
+        assert any(label.startswith("System Python") for label in labels), labels
+        assert "Python del sistema" not in labels, labels
+        assert tr("editor.interpreter_editor").format(major=3, minor=13) == (
+            "Editor Python (3.13)"
+        )
+        assert tr("editor.interpreter_selected") == "Selected Python"
+        assert window.cursor_label.text() == "Ln 1, Col 1"
+    finally:
+        window.deleteLater()
+
+
+def test_editor_has_no_hardcoded_python_setup_text():
+    source = (ROOT / "pmCodeEditor.py").read_text(encoding="utf-8")
+    for literal in (
+        '"Python Setup - PackageMaker IDE"',
+        'QLabel("Python Environment Setup")',
+        'QLabel("Installation Options")',
+        'QPushButton("Continue")',
+        'QPushButton("Use System Python")',
+        '"Seleccionar carpeta de proyecto"',
+        '"Abrir archivo"',
+        '"Todos los archivos (*.*)"',
+        '"Usar seleccionado"',
+        '"Python del sistema"',
+        '"Python seleccionado"',
+        'f"Ln {line}, Col {col}"',
+        'f"Descargando Python {version}..."',
+        'f"Error instalando Python {version}"',
+    ):
+        assert literal not in source, f"queda texto sin traducir: {literal!r}"

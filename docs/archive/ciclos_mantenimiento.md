@@ -2079,3 +2079,37 @@ pasado el periodo sin reportes nuevos.
 **Pendiente.** R-7e3a1b95 espera la captura de Windows; R-6d1e4a83,
 R-4f9c2b71 y R-2c7d9f41 siguen en observación; el método de compilación de la
 3.2.6 (Q-037) sigue bloqueado sin la versión o la traza.
+
+## Centésimo trigésimo séptimo ciclo — 2026-12-02
+
+**Punto de partida.** Sin reportes externos nuevos desde el ciclo 136: el issue
+#37 espera el próximo `StartupLag`, el #45 (Q-042) sigue en cola por indicación
+del propietario y el resto de issues abiertos son cambios de engine ya
+registrados. Sin pull requests abiertos y sin respuestas nuevas en
+`CONFIRM.MD`. Verificación de partida: 1.819 casos, 1 omitido, 64 subtests,
+`pyflakes` limpio.
+
+**Trabajo elegido.** Cerrar el tramo del editor que quedaba de **Q-020**
+(issue #14): el diálogo de configuración de Python portable, los selectores de
+archivo y carpeta, la lista de intérpretes y la posición del cursor seguían con
+texto fijo. Es una mejora normal de i18n, sin cambios de motor.
+
+**Corrección.** 21 claves `editor.*` nuevas en `tools/translations_editor.py`,
+generadas en los 14 catálogos. `pmCodeEditor.PythonSetupDialog` traduce título,
+explicación, aviso de Windows, opciones, radios, botones y los estados de
+descarga/error; `EditorWindow` traduce los rótulos de los diálogos de archivo,
+el tipo de archivo «Texto», las cinco etiquetas de intérprete, «Usar
+seleccionado» y «Ln {line}, Col {col}».
+
+**Pruebas.** Tres nuevas en `tests/test_editor_dialogs_i18n.py`: el diálogo de
+Python en inglés, la lista de intérpretes y el cursor, y una guarda contra los
+literales fijos. Suite completa: 1.822 casos, 1 omitido, 64 subtests;
+`pyflakes` y `py_compile` limpios.
+
+**Cierre.** Q-020 pasa al Historial de `CONFIRM.MD` y su ficha completa queda en
+`docs/archive/confirm_history.md`; la fila de `bugs.md` se marca como completa.
+No hay bug que purgar. No se prepara release: siguen pendientes cambios de
+engine aprobados y no ha pasado el periodo sin reportes nuevos.
+
+**Pendiente.** R-7e3a1b95 espera la captura de Windows; R-6d1e4a83 espera el
+próximo `StartupLag`; Q-042 espera respuesta del propietario.

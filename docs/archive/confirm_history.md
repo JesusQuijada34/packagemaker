@@ -559,3 +559,40 @@ detalle completo de cada pregunta resuelta. No se lee en los ciclos.
 - **Respuesta del propietario (JesusQuijada34):** `[ ] SÍ`  `[ ] NO`
 - **Estado:** **anulada el 2026-11-30** por instrucción del propietario: los bugs reproducibles se publican sin confirmación. No requiere respuesta; las correcciones se publican en el próximo ciclo y se purgan de `bugs.md`.
 
+---
+
+## Q-020 — completada en el ciclo 137 (2026-12-02)
+
+Aplicada en el ciclo 137 con el tramo del editor: `PythonSetupDialog`, los selectores de archivo/carpeta, la lista de intérpretes y la posición del cursor piden sus textos a `tr()` (21 claves nuevas). Ficha original:
+
+### Q-020 — Traducir toda la interfaz al cambiar de idioma
+- **Tipo:** cambio de engine (UI)
+- **Fecha:** 2026-11-25
+- **Qué se propone:** el reporte del propietario confirma que al cambiar de
+  idioma la mayor parte de la interfaz sigue en español. `apply_ui_language()`
+  sólo actualiza el sidebar, la descripción, el interruptor de sandbox y el
+  selector de motor; las páginas de creación, compilación y configuración, las
+  tarjetas, «Acerca de» y el botón de cerrar sesión de GitHub se construyen una
+  sola vez con `tr()` o con texto fijo. Opciones: **A)** reconstruir las páginas
+  en caliente conservando la página activa y los datos del formulario (mejor
+  UX, más riesgo); **B)** reiniciar la aplicación automáticamente tras guardar
+  el idioma (simple y fiable, pero cierra la ventana); **C)** mantener la
+  actualización instantánea actual y mostrar el banner de reinicio para el
+  resto (menor riesgo, no cumple del todo el reporte). Recomendación: A, con B
+  como respaldo si la reconstrucción falla.
+- **Archivos/componentes afectados:** `packagemaker.py`
+  (`apply_ui_language` y construcción de páginas), `lib/pm_dashboard.py`,
+  `lib/settings_panel.py`, `lib/settings_cards.py`,
+  `lib/github_profile_card.py`, `lib/alert_dialog.py`, `lang/*.json`.
+- **Riesgo y efectos secundarios:** pérdida del estado de los formularios,
+  widgets duplicados o referencias colgantes si la reconstrucción no es
+  completa. Riesgo medio-alto.
+- **Respuesta del propietario (JesusQuijada34):** `[x] SÍ`  `[ ] NO`
+  (indica A, B o C junto a la casilla)
+- **Nota del agente (2026-11-25):** se aplicó la **opción A sin reconstruir
+  páginas**, que evita el riesgo que describía este punto (widgets duplicados y
+  pérdida del formulario). `lib/live_i18n.py` resuelve el texto visible a su
+  clave y lo retraduce en el sitio; `apply_ui_language()` lo invoca al final.
+  El bug R-8a3f1c72 queda resuelto con esta implementación.
+- **Estado:** aprobada el 2026-11-26 (commit `73dcdcd`); la opción A ya se aplicó sin reconstruir páginas (ciclos 58 y 59) y falta completar los textos que siguen sin traducir. Ciclo 113: las ventanas del updater y la consola de instalación ya usan `tr()` en los 14 idiomas (18 claves nuevas, `_UPDATER_LABELS`); sigue pendiente el editor (`pmCodeEditor.py`).
+
