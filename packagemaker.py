@@ -333,6 +333,7 @@ from lib.page_action_bar import (
     make_action_button,
     make_icon_button,
     set_action_bar_busy,
+    set_action_bar_progress,
     set_action_bar_subtitle,
 )
 from lib.design_tokens import (
@@ -358,7 +359,7 @@ from lib.splash_window import IntegratedSplash
 from lib.startup_timing import SplashWaiter, StartupTimeline, minimum_splash_seconds
 from lib.window_manager_bridge import install_window_manager_bridges
 from lib.immersive_titlebar import install_immersive_titlebar
-from lib.pushbox import normalize_style, show_progress
+from lib.pushbox import normalize_style
 from lib.alert_dialog import AlertDialog
 from lib.report import Reporter, classify_build_message
 # Los avisos usan el diálogo temático propio (blanco/negro, botones verticales
@@ -800,6 +801,7 @@ class PackageTodoGUI(QMainWindow):
         # (Q-012). El estado es global: si el usuario cambia de página con una
         # compilación en marcha, la barra de la página nueva también se anima.
         self._busy_sources = set()
+        self._live_mode_applied = self._live_mode_enabled()
         self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.compact_mode = compact_mode
         self.shell_mode = shell_mode
@@ -1188,19 +1190,40 @@ class PackageTodoGUI(QMainWindow):
         self.activateWindow()
 
     # --- Vigilancia de parches (Q-013/F-006, primera etapa) --------------
-    def _install_patch_timer(self) -> None:
-        """Reconsulta periódicamente: el intervalo de 6 h lo aplica ``should_check``.
-
-        Sin este temporizador la vigilancia sólo ocurría al arrancar, así que una
-        ventana abierta nunca avisaba de commits nuevos.
-        """
+    def _patch_tick_ms(self) -> int:
+        """Cadencia del temporizador: rápida en modo en vivo, lenta si no."""
         from lib import patch_watch
 
+        seconds = (
+            patch_watch.LIVE_TICK_SECONDS
+            if self._live_mode_enabled()
+            else patch_watch.CHECK_TICK_SECONDS
+        )
+        return int(seconds * 1000)
+
+    def _install_patch_timer(self) -> None:
+        """Reconsulta periódicamente; el intervalo real lo aplica ``should_check``.
+
+        Sin este temporizador la vigilancia sólo ocurría al arrancar, así que una
+        ventana abierta nunca avisaba de commits nuevos. En modo en vivo la
+        ventana consulta GitHub cada dos minutos; si no, cada 6 h.
+        """
         timer = QTimer(self)
-        timer.setInterval(int(patch_watch.CHECK_TICK_SECONDS * 1000))
+        timer.setInterval(self._patch_tick_ms())
         timer.timeout.connect(self._start_patch_watch)
         timer.start()
         self._patch_timer = timer
+
+    def _apply_live_mode(self) -> None:
+        """Ajusta la vigilancia al cambiar el modo en vivo desde Ajustes."""
+        timer = getattr(self, "_patch_timer", None)
+        if timer is not None:
+            timer.setInterval(self._patch_tick_ms())
+        store = get_pm_data()
+        if self._live_mode_enabled() and bool(
+            store.get_user("patch_check_enabled", True)
+        ):
+            self._start_patch_watch(force=True)
 
     def _start_patch_watch(self, force: bool = False, enabled: bool = None) -> None:
         """Consulta el repositorio en segundo plano sin bloquear la interfaz.
@@ -1219,10 +1242,15 @@ class PackageTodoGUI(QMainWindow):
             enabled = bool(store.get_user("patch_check_enabled", True))
         if not enabled:
             return
-        if not force and not patch_watch.should_check(
-            patch_watch.DEFAULT_INTERVAL_HOURS
-        ):
-            return
+        if not force:
+            live = self._live_mode_enabled()
+            due = (
+                patch_watch.should_check_seconds()
+                if live
+                else patch_watch.should_check(patch_watch.DEFAULT_INTERVAL_HOURS)
+            )
+            if not due:
+                return
         thread = getattr(self, "_patch_thread", None)
         if thread is not None and thread.is_alive():
             return
@@ -1248,6 +1276,7 @@ class PackageTodoGUI(QMainWindow):
     def _on_patch_checked(self, status) -> None:
         from lib import patch_watch
 
+        previous = getattr(self, "_patch_status", None)
         self._patch_status = status
         text = self._patch_status_text(status)
         panel = getattr(self, "settings_panel", None)
@@ -1255,6 +1284,14 @@ class PackageTodoGUI(QMainWindow):
             panel.set_patch_status(text)
         self._refresh_self_update_button()
         if status.has_patch:
+            # En modo en vivo la consulta se repite cada dos minutos: el aviso
+            # se publica una sola vez por commit remoto, no en cada pasada.
+            if (
+                previous is not None
+                and previous.kind == status.kind
+                and previous.remote == status.remote
+            ):
+                return
             self.status_bar.showMessage(text, 12000)
             self._notify_user("info", tr("updates.title"), text, force=True)
         elif status.kind == patch_watch.STATUS_UP_TO_DATE:
@@ -1445,6 +1482,12 @@ class PackageTodoGUI(QMainWindow):
         if text.startswith("###"):
             text = text.split("\n", 1)[1] if "\n" in text else ""
         set_action_bar_subtitle(bar, text.strip())
+
+    def _restore_page_description(self, page_id: str) -> None:
+        """Devuelve bajo el título la descripción de la página tras un progreso."""
+        addon = self.__dict__.get("_page_addons", {}).get(page_id)
+        if addon is not None:
+            self._apply_page_description(addon)
 
     def update_sidebar_description(self, index):
         """Coloca la descripción de la página bajo el título de su barra.
@@ -2280,15 +2323,13 @@ class PackageTodoGUI(QMainWindow):
             reporter.notify(text)
 
     def open_create_project_dialog(self):
-        """Abre el aviso de progreso y ejecuta la verificación/creación."""
-        dialog = show_progress(
-            self,
-            tr("create.progress_title"),
-            tr("create.progress_checking"),
-        )
-        self._create_progress_dialog = dialog
-        # Reutiliza el flujo existente; el diálogo refleja el estado.
-        self.create_package_action(dialog)
+        """Inicia la verificación y creación usando la barra de acciones.
+
+        Antes se abría un diálogo de progreso aparte; ahora el marquee y el
+        paso actual viven en la barra de la propia página y no bloquean la
+        ventana.
+        """
+        self.create_package_action()
 
     def browse_icon(self):
         filename, _ = QFileDialog.getOpenFileName(
@@ -2494,19 +2535,40 @@ class PackageTodoGUI(QMainWindow):
             self.sandbox_switch.blockSignals(False)
 
     def _set_create_progress(self, title=None, message=None, value=None, maximum=None):
-        """Refleja el estado de creación en el diálogo iOS si está abierto."""
+        """Refleja el estado de creación en la barra de acciones de la página."""
         dialog = getattr(self, "_create_progress_dialog", None)
-        if dialog is None:
+        if dialog is not None:
+            try:
+                if title is not None:
+                    dialog.set_title(title)
+                if message is not None:
+                    dialog.set_message(message)
+                if value is not None:
+                    dialog.set_progress(value, maximum if maximum is not None else 100)
+            except RuntimeError:
+                self._create_progress_dialog = None
+        text = message or title or tr("create.progress_checking")
+        if not self._live_mode_enabled():
+            text = tr("create.progress_checking")
+        set_action_bar_subtitle(self.create_action_bar, str(text))
+        self._set_page_busy(True, "create")
+        if value is not None:
+            set_action_bar_progress(
+                self.create_action_bar,
+                value,
+                maximum if maximum is not None else 100,
+            )
+
+    def _on_create_file_progress(self, done: int, total: int) -> None:
+        """Avanza la barra de la action bar con cada archivo del proyecto."""
+        if total <= 0:
             return
-        try:
-            if title is not None:
-                dialog.set_title(title)
-            if message is not None:
-                dialog.set_message(message)
-            if value is not None:
-                dialog.set_progress(value, maximum if maximum is not None else 100)
-        except RuntimeError:
-            self._create_progress_dialog = None
+        message = tr("create.progress_generating")
+        if self._live_mode_enabled():
+            message = f"{message} {done}/{total}"
+        self._set_create_progress(
+            tr("create.status_creating"), message, value=done, maximum=total
+        )
 
     def _close_create_progress(self):
         dialog = getattr(self, "_create_progress_dialog", None)
@@ -2516,6 +2578,8 @@ class PackageTodoGUI(QMainWindow):
             except RuntimeError:
                 pass
             self._create_progress_dialog = None
+        self._restore_page_description("create")
+        self._set_page_busy(False, "create")
 
     def create_package_action(self, progress_dialog=None):
         if progress_dialog is not None:
@@ -2664,6 +2728,7 @@ class PackageTodoGUI(QMainWindow):
                     plataforma_seleccionada,
                     version_base=version_base,
                     timestamp=timestamp,
+                    progress=self._on_create_file_progress,
                 )
             except Exception:
                 # No dejar un proyecto a medias o vacío si la generación falla.
@@ -2880,25 +2945,6 @@ class PackageTodoGUI(QMainWindow):
 
         layout.addWidget(form_group)
 
-        layout.addSpacing(20)
-
-        # Action Area
-        action_layout = QHBoxLayout()
-
-        # El estado de la compilación se publica en la barra de estado inferior
-        # (y en un diálogo con OK al terminar); ya no hay rótulo en la pestaña.
-        self.build_progress = LeviathanProgressBar()
-        self.build_progress.setVisible(False)
-        self.build_progress.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
-        self.build_progress.setMinimumHeight(4)
-        self.build_progress.setMaximumHeight(6)
-        # Override paint if needed or rely on default style?
-        # LeviathanProgressBar handles its own painting but let's ensure it fits context
-        action_layout.addWidget(self.build_progress, 1)
-
-        action_layout.addStretch()
-
-        layout.addLayout(action_layout)
         layout.addStretch()
 
     def select_custom_folder(self):
@@ -3078,18 +3124,25 @@ class PackageTodoGUI(QMainWindow):
         """Deshabilita los inputs y acciones mientras compila.
 
         Sin esto se podía lanzar un segundo empaquetado o cambiar el motor a
-        mitad del proceso, dejando estados incoherentes.
+        mitad del proceso, dejando estados incoherentes. El progreso vive en la
+        barra de acciones de la página (marquee + paso actual), no en una barra
+        aparte dentro del formulario.
         """
         for control in self._build_controls():
             control.setEnabled(not running)
-        self.build_progress.setVisible(running)
         if running:
-            self.build_progress.setMarquee(True)
+            set_action_bar_subtitle(
+                self.build_action_bar, tr("build.progress_building")
+            )
+        else:
+            self._restore_page_description("build")
         self._set_page_busy(running, "build")
 
     def _on_build_progress(self, msg):
-        """Progreso continuo: solo barra de estado, sin abrir diálogos."""
+        """Progreso continuo: barra de estado y, en modo en vivo, bajo el título."""
         self.reporter.progress(msg)
+        if self._live_mode_enabled():
+            set_action_bar_subtitle(self.build_action_bar, str(msg))
 
     def _on_build_finished(self, msg):
         self._set_build_running(False)
@@ -3163,7 +3216,7 @@ class PackageTodoGUI(QMainWindow):
             "notifications_enabled", "touch_mode", "ui_font_family",
             "auto_report_errors", "telemetry_enabled", "telemetry_endpoint",
             "network_mode", "custom_accent_color", "display_mode",
-            "patch_check_enabled", "notification_style",
+            "patch_check_enabled", "notification_style", "live_mode",
         )}
         user["base_dir"] = user.get("base_dir") or BASE_DIR
         user["fluthin_apps"] = user.get("fluthin_apps") or Fluthin_APPS
@@ -3194,6 +3247,7 @@ class PackageTodoGUI(QMainWindow):
         self.conf_touch_mode = widgets["conf_touch_mode"]
         self.conf_patch_check = widgets["conf_patch_check"]
         self.conf_patch_status = widgets["conf_patch_status"]
+        self.conf_live_mode = widgets["conf_live_mode"]
         self.conf_telemetry = widgets["conf_telemetry"]
         self.conf_telemetry_endpoint = widgets["conf_telemetry_endpoint"]
         self.conf_telemetry_url = widgets["conf_telemetry_url"]
@@ -3284,6 +3338,13 @@ class PackageTodoGUI(QMainWindow):
         except Exception as exc:
             print(f"[i18n] {exc}")
 
+    def _live_mode_enabled(self) -> bool:
+        """Modo en vivo: progreso paso a paso y vigilancia de parches frecuente."""
+        try:
+            return bool(get_pm_data().get_user("live_mode", True))
+        except Exception:
+            return True
+
     def _set_page_busy(self, busy: bool, source: str = "page") -> None:
         """Enciende el marquee de la barra de la página visible.
 
@@ -3312,6 +3373,10 @@ class PackageTodoGUI(QMainWindow):
             self._save_app_config_compact(quiet=True)
         finally:
             self._set_page_busy(False)
+        live = self._live_mode_enabled()
+        if live != getattr(self, "_live_mode_applied", live):
+            self._live_mode_applied = live
+            self._apply_live_mode()
 
     def _download_ui_fonts(self) -> None:
         """Descarga las fuentes de la interfaz y refresca su estado."""
@@ -3450,6 +3515,9 @@ class PackageTodoGUI(QMainWindow):
                 self.conf_patch_check.setChecked(
                     bool(store.get_user("patch_check_enabled", True))
                 )
+                self.conf_live_mode.setChecked(
+                    bool(store.get_user("live_mode", True))
+                )
                 self.conf_sidebar_accent_slider.setValue(
                     store.get_user_int("sidebar_accent_width", 3) or 0
                 )
@@ -3511,6 +3579,7 @@ class PackageTodoGUI(QMainWindow):
             "card_opacity": round(self.conf_card_opacity_slider.value() / 100.0, 3),
             "touch_mode": bool(self.conf_touch_mode.isChecked()),
             "patch_check_enabled": bool(self.conf_patch_check.isChecked()),
+            "live_mode": bool(self.conf_live_mode.isChecked()),
             "auto_report_errors": bool(self.conf_telemetry.isChecked()),
             "telemetry_enabled": bool(self.conf_telemetry_endpoint.isChecked()),
             "telemetry_endpoint": self.conf_telemetry_url.text().strip(),

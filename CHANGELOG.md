@@ -1,3 +1,39 @@
+## 2026-12-02 — Modo en vivo para el updater, la creación y la compilación (issue #43)
+
+Mejora de interfaz y del updater. No cambia el motor, el formato del paquete ni
+el método de compilación; `create_project_from_templates` sólo gana un callback
+opcional compatible con las llamadas existentes.
+
+- **Qué pedía.** Que el updater avisara de los commits de GitHub en tiempo real,
+  una opción de «modo en vivo» al crear o compilar para saber qué está pasando,
+  que la compilación usara la barra de la action bar y que la creación dejara el
+  diálogo iOS y mostrara el avance real archivo por archivo.
+- **Causa.** La vigilancia de parches consultaba cada 6 h y la barra de la
+  action bar sólo tenía modo marquee; la compilación mantenía una
+  `LeviathanProgressBar` aparte y la creación abría un `show_progress` de
+  PushBox que no reflejaba el avance de las plantillas.
+- **Solución.** `live_mode` (activado por defecto en Ajustes → Notificaciones)
+  hace que `patch_watch` consulte GitHub cada dos minutos —con un temporizador
+  de 30 s— y que la creación y la compilación publiquen el paso actual bajo el
+  título. La compilación ya no crea su propia barra: usa el marquee de la action
+  bar. La creación usa el mismo control en modo determinado: cada archivo
+  escrito por `create_project_from_templates` avanza la barra y, en modo en
+  vivo, muestra `Generando… n/total`. `ActivityBar` gana `set_progress()` para
+  pintar el relleno determinado y volver al marquee con `start()`.
+- **Archivos.** `lib/patch_watch.py`, `lib/activity_bar.py`,
+  `lib/page_action_bar.py`, `lib/makeselfEngine/templates.py`,
+  `lib/settings_panel.py`, `packagemaker.py`, los 14 catálogos `lang/*.json`,
+  `tools/translations_curated.py` y `tests/test_live_mode.py` (más
+  `tests/test_build_control_lock.py` actualizado).
+- **Verificación.** Casos nuevos para el intervalo en segundos, el callback por
+  archivo, el relleno determinado y las claves de idioma; suite completa y
+  `pyflakes`/`py_compile` limpios.
+- **Corrección posterior.** El tramo «notificaciones» no tenía etiqueta en
+  `lang/es.json` ni `lang/en.json`, así que `test_startup_phase_labels` fallaba
+  al integrar la rama. Se añadió a los catálogos base y se regeneraron los 14
+  con `tools.generate_lang_files` (commit `fa2f379`).
+- **Reportado por.** JesusQuijada34 (issue #43, reporte desde la aplicación).
+
 ## 2026-12-02 — El aviso de actualización ya no depende de las notificaciones genéricas (issue #46, R-4e7a1c93)
 
 Corrección de un bug reportado desde la aplicación. No cambia el motor, el
@@ -20,15 +56,19 @@ formato del paquete ni el método de compilación.
   lo usan para depender de «Avisar de parches y commits nuevos»
   (`patch_check_enabled`, activado por defecto) en vez del interruptor
   genérico. El arranque llama a `_start_patch_watch(force=True)`, que se salta
-  sólo el intervalo de 6 h y sigue respetando `patch_check_enabled`; el
-  temporizador mantiene el intervalo. Los avisos de release siguen pendientes
-  de la vía «portal web» de Q-041; la última release publicada es la misma que
-  la versión del usuario, así que ahora no hay ninguna nueva que anunciar.
+  sólo el intervalo (6 h o los 2 min del modo en vivo) y sigue respetando
+  `patch_check_enabled`; el temporizador mantiene su intervalo. Como el modo en
+  vivo reconsulta cada dos minutos, `_on_patch_checked()` publica el aviso una
+  sola vez por commit remoto, no en cada pasada. Los avisos de release siguen
+  pendientes de la vía «portal web» de Q-041; la última release publicada es la
+  misma que la versión del usuario, así que ahora no hay ninguna nueva que
+  anunciar.
 - **Archivos.** `packagemaker.py`, `tests/test_patch_watch_ui.py`.
-- **Verificación.** Dos pruebas nuevas: el aviso de parche llega al gestor de
-  notificaciones con `notifications_enabled=False`, y el arranque comprueba
-  aunque el intervalo no haya vencido pero no lo hace con el ajuste apagado.
-  Suite completa (1787 pasan, 1 omitida, 64 subtests) y `pyflakes` limpios.
+- **Verificación.** Tres pruebas nuevas: el aviso de parche llega al gestor de
+  notificaciones con `notifications_enabled=False`, el arranque comprueba
+  aunque el intervalo no haya vencido pero no lo hace con el ajuste apagado, y
+  dos comprobaciones del mismo commit avisan una sola vez. Suite completa
+  (1802 pasan, 1 omitida, 64 subtests) y `pyflakes` limpios.
 - **Reportado por.** JesusQuijada34 (issue #46, reporte desde la aplicación).
 
 ## 2026-12-02 — Las notificaciones arrancan como primer servicio tras el splash y la tarjeta es más suave (issue #44)

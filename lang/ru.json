@@ -106,6 +106,8 @@
     "default_editor": "Редактор по умолчанию",
     "editor_placeholder": "Напр.: code, gedit, notepad",
     "touch_mode_hint": "Смахните двумя пальцами, чтобы сменить раздел.",
+    "live_mode": "Живой режим",
+    "live_mode_hint": "Показывает текущий шаг при создании или сборке и проверяет GitHub регулярно.",
     "confirm": "Подтвердить",
     "section_general_hint": "Рабочие папки и автоперевод",
     "section_language_hint": "Язык интерфейса",
@@ -1025,7 +1027,7 @@
       "compuerta": "заслонка",
       "show": "показ",
       "splash_visible": "splash виден",
-      "notificaciones": "notifications"
+      "notificaciones": "уведомления"
     }
   },
   "sysinfo": {

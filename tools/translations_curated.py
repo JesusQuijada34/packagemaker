@@ -8971,3 +8971,23 @@ _ENV_HARDWARE_LABELS = {
 _ENV_HARDWARE_KEYS = ("machine", "cpu", "gpu", "ram_gb", "screen", "machine_id")
 for _code, _values in _ENV_HARDWARE_LABELS.items():
     CURATED[_code].update(dict(zip(_ENV_HARDWARE_KEYS, _values)))
+
+
+# Modo en vivo (issue #43): progreso paso a paso y vigilancia frecuente.
+_LIVE_MODE_LABELS = {
+    "fr": ("Mode en direct", "Affiche l'étape actuelle pendant la création ou la compilation et vérifie GitHub régulièrement."),
+    "de": ("Live-Modus", "Zeigt den aktuellen Schritt beim Erstellen oder Kompilieren und prüft GitHub regelmäßig."),
+    "it": ("Modalità live", "Mostra il passo attuale durante la creazione o la compilazione e controlla GitHub regolarmente."),
+    "pt": ("Modo em direto", "Mostra o passo atual ao criar ou compilar e verifica o GitHub regularmente."),
+    "nl": ("Live-modus", "Toont de huidige stap tijdens maken of compileren en controleert GitHub regelmatig."),
+    "pl": ("Tryb na żywo", "Pokazuje bieżący krok podczas tworzenia lub kompilacji i sprawdza GitHub regularnie."),
+    "tr": ("Canlı mod", "Oluşturma veya derleme sırasında geçerli adımı gösterir ve GitHub'ı sık sık kontrol eder."),
+    "ru": ("Живой режим", "Показывает текущий шаг при создании или сборке и проверяет GitHub регулярно."),
+    "ja": ("ライブモード", "作成やビルド中に現在の手順を表示し、GitHub を頻繁に確認します。"),
+    "ko": ("라이브 모드", "만들기 또는 빌드 중 현재 단계를 표시하고 GitHub를 자주 확인합니다."),
+    "zh": ("实时模式", "在创建或构建时显示当前步骤，并经常检查 GitHub。"),
+    "ar": ("الوضع المباشر", "يعرض الخطوة الحالية أثناء الإنشاء أو البناء ويتحقق من GitHub بانتظام."),
+}
+for _code, (_label, _hint) in _LIVE_MODE_LABELS.items():
+    CURATED[_code]["config.live_mode"] = _label
+    CURATED[_code]["config.live_mode_hint"] = _hint

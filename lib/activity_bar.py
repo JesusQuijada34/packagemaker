@@ -40,6 +40,8 @@ class ActivityBar(QWidget):
         self._accent = QColor(accent or active_accent() or ACCENT)
         self._offset = 0.0
         self._active = False
+        self._determinate = False
+        self._progress = 0.0
         self._timer = None
         if not PYQT6_AVAILABLE:
             return
@@ -53,17 +55,35 @@ class ActivityBar(QWidget):
     def is_active(self) -> bool:
         return self._active
 
+    def is_determinate(self) -> bool:
+        return self._determinate
+
     def set_accent(self, accent: str) -> None:
         self._accent = QColor(accent or ACCENT)
         self.update()
 
     def start(self) -> None:
         """Despierta el marquee; idempotente."""
-        if not PYQT6_AVAILABLE or self._active:
+        if not PYQT6_AVAILABLE:
+            return
+        if self._active and not self._determinate:
             return
         self._active = True
+        self._determinate = False
         if self._timer is not None:
             self._timer.start()
+        self.update()
+
+    def set_progress(self, value: float, maximum: float = 100.0) -> None:
+        """Progreso determinado: la barra se llena en vez de deslizarse."""
+        if not PYQT6_AVAILABLE:
+            return
+        maximum = float(maximum) if maximum else 100.0
+        self._progress = min(1.0, max(0.0, float(value) / maximum))
+        self._determinate = True
+        self._active = True
+        if self._timer is not None:
+            self._timer.stop()
         self.update()
 
     def stop(self) -> None:
@@ -71,6 +91,8 @@ class ActivityBar(QWidget):
         if not PYQT6_AVAILABLE:
             return
         self._active = False
+        self._determinate = False
+        self._progress = 0.0
         if self._timer is not None:
             self._timer.stop()
         self.update()
@@ -95,12 +117,17 @@ class ActivityBar(QWidget):
         if not self._active:
             return
 
+        color = QColor(self._accent)
+        if self._determinate:
+            painter.fillRect(0, 0, int(width * self._progress), height, color)
+            painter.end()
+            return
+
         segment = max(24, int(width * SEGMENT_RATIO))
         # El recorrido empieza fuera del borde izquierdo para que el segmento
         # entre y salga en lugar de aparecer cortado.
         span = width + segment
         x = int(self._offset * span) - segment
 
-        color = QColor(self._accent)
         painter.fillRect(x, 0, segment, height, color)
         painter.end()

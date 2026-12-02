@@ -129,8 +129,11 @@ class TestSettingsCard:
 
 
 class TestHostWiring:
-    def test_the_create_flow_uses_the_dispatcher_and_persists_the_choice(self):
+    def test_the_create_flow_uses_the_action_bar_and_persists_the_choice(self):
         text = (ROOT / "packagemaker.py").read_text(encoding="utf-8")
-        assert "from lib.pushbox import normalize_style, show_progress" in text
-        assert "dialog = show_progress(" in text
+        # Issue #43: la creación ya no abre el diálogo de progreso de PushBox;
+        # usa la barra determinada de la action bar, archivo por archivo.
+        assert "from lib.pushbox import normalize_style" in text
+        assert "show_progress(" not in text
+        assert "set_action_bar_progress(" in text
         assert '"notification_style": self.conf_notification_style.currentData()' in text

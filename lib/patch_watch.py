@@ -36,9 +36,14 @@ USER_AGENT = "InfluentPackageMaker-patch-watch"
 DISABLE_ENV = "PM_PATCH_CHECK"
 STATE_FILE = "patch_state.json"
 DEFAULT_INTERVAL_HOURS = 6.0
+# Modo en vivo (issue #43): consulta cada dos minutos para reflejar los commits
+# de GitHub casi al instante sin agotar el límite anónimo (60 peticiones/hora).
+# Sin modo en vivo se mantienen las 6 h.
+LIVE_INTERVAL_SECONDS = 120.0
 # Cada cuánto vuelve a mirar la ventana. No es el intervalo de consulta: en cada
-# tick se llama a ``should_check``, que sólo deja consultar si pasaron las 6 h.
+# tick se llama a ``should_check``, que sólo deja consultar si pasó el intervalo.
 CHECK_TICK_SECONDS = 600.0
+LIVE_TICK_SECONDS = 30.0
 
 NETWORK_UNRESTRICTED = "unrestricted"
 NETWORK_METERED = "metered"
@@ -155,12 +160,20 @@ def should_check(
     path: Optional[os.PathLike] = None,
     now: Optional[float] = None,
 ) -> bool:
+    return should_check_seconds(float(interval_hours) * 3600.0, path=path, now=now)
+
+
+def should_check_seconds(
+    interval_seconds: float = LIVE_INTERVAL_SECONDS,
+    path: Optional[os.PathLike] = None,
+    now: Optional[float] = None,
+) -> bool:
+    """Igual que ``should_check`` pero con el intervalo en segundos (modo vivo)."""
     moment = time.time() if now is None else float(now)
     previous = last_check(path)
     if previous <= 0:
         return True
-    interval = max(0.0, float(interval_hours)) * 3600.0
-    return moment - previous >= interval
+    return moment - previous >= max(0.0, float(interval_seconds))
 
 
 def _git_dir(root: Path) -> Optional[Path]:

@@ -59,6 +59,7 @@ def window(qt_app, isolated_store, monkeypatch):
     # lanza cada test, así que se apaga el ajuste sólo durante la construcción.
     # La red se sustituye por un estado fijo.
     monkeypatch.setattr(patch_watch, "should_check", lambda *a, **k: False)
+    monkeypatch.setattr(patch_watch, "should_check_seconds", lambda *a, **k: False)
     monkeypatch.setattr(
         patch_watch,
         "check_for_patch",
@@ -140,6 +141,7 @@ def test_patch_available_uses_the_notification_when_enabled(window, monkeypatch)
 
 def test_startup_check_respects_the_interval(window, monkeypatch):
     monkeypatch.setattr(patch_watch, "should_check", lambda *a, **k: False)
+    monkeypatch.setattr(patch_watch, "should_check_seconds", lambda *a, **k: False)
     window._patch_thread = None
     window._start_patch_watch()
     assert window._patch_thread is None
@@ -155,6 +157,7 @@ def test_watch_rechecks_on_a_timer_without_user_action(window, monkeypatch):
 
     calls = []
     monkeypatch.setattr(patch_watch, "should_check", lambda *a, **k: True)
+    monkeypatch.setattr(patch_watch, "should_check_seconds", lambda *a, **k: True)
     monkeypatch.setattr(
         patch_watch,
         "check_for_patch",
@@ -301,4 +304,28 @@ def test_startup_check_skips_the_interval_but_respects_the_setting(
     window._start_patch_watch(force=True)
     assert window._patch_thread is None
     assert calls == []
+
+
+def test_repeated_checks_announce_the_same_commit_once(
+    window, isolated_store, monkeypatch
+):
+    """El modo en vivo consulta cada 2 min: el aviso no debe repetirse."""
+    calls = []
+
+    class _Manager:
+        def notify(self, *args, **kwargs):
+            calls.append((args, kwargs))
+
+    monkeypatch.setattr(
+        "lib.notificationSystem.get_notification_manager", lambda: _Manager()
+    )
+    first = _status(patch_watch.STATUS_AVAILABLE, remote="f" * 40, message="fix")
+    window._on_patch_checked(first)
+    window._on_patch_checked(first)
+    assert len(calls) == 1
+
+    window._on_patch_checked(
+        _status(patch_watch.STATUS_AVAILABLE, remote="e" * 40, message="otro")
+    )
+    assert len(calls) == 2
 

@@ -106,6 +106,8 @@
     "default_editor": "既定のエディタ",
     "editor_placeholder": "例：code、gedit、notepad",
     "touch_mode_hint": "2本指でスワイプしてセクションを切り替えます。",
+    "live_mode": "ライブモード",
+    "live_mode_hint": "作成やビルド中に現在の手順を表示し、GitHub を頻繁に確認します。",
     "confirm": "確定",
     "section_general_hint": "作業フォルダーと自動翻訳",
     "section_language_hint": "インターフェースの言語",
@@ -1025,7 +1027,7 @@
       "compuerta": "ゲート",
       "show": "表示",
       "splash_visible": "スプラッシュ表示",
-      "notificaciones": "notifications"
+      "notificaciones": "通知"
     }
   },
   "sysinfo": {
