@@ -102,41 +102,18 @@ bloque `Q-xxx` de `CONFIRM.MD`; aquí queda el índice.
 | 8 | Q-012 / F-005 | Tareas en segundo plano y barra marquee | Aprobado en parte: Q-033 retira el hilo de guardado; quedan marquee y PushBox | alto |
 | 9 | Q-013 / F-006 | Actualizaciones silenciosas de parches | **Aplicada en parte** (etapa 1: vigilancia y aviso, ciclo 79); falta descargar y aplicar el parche | alto |
 | 10 | Q-014 | Eventos del sidebar y temas de temporada | Aprobado, pero **aplazado por el propietario** hasta tener un release estable sin reportes | medio |
-| 13 | Q-018 / Q-035 | El build del CLI no valida `details.xml` | **Aplicado** (opción A, ciclo 99); archivado | medio |
-| 14 | Q-019 (R-4d9e2b61) | Entorno aislado de compilación | **Aplicado** (ciclo 72); seguimiento de R-4d9e2b61 en `docs/bugs_en_observacion.md` | alto |
 | 15 | Q-020 | Traducción completa al cambiar de idioma | Aprobado; aplicado en parte (ciclo 114: páginas de detalle de Configuración y sus rótulos de sección) | medio-alto |
 | 16 | Q-023 (R-9a4e2c83) | Conectar proyectos a GitHub y extensión CloudCube | Aprobado; pendiente | alto |
 | 17 | Q-024 (R-5f1b8d24) | El updater como extensión con notificaciones | Aprobado; pendiente | alto |
 | 18 | Q-025 (R-8e6a3c15) | Completar Leviathan y el action bar como control | Aprobado; pendiente | alto |
-| 19 | Q-027 (R-7b2c9e51) | Duración mínima del splash y reporte de tirones | **Aplicado** (ciclo 73); seguimiento de R-7b2c9e51 en `docs/bugs_en_observacion.md` | medio |
 | 20 | Q-028 (R-9c3f5a28) | Librería de paneles y pestañas verticales | Aprobado; pendiente | alto |
 | 23 | Q-031 (R-3b7e2d94) | Addons empaquetados en `lib/addons/` y addons DLL | Aprobado; pendiente | alto |
 | 24 | Q-037 (R-7c4b9e36) | Portar el método de compilación y rastreo de la 3.2.6 | Rastreo por fields **aplicado** (ciclo 109, commits `52c97d1` y `ce18b7a`); el método de compilación sigue bloqueado sin la 3.2.6 | alto |
 
-Ya implementados y verificados: la activación de la instancia viva (Q-039 B,
-ciclo 107: el segundo arranque trae al frente la ventana abierta por un canal
-local), splash dentro de la ventana principal, estilo
-UWP (Q-032, ciclo 80), perfil de GitHub como extensión y panel de
-cuenta (Q-030, ciclo 78), aislamiento BlindCube/FlatCube y `.blindkpkg`
-(Q-005), pruebas previas y diálogo `.env` (Q-006), rediseño de UI (Q-009),
-sidebar con hover y modo contraído (Q-010), la ventana con arrastre, snap y
-límite de tres gestos (Q-011/F-004, R-6a1f8c23 y R-2f8b6a31), el CLI del
-`updater.py` de las plantillas (Q-017, ciclo 70), el entorno de compilación
-aislado por proyecto con la tarjeta Red (Q-019, ciclo 72), la duración mínima
-del splash con el reporte de tirones (Q-027, ciclo 73) y la página de ayuda
-global con buscador (Q-021, ciclo 74). Q-029 (AIDE como chatbot) ya estaba
-cubierta por el asistente del ciclo 56 —dos proveedores, clave propia y
-contexto saneado—; sólo queda trasladar sus campos a Configuración.
 
-## Periodo de observación y release
+## Estado del release
 
-- **Seguimiento (fuera de esta cola):** R-6d1e4a83 (issues #19, #29 y #30) sigue el seguimiento en
-  `docs/bugs_en_observacion.md` hasta que el próximo reporte `StartupLag` del
-  equipo de 2 núcleos confirme la mejora de los ciclos 102, 105, 106 y 110 (este
-  último elimina la enumeración y el hash repetidos de fuentes en la fase
-  «fuente», R-4f9c2b71).
-  R-4d9e2b61 (Q-019), R-7b2c9e51 (Q-027) y R-8c4f1a72 (issue #10) siguen en el
-  mismo documento, pendientes de verificación en Windows.
+- **Seguimiento:** los casos en observación viven en `docs/bugs_en_observacion.md`; no se repiten en esta cola.
 - **Release:** no se prepara todavía: quedan cambios de engine de prioridad alta
   aprobados y pendientes, y falta el periodo sin reportes nuevos. El empaquetado
   `.iflapp` del propio repositorio (`scripts/ci_build.py`) funciona desde la
