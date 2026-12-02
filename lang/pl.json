@@ -1170,7 +1170,11 @@
     "up_to_date": "Aktualne: brak oczekujących poprawek",
     "unavailable": "Nie udało się sprawdzić: {error}",
     "unknown": "Nie udało się ustalić Twojego commita; najnowszy to {sha}",
-    "metered": "Wyłączone w trybie oszczędzania danych"
+    "metered": "Wyłączone w trybie oszczędzania danych",
+    "self_update": "Zaktualizuj teraz",
+    "self_update_confirm": "Ostatni commit z main zostanie pobrany i zastosowany do lokalnej kopii. Kontynuować?",
+    "self_update_done": "Zaktualizowano do {sha}. Uruchom ponownie PackageMaker, aby użyć nowej wersji.",
+    "self_update_error": "Nie udało się zaktualizować: {error}"
   },
   "issue": {
     "description": "Opis",

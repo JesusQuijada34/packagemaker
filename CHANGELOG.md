@@ -1,3 +1,47 @@
+## 2026-12-02 — La app ya aplica los commits nuevos: autoactualización por git (issue #39, Q-041 vía git)
+
+Corrección de un bug de actualización más la primera etapa aplicable de Q-041
+(vía git). No cambia el formato del paquete, la API pública ni el método de
+compilación.
+
+- **Qué pasaba.** La aplicación avisaba de commits nuevos pero nunca los
+  aplicaba: «no rectifica cambios ni actualizaciones remotas en tiempo real».
+- **Causa raíz.** Había dos fallos encadenados. (1) `updater.update_app()`, la
+  única vía de actualización, compara la versión de `details.xml` con la de
+  `raw.githubusercontent.com/.../details.xml`; esa cadena no cambia entre
+  commits, así que siempre concluía «ya estás en la última versión». (2)
+  `lib/patch_watch.py` sólo consultaba y avisaba; no existía ninguna ruta que
+  aplicara el commit. Además `local_commit()` prefería el marcador
+  `applied_commit` sobre `HEAD`, así que un `git pull` manual seguía pareciendo
+  desactualizado.
+- **Solución.** Nuevo `lib/self_update.py` con la vía git de Q-041: comprueba
+  que hay git, que el árbol está limpio y que la rama es `main`; después hace
+  `git fetch --quiet origin main` y `git merge --ff-only FETCH_HEAD`. Nunca usa
+  force, rebase ni reescribe historial; si el merge falla intenta
+  `merge --abort`, guarda el commit anterior y ofrece `rollback()` con
+  `git reset --hard` sobre un árbol limpio. Se apaga con `PM_SELF_UPDATE=0` y
+  se salta en modo red «uso medido». La tarjeta Configuración → Notificaciones
+  gana el botón «Actualizar ahora», que sólo se habilita con un commit
+  pendiente y un clon que pueda avanzar por fast-forward, pide confirmación y
+  ejecuta la actualización en un hilo daemon. `local_commit()` pasa a preferir
+  `HEAD`. La tarjeta reaplica además el último estado conocido cuando la página
+  se construye más tarde (R-6d1e4a83).
+- **Archivos.** `lib/self_update.py` (nuevo), `lib/patch_watch.py`,
+  `lib/settings_panel.py`, `packagemaker.py`, `tools/translations_updates.py`,
+  `lang/*.json` (cuatro claves nuevas en los 14 idiomas),
+  `tests/test_self_update.py` y `tests/test_patch_watch_ui.py`.
+- **Verificación.** Nueve casos nuevos con repositorios git reales (remoto
+  bare, clon limpio): fast-forward, árbol sucio que no se toca, modo medido,
+  interruptor de entorno, rollback, SHA inválido y `HEAD` por delante del
+  marcador. Dos casos de interfaz: el botón nace apagado y el resultado del
+  hilo marca el parche como aplicado. Suite completa y `pyflakes` limpios.
+- **Pendiente de Q-041.** La vía «portal web» (descarga del release o del
+  archivo del commit) sigue sin implementar: exige verificación de integridad
+  y reversión propias. `updater.update_app()` mantiene su ruta de releases para
+  las instalaciones empaquetadas.
+- **Reportado por.** JesusQuijada34 (issue #39, reporte desde la aplicación;
+  funcionalidad pedida en el issue #32 y aprobada en `CONFIRM.MD` como Q-041).
+
 ## 2026-12-02 — autoaprobación delegada y limpieza del área de trabajo
 
 - Prompts de los cuatro bots: ciclo **pull → push → revisión** hasta que no

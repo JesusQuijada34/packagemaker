@@ -1170,7 +1170,11 @@
     "up_to_date": "Aktuell: keine ausstehenden Patches",
     "unavailable": "Prüfung nicht möglich: {error}",
     "unknown": "Ihr Commit konnte nicht ermittelt werden; der neueste ist {sha}",
-    "metered": "Im getakteten Modus deaktiviert"
+    "metered": "Im getakteten Modus deaktiviert",
+    "self_update": "Jetzt aktualisieren",
+    "self_update_confirm": "Der letzte Commit von main wird heruntergeladen und auf Ihre lokale Kopie angewendet. Fortfahren?",
+    "self_update_done": "Aktualisiert auf {sha}. Starten Sie PackageMaker neu, um die neue Version zu verwenden.",
+    "self_update_error": "Aktualisierung nicht möglich: {error}"
   },
   "issue": {
     "description": "Beschreibung",

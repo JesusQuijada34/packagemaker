@@ -108,6 +108,7 @@ class SettingsPanel(QWidget):
     resetRequested = pyqtSignal()
     fontsRequested = pyqtSignal()
     patchCheckRequested = pyqtSignal()
+    selfUpdateRequested = pyqtSignal()
     languageChanged = pyqtSignal(str)
     fontChosen = pyqtSignal(str)
     networkModeChanged = pyqtSignal(str)
@@ -312,6 +313,15 @@ class SettingsPanel(QWidget):
         patch_btn.setStyleSheet(uwp_button_qss())
         patch_btn.clicked.connect(self.patchCheckRequested.emit)
         patch_row.addWidget(patch_btn)
+
+        self.widgets["conf_patch_update"] = QPushButton(tr("updates.self_update"))
+        update_btn = self.widgets["conf_patch_update"]
+        update_btn.setFixedHeight(36)
+        update_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        update_btn.setStyleSheet(uwp_button_qss())
+        update_btn.setEnabled(False)
+        update_btn.clicked.connect(self.selfUpdateRequested.emit)
+        patch_row.addWidget(update_btn)
         patch_row.addStretch()
         notices.add_layout(patch_row)
 
@@ -922,6 +932,12 @@ class SettingsPanel(QWidget):
         if label is not None and message:
             label.setText(message)
 
+    def set_self_update_available(self, available: bool) -> None:
+        """Habilita «Actualizar ahora» sólo si el parche se puede aplicar."""
+        button = self.widgets.get("conf_patch_update")
+        if button is not None:
+            button.setEnabled(bool(available))
+
     def _install_addon(self) -> None:
         path, _ = QFileDialog.getOpenFileName(
             self, tr("config.addons_install"), "", "*.yaml *.yml"
@@ -1049,6 +1065,9 @@ class SettingsPanel(QWidget):
         patch_btn = self.widgets.get("conf_patch_check_now")
         if patch_btn is not None:
             patch_btn.setText(tr("updates.check_now"))
+        update_btn = self.widgets.get("conf_patch_update")
+        if update_btn is not None:
+            update_btn.setText(tr("updates.self_update"))
         aide_provider = self.widgets.get("conf_aide_provider")
         if aide_provider is not None:
             aide_provider.setItemText(0, tr("aide.provider_copilot"))

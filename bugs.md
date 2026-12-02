@@ -1,18 +1,6 @@
 # Cola de bugs y reportes — Influent Package Maker
 
-Última actualización: 2026-12-02 (ciclo 125: del push `ef3d70d` se
-corrigieron **R-5b7d9e24** (issue #35: la tarjeta Configuración → AIDE ya
-refleja lo que se cambia en la página AIDE) y la primera parte de
-**R-4c9e2f73** (issue #34: la barra de acciones ya tiene superficie gris y
-título oscuro en el tema claro); el resto de #34 sigue pendiente.
-**R-6a2d8b41** (issue #36, hilo Qt destruido) queda a la espera de una traza
-del reporte. El ciclo paralelo implementó el arranque animado del issue #38
-(**R-8a3c5e17**) y cerró **R-9f3c1d58** con la ayuda de `--help` traducida, así
-que ninguna salida del CLI queda en español. El propietario aprobó **Q-041** en
-`CONFIRM.MD` (commit `ef3d70d`, «hazlo inteligente»); queda pendiente de
-implementación. **R-7e3a1b95** sigue bloqueado a la espera de la captura del
-arranque en Windows. El seguimiento de **R-6d1e4a83**, **R-4f9c2b71**,
-**R-2c7d9f41** y **R-8a3c5e17** vive en `docs/bugs_en_observacion.md`.)
+Última actualización: 2026-12-02 (ciclo 126: se cerró **R-6b4c2e19** (issue #39), el actualizador ya aplica los commits nuevos por git: el botón «Actualizar ahora» hace `fetch` + `merge --ff-only` sobre un clon limpio de `main`, con confirmación y reversión. No queda ninguna entrada nueva pendiente en la cola. **Q-041** tiene la vía git implementada y falta la vía «portal web». Siguen abiertos **R-7e3a1b95** (bloqueado por la captura de Windows), **R-4c9e2f73** (resto del tema claro) y **R-6a2d8b41** (a la espera de traza). El seguimiento de **R-6d1e4a83**, **R-4f9c2b71**, **R-2c7d9f41** y **R-8a3c5e17** vive en `docs/bugs_en_observacion.md`.)
 Fuente: [issue #4 — Backlog de Reportes Técnicos](https://github.com/JesusQuijada34/packagemaker/issues/4),
 [issue #11](https://github.com/JesusQuijada34/packagemaker/issues/11),
 [issue #13](https://github.com/JesusQuijada34/packagemaker/issues/13),
@@ -40,7 +28,7 @@ viven en `CONFIRM.MD`, que es la única autoridad para responderlas.
 | R-8e6a3c15 | Cambio de engine — Leviathan y action bar como control (issue #11) | Media | Aprobado Q-025; pendiente de implementación |
 | R-9c3f5a28 | Cambio de engine — librería de paneles y pestañas (issue #14) | Media | Aprobado Q-028; pendiente de implementación |
 | R-3b7e2d94 | Cambio de engine — addons en `lib/addons/` y DLL (issue #14) | Media | Aprobado Q-031; pendiente de implementación |
-| Q-041 | Cambio de engine — plugin de autoactualización por portal web o git (issue #32) | Media | Aprobado por el propietario (2026-12-02, commit `ef3d70d`, «hazlo inteligente»); pendiente de implementación |
+| Q-041 | Cambio de engine — plugin de autoactualización por portal web o git (issue #32) | Media | Vía **git implementada** (ciclo 126, `lib/self_update.py`); falta la vía «portal web» |
 
 **10 entradas en la cola**: 3 bugs (R-7e3a1b95 bloqueado por la coreografía de
 Q-032, R-4c9e2f73 con la barra de acciones ya corregida y el resto pendiente, y
@@ -49,7 +37,8 @@ pendientes, más R-7c4b9e36 con el rastreo por fields ya en `main`). No quedan
 mejoras normales pendientes: R-9f3c1d58 se cerró en el ciclo 125 con la ayuda
 de `--help` traducida.
 Q-013 sigue «aplicada en parte»: la consulta y el aviso de parches ya están en
-`main`; la descarga y la aplicación siguen pendientes.
+`main`, y la aplicación por git llegó en el ciclo 126; la descarga por portal
+web sigue pendiente.
 
 ## Bugs pendientes
 

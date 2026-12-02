@@ -1170,7 +1170,11 @@
     "up_to_date": "Atualizado: sem patches pendentes",
     "unavailable": "Não foi possível verificar: {error}",
     "unknown": "Não foi possível saber seu commit; o mais recente é {sha}",
-    "metered": "Desativado no modo de uso medido"
+    "metered": "Desativado no modo de uso medido",
+    "self_update": "Atualizar agora",
+    "self_update_confirm": "O último commit de main será baixado e aplicado à sua cópia local. Deseja continuar?",
+    "self_update_done": "Atualizado para {sha}. Reinicie o PackageMaker para usar a nova versão.",
+    "self_update_error": "Não foi possível atualizar: {error}"
   },
   "issue": {
     "description": "Descrição",

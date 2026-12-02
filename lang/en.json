@@ -1170,7 +1170,11 @@
     "up_to_date": "Up to date: no pending patches",
     "unavailable": "Could not check: {error}",
     "unknown": "Your commit could not be determined; the latest is {sha}",
-    "metered": "Disabled in metered mode"
+    "metered": "Disabled in metered mode",
+    "self_update": "Update now",
+    "self_update_confirm": "The latest commit on main will be downloaded and applied to your local copy. Do you want to continue?",
+    "self_update_done": "Updated to {sha}. Restart PackageMaker to use the new version.",
+    "self_update_error": "Could not update: {error}"
   },
   "issue": {
     "description": "Description",

@@ -1170,7 +1170,11 @@
     "up_to_date": "À jour : aucun correctif en attente",
     "unavailable": "Vérification impossible : {error}",
     "unknown": "Impossible de déterminer votre commit ; le dernier est {sha}",
-    "metered": "Désactivé en mode mesuré"
+    "metered": "Désactivé en mode mesuré",
+    "self_update": "Mettre à jour maintenant",
+    "self_update_confirm": "Le dernier commit de main sera téléchargé et appliqué à votre copie locale. Continuer ?",
+    "self_update_done": "Mis à jour vers {sha}. Redémarrez PackageMaker pour utiliser la nouvelle version.",
+    "self_update_error": "Mise à jour impossible : {error}"
   },
   "issue": {
     "description": "Description du problème",

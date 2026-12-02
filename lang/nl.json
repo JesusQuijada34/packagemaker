@@ -1170,7 +1170,11 @@
     "up_to_date": "Bijgewerkt: geen openstaande patches",
     "unavailable": "Kon niet controleren: {error}",
     "unknown": "Je commit kon niet worden bepaald; de nieuwste is {sha}",
-    "metered": "Uitgeschakeld in databesparingsmodus"
+    "metered": "Uitgeschakeld in databesparingsmodus",
+    "self_update": "Nu bijwerken",
+    "self_update_confirm": "De laatste commit van main wordt gedownload en op je lokale kopie toegepast. Doorgaan?",
+    "self_update_done": "Bijgewerkt naar {sha}. Herstart PackageMaker om de nieuwe versie te gebruiken.",
+    "self_update_error": "Bijwerken mislukt: {error}"
   },
   "issue": {
     "description": "Beschrijving",

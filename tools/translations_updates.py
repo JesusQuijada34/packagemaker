@@ -23,6 +23,10 @@ UPDATES_CURATED["fr"] = {
     "updates.unavailable": "Vérification impossible : {error}",
     "updates.unknown": "Impossible de déterminer votre commit ; le dernier est {sha}",
     "updates.metered": "Désactivé en mode mesuré",
+"updates.self_update": "Mettre à jour maintenant",
+"updates.self_update_confirm": "Le dernier commit de main sera téléchargé et appliqué à votre copie locale. Continuer ?",
+"updates.self_update_done": "Mis à jour vers {sha}. Redémarrez PackageMaker pour utiliser la nouvelle version.",
+"updates.self_update_error": "Mise à jour impossible : {error}",
 }
 
 UPDATES_CURATED["de"] = {
@@ -36,6 +40,10 @@ UPDATES_CURATED["de"] = {
     "updates.unavailable": "Prüfung nicht möglich: {error}",
     "updates.unknown": "Ihr Commit konnte nicht ermittelt werden; der neueste ist {sha}",
     "updates.metered": "Im getakteten Modus deaktiviert",
+"updates.self_update": "Jetzt aktualisieren",
+"updates.self_update_confirm": "Der letzte Commit von main wird heruntergeladen und auf Ihre lokale Kopie angewendet. Fortfahren?",
+"updates.self_update_done": "Aktualisiert auf {sha}. Starten Sie PackageMaker neu, um die neue Version zu verwenden.",
+"updates.self_update_error": "Aktualisierung nicht möglich: {error}",
 }
 
 UPDATES_CURATED["it"] = {
@@ -49,6 +57,10 @@ UPDATES_CURATED["it"] = {
     "updates.unavailable": "Impossibile verificare: {error}",
     "updates.unknown": "Impossibile determinare il tuo commit; l'ultimo è {sha}",
     "updates.metered": "Disattivato in modalità a consumo",
+"updates.self_update": "Aggiorna ora",
+"updates.self_update_confirm": "L'ultimo commit di main verrà scaricato e applicato alla tua copia locale. Continuare?",
+"updates.self_update_done": "Aggiornato a {sha}. Riavvia PackageMaker per usare la nuova versione.",
+"updates.self_update_error": "Impossibile aggiornare: {error}",
 }
 
 UPDATES_CURATED["pt"] = {
@@ -62,6 +74,10 @@ UPDATES_CURATED["pt"] = {
     "updates.unavailable": "Não foi possível verificar: {error}",
     "updates.unknown": "Não foi possível saber seu commit; o mais recente é {sha}",
     "updates.metered": "Desativado no modo de uso medido",
+"updates.self_update": "Atualizar agora",
+"updates.self_update_confirm": "O último commit de main será baixado e aplicado à sua cópia local. Deseja continuar?",
+"updates.self_update_done": "Atualizado para {sha}. Reinicie o PackageMaker para usar a nova versão.",
+"updates.self_update_error": "Não foi possível atualizar: {error}",
 }
 
 UPDATES_CURATED["nl"] = {
@@ -75,6 +91,10 @@ UPDATES_CURATED["nl"] = {
     "updates.unavailable": "Kon niet controleren: {error}",
     "updates.unknown": "Je commit kon niet worden bepaald; de nieuwste is {sha}",
     "updates.metered": "Uitgeschakeld in databesparingsmodus",
+"updates.self_update": "Nu bijwerken",
+"updates.self_update_confirm": "De laatste commit van main wordt gedownload en op je lokale kopie toegepast. Doorgaan?",
+"updates.self_update_done": "Bijgewerkt naar {sha}. Herstart PackageMaker om de nieuwe versie te gebruiken.",
+"updates.self_update_error": "Bijwerken mislukt: {error}",
 }
 
 UPDATES_CURATED["pl"] = {
@@ -88,6 +108,10 @@ UPDATES_CURATED["pl"] = {
     "updates.unavailable": "Nie udało się sprawdzić: {error}",
     "updates.unknown": "Nie udało się ustalić Twojego commita; najnowszy to {sha}",
     "updates.metered": "Wyłączone w trybie oszczędzania danych",
+"updates.self_update": "Zaktualizuj teraz",
+"updates.self_update_confirm": "Ostatni commit z main zostanie pobrany i zastosowany do lokalnej kopii. Kontynuować?",
+"updates.self_update_done": "Zaktualizowano do {sha}. Uruchom ponownie PackageMaker, aby użyć nowej wersji.",
+"updates.self_update_error": "Nie udało się zaktualizować: {error}",
 }
 
 UPDATES_CURATED["tr"] = {
@@ -101,6 +125,10 @@ UPDATES_CURATED["tr"] = {
     "updates.unavailable": "Denetlenemedi: {error}",
     "updates.unknown": "Commit'iniz belirlenemedi; en son {sha}",
     "updates.metered": "Ölçülü kullanım modunda devre dışı",
+"updates.self_update": "Şimdi güncelle",
+"updates.self_update_confirm": "main dalındaki son commit indirilip yerel kopyanıza uygulanacak. Devam edilsin mi?",
+"updates.self_update_done": "{sha} sürümüne güncellendi. Yeni sürümü kullanmak için PackageMaker'ı yeniden başlatın.",
+"updates.self_update_error": "Güncellenemedi: {error}",
 }
 
 UPDATES_CURATED["ru"] = {
@@ -114,6 +142,10 @@ UPDATES_CURATED["ru"] = {
     "updates.unavailable": "Не удалось проверить: {error}",
     "updates.unknown": "Не удалось определить ваш коммит; последний — {sha}",
     "updates.metered": "Отключено в режиме экономии трафика",
+"updates.self_update": "Обновить сейчас",
+"updates.self_update_confirm": "Последний коммит main будет загружен и применён к вашей локальной копии. Продолжить?",
+"updates.self_update_done": "Обновлено до {sha}. Перезапустите PackageMaker, чтобы использовать новую версию.",
+"updates.self_update_error": "Не удалось обновить: {error}",
 }
 
 UPDATES_CURATED["ja"] = {
@@ -127,6 +159,10 @@ UPDATES_CURATED["ja"] = {
     "updates.unavailable": "確認できませんでした: {error}",
     "updates.unknown": "あなたのコミットを特定できません。最新は {sha} です",
     "updates.metered": "従量制モードでは無効です",
+"updates.self_update": "今すぐ更新",
+"updates.self_update_confirm": "main の最新コミットをダウンロードしてローカルコピーに適用します。続行しますか？",
+"updates.self_update_done": "{sha} に更新しました。新しいバージョンを使うには PackageMaker を再起動してください。",
+"updates.self_update_error": "更新できませんでした: {error}",
 }
 
 UPDATES_CURATED["ko"] = {
@@ -140,6 +176,10 @@ UPDATES_CURATED["ko"] = {
     "updates.unavailable": "확인할 수 없습니다: {error}",
     "updates.unknown": "현재 커밋을 확인할 수 없습니다. 최신은 {sha}입니다",
     "updates.metered": "종량제 모드에서는 사용 안 함",
+"updates.self_update": "지금 업데이트",
+"updates.self_update_confirm": "main의 최신 커밋을 내려받아 로컬 복사본에 적용합니다. 계속할까요?",
+"updates.self_update_done": "{sha}(으)로 업데이트했습니다. 새 버전을 사용하려면 PackageMaker를 다시 시작하세요.",
+"updates.self_update_error": "업데이트할 수 없습니다: {error}",
 }
 
 UPDATES_CURATED["zh"] = {
@@ -153,6 +193,10 @@ UPDATES_CURATED["zh"] = {
     "updates.unavailable": "无法检查：{error}",
     "updates.unknown": "无法确定你的提交；最新的是 {sha}",
     "updates.metered": "计量模式下已停用",
+"updates.self_update": "立即更新",
+"updates.self_update_confirm": "将下载 main 的最新提交并应用到你的本地副本。是否继续？",
+"updates.self_update_done": "已更新到 {sha}。请重启 PackageMaker 以使用新版本。",
+"updates.self_update_error": "无法更新：{error}",
 }
 
 UPDATES_CURATED["ar"] = {
@@ -166,4 +210,8 @@ UPDATES_CURATED["ar"] = {
     "updates.unavailable": "تعذّر الفحص: {error}",
     "updates.unknown": "تعذّر تحديد التزام الخاص بك؛ الأحدث هو {sha}",
     "updates.metered": "معطّل في وضع الاستخدام المقنَّن",
+"updates.self_update": "التحديث الآن",
+"updates.self_update_confirm": "سيتم تنزيل أحدث التزام في main وتطبيقه على نسختك المحلية. هل تريد المتابعة؟",
+"updates.self_update_done": "تم التحديث إلى {sha}. أعد تشغيل PackageMaker لاستخدام الإصدار الجديد.",
+"updates.self_update_error": "تعذّر التحديث: {error}",
 }

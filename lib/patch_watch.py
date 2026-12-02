@@ -209,11 +209,16 @@ def _git_head(root: Path) -> str:
 def local_commit(
     root: Optional[os.PathLike] = None, path: Optional[os.PathLike] = None
 ) -> str:
-    """Commit de referencia local: parche aplicado, si lo hay, o ``HEAD``."""
-    applied = str(read_state(path).get("applied_commit") or "").strip()
-    if applied:
-        return applied
-    return _git_head(Path(root) if root is not None else _app_root())
+    """Commit de referencia local: ``HEAD`` si hay clon, si no el parche aplicado.
+
+    ``HEAD`` manda porque un ``git pull`` hecho por el usuario (o por
+    ``lib/self_update.py``) ya deja ahí la versión real; el marcador
+    ``applied_commit`` es el respaldo de las instalaciones sin ``.git``.
+    """
+    head = _git_head(Path(root) if root is not None else _app_root())
+    if head:
+        return head
+    return str(read_state(path).get("applied_commit") or "").strip()
 
 
 def parse_commit_payload(payload: Any) -> Commit:

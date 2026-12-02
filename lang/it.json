@@ -1170,7 +1170,11 @@
     "up_to_date": "Aggiornato: nessuna patch in sospeso",
     "unavailable": "Impossibile verificare: {error}",
     "unknown": "Impossibile determinare il tuo commit; l'ultimo è {sha}",
-    "metered": "Disattivato in modalità a consumo"
+    "metered": "Disattivato in modalità a consumo",
+    "self_update": "Aggiorna ora",
+    "self_update_confirm": "L'ultimo commit di main verrà scaricato e applicato alla tua copia locale. Continuare?",
+    "self_update_done": "Aggiornato a {sha}. Riavvia PackageMaker per usare la nuova versione.",
+    "self_update_error": "Impossibile aggiornare: {error}"
   },
   "issue": {
     "description": "Descrizione",

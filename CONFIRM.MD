@@ -330,9 +330,11 @@ El bot puede marcar `[x] AUTO (owner-proxy)` **solo** si el cambio cumple la sec
   actualización por portal web con descarga verificada por firma/checksum y
   reversión, y por último la vía git (`fetch`/`pull` sobre el clon local), cada
   una apagable y respetando el modo red «uso medido».
-- **Estado:** **aprobada el 2026-12-02** (commit `ef3d70d`). Pendiente de
-  implementación; no se toca el engine hasta que empiece la etapa
-  correspondiente, con su prueba y su entrada de changelog.
+- **Estado:** **aprobada el 2026-12-02** (commit `ef3d70d`). Vía **git
+  implementada** en el ciclo 126 (`lib/self_update.py` + botón «Actualizar
+  ahora», con `fetch` y `merge --ff-only`, reversión y modo medido
+  respetado). Falta la vía «portal web», que exige verificación de
+  integridad y reversión propias.
 
 ---
 

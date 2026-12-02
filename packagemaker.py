@@ -782,6 +782,9 @@ class PackageTodoGUI(QMainWindow):
     # La vigilancia de parches corre en un hilo daemon; la señal cruza el
     # resultado al hilo de la interfaz por conexión en cola (Q-013, etapa 1).
     patchChecked = pyqtSignal(object)
+    # Resultado de la autoactualización por git (Q-041), devuelto desde el hilo
+    # daemon que ejecuta ``git fetch``/``merge``.
+    selfUpdateFinished = pyqtSignal(object)
 
     def __init__(self, compact_mode=False, shell_mode=False):
         super().__init__()
@@ -1056,7 +1059,9 @@ class PackageTodoGUI(QMainWindow):
         self._patch_thread = None
         self._patch_timer = None
         self._patch_status = None
+        self._self_update_thread = None
         self.patchChecked.connect(self._on_patch_checked)
+        self.selfUpdateFinished.connect(self._on_self_update_finished)
 
         # Set default
         self.btn_create.setChecked(True)
@@ -1228,6 +1233,7 @@ class PackageTodoGUI(QMainWindow):
         panel = getattr(self, "settings_panel", None)
         if panel is not None:
             panel.set_patch_status(text)
+        self._refresh_self_update_button()
         if status.has_patch:
             self.status_bar.showMessage(text, 12000)
             self._notify_user("info", tr("updates.title"), text)
@@ -1255,6 +1261,87 @@ class PackageTodoGUI(QMainWindow):
     def _check_patches_now(self) -> None:
         """Botón «Comprobar ahora»: consulta explícita, sin esperar intervalo."""
         self._start_patch_watch(force=True, enabled=True)
+
+    # --- Autoactualización por git (Q-041, vía git) ----------------------
+    def _refresh_self_update_button(self) -> None:
+        """Habilita «Actualizar ahora» sólo con parche pendiente y clon limpio."""
+        panel = self.__dict__.get("settings_panel")
+        if panel is None:
+            return
+        status = getattr(self, "_patch_status", None)
+        available = False
+        if status is not None and status.has_patch:
+            from lib import self_update
+
+            available = self_update.plan().can_apply
+        panel.set_self_update_available(available)
+
+    def _on_self_update_requested(self) -> None:
+        """Aplica el último commit de ``main`` cuando el usuario lo confirma."""
+        from lib import self_update
+
+        status = getattr(self, "_patch_status", None)
+        if status is None or not status.has_patch:
+            return
+        pending = self_update.plan()
+        if not pending.can_apply:
+            text = tr("updates.self_update_error").format(error=pending.reason)
+            self.status_bar.showMessage(text, 12000)
+            self._notify_user("warning", tr("updates.title"), text)
+            self._refresh_self_update_button()
+            return
+        if not self._confirm_self_update():
+            return
+        thread = getattr(self, "_self_update_thread", None)
+        if thread is not None and thread.is_alive():
+            return
+        panel = self.__dict__.get("settings_panel")
+        if panel is not None:
+            panel.set_self_update_available(False)
+        self._self_update_thread = threading.Thread(
+            target=self._self_update_worker,
+            daemon=True,
+            name="pm-self-update",
+        )
+        self._self_update_thread.start()
+
+    def _confirm_self_update(self) -> bool:
+        from PyQt6.QtWidgets import QMessageBox
+
+        answer = QMessageBox.question(
+            self, tr("updates.title"), tr("updates.self_update_confirm")
+        )
+        return answer == QMessageBox.StandardButton.Yes
+
+    def _self_update_worker(self) -> None:
+        from lib import self_update
+
+        try:
+            result = self_update.apply()
+        except Exception as exc:  # un fallo aquí nunca debe tumbar la interfaz
+            result = self_update.Result(False, detail=str(exc))
+        self.selfUpdateFinished.emit(result)
+
+    def _on_self_update_finished(self, result) -> None:
+        from lib import patch_watch
+
+        if result.ok:
+            self._patch_status = patch_watch.PatchStatus(
+                patch_watch.STATUS_UP_TO_DATE,
+                local=result.current,
+                remote=result.current,
+            )
+            panel = self.__dict__.get("settings_panel")
+            if panel is not None:
+                panel.set_patch_status(self._patch_status_text(self._patch_status))
+            text = tr("updates.self_update_done").format(sha=result.short_current)
+            mode = "success"
+        else:
+            text = tr("updates.self_update_error").format(error=result.detail or "")
+            mode = "warning"
+        self.status_bar.showMessage(text, 20000)
+        self._notify_user(mode, tr("updates.title"), text)
+        self._refresh_self_update_button()
 
     def _on_aide_settings_changed(self) -> None:
         """La tarjeta Configuración → AIDE y la página AIDE comparten ajustes."""
@@ -3008,6 +3095,7 @@ class PackageTodoGUI(QMainWindow):
             "notifications_enabled", "touch_mode", "ui_font_family",
             "auto_report_errors", "telemetry_enabled", "telemetry_endpoint",
             "network_mode", "custom_accent_color", "display_mode",
+            "patch_check_enabled",
         )}
         user["base_dir"] = user.get("base_dir") or BASE_DIR
         user["fluthin_apps"] = user.get("fluthin_apps") or Fluthin_APPS
@@ -3020,6 +3108,7 @@ class PackageTodoGUI(QMainWindow):
         self.settings_panel.fontChosen.connect(self._on_font_family_chosen)
         self.settings_panel.navigationChanged.connect(self._on_config_navigation)
         self.settings_panel.patchCheckRequested.connect(self._check_patches_now)
+        self.settings_panel.selfUpdateRequested.connect(self._on_self_update_requested)
         self.settings_panel.aideSettingsChanged.connect(self._on_aide_settings_changed)
         self.config_back_btn.clicked.connect(self.settings_panel.go_back)
         self.config_confirm_btn.clicked.connect(self.settings_panel.confirm_and_go_back)
@@ -3063,6 +3152,15 @@ class PackageTodoGUI(QMainWindow):
         outer.addWidget(self.conf_restart_banner)
 
         self.settings_panel.set_accent(str(get_accent_color()))
+
+        # La tarjeta se construye bajo demanda (R-6d1e4a83): si la vigilancia
+        # terminó antes de crearla, se reaplica aquí el último estado conocido
+        # en vez de dejarla en «sin comprobar todavía».
+        if getattr(self, "_patch_status", None) is not None:
+            self.settings_panel.set_patch_status(
+                self._patch_status_text(self._patch_status)
+            )
+        self._refresh_self_update_button()
 
     def _notify_user(self, mode: str, title: str, message: str) -> bool:
         """Publica una notificación animada si el usuario las tiene activas.

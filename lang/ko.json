@@ -1170,7 +1170,11 @@
     "up_to_date": "최신 상태: 대기 중인 패치 없음",
     "unavailable": "확인할 수 없습니다: {error}",
     "unknown": "현재 커밋을 확인할 수 없습니다. 최신은 {sha}입니다",
-    "metered": "종량제 모드에서는 사용 안 함"
+    "metered": "종량제 모드에서는 사용 안 함",
+    "self_update": "지금 업데이트",
+    "self_update_confirm": "main의 최신 커밋을 내려받아 로컬 복사본에 적용합니다. 계속할까요?",
+    "self_update_done": "{sha}(으)로 업데이트했습니다. 새 버전을 사용하려면 PackageMaker를 다시 시작하세요.",
+    "self_update_error": "업데이트할 수 없습니다: {error}"
   },
   "issue": {
     "description": "설명",

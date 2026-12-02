@@ -212,3 +212,32 @@ def test_language_switch_rebuilds_the_patch_status(window, monkeypatch):
     i18n.i18n.load_translation("es")
     window.apply_ui_language()
     assert spanish != english
+
+
+def test_self_update_button_only_enables_when_the_host_allows_it(window):
+    """Q-041: «Actualizar ahora» nace apagado y lo enciende el anfitrión."""
+    button = window.settings_panel.widgets["conf_patch_update"]
+    assert isinstance(button, QPushButton)
+    assert button.text()
+    assert button.isEnabled() is False
+    window.settings_panel.set_self_update_available(True)
+    assert button.isEnabled() is True
+    window.settings_panel.set_self_update_available(False)
+    assert button.isEnabled() is False
+
+
+def test_finished_self_update_marks_the_patch_as_applied(window):
+    from lib import self_update
+
+    window._on_patch_checked(
+        _status(patch_watch.STATUS_AVAILABLE, local="a" * 40, remote="b" * 40)
+    )
+    window._on_self_update_finished(
+        self_update.Result(True, previous="a" * 40, current="b" * 40)
+    )
+
+    assert window._patch_status.kind == patch_watch.STATUS_UP_TO_DATE
+    assert "bbbbbbb" in window.status_bar.currentMessage()
+    assert window.conf_patch_status.text() == window._patch_status_text(
+        window._patch_status
+    )

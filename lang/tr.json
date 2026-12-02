@@ -1170,7 +1170,11 @@
     "up_to_date": "Güncel: bekleyen yama yok",
     "unavailable": "Denetlenemedi: {error}",
     "unknown": "Commit'iniz belirlenemedi; en son {sha}",
-    "metered": "Ölçülü kullanım modunda devre dışı"
+    "metered": "Ölçülü kullanım modunda devre dışı",
+    "self_update": "Şimdi güncelle",
+    "self_update_confirm": "main dalındaki son commit indirilip yerel kopyanıza uygulanacak. Devam edilsin mi?",
+    "self_update_done": "{sha} sürümüne güncellendi. Yeni sürümü kullanmak için PackageMaker'ı yeniden başlatın.",
+    "self_update_error": "Güncellenemedi: {error}"
   },
   "issue": {
     "description": "Açıklama",

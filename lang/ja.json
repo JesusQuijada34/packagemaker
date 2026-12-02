@@ -1170,7 +1170,11 @@
     "up_to_date": "最新です: 保留中のパッチはありません",
     "unavailable": "確認できませんでした: {error}",
     "unknown": "あなたのコミットを特定できません。最新は {sha} です",
-    "metered": "従量制モードでは無効です"
+    "metered": "従量制モードでは無効です",
+    "self_update": "今すぐ更新",
+    "self_update_confirm": "main の最新コミットをダウンロードしてローカルコピーに適用します。続行しますか？",
+    "self_update_done": "{sha} に更新しました。新しいバージョンを使うには PackageMaker を再起動してください。",
+    "self_update_error": "更新できませんでした: {error}"
   },
   "issue": {
     "description": "説明",
