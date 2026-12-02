@@ -215,17 +215,21 @@ class CLIHandler:
 
     def __init__(self, base_dir=None):
         self.base_dir = base_dir or os.path.join(os.path.expanduser("~"), "Documents", "Packagemaker Projects")
+        # El parser se construye aquí, y ``--help`` lo consume ``parse()`` antes
+        # de que ``handle_cli_action`` inicialice el idioma. Sin esta llamada la
+        # ayuda salía siempre en español (R-9f3c1d58).
+        _init_cli_language()
         self.parser = argparse.ArgumentParser(
-            description='\033[94mInfluent Package Maker - Sistema de gestión de paquetes Fluthin\033[0m',
-            epilog="""
-\033[96mEjemplos:\033[0m
-  \033[1m\033[94mpython packagemaker.py create --name "Mi App" --shortname "mi-app" --author "GitHub" --publisher "Tesla-Inc" --version "1.0" --platform win\033[0m
-  \033[1m\033[94mpython packagemaker.py compile --name "Mi App" --shortname "mi-app" --author "GitHub" --publisher "Tesla-Inc" --version "1.0"\033[0m
-  \033[1m\033[94mpython packagemaker.py moonfix --name "Mi App" --shortname "mi-app" --author "GitHub" --publisher "Tesla-Inc" --version "1.0"\033[0m
-  \033[1m\033[94mpython packagemaker.py --shell-plan example.mexf\033[0m
-  \033[1m\033[94mpython packagemaker.py --install-mexf-shell example.mexf\033[0m
-  \033[1m\033[94mpython packagemaker.py --app-version\033[0m
-""",
+            description='\033[94m' + tr("cli.help_app_description") + '\033[0m',
+            epilog=(
+                "\n\033[96m" + tr("cli.help_examples") + ":\033[0m\n"
+                '  \033[1m\033[94mpython packagemaker.py create --name "Mi App" --shortname "mi-app" --author "GitHub" --publisher "Tesla-Inc" --version "1.0" --platform win\033[0m\n'
+                '  \033[1m\033[94mpython packagemaker.py compile --name "Mi App" --shortname "mi-app" --author "GitHub" --publisher "Tesla-Inc" --version "1.0"\033[0m\n'
+                '  \033[1m\033[94mpython packagemaker.py moonfix --name "Mi App" --shortname "mi-app" --author "GitHub" --publisher "Tesla-Inc" --version "1.0"\033[0m\n'
+                "  \033[1m\033[94mpython packagemaker.py --shell-plan example.mexf\033[0m\n"
+                "  \033[1m\033[94mpython packagemaker.py --install-mexf-shell example.mexf\033[0m\n"
+                "  \033[1m\033[94mpython packagemaker.py --app-version\033[0m\n"
+            ),
             formatter_class=argparse.RawTextHelpFormatter
         )
         self._setup_arguments()
@@ -240,37 +244,37 @@ class CLIHandler:
         def default(value):
             return argparse.SUPPRESS if suppress_defaults else value
 
-        target.add_argument('--output', metavar='PATH', default=default(None), help='Directorio externo para el artefacto `.iflapp`')
-        target.add_argument('--platform', choices=['Linux', 'Windows'], default=default(None), help='Plataforma objetivo; por defecto se detecta el sistema actual')
-        target.add_argument('--compiler', choices=self._compiler_choices, default=default(None), help='Backend de compilación (por defecto: nuitka)')
-        target.add_argument('--engine', choices=self._engine_choices, default=default(None), help='Motor de compilación explícito (flatcube v1 legacy o blindcube v2 estándar)')
-        target.add_argument('--password', metavar='PASS', default=default(None), help='Cifrar el payload del .iflapp con esta contraseña')
-        target.add_argument('--no-sandbox', action='store_true', default=default(False), help='Desactivar la verificación en sandbox virtualizado')
-        target.add_argument('--dropper', action='store_true', default=default(False), help='Generar además un dropper autoextraíble (.run)')
+        target.add_argument('--output', metavar='PATH', default=default(None), help=tr("cli.help_output"))
+        target.add_argument('--platform', choices=['Linux', 'Windows'], default=default(None), help=tr("cli.help_platform"))
+        target.add_argument('--compiler', choices=self._compiler_choices, default=default(None), help=tr("cli.help_compiler"))
+        target.add_argument('--engine', choices=self._engine_choices, default=default(None), help=tr("cli.help_engine"))
+        target.add_argument('--password', metavar='PASS', default=default(None), help=tr("cli.help_password"))
+        target.add_argument('--no-sandbox', action='store_true', default=default(False), help=tr("cli.help_no_sandbox"))
+        target.add_argument('--dropper', action='store_true', default=default(False), help=tr("cli.help_dropper"))
         target.add_argument(
             '--harden', metavar='METHODS', default=default(None),
-            help='Métodos de blindaje separados por comas: strip,upx,checksum,anti-debug,obfuscate,resource,sign,integrity,compile-only,rename-symbols (por defecto: todos)'
+            help=tr("cli.help_harden")
         )
 
     def _setup_arguments(self):
         # === Opciones de Modo ===
-        mode_group = self.parser.add_argument_group('Opciones de Modo')
-        mode_group.add_argument('--compact', action='store_true', help='Ejecutar en modo compacto para invocaciones de shell')
-        mode_group.add_argument('--shell-mode', action='store_true', help='Ejecutar en modo shell integrado')
-        mode_group.add_argument('--headless', action='store_true', help='Ejecutar en modo headless (sin GUI)')
-        mode_group.add_argument('--tui', action='store_true', help='Iniciar interfaz de texto (TUI) en la terminal')
+        mode_group = self.parser.add_argument_group(tr("cli.help_group_mode"))
+        mode_group.add_argument('--compact', action='store_true', help=tr("cli.help_compact"))
+        mode_group.add_argument('--shell-mode', action='store_true', help=tr("cli.help_shell_mode"))
+        mode_group.add_argument('--headless', action='store_true', help=tr("cli.help_headless"))
+        mode_group.add_argument('--tui', action='store_true', help=tr("cli.help_tui"))
 
         # === Información ===
-        info_group = self.parser.add_argument_group('Información')
+        info_group = self.parser.add_argument_group(tr("cli.help_group_info"))
         # ``--version`` es un alias explícito de ``--app-version``: sin él,
         # argparse lo tomaba como abreviatura de ``--version-update`` y el
         # comando lanzaba el updater (red y posible reemplazo) en vez de
         # imprimir la versión (R-4d2a7e18).
         info_group.add_argument(
             '--app-version', '--version', dest='app_version', action='store_true',
-            help='Mostrar la versión de la aplicación (también --version)'
+            help=tr("cli.help_app_version")
         )
-        info_group.add_argument('--version-update', action='store_true', help='Actualizar la versión usando la lógica del updater')
+        info_group.add_argument('--version-update', action='store_true', help=tr("cli.help_version_update"))
 
         try:
             from lib.blindcubeEngine.compilers import backend_names as _backend_names
@@ -286,105 +290,105 @@ class CLIHandler:
             self._engine_choices = ['flatcube', 'blindcube']
 
         # === Subparsers modernos ===
-        subparsers = self.parser.add_subparsers(dest='command', help='Comandos principales')
+        subparsers = self.parser.add_subparsers(dest='command', help=tr("cli.help_commands"))
 
-        create_parser = subparsers.add_parser('create', help='Crear un nuevo proyecto en la ruta predeterminada')
-        create_parser.add_argument('--name', required=True, help='Nombre del proyecto (ej: "Mi App")')
-        create_parser.add_argument('--shortname', required=True, help='Nombre corto del proyecto (ej: "mi-app")')
-        create_parser.add_argument('--author', default='Unknown', help='Autor del proyecto (ej: "GitHub")')
-        create_parser.add_argument('--publisher', help='Publisher o empresa del proyecto (ej: "Tesla-Inc")')
-        create_parser.add_argument('--version', default='1.0.0', help='Versión del proyecto (ej: "1.0")')
+        create_parser = subparsers.add_parser('create', help=tr("cli.help_cmd_create"))
+        create_parser.add_argument('--name', required=True, help=tr("cli.help_name"))
+        create_parser.add_argument('--shortname', required=True, help=tr("cli.help_shortname"))
+        create_parser.add_argument('--author', default='Unknown', help=tr("cli.help_author"))
+        create_parser.add_argument('--publisher', help=tr("cli.help_publisher"))
+        create_parser.add_argument('--version', default='1.0.0', help=tr("cli.help_project_version"))
         # SUPPRESS: con un default propio el subparser pisaba el `--platform` y el
         # `--headless` que ya había leído el parser principal.
-        create_parser.add_argument('--platform', default=argparse.SUPPRESS, choices=['win', 'linux', 'all'], help='Plataforma objetivo: win, linux, all')
-        create_parser.add_argument('--description', default='Proyecto creado con Influent Package Maker', help='Descripción para details.xml')
-        create_parser.add_argument('--headless', action='store_true', default=argparse.SUPPRESS, help='Crear el proyecto sin abrir la UI')
-        create_parser.add_argument('--force', action='store_true', help='Sobrescribir la carpeta canónica si el proyecto ya existe')
+        create_parser.add_argument('--platform', default=argparse.SUPPRESS, choices=['win', 'linux', 'all'], help=tr("cli.help_create_platform"))
+        create_parser.add_argument('--description', default='Proyecto creado con Influent Package Maker', help=tr("cli.help_description"))
+        create_parser.add_argument('--headless', action='store_true', default=argparse.SUPPRESS, help=tr("cli.help_create_headless"))
+        create_parser.add_argument('--force', action='store_true', help=tr("cli.help_force"))
 
-        compile_parser = subparsers.add_parser('compile', help='Compilar un proyecto en la ruta predeterminada')
-        compile_parser.add_argument('--name', required=True, help='Nombre del proyecto (ej: "Mi App")')
-        compile_parser.add_argument('--shortname', required=True, help='Nombre corto del proyecto (ej: "mi-app")')
-        compile_parser.add_argument('--author', default='Unknown', help='Autor del proyecto (ej: "GitHub")')
-        compile_parser.add_argument('--publisher', help='Publisher o empresa del proyecto (ej: "Tesla-Inc")')
-        compile_parser.add_argument('--version', default='1.0.0', help='Versión del proyecto (ej: "1.0")')
-        compile_parser.add_argument('--optimize', action='store_true', help='Optimizar binarios después de compilar')
-        compile_parser.add_argument('--scripts', help='Lista de scripts a compilar manualmente, separada por comas')
-        compile_parser.add_argument('--headless', action='store_true', default=argparse.SUPPRESS, help='Compilar sin abrir la UI')
+        compile_parser = subparsers.add_parser('compile', help=tr("cli.help_cmd_compile"))
+        compile_parser.add_argument('--name', required=True, help=tr("cli.help_name"))
+        compile_parser.add_argument('--shortname', required=True, help=tr("cli.help_shortname"))
+        compile_parser.add_argument('--author', default='Unknown', help=tr("cli.help_author"))
+        compile_parser.add_argument('--publisher', help=tr("cli.help_publisher"))
+        compile_parser.add_argument('--version', default='1.0.0', help=tr("cli.help_project_version"))
+        compile_parser.add_argument('--optimize', action='store_true', help=tr("cli.help_optimize"))
+        compile_parser.add_argument('--scripts', help=tr("cli.help_scripts"))
+        compile_parser.add_argument('--headless', action='store_true', default=argparse.SUPPRESS, help=tr("cli.help_compile_headless"))
         self._add_build_arguments(compile_parser, suppress_defaults=True)
 
-        repair_parser = subparsers.add_parser('moonfix', aliases=['repair'], help='Reparar un proyecto con MoonFix')
-        repair_parser.add_argument('--name', required=True, help='Nombre del proyecto (ej: "Mi App")')
-        repair_parser.add_argument('--shortname', required=True, help='Nombre corto del proyecto (ej: "mi-app")')
-        repair_parser.add_argument('--author', default='Unknown', help='Autor del proyecto (ej: "GitHub")')
-        repair_parser.add_argument('--publisher', help='Publisher o empresa del proyecto (ej: "Tesla-Inc")')
-        repair_parser.add_argument('--version', default='1.0.0', help='Versión del proyecto (ej: "1.0")')
-        repair_parser.add_argument('--headless', action='store_true', default=argparse.SUPPRESS, help='Reparar sin abrir la UI')
+        repair_parser = subparsers.add_parser('moonfix', aliases=['repair'], help=tr("cli.help_cmd_moonfix"))
+        repair_parser.add_argument('--name', required=True, help=tr("cli.help_name"))
+        repair_parser.add_argument('--shortname', required=True, help=tr("cli.help_shortname"))
+        repair_parser.add_argument('--author', default='Unknown', help=tr("cli.help_author"))
+        repair_parser.add_argument('--publisher', help=tr("cli.help_publisher"))
+        repair_parser.add_argument('--version', default='1.0.0', help=tr("cli.help_project_version"))
+        repair_parser.add_argument('--headless', action='store_true', default=argparse.SUPPRESS, help=tr("cli.help_repair_headless"))
 
         # === Shell Integration (declarada en .mexf) ===
-        shell_group = self.parser.add_argument_group('Integración con Shell')
-        shell_group.add_argument('--shell-plan', metavar='MEXF', help='Mostrar el plan de shell (asociaciones, menús, atajos) declarado en un .mexf o carpeta de proyecto')
-        shell_group.add_argument('--shell-plan-json', action='store_true', help='Salida JSON para --shell-plan')
-        shell_group.add_argument('--install-mexf-shell', metavar='MEXF', help='Instalar la integración de shell declarada en un .mexf')
-        shell_group.add_argument('--uninstall-mexf-shell', metavar='MEXF', help='Retirar la integración de shell declarada en un .mexf')
+        shell_group = self.parser.add_argument_group(tr("cli.help_group_shell"))
+        shell_group.add_argument('--shell-plan', metavar='MEXF', help=tr("cli.help_shell_plan"))
+        shell_group.add_argument('--shell-plan-json', action='store_true', help=tr("cli.help_shell_plan_json"))
+        shell_group.add_argument('--install-mexf-shell', metavar='MEXF', help=tr("cli.help_install_mexf_shell"))
+        shell_group.add_argument('--uninstall-mexf-shell', metavar='MEXF', help=tr("cli.help_uninstall_mexf_shell"))
 
         # === Compatibilidad legacy ===
-        legacy_group = self.parser.add_argument_group('Compatibilidad legacy')
+        legacy_group = self.parser.add_argument_group(tr("cli.help_group_legacy"))
         legacy_group.add_argument(
             '--compile-project', metavar='PATH',
-            help='Alias legacy de --buildthis para menús contextuales y shell integration'
+            help=tr("cli.help_buildthis_legacy")
         )
 
         # === Build This ===
-        buildthis_group = self.parser.add_argument_group('Build This')
-        buildthis_group.add_argument('--buildthis', nargs='?', const='.', metavar='PATH', help='Compilar el proyecto en la carpeta actual o en la ruta especificada')
+        buildthis_group = self.parser.add_argument_group(tr("cli.help_group_buildthis"))
+        buildthis_group.add_argument('--buildthis', nargs='?', const='.', metavar='PATH', help=tr("cli.help_buildthis"))
         self._add_build_arguments(buildthis_group)
 
         # === Inspección de paquetes ===
-        inspect_group = self.parser.add_argument_group('Inspección de paquetes')
-        inspect_group.add_argument('--inspect', metavar='IFLAPP', help='Leer cabecera, icono y detalles de un .iflapp sin descomprimir')
-        inspect_group.add_argument('--inspect-json', action='store_true', help='Salida JSON para --inspect')
-        inspect_group.add_argument('--inspect-extract', metavar='DIR', help='Extraer icono y detalles de la cabecera a DIR')
-        inspect_group.add_argument('--shell-info', metavar='FILE', help='Metadatos de shell (hover) de un .iflapp/.asksome sin descifrar')
-        inspect_group.add_argument('--shell-info-json', action='store_true', help='Salida JSON para --shell-info')
-        inspect_group.add_argument('--shell-preview', metavar='DIR', help='Exportar la vista previa de icono a DIR junto con --shell-info')
-        inspect_group.add_argument('--install-shell-integration', action='store_true', help='Registrar la asociación MIME y el generador de miniaturas del SO')
-        inspect_group.add_argument('--list-compilers', action='store_true', help='Mostrar compiladores disponibles y su estado')
-        inspect_group.add_argument('--list-engines', action='store_true', help='Mostrar los motores de Package Maker (MakeSelf / FlatCube v1 / BlindCube v2) y su estado')
-        inspect_group.add_argument('--list-hardening', action='store_true', help='Mostrar métodos de blindaje disponibles y su estado')
+        inspect_group = self.parser.add_argument_group(tr("cli.help_group_inspect"))
+        inspect_group.add_argument('--inspect', metavar='IFLAPP', help=tr("cli.help_inspect"))
+        inspect_group.add_argument('--inspect-json', action='store_true', help=tr("cli.help_inspect_json"))
+        inspect_group.add_argument('--inspect-extract', metavar='DIR', help=tr("cli.help_inspect_extract"))
+        inspect_group.add_argument('--shell-info', metavar='FILE', help=tr("cli.help_shell_info"))
+        inspect_group.add_argument('--shell-info-json', action='store_true', help=tr("cli.help_shell_info_json"))
+        inspect_group.add_argument('--shell-preview', metavar='DIR', help=tr("cli.help_shell_preview"))
+        inspect_group.add_argument('--install-shell-integration', action='store_true', help=tr("cli.help_install_shell_integration"))
+        inspect_group.add_argument('--list-compilers', action='store_true', help=tr("cli.help_list_compilers"))
+        inspect_group.add_argument('--list-engines', action='store_true', help=tr("cli.help_list_engines"))
+        inspect_group.add_argument('--list-hardening', action='store_true', help=tr("cli.help_list_hardening"))
 
-        mexf_group = self.parser.add_argument_group('Proyectos .mexf')
-        mexf_group.add_argument('--compile-mexf', metavar='PATH', help='Compilar un proyecto .mexf a un artefacto .asksome (carpeta con details.xml y .mexf/main.mexf)')
-        mexf_group.add_argument('--mexf-output', metavar='FILE', help='Ruta del .asksome de salida para --compile-mexf')
-        mexf_group.add_argument('--mexf-password', metavar='PASS', help='Cifra el payload del .asksome con esta contraseña')
-        mexf_group.add_argument('--mexf-wrappers', action='store_true', help='Generar envoltorios de prueba de sintaxis y entorno junto al .asksome')
-        mexf_group.add_argument('--install-asksome', metavar='FILE', help='Instalar un artefacto .asksome (extrae payload firmado y crea accesos directos)')
-        mexf_group.add_argument('--uninstall-asksome', metavar='APP_ID', help='Desinstalar un .asksome instalado por su app id')
-        mexf_group.add_argument('--install-root', metavar='DIR', help='Carpeta raíz de instalación para --install-asksome/--uninstall-asksome')
-        mexf_group.add_argument('--asksome-password', metavar='PASS', help='Contraseña del payload cifrado para --install-asksome')
-        mexf_group.add_argument('--removeme-binary', action='store_true', help='Generar además el removedor nativo removeme.exe/.elf al instalar')
-        mexf_group.add_argument('--removeme-backend', choices=['nuitka', 'pyinstaller', 'zipapp', 'cxfreeze', 'pyoxidizer'], help='Backend para compilar el removedor nativo (por defecto: auto)')
-        mexf_group.add_argument('--build-removeme', metavar='APP_ID', help='Compilar el removedor nativo de un .asksome ya instalado')
-        mexf_group.add_argument('--list-asksome', action='store_true', help='Listar los artefactos .asksome instalados')
-        mexf_group.add_argument('--no-shortcuts', action='store_true', help='No crear accesos directos al instalar')
-        mexf_group.add_argument('--debug-mexf', metavar='MEXF', help='Depurar el plan de un .mexf: muestra cada comando y su punto de ruptura')
-        mexf_group.add_argument('--debug-run', action='store_true', help='Ejecutar de verdad los comandos del plan (por defecto solo se simula)')
-        mexf_group.add_argument('--debug-break', metavar='IDS', help='Puntos de ruptura separados por comas (ids de comando) para --debug-mexf')
+        mexf_group = self.parser.add_argument_group(tr("cli.help_group_mexf"))
+        mexf_group.add_argument('--compile-mexf', metavar='PATH', help=tr("cli.help_compile_mexf"))
+        mexf_group.add_argument('--mexf-output', metavar='FILE', help=tr("cli.help_mexf_output"))
+        mexf_group.add_argument('--mexf-password', metavar='PASS', help=tr("cli.help_mexf_password"))
+        mexf_group.add_argument('--mexf-wrappers', action='store_true', help=tr("cli.help_mexf_wrappers"))
+        mexf_group.add_argument('--install-asksome', metavar='FILE', help=tr("cli.help_install_asksome"))
+        mexf_group.add_argument('--uninstall-asksome', metavar='APP_ID', help=tr("cli.help_uninstall_asksome"))
+        mexf_group.add_argument('--install-root', metavar='DIR', help=tr("cli.help_install_root"))
+        mexf_group.add_argument('--asksome-password', metavar='PASS', help=tr("cli.help_asksome_password"))
+        mexf_group.add_argument('--removeme-binary', action='store_true', help=tr("cli.help_removeme_binary"))
+        mexf_group.add_argument('--removeme-backend', choices=['nuitka', 'pyinstaller', 'zipapp', 'cxfreeze', 'pyoxidizer'], help=tr("cli.help_removeme_backend"))
+        mexf_group.add_argument('--build-removeme', metavar='APP_ID', help=tr("cli.help_build_removeme"))
+        mexf_group.add_argument('--list-asksome', action='store_true', help=tr("cli.help_list_asksome"))
+        mexf_group.add_argument('--no-shortcuts', action='store_true', help=tr("cli.help_no_shortcuts"))
+        mexf_group.add_argument('--debug-mexf', metavar='MEXF', help=tr("cli.help_debug_mexf"))
+        mexf_group.add_argument('--debug-run', action='store_true', help=tr("cli.help_debug_run"))
+        mexf_group.add_argument('--debug-break', metavar='IDS', help=tr("cli.help_debug_break"))
 
-        ide_group = self.parser.add_argument_group('IDE de proyectos iflapp')
-        ide_group.add_argument('--ide-scan', metavar='PATH', help='Inspeccionar un proyecto iflapp: metadatos, guiones, .mexf e icono')
-        ide_group.add_argument('--ide-scan-json', action='store_true', help='Salida JSON para --ide-scan')
-        ide_group.add_argument('--ide-compile', metavar='PATH', help='Compilar los guiones de un proyecto iflapp con el backend elegido')
-        ide_group.add_argument('--ide-backend', choices=['auto', 'nuitka', 'pyinstaller', 'zipapp', 'cxfreeze', 'pyoxidizer'], help='Backend para --ide-compile (por defecto: auto)')
-        ide_group.add_argument('--ide-output', metavar='DIR', help='Carpeta de salida para --ide-compile (por defecto: <proyecto>/dist)')
-        ide_group.add_argument('--ide-run', metavar='SCRIPT', help='Ejecutar un guion del proyecto y capturar su salida')
-        ide_group.add_argument('--ide-debug', metavar='SCRIPT', help='Depurar un guion del proyecto por línea y listar las paradas')
-        ide_group.add_argument('--ide-break', metavar='LINES', help='Líneas de ruptura separadas por comas para --ide-debug')
+        ide_group = self.parser.add_argument_group(tr("cli.help_group_ide"))
+        ide_group.add_argument('--ide-scan', metavar='PATH', help=tr("cli.help_ide_scan"))
+        ide_group.add_argument('--ide-scan-json', action='store_true', help=tr("cli.help_ide_scan_json"))
+        ide_group.add_argument('--ide-compile', metavar='PATH', help=tr("cli.help_ide_compile"))
+        ide_group.add_argument('--ide-backend', choices=['auto', 'nuitka', 'pyinstaller', 'zipapp', 'cxfreeze', 'pyoxidizer'], help=tr("cli.help_ide_backend"))
+        ide_group.add_argument('--ide-output', metavar='DIR', help=tr("cli.help_ide_output"))
+        ide_group.add_argument('--ide-run', metavar='SCRIPT', help=tr("cli.help_ide_run"))
+        ide_group.add_argument('--ide-debug', metavar='SCRIPT', help=tr("cli.help_ide_debug"))
+        ide_group.add_argument('--ide-break', metavar='LINES', help=tr("cli.help_ide_break"))
 
-        font_group = self.parser.add_argument_group('Fuentes')
-        font_group.add_argument('--list-fonts', action='store_true', help='Mostrar el estado de las fuentes de la interfaz')
-        font_group.add_argument('--list-addons', action='store_true', help='Listar las extensiones del sidebar (lib/addons/*.yaml)')
-        font_group.add_argument('--download-fonts', nargs='?', const='all', metavar='KEYS', help='Descargar fuentes (todas o lista separada por comas)')
-        font_group.add_argument('--force-fonts', action='store_true', help='Forzar la redescarga aunque estén en caché')
+        font_group = self.parser.add_argument_group(tr("cli.help_group_fonts"))
+        font_group.add_argument('--list-fonts', action='store_true', help=tr("cli.help_list_fonts"))
+        font_group.add_argument('--list-addons', action='store_true', help=tr("cli.help_list_addons"))
+        font_group.add_argument('--download-fonts', nargs='?', const='all', metavar='KEYS', help=tr("cli.help_download_fonts"))
+        font_group.add_argument('--force-fonts', action='store_true', help=tr("cli.help_force_fonts"))
 
     @staticmethod
     def _parse_hardening(value):

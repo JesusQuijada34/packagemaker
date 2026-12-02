@@ -1,19 +1,18 @@
 # Cola de bugs y reportes — Influent Package Maker
 
-Última actualización: 2026-12-02 (ciclos 125 en paralelo. Se atendió la
-sugerencia del issue #38 —arranque animado desde abajo, **R-8a3c5e17**,
-implementado en `main` por el ciclo automático— y del push `ef3d70d` se
+Última actualización: 2026-12-02 (ciclo 125: del push `ef3d70d` se
 corrigieron **R-5b7d9e24** (issue #35: la tarjeta Configuración → AIDE ya
 refleja lo que se cambia en la página AIDE) y la primera parte de
 **R-4c9e2f73** (issue #34: la barra de acciones ya tiene superficie gris y
 título oscuro en el tema claro); el resto de #34 sigue pendiente.
 **R-6a2d8b41** (issue #36, hilo Qt destruido) queda a la espera de una traza
-del reporte. El propietario aprobó **Q-041** en `CONFIRM.MD` (commit `ef3d70d`,
-«hazlo inteligente»); queda pendiente de implementación. Sigue pendiente
-**R-9f3c1d58** sólo por las descripciones de `--help`, y **R-7e3a1b95** sigue
-bloqueado a la espera de la captura del arranque en Windows. El seguimiento de
-**R-6d1e4a83**, **R-4f9c2b71**, **R-2c7d9f41** y **R-8a3c5e17** vive en
-`docs/bugs_en_observacion.md`.)
+del reporte. El ciclo paralelo implementó el arranque animado del issue #38
+(**R-8a3c5e17**) y cerró **R-9f3c1d58** con la ayuda de `--help` traducida, así
+que ninguna salida del CLI queda en español. El propietario aprobó **Q-041** en
+`CONFIRM.MD` (commit `ef3d70d`, «hazlo inteligente»); queda pendiente de
+implementación. **R-7e3a1b95** sigue bloqueado a la espera de la captura del
+arranque en Windows. El seguimiento de **R-6d1e4a83**, **R-4f9c2b71**,
+**R-2c7d9f41** y **R-8a3c5e17** vive en `docs/bugs_en_observacion.md`.)
 Fuente: [issue #4 — Backlog de Reportes Técnicos](https://github.com/JesusQuijada34/packagemaker/issues/4),
 [issue #11](https://github.com/JesusQuijada34/packagemaker/issues/11),
 [issue #13](https://github.com/JesusQuijada34/packagemaker/issues/13),
@@ -42,15 +41,13 @@ viven en `CONFIRM.MD`, que es la única autoridad para responderlas.
 | R-9c3f5a28 | Cambio de engine — librería de paneles y pestañas (issue #14) | Media | Aprobado Q-028; pendiente de implementación |
 | R-3b7e2d94 | Cambio de engine — addons en `lib/addons/` y DLL (issue #14) | Media | Aprobado Q-031; pendiente de implementación |
 | Q-041 | Cambio de engine — plugin de autoactualización por portal web o git (issue #32) | Media | Aprobado por el propietario (2026-12-02, commit `ef3d70d`, «hazlo inteligente»); pendiente de implementación |
-| R-9f3c1d58 | Mejora — mensajes del CLI headless en español (issue #14, Q-020) | Baja | Parcial: órdenes documentadas, familia del shell, familia del IDE y familia .mexf/.asksome más textos de bibliotecas traducidas; sólo quedan las descripciones de `--help` |
 
-**11 entradas en la cola**: 3 bugs (R-7e3a1b95 bloqueado por la coreografía de
+**10 entradas en la cola**: 3 bugs (R-7e3a1b95 bloqueado por la coreografía de
 Q-032, R-4c9e2f73 con la barra de acciones ya corregida y el resto pendiente, y
-R-6a2d8b41 a la espera de traza), 7 cambios de engine (6 aprobados y
-pendientes, más R-7c4b9e36 con el rastreo por fields ya en `main`) y 1 mejora
-parcial (R-9f3c1d58: la ventana del editor, el CLI de las órdenes documentadas,
-la familia del shell, la del IDE y la de `.mexf`/`.asksome` ya siguen el idioma,
-ciclos 118-124; sólo quedan las descripciones de `--help`).
+R-6a2d8b41 a la espera de traza) y 7 cambios de engine (6 aprobados y
+pendientes, más R-7c4b9e36 con el rastreo por fields ya en `main`). No quedan
+mejoras normales pendientes: R-9f3c1d58 se cerró en el ciclo 125 con la ayuda
+de `--help` traducida.
 Q-013 sigue «aplicada en parte»: la consulta y el aviso de parches ya están en
 `main`; la descarga y la aplicación siguen pendientes.
 
@@ -151,47 +148,6 @@ Q-013 sigue «aplicada en parte»: la consulta y el aviso de parches ya están e
 - **Solución aplicada:** ninguna.
 - **Commit / fecha de resolución:** —
 
-## Mejoras pendientes
-
-### R-9f3c1d58 — Los mensajes del CLI headless siguen en español (issue #14)
-
-- **Usuario:** JesusQuijada34 (`bugs.txt`: «las traducciones están incompletas y
-  la mayoría de la interfaz está en español al cambiar de idioma»; issue #14).
-- **Fecha del reporte:** 2026-11-22 (reporte original de `bugs.txt`).
-- **Prioridad:** Baja.
-- **Descripción:** la ventana del editor ya está traducida entera —menús,
-  consola, búsqueda (**R-5d2e8a41**, ciclo 118) y diálogos Diff, Métricas y
-  Acerca de, atajos, avisos y barra de estado (**R-6b9f2d41**, ciclo 119)— y,
-  desde el ciclo 120 (**R-9f3c1d58**), el CLI de las órdenes documentadas
-  responde en el idioma elegido: `--list-compilers`, `--list-engines`,
-  `--list-hardening`, `--list-addons`, `--list-fonts`, `--inspect`, `create`,
-  `compile`/`--buildthis` y `moonfix`; y desde el ciclo 122, la familia del
-  shell: `--shell-plan`, `--install-mexf-shell`, `--uninstall-mexf-shell`,
-  `--shell-info` y `--install-shell-integration`; y desde el ciclo 123, la
-  familia del IDE: `--ide-scan`, `--ide-compile`, `--ide-run` y `--ide-debug`;
-  y desde el ciclo 124, la familia `.mexf`/`.asksome`: `--compile-mexf`,
-  `--debug-mexf`, `--install-asksome`, `--uninstall-asksome`, `--list-asksome`
-  y `--build-removeme`, además del estado «no instalado» de `--list-compilers`
-  y las notas y descripciones de `--list-engines`. **Siguen en español** sólo
-  las descripciones de `--help` (y los textos internos que emiten las propias
-  bibliotecas al compilar o instalar, fuera del alcance de la CLI).
-- **Pasos para reproducirlo:** Configuración → Idioma → English; ejecutar
-  `python packagemaker.py --list-compilers`, `--list-engines` o
-  `--compile-mexf <carpeta>`.
-- **Estado:** parcial. Lo aplicado en los ciclos 120, 122, 123 y 124 no toca
-  lógica, motor ni formato de paquete. `i18n.initialize_headless()` carga el
-  catálogo sin `QApplication` y `_init_cli_language()` lee la preferencia de
-  `data/pm.data`.
-- **Solución aplicada:** 79 claves `cli.*` en el ciclo 120, 18 más en el 122
-  (familia del shell), 21 más en el 123 (familia del IDE) y 40 más en el 124
-  (familia `.mexf`/`.asksome`, estado y nombres de compiladores y textos de
-  motores), en `tools/translations_cli.py` (español, inglés y doce idiomas),
-  inyectadas por `tools/generate_lang_files.py` en los 14 catálogos, y
-  `lib/cliHandler.py` usando `tr()`. Verificado con `tests/test_cli_i18n.py`
-  (17 casos) y de extremo a extremo con la preferencia en inglés.
-- **Commit / fecha de resolución:** ciclos 120, 122, 123 y 124 (parcial); queda
-  abierto sólo por las descripciones de `--help`.
-
 ## Cambios de engine pendientes
 
 Cambian comportamiento fundamental, UI o empaquetado y **sólo se implementan
@@ -216,7 +172,6 @@ bloque `Q-xxx` de `CONFIRM.MD`; aquí queda el índice.
 | 20 | Q-028 (R-9c3f5a28) | Librería de paneles y pestañas verticales | Aprobado; pendiente | alto |
 | 23 | Q-031 (R-3b7e2d94) | Addons empaquetados en `lib/addons/` y addons DLL | Aprobado; pendiente | alto |
 | 24 | Q-037 (R-7c4b9e36) | Portar el método de compilación y rastreo de la 3.2.6 | Rastreo por fields **aplicado** (ciclo 109, commits `52c97d1` y `ce18b7a`); el método de compilación sigue bloqueado sin la 3.2.6 | alto |
-| 25 | Q-041 | Plugin de autoactualización por portal web o git | **Aprobado** (2026-12-02, commit `ef3d70d`, «hazlo inteligente»); pendiente de implementación | alto |
 
 Ya implementados y verificados: la activación de la instancia viva (Q-039 B,
 ciclo 107: el segundo arranque trae al frente la ventana abierta por un canal

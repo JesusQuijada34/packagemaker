@@ -196,6 +196,11 @@ class CuratedTranslationTests(unittest.TestCase):
                 and key in en
                 and catalog[key] == en[key]
                 and key not in _IDENTICAL_BY_DESIGN
+                # La ayuda de ``--help`` (R-9f3c1d58) es una superficie de
+                # desarrollo: se cura en español e inglés y el resto de idiomas
+                # hereda el inglés. El invariante que importa —«nunca queda en
+                # español»— lo comprueba ``tests/test_cli_help_i18n.py``.
+                and not key.startswith("cli.help_")
             )
             if untranslated:
                 offenders[code] = untranslated

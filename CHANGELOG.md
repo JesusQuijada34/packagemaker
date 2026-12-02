@@ -56,6 +56,42 @@ del paquete ni el método de compilación.
   resuelta en oscuro; requieren el mismo tratamiento por control.
 - **Reportado por.** JesusQuijada34 (issue #34, reporte desde la aplicación).
 
+## 2026-12-02 — La ayuda de `--help` del CLI responde en el idioma elegido (issue #14, R-9f3c1d58)
+
+Mejora de traducciones (Q-020). No cambia el motor, el formato del paquete ni el
+método de compilación.
+
+- **Qué pasaba.** Era el último tramo del CLI que seguía en español: la
+  descripción del programa, los títulos de los grupos («Opciones de Modo»,
+  «Información», «Integración con Shell», «Inspección de paquetes», …), los
+  subcomandos y las 75 descripciones de `--help` («Directorio externo para el
+  artefacto `.iflapp`», «Métodos de blindaje separados por comas…», …).
+- **Causa raíz.** El parser de `argparse` se construye en
+  `CLIHandler.__init__`, pero el idioma se inicializaba en
+  `handle_cli_action()`, que corre **después** de `parse()`. `argparse` resuelve
+  `--help` durante `parse()` y por eso el texto nacía en español aunque el
+  catálogo estuviera en otro idioma.
+- **Solución.** `CLIHandler.__init__` llama a `_init_cli_language()` antes de
+  construir el parser. Las descripciones, los títulos de grupo y los
+  subcomandos pasan a `tr()` con 86 claves `cli.help_*`, declaradas en el nuevo
+  `tools/translations_cli_help.py` (`HELP_SOURCE` en español y `HELP_ENGLISH` en
+  inglés) e inyectadas por `tools/generate_lang_files.py` en los 14 catálogos.
+  La ayuda es una superficie de desarrollo y se cura en español e inglés; los
+  doce idiomas restantes heredan el inglés del respaldo, de modo que nunca
+  vuelve a aparecer en español. Una traducción propia puede añadirse después
+  sin tocar el código.
+- **Archivos.** `lib/cliHandler.py`, `tools/translations_cli_help.py`,
+  `tools/generate_lang_files.py`, `lang/*.json`, `tests/test_cli_help_i18n.py`
+  y `tests/test_i18n_curated.py`.
+- **Verificación.** `tests/test_cli_help_i18n.py` (6 casos): las 86 claves
+  existen en los 14 catálogos; en los doce idiomas sin curar el valor es el
+  inglés (nunca el español); el parser construido en inglés y en español genera
+  la ayuda correspondiente sin filtrar el otro idioma; francés muestra inglés;
+  los títulos de grupo y los subcomandos se traducen; y el constructor
+  inicializa la preferencia guardada antes de parsear. Suite completa: 1732
+  pasan, 1 omitida y 64 subtests; `pyflakes` y `py_compile` limpios.
+- **Reportado por.** JesusQuijada34 (`bugs.txt`: «las traducciones están
+  incompletas…»; issue #14).
 ## 2026-12-02 — El arranque entra deslizándose suavemente desde abajo (issue #38, R-8a3c5e17)
 
 Mejora de interfaz. No cambia el motor, el formato del paquete ni el método de
