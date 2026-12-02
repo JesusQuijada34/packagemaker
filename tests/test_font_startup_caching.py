@@ -53,6 +53,7 @@ def clean_font_caches(monkeypatch):
     monkeypatch.setattr(font_manager, "_scan_signature", None, raising=False)
     monkeypatch.setattr(font_manager, "_system_families", None, raising=False)
     monkeypatch.setattr(font_manager, "_registered_paths", set())
+    monkeypatch.setattr(font_manager, "_registered_families", {})
     monkeypatch.setattr(font_manager, "_loaded", {})
     return font_manager
 
@@ -80,7 +81,9 @@ def fake_cache(tmp_path, monkeypatch, clean_font_caches):
     return path
 
 
-def test_startup_enumerates_font_families_once(qt_app, clean_font_caches, monkeypatch):
+def test_startup_does_not_enumerate_all_font_families(
+    qt_app, clean_font_caches, monkeypatch
+):
     calls = []
     original = QFontDatabase.families
     monkeypatch.setattr(
@@ -95,7 +98,10 @@ def test_startup_enumerates_font_families_once(qt_app, clean_font_caches, monkey
     pm.app_font()
     pm.code_font()
 
-    assert len(calls) == 1, "la enumeración de familias debe hacerse una sola vez"
+    assert calls == [], (
+        "resolver la tipografía no debe recorrer todas las familias instaladas: "
+        "QFontInfo responde por la familia concreta (issue #37)"
+    )
 
 
 def test_each_cached_font_is_hashed_once(qt_app, fake_cache, monkeypatch):
@@ -170,3 +176,51 @@ def test_registering_a_font_invalidates_the_family_cache(
     font_manager.installed_system_families()
 
     assert len(calls) == 2, "una familia nueva debe re-enumerar"
+
+
+def test_registering_the_same_font_twice_returns_its_family(
+    qt_app, clean_font_caches, monkeypatch, tmp_path
+):
+    calls = []
+    monkeypatch.setattr(
+        QFontDatabase,
+        "addApplicationFont",
+        staticmethod(lambda path: calls.append(path) or 7),
+    )
+    monkeypatch.setattr(
+        QFontDatabase,
+        "applicationFontFamilies",
+        staticmethod(lambda font_id: ["Fake Sans"]),
+    )
+    font = tmp_path / "registered.ttf"
+    font.write_bytes(b"x")
+
+    assert font_manager.register_font_file(font) == "Fake Sans"
+    assert font_manager.register_font_file(font) == "Fake Sans", (
+        "un archivo ya registrado debe seguir devolviendo su familia"
+    )
+    assert len(calls) == 1, "no se debe volver a registrar el mismo archivo"
+
+
+def test_family_available_asks_qt_for_the_concrete_family(
+    qt_app, clean_font_caches, monkeypatch
+):
+    from PyQt6.QtGui import QFont, QFontInfo
+
+    existing = QFontInfo(QFont("sans-serif")).family()
+    assert font_manager.family_available(existing)
+    assert not font_manager.family_available("PackageMaker Missing Font 98765")
+
+
+def test_resolving_a_family_does_not_need_the_full_family_list(
+    qt_app, clean_font_caches, monkeypatch
+):
+    monkeypatch.setattr(
+        QFontDatabase,
+        "families",
+        staticmethod(lambda *a, **k: (_ for _ in ()).throw(AssertionError("enumeró"))),
+    )
+
+    family = font_manager.resolve_family(font_manager.UI_PREFERENCE, kind="ui")
+
+    assert family is None or isinstance(family, str)

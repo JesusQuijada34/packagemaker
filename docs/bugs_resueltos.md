@@ -4,10 +4,11 @@
 corrección vive en `CHANGELOG.md` y en el issue correspondiente. Este archivo
 es histórico: no se lee en los ciclos de mantenimiento.
 
-**240 entradas resueltas.**
+**241 entradas resueltas.**
 
 | ID | Título | Usuario | Fecha | Prioridad | Commit |
 |---|---|---|---|---|---|
+| R-4c8a9e21 | Registrar dos veces la misma fuente devolvía `None` porque la caché se consultaba por el nombre del archivo y no por la clave del registro | auditoría interna de mantenimiento (ciclo 136), al revisar la resolución de fuentes del arranque | 2026-12-02 | Baja. | ciclo 136. |
 | R-9d3e5a17 | `--inspect` mostraba «Autor :» vacío: la identidad parcial de la cabecera no se completaba desde el `details.xml` en claro | auditoría interna de mantenimiento (ciclo 135), al comprobar el paquete del repositorio | 2026-12-02 | Media. | ciclo 135. |
 | R-2a7c9f31 | `--compiler` se descartaba en silencio junto a `--engine`; ahora el CLI avisa del backend que se usará y del que se ignora | auditoría interna de mantenimiento (ciclo 135), al compilar un proyecto de prueba | 2026-12-02 | Media. | ciclo 135. |
 | R-5e8c2d47 | La GPU de Reportes seguía desconocida en Windows lento: PowerShell con 4 s y vacío memorizado (residual del issue #47) | JesusQuijada34 (issue #47, auditoría del ciclo 134) | 2026-12-02 | Media. | ciclo 134. |

@@ -6,7 +6,11 @@ cabecera `.iflapp` perdía el autor que sí viajaba en el `details.xml`, y
 `--inspect` lo mostraba vacío en el paquete del repositorio— y **R-2a7c9f31**
 —`--compiler` se descartaba en silencio junto a `--engine`; ahora el CLI avisa
 del backend que se usará—. Ambos quedaron resueltos, probados y publicados en el
-mismo ciclo, así que no entran en la cola. Del ciclo 134: se corrigió
+mismo ciclo, así que no entran en la cola. Del ciclo 136: el arranque ya no
+enumera todas las familias instaladas para resolver la tipografía —la fase
+«fuente» del issue #37— y registrar dos veces la misma fuente devuelve su
+familia (**R-4c8a9e21**, auditoría interna); ambos quedan resueltos y probados,
+así que no entran en la cola. Del ciclo 134: se corrigió
 **R-5e8c2d47**
 —la GPU de Reportes se lee del registro antes que de PowerShell, residual del
 issue #47— y se cerraron los reportes `StartupLag` #19, #29, #30 y #33, ya
@@ -167,6 +171,13 @@ web sigue pendiente.
   (`apply_action_bar_theme`, `apply_widget_style`, `set_qss`). El siguiente
   `StartupLag` dirá qué tramo pesa. Pruebas:
   `tests/test_startup_phase_labels.py` y `tests/test_action_bar_theme.py`.
+  Ciclo 136: la resolución de la fuente preferida ya no enumera todas las
+  familias con `QFontDatabase.families()`; usa `QFontInfo` por familia concreta
+  (`lib/font_manager.family_available()`), que era el coste de la fase «fuente»
+  (0,63 s en el reporte). La selección de fuente no cambia y el arranque deja
+  de pagar esa enumeración. Prueba:
+  `tests/test_font_startup_caching.py::test_startup_does_not_enumerate_all_font_families`.
+  Sigue pendiente el próximo `StartupLag` para confirmar el tramo restante.
 - **Commit / fecha de resolución:** — (pendiente de confirmación).
 
 ## Cambios de engine pendientes

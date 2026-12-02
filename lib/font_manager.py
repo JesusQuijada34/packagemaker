@@ -32,11 +32,13 @@ from pathlib import Path
 from typing import Dict, List, Optional, Sequence
 
 try:  # pragma: no cover - dependencia opcional en entornos headless
-    from PyQt6.QtGui import QFontDatabase, QGuiApplication
+    from PyQt6.QtGui import QFont, QFontDatabase, QFontInfo, QGuiApplication
 
     QT_AVAILABLE = True
 except ImportError:  # pragma: no cover
+    QFont = None
     QFontDatabase = None
+    QFontInfo = None
     QGuiApplication = None
     QT_AVAILABLE = False
 
@@ -138,6 +140,8 @@ MONO_PREFERENCE: Sequence[str] = ("jetbrainsmono",)
 _loaded: Dict[str, str] = {}
 # Rutas de archivos ya registrados, para no repetir addApplicationFont.
 _registered_paths: set = set()
+# Familia que devolvió Qt al registrar cada ruta (ruta -> familia).
+_registered_families: Dict[str, str] = {}
 # Firma (ruta, tamaño, mtime) de la caché en el último escaneo completo. El
 # arranque resuelve la fuente tres veces (``app_font`` dos veces y
 # ``code_font``); sin ella cada resolución releía y hasheaba los 4 MB de
@@ -320,7 +324,7 @@ def register_font_file(path: Path) -> Optional[str]:
         return None
     resolved = str(Path(path).resolve())
     if resolved in _registered_paths:
-        return _loaded.get(Path(path).stem)
+        return _registered_families.get(resolved)
     font_id = QFontDatabase.addApplicationFont(resolved)
     if font_id == -1:
         return None
@@ -328,6 +332,7 @@ def register_font_file(path: Path) -> Optional[str]:
     if not families:
         return None
     _registered_paths.add(resolved)
+    _registered_families[resolved] = families[0]
     # La familia recién registrada pasa a formar parte de ``families()``.
     global _system_families
     _system_families = None
@@ -403,6 +408,23 @@ def installed_system_families() -> set:
     return set(_system_families)
 
 
+def family_available(family: str) -> bool:
+    """True si Qt resuelve *family* sin caer en la fuente por defecto.
+
+    ``QFontInfo.exactMatch()`` responde a la consulta de una sola familia. Es
+    mucho más barato que enumerar todas las instaladas con
+    ``QFontDatabase.families()``, la llamada que dominaba la fase «fuente» del
+    arranque en Windows (issue #37).
+    """
+    if not QT_AVAILABLE or QGuiApplication.instance() is None:
+        return False
+    name = str(family or "").strip()
+    if not name:
+        return False
+    info = QFontInfo(QFont(name))
+    return info.exactMatch() and info.family().casefold() == name.casefold()
+
+
 def resolve_family(preference: Sequence[str], kind: str = "ui") -> Optional[str]:
     """Devuelve la mejor familia disponible para ``preference``.
 
@@ -413,12 +435,9 @@ def resolve_family(preference: Sequence[str], kind: str = "ui") -> Optional[str]
         family = _loaded.get(key)
         if family:
             return family
-    installed = installed_system_families()
-    if not installed:
-        return None
     for key in preference:
         spec = FONT_REGISTRY.get(key)
-        if spec and spec.family.casefold() in installed:
+        if spec and family_available(spec.family):
             return spec.family
     return None
 

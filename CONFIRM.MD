@@ -1,10 +1,11 @@
 # Confirmaciones del propietario — Influent Package Maker
 
-- **Última revisión:** 2026-12-02 (centésimo trigésimo quinto ciclo; no hay
-  commits nuevos del propietario que toquen este archivo. En el ciclo 135 sólo
-  se publicaron dos correcciones de auditoría interna que **no** son cambios de
-  engine —identidad parcial de la cabecera y aviso del CLI cuando `--engine`
-  descarta `--compiler`—, así que no necesitan aprobación. Sigue vigente
+- **Última revisión:** 2026-12-02 (centésimo trigésimo sexto ciclo; no hay
+  commits nuevos del propietario que toquen este archivo. En el ciclo 136 sólo
+  se publicó una mejora de rendimiento del arranque —resolver la tipografía con
+  `QFontInfo` en vez de enumerar todas las familias, issue #37— y una
+  corrección interna del registro de fuentes (**R-4c8a9e21**); ninguna es un
+  cambio de engine, así que no necesitan aprobación. Sigue vigente
   `ef3d70d`, que responde **Q-041** con `[X, hazlo inteligente] SÍ`. Queda
   registrada **Q-042** (issue #45: migrar los controles y sus QSS a Leviathan),
   pendiente de respuesta. **Q-012 quedó completa** en el ciclo 130 y

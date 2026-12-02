@@ -1,3 +1,41 @@
+## 2026-12-02 — El arranque resuelve la tipografía sin recorrer todas las familias y registrar dos veces una fuente ya no pierde su familia (ciclo 136)
+
+Mejora de rendimiento del arranque (issue #37) y corrección de un fallo
+interno del registro de fuentes. No cambia el motor, el formato del paquete ni
+el método de compilación.
+
+- **R-6d1e4a83 — la fase «fuente» enumeraba todas las familias instaladas.**
+  `app_font()` resolvía la familia preferida con `QFontDatabase.families()`,
+  que en Windows recorre todas las fuentes del sistema y dominaba la fase
+  «fuente» del reporte `StartupLag` (0,63 s en el equipo del issue #37). Ahora
+  `lib/font_manager.family_available()` pregunta por una familia concreta con
+  `QFontInfo.exactMatch()`, mucho más barato, y `resolve_family()`,
+  `_preferred_family()` y `preferred_mono_font()` la usan. La selección no
+  cambia: primero las fuentes registradas desde `data/fonts`, después la misma
+  lista de respaldo del sistema. La enumeración completa sigue disponible para
+  las comprobaciones que la necesiten (`installed_system_families()`), pero el
+  arranque ya no la pide.
+- **R-4c8a9e21 — registrar dos veces el mismo archivo devolvía `None`.**
+  `register_font_file()` cortaba en la segunda llamada con
+  `_loaded.get(Path(path).stem)`, pero `_loaded` está indexado por la clave del
+  registro (`roboto`, `inter`…), no por el nombre del archivo
+  (`Roboto[wdth,wght].ttf`). La familia se perdía y el llamador caía al
+  respaldo. Ahora cada ruta registrada guarda la familia que devolvió Qt y se
+  reutiliza sin volver a llamar a `addApplicationFont()`.
+- **Archivos.** `lib/font_manager.py`, `lib/fluent_theme.py`,
+  `packagemaker.py` y `tests/test_font_startup_caching.py`.
+- **Verificación.** Cuatro pruebas nuevas: el arranque no llama a
+  `QFontDatabase.families()`, `family_available()` acierta con una familia real
+  y falla con una inexistente, resolver la preferencia no necesita la lista
+  completa y registrar dos veces la misma fuente devuelve su familia con una
+  sola llamada a `addApplicationFont()`. La segunda y la cuarta fallaban antes
+  del cambio. Suite completa (1819 pasan, 1 omitida, 64 subtests) y
+  `pyflakes`/`py_compile` limpios. `--list-fonts` sigue informando del estado
+  de las cinco fuentes.
+- **Reportado por.** JesusQuijada34 (issue #37, fase «fuente» del `StartupLag`)
+  y auditoría interna de mantenimiento (R-4c8a9e21).
+
+
 ## 2026-12-02 — La identidad parcial de la cabecera perdía el autor y el CLI avisa cuando el motor descarta el backend (ciclo 135)
 
 Auditoría interna; ningún reporte externo nuevo. No cambia el motor, el formato
