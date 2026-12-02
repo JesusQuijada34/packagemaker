@@ -166,6 +166,55 @@ def test_hardware_cache_retries_a_probe_that_returned_empty(monkeypatch):
     assert calls["cpu"] == 2
 
 
+def test_windows_gpu_prefers_the_registry(monkeypatch):
+    """El registro evita el timeout de ``Get-CimInstance`` también en la GPU."""
+    from lib import report_telemetry
+
+    monkeypatch.setattr(
+        report_telemetry, "sys", types.SimpleNamespace(platform="win32")
+    )
+    monkeypatch.setattr(
+        report_telemetry, "_winreg_subkeys", lambda path: ["0000", "0001", "Properties"]
+    )
+    descriptions = {
+        "0000": "Intel UHD Graphics",
+        "0001": "NVIDIA GeForce GTX 1650",
+    }
+    monkeypatch.setattr(
+        report_telemetry,
+        "_winreg_value",
+        lambda path, name: descriptions.get(path.rsplit("\\", 1)[-1], ""),
+    )
+    called = []
+    monkeypatch.setattr(
+        report_telemetry, "_run_text", lambda *args, **kwargs: called.append(args) or ""
+    )
+
+    assert report_telemetry._gpu_model() == (
+        "Intel UHD Graphics, NVIDIA GeForce GTX 1650"
+    )
+    assert called == [], "el registro no debe lanzar PowerShell"
+
+
+def test_windows_gpu_falls_back_to_powershell(monkeypatch):
+    from lib import report_telemetry
+
+    monkeypatch.setattr(
+        report_telemetry, "sys", types.SimpleNamespace(platform="win32")
+    )
+    monkeypatch.setattr(report_telemetry, "_winreg_subkeys", lambda path: [])
+    timeouts = []
+
+    def fake_run(args, timeout=4.0):
+        timeouts.append(timeout)
+        return "AMD Radeon RX 550 31.0.12027"
+
+    monkeypatch.setattr(report_telemetry, "_run_text", fake_run)
+
+    assert report_telemetry._gpu_model() == "AMD Radeon RX 550 31.0.12027"
+    assert timeouts == [8.0]
+
+
 def test_about_description_names_blindcube_in_every_catalog():
     root = Path(__file__).resolve().parents[1]
     for path in sorted((root / "lang").glob("*.json")):

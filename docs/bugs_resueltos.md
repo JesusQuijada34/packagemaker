@@ -4,10 +4,11 @@
 corrección vive en `CHANGELOG.md` y en el issue correspondiente. Este archivo
 es histórico: no se lee en los ciclos de mantenimiento.
 
-**237 entradas resueltas.**
+**238 entradas resueltas.**
 
 | ID | Título | Usuario | Fecha | Prioridad | Commit |
 |---|---|---|---|---|---|
+| R-5e8c2d47 | La GPU de Reportes seguía desconocida en Windows lento: PowerShell con 4 s y vacío memorizado (residual del issue #47) | JesusQuijada34 (issue #47, auditoría del ciclo 134) | 2026-12-02 | Media. | ciclo 134. |
 | R-4f8b2d61 | Equipo y CPU desconocidos, desplegable de AIDE oscuro, iconos del Acerca de ilegibles y «FLARM» en la descripción (issue #47) | JesusQuijada34 (issue #47, reporte desde la aplicación) | 2026-12-02 | Media. | ciclo 133. |
 | R-4e7a1c93 | El aviso de commit nuevo no se veía con las notificaciones genéricas apagadas y el arranque respetaba el intervalo de 6 h (issue #46) | JesusQuijada34 (issue #46, reporte desde la aplicación) | 2026-12-02 | Media. | ciclo 132. |
 | R-8b2f4d16 | En tema claro, el hover del botón de retroceso de Configuración se teñía de gris oscuro (issue #41) | JesusQuijada34 (issue #41, reporte desde la aplicación) | 2026-12-02 | Media. | ciclo 131. |

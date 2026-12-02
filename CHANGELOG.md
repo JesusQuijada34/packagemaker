@@ -1,3 +1,28 @@
+## 2026-12-02 — La GPU de Reportes ya no depende del tiempo de PowerShell (residual del issue #47, R-5e8c2d47)
+
+Corrección de la sonda que quedó pendiente al atender el issue #47. No cambia el
+motor, el formato del paquete ni el método de compilación.
+
+- **Qué pasaba.** En equipos Windows lentos, «Controlador gráfico» seguía
+  saliendo como «desconocida» aunque «Equipo» y «Procesador» ya se leían bien.
+- **Causa raíz.** `_gpu_model()` sólo consultaba `Get-CimInstance
+  Win32_VideoController` con 4 s de espera. En un equipo de 2 núcleos la primera
+  llamada puede no terminar; `_run_text` devolvía vacío y `_hardware()` lo
+  memorizaba para toda la sesión, porque `gpu` no es una sonda reintentable.
+  Es la misma cadena causal que documentó el issue #47 para equipo y CPU.
+- **Solución.** La GPU se lee primero del registro
+  (`HKLM\SYSTEM\CurrentControlSet\Control\Class\{4d36e968-…}\<nnnn>\DriverDesc`),
+  que responde al instante, admite varios adaptadores y elimina duplicados; sólo
+  si el registro no devuelve nada se usa PowerShell, ahora con 8 s.
+- **Archivos.** `lib/report_telemetry.py` y
+  `tests/test_report_hardware_and_kinds.py`.
+- **Verificación.** Dos pruebas nuevas: el registro evita PowerShell y el
+  respaldo usa 8 s. Las dos fallaban antes del cambio porque las funciones no
+  existían. Suite completa (1810 pasan, 1 omitida, 64 subtests) y `pyflakes`
+  limpios.
+- **Reportado por.** JesusQuijada34 (issue #47; residual detectado en la
+  auditoría del ciclo 134).
+
 ## 2026-12-02 — Reportes, AIDE y Acerca de en tema claro (issue #47)
 
 Corrección de cuatro fallos reportados desde la aplicación. No cambia el

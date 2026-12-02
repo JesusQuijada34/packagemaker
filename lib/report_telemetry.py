@@ -192,6 +192,45 @@ def _winreg_value(path: str, name: str) -> str:
         return ""
 
 
+def _winreg_subkeys(path: str) -> list:
+    try:
+        import winreg
+    except ImportError:
+        return []
+    names = []
+    try:
+        with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, path) as key:
+            index = 0
+            while True:
+                try:
+                    names.append(winreg.EnumKey(key, index))
+                except OSError:
+                    break
+                index += 1
+    except OSError:
+        return []
+    return names
+
+
+#: Clase de los adaptadores de pantalla en el registro de Windows.
+_DISPLAY_CLASS_KEY = (
+    r"SYSTEM\CurrentControlSet\Control\Class"
+    r"\{4d36e968-e325-11ce-bfc1-08002be10318}"
+)
+
+
+def _win_gpu_model() -> str:
+    """Controladores gráficos desde el registro, sin lanzar PowerShell."""
+    names = []
+    for subkey in _winreg_subkeys(_DISPLAY_CLASS_KEY):
+        if not subkey.isdigit():
+            continue
+        desc = _winreg_value(f"{_DISPLAY_CLASS_KEY}\\{subkey}", "DriverDesc")
+        if desc and desc not in names:
+            names.append(desc)
+    return ", ".join(names)
+
+
 def _machine_model() -> str:
     if sys.platform.startswith("win"):
         vendor = _winreg_value(
@@ -255,6 +294,9 @@ def _cpu_model() -> str:
 
 def _gpu_model() -> str:
     if sys.platform.startswith("win"):
+        registry = _win_gpu_model()
+        if registry:
+            return registry
         return _run_text(
             [
                 "powershell",
@@ -262,7 +304,8 @@ def _gpu_model() -> str:
                 "-Command",
                 "Get-CimInstance Win32_VideoController | "
                 "ForEach-Object { $_.Name + ' ' + $_.DriverVersion }",
-            ]
+            ],
+            timeout=8.0,
         ).replace("\r\n", ", ").replace("\n", ", ")
     if sys.platform == "darwin":
         text = _run_text(["system_profiler", "SPDisplaysDataType"], timeout=8)
