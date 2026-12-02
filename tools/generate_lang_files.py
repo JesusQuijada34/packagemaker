@@ -413,13 +413,18 @@ def main() -> None:
     from tools.translations_wizard import WIZARD_CURATED
     from tools.translations_issue import ISSUE_CURATED, REPORT_CURATED
     from tools.translations_cli import CLI_CURATED, CLI_ENGLISH, CLI_SOURCE
+    from tools.translations_cli_help import HELP_ENGLISH, HELP_SOURCE
 
     source = json.loads((LANG_DIR / "es.json").read_text(encoding="utf-8"))
     fallback = json.loads((LANG_DIR / "en.json").read_text(encoding="utf-8"))
     # Los mensajes del CLI headless se declaran en ``translations_cli`` para no
-    # editar a mano los dos catálogos base en cada clave nueva.
+    # editar a mano los dos catálogos base en cada clave nueva. La ayuda de
+    # ``--help`` vive aparte y sólo se cura en español e inglés: el resto de
+    # idiomas hereda el inglés de ``fallback``.
     source = _deep_merge(source, _nest(CLI_SOURCE))
+    source = _deep_merge(source, _nest(HELP_SOURCE))
     fallback = _deep_merge(fallback, _nest(CLI_ENGLISH))
+    fallback = _deep_merge(fallback, _nest(HELP_ENGLISH))
 
     for code, overlay in TRANSLATIONS.items():
         merged = _deep_merge(_deep_merge(source, fallback), _existing_overlay(code))
