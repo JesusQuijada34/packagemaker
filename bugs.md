@@ -1,18 +1,18 @@
 # Cola de bugs y reportes — Influent Package Maker
 
-Última actualización: 2026-12-02 (ciclos 126 en paralelo: se cerraron
-**R-6b4c2e19** —issue #39: el actualizador ya aplica los commits nuevos por
-git con el botón «Actualizar ahora», `fetch` + `merge --ff-only` sobre un clon
-limpio de `main`, con confirmación y reversión; **Q-041** tiene la vía git
-implementada y falta la vía «portal web»— y **R-6f4a2c91** —issue #40: el
-`Ctrl+C` de la consola ya no abre un issue de reporte automático—. Siguen
-abiertos **R-7e3a1b95**, bloqueado por la captura del arranque en Windows, y
-**R-6a2d8b41**, a la espera de una traza. Del ciclo 125: **R-5b7d9e24**
-(issue #35) y **R-4c9e2f73** (issue #34, completado por **R-7c4b1e92**)
-quedaron cerrados, igual que el arranque animado **R-8a3c5e17** (issue #38) y
-**R-9f3c1d58** (`--help` traducido). El seguimiento de **R-6d1e4a83**,
-**R-4f9c2b71**, **R-2c7d9f41** y **R-8a3c5e17** vive en
-`docs/bugs_en_observacion.md`.)
+Última actualización: 2026-12-02 (ciclo 127: **R-6a2d8b41** quedó corregido y
+pasa a `docs/bugs_en_observacion.md` —el `QThread` de la página de perfil ya no
+muere con la página y todos los hilos tienen nombre—; **R-6d1e4a83** se reabre
+con el reporte #37 (`StartupLag`, 3,03 s en «ventana») y se aplicó la primera
+mejora medible: el tema ya no se re-pule dos veces y la primera página se mide
+en su propio tramo. Del ciclo 126: **R-6b4c2e19** (issue #39) y **R-6f4a2c91**
+(issue #40) quedaron cerrados. Del ciclo 125: **R-5b7d9e24** (issue #35) y
+**R-4c9e2f73** (issue #34, completado por **R-7c4b1e92**) quedaron cerrados,
+igual que el arranque animado **R-8a3c5e17** (issue #38) y **R-9f3c1d58**
+(`--help` traducido); los issues #35 y #38 se verificaron y cerraron en este
+ciclo. Sigue abierto **R-7e3a1b95**, bloqueado por la captura del arranque en
+Windows. El seguimiento de **R-4f9c2b71**, **R-2c7d9f41**, **R-8a3c5e17** y
+**R-6a2d8b41** vive en `docs/bugs_en_observacion.md`.)
 Fuente: [issue #4 — Backlog de Reportes Técnicos](https://github.com/JesusQuijada34/packagemaker/issues/4),
 [issue #11](https://github.com/JesusQuijada34/packagemaker/issues/11),
 [issue #13](https://github.com/JesusQuijada34/packagemaker/issues/13),
@@ -32,7 +32,7 @@ viven en `CONFIRM.MD`, que es la única autoridad para responderlas.
 | ID | Tipo | Prioridad | Estado |
 |---|---|---|---|
 | R-7e3a1b95 | Bug — el splash no aparece primero: la ventana se pinta antes (issue #17) | Alta | Bloqueado en parte: R-2c7d9f41 corrigió la cortina tapada por el landing; falta captura de Windows |
-| R-6a2d8b41 | Bug — `QThread: Destroyed while thread '' is still running` (issue #36) | Media | Pendiente: falta la traza del reporte para fijar el hilo |
+| R-6d1e4a83 | Bug — arranque con tirones: «ventana» 3,03 s, «ventana: páginas» 1,50 s (issue #37) | Media | Reabierto: tema sin doble re-pulido y primera página medida aparte; falta el próximo `StartupLag` |
 | R-7c4b9e36 | Cambio de engine — método de compilación y rastreo de la 3.2.6 (issue #26) | Alta | Rastreo por fields **aplicado** (ciclo 109); el método de compilación sigue bloqueado sin la 3.2.6 |
 | R-9a4e2c83 | Cambio de engine — GitHub y CloudCube (issue #11) | Media | Aprobado Q-023; pendiente de implementación |
 | R-5f1b8d24 | Cambio de engine — updater como extensión (issue #11) | Media | Aprobado Q-024; pendiente de implementación |
@@ -42,11 +42,12 @@ viven en `CONFIRM.MD`, que es la única autoridad para responderlas.
 | Q-041 | Cambio de engine — plugin de autoactualización por portal web o git (issue #32) | Media | Vía **git implementada** (ciclo 126, `lib/self_update.py`); falta la vía «portal web» |
 
 **9 entradas en la cola**: 2 bugs (R-7e3a1b95 bloqueado por la coreografía de
-Q-032 y R-6a2d8b41 a la espera de traza) y 7 cambios de engine (6 aprobados y
-pendientes, más R-7c4b9e36 con el rastreo por fields ya en `main`). No quedan
-mejoras normales pendientes: R-9f3c1d58 se cerró en el ciclo 125 con la ayuda
-de `--help` traducida, y R-4c9e2f73 (issue #34) quedó completa con
-R-7c4b1e92.
+Q-032 y R-6d1e4a83 reabierto por el reporte #37, a la espera del próximo
+`StartupLag`) y 7 cambios de engine (6 aprobados y pendientes, más R-7c4b9e36
+con el rastreo por fields ya en `main`). No quedan mejoras normales pendientes:
+R-9f3c1d58 se cerró en el ciclo 125 con la ayuda de `--help` traducida, y
+R-4c9e2f73 (issue #34) quedó completa con R-7c4b1e92. R-6a2d8b41 (issue #36)
+quedó corregido y pasa a `docs/bugs_en_observacion.md`.
 Q-013 sigue «aplicada en parte»: la consulta y el aviso de parches ya están en
 `main`, y la aplicación por git llegó en el ciclo 126; la descarga por portal
 web sigue pendiente.
@@ -96,26 +97,34 @@ web sigue pendiente.
   capa mientras se funde. El resto, ninguna todavía (no se toca sin evidencia).
 - **Commit / fecha de resolución:** —
 
-### R-6a2d8b41 — `QThread: Destroyed while thread '' is still running` (issue #36)
+### R-6d1e4a83 — Arranque con tirones: «ventana» 3,03 s y «ventana: páginas» 1,50 s (issue #37)
 
-- **Usuario:** JesusQuijada34 (issue #36, reporte automático del capturador de
-  avisos de Qt).
+- **Usuario:** JesusQuijada34 (issue #37, reporte automático `StartupLag`).
 - **Fecha del reporte:** 2026-12-02.
-- **Prioridad:** Media (aviso crítico, sin reproducción todavía).
-- **Descripción:** al cerrar o cambiar de página, Qt avisa de que un `QThread`
-  se destruyó mientras seguía ejecutándose. El nombre del hilo llega vacío.
-- **Pasos para reproducirlo:** no hay pasos fiables. Los candidatos del
-  repositorio son `_RepositoryWorker` (`lib/profile_page.py`, hijo de la página
-  y sin espera al cerrar), `DependencyChecker`
-  (`lib/dependency_manager.py`, sin padre), `DownloadWorker`
-  (`lib/python_portable_manager.py`) y el `BuildThread` del motor; ninguno fija
-  `setObjectName()`, lo que explica el nombre vacío.
-- **Estado:** pendiente. Falta la traza o el contexto del reporte (página
-  abierta, build en curso, cierre de la aplicación) para no tocar el hilo
-  equivocado; un `wait()` genérico al cerrar puede colgar el cierre si la
-  descarga de red no termina.
-- **Solución aplicada:** ninguna.
-- **Commit / fecha de resolución:** —
+- **Prioridad:** Media.
+- **Descripción:** el reporte #37 (Windows 10, 2 núcleos) deja «interfaz
+  lista» en 4,55 s. Fases: «ventana» 3,03 s (con «ventana: páginas» 1,50 s,
+  «landing» 0,28 s y «tema» 0,18 s), «fuente» 0,63 s, «mostrar» 0,58 s,
+  «estilos» 0,22 s e «idioma» 0,04 s. La espera mínima del splash era 5,00 s.
+  Es una reaparición de R-6d1e4a83, que estaba en observación desde el ciclo
+  115; los issues #19, #29, #30 y #33 ya bajaron el arranque desde 14,76 s.
+- **Pasos para reproducirlo:** arrancar la aplicación en el equipo del reporte
+  y leer el issue automático `StartupLag`.
+- **Evidencia:** en offscreen no se reproduce la lentitud de Windows; la
+  construcción de la ventana mide 0,03–0,07 s. El desglose de #37 muestra que
+  la mitad de «ventana» está en «páginas», pero no separa la primera página de
+  los huecos.
+- **Estado:** **pendiente de confirmación**. Se aplicó una mejora medible:
+  `restyle_themed_widgets()` ya no reinstala una hoja idéntica (el arranque
+  aplica el tema antes y después de construir las páginas, y la segunda pasada
+  repulía todos los controles) y la primera página se mide en su propio tramo
+  `ventana_pagina_inicial`. Falta el próximo `StartupLag` para saber si el
+  tiempo se va en la primera página, en los huecos o en la fase «fuente». No se
+  toca la coreografía del splash (Q-032).
+- **Solución aplicada:** ciclo 127 (2026-12-02): `lib/fluent_theme.py`
+  (comparación de hoja) y `packagemaker.py` (tramo `ventana_pagina_inicial`).
+  Prueba: `tests/test_startup_theme_before_pages.py`.
+- **Commit / fecha de resolución:** — (pendiente de confirmación).
 
 ## Cambios de engine pendientes
 

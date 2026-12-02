@@ -1,3 +1,41 @@
+## 2026-12-02 — El perfil ya no destruye su hilo al cerrar y el tema no se re-pule dos veces (issues #36 y #37, R-6a2d8b41 y R-6d1e4a83)
+
+Corrección de un aviso crítico de Qt y mejora de rendimiento del arranque. No
+cambia el motor, el formato del paquete ni el método de compilación.
+
+- **Qué pasaba.** (1) Al cerrar la ventana con la página de perfil cargando
+  repositorios, Qt avisaba `QThread: Destroyed while thread '' is still
+  running`; el hilo llegaba sin nombre. (2) El reporte automático #37
+  (`StartupLag`) desglosa 3,03 s en «ventana», con 1,50 s en «ventana:
+  páginas».
+- **Causa raíz.** (1) `_RepositoryWorker` era hijo de `ProfilePage` y no tenía
+  nombre: al destruirse la página con la descarga en curso, Qt destruía el
+  `QThread` en marcha. (2) `restyle_themed_widgets()` reinstalaba la hoja
+  calculada aunque fuera idéntica; el arranque aplica el tema antes y después
+  de construir las páginas, así que la segunda pasada repulía todos los
+  controles para dejarlos igual.
+- **Solución.** (1) El trabajador ya no tiene padre y vive en un registro
+  global (`_LIVE_WORKERS`) hasta que termina; se borra solo. Se nombran todos
+  los hilos (`pm-repositories`, `pm-build`, `pm-dependency-checker`,
+  `pm-python-download`) para que el próximo aviso identifique al culpable.
+  (2) `restyle_themed_widgets()` compara la hoja antes de instalarla. Además,
+  la construcción de la primera página se mide en su propio tramo
+  (`ventana_pagina_inicial`) para que el próximo `StartupLag` diga si el tiempo
+  se va ahí o en los huecos.
+- **Archivos.** `lib/profile_page.py`, `lib/fluent_theme.py`,
+  `lib/dependency_manager.py`, `lib/python_portable_manager.py`,
+  `lib/blindcubeEngine/BuildThread.py`, `packagemaker.py`,
+  `tests/test_profile_page.py` y `tests/test_startup_theme_before_pages.py`.
+- **Verificación.** Nuevo caso
+  `test_repository_worker_survives_the_page_and_does_not_warn`: reproduce el
+  aviso con un trabajador lento, destruye la página y comprueba que el hilo
+  termina sin `Destroyed while thread`; falla con el código anterior.
+  `test_restyle_skips_widgets_whose_stylesheet_did_not_change` fija que una
+  hoja idéntica no se reinstala y que un cambio real sí. Suite completa: 1763
+  pasan, 1 omitida y 64 subtests; `pyflakes` y `py_compile` limpios.
+- **Reportado por.** JesusQuijada34 (issue #36, aviso automático de Qt; issue
+  #37, reporte automático `StartupLag`).
+
 ## 2026-12-02 — La app ya aplica los commits nuevos: autoactualización por git (issue #39, Q-041 vía git)
 
 Corrección de un bug de actualización más la primera etapa aplicable de Q-041

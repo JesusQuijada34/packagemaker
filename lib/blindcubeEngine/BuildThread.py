@@ -1182,6 +1182,7 @@ class BuildThread(QThread):
         preflight=True,
     ):
         super().__init__(parent)
+        self.setObjectName("pm-build")
         self.empresa = empresa
         self.nombre = nombre
         self.version = version

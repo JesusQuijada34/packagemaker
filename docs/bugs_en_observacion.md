@@ -14,7 +14,7 @@ al ciclo anterior.
 |---|---|---|---|---|
 | R-8a3c5e17 | El arranque no se veía deslizarse desde abajo: la animación se agotaba antes del primer fotograma y fundía una ventana translúcida (issue #38) | Media | ciclo 125, 2026-12-02 | `tests/test_startup_entrance_animation.py` (4 casos). Falta la confirmación visual en el equipo Windows del reporte. |
 | R-2b9e4c17 | La notificación no cabía en su ventana translúcida y Windows rechazaba cada fundido (`UpdateLayeredWindowIndirect failed`, `bugs.txt`) | Media | ciclo 121, 2026-12-01 | `tests/test_notification_window_geometry.py` (5 casos). Falta la confirmación visual en Windows y la traza del aviso `must be a top level window` del mismo registro. |
-| R-6d1e4a83 | Arranque con tirones: la fase «ventana» consumía casi todo (issues #19, #29, #30 y #33) | Alta | ciclos 102, 105, 106 y 115, 2026-12-01, commit `e8c4e19` | `tests/test_lazy_pages_startup.py` (6 casos), `tests/test_startup_theme_before_pages.py`, `tests/test_startup_i18n_performance.py`, `tests/test_session_cache.py`, `tests/test_landing_ghost_overlay.py` |
+| R-6a2d8b41 | El `QThread` de la página de perfil se destruía mientras descargaba repositorios (issue #36) | Media | ciclo 127, 2026-12-02 | `tests/test_profile_page.py::test_repository_worker_survives_the_page_and_does_not_warn`. Todos los hilos tienen nombre: si el aviso reaparece, dirá cuál. |
 | R-2c7d9f41 | El landing de login tapaba la cortina del splash y el desvanecido no se veía (issue #17) | Media | ciclo 116, 2026-12-01 | `tests/test_splash_curtain_order.py` (4 casos) |
 | R-4f9c2b71 | Arranque: la fase «fuente» enumeraba las familias seis veces y hasheaba 4 MB por resolución (issues #19, #29 y #30) | Media | ciclo 110, 2026-11-30 | `tests/test_font_startup_caching.py` (4 casos) |
 | R-2f9b7c14 | El tema claro no se aplicaba al contenido (issue #18, Q-036 A) | Alta | ciclo 101, 2026-11-30, commit `b73bb30` | `tests/test_theme_surfaces.py::test_content_surface_paints_light_and_dark`, `::test_page_text_styles_do_not_force_white_text` |
@@ -45,20 +45,7 @@ al ciclo anterior.
 > Windows** del propietario, así que el issue #10 continúa abierto y el caso no
 > debe perderse de la trazabilidad.
 
-> R-6d1e4a83 se corrigió en cuatro tramos medibles: el tema del armazón se
-> instala antes de crear las páginas (ciclo 102), la fase «idioma de la
-> interfaz» no retraduce el árbol ni compila las 2.129 plantillas (ciclo 105) y
-> el arranque construye sólo la primera página (ciclo 106: `ventana: páginas`
-> 0,131 s → 0,021 s en offscreen). El ciclo 110 añade R-4f9c2b71: la fase
-> «fuente» ya no enumera las familias seis veces ni hashea los ~4 MB de fuentes
-> en cada resolución (6 → 1 enumeraciones, 15 → 5 verificaciones por arranque).
-> El issue #33 confirma la mejora en el equipo del reporte: «interfaz lista» en
-> 3,46 s (antes 14,76 s), con `ventana` 1,45 s, `compuerta` 0,78 s, `fuente`
-> 0,54 s y `mostrar` 0,41 s. El ciclo 115 ataca dos trabajos repetidos de ese
-> desglose: `restore_cached_session()` ya no descifra la caché (PBKDF2 de
-> 120.000 iteraciones) ni reescribe `pm.data` cuando la sesión ya está en
-> `pm.data`, la caché se descifra una sola vez por proceso y el landing de
-> login ya no se construye si hay sesión cacheada (`ventana: landing` 0,19 s).
-> Medido en offscreen: ventana 0,077 s → 0,028 s y compuerta 0,0205 s →
-> 0,0001 s. Falta la confirmación del próximo `StartupLag` en el equipo del
-> reporte. Si vuelve a aparecer, se reabre con su ID.
+> R-6d1e4a83 salió de esta tabla en el ciclo 127: el reporte #37 volvió a
+> mostrar tirones (`ventana` 3,03 s, `ventana: páginas` 1,50 s), así que el caso
+> se reabrió en `bugs.md` con su ID. El detalle de los tramos anteriores sigue
+> en `CHANGELOG.md` (ciclos 102, 105, 106, 110 y 115).

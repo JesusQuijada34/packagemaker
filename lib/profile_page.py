@@ -73,6 +73,18 @@ AVATAR_SIZE = 72
 REPOSITORY_LIMIT = 12
 
 
+#: Trabajadores vivos sin padre. La página se destruye al cerrar la ventana,
+#: pero el ``QThread`` no debe morir con ella mientras descarga: Qt avisa
+#: «QThread: Destroyed while thread '' is still running» (issue #36). El
+#: registro mantiene la referencia hasta que el hilo termina y se borra solo.
+_LIVE_WORKERS: "set[_RepositoryWorker]" = set()
+
+
+def _discard_worker(worker: "_RepositoryWorker") -> None:
+    _LIVE_WORKERS.discard(worker)
+    worker.deleteLater()
+
+
 class _RepositoryWorker(QThread):
     """Descarga los repositorios fuera del hilo de la interfaz."""
 
@@ -80,7 +92,10 @@ class _RepositoryWorker(QThread):
     failed = pyqtSignal(str)
 
     def __init__(self, fetch: Callable[[], List[Dict[str, Any]]], parent=None):
-        super().__init__(parent)
+        # Sin padre: la página puede destruirse con la ventana sin arrastrar un
+        # hilo en marcha. El registro global lo conserva hasta que termina.
+        super().__init__(None)
+        self.setObjectName("pm-repositories")
         self._fetch = fetch
 
     def run(self) -> None:  # pragma: no cover - se ejercita en la ventana real
@@ -350,17 +365,19 @@ class ProfilePage(QWidget):
             return
         self.status_label.setText(tr("profile.repositories_loading"))
         set_action_bar_busy(self.action_bar, True)
-        self._worker = _RepositoryWorker(self._repositories_fetcher, self)
-        self._worker.finished_ok.connect(self._apply_repositories)
-        self._worker.failed.connect(self._apply_repositories_error)
-        self._worker.finished.connect(self._release_worker)
-        self._worker.start()
+        worker = _RepositoryWorker(self._repositories_fetcher)
+        self._worker = worker
+        _LIVE_WORKERS.add(worker)
+        worker.finished_ok.connect(self._apply_repositories)
+        worker.failed.connect(self._apply_repositories_error)
+        worker.finished.connect(self._release_worker)
+        worker.finished.connect(lambda w=worker: _discard_worker(w))
+        worker.start()
 
     def _release_worker(self) -> None:
-        worker, self._worker = self._worker, None
+        """Suelta la referencia de la página; el hilo se borra en ``_discard_worker``."""
+        self._worker = None
         set_action_bar_busy(self.action_bar, False)
-        if worker is not None:
-            worker.deleteLater()
 
     def _apply_repositories(self, repositories: List[Dict[str, Any]]) -> None:
         self._clear_repositories()

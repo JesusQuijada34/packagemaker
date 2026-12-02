@@ -384,3 +384,48 @@ def test_window_profile_page_has_no_duplicate_account_card(qt_app, isolated_stor
     finally:
         win.close()
         qt_app.processEvents()
+
+
+def test_repository_worker_survives_the_page_and_does_not_warn(qt_app, capfd):
+    """Issue #36: destruir la página con la descarga en curso no mata el hilo.
+
+    El trabajador era hijo de la página y sin nombre. Al cerrar la ventana (o
+    cambiar de página) mientras cargaba, Qt lo destruía en marcha y escribía
+    ``QThread: Destroyed while thread '' is still running``.
+    """
+    import threading
+
+    from PyQt6.QtCore import QCoreApplication, QEvent
+
+    from lib import profile_page as profile_page_module
+    from lib.github_identity import GitHubProfile
+
+    started = threading.Event()
+    release = threading.Event()
+
+    def slow_fetcher():
+        started.set()
+        release.wait(5)
+        return [{"name": "uno", "html_url": ""}]
+
+    page = _page(
+        profile_loader=lambda: GitHubProfile(login="octocat"),
+        repositories_fetcher=slow_fetcher,
+    )
+    page._profile = GitHubProfile(login="octocat")
+    page.refresh_repositories()
+    assert started.wait(5), "el trabajador no llegó a arrancar"
+    worker = page._worker
+    assert worker.objectName() == "pm-repositories"
+    assert worker.parent() is None, "el hilo no debe morir con la página"
+
+    page.deleteLater()
+    QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+    qt_app.processEvents()
+
+    release.set()
+    assert worker.wait(5000)
+    qt_app.processEvents()
+
+    assert "Destroyed while thread" not in capfd.readouterr().err
+    assert worker not in profile_page_module._LIVE_WORKERS

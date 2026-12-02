@@ -1,11 +1,11 @@
 # Confirmaciones del propietario — Influent Package Maker
 
-- **Última revisión:** 2026-12-02 (centésimo vigésimo quinto ciclo; se procesa
-  el commit `ef3d70d` del propietario, que responde **Q-041** con
-  `[X, hazlo inteligente] SÍ`. No hay más respuestas. Q-040 sigue anulada por
-  instrucción del propietario: los bugs reproducibles se publican sin
-  confirmación)
-- **Último commit de `CONFIRM.MD` procesado en este ciclo:** `ef3d70d`
+- **Última revisión:** 2026-12-02 (centésimo vigésimo séptimo ciclo; no hay
+  commits nuevos que toquen este archivo. Sigue vigente `ef3d70d`, que responde
+  **Q-041** con `[X, hazlo inteligente] SÍ`. No hay preguntas pendientes de
+  respuesta. Q-040 sigue anulada por instrucción del propietario: los bugs
+  reproducibles se publican sin confirmación)
+- **Último commit de `CONFIRM.MD` procesado:** `ef3d70d`
   (2026-12-01, autor `JesusQuijada34 <jesusquijada34.gh@gmail.com>`;
   `author.login = JesusQuijada34` verificado con la API de GitHub). El commit
   sólo toca `.gitignore` y este archivo y **aprueba Q-041** con la nota «hazlo

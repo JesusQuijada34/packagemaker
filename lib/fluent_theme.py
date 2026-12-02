@@ -420,7 +420,14 @@ def apply_widget_style(widget, factory: Callable[..., str], *args, **kwargs):
 
 
 def restyle_themed_widgets() -> None:
-    """Vuelve a aplicar los estilos dependientes del tema ya construidos."""
+    """Vuelve a aplicar los estilos dependientes del tema ya construidos.
+
+    Si la hoja calculada es idéntica a la vigente no se reinstala: Qt re-pule el
+    widget y sus hijos en cada ``setStyleSheet`` (~185 ms en ``QApplication`` y
+    ~35 ms por widget medidos en offscreen). El arranque aplica el tema antes y
+    después de construir las páginas; sin esta comprobación la segunda pasada
+    repulía todos los controles para dejarlos igual (issue #37).
+    """
     alive = []
     for ref in list(_THEME_WIDGETS):
         widget = ref()
@@ -430,7 +437,9 @@ def restyle_themed_widgets() -> None:
             factory_rec = getattr(widget, "_pm_theme_factory", None)
             if factory_rec is not None:
                 factory, args, kwargs = factory_rec
-                widget.setStyleSheet(factory(*args, **kwargs))
+                stylesheet = factory(*args, **kwargs)
+                if widget.styleSheet() != stylesheet:
+                    widget.setStyleSheet(stylesheet)
             else:
                 chain = getattr(widget, "_pm_qss_chain", None)
                 if chain:

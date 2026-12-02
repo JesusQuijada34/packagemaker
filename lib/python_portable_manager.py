@@ -89,6 +89,7 @@ class DownloadWorker(QThread):
 
     def __init__(self, url: str, destination: Path):
         super().__init__()
+        self.setObjectName("pm-python-download")
         self.url = url
         self.destination = destination
 

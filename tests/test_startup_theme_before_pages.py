@@ -44,3 +44,42 @@ def test_changing_the_display_mode_does_not_reapply_the_theme(_qt_app, monkeypat
         assert calls == [], "cambiar el modo de visualización re-pulía toda la ventana"
     finally:
         window.deleteLater()
+
+
+def test_restyle_skips_widgets_whose_stylesheet_did_not_change(_qt_app):
+    """El arranque aplica el tema dos veces; la segunda no debe re-pulir nada.
+
+    ``restyle_themed_widgets`` reinstalaba la hoja calculada aunque fuera
+    idéntica, así que la segunda pasada del tema repulía todos los controles
+    del armazón y de la primera página (issue #37).
+    """
+    from lib import fluent_theme
+
+    class Recorder:
+        def __init__(self):
+            self.sheet = ""
+            self.calls = []
+
+        def styleSheet(self):
+            return self.sheet
+
+        def setStyleSheet(self, sheet):
+            self.calls.append(sheet)
+            self.sheet = sheet
+
+    widget = Recorder()
+    fluent_theme.apply_widget_style(
+        widget,
+        lambda dark: "QWidget{color:red}" if dark else "QWidget{color:blue}",
+        True,
+    )
+    assert widget.calls == ["QWidget{color:red}"]
+
+    fluent_theme.restyle_themed_widgets()
+    assert widget.calls == ["QWidget{color:red}"], (
+        "se re-pulido un widget cuya hoja no cambió"
+    )
+
+    widget._pm_theme_factory = (lambda: "QWidget{color:green}", (), {})
+    fluent_theme.restyle_themed_widgets()
+    assert widget.calls[-1] == "QWidget{color:green}"

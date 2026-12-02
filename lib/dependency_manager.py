@@ -154,6 +154,7 @@ class DependencyChecker(QThread):
         exclude_local: bool = True,
     ):
         super().__init__()
+        self.setObjectName("pm-dependency-checker")
         self.script_path = script_path
         self.python_path = python_path or sys.executable
         self.project_dir = Path(project_dir or Path(script_path).parent)

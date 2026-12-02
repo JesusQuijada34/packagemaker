@@ -1026,6 +1026,10 @@ class PackageTodoGUI(QMainWindow):
         for index, (addon, _button) in enumerate(self._sidebar_items):
             if index == 0:
                 self._build_page(addon.id)
+                # La primera página es el único trabajo caro del arranque: se
+                # mide aparte para que el reporte `StartupLag` diga si el tiempo
+                # se va en construirla o en los huecos (issue #37).
+                self._startup_mark("ventana_pagina_inicial")
                 continue
             placeholder = QWidget()
             placeholder.setObjectName(f"PagePlaceholder_{addon.id}")
