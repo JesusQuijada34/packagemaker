@@ -1,11 +1,15 @@
 # Cola de bugs y reportes — Influent Package Maker
 
-Última actualización: 2026-12-02 (ciclo 127: **R-6a2d8b41** quedó corregido y
-pasa a `docs/bugs_en_observacion.md` —el `QThread` de la página de perfil ya no
-muere con la página y todos los hilos tienen nombre—; **R-6d1e4a83** se reabre
-con el reporte #37 (`StartupLag`, 3,03 s en «ventana») y se aplicó la primera
-mejora medible: el tema ya no se re-pule dos veces y la primera página se mide
-en su propio tramo. Del ciclo 126: **R-6b4c2e19** (issue #39) y **R-6f4a2c91**
+Última actualización: 2026-12-02 (ciclo 128: **R-7f4a2c63** quedó corregido y
+archivado —el tramo `ventana_pagina_inicial` del ciclo 127 no tenía etiqueta en
+ningún catálogo y el reporte `StartupLag` mostraba la clave cruda o su
+traducción automática—; **R-3c8e1a57** separa el desglose de «ventana» en
+armazón, primera página, páginas, barra de estado, tema, personalización,
+landing y cierre, y evita que la segunda pasada del tema re-pula las barras de
+acciones. **R-6d1e4a83** sigue a la espera del próximo `StartupLag`. Del ciclo
+127: **R-6a2d8b41** quedó corregido y pasa a `docs/bugs_en_observacion.md` —el
+`QThread` de la página de perfil ya no muere con la página y todos los hilos
+tienen nombre—. Del ciclo 126: **R-6b4c2e19** (issue #39) y **R-6f4a2c91**
 (issue #40) quedaron cerrados. Del ciclo 125: **R-5b7d9e24** (issue #35) y
 **R-4c9e2f73** (issue #34, completado por **R-7c4b1e92**) quedaron cerrados,
 igual que el arranque animado **R-8a3c5e17** (issue #38) y **R-9f3c1d58**
@@ -32,7 +36,7 @@ viven en `CONFIRM.MD`, que es la única autoridad para responderlas.
 | ID | Tipo | Prioridad | Estado |
 |---|---|---|---|
 | R-7e3a1b95 | Bug — el splash no aparece primero: la ventana se pinta antes (issue #17) | Alta | Bloqueado en parte: R-2c7d9f41 corrigió la cortina tapada por el landing; falta captura de Windows |
-| R-6d1e4a83 | Bug — arranque con tirones: «ventana» 3,03 s, «ventana: páginas» 1,50 s (issue #37) | Media | Reabierto: tema sin doble re-pulido y primera página medida aparte; falta el próximo `StartupLag` |
+| R-6d1e4a83 | Bug — arranque con tirones: «ventana» 3,03 s, «ventana: páginas» 1,50 s (issue #37) | Media | Reabierto: tema sin doble re-pulido y desglose de «ventana» en 8 tramos; falta el próximo `StartupLag` |
 | R-7c4b9e36 | Cambio de engine — método de compilación y rastreo de la 3.2.6 (issue #26) | Alta | Rastreo por fields **aplicado** (ciclo 109); el método de compilación sigue bloqueado sin la 3.2.6 |
 | R-9a4e2c83 | Cambio de engine — GitHub y CloudCube (issue #11) | Media | Aprobado Q-023; pendiente de implementación |
 | R-5f1b8d24 | Cambio de engine — updater como extensión (issue #11) | Media | Aprobado Q-024; pendiente de implementación |
@@ -123,7 +127,14 @@ web sigue pendiente.
   toca la coreografía del splash (Q-032).
 - **Solución aplicada:** ciclo 127 (2026-12-02): `lib/fluent_theme.py`
   (comparación de hoja) y `packagemaker.py` (tramo `ventana_pagina_inicial`).
-  Prueba: `tests/test_startup_theme_before_pages.py`.
+  Prueba: `tests/test_startup_theme_before_pages.py`. Ciclo 128: el desglose de
+  «ventana» se separa en `ventana_armazon`, `ventana_pagina_inicial`,
+  `ventana_paginas`, `ventana_estado`, `ventana_tema`,
+  `ventana_personalizacion`, `ventana_landing` y `ventana_cierre`, y la segunda
+  pasada del tema ya no re-pule las barras de acciones ni el título/sidebar
+  (`apply_action_bar_theme`, `apply_widget_style`, `set_qss`). El siguiente
+  `StartupLag` dirá qué tramo pesa. Pruebas:
+  `tests/test_startup_phase_labels.py` y `tests/test_action_bar_theme.py`.
 - **Commit / fecha de resolución:** — (pendiente de confirmación).
 
 ## Cambios de engine pendientes

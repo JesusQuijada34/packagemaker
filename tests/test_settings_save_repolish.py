@@ -98,6 +98,27 @@ def test_set_qss_skips_an_identical_stylesheet(qapp):
     assert widget.styleSheet() == "color: blue;"
 
 
+def test_apply_widget_style_skips_an_identical_stylesheet(qapp):
+    from lib.fluent_theme import apply_widget_style
+
+    widget = _StyleCounter()
+    widget.show()
+    qapp.processEvents()
+
+    apply_widget_style(widget, lambda dark: "color: red;" if dark else "color: blue;", True)
+    qapp.processEvents()
+    assert widget.style_changes == 1
+
+    apply_widget_style(widget, lambda dark: "color: red;" if dark else "color: blue;", True)
+    qapp.processEvents()
+    assert widget.style_changes == 1
+
+    apply_widget_style(widget, lambda dark: "color: red;" if dark else "color: blue;", False)
+    qapp.processEvents()
+    assert widget.style_changes == 2
+    assert widget.styleSheet() == "color: blue;"
+
+
 def test_set_qss_append_keeps_accumulating_and_stays_idempotent(qapp):
     from lib.fluent_theme import set_qss
 

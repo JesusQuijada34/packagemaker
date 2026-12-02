@@ -1,3 +1,43 @@
+## 2026-12-02 — Las fases nuevas del arranque se traducen y el tema no re-pule dos veces (issue #37, R-7f4a2c63 y R-3c8e1a57)
+
+Corrección de una regresión de i18n y dos mejoras medibles del arranque. No
+cambia el motor, el formato del paquete ni el método de compilación.
+
+- **Qué pasaba.** (1) El tramo `ventana_pagina_inicial`, añadido en el ciclo
+  127, no tenía entrada en `lang/*.json`: el reporte `StartupLag` mostraba la
+  clave cruda en español y una traducción automática de la clave en el resto de
+  idiomas (`startup.phase.home_page_window`), en vez de un nombre legible.
+  (2) El desglose de «ventana» no separaba el armazón de la primera página ni
+  la barra de estado, la personalización o el cierre, así que el siguiente
+  reporte no podía señalar qué parte pesaba. (3) `apply_action_bar_theme()`
+  reinstalaba la hoja de cada barra y de sus botones aunque fuera idéntica, y
+  `apply_widget_style()` hacía lo mismo; Qt re-pule el árbol en cada
+  `setStyleSheet` aunque no cambie un píxel.
+- **Causa raíz.** (1) El ciclo 127 añadió la marca de medición sin añadir sus
+  etiquetas a los catálogos ni a `tools/translations_issue.py`. (2) Sólo
+  existían marcas para páginas, tema y landing. (3) Las dos funciones de estilo
+  no comparaban la hoja vigente antes de instalarla, a diferencia de
+  `set_qss()` y `restyle_themed_widgets()`.
+- **Solución.** (1) Las cinco etiquetas nuevas (`ventana_armazon`,
+  `ventana_pagina_inicial`, `ventana_estado`, `ventana_personalizacion` y
+  `ventana_cierre`) viven en `lang/es.json`, `lang/en.json` y
+  `tools/translations_issue.py` para los 12 idiomas restantes. (2)
+  `PackageTodoGUI` mide ahora esos tramos por separado. (3)
+  `apply_action_bar_theme()` y `apply_widget_style()` omiten una hoja idéntica;
+  el título y el sidebar de la ventana usan `set_qss()` por la misma razón.
+- **Archivos.** `packagemaker.py`, `lib/fluent_theme.py`,
+  `lib/page_action_bar.py`, `tools/translations_issue.py`, `lang/*.json`,
+  `tests/test_startup_phase_labels.py`, `tests/test_action_bar_theme.py` y
+  `tests/test_settings_save_repolish.py`.
+- **Verificación.** `tests/test_startup_phase_labels.py` exige etiqueta para
+  cada fase que emite `packagemaker.py` en los 14 catálogos y comprueba que el
+  reporte en inglés diga «window: first page». El caso de la barra cuenta los
+  eventos `StyleChange`: la segunda pasada del tema ya no re-pule la barra ni
+  el botón, y un cambio real sí. `apply_widget_style()` tiene su propio caso.
+  Suite completa y `pyflakes`/`py_compile` limpios.
+- **Reportado por.** JesusQuijada34 (issue #37, reporte automático
+  `StartupLag`).
+
 ## 2026-12-02 — El perfil ya no destruye su hilo al cerrar y el tema no se re-pule dos veces (issues #36 y #37, R-6a2d8b41 y R-6d1e4a83)
 
 Corrección de un aviso crítico de Qt y mejora de rendimiento del arranque. No

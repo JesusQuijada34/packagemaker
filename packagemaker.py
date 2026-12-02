@@ -1015,6 +1015,7 @@ class PackageTodoGUI(QMainWindow):
         # páginas; lo único que depende de ellas se completa al final.
         self.last_theme_mode = system_theme_mode()
         self.apply_theme()
+        self._startup_mark("ventana_armazon")
 
         # Pages: cada addon construye la suya. Sólo la primera se crea al
         # arrancar; el resto queda en un hueco del stack y se construye la
@@ -1087,10 +1088,13 @@ class PackageTodoGUI(QMainWindow):
             except (AttributeError, RuntimeError):
                 pass
 
+        self._startup_mark("ventana_estado")
+
         # Apply Global Styles
         self.apply_theme()
         self._startup_mark("ventana_tema")
         self._apply_leviathan_and_personalization()
+        self._startup_mark("ventana_personalizacion")
         self._setup_github_landing()
         self._startup_mark("ventana_landing")
 
@@ -1112,6 +1116,7 @@ class PackageTodoGUI(QMainWindow):
         i18n.register_ui_refresh(self.apply_ui_language)
         self._start_patch_watch()
         self._install_patch_timer()
+        self._startup_mark("ventana_cierre")
 
     def __getattr__(self, name):
         """Construye la página diferida ``page_<id>`` la primera vez que se pide.
@@ -1949,7 +1954,11 @@ class PackageTodoGUI(QMainWindow):
             append=False,
         )
         if hasattr(self.titlebar, "title_lbl"):
-            self.titlebar.setStyleSheet(titlebar_chrome_stylesheet(base_bg, radius))
+            set_qss(
+                self.titlebar,
+                titlebar_chrome_stylesheet(base_bg, radius),
+                append=False,
+            )
 
     def _apply_leviathan_and_personalization(self) -> None:
         dm = get_pm_data().get_user("display_mode") or APP_CONFIG.get(
@@ -2013,9 +2022,15 @@ class PackageTodoGUI(QMainWindow):
 
         if hasattr(self.titlebar, "title_lbl"):
             self.titlebar.title_lbl.setText(self._fixed_title)
-            self.titlebar.setStyleSheet(titlebar_chrome_stylesheet(base_bg, radius))
-            self.titlebar.title_lbl.setStyleSheet(
-                titlebar_label_stylesheet(text_col)
+            set_qss(
+                self.titlebar,
+                titlebar_chrome_stylesheet(base_bg, radius),
+                append=False,
+            )
+            set_qss(
+                self.titlebar.title_lbl,
+                titlebar_label_stylesheet(text_col),
+                append=False,
             )
 
         for btn in getattr(self, "_sidebar_btn_keys", {}):
@@ -2027,10 +2042,16 @@ class PackageTodoGUI(QMainWindow):
                 if hasattr(btn, "set_accent"):
                     btn.set_accent(accent)
             else:
-                btn.setStyleSheet(sidebar_button_stylesheet(dark, accent, border_w))
+                set_qss(
+                    btn,
+                    sidebar_button_stylesheet(dark, accent, border_w),
+                    append=False,
+                )
 
         if hasattr(self, "sidebar"):
-            self.sidebar.setStyleSheet(sidebar_stylesheet(dark, accent))
+            set_qss(
+                self.sidebar, sidebar_stylesheet(dark, accent), append=False
+            )
 
         if hasattr(self, "settings_panel"):
             self.settings_panel.set_accent(accent)

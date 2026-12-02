@@ -123,9 +123,15 @@ def _button_qss(kind: str, accent: str, dark: bool) -> str:
     return secondary_button_qss(accent, dark)
 
 
+def _set_if_changed(widget, stylesheet: str) -> None:
+    """Reinstalar la misma hoja re-pule el árbol sin cambiar un píxel."""
+    if widget.styleSheet() != stylesheet:
+        widget.setStyleSheet(stylesheet)
+
+
 def _apply_button_theme(btn, accent: str, dark: bool) -> None:
     kind = getattr(btn, "_pm_action_kind", "secondary")
-    btn.setStyleSheet(_button_qss(kind, accent, dark))
+    _set_if_changed(btn, _button_qss(kind, accent, dark))
     if hasattr(btn, "set_dark"):
         try:
             btn.set_dark(dark)
@@ -153,13 +159,13 @@ def apply_theme(dark: bool, accent: str = "") -> None:
 
 
 def _apply_bar_theme(bar, accent: str, dark: bool) -> None:
-    bar.setStyleSheet(_bar_qss(dark))
+    _set_if_changed(bar, _bar_qss(dark))
     title = getattr(bar, "title_label", None)
     if title is not None:
-        title.setStyleSheet(_title_qss(dark))
+        _set_if_changed(title, _title_qss(dark))
     subtitle = getattr(bar, "subtitle_label", None)
     if subtitle is not None:
-        subtitle.setStyleSheet(_subtitle_qss(dark))
+        _set_if_changed(subtitle, _subtitle_qss(dark))
     for btn in getattr(bar, "_pm_action_buttons", ()):
         _apply_button_theme(btn, accent, dark)
 

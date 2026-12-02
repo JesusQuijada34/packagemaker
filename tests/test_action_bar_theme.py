@@ -75,3 +75,46 @@ def test_pages_built_after_the_theme_switch_are_born_styled(window):
     bar = window.page_aide._pm_action_bar
     assert tokens.LIGHT_SURFACE_HOVER in bar.styleSheet()
     assert tokens.LIGHT_TEXT in window.page_aide.bar_title.styleSheet()
+
+
+def test_reapplying_the_same_bar_theme_does_not_repolish(window, _qt_app):
+    """El arranque aplica el tema dos veces; la segunda no debe re-pulir.
+
+    ``apply_action_bar_theme`` reinstalaba las hojas de la barra y sus botones
+    aunque fueran idénticas, así que la segunda pasada del tema re-pulía el
+    árbol de cada barra sin cambiar un píxel (R-6d1e4a83).
+    """
+    from PyQt6.QtCore import QEvent, QObject
+
+    class StyleCounter(QObject):
+        def __init__(self):
+            super().__init__()
+            self.count = 0
+
+        def eventFilter(self, obj, event):
+            if event.type() == QEvent.Type.StyleChange:
+                self.count += 1
+            return False
+
+    window.page_create  # construye la página y su barra
+    bar = window.page_create._pm_action_bar
+    button = window.btn_create_action
+    _qt_app.processEvents()
+
+    pab.apply_action_bar_theme(True, "#0078D4")
+    _qt_app.processEvents()
+
+    bar_counter = StyleCounter()
+    button_counter = StyleCounter()
+    bar.installEventFilter(bar_counter)
+    button.installEventFilter(button_counter)
+
+    pab.apply_action_bar_theme(True, "#0078D4")
+    _qt_app.processEvents()
+    assert bar_counter.count == 0
+    assert button_counter.count == 0
+
+    pab.apply_action_bar_theme(False, "#0078D4")
+    _qt_app.processEvents()
+    assert bar_counter.count >= 1
+    assert button_counter.count >= 1

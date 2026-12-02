@@ -1,6 +1,6 @@
 # Confirmaciones del propietario — Influent Package Maker
 
-- **Última revisión:** 2026-12-02 (centésimo vigésimo séptimo ciclo; no hay
+- **Última revisión:** 2026-12-02 (centésimo vigésimo octavo ciclo; no hay
   commits nuevos que toquen este archivo. Sigue vigente `ef3d70d`, que responde
   **Q-041** con `[X, hazlo inteligente] SÍ`. No hay preguntas pendientes de
   respuesta. Q-040 sigue anulada por instrucción del propietario: los bugs

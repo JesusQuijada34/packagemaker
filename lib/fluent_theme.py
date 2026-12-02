@@ -413,10 +413,17 @@ def _register_theme_widget(widget) -> None:
 
 
 def apply_widget_style(widget, factory: Callable[..., str], *args, **kwargs):
-    """Aplica un constructor QSS y recuerda cómo repintarlo al cambiar tema."""
-    widget.setStyleSheet(factory(*args, **kwargs))
+    """Aplica un constructor QSS y recuerda cómo repintarlo al cambiar tema.
+
+    Si la hoja calculada es idéntica a la vigente no se reinstala: Qt re-pule el
+    widget y sus hijos en cada ``setStyleSheet`` aunque no cambie un píxel.
+    """
+    stylesheet = factory(*args, **kwargs)
     widget._pm_theme_factory = (factory, args, kwargs)
     _register_theme_widget(widget)
+    if widget.styleSheet() == stylesheet:
+        return
+    widget.setStyleSheet(stylesheet)
 
 
 def restyle_themed_widgets() -> None:
