@@ -1,6 +1,10 @@
 # Cola de bugs y reportes — Influent Package Maker
 
-Última actualización: 2026-12-02 (ciclo 132: se corrigió el **issue #46**
+Última actualización: 2026-12-02 (ciclo 133: se corrigió el **issue #47**
+—**R-4f8b2d61**—: Reportes muestra el equipo y el procesador reales en Windows
+(registro primero, PowerShell de respaldo), el desplegable de AIDE sigue el
+tema claro, los iconos del Acerca de se ven en tema claro y la descripción
+nombra BlindCube en vez de «FLARM». Del ciclo 132: se corrigió el **issue #46**
 —**R-4e7a1c93**—: el aviso de commit nuevo ya no depende del interruptor
 genérico de notificaciones y el arranque comprueba sin esperar el intervalo de
 6 h. También se registró el **issue #45** como

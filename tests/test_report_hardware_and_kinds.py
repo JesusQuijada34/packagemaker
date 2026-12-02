@@ -2,6 +2,7 @@
 """Issue #42: más categorías de reporte y datos de hardware en el entorno."""
 
 import json
+import types
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -84,3 +85,90 @@ def test_every_catalog_translates_the_hardware_labels():
         for key in keys:
             value = _nested(data, key)
             assert value and value != key, (path.name, key, value)
+
+
+def test_windows_machine_and_cpu_prefer_the_registry(monkeypatch):
+    """Issue #47: el registro evita el timeout de ``Get-CimInstance``."""
+    from lib import report_telemetry
+
+    monkeypatch.setattr(
+        report_telemetry, "sys", types.SimpleNamespace(platform="win32")
+    )
+    values = {
+        (r"HARDWARE\DESCRIPTION\System\BIOS", "SystemManufacturer"): "ACME",
+        (r"HARDWARE\DESCRIPTION\System\BIOS", "SystemProductName"): "Laptop 1",
+        (
+            r"HARDWARE\DESCRIPTION\System\CentralProcessor\0",
+            "ProcessorNameString",
+        ): "Intel Core i5",
+    }
+    monkeypatch.setattr(
+        report_telemetry,
+        "_winreg_value",
+        lambda path, name: values.get((path, name), ""),
+    )
+    called = []
+    monkeypatch.setattr(
+        report_telemetry, "_run_text", lambda *args, **kwargs: called.append(args) or ""
+    )
+
+    assert report_telemetry._machine_model() == "ACME Laptop 1"
+    assert report_telemetry._cpu_model() == "Intel Core i5"
+    assert called == [], "el registro no debe lanzar PowerShell"
+
+
+def test_windows_hardware_falls_back_to_powershell(monkeypatch):
+    from lib import report_telemetry
+
+    monkeypatch.setattr(
+        report_telemetry, "sys", types.SimpleNamespace(platform="win32")
+    )
+    monkeypatch.setattr(report_telemetry, "_winreg_value", lambda path, name: "")
+
+    def fake_run(args, timeout=4.0):
+        command = " ".join(str(part) for part in args)
+        if "Win32_ComputerSystem" in command:
+            return "ACME" if "Manufacturer" in command else "Laptop 2"
+        if "Win32_Processor" in command:
+            return "AMD Ryzen 5"
+        return ""
+
+    monkeypatch.setattr(report_telemetry, "_run_text", fake_run)
+
+    assert report_telemetry._machine_model() == "ACME Laptop 2"
+    assert report_telemetry._cpu_model() == "AMD Ryzen 5"
+
+
+def test_hardware_cache_retries_a_probe_that_returned_empty(monkeypatch):
+    from lib import report_telemetry
+
+    monkeypatch.setattr(report_telemetry, "_hardware_cache", {})
+    calls = {"cpu": 0}
+
+    def flaky_cpu():
+        calls["cpu"] += 1
+        return "CPU" if calls["cpu"] > 1 else ""
+
+    monkeypatch.setattr(report_telemetry, "_cpu_model", flaky_cpu)
+    for name in (
+        "_machine_model",
+        "_gpu_model",
+        "_total_ram_gb",
+        "_screen_resolution",
+        "_machine_id",
+    ):
+        monkeypatch.setattr(report_telemetry, name, lambda: "ok")
+
+    first = report_telemetry._hardware()
+    assert "cpu" not in first
+    second = report_telemetry._hardware()
+    assert second["cpu"] == "CPU"
+    assert calls["cpu"] == 2
+
+
+def test_about_description_names_blindcube_in_every_catalog():
+    root = Path(__file__).resolve().parents[1]
+    for path in sorted((root / "lang").glob("*.json")):
+        text = json.loads(path.read_text(encoding="utf-8"))["about"]["description"]
+        assert "FLARM" not in text, path.name
+        assert "BlindCube" in text, path.name

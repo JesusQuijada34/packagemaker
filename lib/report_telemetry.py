@@ -173,24 +173,52 @@ def _read_text(path: str) -> str:
         return ""
 
 
+def _winreg_value(path: str, name: str) -> str:
+    """Lee un valor de ``HKLM`` sin lanzar PowerShell.
+
+    ``Get-CimInstance`` puede tardar más que el tiempo de espera en equipos
+    lentos y dejaba «Equipo» y «Procesador» como desconocidos (issue #47). El
+    registro responde al instante y no necesita permisos de administrador.
+    """
+    try:
+        import winreg
+    except ImportError:
+        return ""
+    try:
+        with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, path) as key:
+            value, _ = winreg.QueryValueEx(key, name)
+        return str(value or "").strip()
+    except OSError:
+        return ""
+
+
 def _machine_model() -> str:
     if sys.platform.startswith("win"):
-        vendor = _run_text(
-            [
-                "powershell",
-                "-NoProfile",
-                "-Command",
-                "(Get-CimInstance Win32_ComputerSystem).Manufacturer",
-            ]
+        vendor = _winreg_value(
+            r"HARDWARE\DESCRIPTION\System\BIOS", "SystemManufacturer"
         )
-        model = _run_text(
-            [
-                "powershell",
-                "-NoProfile",
-                "-Command",
-                "(Get-CimInstance Win32_ComputerSystem).Model",
-            ]
+        model = _winreg_value(
+            r"HARDWARE\DESCRIPTION\System\BIOS", "SystemProductName"
         )
+        if not vendor and not model:
+            vendor = _run_text(
+                [
+                    "powershell",
+                    "-NoProfile",
+                    "-Command",
+                    "(Get-CimInstance Win32_ComputerSystem).Manufacturer",
+                ],
+                timeout=8.0,
+            )
+            model = _run_text(
+                [
+                    "powershell",
+                    "-NoProfile",
+                    "-Command",
+                    "(Get-CimInstance Win32_ComputerSystem).Model",
+                ],
+                timeout=8.0,
+            )
         return " ".join(part for part in (vendor, model) if part)
     if sys.platform == "darwin":
         return _run_text(["sysctl", "-n", "hw.model"])
@@ -201,14 +229,22 @@ def _machine_model() -> str:
 
 def _cpu_model() -> str:
     if sys.platform.startswith("win"):
-        return _run_text(
+        name = _winreg_value(
+            r"HARDWARE\DESCRIPTION\System\CentralProcessor\0",
+            "ProcessorNameString",
+        )
+        if name:
+            return name
+        name = _run_text(
             [
                 "powershell",
                 "-NoProfile",
                 "-Command",
                 "(Get-CimInstance Win32_Processor).Name",
-            ]
+            ],
+            timeout=8.0,
         )
+        return name or platform.processor()
     if sys.platform == "darwin":
         return _run_text(["sysctl", "-n", "machdep.cpu.brand_string"])
     for line in _read_text("/proc/cpuinfo").splitlines():
@@ -308,19 +344,36 @@ def _machine_id() -> str:
     return hashlib.sha256(raw.encode("utf-8", "replace")).hexdigest()[:12]
 
 
+#: Claves que rellena ``_hardware``. Una sonda que falló no se memoriza para
+#: poder reintentarla en el siguiente refresco del panel de Reportes.
+_HARDWARE_KEYS = ("machine", "cpu", "gpu", "ram_gb", "screen", "machine_id")
+
+#: Sondas que se reintentan si devuelven vacío: eran las que dependían del
+#: tiempo de espera de PowerShell. El resto se memoriza aunque falle para no
+#: repetir procesos lentos en cada refresco.
+_RETRYABLE_PROBES = {"machine", "cpu"}
+
+
 def _hardware() -> Dict[str, str]:
-    if _hardware_cache:
+    if all(key in _hardware_cache for key in _HARDWARE_KEYS):
         return _hardware_cache
-    _hardware_cache.update(
-        {
-            "machine": _machine_model(),
-            "cpu": _cpu_model(),
-            "gpu": _gpu_model(),
-            "ram_gb": _total_ram_gb(),
-            "screen": _screen_resolution(),
-            "machine_id": _machine_id(),
-        }
-    )
+    probes = {
+        "machine": _machine_model,
+        "cpu": _cpu_model,
+        "gpu": _gpu_model,
+        "ram_gb": _total_ram_gb,
+        "screen": _screen_resolution,
+        "machine_id": _machine_id,
+    }
+    for key, probe in probes.items():
+        if key in _hardware_cache:
+            continue
+        try:
+            value = probe()
+        except Exception:
+            value = ""
+        if value or key not in _RETRYABLE_PROBES:
+            _hardware_cache[key] = value
     return _hardware_cache
 
 

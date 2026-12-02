@@ -55,6 +55,7 @@ from lib.design_tokens import (
     TEXT_DIM,
     active_accent,
     checkbox_qss,
+    combo_qss,
     scrollbar_qss,
     with_alpha,
 )
@@ -209,6 +210,7 @@ class AidePage(QWidget):
         settings_layout.setSpacing(8)
 
         self.provider_combo = QComboBox()
+        apply_widget_style(self.provider_combo, combo_qss)
         self.provider_combo.addItem(_t("aide.provider_copilot"), "copilot")
         self.provider_combo.addItem(_t("aide.provider_openai"), "openai")
         index = self.provider_combo.findData(str(self._settings.get("provider")))

@@ -2072,6 +2072,9 @@ class PackageTodoGUI(QMainWindow):
         # Fija el tema antes de aplicar hojas: los constructores QSS locales y
         # las barras ya construidas lo consultan para elegir su paleta.
         set_theme_dark(dark)
+        if hasattr(self, "about_github_btn"):
+            self.about_github_btn.setIcon(get_icon("github", 18, dark=dark))
+            self.about_telegram_btn.setIcon(get_icon("telegram", 18, dark=dark))
         try:
             apply_action_bar_theme(dark, accent)
         except Exception:
@@ -3870,12 +3873,18 @@ class PackageTodoGUI(QMainWindow):
         layout.setContentsMargins(CONTENT_PADDING, CONTENT_PADDING, CONTENT_PADDING, CONTENT_PADDING)
 
         # Barra de acciones superior (estilo macOS): enlaces reales a GitHub y
-        # Telegram como botones circulares de icono (UWP).
-        self.about_github_btn = make_icon_button(get_icon("github", 18), "GitHub", 34)
+        # Telegram como botones circulares de icono (UWP). El icono usa el gris
+        # del tema; el blanco original desaparecía sobre la barra clara (#47).
+        dark = self.last_theme_mode == "dark"
+        self.about_github_btn = make_icon_button(
+            get_icon("github", 18, dark=dark), "GitHub", 34
+        )
         self.about_github_btn.clicked.connect(
             lambda: self._open_external_url("https://github.com/JesusQuijada34/packagemaker")
         )
-        self.about_telegram_btn = make_icon_button(get_icon("telegram", 18), "Telegram", 34)
+        self.about_telegram_btn = make_icon_button(
+            get_icon("telegram", 18, dark=dark), "Telegram", 34
+        )
         self.about_telegram_btn.clicked.connect(
             lambda: self._open_external_url("https://t.me/JesusDaviel34")
         )

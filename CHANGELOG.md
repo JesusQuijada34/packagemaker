@@ -1,3 +1,36 @@
+## 2026-12-02 — Reportes, AIDE y Acerca de en tema claro (issue #47)
+
+Corrección de cuatro fallos reportados desde la aplicación. No cambia el
+motor, el formato del paquete ni el método de compilación.
+
+- **Qué pasaba.** La tabla de especificaciones de Reportes mostraba «Equipo» y
+  «Procesador» como «desconocida»; el desplegable de AIDE tenía las opciones
+  con fondo oscuro en tema claro; los iconos del Acerca de no se veían en tema
+  claro; y el Acerca de decía «FLARM» aunque el motor actual es BlindCube.
+- **Causa raíz.** (1) Las sondas de hardware de Windows usaban
+  `Get-CimInstance` con 4 s de espera; en equipos lentos la primera llamada no
+  terminaba y `_hardware_cache` guardaba el vacío para toda la sesión. (2) El
+  `QComboBox` del panel de AIDE no recibía el QSS del sistema. (3) Los botones
+  de GitHub y Telegram se creaban con `get_icon(..., dark=None)`, que conserva
+  el blanco del SVG. (4) La descripción del Acerca de seguía nombrando el motor
+  antiguo.
+- **Solución.** Las sondas leen primero el registro de Windows (fabricante,
+  modelo y nombre de la CPU), que responde al instante, y sólo si falla usan
+  PowerShell con 8 s; las sondas que devuelven vacío ya no se memorizan y se
+  reintentan en el siguiente refresco. El desplegable de AIDE aplica
+  `combo_qss`, igual que Reportes. Los iconos sociales usan el gris del tema y
+  se repintan al cambiar de tema. La descripción nombra BlindCube en los 14
+  catálogos y en `tools/translations_curated.py`.
+- **Archivos.** `lib/report_telemetry.py`, `lib/aide_page.py`,
+  `packagemaker.py`, los 14 `lang/*.json`, `tools/translations_curated.py`,
+  `tests/test_report_hardware_and_kinds.py`,
+  `tests/test_aide_settings_card.py` y `tests/test_about_page_theme.py`.
+- **Verificación.** Seis pruebas nuevas: registro primero, respaldo de
+  PowerShell, reintento de una sonda vacía, desplegable claro de AIDE, iconos
+  sociales grises y BlindCube en todos los catálogos. Suite completa (1808
+  pasan, 1 omitida, 64 subtests) y `pyflakes` limpios.
+- **Reportado por.** JesusQuijada34 (issue #47, reporte desde la aplicación).
+
 ## 2026-12-02 — Modo en vivo para el updater, la creación y la compilación (issue #43)
 
 Mejora de interfaz y del updater. No cambia el motor, el formato del paquete ni

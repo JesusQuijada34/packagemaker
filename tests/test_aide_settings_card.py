@@ -174,3 +174,22 @@ def test_retranslate_keeps_the_aide_card_in_the_new_language(window):
     finally:
         i18n.i18n.load_translation("es")
         panel.retranslate()
+
+
+def test_provider_combo_popup_uses_the_light_surface(qt_app, isolated_store):
+    """Issue #47: el desplegable de AIDE debe seguir el tema claro."""
+    from lib.aide_page import AidePage
+    from lib.design_tokens import LIGHT_SURFACE, set_theme_dark, theme_is_dark
+
+    original = theme_is_dark()
+    set_theme_dark(False)
+    try:
+        page = AidePage()
+        try:
+            qss = page.provider_combo.styleSheet()
+            assert "QComboBox QAbstractItemView" in qss
+            assert LIGHT_SURFACE.lower() in qss.lower()
+        finally:
+            page.deleteLater()
+    finally:
+        set_theme_dark(original)
