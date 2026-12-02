@@ -241,3 +241,23 @@ Repo: `https://github.com/JesusQuijada34/packagemaker.git`, rama de trabajo `mai
   pulsación → doble clic → pulsación: no devuelvas el `toggle_maximize()`
   inmediato ni quites la cancelación, o reaparece el maximizado intermedio
   antes de la pantalla completa.
+
+## Skills de agente
+
+Las skills viven en `.agents/skills/` y se cargan automáticamente:
+
+- `detective` — causa raíz.
+- `ceo` — priorización.
+- `owner-proxy` — criterio y autoaprobación delegada.
+- `package-lifecycle` — crear, desarrollar, editar, compilar y probar proyectos/paquetes.
+- `compiler` — FlatCube/BlindCube y backends.
+- `testing` — suite, offscreen, pyflakes.
+- `debugging` — solución de problemas.
+- `release` — versión, ambos formatos, tag.
+- `i18n` — traducciones.
+- `ui-theme` — tokens, QSS y temas.
+- `cli` — CLI headless.
+- `repo-maintenance` — `bugs.md`, `CHANGELOG.md`, `CONFIRM.MD` y ciclo pull/push/revisión.
+
+Úsalas antes de crear, editar, compilar, probar, depurar, publicar o mantener el
+repositorio.
