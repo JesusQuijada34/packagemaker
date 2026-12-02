@@ -3128,6 +3128,12 @@ class PackageTodoGUI(QMainWindow):
             outer, tr("sidebar.config"), buttons=(self.config_confirm_btn,)
         )
         self.config_action_bar.layout().insertWidget(0, self.config_back_btn)
+        # El botón de retroceso no llega por ``buttons=``: se registra a mano
+        # para que el cambio de tema también repinte su QSS y su hover.
+        self.config_action_bar._pm_action_buttons = (
+            self.config_back_btn,
+            self.config_confirm_btn,
+        )
 
         store = get_pm_data()
         user = {k: store.get_user(k) for k in (

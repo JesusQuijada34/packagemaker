@@ -1,3 +1,41 @@
+## 2026-12-02 — El hover del botón de retroceso respeta el tema y los combos usan chevron propio (issue #41, R-8b2f4d16 y R-3e9a7c52)
+
+Corrección de dos bugs de interfaz reportados desde la aplicación. No cambia el
+motor, el formato del paquete ni el método de compilación.
+
+- **Qué pasaba.** (1) En tema claro, al pasar el ratón por el botón «‹
+  Configuración» de una tarjeta de Configuración, la cápsula se teñía de gris
+  casi negro y parecía que la página se apagaba. (2) Los desplegables mostraban
+  la flecha nativa de Win32 en lugar del chevron del sistema de diseño; el
+  ejemplo reportado era Reportes → Nuevo Reporte → «Error de la aplicación».
+- **Causa raíz.** (1) `HOVER_COLORS['secondary']` es el token oscuro
+  `SURFACE_HOVER` (`#3A3A3C`) y `make_action_button()` lo usaba también en tema
+  claro, así que la animación iba de blanco a gris oscuro. (2) El
+  `QComboBox::down-arrow` de `source/qss/qcombobox.qss` intentaba dibujar un
+  triángulo con bordes CSS transparentes, truco que Qt no rasteriza: al fijar
+  `image: none`, el estilo caía en la flecha nativa del sistema. Además, el
+  combo de Reportes aplicaba `input_qss` en vez de `combo_qss`.
+- **Solución.** `lib/page_action_bar.py` calcula el resalte con
+  `hover_color(kind, dark)` (`LIGHT_SURFACE_HOVER` en claro, `SURFACE_HOVER` en
+  oscuro) y actualiza el destino de la animación al cambiar de tema. El botón de
+  retroceso se registra en `_pm_action_buttons` para que el cambio de tema
+  también lo repinte. `source/qss/qcombobox.qss` usa ahora
+  `image: url("__ARROW_ICON__")`; `combo_arrow_icon()` elige entre
+  `assets/icons/chevron-down-light.svg` y `chevron-down-dark.svg`, y la regla se
+  añade a la hoja global, a `applyget`, a `conf_field_stylesheet` y a
+  `combo_qss`, de modo que todos los combos heredan el chevron. El combo de
+  Reportes pasa a `combo_qss`.
+- **Archivos.** `lib/page_action_bar.py`, `lib/design_tokens.py`,
+  `lib/fluent_theme.py`, `lib/report_page.py`, `packagemaker.py`,
+  `source/qss/qcombobox.qss`, `assets/icons/chevron-down-light.svg`,
+  `assets/icons/chevron-down-dark.svg`, `tests/test_hover_and_tokens.py` y
+  `tests/test_qss_loader.py`.
+- **Verificación.** Dos pruebas nuevas: el resalte secundario en claro no usa
+  `#3A3A3C` y cambia con el tema; el QSS del combo referencia el SVG de cada
+  tema y no deja `image: none`. Suite completa (1785 pasan, 1 omitida, 64
+  subtests) y `pyflakes`/`py_compile` limpios.
+- **Reportado por.** JesusQuijada34 (issue #41, reporte desde la aplicación).
+
 ## 2026-12-02 — PushBox sustituye al diálogo iOS en las tareas largas (Q-012/F-005) y el diálogo cierra sin abortar Qt (R-6f2b9d41)
 
 Mejora aprobada en Q-012. No cambia el motor, el formato del paquete ni el

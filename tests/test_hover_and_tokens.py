@@ -77,6 +77,34 @@ class HoverWidgetTests(unittest.TestCase):
             self.assertIsNotNone(getattr(btn, "_hover_fade", None))
         self.assertIsNotNone(getattr(make_icon_button(None), "_hover_fade", None))
 
+    def test_secondary_hover_follows_theme(self):
+        """R-8b2f4d16: en claro el resalte no puede ser el gris oscuro."""
+        if importlib.util.find_spec("PyQt6.QtWidgets") is None:
+            self.skipTest("PyQt6 no disponible")
+        _ensure_app()
+        from lib import design_tokens as tokens
+        from lib.page_action_bar import (
+            _apply_button_theme,
+            hover_color,
+            make_action_button,
+        )
+
+        previous = tokens.theme_is_dark()
+        try:
+            tokens.set_theme_dark(False)
+            self.assertEqual(hover_color("secondary", False), tokens.LIGHT_SURFACE_HOVER)
+            btn = make_action_button("‹ Configuración", "secondary")
+            btn._hover_fade._set_progress(1.0)
+            light_qss = btn.styleSheet().lower().replace(" ", "")
+            self.assertNotIn("3a3a3c", light_qss)
+            self.assertIn("242,242,247", light_qss)
+
+            # El cambio de tema también actualiza el destino de la animación.
+            _apply_button_theme(btn, tokens.ACCENT, True)
+            self.assertEqual(btn._hover_fade._hover_color, tokens.SURFACE_HOVER)
+        finally:
+            tokens.set_theme_dark(previous)
+
     def test_sidebar_item_hover_does_not_repolish(self):
         """Regresión del parpadeo azul/gris: el resalte se pinta, no se
         reescribe la hoja de estilo en cada fotograma (cada ``setStyleSheet``

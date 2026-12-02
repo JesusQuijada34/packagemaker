@@ -56,6 +56,7 @@ from lib.design_tokens import (
     TEXT_SOFT,
     WARNING,
     card_qss,
+    combo_qss,
     input_qss,
     scrollbar_qss,
     secondary_button_qss,
@@ -293,7 +294,7 @@ class ReportPage(QWidget):
         card, layout = self._card("report.form_title", "report.form_hint")
 
         self.kind_combo = QComboBox()
-        apply_widget_style(self.kind_combo, input_qss)
+        apply_widget_style(self.kind_combo, combo_qss)
         self._kind_labels = [
             tr("report.kind.bug"),
             tr("report.kind.crash"),

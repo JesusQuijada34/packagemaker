@@ -20,6 +20,8 @@ from pathlib import Path
 
 from lib import qss_loader
 
+_ASSETS_DIR = Path(__file__).resolve().parent.parent / "assets"
+
 # --------------------------------------------------------------------------- #
 # Paleta
 # --------------------------------------------------------------------------- #
@@ -113,6 +115,13 @@ def theme_is_dark() -> bool:
 
 def _resolve_dark(dark: "bool | None") -> bool:
     return _THEME_DARK if dark is None else bool(dark)
+
+
+def combo_arrow_icon(dark: "bool | None" = None) -> str:
+    """Ruta del chevron del combo para el tema dado (SVG con el color dentro)."""
+    name = "chevron-down-dark.svg" if _resolve_dark(dark) else "chevron-down-light.svg"
+    return str((_ASSETS_DIR / "icons" / name).resolve()).replace("\\", "/")
+
 
 DANGER = "#FF453A"
 DANGER_SOFT = "rgba(255, 69, 58, 0.16)"
@@ -323,6 +332,7 @@ def combo_qss(accent: str = ACCENT, dark: "bool | None" = None) -> str:
         CONTROL_RADIUS=CONTROL_RADIUS,
         TEXT=TEXT if dark else LIGHT_TEXT,
         TEXT_MUTED=TEXT_MUTED if dark else LIGHT_TEXT_MUTED,
+        ARROW_ICON=combo_arrow_icon(dark),
         ACCENT=accent,
     )
 
@@ -414,9 +424,6 @@ def destructive_button_qss() -> str:
         CONTROL_RADIUS=CONTROL_RADIUS,
         FONT_STACK=FONT_STACK,
     )
-
-
-_ASSETS_DIR = Path(__file__).resolve().parent.parent / "assets"
 
 
 def checkbox_qss(

@@ -75,6 +75,21 @@ def test_radio_indicator_defines_normal_hover_and_pressed_states():
     assert "__" not in qss
 
 
+def test_combo_arrow_uses_theme_svg():
+    """R-3e9a7c52: el chevron del combo es una imagen propia, no la nativa."""
+    from lib import design_tokens as tokens
+
+    light = tokens.combo_qss(dark=False)
+    dark = tokens.combo_qss(dark=True)
+
+    assert "image: none" not in light
+    assert "image: none" not in dark
+    assert "image: url(" in light and "image: url(" in dark
+    assert "chevron-down-light.svg" in light.replace("\\", "/")
+    assert "chevron-down-dark.svg" in dark.replace("\\", "/")
+    assert tokens.combo_arrow_icon(False) != tokens.combo_arrow_icon(True)
+
+
 def test_render_resolves_markers_without_touching_css_braces():
     from lib import qss_loader
 

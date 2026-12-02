@@ -67,6 +67,19 @@ HOVER_COLORS = {
     "destructive": "rgba(255, 69, 58, 0.28)",
 }
 
+
+def hover_color(kind: str, dark: "bool | None" = None) -> str:
+    """Resalte coherente con el tema: el gris oscuro sólo sirve en oscuro.
+
+    ``HOVER_COLORS['secondary']`` es un token oscuro; usarlo en tema claro
+    teñía el botón de gris casi negro y parecía que la página se apagaba.
+    """
+    if kind == "secondary":
+        dark = theme_is_dark() if dark is None else bool(dark)
+        return SURFACE_HOVER if dark else LIGHT_SURFACE_HOVER
+    return HOVER_COLORS.get(kind, SURFACE_HOVER)
+
+
 # Geometría de la barra. Los botones van en la parte superior de cada página,
 # con la misma altura y radios en todas (ver tests/test_page_action_bar.py).
 BAR_HEIGHT = 48
@@ -132,6 +145,9 @@ def _set_if_changed(widget, stylesheet: str) -> None:
 def _apply_button_theme(btn, accent: str, dark: bool) -> None:
     kind = getattr(btn, "_pm_action_kind", "secondary")
     _set_if_changed(btn, _button_qss(kind, accent, dark))
+    fade = getattr(btn, "_hover_fade", None)
+    if fade is not None:
+        fade.set_hover_color(hover_color(kind, dark))
     if hasattr(btn, "set_dark"):
         try:
             btn.set_dark(dark)
@@ -182,13 +198,14 @@ def make_action_button(text: str, kind: str = "primary", icon=None) -> "QPushBut
     btn.setFixedHeight(BUTTON_HEIGHT)
     btn.setMinimumWidth(BUTTON_MIN_WIDTH)
     btn._pm_action_kind = kind if kind in ("primary", "secondary", "destructive") else "secondary"
-    btn.setStyleSheet(_button_qss(btn._pm_action_kind, ACCENT_COLOR, theme_is_dark()))
+    dark = theme_is_dark()
+    btn.setStyleSheet(_button_qss(btn._pm_action_kind, ACCENT_COLOR, dark))
     if icon is not None:
         try:
             btn.setIcon(icon)
         except Exception:
             pass
-    enable_hover_fade(btn, HOVER_COLORS.get(kind, SURFACE_HOVER))
+    enable_hover_fade(btn, hover_color(btn._pm_action_kind, dark))
     return btn
 
 

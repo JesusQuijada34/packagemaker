@@ -48,6 +48,7 @@ from lib.design_tokens import (
     WINDOW_RADIUS,
     accent_states,
     checkbox_qss,
+    combo_arrow_icon,
     with_alpha,
     destructive_button_qss,
     input_qss,
@@ -714,11 +715,13 @@ def application_stylesheet(dark: bool = True, accent: str = ACCENT) -> str:
         "PILL_RADIUS": PILL_RADIUS,
         "INPUT_MIN_HEIGHT": INPUT_HEIGHT - 2,
         "BUTTON_HEIGHT": BUTTON_HEIGHT,
+        "ARROW_ICON": combo_arrow_icon(dark),
     }
     return "\n".join(
         [
             qss_loader.qss("qwidget", role="base", **common),
             qss_loader.qss("qlineedit", role="base", **common),
+            qss_loader.qss("qcombobox", role="component", **common),
             qss_loader.qss("qpushbutton", role="base", **common),
             qss_loader.qss("qwidget", role="landing", **common),
             qss_loader.qss("qframe", role="landing", **common),
@@ -882,6 +885,7 @@ def conf_field_stylesheet(readonly=False, dark: Optional[bool] = None):
         "INPUT_PADDING": INPUT_PADDING,
         "INPUT_MIN_HEIGHT": INPUT_HEIGHT - 2,
         "ACCENT": ACCENT,
+        "ARROW_ICON": combo_arrow_icon(dark),
     }
     fields = qss_loader.qss(
         "qlineedit", role="readonly" if readonly else "field", **values
@@ -1029,6 +1033,7 @@ def applyget(accent: str, dark: bool = True) -> str:
         "INPUT_MIN_HEIGHT": INPUT_HEIGHT - 2,
         "BUTTON_HEIGHT": BUTTON_HEIGHT,
         "TEXT_DIM": TEXT_DIM,
+        "ARROW_ICON": combo_arrow_icon(dark),
     }
     parts = [
         qss_loader.qss("qwidget", role="root", **values),
