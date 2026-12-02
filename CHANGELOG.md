@@ -18,6 +18,16 @@ formato del paquete ni el método de compilación.
   completa en verde (1744 passed, 1 skipped) y `pyflakes`/`py_compile` limpios.
 - **Reportado por.** JesusQuijada34 (issue #40, reporte automático desde la aplicación).
 
+## 2026-12-02 — autoaprobación total, skills de agente y README
+
+- El propietario delegó la aprobación total al bot `owner-proxy`: puede aprobar
+  cualquier cambio del proyecto, incluidos los de engine, si cumple las
+  restricciones duras y lo registra en `CHANGELOG.md`/`CONFIRM.MD`.
+- Nuevas skills: `package-lifecycle`, `compiler`, `testing`, `debugging`,
+  `release`, `i18n`, `ui-theme`, `cli` y `repo-maintenance`.
+- README reescrito con inicio rápido, CLI, compilación FlatCube/BlindCube,
+  pruebas, estructura, skills, solución de problemas y licencia.
+
 ## 2026-12-02 — El tema claro deja de pintar campos y barras en oscuro (issue #34, R-7c4b1e92)
 
 Corrección de tema (UI). No cambia el motor, el formato del paquete ni el método
