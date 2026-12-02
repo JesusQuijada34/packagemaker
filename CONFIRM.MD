@@ -1,10 +1,10 @@
 # Confirmaciones del propietario — Influent Package Maker
 
-- **Última revisión:** 2026-12-02 (centésimo trigésimo ciclo; no hay
+- **Última revisión:** 2026-12-02 (centésimo trigésimo cuarto ciclo; no hay
   commits nuevos del propietario que toquen este archivo. Sigue vigente
   `ef3d70d`, que responde **Q-041** con `[X, hazlo inteligente] SÍ`. Queda
   registrada **Q-042** (issue #45: migrar los controles y sus QSS a Leviathan),
-  pendiente de respuesta. **Q-012 quedó completa** en este ciclo y
+  pendiente de respuesta. **Q-012 quedó completa** en el ciclo 130 y
   pasa al Historial. Q-040 sigue anulada por instrucción del propietario: los
   bugs reproducibles se publican sin confirmación)
 - **Último commit de `CONFIRM.MD` procesado:** `ef3d70d`
