@@ -1024,7 +1024,8 @@
       "verificacion": "проверка",
       "compuerta": "заслонка",
       "show": "показ",
-      "splash_visible": "splash виден"
+      "splash_visible": "splash виден",
+      "notificaciones": "notifications"
     }
   },
   "sysinfo": {

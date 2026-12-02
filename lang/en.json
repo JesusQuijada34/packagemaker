@@ -1024,7 +1024,8 @@
       "verificacion": "verification",
       "compuerta": "gate",
       "show": "show",
-      "splash_visible": "splash visible"
+      "splash_visible": "splash visible",
+      "notificaciones": "notifications"
     }
   },
   "sysinfo": {

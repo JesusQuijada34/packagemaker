@@ -1024,7 +1024,8 @@
       "verificacion": "验证",
       "compuerta": "闸门",
       "show": "显示",
-      "splash_visible": "启动画面可见"
+      "splash_visible": "启动画面可见",
+      "notificaciones": "notifications"
     }
   },
   "sysinfo": {

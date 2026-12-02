@@ -1024,7 +1024,8 @@
       "verificacion": "検証",
       "compuerta": "ゲート",
       "show": "表示",
-      "splash_visible": "スプラッシュ表示"
+      "splash_visible": "スプラッシュ表示",
+      "notificaciones": "notifications"
     }
   },
   "sysinfo": {

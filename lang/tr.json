@@ -1024,7 +1024,8 @@
       "verificacion": "doğrulama",
       "compuerta": "kapı",
       "show": "gösterim",
-      "splash_visible": "splash görünür"
+      "splash_visible": "splash görünür",
+      "notificaciones": "notifications"
     }
   },
   "sysinfo": {

@@ -1024,7 +1024,8 @@
       "verificacion": "Prüfung",
       "compuerta": "Sperre",
       "show": "Anzeige",
-      "splash_visible": "Splash sichtbar"
+      "splash_visible": "Splash sichtbar",
+      "notificaciones": "notifications"
     }
   },
   "sysinfo": {
