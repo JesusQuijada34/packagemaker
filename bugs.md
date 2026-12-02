@@ -1,6 +1,9 @@
 # Cola de bugs y reportes — Influent Package Maker
 
-Última actualización: 2026-12-02 (ciclo 131: el issue #41 quedó corregido y
+Última actualización: 2026-12-02 (ciclo 132: se registró el **issue #45** como
+**Q-042**, un cambio de engine para migrar los controles y sus QSS a Leviathan y
+añadir `actionbar`, `flexsidebar` y `btable`; queda en cola tras las issues
+abiertas, como pidió el propietario, y no se implementa en este ciclo. Del ciclo 131: el issue #41 quedó corregido y
 archivado —**R-8b2f4d16** y **R-3e9a7c52**—; en tema claro el hover del botón de
 retroceso ya no se oscurece y todos los desplegables usan el chevron propio del
 sistema de diseño. Del ciclo 130: **Q-012/F-005 queda completa** —PushBox ya es una preferencia de «Aspecto» y sustituye al diálogo iOS en la creación de proyectos, sin bloquear la ventana—; al probarla se reprodujo y corrigió **R-6f2b9d41**, el cierre del diálogo iOS con el desenfoque de `leviathan_ui` abortaba Qt por un filtro de eventos huérfano. En el ciclo 129, la barra marquee de las
@@ -162,6 +165,7 @@ bloque `Q-xxx` de `CONFIRM.MD`; aquí queda el índice.
 | 20 | Q-028 (R-9c3f5a28) | Librería de paneles y pestañas verticales | Aprobado; pendiente | alto |
 | 23 | Q-031 (R-3b7e2d94) | Addons empaquetados en `lib/addons/` y addons DLL | Aprobado; pendiente | alto |
 | 24 | Q-037 (R-7c4b9e36) | Portar el método de compilación y rastreo de la 3.2.6 | Rastreo por fields **aplicado** (ciclo 109, commits `52c97d1` y `ce18b7a`); el método de compilación sigue bloqueado sin la 3.2.6 | alto |
+| 25 | Q-042 (issue #45) | Migrar todos los controles y sus QSS a Leviathan y añadir `actionbar`, `flexsidebar`, `btable` | Registrado el 2026-12-02; **pendiente de respuesta**, en cola tras las issues abiertas | alto |
 
 
 ## Estado del release

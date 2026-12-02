@@ -2,8 +2,9 @@
 
 - **Última revisión:** 2026-12-02 (centésimo trigésimo ciclo; no hay
   commits nuevos del propietario que toquen este archivo. Sigue vigente
-  `ef3d70d`, que responde **Q-041** con `[X, hazlo inteligente] SÍ`. No hay
-  preguntas pendientes de respuesta. **Q-012 quedó completa** en este ciclo y
+  `ef3d70d`, que responde **Q-041** con `[X, hazlo inteligente] SÍ`. Queda
+  registrada **Q-042** (issue #45: migrar los controles y sus QSS a Leviathan),
+  pendiente de respuesta. **Q-012 quedó completa** en este ciclo y
   pasa al Historial. Q-040 sigue anulada por instrucción del propietario: los
   bugs reproducibles se publican sin confirmación)
 - **Último commit de `CONFIRM.MD` procesado:** `ef3d70d`
@@ -16,7 +17,9 @@
   110), `f9117a9` y `629beaf` (ciclos 104 y 99), `f64c65f` (ciclo 97) y
   `0addecb` (2026-11-26, `JesusQuijada34`), que marcó Q-032 y ya está aplicada.
 - **Aprobadores:** JesusQuijada34 (GitHub `JesusQuijada34`) y el bot `owner-proxy` con **autoaprobación total delegada** (`[x] AUTO (owner-proxy)` + `[auto-owner-proxy]`).
-- **Estado:** **0 preguntas pendientes de respuesta**. Q-041 quedó aprobada el
+- **Estado:** **1 pregunta pendiente de respuesta** (Q-042, issue #45: migrar
+  los controles y sus QSS a Leviathan; es cambio de engine, se implementará por
+  fases tras la cola de issues abiertas, como pidió el propietario). Q-041 quedó aprobada el
   2026-12-02 (commit `ef3d70d`, «hazlo inteligente») y pasa al backlog de
   cambios de engine pendientes de implementación. Queda 1
   aprobación a medias por implementar (Q-037 —el rastreo de proyectos basado en
@@ -322,6 +325,45 @@ El propietario delegó la aprobación total al bot `owner-proxy` el 2026-12-02. 
   ahora», con `fetch` y `merge --ff-only`, reversión y modo medido
   respetado). Falta la vía «portal web», que exige verificación de
   integridad y reversión propias.
+
+### Q-042 — Migrar todos los controles y sus QSS al motor Leviathan (issue #45)
+- **Tipo:** cambio de engine
+- **Fecha:** 2026-12-02
+- **Qué se propone:** que el motor **Leviathan** dibuje los controles y objetos,
+  con sus QSS, y añadir nuevos controles reutilizables —`actionbar`,
+  `flexsidebar`, `btable` («button table»), etc.— para reducir las líneas de
+  construcción de interfaz en `packagemaker.py`. Es una **ampliación de Q-025**
+  (completar Leviathan y el action bar como control) y **Q-028** (librería de
+  paneles y pestañas verticales), que ya están aprobadas.
+- **Comportamiento actual:** `lib/leviathan_ui/` sólo cubre splash, titlebar,
+  wipe/lights, diálogos, barra de progreso, scripting, depuración y táctil. Los
+  controles generales (`QLineEdit`, `QComboBox`, `QPushButton`, tablas, sidebar y
+  barras de acción) se crean y estilan a mano en `packagemaker.py`,
+  `lib/page_action_bar.py`, `lib/SidebarItem.py`, `lib/design_tokens.py` y
+  `source/qss/*.qss`. En Leviathan **no existen** `actionbar`, `flexsidebar` ni
+  `btable`.
+- **Comportamiento solicitado:** Leviathan expone controles con su QSS resuelto
+  desde los tokens y las plantillas, y PackageMaker los instancia en lugar de
+  construir cada widget a mano; se añaden `actionbar`, `flexsidebar` y `btable`
+  como controles del motor.
+- **Archivos/componentes afectados:** `lib/leviathan_ui/`,
+  `lib/leviathan_bridge.py`, `lib/design_tokens.py`, `lib/qss_loader.py`,
+  `source/qss/*.qss`, `lib/page_action_bar.py`, `lib/SidebarItem.py`,
+  `packagemaker.py`, `lib/fluent_theme.py` y `tests/`.
+- **Riesgo y efectos secundarios:** alto. Reescribe la construcción de toda la
+  interfaz y su sistema de estilos, con riesgo de regresiones visuales y de
+  comportamiento y de romper el respaldo sin `leviathan_ui` (CI/Linux). Debe
+  hacerse **con compatibilidad**, con respaldo no-op, en fases, y sin cambiar la
+  ley de nombres, el formato `.iflapp` ni el contenido de los paquetes.
+- **Plan por fases propuesto:** (1) `actionbar` como control de Leviathan con el
+  respaldo actual; (2) `flexsidebar`; (3) `btable`; (4) migración de los
+  controles base y sus QSS. Cada fase con pruebas propias y sin romper el
+  respaldo.
+- **Respuesta del propietario (JesusQuijada34):** `[ ] SÍ`  `[ ] NO`
+- **Estado:** registrada el 2026-12-02 desde el issue #45 (`suggestion`). El
+  propietario pidió hacerla **después de terminar todas las issues**, así que
+  queda en cola y **no se implementa en este ciclo**; al ser un cambio de engine
+  que no se puede probar entero de una vez, no se autoaprueba (sección 21).
 
 ---
 
