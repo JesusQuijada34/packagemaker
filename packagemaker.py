@@ -533,6 +533,9 @@ IPM_ICON_PATH = _PLATFORM_INFO.icon_path
 # Fondo difuminado del landing de acceso.
 LOGIN_BACKGROUND = os.path.join("assets", "login.jpg")
 DEFAULT_FOLDERS = "app,assets,config,docs,source,lib"
+# Deslizamiento de entrada del arranque (issue #38). La ventana se coloca un
+# poco por debajo del centro y sube hasta su posición final.
+STARTUP_SLIDE_MS = 800
 CONFIG_DIR = os.path.join(os.getcwd(), "config")
 CONFIG_FILE = os.path.join(CONFIG_DIR, "settings.json")
 DEFAULT_CONFIG = {
@@ -1084,8 +1087,11 @@ class PackageTodoGUI(QMainWindow):
         if self.compact_mode or self.shell_mode:
             self.enterCompactShellMode()
 
-        # Startup Animation
-        self.animate_startup()
+        # Arranque animado (issue #38): aquí sólo se prepara la geometría; el
+        # deslizamiento lo reproduce ``main`` con la ventana y el splash ya
+        # mostrados. Lanzarlo durante la construcción podía agotar la animación
+        # antes del primer fotograma visible.
+        self.prepare_startup_animation()
 
         # Initial description
         self.update_sidebar_description(0)
@@ -1423,37 +1429,46 @@ class PackageTodoGUI(QMainWindow):
                 self._raise_splash_over_landing()
         return super().eventFilter(obj, event)
 
-    def animate_startup(self, instant=False):
-        """Revela la ventana con opacidad y un deslizamiento suave desde abajo.
+    def prepare_startup_animation(self) -> None:
+        """Coloca la ventana por debajo del centro antes del primer fotograma.
 
-        Se animan dos propiedades a la vez (``windowOpacity`` y ``pos``) para
-        que la apertura no sea un simple fundido: la ventana entra desplazándose
-        desde la parte inferior hasta su posición centrada. Maximizada o con
-        geometría gestionada por el WM, ``pos`` se ignora silenciosamente.
+        La opacidad se deja intacta: animar ``windowOpacity`` sobre una ventana
+        translúcida es el camino que da tirones en Windows. La entrada es un
+        deslizamiento de ``pos``, que no toca la composición por capas.
         """
-        screen_geo = QApplication.primaryScreen().geometry()
+        screen = QApplication.primaryScreen()
+        if screen is None:
+            self._startup_target_pos = None
+            return
+        screen_geo = screen.geometry()
         x = (screen_geo.width() - self.width()) // 2
         y = (screen_geo.height() - self.height()) // 2
-
-        if instant:
-            self.move(x, y)
-            self.setWindowOpacity(1.0)
-            return
-
+        self._startup_target_pos = QPoint(x, y)
         offset = max(24, int(screen_geo.height() * 0.04))
         self.move(x, y + offset)
-        self.setWindowOpacity(0.0)
+        self.setWindowOpacity(1.0)
+
+    def start_startup_animation(self) -> None:
+        """Desliza la ventana desde abajo hasta su posición centrada.
+
+        Se invoca desde ``main`` después de mostrar la ventana y el splash: así
+        el primer fotograma ya está pintado en el punto de partida y el
+        movimiento se ve completo, en vez de consumirse durante la construcción.
+        """
+        target = getattr(self, "_startup_target_pos", None)
+        if target is None:
+            return
+        self._startup_target_pos = None
+        start = self.pos()
+        if start == target:
+            return
         try:
             animate_property(
-                self, "windowOpacity", 0.0, 1.0, 800, QEasingCurve.Type.OutExpo
-            )
-            animate_property(
-                self, "pos", self.pos(), QPoint(x, y), 800, QEasingCurve.Type.OutExpo
+                self, "pos", start, target, STARTUP_SLIDE_MS, QEasingCurve.Type.OutExpo
             )
         except Exception:
-            # Sin controlador de animación, deja la ventana visible y centrada.
-            self.move(x, y)
-            self.setWindowOpacity(1.0)
+            # Sin controlador de animación, deja la ventana en su sitio.
+            self.move(target)
 
     def setup_touch_gestures(self):
         """Activa los gestos táctiles de navegación (según el ajuste touch_mode)."""
@@ -5145,6 +5160,10 @@ def main():
                 # Acción de shell: el helper devolvió un booleano, no una ventana.
                 return
             window.show()
+            # Misma entrada animada que el arranque normal.
+            starter = getattr(window, "start_startup_animation", None)
+            if callable(starter):
+                starter()
             main_window = window
             sys.exit(app.exec())
             return
@@ -5273,6 +5292,8 @@ def main():
     splash.show_splash()
     timeline.mark("splash_visible")
     splash.raise_()
+    # Con el splash ya en pantalla, la ventana entra deslizándose desde abajo.
+    main_window.start_startup_animation()
     main_window.start_session_gate(close_splash)
 
     sys.exit(app.exec())

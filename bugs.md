@@ -1,18 +1,19 @@
 # Cola de bugs y reportes — Influent Package Maker
 
-Última actualización: 2026-12-02 (ciclo 125: entraron cuatro reportes nuevos del
-push `ef3d70d`. Se corrigió **R-5b7d9e24** (issue #35: la tarjeta
-Configuración → AIDE ya refleja lo que se cambia en la página AIDE) y la
-primera parte de **R-4c9e2f73** (issue #34: la barra de acciones ya tiene
-superficie gris y título oscuro en el tema claro); el resto de #34 sigue
-pendiente. **R-6a2d8b41** (issue #36, hilo Qt destruido) queda a la espera de
-una traza del reporte y **R-2f7c4a95** (issue #38, animación de entrada) en la
-cola de mejoras. El propietario aprobó **Q-041** en `CONFIRM.MD` (commit
-`ef3d70d`, «hazlo inteligente»); queda pendiente de implementación. Sigue
-pendiente **R-9f3c1d58** sólo por las descripciones de `--help`, y
-**R-7e3a1b95** sigue bloqueado a la espera de la captura del arranque en
-Windows. El seguimiento de **R-6d1e4a83**, **R-4f9c2b71** y **R-2c7d9f41** vive
-en `docs/bugs_en_observacion.md`.)
+Última actualización: 2026-12-02 (ciclos 125 en paralelo. Se atendió la
+sugerencia del issue #38 —arranque animado desde abajo, **R-8a3c5e17**,
+implementado en `main` por el ciclo automático— y del push `ef3d70d` se
+corrigieron **R-5b7d9e24** (issue #35: la tarjeta Configuración → AIDE ya
+refleja lo que se cambia en la página AIDE) y la primera parte de
+**R-4c9e2f73** (issue #34: la barra de acciones ya tiene superficie gris y
+título oscuro en el tema claro); el resto de #34 sigue pendiente.
+**R-6a2d8b41** (issue #36, hilo Qt destruido) queda a la espera de una traza
+del reporte. El propietario aprobó **Q-041** en `CONFIRM.MD` (commit `ef3d70d`,
+«hazlo inteligente»); queda pendiente de implementación. Sigue pendiente
+**R-9f3c1d58** sólo por las descripciones de `--help`, y **R-7e3a1b95** sigue
+bloqueado a la espera de la captura del arranque en Windows. El seguimiento de
+**R-6d1e4a83**, **R-4f9c2b71**, **R-2c7d9f41** y **R-8a3c5e17** vive en
+`docs/bugs_en_observacion.md`.)
 Fuente: [issue #4 — Backlog de Reportes Técnicos](https://github.com/JesusQuijada34/packagemaker/issues/4),
 [issue #11](https://github.com/JesusQuijada34/packagemaker/issues/11),
 [issue #13](https://github.com/JesusQuijada34/packagemaker/issues/13),
@@ -41,17 +42,15 @@ viven en `CONFIRM.MD`, que es la única autoridad para responderlas.
 | R-9c3f5a28 | Cambio de engine — librería de paneles y pestañas (issue #14) | Media | Aprobado Q-028; pendiente de implementación |
 | R-3b7e2d94 | Cambio de engine — addons en `lib/addons/` y DLL (issue #14) | Media | Aprobado Q-031; pendiente de implementación |
 | Q-041 | Cambio de engine — plugin de autoactualización por portal web o git (issue #32) | Media | Aprobado por el propietario (2026-12-02, commit `ef3d70d`, «hazlo inteligente»); pendiente de implementación |
-| R-2f7c4a95 | Mejora — animar la entrada de la ventana desde abajo (issue #38) | Baja | Pendiente |
 | R-9f3c1d58 | Mejora — mensajes del CLI headless en español (issue #14, Q-020) | Baja | Parcial: órdenes documentadas, familia del shell, familia del IDE y familia .mexf/.asksome más textos de bibliotecas traducidas; sólo quedan las descripciones de `--help` |
 
-**12 entradas en la cola**: 3 bugs (R-7e3a1b95 bloqueado por la coreografía de
+**11 entradas en la cola**: 3 bugs (R-7e3a1b95 bloqueado por la coreografía de
 Q-032, R-4c9e2f73 con la barra de acciones ya corregida y el resto pendiente, y
 R-6a2d8b41 a la espera de traza), 7 cambios de engine (6 aprobados y
-pendientes, más R-7c4b9e36 con el rastreo por fields ya en `main`) y 2 mejoras
-(R-2f7c4a95 y R-9f3c1d58, esta última parcial: la ventana del editor, el CLI de
-las órdenes documentadas, la familia del shell, la del IDE y la de
-`.mexf`/`.asksome` ya siguen el idioma, ciclos 118-124; sólo quedan las
-descripciones de `--help`).
+pendientes, más R-7c4b9e36 con el rastreo por fields ya en `main`) y 1 mejora
+parcial (R-9f3c1d58: la ventana del editor, el CLI de las órdenes documentadas,
+la familia del shell, la del IDE y la de `.mexf`/`.asksome` ya siguen el idioma,
+ciclos 118-124; sólo quedan las descripciones de `--help`).
 Q-013 sigue «aplicada en parte»: la consulta y el aviso de parches ya están en
 `main`; la descarga y la aplicación siguen pendientes.
 
@@ -192,23 +191,6 @@ Q-013 sigue «aplicada en parte»: la consulta y el aviso de parches ya están e
   (17 casos) y de extremo a extremo con la preferencia en inglés.
 - **Commit / fecha de resolución:** ciclos 120, 122, 123 y 124 (parcial); queda
   abierto sólo por las descripciones de `--help`.
-
-### R-2f7c4a95 — Animar la entrada de la ventana desde abajo (issue #38)
-
-- **Usuario:** JesusQuijada34 (issue #38, «haz que al iniciar se anime
-  suavemente desde abajo»).
-- **Fecha del reporte:** 2026-12-02.
-- **Prioridad:** Baja.
-- **Descripción:** al abrir la aplicación, la ventana aparece de golpe; el
-  propietario pide una entrada suave desde abajo.
-- **Pasos para reproducirlo:** arrancar la aplicación y observar la primera
-  aparición de la ventana.
-- **Estado:** pendiente. Es una animación de UI sobre el ciclo de vida de la
-  ventana (Q-032/Q-008), así que se coordina con la coreografía del splash para
-  no reintroducir el «salto» que reporta R-7e3a1b95 ni el maximizado intermedio
-  de R-6c2e4d91.
-- **Solución aplicada:** ninguna.
-- **Commit / fecha de resolución:** —
 
 ## Cambios de engine pendientes
 

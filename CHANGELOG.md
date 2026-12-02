@@ -56,6 +56,38 @@ del paquete ni el método de compilación.
   resuelta en oscuro; requieren el mismo tratamiento por control.
 - **Reportado por.** JesusQuijada34 (issue #34, reporte desde la aplicación).
 
+## 2026-12-02 — El arranque entra deslizándose suavemente desde abajo (issue #38, R-8a3c5e17)
+
+Mejora de interfaz. No cambia el motor, el formato del paquete ni el método de
+compilación.
+
+- **Qué pasaba.** La ventana se colocaba por debajo del centro y se animaba en
+  `PackageTodoGUI.__init__`, antes de que `show()` pintara el primer fotograma.
+  En un equipo lento el deslizamiento podía agotarse antes de que la ventana y
+  el splash estuvieran en pantalla, así que la entrada se percibía como un
+  salto. Además se animaba `windowOpacity` sobre una ventana translúcida, el
+  camino que en Windows compone por capas y produce tirones.
+- **Causa raíz.** La animación se lanzaba en la construcción, no cuando la
+  ventana ya estaba visible, y dependía del fundido de una ventana con
+  `WA_TranslucentBackground`.
+- **Solución.** `prepare_startup_animation()` deja la geometría preparada
+  (ventana 4 % de la pantalla por debajo del centro) sin tocar la opacidad.
+  `start_startup_animation()` reproduce un único deslizamiento de `pos` con
+  `OutExpo` (800 ms) y `main` lo llama después de mostrar la ventana y el
+  splash; la ruta de acciones del CLI hace lo mismo. La opacidad queda en 1 y
+  no se anima.
+- **Archivos.** `packagemaker.py` (`STARTUP_SLIDE_MS`,
+  `prepare_startup_animation`, `start_startup_animation`, `main`) y
+  `tests/test_startup_entrance_animation.py`.
+- **Verificación.** Cuatro casos nuevos: la ventana nace por debajo de su
+  destino con opacidad 1; el deslizamiento llega a la posición final sin
+  cambiar la opacidad; sin preparación previa no hay movimiento; y `main`
+  arranca la animación después de `splash.show_splash()`. Suite completa en
+  verde (1730 pasan, 1 omitida y 64 subtests) y `pyflakes`/`py_compile`
+  limpios.
+- **Reportado por.** JesusQuijada34 (issue #38, sugerencia desde la
+  aplicación).
+
 ## 2026-12-02 — La familia .mexf/.asksome del CLI responde en el idioma elegido (issue #14, R-9f3c1d58)
 
 Mejora de traducciones (Q-020). No cambia el motor, el formato del paquete ni el
