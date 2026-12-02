@@ -293,3 +293,92 @@ def test_ide_labels_follow_the_language(cli_language):
     assert tr("cli.ide_debugging").format(script="main.py", count=3).startswith("Debugging")
     assert tr("cli.ide_exit_code").format(status="OK", code=0).startswith("[OK] exit code")
     assert tr("cli.ide_missing").format(items="x").startswith("[WARN] Missing")
+
+
+def test_mexf_messages_follow_the_language(cli_language, capsys):
+    """La familia ``--compile-mexf``/``--debug-mexf`` ya no responde en español."""
+    from lib.cliHandler import MexfCompileHelper, MexfDebugHelper
+
+    cli_language("en")
+    assert MexfCompileHelper.compile({"path": None}) is False
+    out = capsys.readouterr().out
+    assert "You must provide the project folder with --compile-mexf" in out
+
+    assert MexfCompileHelper.compile({"path": "/nonexistent/proyecto"}) is False
+    out = capsys.readouterr().out
+    assert "The path is not a folder or is not accessible" in out
+
+    assert MexfDebugHelper.debug({"path": None}) is False
+    out = capsys.readouterr().out
+    assert "You must provide a .mexf with --debug-mexf" in out
+    for spanish in (
+        "Debes indicar la carpeta del proyecto",
+        "La ruta no es una carpeta",
+        "Debes indicar un .mexf",
+    ):
+        assert spanish not in out
+
+
+def test_asksome_messages_follow_the_language(cli_language, capsys, tmp_path):
+    """La familia ``--install-asksome``/``--uninstall-asksome`` sale traducida."""
+    from lib.cliHandler import AsksomeInstallHelper
+
+    cli_language("en")
+    assert AsksomeInstallHelper.install({"path": None}) is False
+    out = capsys.readouterr().out
+    assert "You must provide the .asksome artifact with --install-asksome" in out
+
+    assert AsksomeInstallHelper.install({"path": "/nonexistent/app.asksome"}) is False
+    out = capsys.readouterr().out
+    assert "The artifact does not exist or is not accessible" in out
+
+    assert AsksomeInstallHelper.build_removeme({"app_id": None}) is False
+    out = capsys.readouterr().out
+    assert "You must provide the app id with --build-removeme" in out
+
+    assert AsksomeInstallHelper.uninstall({"app_id": None}) is False
+    out = capsys.readouterr().out
+    assert "You must provide the app id with --uninstall-asksome" in out
+
+    assert AsksomeInstallHelper.list_installed({"root": str(tmp_path)}) is True
+    out = capsys.readouterr().out
+    assert "No .asksome artifacts installed in" in out
+    for spanish in (
+        "Debes indicar el artefacto .asksome",
+        "No existe el artefacto",
+        "Debes indicar el app id",
+        "Sin artefactos .asksome",
+    ):
+        assert spanish not in out
+
+
+def test_mexf_and_asksome_labels_follow_the_language(cli_language):
+    """Las etiquetas del .mexf y del .asksome salen del catálogo."""
+    from lib.i18n import tr
+
+    cli_language("en")
+    assert tr("cli.mexf_project").format(path="/x").startswith("Project")
+    assert tr("cli.mexf_modules").format(modules="main").startswith("Modules")
+    assert tr("cli.mexf_generated").format(path="/x").startswith("[OK] .asksome artifact")
+    assert tr("cli.mexf_debug_header").format(
+        script="a.mexf", mode="simulated", count=2
+    ).startswith("Debug of")
+    assert tr("cli.asksome_installed").format(path="/x").startswith("Installed")
+    assert tr("cli.asksome_shortcuts").format(items="a").startswith("Shortcuts")
+    assert tr("cli.asksome_uninstalled").format(app_id="demo").endswith("uninstalled")
+    assert tr("cli.status_not_installed") == "not installed"
+    assert tr("cli.engine_note_legacy") == "Legacy / unsupported"
+
+
+def test_compiler_and_engine_reports_translate_library_texts(cli_language, capsys):
+    """El estado del backend y las notas del motor no se quedan en español."""
+    from lib.cliHandler import CompilerReportHelper, EngineReportHelper
+
+    cli_language("en")
+    CompilerReportHelper.report()
+    EngineReportHelper.report()
+    out = capsys.readouterr().out
+    assert "not installed" in out
+    assert "Legacy / unsupported" in out
+    assert "no instalado" not in out
+    assert "Legacy / sin soporte" not in out

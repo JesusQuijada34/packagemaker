@@ -890,7 +890,10 @@ class CompilerReportHelper:
         print(tr("cli.compilers_available"))
         for name, info in report.items():
             status = "OK" if info["available"] else tr("cli.status_unavailable")
-            print(f"  - {name:12s} {status:15s} {info['version']} ({info['display_name']})")
+            version = info["version"]
+            if not info["available"] and version == "no instalado":
+                version = tr("cli.status_not_installed")
+            print(f"  - {name:12s} {status:15s} {version} ({info['display_name']})")
         return True
 
 
@@ -911,7 +914,7 @@ class EngineReportHelper:
                 f"{status:22s} py{row['python']} backend={row['backend']} "
                 f"{tr('cli.label_format')}{row['format']}"
             )
-            print(f"      {row['notes']}")
+            print(f"      {tr(row['notes'])}")
         return True
 
 
@@ -1174,12 +1177,12 @@ class MexfCompileHelper:
 
         path = data.get("path")
         if not path:
-            print("[ERROR] Debes indicar la carpeta del proyecto con --compile-mexf")
+            print(tr("cli.mexf_compile_arg"))
             return False
 
         project_root = Path(path).expanduser().resolve()
         if not path_is_dir(project_root):
-            print(f"[ERROR] La ruta no es una carpeta o no es accesible: {project_root}")
+            print(tr("cli.err_not_a_folder").format(path=project_root))
             return False
 
         output = data.get("output")
@@ -1192,16 +1195,18 @@ class MexfCompileHelper:
                 wrappers=bool(data.get("wrappers")),
             )
         except (MexfCompileError, OSError) as exc:
-            print(f"[ERROR] Compilación .mexf fallida: {exc}")
+            print(tr("cli.err_mexf_compile").format(error=exc))
             return False
 
-        print(f"Proyecto  : {project_root}")
-        print(f"Módulos   : {', '.join(result.modules)}")
-        print(f"Publisher : {result.metadata['publisher']}")
-        print(f"App       : {result.metadata['app']}  ({result.metadata['name']})")
-        print(f"Version   : {result.metadata['version']}")
-        print(f"Plataforma: {result.metadata['platform']}")
-        print(f"[OK] Artefacto .asksome generado: {result.output}")
+        print(tr("cli.mexf_project").format(path=project_root))
+        print(tr("cli.mexf_modules").format(modules=", ".join(result.modules)))
+        print(tr("cli.pkg_publisher").format(publisher=result.metadata['publisher']))
+        print(tr("cli.pkg_app").format(
+            app=result.metadata['app'], name=result.metadata['name']
+        ))
+        print(tr("cli.pkg_version").format(version=result.metadata['version']))
+        print(tr("cli.pkg_platform").format(platform=result.metadata['platform']))
+        print(tr("cli.mexf_generated").format(path=result.output))
         return True
 
 
@@ -1217,14 +1222,14 @@ class MexfDebugHelper:
 
         path = data.get("path")
         if not path:
-            print("[ERROR] Debes indicar un .mexf con --debug-mexf")
+            print(tr("cli.mexf_debug_arg"))
             return False
         source = Path(path).expanduser().resolve()
         project_root = source.parent.parent if source.parent.name == ".mexf" else source.parent
         try:
             document = parse_mexf(source, project_root=project_root)
         except (MexfError, FileNotFoundError, OSError) as exc:
-            print(f"[ERROR] No se pudo leer el .mexf: {exc}")
+            print(tr("cli.err_mexf_read").format(error=exc))
             return False
 
         debugger = MexfDebugger(document, dry_run=not data.get("execute"))
@@ -1233,24 +1238,28 @@ class MexfDebugHelper:
             if command_id:
                 debugger.set_breakpoint(command_id)
 
-        mode = "ejecución real" if data.get("execute") else "simulado"
-        print(f"Debug de {source.name}  ({mode})  comandos={len(debugger.commands)}")
+        mode = tr("cli.mexf_debug_mode_real") if data.get("execute") else tr("cli.mexf_debug_mode_dry")
+        print(tr("cli.mexf_debug_header").format(
+            script=source.name, mode=mode, count=len(debugger.commands)
+        ))
         if debugger.breakpoints:
-            print(f"Puntos de ruptura: {', '.join(debugger.breakpoints)}")
+            print(tr("cli.mexf_debug_breakpoints").format(ids=", ".join(debugger.breakpoints)))
         debugger.start()
         while debugger.state != "finished":
             debugger.resume()
             if debugger.state == "paused":
                 current = debugger.current_command()
-                print(f"  [PAUSA] punto de ruptura en {current['id']}")
+                print(tr("cli.mexf_debug_paused").format(id=current['id']))
         for frame in debugger.frames:
             print(f"  [{frame.status:>7}] {frame.command_id}: {frame.executable} {' '.join(frame.args)}")
             if frame.output.strip():
                 print(f"            {frame.output.strip()}")
         variables = debugger.variables()
-        print(f"Estado: {variables['state']}  pc={variables['pc']}/{variables['total']}")
+        print(tr("cli.mexf_debug_state").format(
+            state=variables['state'], pc=variables['pc'], total=variables['total']
+        ))
         if debugger.error:
-            print(f"[ERROR] {debugger.error}")
+            print(tr("cli.err_generic").format(error=debugger.error))
             return False
         return True
 
@@ -1377,11 +1386,11 @@ class AsksomeInstallHelper:
 
         path = data.get("path")
         if not path:
-            print("[ERROR] Debes indicar el artefacto .asksome con --install-asksome")
+            print(tr("cli.asksome_install_arg"))
             return False
         artifact = Path(path).expanduser().resolve()
         if not path_is_file(artifact):
-            print(f"[ERROR] No existe el artefacto o no es accesible: {artifact}")
+            print(tr("cli.err_artifact_missing").format(path=artifact))
             return False
         root = AsksomeInstallHelper._root(data)
         try:
@@ -1395,14 +1404,16 @@ class AsksomeInstallHelper:
                 log_callback=print,
             )
         except (AsksomeError, AsksomeInstallError, IflappError) as exc:
-            print(f"[ERROR] Instalación .asksome fallida: {exc}")
+            print(tr("cli.err_asksome_install").format(error=exc))
             return False
-        print(f"App       : {record.name} ({record.app_id})")
-        print(f"Version   : {record.version}")
-        print(f"Instalado : {record.install_dir}")
+        print(tr("cli.pkg_app").format(app=record.name, name=record.app_id))
+        print(tr("cli.pkg_version").format(version=record.version))
+        print(tr("cli.asksome_installed").format(path=record.install_dir))
         if record.shortcuts:
-            print(f"Accesos   : {', '.join(record.shortcuts)}")
-        print(f"[OK] Removedor: {record.install_dir}/{record.remover}")
+            print(tr("cli.asksome_shortcuts").format(items=", ".join(record.shortcuts)))
+        print(tr("cli.asksome_remover").format(
+            path=f"{record.install_dir}/{record.remover}"
+        ))
         return True
 
     @staticmethod
@@ -1411,7 +1422,7 @@ class AsksomeInstallHelper:
 
         app_id = data.get("app_id")
         if not app_id:
-            print("[ERROR] Debes indicar el app id con --build-removeme")
+            print(tr("cli.asksome_build_arg"))
             return False
         root = AsksomeInstallHelper._root(data)
         try:
@@ -1422,12 +1433,12 @@ class AsksomeInstallHelper:
                 log_callback=print,
             )
         except AsksomeInstallError as exc:
-            print(f"[ERROR] No se pudo compilar el removedor: {exc}")
+            print(tr("cli.err_remover_compile").format(error=exc))
             return False
         if binary is None:
-            print("[ERROR] No hay ningún backend de compilación disponible; queda removeme.py")
+            print(tr("cli.err_no_backend"))
             return False
-        print(f"[OK] Removedor nativo: {binary}")
+        print(tr("cli.asksome_remover_built").format(path=binary))
         return True
 
     @staticmethod
@@ -1436,17 +1447,17 @@ class AsksomeInstallHelper:
 
         app_id = data.get("app_id")
         if not app_id:
-            print("[ERROR] Debes indicar el app id con --uninstall-asksome")
+            print(tr("cli.asksome_uninstall_arg"))
             return False
         root = AsksomeInstallHelper._root(data)
         try:
             removed = uninstall_asksome(app_id, root)
         except AsksomeInstallError as exc:
-            print(f"[ERROR] Desinstalación .asksome fallida: {exc}")
+            print(tr("cli.err_asksome_uninstall").format(error=exc))
             return False
         for item in removed:
-            print(f"eliminado: {item}")
-        print(f"[OK] {app_id} desinstalado")
+            print(tr("cli.asksome_removed_item").format(item=item))
+        print(tr("cli.asksome_uninstalled").format(app_id=app_id))
         return True
 
     @staticmethod
@@ -1456,9 +1467,9 @@ class AsksomeInstallHelper:
         root = AsksomeInstallHelper._root(data)
         records = list_installed(root)
         if not records:
-            print(f"Sin artefactos .asksome instalados en {root}")
+            print(tr("cli.asksome_none").format(path=root))
             return True
-        print(f"Instalados en {root}:")
+        print(tr("cli.asksome_installed_title").format(path=root))
         for record in records:
             print(f"  - {record.app_id}  {record.name}  {record.version}")
         return True

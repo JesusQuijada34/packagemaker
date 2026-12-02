@@ -1,3 +1,44 @@
+## 2026-12-02 — La familia .mexf/.asksome del CLI responde en el idioma elegido (issue #14, R-9f3c1d58)
+
+Mejora de traducciones (Q-020). No cambia el motor, el formato del paquete ni el
+método de compilación.
+
+- **Qué pasaba.** Con la interfaz en inglés (o en cualquiera de los otros doce
+  idiomas), `--compile-mexf`, `--debug-mexf`, `--install-asksome`,
+  `--uninstall-asksome`, `--list-asksome` y `--build-removeme` seguían
+  contestando en español: «Debes indicar la carpeta del proyecto con
+  --compile-mexf», «La ruta no es una carpeta o no es accesible», «Compilación
+  .mexf fallida», «Proyecto : …», «Módulos : …», «Artefacto .asksome generado»,
+  «Debug de … (simulado)», «Puntos de ruptura», «Instalado : …», «Accesos : …»,
+  «Removedor nativo», «eliminado: …», «desinstalado», «Sin artefactos .asksome
+  instalados» e «Instalados en …». Además, `--list-compilers` dejaba
+  «no instalado» en la versión de los backends ausentes y `--list-engines`
+  imprimía las notas y descripciones de los motores en español.
+- **Causa raíz.** `MexfCompileHelper`, `MexfDebugHelper` y
+  `AsksomeInstallHelper` escribían sus mensajes como literales; el tramo del
+  ciclo 123 cubrió la familia del IDE, no la de `.mexf`/`.asksome`.
+  `CompilerReportHelper` y `EngineReportHelper` volcaban sin traducir las
+  cadenas que vienen de las bibliotecas de motores.
+- **Solución.** 35 claves `cli.*` nuevas en `tools/translations_cli.py`
+  (español, inglés y doce idiomas), inyectadas por
+  `tools/generate_lang_files.py` en los 14 catálogos. Los tres helpers piden
+  sus mensajes a `tr()` y reutilizan las etiquetas ya traducidas del informe de
+  paquete (`cli.pkg_publisher`, `cli.pkg_app`, `cli.pkg_version`,
+  `cli.pkg_platform`, `cli.err_generic`). `CompilerReportHelper` traduce el
+  estado «no instalado» y `EngineReportHelper` pasa las notas del motor por
+  `tr()`, que resuelve por el texto español del catálogo.
+- **Archivos.** `lib/cliHandler.py`, `tools/translations_cli.py`,
+  `lang/*.json` y `tests/test_cli_i18n.py`.
+- **Verificación.** Cuatro casos nuevos en `tests/test_cli_i18n.py`: los
+  argumentos ausentes y las rutas perdidas de `.mexf` y `.asksome` salen en
+  inglés y no en español; las etiquetas del compilado, del depurado y de la
+  instalación vienen del catálogo; y los informes de compiladores y motores ya
+  no dejan «no instalado» ni «Legacy / sin soporte» en inglés. Suite completa
+  en verde (1726 pasan, 1 omitida y 64 subtests) y `pyflakes`/`py_compile`
+  limpios.
+- **Reportado por.** JesusQuijada34 (`bugs.txt`: «las traducciones están
+  incompletas…»; issue #14).
+
 ## 2026-12-01 — El CLI del IDE responde en el idioma elegido (issue #14, R-9f3c1d58)
 
 Mejora de traducciones (Q-020). No cambia el motor, el formato del paquete ni el
