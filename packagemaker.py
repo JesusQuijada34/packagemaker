@@ -1723,6 +1723,21 @@ class PackageTodoGUI(QMainWindow):
         except RuntimeError:
             self._pm_splash = None
 
+    def start_notification_service(self) -> None:
+        """Arranca el servicio de notificaciones como primer servicio tras el splash.
+
+        ``NotificationManager`` se creaba de forma perezosa en el primer aviso,
+        así que ese primer aviso pagaba la importación y la construcción del
+        manager justo cuando debía aparecer. Calentarlo aquí lo deja listo sin
+        mostrar nada.
+        """
+        try:
+            from lib.notificationSystem import get_notification_manager
+
+            self._notification_manager = get_notification_manager()
+        except Exception:
+            self._notification_manager = None
+
     def on_splash_finished(self) -> None:
         """Compatibilidad: la compuerta de sesión vive en ``start_session_gate``."""
         self.start_session_gate(None)
@@ -5434,6 +5449,10 @@ def main():
             except (ImportError, OSError):
                 pass
         splash.finish()
+        # Issue #44: las notificaciones son el primer servicio que arranca tras
+        # el splash; así el primer aviso no paga la creación del manager.
+        main_window.start_notification_service()
+        timeline.mark("notificaciones")
         report_startup_lags(
             timeline,
             errors=startup_plan.internal_errors,

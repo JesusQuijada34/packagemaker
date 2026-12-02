@@ -94,3 +94,25 @@ def test_stacked_notifications_do_not_overlap(_qt_app):
     # La tarjeta queda a MARGIN_RIGHT del borde derecho de la pantalla.
     card_right = first.x() + NotificationWidget.CARD_INSET + NotificationWidget.CARD_WIDTH
     assert card_right == screen.width() - NotificationManager.MARGIN_RIGHT
+
+
+def test_notification_card_uses_soft_rounded_corners(_qt_app):
+    """Issue #44: la tarjeta usa el radio amplio del sistema de diseño."""
+    widget = _widget()
+    try:
+        assert "border-radius: 12px" in widget.container.styleSheet()
+    finally:
+        widget.deleteLater()
+
+
+def test_notification_service_is_warm_after_startup(_qt_app):
+    """Issue #44: el manager queda creado antes del primer aviso."""
+    import packagemaker as pm
+    from lib.notificationSystem import get_notification_manager
+
+    class _Window:
+        pass
+
+    window = _Window()
+    pm.PackageTodoGUI.start_notification_service(window)
+    assert window._notification_manager is get_notification_manager()

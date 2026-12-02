@@ -1,3 +1,28 @@
+## 2026-12-02 — Las notificaciones arrancan como primer servicio tras el splash y la tarjeta es más suave (issue #44)
+
+Mejora de interfaz. No cambia el motor, el formato del paquete ni el método de
+compilación.
+
+- **Qué pedía.** Que el servicio de notificaciones fuera lo primero que se
+  ejecutara después del splash, y que su interfaz fuera más pulida y suave.
+- **Causa.** `NotificationManager` se construía de forma perezosa en el primer
+  aviso, así que ese primer aviso pagaba la importación y la creación del
+  manager justo cuando debía aparecer. La tarjeta usaba un radio de 3 px y una
+  sombra de 20 px, más dura que el resto del sistema.
+- **Solución.** `PackageTodoGUI.start_notification_service()` calienta el
+  manager y `main()` lo llama inmediatamente después de `splash.finish()`,
+  antes de cualquier otro servicio; el tramo se marca como «notificaciones» en
+  la línea de tiempo del arranque. La tarjeta usa `border-radius: 12px` y una
+  sombra más amplia y difusa (24 px, 48 de alfa; 30 px al pasar el ratón), con
+  la geometría de la ventana recalculada a partir de las constantes para que la
+  sombra siga cabiendo.
+- **Archivos.** `lib/notificationSystem.py`, `packagemaker.py` y
+  `tests/test_notification_window_geometry.py`.
+- **Verificación.** Dos casos nuevos: la tarjeta declara el radio de 12 px y el
+  manager queda creado al llamar a `start_notification_service()`. Suite
+  completa y `pyflakes`/`py_compile` limpios.
+- **Reportado por.** JesusQuijada34 (issue #44, reporte desde la aplicación).
+
 ## 2026-12-02 — Más categorías de reporte y datos de hardware para distinguir equipos (issue #42)
 
 Mejora de la página de Reportes. No cambia el motor, el formato del paquete ni
