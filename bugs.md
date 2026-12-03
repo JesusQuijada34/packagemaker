@@ -1,6 +1,10 @@
 # Cola de bugs y reportes — Influent Package Maker
 
-Última actualización: 2026-12-03 (ciclo 142: sin cambios en la cola; se corrigió
+Última actualización: 2026-12-03 (ciclo 143: sin cambios en la cola; se corrigió
+**R-4d8b1e73** —el control «Opacidad tarjetas UI» guardaba `card_opacity` pero
+ninguna tarjeta leía el valor y moverlo no pedía repintado—, un bug normal de
+interfaz, probado y publicado, que se archiva en `docs/bugs_resueltos.md` y no
+entra en la cola. Ciclo 142: sin cambios en la cola; se corrigió
 **R-8d4f1c62** —el grosor del indicador del sidebar no aplicaba la preferencia
 de 0–8 px y el 0 se convertía en 3—, un bug normal de interfaz, probado y
 publicado, que se archiva en `docs/bugs_resueltos.md` y no entra en la cola.

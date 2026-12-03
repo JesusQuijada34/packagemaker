@@ -1,3 +1,43 @@
+## 2026-12-03 — «Opacidad tarjetas UI» llega a las tarjetas (ciclo 143)
+
+Corrección de un bug normal de interfaz detectado en auditoría interna. No
+cambia el motor, el formato del paquete ni el método de compilación.
+
+- **R-4d8b1e73 — «Opacidad tarjetas UI» no hacía nada.**
+  `lib/settings_panel.py` guardaba `card_opacity` (0–40 %, por defecto 8 %),
+  pero ningún widget leía el valor: `card_qss()` usaba
+  `rgba(255,255,255,0.04)` fijo y las tarjetas y filas de Configuración
+  (`SettingsCard`, `SettingsOptionRow`) pintaban superficies opacas. Además,
+  `settings_appearance_state()` no incluía la clave, así que mover el control
+  ni siquiera pedía repintar el tema.
+- **Solución.** `lib/design_tokens.py` expone `card_opacity()`, que lee la
+  preferencia con `get_user_float()`, cae al valor por defecto con datos
+  corruptos y la limita a `0`–`CARD_OPACITY_MAX` (0,40). `card_qss()` usa ese
+  alfa para el velo blanco de las tarjetas en tema oscuro;
+  `lib/settings_cards.py` añade `settings_card_fill()`, que pinta las tarjetas
+  y filas con el mismo velo (más un 6 % al pasar el ratón) y conserva la
+  superficie opaca del sistema de diseño en tema claro. `packagemaker.py`
+  incluye `card_opacity` en `settings_appearance_state()` y en las claves de
+  tema de `settings_reapply_plan()`, de modo que el guardado repinta al
+  instante. El valor por defecto (8 %) mantiene el aspecto translúcido actual.
+- **Archivos.** `lib/design_tokens.py`, `lib/settings_cards.py`,
+  `packagemaker.py`, `tests/test_card_opacity_preference.py`, `bugs.md`,
+  `CONFIRM.MD`, `CHANGELOG.md`, `docs/bugs_resueltos.md` y
+  `docs/archive/ciclos_mantenimiento.md`.
+- **Verificación.** Pruebas nuevas: `TestCardOpacityToken` (valor por defecto,
+  lectura de la preferencia, límites, dato corrupto y QSS oscuro/claro),
+  `TestCardOpacitySettings` (el estado incluye la clave y un cambio aislado de
+  opacidad pide tema, no personalización), `TestSettingsCardFill` (alfa de la
+  tarjeta, refuerzo del hover y superficie clara opaca) y
+  `TestCardOpacityRepaint` (un `card_qss` registrado se recalcula con
+  `restyle_themed_widgets()`). Once de las doce fallan con el código anterior;
+  las doce pasan con el arreglo. Suite completa: 1856 pasan, 1 omitida, 64
+  subtests; `pyflakes` y `py_compile` limpios.
+- **Reportado por.** Auditoría interna de mantenimiento (ciclo 143), al
+  comprobar que las preferencias de Apariencia llegan a los controles que las
+  consumen.
+
+
 ## 2026-12-03 — El grosor del indicador del sidebar aplica la preferencia (ciclo 142)
 
 Corrección de un bug normal de interfaz detectado en auditoría interna. No

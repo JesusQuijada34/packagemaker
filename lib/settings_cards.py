@@ -81,11 +81,10 @@ from lib.design_tokens import (
     LIGHT_TEXT,
     LIGHT_TEXT_DIM,
     SIDEBAR_TEXT_GRAY,
-    SURFACE_ELEVATED,
-    SURFACE_HOVER,
     TEXT,
     TEXT_DIM,
     TITLE_SIZE,
+    card_opacity,
     theme_is_dark,
     with_alpha,
 )
@@ -96,6 +95,20 @@ ARROW_FORWARD = "\u2192"   # →
 ARROW_EXTERNAL = "\u2197"  # ↗
 ARROW_BACK = "\u2039"      # ‹
 SLIDE_MS = 260
+
+
+def settings_card_fill(dark: bool, hovered: bool = False) -> "QColor":
+    """Relleno de una tarjeta/opción de Configuración para el tema vigente.
+
+    En oscuro es el velo blanco de ``card_opacity`` (con un refuerzo al pasar
+    el ratón); en claro, la superficie opaca del sistema de diseño.
+    """
+    if not dark:
+        return QColor(LIGHT_SURFACE_HOVER if hovered else LIGHT_SURFACE)
+    alpha = card_opacity() + (0.06 if hovered else 0.0)
+    color = QColor("#FFFFFF")
+    color.setAlphaF(max(0.0, min(1.0, alpha)))
+    return color
 
 
 class SettingsCard(QFrame):
@@ -239,13 +252,9 @@ class SettingsCard(QFrame):
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         rect = self.rect().adjusted(0, 0, -1, -1)
 
-        if self._dark:
-            fill = SURFACE_HOVER if self._hovered else SURFACE_ELEVATED
-            border = BORDER
-        else:
-            fill = LIGHT_SURFACE_HOVER if self._hovered else LIGHT_SURFACE
-            border = LIGHT_BORDER
-        painter.setBrush(QColor(fill))
+        fill = settings_card_fill(self._dark, self._hovered)
+        border = BORDER if self._dark else LIGHT_BORDER
+        painter.setBrush(fill)
         pen = QPen(QColor(self._accent if self._selected else border))
         pen.setWidth(2 if self._selected else 1)
         painter.setPen(pen)
@@ -551,13 +560,9 @@ class SettingsOptionRow(QFrame):
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         rect = self.rect().adjusted(0, 0, -1, -1)
-        if self._dark:
-            fill = SURFACE_HOVER if self._hovered else SURFACE_ELEVATED
-            border = BORDER
-        else:
-            fill = LIGHT_SURFACE_HOVER if self._hovered else LIGHT_SURFACE
-            border = LIGHT_BORDER
-        painter.setBrush(QColor(fill))
+        fill = settings_card_fill(self._dark, self._hovered)
+        border = BORDER if self._dark else LIGHT_BORDER
+        painter.setBrush(fill)
         pen = QPen(QColor(self._accent if self._checked else border))
         pen.setWidth(2 if self._checked else 1)
         painter.setPen(pen)

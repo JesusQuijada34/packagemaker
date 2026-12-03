@@ -264,6 +264,9 @@ def settings_appearance_state(store) -> dict:
     return {
         "accent": str(get_accent_color()),
         "accent_width": max(0, store.get_user_int("sidebar_accent_width", 3)),
+        "card_opacity": round(
+            store.get_user_float("card_opacity", DEFAULT_CARD_OPACITY), 3
+        ),
         "density": str(store.get_user("ui_density", "normal")),
         "display_mode": str(
             store.get_user("display_mode") or APP_CONFIG.get("DISPLAY_MODE", "")
@@ -291,7 +294,7 @@ def settings_reapply_plan(before: dict, after: dict, *, language_changed: bool) 
             plan["personalization"] = True
         # Un mismo guardado puede cambiar el modo de ventana y el acento; el
         # modo no repinta el tema, así que el acento se aplicaría nunca.
-        for key in ("accent", "accent_width", "density", "font_family"):
+        for key in ("accent", "accent_width", "card_opacity", "density", "font_family"):
             if before.get(key) != after.get(key):
                 plan["theme"] = True
     return plan
@@ -339,6 +342,7 @@ from lib.page_action_bar import (
 from lib.design_tokens import (
     ACCENT,
     CONTENT_PADDING,
+    DEFAULT_CARD_OPACITY,
     INPUT_HEIGHT,
     SIDEBAR_ITEM_HEIGHT,
     SIDEBAR_MAX_WIDTH,

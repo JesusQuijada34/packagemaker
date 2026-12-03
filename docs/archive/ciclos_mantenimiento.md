@@ -2231,3 +2231,30 @@ anterior y pasan con el arreglo.
 cambios de engine aprobados sin implementar y el periodo sin reportes nuevos no
 se ha cumplido. R-7e3a1b95 espera captura de Windows; R-6d1e4a83 espera el
 próximo `StartupLag`; Q-042 espera respuesta del propietario.
+
+## Centésimo cuadragésimo tercer ciclo — 2026-12-03
+
+**Objetivo.** Continuar la auditoría interna de la interfaz: comprobar que cada
+preferencia de Configuración → Apariencia llega al control que la consume.
+
+**Hallazgo.** **R-4d8b1e73.** «Opacidad tarjetas UI» guardaba `card_opacity`
+(0–40 %, por defecto 8 %), pero nadie leía el valor: `design_tokens.card_qss()`
+pintaba `rgba(255,255,255,0.04)` fijo y `SettingsCard`/`SettingsOptionRow`
+usaban superficies opacas. `settings_appearance_state()` tampoco incluía la
+clave, así que mover el control no pedía repintar el tema.
+
+**Cambio.** `card_opacity()` lee la preferencia con `get_user_float()`, la
+limita a 0–0,40 y cae al valor por defecto con datos corruptos. `card_qss()`
+usa ese alfa en tema oscuro y `settings_card_fill()` pinta tarjetas y filas con
+el mismo velo (más 6 % al pasar el ratón), conservando la superficie opaca en
+tema claro. La clave entra en `settings_appearance_state()` y en las claves de
+tema de `settings_reapply_plan()`, de modo que el guardado repinta al instante.
+Pruebas nuevas: `tests/test_card_opacity_preference.py` (12 casos; 11 fallan
+con el código anterior).
+
+**Cierre.** Suite completa: 1856 pasan, 1 omitida, 64 subtests; `pyflakes` y
+`py_compile` limpios. Bug normal, probado y publicado en `main`; se archiva en
+`docs/bugs_resueltos.md` y no entra en `bugs.md`. No se prepara release: siguen
+cambios de engine aprobados sin implementar y el periodo sin reportes nuevos no
+se ha cumplido. R-7e3a1b95 espera captura de Windows; R-6d1e4a83 espera el
+próximo `StartupLag`; Q-042 espera respuesta del propietario.

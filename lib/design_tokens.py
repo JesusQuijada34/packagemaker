@@ -159,6 +159,12 @@ CONTROL_RADIUS = 6
 CARD_RADIUS = 8
 PILL_RADIUS = 18
 
+# Velo blanco de las tarjetas en tema oscuro. El control «Opacidad tarjetas
+# UI» guarda ``card_opacity`` entre 0 y 0,40; el valor por defecto reproduce la
+# tarjeta translúcida del sistema de diseño.
+DEFAULT_CARD_OPACITY = 0.08
+CARD_OPACITY_MAX = 0.40
+
 SIDEBAR_MIN_WIDTH = 250
 SIDEBAR_MAX_WIDTH = 270
 SIDEBAR_TOP_MARGIN = 48
@@ -543,6 +549,23 @@ def sidebar_qss(dark: bool = True, accent: str = ACCENT) -> str:
     )
 
 
+def card_opacity(default: float = DEFAULT_CARD_OPACITY) -> float:
+    """Opacidad del velo de las tarjetas, tomada de la preferencia del usuario.
+
+    En tema oscuro las tarjetas son un velo blanco sobre el contenido y este
+    valor es su alfa; en tema claro la tarjeta usa la superficie opaca del
+    sistema de diseño. Un valor corrupto en ``pm.data`` cae al valor por
+    defecto y el resultado siempre queda dentro de ``0``–``CARD_OPACITY_MAX``.
+    """
+    try:
+        from lib.pm_data import get_pm_data
+
+        value = get_pm_data().get_user_float("card_opacity", default)
+    except Exception:
+        return default
+    return max(0.0, min(CARD_OPACITY_MAX, value))
+
+
 def card_qss(dark: "bool | None" = None) -> str:
     """Tarjeta/panel con radio de macOS."""
     dark = _resolve_dark(dark)
@@ -550,7 +573,7 @@ def card_qss(dark: "bool | None" = None) -> str:
         "qframe",
         role="card",
         WINDOW_RADIUS=WINDOW_RADIUS,
-        CARD_BG="rgba(255,255,255,0.04)" if dark else LIGHT_SURFACE,
+        CARD_BG=with_alpha("#FFFFFF", card_opacity()) if dark else LIGHT_SURFACE,
         CARD_BORDER="rgba(255,255,255,0.08)" if dark else LIGHT_BORDER,
     )
 

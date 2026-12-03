@@ -1,7 +1,10 @@
 # Confirmaciones del propietario — Influent Package Maker
 
-- **Última revisión:** 2026-12-03 — centésimo cuadragésimo segundo ciclo;
-  auditoría interna: se corrigió **R-8d4f1c62**, el grosor del indicador del
+- **Última revisión:** 2026-12-03 — centésimo cuadragésimo tercer ciclo;
+  auditoría interna: se corrigió **R-4d8b1e73**, el control «Opacidad tarjetas
+  UI» guardaba `card_opacity` pero ninguna tarjeta leía el valor y moverlo no
+  pedía repintado. Es un bug normal, probado y publicado en `main`, así que no
+  añade preguntas. Ciclo 142: se corrigió **R-8d4f1c62**, el grosor del indicador del
   sidebar no aplicaba la preferencia de Configuración → Apariencia (0–8 px) y
   el 0 se convertía en 3. Es un bug normal, probado y publicado en `main`, así
   que no añade preguntas. Ciclo 141: se corrigió **R-5c8a2f14**, el acento de
