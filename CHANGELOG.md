@@ -48,7 +48,7 @@ No cambia el motor, el formato del paquete ni el método de compilación.
   aviso dinámico, controles de parches dentro de su tarjeta y no en
   notificaciones, orden de tarjetas, grupos de la página raíz, botones de
   carpetas y de documentación, icono de fuentes, preferencia de arranque y las
-  dieciséis claves en los catorce catálogos. Suite completa: **1890 pasan, 1
+  dieciséis claves en los catorce catálogos. Suite completa: **1892 pasan, 1
   omitida, 64 subtests**; `pyflakes` y `py_compile` limpios.
 - **Reportado por.** JesusQuijada34 (issue #60, reporte enviado desde la
   aplicación).

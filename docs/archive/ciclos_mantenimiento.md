@@ -2422,7 +2422,7 @@ traducciones y las reglas de seguridad de `class`/`plugin`, con enlace desde el
 README.
 
 **Cierre.** Pruebas nuevas en `tests/test_settings_updates_and_paths.py` (19
-casos). Suite completa: 1890 pasan, 1 omitida, 64 subtests; `pyflakes` y
+casos). Suite completa: 1892 pasan, 1 omitida, 64 subtests; `pyflakes` y
 `py_compile` limpios. Bug y mejoras normales, probados y publicados en `main`;
 se archivan en `docs/bugs_resueltos.md` y no entran en `bugs.md`. No se prepara
 release: siguen cambios de engine aprobados sin implementar y el periodo sin
