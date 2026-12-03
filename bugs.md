@@ -1,6 +1,6 @@
 # Cola de bugs y reportes — Influent Package Maker
 
-Última actualización: 2026-12-03 (ciclo 146: se cerró **R-6d1e4a83** —el
+Última actualización: 2026-12-03 (ciclo 147: se cerró **R-6d1e4a83** —el
 `StartupLag` del issue #54 confirma que «fuente» bajó de 13,79 s a 0,85 s y
 «ventana» de 10,98 s a 2,76 s, y la interfaz estuvo lista (4,73 s) antes de que
 el splash pudiera retirarse (5,00 s)— y se corrigió **R-7d3a8e42** —la segunda
@@ -131,7 +131,7 @@ viven en `CONFIRM.MD`, que es la única autoridad para responderlas.
 Q-032 a la espera de una captura de Windows) y 7 cambios de engine (6 aprobados
 y pendientes, más R-7c4b9e36 con el rastreo por fields ya en `main`).
 R-6d1e4a83 («fuente» 13,79 s y «ventana» 10,98 s, issues #37 y #51) se cierra
-en el ciclo 146: el `StartupLag` del issue #54 confirma «fuente» 0,85 s y
+en el ciclo 147: el `StartupLag` del issue #54 confirma «fuente» 0,85 s y
 «ventana» 2,76 s, con la interfaz lista en 4,73 s **antes** de que el splash
 pudiera retirarse (5,00 s), y la segunda pasada del tema ya no re-pule los
 controles. No quedan mejoras normales pendientes:

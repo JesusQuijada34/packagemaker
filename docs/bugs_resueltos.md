@@ -8,7 +8,8 @@ es histórico: no se lee en los ciclos de mantenimiento.
 
 | ID | Título | Usuario | Fecha | Prioridad | Commit |
 |---|---|---|---|---|---|
-| R-7d3a8e42 | La segunda pasada del tema re-pulía los 26 controles de la página inicial (12 `QLabel` y 12 `QLineEdit`) aunque su hoja no hubiera cambiado | JesusQuijada34 (issue #54, reporte automático `StartupLag`) | 2026-12-03 | Baja. | ciclo 146. |
+| R-7b4e2a19 | «notificaciones» 17,29 s: la validación del token de la sesión cacheada corría `fetch_profile`/`fetch_avatar` en el hilo de la interfaz y bloqueaba el arranque | JesusQuijada34 (issue #57, reporte automático `StartupLag`) | 2026-12-03 | Media. | ciclo 146. |
+| R-7d3a8e42 | La segunda pasada del tema re-pulía los 26 controles de la página inicial (12 `QLabel` y 12 `QLineEdit`) aunque su hoja no hubiera cambiado | JesusQuijada34 (issue #54, reporte automático `StartupLag`) | 2026-12-03 | Baja. | ciclo 147. |
 | R-6d1e4a83 | Arranque con tirones: «fuente» 13,79 s y «ventana» 10,98 s; el `StartupLag` del issue #54 confirma «fuente» 0,85 s y «ventana» 2,76 s, con la interfaz lista (4,73 s) antes de retirar el splash (5,00 s) | JesusQuijada34 (issues #37, #51 y #54, reportes automáticos `StartupLag`) | 2026-12-03 | Media. | ciclos 127–146. |
 | R-3c9d1a75 | Las etiquetas de hardware del entorno del reporte (`env.*`) seguían en inglés en los doce catálogos no españoles; las traducciones curadas vivían como claves sueltas en la raíz del JSON | auditoría interna de mantenimiento (ciclo 145), al revisar la traducción del reporte automático | 2026-12-03 | Media. | ciclo 145. |
 | R-1a6f9c42 | Configuración → Notificaciones y avisos: «Modo táctil» no activaba ni desactivaba el gesto de deslizar hasta reiniciar, sin aviso de reinicio | auditoría interna de mantenimiento (ciclo 144), al comprobar que cada preferencia de Configuración llegue a su control | 2026-12-03 | Baja. | ciclo 144. |

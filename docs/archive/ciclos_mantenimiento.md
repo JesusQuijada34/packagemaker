@@ -1,4 +1,4 @@
-## Ciclo 146 — El tema no re-pule los controles que ya están iguales (issue #54)
+## Ciclo 147 — El tema no re-pule los controles que ya están iguales (issue #54)
 
 **Origen.** Reporte automático `StartupLag` del issue #54 en el equipo del
 propietario (Windows 10, Celeron N2805 de 2 núcleos, 1,9 GB de RAM, Qt 6.11):

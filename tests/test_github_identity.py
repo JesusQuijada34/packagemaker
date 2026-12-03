@@ -67,6 +67,19 @@ def test_fetch_profile_uses_token_and_stores(store, monkeypatch):
     assert github_identity.load_profile().login == "octocat"
 
 
+def test_fetch_profile_can_skip_persistence(store, monkeypatch):
+    """``persist=False`` no escribe en pm.data: el hilo devuelve el perfil."""
+    from lib import github_identity
+
+    def fake_request(url, token="", *, timeout=10.0):
+        return {"login": "octocat", "name": "The Octocat"}
+
+    monkeypatch.setattr(github_identity, "_request", fake_request)
+    profile = github_identity.fetch_profile("ghp_token", persist=False)
+    assert profile.login == "octocat"
+    assert github_identity.load_profile().login == ""
+
+
 def test_fetch_profile_without_token_uses_public_login(store, monkeypatch):
     from lib import github_identity
 
