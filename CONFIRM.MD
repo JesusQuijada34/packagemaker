@@ -1,9 +1,12 @@
 # Confirmaciones del propietario — Influent Package Maker
 
-- **Última revisión:** 2026-12-03 (centésimo trigésimo noveno ciclo; se
+- **Última revisión:** 2026-12-03 (centésimo cuadragésimo ciclo; se separó
+  «ventana: armazón» en `ventana_titlebar`/`ventana_sidebar` y se cachearon los
+  iconos del sidebar —mejora normal de rendimiento y diagnóstico del issue
+  #51—; no cambia el engine, así que no añade preguntas). Ciclo 139: se
   corrigió la regresión **R-4b7c9e12** del arranque —«fuente» 13,79 s del
   issue #51— y se actualizó `bugs.md`/`CHANGELOG.md`; es un bug normal, no un
-  cambio de engine, así que no añade preguntas). Ciclo 138: se
+  cambio de engine, así que no añade preguntas. Ciclo 138: se
   atendieron los issues #48–#52. Se corrigieron #48 (AIDE), #49 (Configuración →
   Notificaciones y avisos y tipografía inmediata), #50 y #52 (desglose del
   arranque); el #51 quedó diagnosticado bajo **R-6d1e4a83**. Todos son bugs o

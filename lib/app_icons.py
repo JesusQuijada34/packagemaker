@@ -1,12 +1,13 @@
 # -*- coding: utf-8 -*-
 """Iconos SVG a medida para PackageMaker."""
 
+import weakref
 from typing import Optional
 
 try:
     from PyQt6.QtCore import Qt, QByteArray, QSize
     from PyQt6.QtWidgets import QPushButton
-    from PyQt6.QtGui import QIcon, QPixmap, QPainter
+    from PyQt6.QtGui import QGuiApplication, QIcon, QPixmap, QPixmapCache, QPainter
     from PyQt6.QtSvg import QSvgRenderer
     PYQT6_AVAILABLE = True
 except ImportError:
@@ -344,6 +345,28 @@ def svg_to_icon(svg_data: str, size: int = 24) -> 'QIcon':
         return QIcon()
 
 
+#: Aplicación a la que pertenece la caché de pixmaps. Si se destruye y se crea
+#: otra (tests), los ``QPixmap`` guardados dejan de ser válidos y la caché se
+#: vacía: un ``weakref`` evita retener viva la ``QApplication`` anterior.
+_icon_cache_app = None
+
+
+def _icon_cache_key(key: str, size: int, dark: Optional[bool]) -> str:
+    theme = "original" if dark is None else ("dark" if dark else "light")
+    return f"pm-sidebar-icon:{key}:{int(size)}:{theme}"
+
+
+def _prepare_icon_cache(app) -> None:
+    global _icon_cache_app
+    if _icon_cache_app is None:
+        _icon_cache_app = weakref.ref(app)
+        return
+    if _icon_cache_app() is app:
+        return
+    QPixmapCache.clear()
+    _icon_cache_app = weakref.ref(app)
+
+
 def get_sidebar_icon(key: str, size: int = 24, dark: Optional[bool] = None) -> 'QIcon':
     """Icono de la barra lateral, con color según el tema.
 
@@ -351,12 +374,28 @@ def get_sidebar_icon(key: str, size: int = 24, dark: Optional[bool] = None) -> '
     booleano se pinta con el gris de la barra lateral; el tono es el mismo en
     ambos temas (ver ``SIDEBAR_TEXT_GRAY``), de modo que el icono nunca
     desaparece sobre el fondo claro.
+
+    El renderizado SVG se cachea en ``QPixmapCache``: el arranque pide los
+    mismos iconos para el sidebar y las barras de acción, y cada cambio de tema
+    vuelve a pedirlos todos. Qt gestiona la vida útil de la caché, así que no
+    quedan ``QPixmap`` colgando entre aplicaciones de prueba.
     """
     svg = ICONS_SVG.get(key, ICONS_SVG["about"])
     if dark is not None:
         color = SIDEBAR_ICON_DARK if dark else SIDEBAR_ICON_LIGHT
         svg = _with_color(svg, color)
-    return svg_to_icon(svg, size)
+    app = QGuiApplication.instance() if PYQT6_AVAILABLE else None
+    if app is None:
+        return svg_to_icon(svg, size)
+    _prepare_icon_cache(app)
+    cache_key = _icon_cache_key(key, size, dark)
+    cached = QPixmapCache.find(cache_key)
+    if cached is not None and not cached.isNull():
+        return QIcon(cached)
+    pixmap = svg_to_pixmap(svg, size)
+    if not pixmap.isNull():
+        QPixmapCache.insert(cache_key, pixmap)
+    return QIcon(pixmap)
 
 
 def get_icon(key: str, size: int = 24, dark: Optional[bool] = None) -> 'QIcon':

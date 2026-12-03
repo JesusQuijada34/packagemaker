@@ -1040,6 +1040,8 @@
       "ventana_personalizacion": "окно: персонализация",
       "ventana_landing": "окно: приветствие",
       "ventana_cierre": "окно: закрытие",
+      "ventana_titlebar": "окно: заголовок",
+      "ventana_sidebar": "окно: боковая панель",
       "estilos": "стили",
       "fuente": "шрифт",
       "idioma": "язык",

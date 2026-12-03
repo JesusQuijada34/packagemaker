@@ -587,3 +587,29 @@ REPORT_CURATED["ar"] = {
     "issue.uncaught": "التقط التطبيق استثناءً غير معالَج.",
     "issue.uncaught_context": "التقط التطبيق استثناءً غير معالَج أثناء {context}.",
 }
+
+# Tramos nuevos del «armazón» de la ventana (R-6d1e4a83, issue #51). Se añaden
+# por actualización para no tocar los doce diccionarios de arriba.
+_WINDOW_CHROME_LABELS = {
+    "fr": ("fenêtre : barre de titre", "fenêtre : barre latérale"),
+    "de": ("Fenster: Titelleiste", "Fenster: Seitenleiste"),
+    "it": ("finestra: barra del titolo", "finestra: barra laterale"),
+    "pt": ("janela: barra de título", "janela: barra lateral"),
+    "nl": ("venster: titelbalk", "venster: zijbalk"),
+    "pl": ("okno: pasek tytułu", "okno: pasek boczny"),
+    "tr": ("pencere: başlık çubuğu", "pencere: kenar çubuğu"),
+    "ru": ("окно: заголовок", "окно: боковая панель"),
+    "ja": ("ウィンドウ: タイトルバー", "ウィンドウ: サイドバー"),
+    "ko": ("창: 제목 표시줄", "창: 사이드바"),
+    "zh": ("窗口：标题栏", "窗口：侧边栏"),
+    "ar": ("النافذة: شريط العنوان", "النافذة: الشريط الجانبي"),
+}
+
+for _code, (_titlebar, _sidebar) in _WINDOW_CHROME_LABELS.items():
+    REPORT_CURATED.setdefault(_code, {}).update(
+        {
+            "startup.phase.ventana_titlebar": _titlebar,
+            "startup.phase.ventana_sidebar": _sidebar,
+        }
+    )
+

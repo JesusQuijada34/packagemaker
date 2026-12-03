@@ -1,6 +1,10 @@
 # Cola de bugs y reportes — Influent Package Maker
 
-Última actualización: 2026-12-03 (ciclo 139: se corrigió la regresión
+Última actualización: 2026-12-03 (ciclo 140: se separó «ventana: armazón» en
+**ventana: titlebar** y **ventana: sidebar** para que el próximo `StartupLag`
+del issue #51 diga qué parte del marco pesa, y los iconos del sidebar se
+renderizan una sola vez con `QPixmapCache`; es una mejora normal de rendimiento
+y diagnóstico, no un cambio de engine. Ciclo 139: se corrigió la regresión
 **R-4b7c9e12** que disparó el «fuente» 13,79 s del issue #51 —la comprobación
 de familias con `QFontInfo` resultó más cara que la enumeración cacheada—; el
 caso sigue bajo **R-6d1e4a83** a la espera del próximo `StartupLag`, porque el
@@ -86,7 +90,7 @@ viven en `CONFIRM.MD`, que es la única autoridad para responderlas.
 | ID | Tipo | Prioridad | Estado |
 |---|---|---|---|
 | R-7e3a1b95 | Bug — el splash no aparece primero: la ventana se pinta antes (issue #17) | Alta | Bloqueado en parte: R-2c7d9f41 corrigió la cortina tapada por el landing; falta captura de Windows |
-| R-6d1e4a83 | Bug — arranque con tirones: «fuente» 13,79 s y «ventana» 10,98 s (issue #51) | Media | Corregida la regresión del «fuente» (R-4b7c9e12); pendiente el próximo `StartupLag` para el tramo «ventana» |
+| R-6d1e4a83 | Bug — arranque con tirones: «fuente» 13,79 s y «ventana» 10,98 s (issue #51) | Media | Corregida la regresión del «fuente» (R-4b7c9e12) y «armazón» ya se separa en titlebar/sidebar (ciclo 140); pendiente el próximo `StartupLag` |
 | R-7c4b9e36 | Cambio de engine — método de compilación y rastreo de la 3.2.6 (issue #26) | Alta | Rastreo por fields **aplicado** (ciclo 109); el método de compilación sigue bloqueado sin la 3.2.6 |
 | R-9a4e2c83 | Cambio de engine — GitHub y CloudCube (issue #11) | Media | Aprobado Q-023; pendiente de implementación |
 | R-5f1b8d24 | Cambio de engine — updater como extensión (issue #11) | Media | Aprobado Q-024; pendiente de implementación |
@@ -188,8 +192,12 @@ web sigue pendiente.
   una fuente. El arranque simulado hace 32 consultas pero **una única
   enumeración**. Queda por confirmar con el próximo `StartupLag` cuánto baja
   «fuente» y si el tramo dominante pasa a «ventana» (10,98 s, con «armazón»
-  4,65 s y «página inicial» 3,51 s). No se toca la coreografía del splash
-  (Q-032).
+  4,65 s y «página inicial» 3,51 s). Ciclo 140: como «armazón» no decía qué
+  parte del marco pesaba, el tramo se separa en `ventana_titlebar` (ventana,
+  titlebar, puentes del gestor y modo inmersivo), `ventana_sidebar` (sidebar,
+  iconos y tirador) y `ventana_armazon` (stack y primera pasada del tema); los
+  iconos del sidebar se cachean en `QPixmapCache`. No se toca la coreografía
+  del splash (Q-032).
 - **Solución aplicada:** ciclo 127 (2026-12-02): `lib/fluent_theme.py`
   (comparación de hoja) y `packagemaker.py` (tramo `ventana_pagina_inicial`).
   Prueba: `tests/test_startup_theme_before_pages.py`. Ciclo 128: el desglose de
@@ -206,7 +214,14 @@ web sigue pendiente.
   (**R-4b7c9e12**): `lib/font_manager.py` enumera una sola vez y memoriza por
   familia; `tests/test_font_startup_caching.py` fija el contrato (una
   enumeración por proceso, memo por familia e invalidación al registrar).
-  Sigue pendiente el próximo `StartupLag` para confirmar el tramo restante.
+  Ciclo 140: `packagemaker.py` añade los tramos `ventana_titlebar` y
+  `ventana_sidebar`, y `lib/app_icons.py` cachea el `QPixmap` del icono en
+  `QPixmapCache` por icono, tamaño y tema (el sidebar y las barras piden los
+  mismos, y cada cambio de tema los vuelve a pedir). Pruebas:
+  `tests/test_startup_phase_labels.py` (orden de tramos y etiqueta en los 14
+  catálogos) y `tests/test_startup_hot_paths.py`
+  (`test_sidebar_icons_render_once_per_key_size_and_theme`). Sigue pendiente el
+  próximo `StartupLag` para confirmar el tramo restante.
 - **Commit / fecha de resolución:** — (pendiente de confirmación).
 
 ## Cambios de engine pendientes

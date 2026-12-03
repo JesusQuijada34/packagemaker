@@ -886,6 +886,10 @@ class PackageTodoGUI(QMainWindow):
         # Triple clic en la barra: primer plano + barra deslizante + botón de
         # salir de pantalla completa (bugs.txt Fase 2.2).
         self.immersive_controller = install_immersive_titlebar(self, self.titlebar)
+        # El «armazón» de #51 pesa 4,65 s en el equipo de dos núcleos; se separa
+        # en titlebar, sidebar y tema para que el próximo `StartupLag` diga cuál
+        # de los tres es el culpable (R-6d1e4a83).
+        self._startup_mark("ventana_titlebar")
 
         # Content Container (Sidebar + Stack)
         self.content_container = QWidget()
@@ -1017,6 +1021,7 @@ class PackageTodoGUI(QMainWindow):
             parent=self.content_container,
         )
         self.content_layout.addWidget(self.sidebar_resize_handle)
+        self._startup_mark("ventana_sidebar")
 
         # --- MAIN CONTENT AREA (Right) ---
         self.stack = QStackedWidget()
@@ -1030,6 +1035,8 @@ class PackageTodoGUI(QMainWindow):
         # páginas; lo único que depende de ellas se completa al final.
         self.last_theme_mode = system_theme_mode()
         self.apply_theme()
+        # Titlebar y sidebar ya cerraron su tramo: «armazón» mide el stack y la
+        # primera pasada del tema, que es lo que queda del marco (issue #51).
         self._startup_mark("ventana_armazon")
 
         # Pages: cada addon construye la suya. Sólo la primera se crea al

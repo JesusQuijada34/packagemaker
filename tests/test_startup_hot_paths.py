@@ -118,6 +118,43 @@ def test_environment_probes_git_once_per_session(monkeypatch):
     assert len(calls) == 1, "cada reporte volvía a lanzar git rev-parse"
 
 
+def test_sidebar_icons_render_once_per_key_size_and_theme(monkeypatch, _qt_app):
+    """El sidebar y las barras piden el mismo icono; el SVG se renderiza una vez.
+
+    Issue #51 (R-6d1e4a83): «ventana: armazón» pide los iconos del sidebar y
+    cada cambio de tema los vuelve a pedir. Sin caché, cada petición construye
+    un ``QSvgRenderer`` y pinta el ``QPixmap`` de nuevo.
+    """
+    from PyQt6.QtGui import QPixmapCache
+
+    from lib import app_icons
+
+    QPixmapCache.clear()
+    renders = []
+    real = app_icons.svg_to_pixmap
+
+    def spy(svg_data, size=24):
+        renders.append((svg_data, size))
+        return real(svg_data, size)
+
+    monkeypatch.setattr(app_icons, "svg_to_pixmap", spy)
+
+    first = app_icons.get_sidebar_icon("crear", 24, dark=True)
+    second = app_icons.get_sidebar_icon("crear", 24, dark=True)
+    assert not first.isNull() and not second.isNull()
+    assert len(renders) == 1, "el mismo icono se volvió a renderizar"
+
+    app_icons.get_sidebar_icon("crear", 16, dark=True)
+    app_icons.get_sidebar_icon("crear", 24, dark=False)
+    app_icons.get_sidebar_icon("crear", 24, dark=None)
+    app_icons.get_sidebar_icon("about", 24, dark=True)
+    assert len(renders) == 5, "tamaño, tema y clave deben tener entradas propias"
+
+    app_icons.get_sidebar_icon("crear", 24, dark=True)
+    app_icons.get_sidebar_icon("about", 24, dark=True)
+    assert len(renders) == 5, "las repeticiones deben salir de la caché"
+
+
 def test_window_construction_records_subphases(_qt_app):
     """La fase «ventana» debe desglosarse para el reporte de tirones."""
     import packagemaker as pm

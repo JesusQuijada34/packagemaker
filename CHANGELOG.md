@@ -1,3 +1,45 @@
+## 2026-12-03 — El desglose de «ventana» separa titlebar y sidebar, y los iconos se renderizan una vez (ciclo 140)
+
+Mejora normal de rendimiento y diagnóstico del issue #51, sin cambios de
+motor, formato ni compilación. No se toca la coreografía del splash (Q-032).
+
+- **R-6d1e4a83 — «armazón» no decía qué parte del marco pesaba (issue #51).**
+  El reporte del equipo de dos núcleos dejó «ventana» en 10,98 s con
+  «armazón» 4,65 s, pero ese tramo abarcaba la ventana, la titlebar, los
+  puentes del gestor, el modo inmersivo, el sidebar completo y la primera
+  pasada del tema. Sin desglose, el siguiente `StartupLag` no podía señalar
+  dónde optimizar.
+- **Solución (diagnóstico).** `packagemaker.py` cierra ahora dos tramos
+  nuevos: `ventana_titlebar` (ventana, titlebar, puentes e inmersivo) y
+  `ventana_sidebar` (sidebar, iconos y tirador de redimensionado).
+  `ventana_armazon` queda midiendo el stack y la primera pasada del tema. La
+  suma de los tramos no cambia; sólo se reparte. Las etiquetas
+  `startup.phase.ventana_titlebar` y `startup.phase.ventana_sidebar` se
+  añadieron a los 14 catálogos (es/en en el catálogo base, los otros 12 en
+  `REPORT_CURATED`), como exige R-7f4a2c63.
+- **Rendimiento (iconos).** `lib/app_icons.get_sidebar_icon()` construía un
+  `QSvgRenderer` y pintaba el `QPixmap` en cada petición; el sidebar y las
+  barras de acciones piden los mismos iconos y cada cambio de tema los vuelve
+  a pedir todos. Ahora el `QPixmap` se guarda en `QPixmapCache` por icono,
+  tamaño y tema, y la caché se vacía si cambia la `QApplication` (un
+  `weakref` evita retener viva la anterior). En el arranque simulado el tramo
+  de construcción de la ventana baja de 0,111 s a 0,105 s; en Windows, donde
+  pintar SVG es más caro, el ahorro es mayor.
+- **Archivos.** `packagemaker.py`, `lib/app_icons.py`,
+  `tools/translations_issue.py`, `lang/*.json` (14), `bugs.md`, `CONFIRM.MD`,
+  `tests/test_startup_phase_labels.py` y `tests/test_startup_hot_paths.py`.
+- **Verificación.** Prueba nueva
+  `test_sidebar_icons_render_once_per_key_size_and_theme` (mismo icono una
+  sola vez; tamaño, tema y clave tienen entradas propias) y
+  `test_window_measures_its_inner_phases_in_order` actualizada al orden
+  titlebar → sidebar → armazón. La prueba de etiquetas recorre los 14
+  catálogos con los tramos realmente emitidos. Suite completa: 1836 pasan, 1
+  omitida, 64 subtests; `pyflakes` y `py_compile` limpios.
+- **Reportado por.** JesusQuijada34 (issue #51, reporte automático
+  `StartupLag`). R-6d1e4a83 sigue pendiente del próximo `StartupLag` de ese
+  equipo, que dirá qué tramo del marco queda.
+
+
 ## 2026-12-03 — La fase «fuente» del arranque vuelve a enumerar las familias una sola vez (ciclo 139)
 
 Corrección de la regresión que disparó el «fuente» 13,79 s del issue #51. No

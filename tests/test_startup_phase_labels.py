@@ -93,6 +93,8 @@ def test_window_measures_its_inner_phases_in_order(_qt_app):
     try:
         phases = window.startup_subphases()
         assert [name for name, _seconds in phases] == [
+            "ventana_titlebar",
+            "ventana_sidebar",
             "ventana_armazon",
             "ventana_pagina_inicial",
             "ventana_paginas",

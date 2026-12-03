@@ -1040,6 +1040,8 @@
       "ventana_personalizacion": "window: personalization",
       "ventana_landing": "window: landing",
       "ventana_cierre": "window: closing",
+      "ventana_titlebar": "window: titlebar",
+      "ventana_sidebar": "window: sidebar",
       "estilos": "styles",
       "fuente": "font",
       "idioma": "language",
