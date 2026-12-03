@@ -1,7 +1,8 @@
 ## 2026-12-03 — AIDE tolera las dos firmas del SDK de Copilot, Configuración aplica avisos y fuentes al instante, y el reporte de arranque deja de culpar a las notificaciones de la espera del splash (ciclo 138)
 
-Cierre de los issues #48, #49, #50, #51 y #52. No cambia el motor, el formato
-del paquete ni el método de compilación.
+Cierre de los issues #48, #49, #50 y #52; el #51 queda abierto bajo
+R-6d1e4a83. No cambia el motor, el formato del paquete ni el método de
+compilación.
 
 - **R-6b8d4a21 — AIDE no respondía con `CopilotClient.__init__() missing 1
   required keyword-only argument: 'mode'` (issue #48).** El backend llamaba

@@ -1,17 +1,18 @@
 # Confirmaciones del propietario — Influent Package Maker
 
 - **Última revisión:** 2026-12-03 (centésimo trigésimo octavo ciclo; se
-  corrigieron los issues #48–#52 —AIDE, Configuración → Notificaciones y avisos,
-  tipografía inmediata y desglose del arranque—, todos bugs o mejoras normales
-  sin cambios de engine. **Q-020** quedó completa en el ciclo 137 con el tramo
-  del editor —diálogo de Python, selectores de archivo, lista de intérpretes y
-  posición del cursor— y pasó al Historial. No hay commits nuevos del
-  propietario que toquen este archivo. Sigue vigente `ef3d70d`, que responde
-  **Q-041** con `[X, hazlo inteligente] SÍ`. Queda registrada **Q-042** (issue
-  #45: migrar los controles y sus QSS a Leviathan), pendiente de respuesta.
-  **Q-012 quedó completa** en el ciclo 130 y pasa al Historial. Q-040 sigue
-  anulada por instrucción del propietario: los bugs reproducibles se publican
-  sin confirmación)
+  atendieron los issues #48–#52. Se corrigieron #48 (AIDE), #49 (Configuración →
+  Notificaciones y avisos y tipografía inmediata), #50 y #52 (desglose del
+  arranque); el #51 quedó diagnosticado bajo **R-6d1e4a83**. Todos son bugs o
+  mejoras normales sin cambios de engine. **Q-020** quedó completa en el ciclo
+  137 con el tramo del editor —diálogo de Python, selectores de archivo, lista
+  de intérpretes y posición del cursor— y pasó al Historial. No hay commits
+  nuevos del propietario que toquen este archivo. Sigue vigente `ef3d70d`, que
+  responde **Q-041** con `[X, hazlo inteligente] SÍ`. Queda registrada **Q-042**
+  (issue #45: migrar los controles y sus QSS a Leviathan), pendiente de
+  respuesta. **Q-012 quedó completa** en el ciclo 130 y pasa al Historial. Q-040
+  sigue anulada por instrucción del propietario: los bugs reproducibles se
+  publican sin confirmación)
 - **Último commit de `CONFIRM.MD` procesado:** `ef3d70d`
   (2026-12-01, autor `JesusQuijada34 <jesusquijada34.gh@gmail.com>`;
   `author.login = JesusQuijada34` verificado con la API de GitHub). El commit
