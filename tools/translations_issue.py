@@ -613,3 +613,28 @@ for _code, (_titlebar, _sidebar) in _WINDOW_CHROME_LABELS.items():
         }
     )
 
+# Issue #53: el tramo que antes se descartaba entero (la espera del splash) se
+# separa en el exceso real de la compuerta y el cierre de la cortina.
+_SPLASH_WAIT_LABELS = {
+    "fr": ("attente supplémentaire du splash", "fermeture du splash"),
+    "de": ("zusätzliche Splash-Wartezeit", "Splash schließen"),
+    "it": ("attesa extra dello splash", "chiusura dello splash"),
+    "pt": ("espera extra do splash", "fechamento do splash"),
+    "nl": ("extra wachttijd van de splash", "splash sluiten"),
+    "pl": ("dodatkowe oczekiwanie splash", "zamknięcie splash"),
+    "tr": ("ek splash beklemesi", "splash kapatma"),
+    "ru": ("дополнительное ожидание splash", "закрытие splash"),
+    "ja": ("スプラッシュの追加待機", "スプラッシュを閉じる"),
+    "ko": ("스플래시 추가 대기", "스플래시 닫기"),
+    "zh": ("启动画面额外等待", "关闭启动画面"),
+    "ar": ("انتظار إضافي لشاشة البداية", "إغلاق شاشة البداية"),
+}
+
+for _code, (_extra_wait, _splash_fade) in _SPLASH_WAIT_LABELS.items():
+    REPORT_CURATED.setdefault(_code, {}).update(
+        {
+            "startup.phase.espera_extra": _extra_wait,
+            "startup.phase.splash_fade": _splash_fade,
+        }
+    )
+

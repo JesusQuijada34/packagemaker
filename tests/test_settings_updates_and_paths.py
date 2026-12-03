@@ -23,7 +23,7 @@ sys.path.insert(0, str(ROOT))
 
 pytest.importorskip("PyQt6.QtWidgets")
 
-from PyQt6.QtWidgets import QApplication, QCheckBox, QPushButton  # noqa: E402
+from PyQt6.QtWidgets import QApplication, QCheckBox  # noqa: E402
 
 import lib.i18n as i18n  # noqa: E402
 from lib import pm_data  # noqa: E402

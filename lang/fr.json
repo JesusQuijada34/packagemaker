@@ -1063,8 +1063,10 @@
       "idioma_ui": "langue de l'interface",
       "verificacion": "vérification",
       "compuerta": "porte",
+      "espera_extra": "attente supplémentaire du splash",
       "show": "affichage",
       "splash_visible": "splash visible",
+      "splash_fade": "fermeture du splash",
       "notificaciones": "notifications"
     }
   },

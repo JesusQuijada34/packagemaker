@@ -34,12 +34,15 @@ def _emitted_phases():
     source = (ROOT / "packagemaker.py").read_text(encoding="utf-8")
     names = set(re.findall(r'_startup_mark\("([^"]+)"\)', source))
     names |= set(re.findall(r'timeline\.mark\("([^"]+)"\)', source))
+    names |= set(re.findall(r'timeline\.add\("([^"]+)"', source))
     return names
 
 
 def test_every_startup_phase_has_a_label_in_every_catalog():
     names = _emitted_phases()
     assert "ventana_pagina_inicial" in names
+    assert "espera_extra" in names
+    assert "splash_fade" in names
     for code in LANGS:
         catalog = json.loads(
             (ROOT / "lang" / f"{code}.json").read_text(encoding="utf-8")

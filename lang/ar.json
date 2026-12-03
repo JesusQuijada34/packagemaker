@@ -1063,8 +1063,10 @@
       "idioma_ui": "لغة الواجهة",
       "verificacion": "التحقق",
       "compuerta": "البوابة",
+      "espera_extra": "انتظار إضافي لشاشة البداية",
       "show": "العرض",
       "splash_visible": "شاشة البداية ظاهرة",
+      "splash_fade": "إغلاق شاشة البداية",
       "notificaciones": "الإشعارات"
     }
   },
