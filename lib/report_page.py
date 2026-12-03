@@ -19,7 +19,7 @@ import html
 from typing import List, Optional, Tuple
 
 try:
-    from PyQt6.QtCore import QEvent, Qt
+    from PyQt6.QtCore import QEvent, Qt, QThread, pyqtSignal
     from PyQt6.QtWidgets import (
         QBoxLayout,
         QCheckBox,
@@ -39,11 +39,18 @@ try:
 except ImportError:  # pragma: no cover - entorno sin Qt (CLI headless)
     PYQT6_AVAILABLE = False
 
-    # El CLI headless importa ``packagemaker`` sin PyQt6: la clase debe poder
-    # definirse igualmente, así que hereda de ``object`` en ese caso.
+    # El CLI headless importa ``packagemaker`` sin PyQt6: las clases deben poder
+    # definirse igualmente, así que heredan de ``object`` en ese caso.
     class QWidget:  # type: ignore[no-redef]
         def __init__(self, *args, **kwargs):
             pass
+
+    class QThread:  # type: ignore[no-redef]
+        def __init__(self, *args, **kwargs):
+            pass
+
+    def pyqtSignal(*args, **kwargs):  # type: ignore[no-redef]
+        return None
 
 from lib import crash_capture, github_issue_reporter, report_queue, report_telemetry
 from lib.design_tokens import (
@@ -61,7 +68,11 @@ from lib.design_tokens import (
     scrollbar_qss,
     secondary_button_qss,
 )
-from lib.page_action_bar import install_page_action_bar, make_action_button
+from lib.page_action_bar import (
+    install_page_action_bar,
+    make_action_button,
+    set_action_bar_busy,
+)
 
 from lib.i18n import tr
 from lib.fluent_theme import apply_widget_style
@@ -122,10 +133,41 @@ KIND_KEYS = ("bug", "crash", "suggestion", "ui", "performance", "installation")
 MAX_DESCRIPTION_CHARS = 8000
 
 
+class _TaskWorker(QThread):
+    """Ejecuta una función bloqueante fuera del hilo de la interfaz."""
+
+    done = pyqtSignal(object)
+    failed = pyqtSignal(str)
+
+    def __init__(self, task, parent=None):
+        super().__init__(parent)
+        self._task = task
+
+    def run(self) -> None:  # noqa: D401 - contrato de QThread
+        try:
+            result = self._task()
+        except Exception as exc:  # noqa: BLE001 - se informa en la interfaz
+            self.failed.emit(str(exc))
+            return
+        self.done.emit(result)
+
+
+def _default_notifier(kind: str, title: str, message: str) -> None:
+    """Aviso flotante del sistema; el canal depende del tipo."""
+    from lib import notificationSystem
+
+    channel = {
+        "success": notificationSystem.success,
+        "warning": notificationSystem.warning,
+        "error": notificationSystem.error,
+    }.get(kind, notificationSystem.info)
+    channel(title, message)
+
+
 class ReportPage(QWidget):
     """Página de reportes dentro de ``QStackedWidget`` principal."""
 
-    def __init__(self, parent: Optional[QWidget] = None):
+    def __init__(self, parent: Optional[QWidget] = None, notifier=None):
         super().__init__(parent)
         self.setObjectName("ReportPage")
         # Mismo tratamiento que el resto de páginas: el fondo lo pinta el
@@ -133,6 +175,9 @@ class ReportPage(QWidget):
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
         self._attachment_text = ""
         self._attachment_name = ""
+        self._notifier = notifier or _default_notifier
+        self._worker = None
+        self._busy = False
 
         outer = QVBoxLayout(self)
         outer.setContentsMargins(
@@ -391,8 +436,8 @@ class ReportPage(QWidget):
         self.queue_label.setText(
             _t("report.queue_count", count=pending) if pending else tr("report.queue_empty")
         )
-        self.resend_btn.setEnabled(bool(pending) and connected)
-        self.discard_btn.setEnabled(bool(pending))
+        self.resend_btn.setEnabled(bool(pending) and connected and not self._busy)
+        self.discard_btn.setEnabled(bool(pending) and not self._busy)
 
         try:
             environment = report_telemetry.collect_environment()
@@ -406,7 +451,7 @@ class ReportPage(QWidget):
             if self._attachment_name
             else tr("report.attach_none")
         )
-        self.clear_attach_btn.setEnabled(bool(self._attachment_name))
+        self.clear_attach_btn.setEnabled(bool(self._attachment_name) and not self._busy)
 
     # ── acciones ────────────────────────────────────────────────────────────
 
@@ -430,13 +475,13 @@ class ReportPage(QWidget):
 
             file_path = Path(path)
             if file_path.stat().st_size > github_issue_reporter.MAX_ATTACHMENT_BYTES:
-                self._set_feedback(tr("report.attach_too_big"), error=True)
+                self._notify("warning", tr("report.attach_too_big"))
                 return
             self._attachment_text = file_path.read_text(encoding="utf-8", errors="replace")
             self._attachment_name = file_path.name
-            self._set_feedback(_t("report.attach_ok", name=file_path.name), error=False)
+            self._notify("success", _t("report.attach_ok", name=file_path.name))
         except OSError:
-            self._set_feedback(tr("report.attach_failed"), error=True)
+            self._notify("error", tr("report.attach_failed"))
             return
         self.refresh_status()
 
@@ -498,46 +543,109 @@ class ReportPage(QWidget):
             environment=report_telemetry.collect_environment(),
         )
 
+    def _notify(self, kind: str, message: str) -> None:
+        """Avisa del resultado con una notificación, no con texto temporal."""
+        try:
+            self._notifier(kind, tr("sidebar.report"), message)
+        except Exception:
+            self._set_feedback(message, error=kind in ("error", "warning"))
+
+    def _set_busy(self, busy: bool) -> None:
+        """Deshabilita lo que pueda interrumpir un envío en curso."""
+        self._busy = bool(busy)
+        set_action_bar_busy(self.action_bar, self._busy)
+        for widget in (
+            self.send_btn,
+            self.refresh_btn,
+            self.attach_btn,
+            self.kind_combo,
+            self.title_input,
+            self.description_input,
+            self.include_logs,
+            self.auto_send,
+        ):
+            widget.setEnabled(not self._busy)
+        if self._busy:
+            self.clear_attach_btn.setEnabled(False)
+            self.resend_btn.setEnabled(False)
+            self.discard_btn.setEnabled(False)
+        else:
+            self.refresh_status()
+
+    def _run_task(self, task, on_done) -> None:
+        """Lanza ``task`` en un hilo y entrega el resultado en el hilo de UI."""
+        if self._busy:
+            return
+        self._set_busy(True)
+        worker = _TaskWorker(task, self)
+        self._worker = worker
+        worker.done.connect(on_done)
+        worker.failed.connect(self._on_task_failed)
+        worker.finished.connect(self._on_task_finished)
+        worker.start()
+
+    def _on_task_failed(self, message: str) -> None:
+        self._notify("error", message or tr("common.error"))
+
+    def _on_task_finished(self) -> None:
+        worker = self._worker
+        self._worker = None
+        self._set_busy(False)
+        if worker is not None:
+            worker.deleteLater()
+
     def _on_send_clicked(self) -> None:
+        if self._busy:
+            return
         if not github_issue_reporter.has_session():
             self._set_feedback(tr("report.error_no_session"), error=True)
+            self._notify("warning", tr("report.error_no_session"))
             return
 
         report = self.build_report()
         if report is None:
             return
 
-        result = github_issue_reporter.create_issue(report)
-        if result.ok:
+        self._set_feedback("", error=False)
+
+        def _send():
+            try:
+                return github_issue_reporter.create_issue(report)
+            except Exception as exc:  # noqa: BLE001 - se encola como fallo
+                return github_issue_reporter.Result(ok=False, error=str(exc))
+
+        self._run_task(_send, lambda result: self._on_send_finished(report, result))
+
+    def _on_send_finished(self, report, result) -> None:
+        if getattr(result, "ok", False):
             self.title_input.clear()
             self.description_input.clear()
-            # Se limpia el adjunto sin pasar por el slot: ése borraría el
-            # mensaje de éxito que se muestra justo después.
             self._attachment_text = ""
             self._attachment_name = ""
             if result.deduplicated:
-                self._set_feedback(
-                    _t("report.sent_duplicate", number=result.issue_number), error=False
+                self._notify(
+                    "info", _t("report.sent_duplicate", number=result.issue_number)
                 )
             else:
-                self._set_feedback(
-                    _t("report.sent_ok", number=result.issue_number), error=False
+                self._notify(
+                    "success", _t("report.sent_ok", number=result.issue_number)
                 )
-        else:
-            report_queue.enqueue(
-                {
-                    "title": report.title,
-                    "description": report.description,
-                    "kind": report.kind,
-                    "attachments": report.attachments,
-                }
-            )
-            self._set_feedback(
-                _t("report.sent_queued", error=result.error), error=True
-            )
-        self.refresh_status()
+            return
+
+        report_queue.enqueue(
+            {
+                "title": report.title,
+                "description": report.description,
+                "kind": report.kind,
+                "attachments": report.attachments,
+            }
+        )
+        self._notify("warning", _t("report.sent_queued", error=result.error))
 
     def _on_resend_queue(self) -> None:
+        if self._busy:
+            return
+
         def _sender(entry) -> bool:
             report = github_issue_reporter.Report(
                 title=str(entry.get("title", "")),
@@ -548,18 +656,29 @@ class ReportPage(QWidget):
                 fingerprint=str(entry.get("fingerprint", "") or ""),
                 traceback_text=str(entry.get("traceback", "") or ""),
             )
-            return github_issue_reporter.create_issue(report).ok
+            try:
+                return github_issue_reporter.create_issue(report).ok
+            except Exception:  # noqa: BLE001 - drain lo cuenta como fallido
+                return False
 
-        outcome = report_queue.drain(_sender)
-        self._set_feedback(
-            _t("report.queue_result", sent=outcome["sent"], failed=outcome["failed"]),
-            error=bool(outcome["failed"]),
+        self._run_task(lambda: report_queue.drain(_sender), self._on_resend_finished)
+
+    def _on_resend_finished(self, outcome) -> None:
+        failed = int(outcome.get("failed", 0) or 0)
+        self._notify(
+            "error" if failed else "success",
+            _t(
+                "report.queue_result",
+                sent=outcome.get("sent", 0),
+                failed=failed,
+            ),
         )
-        self.refresh_status()
 
     def _on_discard_queue(self) -> None:
+        if self._busy:
+            return
         report_queue.clear()
-        self._set_feedback(tr("report.queue_cleared"), error=False)
+        self._notify("success", tr("report.queue_cleared"))
         self.refresh_status()
 
     def retranslate(self) -> None:

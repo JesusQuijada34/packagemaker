@@ -2491,3 +2491,36 @@ pidiendo un `StartupLag` sobre `main` actual. El #63 se separa en la mejora
 se autoaprueba por la carga de DLL/SO externas). Sin cambios de motor ni
 release: siguen cambios de engine aprobados sin implementar y el periodo sin
 reportes nuevos no se ha cumplido.
+
+## Ciclo 151 — AIDE, tarjeta de notificaciones y envío de reportes (2026-12-03)
+
+**Origen.** Cuatro reportes nuevos del propietario desde la aplicación
+(`v3.2.7-26.05-20.13`): #66 (`StartupLag`), #67 (aspecto de la notificación),
+#68 (progreso del envío de reportes) y #69 (AIDE no responde).
+
+**Hallazgos.**
+
+- **R-3f7a2c95 (issue #69).** `_new_copilot_client()` reintentaba con
+  `mode="copilot-cli"` cuando el SDK exigía `mode`, pero el SDK sólo acepta
+  `coding-agent` o `empty`; la respuesta era «No se pudo responder: mode must be
+  'coding-agent' or 'empty'». Ahora se prueban los dos valores válidos en orden
+  y los errores ajenos a `mode` siguen propagándose.
+- **R-7c1d4e28 (issue #67).** El desenfoque de Windows que añadió el ciclo 149
+  se aplicaba a la ventana completa de la notificación (400×167 px), cuyos
+  márgenes de 30 px existen sólo para la sombra; el resultado era un cristal
+  mayor que la tarjeta con la capa blanca en el centro y un fundido sucio. Se
+  retira el `SetWindowCompositionAttribute`; la tarjeta conserva su capa blanca,
+  el radio y la sombra.
+- **R-8a2e5b41 (issue #68).** El envío de un reporte y el reenvío de la cola
+  bloqueaban el hilo de la interfaz, no había progreso visible y el resultado se
+  escribía en un rótulo temporal. Ahora corren en un `QThread`, la barra de
+  actividad se enciende, los controles que podrían interrumpir el envío se
+  deshabilitan y el resultado se anuncia con la notificación flotante.
+- **#66.** Mismo equipo y código que #62/#64/#65: la ventana baja de 4,06 s
+  (#65) a 1,74 s y la página inicial de 3,03 s a 0,62 s. Variación de carga, no
+  regresión; se cierra y el seguimiento sigue en #65.
+
+**Cierre.** Suite completa y `pyflakes` limpios. Los tres bugs/mejoras se
+archivan en `docs/bugs_resueltos.md` y no entran en `bugs.md`. No se prepara
+release: siguen cambios de engine aprobados y pendientes y falta el periodo sin
+reportes nuevos.

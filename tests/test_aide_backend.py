@@ -115,9 +115,9 @@ class CollectContextTest(unittest.TestCase):
 
 
 class CopilotClientCompatibilityTest(unittest.TestCase):
-    """R-6b8d4a21 (issue #48): el SDK exige ``mode`` en algunas versiones."""
+    """R-6b8d4a21 (issue #48) y #69: el SDK exige un ``mode`` válido."""
 
-    def test_a_client_that_requires_mode_is_created_in_cli_mode(self):
+    def test_a_client_that_requires_mode_is_created_in_coding_agent_mode(self):
         calls = []
 
         class Client:
@@ -130,7 +130,33 @@ class CopilotClientCompatibilityTest(unittest.TestCase):
                     )
 
         aide_backend._new_copilot_client(Client)
-        self.assertEqual(calls, [{}, {"mode": "copilot-cli"}])
+        self.assertEqual(calls, [{}, {"mode": "coding-agent"}])
+
+    def test_an_invalid_mode_is_retried_with_an_accepted_value(self):
+        """Issue #69: «mode must be 'coding-agent' or 'empty'»."""
+        calls = []
+
+        class Client:
+            def __init__(self, **kwargs):
+                calls.append(dict(kwargs))
+                mode = kwargs.get("mode", "copilot-cli")
+                if mode not in ("coding-agent", "empty"):
+                    raise ValueError("mode must be 'coding-agent' or 'empty'")
+
+        aide_backend._new_copilot_client(Client)
+        self.assertEqual(calls, [{}, {"mode": "coding-agent"}])
+
+    def test_empty_is_used_when_coding_agent_is_rejected(self):
+        calls = []
+
+        class Client:
+            def __init__(self, **kwargs):
+                calls.append(dict(kwargs))
+                if kwargs.get("mode") != "empty":
+                    raise ValueError("mode must be 'coding-agent' or 'empty'")
+
+        aide_backend._new_copilot_client(Client)
+        self.assertEqual(calls, [{}, {"mode": "coding-agent"}, {"mode": "empty"}])
 
     def test_a_client_without_mode_is_created_unchanged(self):
         calls = []
@@ -150,6 +176,13 @@ class CopilotClientCompatibilityTest(unittest.TestCase):
         with self.assertRaises(TypeError):
             aide_backend._new_copilot_client(Client)
 
+    def test_unrelated_value_errors_are_not_swallowed(self):
+        class Client:
+            def __init__(self):
+                raise ValueError("boom")
+
+        with self.assertRaises(ValueError):
+            aide_backend._new_copilot_client(Client)
 
 
 class OpenAITransportTest(unittest.TestCase):

@@ -1,8 +1,11 @@
 # -*- coding: utf-8 -*-
 """Tarjeta flotante de notificaciones (issue #59).
 
-La tarjeta es blanca y translúcida sobre un desenfoque de fondo en Windows.
-El mensaje se limita a tres líneas y un botón en el borde derecho lo expande;
+La tarjeta es blanca y translúcida sobre su propia sombra, sin desenfoque de
+fondo: el desenfoque de Windows se aplicaba a toda la ventana (incluidos los
+márgenes de la sombra) y se veía un recuadro borroso mayor que la tarjeta
+(issue #67). El mensaje se limita a tres líneas y un botón en el borde derecho
+lo expande;
 la «x» para cerrar queda encima. La altura se calcula con el texto real para
 que nada quede recortado ni empuje los botones fuera de la tarjeta.
 """
@@ -10,7 +13,6 @@ que nada quede recortado ni empuje los botones fuera de la tarjeta.
 from __future__ import annotations
 
 import os
-import sys
 from typing import Dict
 
 from lib.design_tokens import active_accent, ui_font_stack
@@ -274,42 +276,6 @@ class NotificationWidget(QWidget):
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
         self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating)
         self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-        self._enable_backdrop_blur()
-
-    def _enable_backdrop_blur(self) -> bool:
-        """Desenfoque de fondo de Windows bajo la capa blanca."""
-        if sys.platform != "win32":
-            return False
-        try:
-            import ctypes
-
-            class _AccentPolicy(ctypes.Structure):
-                _fields_ = [
-                    ("AccentState", ctypes.c_int),
-                    ("AccentFlags", ctypes.c_int),
-                    ("GradientColor", ctypes.c_int),
-                    ("AnimationId", ctypes.c_int),
-                ]
-
-            class _WindowCompositionAttributeData(ctypes.Structure):
-                _fields_ = [
-                    ("Attribute", ctypes.c_int),
-                    ("Data", ctypes.POINTER(ctypes.c_int)),
-                    ("SizeOfData", ctypes.c_size_t),
-                ]
-
-            accent = _AccentPolicy(3, 2, 0x01000000, 0)
-            data = _WindowCompositionAttributeData(
-                19,
-                ctypes.cast(ctypes.pointer(accent), ctypes.POINTER(ctypes.c_int)),
-                ctypes.sizeof(accent),
-            )
-            ctypes.windll.user32.SetWindowCompositionAttribute(
-                int(self.winId()), ctypes.byref(data)
-            )
-            return True
-        except Exception:
-            return False
 
     def _ui_font(self, pixel_size: int, weight=None):
         families = [

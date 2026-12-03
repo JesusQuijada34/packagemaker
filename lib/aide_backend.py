@@ -294,20 +294,30 @@ def _ask_openai(
     return Answer(True, text=str(text), provider="openai", model=model, raw=data)
 
 
-def _new_copilot_client(client_class):
-    """Crea el cliente del SDK respetando las dos firmas publicadas.
+#: Valores que acepta ``mode`` en el SDK de Copilot. El SDK rechaza cualquier
+#: otro con «mode must be 'coding-agent' or 'empty'» (issue #69).
+COPILOT_MODES = ("coding-agent", "empty")
 
-    Algunas versiones declaran ``mode`` como argumento obligatorio y otras lo
-    omiten por completo (o le dan un valor por defecto). Llamar sin argumentos
-    es lo correcto cuando funciona; si el SDK exige ``mode``, se reintenta con
-    el modo de CLI que usa AIDE para autenticarse con la cuenta del usuario.
+
+def _new_copilot_client(client_class):
+    """Crea el cliente del SDK respetando las firmas publicadas.
+
+    Algunas versiones no declaran ``mode`` y otras lo exigen con uno de los dos
+    valores válidos. Se intenta primero la firma sin argumentos y, si el SDK
+    pide ``mode``, se prueban los modos aceptados en orden.
     """
     try:
         return client_class()
-    except TypeError as exc:
+    except (TypeError, ValueError) as exc:
         if "mode" not in str(exc):
             raise
-        return client_class(mode="copilot-cli")
+    last_error = None
+    for mode in COPILOT_MODES:
+        try:
+            return client_class(mode=mode)
+        except (TypeError, ValueError) as exc:
+            last_error = exc
+    raise last_error
 
 
 def _ask_copilot(

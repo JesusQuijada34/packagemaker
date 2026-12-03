@@ -105,6 +105,24 @@ def test_notification_card_uses_soft_rounded_corners(_qt_app):
         widget.deleteLater()
 
 
+def test_the_card_does_not_blur_the_whole_window(_qt_app):
+    """Issue #67: el desenfoque de Windows se aplicaba a toda la ventana,
+    márgenes de sombra incluidos, y se veía un recuadro borroso enorme con la
+    capa blanca en el centro."""
+    from pathlib import Path
+
+    widget = _widget()
+    try:
+        assert not hasattr(widget, "_enable_backdrop_blur")
+    finally:
+        widget.deleteLater()
+
+    source = (
+        Path(__file__).resolve().parents[1] / "lib" / "notification_card.py"
+    ).read_text(encoding="utf-8")
+    assert "SetWindowCompositionAttribute" not in source
+
+
 def test_notification_service_is_warm_after_startup(_qt_app):
     """Issue #44: el manager queda creado antes del primer aviso."""
     import packagemaker as pm

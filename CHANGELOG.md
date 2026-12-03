@@ -1,3 +1,42 @@
+## 2026-12-03 — AIDE, tarjeta de notificaciones y envío de reportes (ciclo 151)
+
+Corrección de los issues #67 y #69 y mejora del issue #68. No cambia el motor,
+el formato del paquete ni el método de compilación.
+
+- **R-3f7a2c95 — AIDE no respondía: «mode must be 'coding-agent' or 'empty'»
+  (issue #69).** `aide_backend._new_copilot_client()` reintentaba con
+  `mode="copilot-cli"`, un valor que el SDK de Copilot rechaza. Ahora prueba la
+  firma sin argumentos y, si el SDK exige `mode`, usa los dos valores válidos
+  (`coding-agent` y `empty`) en orden; los `TypeError`/`ValueError` ajenos a
+  `mode` siguen propagándose. Pruebas: `tests/test_aide_backend.py` (22 pasan).
+- **R-7c1d4e28 — La notificación mostraba un recuadro borroso enorme con la
+  capa blanca en el centro y se veía «licuado» al desvanecerse (issue #67).**
+  El desenfoque de Windows (`SetWindowCompositionAttribute`, añadido en el
+  ciclo 149) se aplicaba a toda la ventana, márgenes de la sombra incluidos, así
+  que el cristal era mayor que la tarjeta. Se retira; la tarjeta conserva su
+  capa blanca translúcida, el radio de 12 px y la sombra. Prueba de regresión en
+  `tests/test_notification_window_geometry.py`.
+- **R-8a2e5b41 — El envío de reportes no mostraba progreso y usaba texto
+  temporal (issue #68).** El envío y el reenvío de la cola corren ahora en un
+  `QThread` (`_TaskWorker`): la barra de actividad de la barra de Reportes se
+  enciende mientras dura, los controles que podrían interrumpir el envío
+  (Enviar, Actualizar, adjuntar, campos, cola y autoenvío) se deshabilitan y el
+  resultado se anuncia con la notificación flotante (éxito, duplicado, cola o
+  error) en lugar del texto temporal del formulario. Los errores de validación
+  siguen señalándose junto al formulario. Pruebas:
+  `tests/test_report_page_ui.py` (17 pasan).
+- **#66 — `StartupLag` (1.7 s en ventana).** Triaje: mismo equipo que
+  #62/#64/#65 (Celeron N2805, 2 núcleos, 1.9 GB) y mejor que el #65 (ventana
+  4.06 s → 1.74 s; página inicial 3.03 s → 0.62 s). No hay regresión
+  determinista; se cierra como variación de carga del equipo y el seguimiento
+  sigue en #65.
+- **Archivos.** `lib/aide_backend.py`, `lib/notification_card.py`,
+  `lib/report_page.py`, `tests/test_aide_backend.py`,
+  `tests/test_notification_window_geometry.py`, `tests/test_report_page_ui.py`,
+  `CHANGELOG.md`, `bugs.md`, `CONFIRM.MD`, `docs/bugs_resueltos.md` y
+  `docs/archive/ciclos_mantenimiento.md`.
+- **Verificación.** Suite completa y `pyflakes` limpios.
+
 ## 2026-12-03 — Verificación y triaje de la cola (ciclo 150)
 
 Ciclo de mantenimiento sin cambios de motor. Se verificaron y cerraron los

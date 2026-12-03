@@ -30,11 +30,28 @@ def _ensure_app():
 
 
 @pytest.fixture()
-def page():
+def notifications():
+    return []
+
+
+@pytest.fixture()
+def page(notifications):
     _ensure_app()
-    widget = ReportPage()
+    widget = ReportPage(
+        notifier=lambda kind, title, message: notifications.append((kind, message))
+    )
     yield widget
     widget.deleteLater()
+
+
+def _wait_send(page):
+    """Espera al hilo de envío y deja que lleguen sus señales."""
+    app = _ensure_app()
+    worker = page._worker
+    if worker is not None:
+        worker.wait(5000)
+    for _ in range(5):
+        app.processEvents()
 
 
 @pytest.fixture()
@@ -81,7 +98,9 @@ def test_kind_combo_selects_report_kind(page):
     assert report.kind == "suggestion"
 
 
-def test_send_without_session_does_not_call_api(page, isolated_queue, monkeypatch):
+def test_send_without_session_does_not_call_api(
+    page, notifications, isolated_queue, monkeypatch
+):
     calls = []
     monkeypatch.setattr(github_issue_reporter, "has_session", lambda: False)
     monkeypatch.setattr(
@@ -92,9 +111,10 @@ def test_send_without_session_does_not_call_api(page, isolated_queue, monkeypatc
     page._on_send_clicked()
     assert calls == []
     assert page.feedback.text()
+    assert notifications and notifications[-1][0] == "warning"
 
 
-def test_send_success_clears_form(page, isolated_queue, monkeypatch):
+def test_send_success_clears_form(page, notifications, isolated_queue, monkeypatch):
     monkeypatch.setattr(github_issue_reporter, "has_session", lambda: True)
     monkeypatch.setattr(
         github_issue_reporter,
@@ -106,11 +126,13 @@ def test_send_success_clears_form(page, isolated_queue, monkeypatch):
     page.title_input.setText("t")
     page.description_input.setPlainText("d")
     page._on_send_clicked()
+    _wait_send(page)
     assert page.title_input.text() == ""
-    assert "15" in page.feedback.text()
+    assert page.feedback.text() == ""
+    assert any("15" in message for _kind, message in notifications)
 
 
-def test_failed_send_is_queued(page, isolated_queue, monkeypatch):
+def test_failed_send_is_queued(page, notifications, isolated_queue, monkeypatch):
     monkeypatch.setattr(github_issue_reporter, "has_session", lambda: True)
     monkeypatch.setattr(
         github_issue_reporter,
@@ -120,10 +142,12 @@ def test_failed_send_is_queued(page, isolated_queue, monkeypatch):
     page.title_input.setText("t")
     page.description_input.setPlainText("d")
     page._on_send_clicked()
+    _wait_send(page)
     assert report_queue.count() == 1
+    assert notifications and notifications[-1][0] == "warning"
 
 
-def test_resend_queue_uses_real_sender(page, isolated_queue, monkeypatch):
+def test_resend_queue_uses_real_sender(page, notifications, isolated_queue, monkeypatch):
     report_queue.enqueue({"title": "pendiente", "description": "d"})
     sent = []
 
@@ -134,8 +158,28 @@ def test_resend_queue_uses_real_sender(page, isolated_queue, monkeypatch):
     monkeypatch.setattr(github_issue_reporter, "has_session", lambda: True)
     monkeypatch.setattr(github_issue_reporter, "create_issue", _fake_create)
     page._on_resend_queue()
+    _wait_send(page)
     assert sent == ["pendiente"]
     assert report_queue.count() == 0
+    assert notifications and notifications[-1][0] == "success"
+
+
+def test_sending_lights_the_action_bar_and_disables_controls(page):
+    """Issue #68: la barra muestra el envío y nada puede interrumpirlo."""
+    page._set_busy(True)
+    try:
+        assert page.action_bar.activity_bar.is_active() is True
+        assert not page.send_btn.isEnabled()
+        assert not page.refresh_btn.isEnabled()
+        assert not page.title_input.isEnabled()
+        assert not page.description_input.isEnabled()
+        assert not page.resend_btn.isEnabled()
+        assert not page.discard_btn.isEnabled()
+    finally:
+        page._set_busy(False)
+    assert page.action_bar.activity_bar.is_active() is False
+    assert page.send_btn.isEnabled()
+    assert page.title_input.isEnabled()
 
 
 def test_retranslate_keeps_state(page):

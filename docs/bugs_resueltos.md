@@ -4,10 +4,13 @@
 corrección vive en `CHANGELOG.md` y en el issue correspondiente. Este archivo
 es histórico: no se lee en los ciclos de mantenimiento.
 
-**255 entradas resueltas.**
+**258 entradas resueltas.**
 
 | ID | Título | Usuario | Fecha | Prioridad | Commit |
 |---|---|---|---|---|---|
+| R-8a2e5b41 | El envío de reportes no mostraba progreso y usaba texto temporal: ahora corre en un hilo, enciende la barra de actividad, deshabilita los controles que podrían interrumpirlo y anuncia el resultado con una notificación (issue #68) | JesusQuijada34 (issue #68, reporte desde la aplicación) | 2026-12-03 | Media. | ciclo 151. |
+| R-7c1d4e28 | La notificación mostraba un recuadro borroso enorme con la capa blanca en el centro: el desenfoque de Windows se aplicaba a toda la ventana, márgenes de la sombra incluidos (issue #67) | JesusQuijada34 (issue #67, reporte desde la aplicación) | 2026-12-03 | Media. | ciclo 151. |
+| R-3f7a2c95 | AIDE no respondía con «mode must be 'coding-agent' or 'empty'»: el reintento usaba `mode="copilot-cli"`, un valor que el SDK rechaza (issue #69) | JesusQuijada34 (issue #69, reporte desde la aplicación) | 2026-12-03 | Media. | ciclo 151. |
 | R-6a2d8b41 | El `QThread` de la página de perfil se destruía mientras descargaba repositorios (issue #36); verificado y cerrado en el ciclo 150 | JesusQuijada34 (issue #36, reporte automático `QtMessage`) | 2026-12-03 | Media. | ciclo 127 (`9a8d9ea`), cerrado en el ciclo 150. |
 | R-9b5e2a41 | La fuente elegida en Configuración no llegaba a los estilos locales: `FONT_STACK` se importaba por valor en cuatro módulos y las hojas de cada widget llevan su propia `font-family`; ahora `ui_font_stack()` y `rewrite_ui_font_family()` propagan el cambio al instante | JesusQuijada34 (issue #55, reporte desde la aplicación) | 2026-12-03 | Media. | ciclo 149. |
 | R-6c8d4f23 | La tarjeta PushBox recortaba el mensaje de tres líneas y los botones; además el aviso de actualización no servía fuera de un clon de git; nueva tarjeta con altura dinámica, expansión y canal de releases | JesusQuijada34 (issue #59, reporte desde la aplicación) | 2026-12-03 | Media. | ciclo 149. |
