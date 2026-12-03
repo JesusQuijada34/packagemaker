@@ -2113,3 +2113,43 @@ engine aprobados y no ha pasado el periodo sin reportes nuevos.
 
 **Pendiente.** R-7e3a1b95 espera la captura de Windows; R-6d1e4a83 espera el
 próximo `StartupLag`; Q-042 espera respuesta del propietario.
+
+## Centésimo trigésimo octavo ciclo — 2026-12-03
+
+**Punto de partida.** Cinco issues nuevos desde el ciclo 137: #48 (AIDE),
+#49 (Configuración → Notificaciones y avisos), #50, #51 y #52 (`StartupLag`).
+Sin pull requests abiertos y sin respuestas nuevas en `CONFIRM.MD`.
+
+**Trabajo elegido.** Los cinco son bugs o mejoras normales, sin cambios de
+motor. Se atienden en un solo ciclo porque comparten el arranque y la
+configuración.
+
+**Corrección.**
+- **#48 / R-6b8d4a21.** `_new_copilot_client()` tolera las dos firmas del SDK:
+  intenta `CopilotClient()` y sólo reintenta con `mode="copilot-cli"` si el
+  `TypeError` menciona `mode`.
+- **#49 / R-4a7c2e91.** El selector PushBox/iOS se mueve a Notificaciones y
+  avisos y `_notify_user()` lo aplica; el aviso de parches describe la consulta
+  al arrancar y los 2 min del modo en vivo; la fuente elegida actualiza la pila
+  de `design_tokens` y `fluent_theme`, reaplica la hoja global y repinta los QSS
+  locales.
+- **#50 y #52 / R-2f8d6c14.** `StartupTimeline.reset()` descarta la espera
+  mínima del splash antes de medir `notificaciones`, y `total()` la excluye.
+  El #51 («fuente» 13,79 s) queda bajo R-6d1e4a83: es coste real, no pacing.
+
+**Pruebas.** Nuevas pruebas en `test_aide_backend.py`,
+`test_startup_timing.py`, `test_settings_fonts_and_notifications.py`,
+`test_pushbox_notifications.py` y `test_design_system_phase3.py`. Suite
+completa: 1.832 casos, 2 omitidos, 64 subtests; `pyflakes` y `py_compile`
+limpios.
+
+**Cierre.** #48, #49, #50 y #52 quedan comentados, verificados y cerrados; #51
+se comenta con el diagnóstico y sigue abierto. R-6b8d4a21 y R-2f8d6c14 se
+archivan en `docs/bugs_resueltos.md`; R-4a7c2e91 y R-2f8d6c14 quedan además en
+`docs/bugs_en_observacion.md` hasta la confirmación visual/`StartupLag` en
+Windows. Commit `12202c4` publicado en `main`. No se prepara release: no ha
+pasado el periodo sin reportes nuevos y quedan cambios de engine aprobados sin
+implementar.
+
+**Pendiente.** R-7e3a1b95 espera la captura de Windows; R-6d1e4a83 espera el
+próximo `StartupLag` (incluye el #51); Q-042 espera respuesta del propietario.
