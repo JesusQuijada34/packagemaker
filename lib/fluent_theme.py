@@ -267,18 +267,46 @@ def set_ui_font_family(family: str) -> str:
     ``fluent_theme`` importa ``FONT_STACK`` como valor, así que cambiar sólo el
     token de ``design_tokens`` dejaba los QSS de este módulo con la pila
     anterior. Los estilos en línea ya construidos se reescriben para que el
-    cambio de fuente se vea al instante (issue #49).
+    cambio de fuente se vea al instante (issues #49 y #55).
     """
     global FONT_STACK
     previous = FONT_STACK
     current = _design_tokens.set_ui_font_family(family)
-    if current == previous:
-        return current
     FONT_STACK = current
-    for key, stylesheet in list(INLINE_STYLES.items()):
-        if previous in stylesheet:
-            INLINE_STYLES[key] = stylesheet.replace(previous, current)
+    if current != previous:
+        for key, stylesheet in list(INLINE_STYLES.items()):
+            _set_inline_style(key, _design_tokens.rewrite_ui_font_family(stylesheet))
     return current
+
+
+def apply_ui_font_to_widgets(app=None) -> int:
+    """Reescribe la tipografía de las hojas locales ya aplicadas.
+
+    Los estilos que cada widget instaló con ``setStyleSheet`` llevan su propia
+    ``font-family`` y ganan a la hoja global, así que el cambio de fuente no los
+    alcanzaba (issue #55). Se recorren sólo en el momento del cambio; las
+    páginas construidas después ya leen la pila vigente.
+    """
+    try:
+        from PyQt6.QtWidgets import QApplication
+    except ImportError:  # pragma: no cover - entorno sin interfaz
+        return 0
+    target = app or QApplication.instance()
+    if target is None:
+        return 0
+    changed = 0
+    for widget in target.allWidgets():
+        try:
+            stylesheet = widget.styleSheet()
+            if not stylesheet or "font-family" not in stylesheet:
+                continue
+            updated = _design_tokens.rewrite_ui_font_family(stylesheet)
+            if updated != stylesheet:
+                widget.setStyleSheet(updated)
+                changed += 1
+        except Exception:
+            continue
+    return changed
 
 WINUI3_CHECKBOX_QSS = INLINE_STYLES["packagemaker_073"]
 

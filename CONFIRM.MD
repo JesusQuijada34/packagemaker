@@ -1,6 +1,6 @@
 # Confirmaciones del propietario — Influent Package Maker
 
-- **Última revisión:** 2026-12-03 — centésimo cuadragésimo séptimo ciclo; se
+- **Última revisión:** 2026-12-03 — centésimo cuadragésimo noveno ciclo; se atendieron los issues #55 (la fuente elegida no llegaba a los estilos locales) y #59 (la tarjeta PushBox recortaba el mensaje y el aviso de actualización no servía fuera de un clon de git). Son bugs y mejoras normales, probados y publicados en `main`; no cambian el engine, así que no añaden preguntas. Ciclo 147: se
   atendió el reporte automático del issue #54: se cerró **R-6d1e4a83** (el
   arranque bajó de 33,13 s a 4,73 s y la interfaz quedó lista antes de retirar
   el splash) y se corrigió **R-7d3a8e42** —la segunda pasada del tema re-pulía

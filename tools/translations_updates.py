@@ -215,3 +215,74 @@ UPDATES_CURATED["ar"] = {
 "updates.self_update_done": "تم التحديث إلى {sha}. أعد تشغيل PackageMaker لاستخدام الإصدار الجديد.",
 "updates.self_update_error": "تعذّر التحديث: {error}",
 }
+
+# Aviso por release cuando la instalación no es un clon de git (issue #59).
+_RELEASE_UPDATES = {
+    "fr": (
+        "Une nouvelle version est disponible ({version}) : {name}",
+        "À jour : aucune nouvelle version",
+        "Voir la version",
+    ),
+    "de": (
+        "Eine neue Version ist verfügbar ({version}): {name}",
+        "Aktuell: keine neue Version",
+        "Version ansehen",
+    ),
+    "it": (
+        "È disponibile una nuova release ({version}): {name}",
+        "Aggiornato: nessuna nuova release",
+        "Vedi release",
+    ),
+    "pt": (
+        "Há uma nova release ({version}): {name}",
+        "Atualizado: sem novas releases",
+        "Ver release",
+    ),
+    "nl": (
+        "Er is een nieuwe release ({version}): {name}",
+        "Bijgewerkt: geen nieuwe releases",
+        "Release bekijken",
+    ),
+    "pl": (
+        "Dostępne jest nowe wydanie ({version}): {name}",
+        "Aktualne: brak nowych wydań",
+        "Zobacz wydanie",
+    ),
+    "tr": (
+        "Yeni bir sürüm var ({version}): {name}",
+        "Güncel: yeni sürüm yok",
+        "Sürümü görüntüle",
+    ),
+    "ru": (
+        "Доступен новый выпуск ({version}): {name}",
+        "Актуально: новых выпусков нет",
+        "Открыть выпуск",
+    ),
+    "ja": (
+        "新しいリリースがあります（{version}）: {name}",
+        "最新です: 新しいリリースはありません",
+        "リリースを見る",
+    ),
+    "ko": (
+        "새 릴리스가 있습니다 ({version}): {name}",
+        "최신 상태: 새 릴리스 없음",
+        "릴리스 보기",
+    ),
+    "zh": (
+        "有新的发行版（{version}）：{name}",
+        "已是最新：没有新的发行版",
+        "查看发行版",
+    ),
+    "ar": (
+        "يتوفر إصدار جديد ({version}): {name}",
+        "محدَّث: لا توجد إصدارات جديدة",
+        "عرض الإصدار",
+    ),
+}
+
+for _code, (_available, _up_to_date, _view) in _RELEASE_UPDATES.items():
+    UPDATES_CURATED.setdefault(_code, {}).update({
+        "updates.release_available": _available,
+        "updates.release_up_to_date": _up_to_date,
+        "updates.view_release": _view,
+    })

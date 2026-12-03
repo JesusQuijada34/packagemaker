@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import sys
 import time
 import urllib.error
@@ -32,10 +33,15 @@ from typing import Any, Callable, Dict, Optional
 REPO = "JesusQuijada34/packagemaker"
 BRANCH = "main"
 API_URL = f"https://api.github.com/repos/{REPO}/commits/{BRANCH}"
+RELEASES_API_URL = f"https://api.github.com/repos/{REPO}/releases/latest"
 USER_AGENT = "InfluentPackageMaker-patch-watch"
 DISABLE_ENV = "PM_PATCH_CHECK"
 STATE_FILE = "patch_state.json"
 DEFAULT_INTERVAL_HOURS = 6.0
+# Canales de aviso (issue #59): un clon de git sigue los commits de ``main``;
+# una copia de release sin ``.git`` sólo compara la última release publicada.
+CHANNEL_GIT = "git"
+CHANNEL_RELEASE = "release"
 # Modo en vivo (issue #43): consulta cada dos minutos para reflejar los commits
 # de GitHub casi al instante sin agotar el límite anónimo (60 peticiones/hora).
 # Sin modo en vivo se mantienen las 6 h.
@@ -72,6 +78,20 @@ class Commit:
 
 
 @dataclass(frozen=True)
+class Release:
+    """Última release publicada en GitHub."""
+
+    tag: str
+    name: str = ""
+    url: str = ""
+    published_at: str = ""
+
+    @property
+    def version(self) -> tuple:
+        return parse_version(self.tag)
+
+
+@dataclass(frozen=True)
 class PatchStatus:
     kind: str
     local: str = ""
@@ -79,6 +99,9 @@ class PatchStatus:
     message: str = ""
     detail: str = ""
     checked_at: float = 0.0
+    channel: str = CHANNEL_GIT
+    release_url: str = ""
+    release_version: str = ""
 
     @property
     def has_patch(self) -> bool:
@@ -256,6 +279,50 @@ def local_commit(
     return str(read_state(path).get("applied_commit") or "").strip()
 
 
+def is_git_checkout(root: Optional[os.PathLike] = None) -> bool:
+    """True si la instalación es un clon con ``.git`` (canal de commits)."""
+    return _git_dir(Path(root) if root is not None else _app_root()) is not None
+
+
+def app_version() -> str:
+    """Versión de la aplicación según ``details.xml`` (``0.0.0`` si no se lee)."""
+    try:
+        from lib.pm_data import get_pm_data
+
+        return str(get_pm_data().get_readonly().get("app_version") or "0.0.0")
+    except Exception:
+        return "0.0.0"
+
+
+def parse_version(text: Any) -> tuple:
+    """Convierte ``v3.2.7-26.05-20.13`` en una tupla comparable de números."""
+    return tuple(int(number) for number in re.findall(r"\d+", str(text or "")))
+
+
+def version_is_newer(remote: Any, local: Any) -> bool:
+    """Compara versiones numéricamente y rellena con ceros la más corta."""
+    right = parse_version(remote)
+    left = parse_version(local)
+    width = max(len(right), len(left))
+    right = right + (0,) * (width - len(right))
+    left = left + (0,) * (width - len(left))
+    return right > left
+
+
+def parse_release_payload(payload: Any) -> Release:
+    if not isinstance(payload, dict):
+        raise PatchWatchError("respuesta inesperada del repositorio")
+    tag = str(payload.get("tag_name") or payload.get("name") or "").strip()
+    if not tag:
+        raise PatchWatchError("la respuesta no trae una release válida")
+    return Release(
+        tag=tag,
+        name=str(payload.get("name") or "").strip(),
+        url=str(payload.get("html_url") or "").strip(),
+        published_at=str(payload.get("published_at") or ""),
+    )
+
+
 def parse_commit_payload(payload: Any) -> Commit:
     if not isinstance(payload, dict):
         raise PatchWatchError("respuesta inesperada del repositorio")
@@ -279,41 +346,46 @@ def _default_opener(url: str, timeout: float):
     return urllib.request.urlopen(request, timeout=timeout)
 
 
-def fetch_latest_commit(
-    opener: Optional[Callable[..., Any]] = None, timeout: float = 8.0
-) -> Commit:
-    """Lee el último commit de ``main``. Sólo ``GET``; nunca envía credenciales."""
+def _fetch_json(
+    url: str, opener: Optional[Callable[..., Any]] = None, timeout: float = 8.0
+) -> Any:
     fetch = opener or _default_opener
     try:
-        with fetch(API_URL, timeout=timeout) as response:
+        with fetch(url, timeout=timeout) as response:
             raw = response.read()
     except urllib.error.HTTPError as exc:
         raise PatchWatchError(f"HTTP {exc.code}") from exc
     except (urllib.error.URLError, TimeoutError, OSError) as exc:
         raise PatchWatchError(str(getattr(exc, "reason", exc))) from exc
     try:
-        payload = json.loads(raw.decode("utf-8") if isinstance(raw, bytes) else str(raw))
+        return json.loads(raw.decode("utf-8") if isinstance(raw, bytes) else str(raw))
     except (ValueError, UnicodeDecodeError) as exc:
         raise PatchWatchError("respuesta ilegible del repositorio") from exc
-    return parse_commit_payload(payload)
 
 
-def check_for_patch(
-    root: Optional[os.PathLike] = None,
-    *,
-    opener: Optional[Callable[..., Any]] = None,
-    enabled: bool = True,
-    network_mode: object = None,
-    timeout: float = 8.0,
-    path: Optional[os.PathLike] = None,
-    now: Optional[float] = None,
+def fetch_latest_commit(
+    opener: Optional[Callable[..., Any]] = None, timeout: float = 8.0
+) -> Commit:
+    """Lee el último commit de ``main``. Sólo ``GET``; nunca envía credenciales."""
+    return parse_commit_payload(_fetch_json(API_URL, opener=opener, timeout=timeout))
+
+
+def fetch_latest_release(
+    opener: Optional[Callable[..., Any]] = None, timeout: float = 8.0
+) -> Release:
+    """Lee la última release publicada. Sólo ``GET``; sin credenciales."""
+    return parse_release_payload(
+        _fetch_json(RELEASES_API_URL, opener=opener, timeout=timeout)
+    )
+
+
+def _check_commit(
+    root: Optional[os.PathLike],
+    opener: Optional[Callable[..., Any]],
+    timeout: float,
+    path: Optional[os.PathLike],
+    moment: float,
 ) -> PatchStatus:
-    """Estado del parche sin modificar nada de la instalación."""
-    moment = time.time() if now is None else float(now)
-    if not enabled or disabled_by_env():
-        return PatchStatus(STATUS_DISABLED, checked_at=moment)
-    if resolve_network_mode(network_mode) == NETWORK_METERED:
-        return PatchStatus(STATUS_METERED, checked_at=moment)
     try:
         latest = fetch_latest_commit(opener=opener, timeout=timeout)
     except PatchWatchError as exc:
@@ -328,6 +400,7 @@ def check_for_patch(
             message=latest.message,
             detail="no se pudo determinar el commit local",
             checked_at=moment,
+            channel=CHANNEL_GIT,
         )
     kind = STATUS_UP_TO_DATE if local == latest.sha else STATUS_AVAILABLE
     return PatchStatus(
@@ -336,6 +409,100 @@ def check_for_patch(
         remote=latest.sha,
         message=latest.message,
         checked_at=moment,
+        channel=CHANNEL_GIT,
+    )
+
+
+def _check_release(
+    opener: Optional[Callable[..., Any]],
+    timeout: float,
+    path: Optional[os.PathLike],
+    moment: float,
+    local_version: Optional[str],
+) -> PatchStatus:
+    try:
+        release = fetch_latest_release(opener=opener, timeout=timeout)
+    except PatchWatchError as exc:
+        return PatchStatus(
+            STATUS_OFFLINE, detail=str(exc), checked_at=moment, channel=CHANNEL_RELEASE
+        )
+
+    local = str(local_version or app_version() or "").strip()
+    write_state({"last_check": moment, "last_release": release.tag}, path)
+    common = dict(
+        local=local,
+        remote=release.tag,
+        message=release.name,
+        checked_at=moment,
+        channel=CHANNEL_RELEASE,
+        release_url=release.url,
+        release_version=release.tag,
+    )
+    if not local or local == "0.0.0":
+        return PatchStatus(
+            STATUS_UNKNOWN,
+            detail="no se pudo determinar la versión local",
+            **common,
+        )
+    kind = (
+        STATUS_AVAILABLE
+        if version_is_newer(release.tag, local)
+        else STATUS_UP_TO_DATE
+    )
+    return PatchStatus(kind, **common)
+
+
+def check_for_update(
+    root: Optional[os.PathLike] = None,
+    *,
+    opener: Optional[Callable[..., Any]] = None,
+    enabled: bool = True,
+    network_mode: object = None,
+    timeout: float = 8.0,
+    path: Optional[os.PathLike] = None,
+    now: Optional[float] = None,
+    channel: Optional[str] = None,
+    local_version: Optional[str] = None,
+) -> PatchStatus:
+    """Aviso de actualización por el canal que corresponde a la instalación.
+
+    Un clon con ``.git`` compara commits de ``main``; una copia de release sin
+    ``.git`` compara la última release publicada con la versión de
+    ``details.xml`` (issue #59).
+    """
+    moment = time.time() if now is None else float(now)
+    if not enabled or disabled_by_env():
+        return PatchStatus(STATUS_DISABLED, checked_at=moment)
+    if resolve_network_mode(network_mode) == NETWORK_METERED:
+        return PatchStatus(STATUS_METERED, checked_at=moment)
+    selected = channel or (
+        CHANNEL_GIT if is_git_checkout(root) else CHANNEL_RELEASE
+    )
+    if selected == CHANNEL_RELEASE:
+        return _check_release(opener, timeout, path, moment, local_version)
+    return _check_commit(root, opener, timeout, path, moment)
+
+
+def check_for_patch(
+    root: Optional[os.PathLike] = None,
+    *,
+    opener: Optional[Callable[..., Any]] = None,
+    enabled: bool = True,
+    network_mode: object = None,
+    timeout: float = 8.0,
+    path: Optional[os.PathLike] = None,
+    now: Optional[float] = None,
+) -> PatchStatus:
+    """Estado del parche (canal de commits) sin modificar la instalación."""
+    return check_for_update(
+        root,
+        opener=opener,
+        enabled=enabled,
+        network_mode=network_mode,
+        timeout=timeout,
+        path=path,
+        now=now,
+        channel=CHANNEL_GIT,
     )
 
 

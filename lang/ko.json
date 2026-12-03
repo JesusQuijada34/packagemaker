@@ -830,7 +830,9 @@
     "opening_folder": "폴더를 여는 중...",
     "action_error": "알림 동작 오류: {error}",
     "click_error": "알림 클릭 오류: {error}",
-    "copy_error_log": "복사 오류: {error}"
+    "copy_error_log": "복사 오류: {error}",
+    "expand": "펼치기",
+    "collapse": "접기"
   },
   "tui": {
     "compiling_selected": "선택한 프로젝트 컴파일 중:",
@@ -1235,7 +1237,10 @@
     "self_update": "지금 업데이트",
     "self_update_confirm": "main의 최신 커밋을 내려받아 로컬 복사본에 적용합니다. 계속할까요?",
     "self_update_done": "{sha}(으)로 업데이트했습니다. 새 버전을 사용하려면 PackageMaker를 다시 시작하세요.",
-    "self_update_error": "업데이트할 수 없습니다: {error}"
+    "self_update_error": "업데이트할 수 없습니다: {error}",
+    "release_available": "새 릴리스가 있습니다 ({version}): {name}",
+    "release_up_to_date": "최신 상태: 새 릴리스 없음",
+    "view_release": "릴리스 보기"
   },
   "issue": {
     "description": "설명",

@@ -1,6 +1,6 @@
 # Cola de bugs y reportes — Influent Package Maker
 
-Última actualización: 2026-12-03 (ciclo 148: sin cambios en la cola; se atendió
+Última actualización: 2026-12-03 (ciclo 149: se atendieron los issues #55 —la fuente elegida en Configuración no llegaba a los estilos locales porque `FONT_STACK` se importaba por valor y las hojas de cada widget llevan su propia `font-family`— y #59 —la tarjeta PushBox recortaba el mensaje y el aviso de actualización no servía fuera de un clon de git—; ambos quedaron resueltos, probados y publicados en `main`, se archivan en `docs/bugs_resueltos.md` y no entran en la cola. Ciclo 148: sin cambios en la cola; se atendió
 el **issue #60** —el aviso de parches decía «cada 6 h» aunque el modo en vivo
 consulta cada 2 min y los controles de actualizaciones vivían dentro de
 «Notificaciones y avisos»—, se movieron a una tarjeta **Actualizaciones**

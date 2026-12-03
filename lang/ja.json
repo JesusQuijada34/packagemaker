@@ -830,7 +830,9 @@
     "opening_folder": "フォルダを開いています...",
     "action_error": "通知アクションエラー: {error}",
     "click_error": "通知クリックエラー: {error}",
-    "copy_error_log": "コピーエラー: {error}"
+    "copy_error_log": "コピーエラー: {error}",
+    "expand": "展開",
+    "collapse": "折りたたむ"
   },
   "tui": {
     "compiling_selected": "選択したプロジェクトをコンパイル中:",
@@ -1235,7 +1237,10 @@
     "self_update": "今すぐ更新",
     "self_update_confirm": "main の最新コミットをダウンロードしてローカルコピーに適用します。続行しますか？",
     "self_update_done": "{sha} に更新しました。新しいバージョンを使うには PackageMaker を再起動してください。",
-    "self_update_error": "更新できませんでした: {error}"
+    "self_update_error": "更新できませんでした: {error}",
+    "release_available": "新しいリリースがあります（{version}）: {name}",
+    "release_up_to_date": "最新です: 新しいリリースはありません",
+    "view_release": "リリースを見る"
   },
   "issue": {
     "description": "説明",

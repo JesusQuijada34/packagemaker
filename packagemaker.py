@@ -377,6 +377,7 @@ from lib.linux_icon_handler import ensure_linux_icon_support
 from lib.pm_data import get_pm_data, load_merged_app_config
 from lib.fluent_theme import (
     apply_global_stylesheet,
+    apply_ui_font_to_widgets,
     BTN_STYLES,
     FluentCheckBox as QCheckBox,
     applyget,
@@ -1295,7 +1296,7 @@ class PackageTodoGUI(QMainWindow):
         from lib import patch_watch
 
         try:
-            status = patch_watch.check_for_patch(
+            status = patch_watch.check_for_update(
                 enabled=enabled, network_mode=network_mode
             )
         except Exception as exc:  # un fallo aquí nunca debe tumbar la interfaz
@@ -1322,23 +1323,68 @@ class PackageTodoGUI(QMainWindow):
             ):
                 return
             self.status_bar.showMessage(text, 12000)
-            self._notify_user("info", tr("updates.title"), text, force=True)
+            self._notify_user(
+                "info",
+                tr("updates.title"),
+                text,
+                force=True,
+                actions=self._update_notification_actions(status),
+            )
         elif status.kind == patch_watch.STATUS_UP_TO_DATE:
             self.status_bar.showMessage(text, 6000)
+
+    def _update_notification_actions(self, status) -> list:
+        """Acción «Ver release» cuando el aviso viene de una release publicada."""
+        from lib import patch_watch
+
+        if status.channel != patch_watch.CHANNEL_RELEASE or not status.release_url:
+            return []
+        from lib.notificationSystem import NotificationAction
+
+        url = status.release_url
+        return [
+            NotificationAction(
+                tr("updates.view_release"),
+                lambda: self._open_release_page(url),
+                "primary",
+            )
+        ]
+
+    def _open_release_page(self, url: str) -> None:
+        """Abre la release en el navegador sin bloquear ni lanzar si falla."""
+        try:
+            from PyQt6.QtCore import QUrl
+            from PyQt6.QtGui import QDesktopServices
+
+            if url:
+                QDesktopServices.openUrl(QUrl(url))
+        except Exception:
+            pass
 
     def _patch_status_text(self, status) -> str:
         from lib import patch_watch
 
         kind = status.kind
         if kind == patch_watch.STATUS_AVAILABLE:
+            if status.channel == patch_watch.CHANNEL_RELEASE:
+                return tr("updates.release_available").format(
+                    version=status.release_version or status.remote,
+                    name=status.message or "",
+                ).strip()
             return tr("updates.available").format(
                 sha=status.short_remote, message=status.message or ""
             ).strip()
         if kind == patch_watch.STATUS_UP_TO_DATE:
+            if status.channel == patch_watch.CHANNEL_RELEASE:
+                return tr("updates.release_up_to_date")
             return tr("updates.up_to_date")
         if kind == patch_watch.STATUS_OFFLINE:
             return tr("updates.unavailable").format(error=status.detail or "")
         if kind == patch_watch.STATUS_UNKNOWN:
+            if status.channel == patch_watch.CHANNEL_RELEASE:
+                return tr("updates.unavailable").format(
+                    error=status.detail or status.remote
+                )
             return tr("updates.unknown").format(sha=status.short_remote)
         if kind == patch_watch.STATUS_METERED:
             return tr("updates.metered")
@@ -1357,9 +1403,10 @@ class PackageTodoGUI(QMainWindow):
         status = getattr(self, "_patch_status", None)
         available = False
         if status is not None and status.has_patch:
-            from lib import self_update
+            from lib import patch_watch, self_update
 
-            available = self_update.plan().can_apply
+            if status.channel == patch_watch.CHANNEL_GIT:
+                available = self_update.plan().can_apply
         panel.set_self_update_available(available)
 
     def _on_self_update_requested(self) -> None:
@@ -3392,7 +3439,12 @@ class PackageTodoGUI(QMainWindow):
         self._refresh_self_update_button()
 
     def _notify_user(
-        self, mode: str, title: str, message: str, force: bool = False
+        self,
+        mode: str,
+        title: str,
+        message: str,
+        force: bool = False,
+        actions=None,
     ) -> bool:
         """Publica una notificación animada si el usuario las tiene activas.
 
@@ -3420,6 +3472,7 @@ class PackageTodoGUI(QMainWindow):
                 title or tr("config.title"),
                 message,
                 notification_type=mode if mode in ("info", "warning", "error", "success") else "info",
+                actions=list(actions or []),
             )
             return True
         except Exception:
@@ -3446,6 +3499,7 @@ class PackageTodoGUI(QMainWindow):
         # La hoja global y los QSS locales llevan la pila tipográfica: se
         # reconstruyen para que el cambio se vea al instante, sin reiniciar.
         apply_global_stylesheet(app, get_accent_color())
+        apply_ui_font_to_widgets(app)
         restyle_themed_widgets()
 
     def _on_config_language_changed(self, code: str) -> None:

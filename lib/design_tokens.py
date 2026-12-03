@@ -16,6 +16,7 @@ Sin dependencias de PyQt6: sólo devuelve cadenas QSS y números.
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 from lib import qss_loader
@@ -221,6 +222,66 @@ def set_ui_font_family(family: str) -> str:
     else:
         FONT_STACK = DEFAULT_FONT_STACK
     return FONT_STACK
+
+
+def ui_font_stack() -> str:
+    """Pila tipográfica vigente para módulos que construyen QSS en ejecución.
+
+    ``from lib.design_tokens import FONT_STACK`` guarda el valor del momento de
+    la importación; quien aplique estilos después de un cambio de fuente debe
+    preguntar aquí para no quedarse con la pila anterior (issue #55).
+    """
+    return FONT_STACK
+
+
+# Familias que representan la tipografía de interfaz. Una declaración
+# ``font-family`` compuesta sólo por ellas se reescribe a ``FONT_STACK``; las
+# monoespaciadas y las de emoji se respetan.
+_UI_FONT_FAMILIES = frozenset({
+    "-apple-system",
+    "arial",
+    "blinkmacsystemfont",
+    "helvetica neue",
+    "inter",
+    "inter regular",
+    "roboto",
+    "sans-serif",
+    "segoe ui",
+    "segoe ui variable",
+    "segoe ui variable display",
+    "segoe ui variable text",
+    "sf pro display",
+    "sf pro text",
+    "system-ui",
+})
+_MONO_FONT_HINTS = ("mono", "consolas", "courier", "cascadia")
+_EMOJI_FONT_HINTS = ("emoji",)
+_FONT_FAMILY_DECLARATION = re.compile(r"font-family\s*:\s*([^;}\n]+)")
+
+
+def rewrite_ui_font_family(stylesheet: str) -> str:
+    """Reescribe las declaraciones de fuente de interfaz a la pila vigente.
+
+    Las hojas locales se construyeron con ``'Segoe UI'`` o ``'Inter Regular'``
+    literales; como ganan a la hoja global, el cambio de fuente no las alcanzaba
+    (issue #55). El reemplazo respeta las pilas monoespaciadas y de emoji.
+    """
+    if not stylesheet or "font-family" not in stylesheet:
+        return stylesheet
+
+    def _replace(match: "re.Match[str]") -> str:
+        value = match.group(1)
+        lowered = value.casefold()
+        if any(hint in lowered for hint in _MONO_FONT_HINTS):
+            return match.group(0)
+        if any(hint in lowered for hint in _EMOJI_FONT_HINTS):
+            return match.group(0)
+        tokens = {part.strip().strip("'\"").casefold() for part in value.split(",")}
+        if tokens & _UI_FONT_FAMILIES:
+            return f"font-family: {FONT_STACK}"
+        return match.group(0)
+
+    return _FONT_FAMILY_DECLARATION.sub(_replace, stylesheet)
 
 
 # --------------------------------------------------------------------------- #

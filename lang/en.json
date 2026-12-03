@@ -830,7 +830,9 @@
     "opening_folder": "Opening folder...",
     "action_error": "Notification action error: {error}",
     "click_error": "Notification click error: {error}",
-    "copy_error_log": "Copy error: {error}"
+    "copy_error_log": "Copy error: {error}",
+    "expand": "Expand",
+    "collapse": "Collapse"
   },
   "tui": {
     "compiling_selected": "Compiling selected project:",
@@ -1235,7 +1237,10 @@
     "self_update": "Update now",
     "self_update_confirm": "The latest commit on main will be downloaded and applied to your local copy. Do you want to continue?",
     "self_update_done": "Updated to {sha}. Restart PackageMaker to use the new version.",
-    "self_update_error": "Could not update: {error}"
+    "self_update_error": "Could not update: {error}",
+    "release_available": "A new release is available ({version}): {name}",
+    "release_up_to_date": "Up to date: no new releases",
+    "view_release": "View release"
   },
   "issue": {
     "description": "Description",

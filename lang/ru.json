@@ -830,7 +830,9 @@
     "opening_folder": "Открытие папки...",
     "action_error": "Ошибка действия уведомления: {error}",
     "click_error": "Ошибка нажатия уведомления: {error}",
-    "copy_error_log": "Ошибка копирования: {error}"
+    "copy_error_log": "Ошибка копирования: {error}",
+    "expand": "Развернуть",
+    "collapse": "Свернуть"
   },
   "tui": {
     "compiling_selected": "Компиляция выбранного проекта:",
@@ -1235,7 +1237,10 @@
     "self_update": "Обновить сейчас",
     "self_update_confirm": "Последний коммит main будет загружен и применён к вашей локальной копии. Продолжить?",
     "self_update_done": "Обновлено до {sha}. Перезапустите PackageMaker, чтобы использовать новую версию.",
-    "self_update_error": "Не удалось обновить: {error}"
+    "self_update_error": "Не удалось обновить: {error}",
+    "release_available": "Доступен новый выпуск ({version}): {name}",
+    "release_up_to_date": "Актуально: новых выпусков нет",
+    "view_release": "Открыть выпуск"
   },
   "issue": {
     "description": "Описание",

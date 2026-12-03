@@ -50,7 +50,7 @@ from lib.design_tokens import (
     ACCENT,
     CARD_RADIUS,
     CONTENT_PADDING,
-    FONT_STACK,
+    ui_font_stack,
     TEXT,
     TEXT_DIM,
     active_accent,
@@ -88,7 +88,7 @@ def _bubble_qss(role: str) -> str:
     return (
         f"QLabel{{background:{background};border:1px solid {border};"
         f"border-radius:{CARD_RADIUS}px;color:{color};"
-        f"padding:10px 14px;font-size:13px;font-family:{FONT_STACK};}}"
+        f"padding:10px 14px;font-size:13px;font-family:{ui_font_stack()};}}"
     )
 
 

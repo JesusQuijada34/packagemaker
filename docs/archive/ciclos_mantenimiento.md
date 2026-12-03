@@ -2429,3 +2429,40 @@ release: siguen cambios de engine aprobados sin implementar y el periodo sin
 reportes nuevos no se ha cumplido. R-7e3a1b95 espera captura de Windows;
 R-6d1e4a83 espera el próximo `StartupLag`; Q-042 espera respuesta del
 propietario.
+
+## Ciclo 149 — Tipografía en caliente, tarjeta PushBox y releases (2026-12-03)
+
+**Reportes.** Issues #55 y #59 de JesusQuijada34. El primero decía que la fuente
+elegida en Configuración no se aplicaba a toda la interfaz; el segundo pedía una
+tarjeta PushBox que no recortara el mensaje y que el aviso de actualización
+funcionara en la copia instalada, no sólo en un clon de git.
+
+**Hallazgos.** **R-9b5e2a41.** `FONT_STACK` se importaba por valor en
+`SidebarItem`, `aide_page`, `page_action_bar` y `settings_cards`, así que esos
+módulos conservaban la pila del arranque; además las hojas que cada widget
+instala con `setStyleSheet` llevan su propia `font-family` y ganan a la hoja
+global. **R-6c8d4f23.** La tarjeta medía 340×100 px fijos, el mensaje de tres
+líneas se salía y los botones quedaban debajo del texto. El aviso de parches
+comparaba commits de `main`, algo imposible sin `.git` en una copia de release.
+
+**Cambio.** `ui_font_stack()` y `rewrite_ui_font_family()` en
+`lib/design_tokens.py`; `apply_ui_font_to_widgets()` recorre las hojas locales
+al cambiar la fuente desde `packagemaker.py`. La tarjeta se separa en
+`lib/notification_card.py` y los tipos en `lib/notification_types.py`: barra
+lateral corta, icono, título, mensaje de tres líneas con `⌄`/`⌃`, acciones
+debajo, «x» arriba y altura medida con `QFontMetrics`; el gestor apila por la
+altura real de cada ventana. En Windows se añade el desenfoque de fondo con
+`SetWindowCompositionAttribute`. `patch_watch.check_for_update()` elige canal:
+commits si hay `.git`, o la última release de GitHub comparada con
+`details.xml` y una acción **Ver release**. «Actualizar ahora» queda limitado
+al canal de commits. Nuevas claves i18n en los catorce catálogos.
+
+**Cierre.** Pruebas nuevas en `tests/test_font_family_propagation.py`,
+`tests/test_notification_card_redesign.py` y
+`tests/test_patch_watch_release.py`; la ventana real cubre el texto y la acción
+de release en `tests/test_patch_watch_ui.py`. Suite completa: 1920 pasan, 1
+omitida, 64 subtests; `pyflakes` y `py_compile` limpios. Bugs y mejoras
+normales, probados y publicados en `main`; se archivan en
+`docs/bugs_resueltos.md` y no entran en `bugs.md`. No se prepara release:
+siguen cambios de engine aprobados sin implementar y el periodo sin reportes
+nuevos no se ha cumplido.

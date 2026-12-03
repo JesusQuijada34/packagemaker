@@ -830,7 +830,9 @@
     "opening_folder": "Apertura della cartella...",
     "action_error": "Errore nell'azione della notifica: {error}",
     "click_error": "Errore nel clic sulla notifica: {error}",
-    "copy_error_log": "Errore durante la copia: {error}"
+    "copy_error_log": "Errore durante la copia: {error}",
+    "expand": "Espandi",
+    "collapse": "Riduci"
   },
   "tui": {
     "compiling_selected": "Compilazione del progetto selezionato:",
@@ -1235,7 +1237,10 @@
     "self_update": "Aggiorna ora",
     "self_update_confirm": "L'ultimo commit di main verrà scaricato e applicato alla tua copia locale. Continuare?",
     "self_update_done": "Aggiornato a {sha}. Riavvia PackageMaker per usare la nuova versione.",
-    "self_update_error": "Impossibile aggiornare: {error}"
+    "self_update_error": "Impossibile aggiornare: {error}",
+    "release_available": "È disponibile una nuova release ({version}): {name}",
+    "release_up_to_date": "Aggiornato: nessuna nuova release",
+    "view_release": "Vedi release"
   },
   "issue": {
     "description": "Descrizione",

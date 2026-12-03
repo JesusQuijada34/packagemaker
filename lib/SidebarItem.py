@@ -60,7 +60,7 @@ except ImportError:  # pragma: no cover - entorno sin Qt
 from lib.design_tokens import (
     ACCENT,
     CONTROL_RADIUS,
-    FONT_STACK,
+    ui_font_stack,
     SIDEBAR_ICON_INSET,
     SIDEBAR_INDICATOR_HEIGHT,
     SIDEBAR_INDICATOR_WIDTH,
@@ -272,7 +272,7 @@ class SidebarItem(QPushButton):
                 padding: 0 14px 0 {SIDEBAR_ICON_INSET}px;
                 border: none;
                 border-radius: {CONTROL_RADIUS}px;
-                font-family: {FONT_STACK};
+                font-family: {ui_font_stack()};
                 font-size: 14px;
                 font-weight: 500;
             }}

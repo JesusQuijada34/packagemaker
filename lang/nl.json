@@ -830,7 +830,9 @@
     "opening_folder": "Map wordt geopend...",
     "action_error": "Fout bij meldingsactie: {error}",
     "click_error": "Fout bij klikken op melding: {error}",
-    "copy_error_log": "Fout bij kopieren: {error}"
+    "copy_error_log": "Fout bij kopieren: {error}",
+    "expand": "Uitvouwen",
+    "collapse": "Invouwen"
   },
   "tui": {
     "compiling_selected": "Geselecteerd project compileren:",
@@ -1235,7 +1237,10 @@
     "self_update": "Nu bijwerken",
     "self_update_confirm": "De laatste commit van main wordt gedownload en op je lokale kopie toegepast. Doorgaan?",
     "self_update_done": "Bijgewerkt naar {sha}. Herstart PackageMaker om de nieuwe versie te gebruiken.",
-    "self_update_error": "Bijwerken mislukt: {error}"
+    "self_update_error": "Bijwerken mislukt: {error}",
+    "release_available": "Er is een nieuwe release ({version}): {name}",
+    "release_up_to_date": "Bijgewerkt: geen nieuwe releases",
+    "view_release": "Release bekijken"
   },
   "issue": {
     "description": "Beschrijving",

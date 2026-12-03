@@ -95,3 +95,25 @@ PUSHBOX_CURATED["ar"] = {
     "config.pushbox_native": "PushBox",
     "config.pushbox_hint": "يعرض PushBox الإشعارات في نافذة عائمة، بينما يعرضها مربع حوار iOS في نافذة منبثقة.",
 }
+
+# Controles de la tarjeta PushBox (issue #59): expandir o contraer el mensaje.
+_NOTIFICATION_CONTROLS = {
+    "fr": ("Développer", "Réduire"),
+    "de": ("Erweitern", "Einklappen"),
+    "it": ("Espandi", "Riduci"),
+    "pt": ("Expandir", "Recolher"),
+    "nl": ("Uitvouwen", "Invouwen"),
+    "pl": ("Rozwiń", "Zwiń"),
+    "tr": ("Genişlet", "Daralt"),
+    "ru": ("Развернуть", "Свернуть"),
+    "ja": ("展開", "折りたたむ"),
+    "ko": ("펼치기", "접기"),
+    "zh": ("展开", "收起"),
+    "ar": ("توسيع", "طي"),
+}
+
+for _code, (_expand, _collapse) in _NOTIFICATION_CONTROLS.items():
+    PUSHBOX_CURATED.setdefault(_code, {}).update({
+        "notifications.expand": _expand,
+        "notifications.collapse": _collapse,
+    })

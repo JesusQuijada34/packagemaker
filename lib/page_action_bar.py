@@ -33,7 +33,7 @@ from lib.design_tokens import (
     BORDER,
     TEXT_DIM,
     BUTTON_HEIGHT,
-    FONT_STACK,
+    ui_font_stack,
     LIGHT_BORDER,
     LIGHT_SURFACE_HOVER,
     LIGHT_SURFACE_PRESSED,
@@ -94,7 +94,7 @@ STYLE_SECONDARY = secondary_button_qss(ACCENT_COLOR)
 STYLE_DESTRUCTIVE = destructive_button_qss()
 STYLE_TITLE = (
     f"color:#f5f7fb;font-size:{TITLE_FONT_PX}px;font-weight:600;"
-    f"background:transparent;font-family:{FONT_STACK};"
+    f"background:transparent;font-family:{ui_font_stack()};"
 )
 
 
@@ -115,7 +115,7 @@ def _title_qss(dark: "bool | None" = None) -> str:
     color = "#f5f7fb" if dark else LIGHT_TEXT
     return (
         f"color:{color};font-size:{TITLE_FONT_PX}px;font-weight:600;"
-        f"background:transparent;font-family:{FONT_STACK};"
+        f"background:transparent;font-family:{ui_font_stack()};"
     )
 
 
@@ -124,7 +124,7 @@ def _subtitle_qss(dark: "bool | None" = None) -> str:
     color = TEXT_DIM if dark else LIGHT_TEXT_DIM
     return (
         f"color:{color};font-size:12px;background:transparent;"
-        f"font-family:{FONT_STACK};padding:0 2px;"
+        f"font-family:{ui_font_stack()};padding:0 2px;"
     )
 
 

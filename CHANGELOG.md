@@ -1,3 +1,63 @@
+## 2026-12-03 — Tipografía en caliente, tarjeta PushBox y aviso de releases (ciclo 149)
+
+Corrección de los issues #55 y #59. No cambia el motor, el formato del paquete
+ni el método de compilación.
+
+- **R-9b5e2a41 — La fuente elegida en Configuración no llegaba a los estilos
+  locales (issue #55).** `design_tokens.FONT_STACK` se importaba por valor en
+  `SidebarItem`, `aide_page`, `page_action_bar` y `settings_cards`, así que esos
+  módulos conservaban la pila del arranque. Además, las hojas que cada widget
+  instalaba con `setStyleSheet` llevan su propia `font-family` y ganan a la hoja
+  global. Ahora `ui_font_stack()` devuelve la pila vigente y
+  `rewrite_ui_font_family()` reescribe las declaraciones de interfaz sin tocar
+  las monoespaciadas ni las de emoji. `fluent_theme.apply_ui_font_to_widgets()`
+  recorre las hojas locales al cambiar la fuente y
+  `PackageTodoGUI._on_config_font_changed()` lo llama después de reconstruir la
+  hoja global, de modo que el cambio se ve al instante.
+- **R-6c8d4f23 — La tarjeta PushBox recortaba el mensaje y el aviso de
+  actualización no servía fuera de un clon (issue #59).** La tarjeta medía
+  340×100 px fijos y el mensaje de tres líneas se salía; los botones quedaban
+  debajo del texto. El rediseño separa la tarjeta en `lib/notification_card.py`
+  y los tipos en `lib/notification_types.py`: barra lateral corta, icono,
+  título, mensaje limitado a tres líneas con botón `⌄`/`⌃` para expandirlo,
+  acciones debajo del texto, «x» arriba y altura calculada con
+  `QFontMetrics`. El gestor apila por la altura real de cada ventana
+  (`NotificationWidget.card_height()` y la señal `resized`) para que dos avisos
+  nunca se solapen. En Windows se añade el desenfoque de fondo con
+  `SetWindowCompositionAttribute`; fuera de Windows queda la capa blanca
+  translúcida. El canal de actualización se elige por instalación:
+  `is_git_checkout()` mantiene la comparación de commits de `main`, y una copia
+  sin `.git` usa `RELEASES_API_URL`, compara `tag_name` con `app_version` de
+  `details.xml` (`parse_version`/`version_is_newer`) y ofrece una acción
+  **Ver release** que abre el navegador. «Actualizar ahora» sólo se habilita en
+  el canal de commits.
+- **i18n.** Nuevas claves `notifications.expand`/`notifications.collapse` y
+  `updates.release_available`/`updates.release_up_to_date`/`updates.view_release`
+  en los catorce catálogos, con traducciones curadas en
+  `tools/translations_pushbox.py` y `tools/translations_updates.py`; los
+  catálogos se regeneran con `python -m tools.generate_lang_files`.
+- **Archivos.** `lib/design_tokens.py`, `lib/fluent_theme.py`,
+  `lib/SidebarItem.py`, `lib/aide_page.py`, `lib/page_action_bar.py`,
+  `lib/settings_cards.py`, `lib/notification_card.py`,
+  `lib/notification_types.py`, `lib/notificationSystem.py`,
+  `lib/patch_watch.py`, `packagemaker.py`, `tools/translations_pushbox.py`,
+  `tools/translations_updates.py`, `lang/*.json`, `CHANGELOG.md`, `bugs.md`,
+  `CONFIRM.MD`, `docs/bugs_resueltos.md` y
+  `docs/archive/ciclos_mantenimiento.md`.
+- **Verificación.** `tests/test_font_family_propagation.py` (reescritura de
+  pilas de interfaz y respeto de monoespaciadas),
+  `tests/test_notification_card_redesign.py` (7 casos: tres líneas, expansión,
+  sombra dentro de la ventana, acciones debajo del mensaje, capa blanca y
+  apilado por altura) y `tests/test_patch_watch_release.py` (12 casos: canal por
+  `.git`, comparación de versiones, release disponible/al día/offline, modo
+  medido y canal de commits intacto). Los tests de la ventana real
+  (`tests/test_patch_watch_ui.py`) cubren el texto de release y la acción
+  **Ver release**. Suite completa: **1920 pasan, 1 omitida, 64 subtests**;
+  `pyflakes` y `py_compile` limpios.
+- **Reportado por.** JesusQuijada34 (issues #55 y #59, reportes desde la
+  aplicación).
+
+
 ## 2026-12-03 — Configuración: Actualizaciones con intervalo real, carpetas y docs de extensiones (ciclo 148)
 
 Corrección del issue #60 y de las mejoras normales que pedía el mismo reporte.

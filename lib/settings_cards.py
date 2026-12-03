@@ -74,7 +74,7 @@ from lib.design_tokens import (
     ACCENT,
     BORDER,
     CARD_RADIUS,
-    FONT_STACK,
+    ui_font_stack,
     LIGHT_BORDER,
     LIGHT_SURFACE,
     LIGHT_SURFACE_HOVER,
@@ -157,7 +157,7 @@ class SettingsCard(QFrame):
 
         self.arrow_lbl = QLabel(trailing, self)
         self.arrow_lbl.setStyleSheet(
-            f"color:{SIDEBAR_TEXT_GRAY};font-family:{FONT_STACK};font-size:15px;"
+            f"color:{SIDEBAR_TEXT_GRAY};font-family:{ui_font_stack()};font-size:15px;"
             "background:transparent;border:none;"
         )
         layout.addWidget(self.arrow_lbl)
@@ -166,14 +166,14 @@ class SettingsCard(QFrame):
     def _title_qss(self) -> str:
         color = TEXT if self._dark else LIGHT_TEXT
         return (
-            f"color:{color};font-family:{FONT_STACK};font-size:13px;"
+            f"color:{color};font-family:{ui_font_stack()};font-size:13px;"
             "font-weight:600;background:transparent;border:none;"
         )
 
     def _subtitle_qss(self) -> str:
         color = TEXT_DIM if self._dark else LIGHT_TEXT_DIM
         return (
-            f"color:{color};font-family:{FONT_STACK};font-size:11px;"
+            f"color:{color};font-family:{ui_font_stack()};font-size:11px;"
             "background:transparent;border:none;"
         )
 
@@ -284,7 +284,7 @@ class SettingsBackButton(QPushButton):
             "QPushButton#SettingsBackButton {"
             f" background:{with_alpha('#FFFFFF', 0.06)};"
             f" border:1px solid {BORDER}; border-radius:17px;"
-            f" font-family:{FONT_STACK}; font-size:13px;"
+            f" font-family:{ui_font_stack()}; font-size:13px;"
             " font-weight:600; padding:0 16px; text-align:left; }"
             "QPushButton#SettingsBackButton:hover {"
             f" background:{with_alpha('#FFFFFF', 0.12)}; }}"
@@ -514,13 +514,13 @@ class SettingsOptionRow(QFrame):
         layout.setSpacing(12)
         self.label_lbl = QLabel(label, self)
         self.label_lbl.setStyleSheet(
-            f"font-family:{FONT_STACK};font-size:13px;"
+            f"font-family:{ui_font_stack()};font-size:13px;"
             "background:transparent;border:none;"
         )
         layout.addWidget(self.label_lbl, 1)
         self.check_lbl = QLabel("\u2713", self)
         self.check_lbl.setStyleSheet(
-            f"color:{ACCENT};font-family:{FONT_STACK};font-size:14px;"
+            f"color:{ACCENT};font-family:{ui_font_stack()};font-size:14px;"
             "font-weight:700;background:transparent;border:none;"
         )
         self.check_lbl.setVisible(self._checked)
@@ -537,7 +537,7 @@ class SettingsOptionRow(QFrame):
         if accent:
             self._accent = str(accent)
             self.check_lbl.setStyleSheet(
-                f"color:{self._accent};font-family:{FONT_STACK};font-size:14px;"
+                f"color:{self._accent};font-family:{ui_font_stack()};font-size:14px;"
                 "font-weight:700;background:transparent;border:none;"
             )
             self.update()
@@ -635,7 +635,7 @@ def section_caption(text: str) -> SectionCaption:
     """Rótulo diminuto en mayúsculas sobre un grupo de tarjetas."""
     lbl = SectionCaption(text)
     lbl.setStyleSheet(
-        f"color:{TEXT_DIM};font-family:{FONT_STACK};font-size:10px;"
+        f"color:{TEXT_DIM};font-family:{ui_font_stack()};font-size:10px;"
         "font-weight:700;letter-spacing:0.8px;background:transparent;"
         "padding-left:4px;"
     )

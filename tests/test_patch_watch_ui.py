@@ -3,7 +3,7 @@
 
 Comprueba el cableado: la tarjeta de Configuración, el guardado del ajuste, el
 hilo daemon que no bloquea la interfaz y el aviso en la barra de estado. La
-red se sustituye por un ``check_for_patch`` falso: estos tests nunca salen del
+red se sustituye por un ``check_for_update`` falso: estos tests nunca salen del
 equipo.
 """
 
@@ -62,7 +62,7 @@ def window(qt_app, isolated_store, monkeypatch):
     monkeypatch.setattr(patch_watch, "should_check_seconds", lambda *a, **k: False)
     monkeypatch.setattr(
         patch_watch,
-        "check_for_patch",
+        "check_for_update",
         lambda **kwargs: _status(patch_watch.STATUS_UP_TO_DATE),
     )
     import packagemaker as pm
@@ -108,7 +108,7 @@ def test_toggle_is_saved_with_the_rest_of_the_settings(window, isolated_store):
 def test_manual_check_updates_the_card_and_the_status_bar(window, monkeypatch):
     monkeypatch.setattr(
         patch_watch,
-        "check_for_patch",
+        "check_for_update",
         lambda **kwargs: _status(
             patch_watch.STATUS_AVAILABLE,
             local="1" * 40,
@@ -160,7 +160,7 @@ def test_watch_rechecks_on_a_timer_without_user_action(window, monkeypatch):
     monkeypatch.setattr(patch_watch, "should_check_seconds", lambda *a, **k: True)
     monkeypatch.setattr(
         patch_watch,
-        "check_for_patch",
+        "check_for_update",
         lambda **kwargs: calls.append(kwargs)
         or _status(patch_watch.STATUS_UP_TO_DATE),
     )
@@ -183,7 +183,7 @@ def test_worker_never_raises_on_unexpected_errors(window, monkeypatch):
     def boom(**kwargs):
         raise RuntimeError("fallo inesperado")
 
-    monkeypatch.setattr(patch_watch, "check_for_patch", boom)
+    monkeypatch.setattr(patch_watch, "check_for_update", boom)
     window._patch_watch_worker(True, "unrestricted")
     _pump(_ensure_app())
     assert window._patch_status.kind == patch_watch.STATUS_OFFLINE
@@ -288,7 +288,7 @@ def test_startup_check_skips_the_interval_but_respects_the_setting(
     monkeypatch.setattr(patch_watch, "should_check", lambda *a, **k: False)
     monkeypatch.setattr(
         patch_watch,
-        "check_for_patch",
+        "check_for_update",
         lambda **kwargs: calls.append(kwargs) or _status(patch_watch.STATUS_UP_TO_DATE),
     )
 
@@ -329,3 +329,36 @@ def test_repeated_checks_announce_the_same_commit_once(
     )
     assert len(calls) == 2
 
+
+def test_release_channel_uses_release_wording_and_disables_git_update(window):
+    """Issue #59: fuera de un clon se avisa de la release, no del commit."""
+    i18n.i18n.load_translation("es")
+    status = _status(
+        patch_watch.STATUS_AVAILABLE,
+        remote="v3.3.0",
+        release_version="v3.3.0",
+        message="Package Maker 3.3.0",
+        channel=patch_watch.CHANNEL_RELEASE,
+        release_url="https://example.test/release",
+    )
+    text = window._patch_status_text(status)
+    assert "v3.3.0" in text
+    assert "commit" not in text.casefold()
+
+    actions = window._update_notification_actions(status)
+    assert len(actions) == 1
+    assert actions[0].text == i18n.tr("updates.view_release")
+
+    window._patch_status = status
+    window._refresh_self_update_button()
+    assert window.settings_panel.widgets["conf_patch_update"].isEnabled() is False
+
+
+def test_release_channel_has_its_own_up_to_date_text(window):
+    i18n.i18n.load_translation("es")
+    status = _status(
+        patch_watch.STATUS_UP_TO_DATE,
+        remote="v3.3.0",
+        channel=patch_watch.CHANNEL_RELEASE,
+    )
+    assert window._patch_status_text(status) == i18n.tr("updates.release_up_to_date")
