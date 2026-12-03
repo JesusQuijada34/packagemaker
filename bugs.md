@@ -204,11 +204,13 @@ web sigue pendiente.
   desde el commit `7eab471` (ciclo 137), anterior a R-2f8d6c14: allí ese tramo
   incluía la espera del splash y el primer fotograma de la ventana, que bloquea
   el bucle de eventos. En offscreen `splash.finish()` y
-  `start_notification_service()` miden menos de 1 ms. Ciclo 146
-  (**R-7b3e2d18**): el `reset()` del ciclo 138 descartaba también ese retraso
-  real; ahora `SplashWaiter.overshoot()` lo publica como `espera_extra` y el
-  cierre de la cortina es su propio tramo `splash_fade`, así que el próximo
-  reporte dirá si pesa el pintado o el servicio.
+  `start_notification_service()` miden menos de 1 ms. El bloqueo real era la
+  validación de la sesión cacheada (`fetch_profile`/`fetch_avatar`) en el hilo
+  de la interfaz, corregida en el ciclo 146 como **R-7b4e2a19** (issue #57).
+  Además, **R-7b3e2d18**: el `reset()` del ciclo 138 descartaba también el
+  retraso real de la compuerta; ahora `SplashWaiter.overshoot()` lo publica como
+  `espera_extra` y el cierre de la cortina es su propio tramo `splash_fade`, así
+  que el próximo reporte dirá si pesa el pintado o el servicio.
 - **Pasos para reproducirlo:** arrancar la aplicación en el equipo del reporte
   y leer el issue automático `StartupLag`.
 - **Evidencia:** en offscreen no se reproduce la lentitud de Windows; la

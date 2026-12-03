@@ -800,6 +800,10 @@ class PackageTodoGUI(QMainWindow):
     # Resultado de la autoactualización por git (Q-041), devuelto desde el hilo
     # daemon que ejecuta ``git fetch``/``merge``.
     selfUpdateFinished = pyqtSignal(object)
+    # Validación del token cacheado al arrancar (issue #57). Las peticiones a
+    # GitHub tienen tiempos de espera de hasta 15 s; ejecutarlas en el hilo de
+    # la interfaz congelaba el bucle de eventos y el splash.
+    sessionValidated = pyqtSignal(object)
 
     def __init__(self, compact_mode=False, shell_mode=False):
         super().__init__()
@@ -1092,8 +1096,10 @@ class PackageTodoGUI(QMainWindow):
         self._patch_timer = None
         self._patch_status = None
         self._self_update_thread = None
+        self._session_validation_thread = None
         self.patchChecked.connect(self._on_patch_checked)
         self.selfUpdateFinished.connect(self._on_self_update_finished)
+        self.sessionValidated.connect(self._on_session_validated)
 
         # Set default
         self.btn_create.setChecked(True)
@@ -1835,9 +1841,74 @@ class PackageTodoGUI(QMainWindow):
             # el token en segundo plano sin bloquear el arranque.
             token = github_identity.load_token()
             self._enter_with_cached_session()
-            QTimer.singleShot(60, lambda: self._resolve_landing_github(token, quiet=True))
+            self._validate_cached_session_async(token)
         else:
             self.show_github_landing()
+
+    def _validate_cached_session_async(self, token: str) -> None:
+        """Valida el token guardado en un hilo daemon.
+
+        ``fetch_profile``/``fetch_avatar`` son peticiones de red con tiempos de
+        espera de 10 s y 15 s. Lanzarlas desde el bucle de eventos congelaba el
+        arranque hasta que respondía GitHub (issue #57: «notificaciones» 17,29 s
+        en un equipo de dos núcleos). El resultado vuelve por
+        ``sessionValidated`` y los cambios de interfaz se aplican en el hilo de
+        la ventana.
+        """
+        thread = getattr(self, "_session_validation_thread", None)
+        if thread is not None and thread.is_alive():
+            return
+        self._session_validation_thread = threading.Thread(
+            target=self._session_validation_worker,
+            args=(token,),
+            daemon=True,
+            name="pm-session-validation",
+        )
+        self._session_validation_thread.start()
+
+    def _session_validation_worker(self, token: str) -> None:
+        from lib import github_identity
+
+        result = {"token": token, "profile": None, "avatar": None, "offline": False, "error": ""}
+        try:
+            profile = github_identity.fetch_profile(token, persist=False)
+            result["profile"] = profile
+            result["avatar"] = github_identity.fetch_avatar(profile)
+        except github_identity.GitHubOfflineError as exc:
+            result["offline"] = True
+            result["error"] = str(exc)
+        except github_identity.GitHubIdentityError as exc:
+            result["error"] = str(exc)
+        except Exception as exc:  # un fallo de red nunca debe tumbar la interfaz
+            result["error"] = str(exc)
+        try:
+            self.sessionValidated.emit(result)
+        except RuntimeError:
+            pass  # la ventana ya se destruyó mientras se validaba
+
+    def _on_session_validated(self, result) -> None:
+        """Aplica en el hilo de la interfaz el resultado del hilo de validación."""
+        from lib import github_identity
+
+        profile = result.get("profile")
+        if profile is None:
+            if result.get("offline"):
+                # Sin red la sesión cacheada sigue siendo válida: no se borra.
+                return
+            github_identity.clear_identity()
+            self.show_github_landing()
+            return
+        token = str(result.get("token") or "")
+        if token:
+            github_identity.persist_session(token, profile)
+        avatar = result.get("avatar")
+        if avatar:
+            github_identity.cache_avatar(profile.login, avatar)
+            landing = self.__dict__.get("github_landing")
+            if landing is not None:
+                landing.set_profile(profile, avatar)
+        self._refresh_github_card()
+        self._finish_github_landing(profile)
 
     def _enter_with_cached_session(self) -> None:
         """Revela el IDE con la sesión cacheada y cierra el splash."""
