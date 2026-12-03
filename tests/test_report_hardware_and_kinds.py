@@ -87,6 +87,18 @@ def test_every_catalog_translates_the_hardware_labels():
             assert value and value != key, (path.name, key, value)
 
 
+def test_hardware_labels_use_the_curated_translation_not_the_english_fallback():
+    """Las etiquetas de hardware vivían en la raíz y ``env.*`` seguía en inglés."""
+    from tools.translations_curated import _ENV_HARDWARE_KEYS, _ENV_HARDWARE_LABELS
+
+    for code, values in _ENV_HARDWARE_LABELS.items():
+        path = ROOT / "lang" / f"{code}.json"
+        data = json.loads(path.read_text(encoding="utf-8"))
+        for key, expected in zip(_ENV_HARDWARE_KEYS, values):
+            assert _nested(data, f"env.{key}") == expected, (code, key)
+            assert key not in data, f"{path.name}: clave suelta en la raíz: {key}"
+
+
 def test_windows_machine_and_cpu_prefer_the_registry(monkeypatch):
     """Issue #47: el registro evita el timeout de ``Get-CimInstance``."""
     from lib import report_telemetry

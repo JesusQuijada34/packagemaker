@@ -1199,12 +1199,12 @@
     "cpu_count": "İşlemci çekirdeği",
     "language": "Dil",
     "unknown": "bilinmiyor",
-    "machine": "Device",
-    "cpu": "Processor",
-    "gpu": "Graphics controller",
+    "machine": "Cihaz",
+    "cpu": "İşlemci",
+    "gpu": "Grafik denetleyicisi",
     "ram_gb": "RAM (GB)",
-    "screen": "Screen",
-    "machine_id": "Device ID (anonymous)"
+    "screen": "Ekran",
+    "machine_id": "Cihaz kimliği (anonim)"
   },
   "updates": {
     "check_now": "Şimdi denetle",
@@ -1487,11 +1487,5 @@
     "help_download_fonts": "Download fonts (all or a comma-separated list)",
     "help_force_fonts": "Force re-download even if cached",
     "warn_engine_backend": "[WARN] {engine} motoru {backend} arka ucunu kullanır; --compiler {requested} yok sayılır."
-  },
-  "machine": "Cihaz",
-  "cpu": "İşlemci",
-  "gpu": "Grafik denetleyicisi",
-  "ram_gb": "RAM (GB)",
-  "screen": "Ekran",
-  "machine_id": "Cihaz kimliği (anonim)"
+  }
 }

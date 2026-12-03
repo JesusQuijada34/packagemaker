@@ -1199,12 +1199,12 @@
     "cpu_count": "CPU-kernen",
     "language": "Taal",
     "unknown": "onbekend",
-    "machine": "Device",
+    "machine": "Apparaat",
     "cpu": "Processor",
-    "gpu": "Graphics controller",
+    "gpu": "Grafische kaart",
     "ram_gb": "RAM (GB)",
-    "screen": "Screen",
-    "machine_id": "Device ID (anonymous)"
+    "screen": "Scherm",
+    "machine_id": "Apparaat-ID (anoniem)"
   },
   "updates": {
     "check_now": "Nu controleren",
@@ -1487,11 +1487,5 @@
     "help_download_fonts": "Download fonts (all or a comma-separated list)",
     "help_force_fonts": "Force re-download even if cached",
     "warn_engine_backend": "[WARN] De engine {engine} gebruikt de backend {backend}; --compiler {requested} wordt genegeerd."
-  },
-  "machine": "Apparaat",
-  "cpu": "Processor",
-  "gpu": "Grafische kaart",
-  "ram_gb": "RAM (GB)",
-  "screen": "Scherm",
-  "machine_id": "Apparaat-ID (anoniem)"
+  }
 }

@@ -1199,12 +1199,12 @@
     "cpu_count": "أنوية المعالج",
     "language": "اللغة",
     "unknown": "غير معروف",
-    "machine": "Device",
-    "cpu": "Processor",
-    "gpu": "Graphics controller",
-    "ram_gb": "RAM (GB)",
-    "screen": "Screen",
-    "machine_id": "Device ID (anonymous)"
+    "machine": "الجهاز",
+    "cpu": "المعالج",
+    "gpu": "وحدة الرسوميات",
+    "ram_gb": "الذاكرة (GB)",
+    "screen": "الشاشة",
+    "machine_id": "معرف الجهاز (مجهول)"
   },
   "updates": {
     "check_now": "تحقق الآن",
@@ -1487,11 +1487,5 @@
     "help_download_fonts": "Download fonts (all or a comma-separated list)",
     "help_force_fonts": "Force re-download even if cached",
     "warn_engine_backend": "[WARN] محرك {engine} يستخدم الواجهة الخلفية {backend}؛ يتم تجاهل --compiler {requested}."
-  },
-  "machine": "الجهاز",
-  "cpu": "المعالج",
-  "gpu": "وحدة الرسوميات",
-  "ram_gb": "الذاكرة (GB)",
-  "screen": "الشاشة",
-  "machine_id": "معرف الجهاز (مجهول)"
+  }
 }

@@ -1199,12 +1199,12 @@
     "cpu_count": "Nuclei della CPU",
     "language": "Lingua",
     "unknown": "sconosciuta",
-    "machine": "Device",
-    "cpu": "Processor",
-    "gpu": "Graphics controller",
-    "ram_gb": "RAM (GB)",
-    "screen": "Screen",
-    "machine_id": "Device ID (anonymous)"
+    "machine": "Dispositivo",
+    "cpu": "Processore",
+    "gpu": "Scheda grafica",
+    "ram_gb": "Memoria RAM (GB)",
+    "screen": "Schermo",
+    "machine_id": "ID dispositivo (anonimo)"
   },
   "updates": {
     "check_now": "Controlla ora",
@@ -1487,11 +1487,5 @@
     "help_download_fonts": "Download fonts (all or a comma-separated list)",
     "help_force_fonts": "Force re-download even if cached",
     "warn_engine_backend": "[WARN] Il motore {engine} usa il backend {backend}; --compiler {requested} viene ignorato."
-  },
-  "machine": "Dispositivo",
-  "cpu": "Processore",
-  "gpu": "Scheda grafica",
-  "ram_gb": "Memoria RAM (GB)",
-  "screen": "Schermo",
-  "machine_id": "ID dispositivo (anonimo)"
+  }
 }

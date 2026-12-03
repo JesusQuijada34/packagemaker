@@ -1,7 +1,12 @@
 # Confirmaciones del propietario — Influent Package Maker
 
-- **Última revisión:** 2026-12-03 — centésimo cuadragésimo cuarto ciclo;
-  auditoría interna: se corrigió **R-1a6f9c42**, «Modo táctil» guardaba
+- **Última revisión:** 2026-12-03 — centésimo cuadragésimo quinto ciclo;
+  auditoría interna: se corrigió **R-3c9d1a75**, las etiquetas de hardware del
+  entorno del reporte (`env.machine`, `env.cpu`, `env.gpu`, `env.ram_gb`,
+  `env.screen` y `env.machine_id`) seguían en inglés en los doce catálogos no
+  españoles porque las traducciones curadas se guardaban como claves sueltas en
+  la raíz del JSON. Es un bug normal de i18n, probado y publicado en `main`, así
+  que no añade preguntas. Ciclo 144: se corrigió **R-1a6f9c42**, «Modo táctil» guardaba
   `touch_mode` pero el gesto de deslizar sólo se grababa al construir la
   ventana, así que activarlo o desactivarlo no hacía nada hasta reiniciar y no
   había aviso de reinicio. Es un bug normal, probado y publicado en `main`, así

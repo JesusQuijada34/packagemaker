@@ -8970,7 +8970,9 @@ _ENV_HARDWARE_LABELS = {
 
 _ENV_HARDWARE_KEYS = ("machine", "cpu", "gpu", "ram_gb", "screen", "machine_id")
 for _code, _values in _ENV_HARDWARE_LABELS.items():
-    CURATED[_code].update(dict(zip(_ENV_HARDWARE_KEYS, _values)))
+    CURATED[_code].update(
+        {f"env.{key}": value for key, value in zip(_ENV_HARDWARE_KEYS, _values)}
+    )
 
 
 # Modo en vivo (issue #43): progreso paso a paso y vigilancia frecuente.

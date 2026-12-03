@@ -1199,12 +1199,12 @@
     "cpu_count": "CPU コア数",
     "language": "言語",
     "unknown": "不明",
-    "machine": "Device",
-    "cpu": "Processor",
-    "gpu": "Graphics controller",
-    "ram_gb": "RAM (GB)",
-    "screen": "Screen",
-    "machine_id": "Device ID (anonymous)"
+    "machine": "デバイス",
+    "cpu": "プロセッサ",
+    "gpu": "グラフィックコントローラー",
+    "ram_gb": "メモリ (GB)",
+    "screen": "画面",
+    "machine_id": "デバイスID（匿名）"
   },
   "updates": {
     "check_now": "今すぐ確認",
@@ -1487,11 +1487,5 @@
     "help_download_fonts": "Download fonts (all or a comma-separated list)",
     "help_force_fonts": "Force re-download even if cached",
     "warn_engine_backend": "[WARN] エンジン {engine} はバックエンド {backend} を使用するため、--compiler {requested} は無視されます。"
-  },
-  "machine": "デバイス",
-  "cpu": "プロセッサ",
-  "gpu": "グラフィックコントローラー",
-  "ram_gb": "メモリ (GB)",
-  "screen": "画面",
-  "machine_id": "デバイスID（匿名）"
+  }
 }

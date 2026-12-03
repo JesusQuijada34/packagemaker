@@ -2287,3 +2287,38 @@ retira el `installEventFilter(self)` redundante: `event()` ya recibe el
 cambios de engine aprobados sin implementar y el periodo sin reportes nuevos no
 se ha cumplido. R-7e3a1b95 espera captura de Windows; R-6d1e4a83 espera el
 próximo `StartupLag`; Q-042 espera respuesta del propietario.
+
+## Centésimo cuadragésimo quinto ciclo — 2026-12-03
+
+**Objetivo.** Continuar la auditoría interna de i18n: comprobar que las
+etiquetas del reporte automático se traduzcan en los catorce catálogos y que no
+haya claves curadas fuera de su sección.
+
+**Hallazgo.** **R-3c9d1a75.** La tabla del entorno de un reporte automático pide
+las etiquetas a `env.machine`, `env.cpu`, `env.gpu`, `env.ram_gb`, `env.screen`
+y `env.machine_id`. En los doce catálogos distintos del español esos seis
+valores seguían en inglés (`Device`, `Processor`, `Graphics controller`, `RAM
+(GB)`, `Screen`, `Device ID (anonymous)`), mientras las traducciones curadas
+estaban como claves sueltas en la raíz del JSON (`"cpu": "Prozessor"`), donde
+nadie las leía. Un usuario alemán, francés o chino veía el hardware en inglés.
+
+**Causa.** `tools/translations_curated.py` volcaba `_ENV_HARDWARE_LABELS` con
+`CURATED[code].update(dict(zip(keys, values)))`, sin el prefijo `env.`. El
+generador reanida por puntos, así que guardaba las traducciones en la raíz y
+`env.*` conservaba el respaldo inglés. La prueba existente sólo comprobaba que
+el valor existiera y no fuera la clave, así que el respaldo inglés pasaba.
+
+**Cambio.** Las claves curadas pasan a `env.<key>`. Se retiran las seis claves
+sueltas de los doce catálogos y se regeneran con
+`python -m tools.generate_lang_files`; español e inglés no cambian. Prueba
+nueva: `test_hardware_labels_use_the_curated_translation_not_the_english_fallback`
+en `tests/test_report_hardware_and_kinds.py`, que exige el valor curado en
+`env.*` y la ausencia de claves sueltas; falla con el código anterior (`fr`:
+`Device` en vez de `Appareil`).
+
+**Cierre.** Suite completa: 1863 pasan, 1 omitida, 64 subtests; `pyflakes` y
+`py_compile` limpios. Bug normal, probado y publicado en `main`; se archiva en
+`docs/bugs_resueltos.md` y no entra en `bugs.md`. No se prepara release: siguen
+cambios de engine aprobados sin implementar y el periodo sin reportes nuevos no
+se ha cumplido. R-7e3a1b95 espera captura de Windows; R-6d1e4a83 espera el
+próximo `StartupLag`; Q-042 espera respuesta del propietario.

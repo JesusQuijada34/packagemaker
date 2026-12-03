@@ -1,3 +1,38 @@
+## 2026-12-03 — Las etiquetas de hardware del reporte vuelven a su idioma (ciclo 145)
+
+Corrección de un bug normal de i18n detectado en auditoría interna. No cambia
+el motor, el formato del paquete ni el método de compilación.
+
+- **R-3c9d1a75 — El entorno del reporte mostraba el hardware en inglés con la
+  interfaz en otro idioma.** `report_telemetry.environment_markdown()` pide las
+  etiquetas con `_env_label()`, que traduce `env.machine`, `env.cpu`,
+  `env.gpu`, `env.ram_gb`, `env.screen` y `env.machine_id`. En los doce
+  catálogos distintos del español esos seis valores seguían siendo los ingleses
+  (`Device`, `Processor`, `Graphics controller`, `RAM (GB)`, `Screen`,
+  `Device ID (anonymous)`), mientras las traducciones curadas vivían como
+  claves sueltas en la raíz del JSON (`"cpu": "Prozessor"`), donde nadie las
+  leía. Un usuario alemán, francés o chino veía la tabla del entorno en inglés.
+- **Causa raíz.** `tools/translations_curated.py` volcaba
+  `_ENV_HARDWARE_LABELS` con `CURATED[code].update(dict(zip(keys, values)))`, sin
+  el prefijo `env.`; el generador reanida las claves por puntos, así que las
+  guardaba en la raíz y `env.*` se quedaba con el respaldo inglés.
+- **Solución.** Las claves curadas pasan a `env.<key>`. Se retiran las seis
+  claves sueltas de los doce catálogos y se regeneran con
+  `python -m tools.generate_lang_files`; el español y el inglés no cambian.
+- **Archivos.** `tools/translations_curated.py`, `lang/*.json` (12 catálogos),
+  `tests/test_report_hardware_and_kinds.py`, `CHANGELOG.md`, `bugs.md`,
+  `CONFIRM.MD`, `docs/bugs_resueltos.md` y
+  `docs/archive/ciclos_mantenimiento.md`.
+- **Verificación.** Prueba nueva
+  `test_hardware_labels_use_the_curated_translation_not_the_english_fallback`:
+  exige que cada catálogo tenga el valor curado en `env.*` y que no queden
+  claves sueltas en la raíz. Falla con el código anterior (`fr`: `Device` en
+  vez de `Appareil`); pasa con el arreglo. Los catorce catálogos quedan con las
+  mismas claves (0 faltantes, 0 sobrantes). Suite completa: 1863 pasan, 1
+  omitida, 64 subtests; `pyflakes` y `py_compile` limpios.
+- **Reportado por.** Auditoría interna de mantenimiento (ciclo 145), al revisar
+  que las etiquetas del reporte automático se traduzcan en todos los idiomas.
+
 ## 2026-12-03 — «Modo táctil» se aplica al guardarlo (ciclo 144)
 
 Corrección de un bug normal de interfaz detectado en auditoría interna. No

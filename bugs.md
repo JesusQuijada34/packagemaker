@@ -1,6 +1,13 @@
 # Cola de bugs y reportes — Influent Package Maker
 
-Última actualización: 2026-12-03 (ciclo 144: sin cambios en la cola; se corrigió
+Última actualización: 2026-12-03 (ciclo 145: sin cambios en la cola; se corrigió
+**R-3c9d1a75** —las etiquetas de hardware del entorno del reporte
+(`env.machine`, `env.cpu`, `env.gpu`, `env.ram_gb`, `env.screen` y
+`env.machine_id`) seguían en inglés en los doce catálogos distintos del español
+porque las traducciones curadas se guardaban como claves sueltas en la raíz del
+JSON—, un bug normal de i18n, probado y publicado, que se archiva en
+`docs/bugs_resueltos.md` y no entra en la cola. Ciclo 144: sin cambios en la
+cola; se corrigió
 **R-1a6f9c42** —«Modo táctil» guardaba la preferencia pero el gesto de deslizar
 sólo se grababa al construir la ventana, así que activarlo o desactivarlo no
 hacía nada hasta reiniciar y no había aviso de reinicio—, un bug normal de

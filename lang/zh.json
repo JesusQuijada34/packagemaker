@@ -1199,12 +1199,12 @@
     "cpu_count": "CPU 核心数",
     "language": "语言",
     "unknown": "未知",
-    "machine": "Device",
-    "cpu": "Processor",
-    "gpu": "Graphics controller",
-    "ram_gb": "RAM (GB)",
-    "screen": "Screen",
-    "machine_id": "Device ID (anonymous)"
+    "machine": "设备",
+    "cpu": "处理器",
+    "gpu": "显卡",
+    "ram_gb": "内存 (GB)",
+    "screen": "屏幕",
+    "machine_id": "设备 ID（匿名）"
   },
   "updates": {
     "check_now": "立即检查",
@@ -1487,11 +1487,5 @@
     "help_download_fonts": "Download fonts (all or a comma-separated list)",
     "help_force_fonts": "Force re-download even if cached",
     "warn_engine_backend": "[WARN] {engine} 引擎使用 {backend} 后端，--compiler {requested} 将被忽略。"
-  },
-  "machine": "设备",
-  "cpu": "处理器",
-  "gpu": "显卡",
-  "ram_gb": "内存 (GB)",
-  "screen": "屏幕",
-  "machine_id": "设备 ID（匿名）"
+  }
 }
