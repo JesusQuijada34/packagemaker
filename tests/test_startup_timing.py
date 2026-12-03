@@ -187,6 +187,22 @@ class TestSplashWaiter:
         waiter.request(lambda: None, timeline=timeline)
         assert waiter.ready_seconds == pytest.approx(0.8)
 
+    def test_overshoot_is_zero_while_the_pacing_is_pending(self):
+        clock = FakeClock()
+        waiter, _scheduled = self._waiter(5.0, clock)
+        clock.advance(4.9)
+        assert waiter.overshoot() == 0.0
+
+    def test_overshoot_measures_only_the_excess(self):
+        """Issue #53: el bucle ocupado retrasa el aviso y la cortina se queda."""
+        clock = FakeClock()
+        waiter, _scheduled = self._waiter(5.0, clock)
+        clock.advance(5.0 + 7.4)
+        assert waiter.overshoot() == pytest.approx(7.4)
+
+    def test_unarmed_waiter_has_no_overshoot(self):
+        assert SplashWaiter(5.0, clock=FakeClock()).overshoot() == 0.0
+
 
 class TestStartupLagReport:
     def _timeline(self, phases):
@@ -246,6 +262,36 @@ class TestStartupLagReport:
     def test_uses_the_timeline_total_without_a_ready_measure(self):
         timeline = self._timeline([("ventana", 0.2)])
         assert startup_lag_report(timeline, minimum=0.1) is not None
+
+    def test_extra_splash_wait_is_reported_with_its_label(self):
+        """Issue #53: el exceso de la compuerta no se silencia con el pacing."""
+        from lib import i18n
+
+        previous_lang = i18n.i18n._current_lang
+        previous_auto = i18n.i18n._auto_translate
+        i18n.i18n._current_lang = "es"
+        i18n.i18n._auto_translate = False
+        try:
+            clock = FakeClock()
+            timeline = StartupTimeline.start(clock=clock)
+            clock.advance(0.4)
+            timeline.mark("compuerta")
+            # La espera mínima (4,6 s) se descarta; el retraso real se mide.
+            timeline.add("espera_extra", 7.4)
+            clock.advance(0.02)
+            timeline.mark("notificaciones")
+            entry = startup_lag_report(timeline, minimum=5.0, ready=0.4)
+        finally:
+            i18n.i18n._current_lang = previous_lang
+            i18n.i18n._auto_translate = previous_auto
+
+        assert entry is not None
+        assert entry["title"] == (
+            "[auto] Arranque con tirones (7.4 s en espera extra del splash)"
+        )
+        assert "- espera extra del splash: 7.40 s" in entry["description"]
+        assert "espera_extra" not in entry["description"]
+        assert "- notificaciones: 0.02 s" in entry["description"]
 
 
 class TestStartupLagWiring:
@@ -333,6 +379,18 @@ class TestStartupLagWiring:
         assert body.index("start_notification_service()") < body.index("report_startup_lags(")
         assert body.index("splash.finish()") < body.index("report_startup_lags(")
         assert "minimum_splash_seconds()" in source
+
+    def test_main_reports_the_curtain_excess_beyond_the_pacing(self):
+        """Issue #53: el retraso real de la compuerta no se descarta entero."""
+        source = (ROOT / "packagemaker.py").read_text(encoding="utf-8")
+        body = source[source.index("def finish_splash") :]
+        assert body.index("splash_waiter.overshoot()") < body.index("timeline.reset()")
+        assert body.index("timeline.reset()") < body.index('timeline.add("espera_extra"')
+        assert 'timeline.add("espera_extra"' in body
+        assert body.index("splash.finish()") < body.index('timeline.mark("splash_fade")')
+        assert body.index('timeline.mark("splash_fade")') < body.index(
+            "start_notification_service()"
+        )
 
 
 class TestSplashWindowPacing:

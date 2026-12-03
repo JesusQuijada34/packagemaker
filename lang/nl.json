@@ -1048,8 +1048,10 @@
       "idioma_ui": "interfacetaal",
       "verificacion": "verificatie",
       "compuerta": "poort",
+      "espera_extra": "extra wachttijd van de splash",
       "show": "weergave",
       "splash_visible": "splash zichtbaar",
+      "splash_fade": "splash sluiten",
       "notificaciones": "meldingen"
     }
   },

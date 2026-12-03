@@ -1048,8 +1048,10 @@
       "idioma_ui": "язык интерфейса",
       "verificacion": "проверка",
       "compuerta": "заслонка",
+      "espera_extra": "дополнительное ожидание splash",
       "show": "показ",
       "splash_visible": "splash виден",
+      "splash_fade": "закрытие splash",
       "notificaciones": "уведомления"
     }
   },

@@ -1,35 +1,3 @@
-## 2026-12-03 — La validación de la sesión cacheada ya no congela el arranque (ciclo 146)
-
-Corrección de un bug normal de rendimiento del arranque. No cambia el motor,
-el formato del paquete ni el método de compilación.
-
-- **R-7b4e2a19 — «notificaciones» 17,29 s: la validación del token corría en el
-  hilo de la interfaz (issue #57).** Al entrar con la sesión cacheada,
-  `start_session_gate()` programaba `_resolve_landing_github(quiet=True)` con un
-  `QTimer` y dentro se llamaban `fetch_profile` (tiempo de espera 10 s) y
-  `fetch_avatar` (15 s). En el equipo de dos núcleos del reporte, el bucle de
-  eventos quedó bloqueado hasta que GitHub respondió; el temporizador del
-  splash no pudo dispararse y el aviso se cobró a la fase «notificaciones».
-  La espera deliberada del splash ya no se cobraba a esa fase desde
-  R-2f8d6c14, pero el bloqueo real seguía ahí.
-- **Solución.** La validación arranca un hilo daemon
-  (`pm-session-validation`) y devuelve el resultado por la señal
-  `sessionValidated`; los cambios de interfaz y la escritura en `pm.data` se
-  aplican en el hilo de la ventana. `github_identity.fetch_profile()` acepta
-  `persist=False` para que el hilo no escriba ajustes: el perfil se guarda en
-  el slot de la interfaz con `persist_session()`. Sin red se conserva la sesión
-  cacheada; con un token inválido se limpia y se muestra el landing.
-- **Archivos.** `packagemaker.py`, `lib/github_identity.py`,
-  `tests/test_session_validation_async.py`, `tests/test_github_identity.py`,
-  `CHANGELOG.md` y `docs/bugs_resueltos.md`.
-- **Verificación.** Pruebas nuevas: la validación corre en otro hilo y un
-  `QTimer` de 50 ms se dispara mientras la red «espera» 0,4 s; sin red no se
-  borra la sesión; `fetch_profile(persist=False)` no escribe en `pm.data`.
-  Con el código anterior, `fetch_profile` se ejecutaba en el hilo principal y
-  la prueba falla. Suite completa: 1866 pasan, 1 omitida, 64 subtests;
-  `pyflakes` y `py_compile` limpios.
-- **Reportado por.** JesusQuijada34 (issue #57, reporte automático
-
 ## 2026-12-03 — El tema deja de re-pulir los controles que ya están iguales (ciclo 147)
 
 Corrección de un defecto de rendimiento detectado con el reporte automático del
@@ -71,6 +39,75 @@ compilación.
   re-pulidos) y pasan con el arreglo.
 - **Reportado por.** JesusQuijada34 (issue #54, reporte automático
   `StartupLag`).
+
+## 2026-12-03 — El reporte de tirones mide el retraso real de la compuerta del splash (ciclo 146)
+
+Cierre del issue #53. No cambia el motor, el formato del paquete ni el método de
+compilación.
+
+- **R-7b3e2d18 — «notificaciones» 12,41 s con la interfaz lista en 2,23 s
+  (issue #53).** Dos causas, ninguna en el servicio de notificaciones. El
+  reporte venía del commit `7eab471` (ciclo 137), anterior a R-2f8d6c14: en esa
+  versión el tramo cobraba la espera mínima del splash. Y el bloqueo real era la
+  validación de la sesión cacheada (`fetch_profile`/`fetch_avatar`) en el hilo
+  de la interfaz, corregida en este mismo ciclo como **R-7b4e2a19** (issue
+  #57): con el bucle de eventos ocupado, el aviso con el que la compuerta cierra
+  la cortina llega tarde. En offscreen `splash.finish()` y
+  `start_notification_service()` miden menos de 1 ms.
+- **Causa raíz del silencio posterior.** `StartupTimeline.reset()` (ciclo 138)
+  descarta el tramo entero antes de medir el servicio. Eso quita el pacing
+  deliberado, pero también el retraso real de la compuerta: un tirón de varios
+  segundos podía quedarse sin rastro en el reporte. `SplashWaiter.overshoot()`
+  mide sólo lo que la compuerta se pasa del mínimo y `finish_splash()` lo
+  registra como fase `espera_extra`; la espera deliberada sigue descartada.
+- **Desglose.** El cierre de la cortina (`splash.finish()`) tiene su propia fase
+  `splash_fade`, así que «notificaciones» mide únicamente la preparación del
+  servicio y el próximo `StartupLag` dirá cuál de los dos pesa en Windows.
+- **Archivos.** `lib/startup_timing.py` (`SplashWaiter.overshoot()`),
+  `packagemaker.py` (`finish_splash`), `tools/translations_issue.py`, los 14
+  `lang/*.json`, `tests/test_startup_timing.py` y
+  `tests/test_startup_phase_labels.py`.
+- **Verificación.** Suite completa: 1868 pasan, 1 omitida, 64 subtests;
+  `pyflakes` y `py_compile` limpios. Pruebas nuevas: el exceso de la compuerta
+  se mide sólo por encima del mínimo (y es 0 mientras el pacing sigue en
+  curso), el reporte lo publica como «espera extra del splash» con su etiqueta
+  en los 14 catálogos, y el orden de `finish_splash` (exceso → descarte →
+  cierre → servicio) queda fijado.
+- **Reportado por.** JesusQuijada34 (issue #53, reporte automático
+  `StartupLag`).
+
+
+## 2026-12-03 — La validación de la sesión cacheada ya no congela el arranque (ciclo 146)
+
+Corrección de un bug normal de rendimiento del arranque. No cambia el motor,
+el formato del paquete ni el método de compilación.
+
+- **R-7b4e2a19 — «notificaciones» 17,29 s: la validación del token corría en el
+  hilo de la interfaz (issue #57).** Al entrar con la sesión cacheada,
+  `start_session_gate()` programaba `_resolve_landing_github(quiet=True)` con un
+  `QTimer` y dentro se llamaban `fetch_profile` (tiempo de espera 10 s) y
+  `fetch_avatar` (15 s). En el equipo de dos núcleos del reporte, el bucle de
+  eventos quedó bloqueado hasta que GitHub respondió; el temporizador del
+  splash no pudo dispararse y el aviso se cobró a la fase «notificaciones».
+  La espera deliberada del splash ya no se cobraba a esa fase desde
+  R-2f8d6c14, pero el bloqueo real seguía ahí.
+- **Solución.** La validación arranca un hilo daemon
+  (`pm-session-validation`) y devuelve el resultado por la señal
+  `sessionValidated`; los cambios de interfaz y la escritura en `pm.data` se
+  aplican en el hilo de la ventana. `github_identity.fetch_profile()` acepta
+  `persist=False` para que el hilo no escriba ajustes: el perfil se guarda en
+  el slot de la interfaz con `persist_session()`. Sin red se conserva la sesión
+  cacheada; con un token inválido se limpia y se muestra el landing.
+- **Archivos.** `packagemaker.py`, `lib/github_identity.py`,
+  `tests/test_session_validation_async.py`, `tests/test_github_identity.py`,
+  `CHANGELOG.md` y `docs/bugs_resueltos.md`.
+- **Verificación.** Pruebas nuevas: la validación corre en otro hilo y un
+  `QTimer` de 50 ms se dispara mientras la red «espera» 0,4 s; sin red no se
+  borra la sesión; `fetch_profile(persist=False)` no escribe en `pm.data`.
+  Con el código anterior, `fetch_profile` se ejecutaba en el hilo principal y
+  la prueba falla. Suite completa: 1866 pasan, 1 omitida, 64 subtests;
+  `pyflakes` y `py_compile` limpios.
+- **Reportado por.** JesusQuijada34 (issue #57, reporte automático
 
 ## 2026-12-03 — Las etiquetas de hardware del reporte vuelven a su idioma (ciclo 145)
 

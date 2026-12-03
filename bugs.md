@@ -6,7 +6,11 @@
 el splash pudiera retirarse (5,00 s)— y se corrigió **R-7d3a8e42** —la segunda
 pasada del tema re-pulía los 26 controles de la página inicial aunque su hoja
 no cambiara—, un defecto normal de rendimiento, probado y publicado, que se
-archiva en `docs/bugs_resueltos.md` y no entra en la cola. Ciclo 145: sin cambios en la cola; se corrigió
+archiva en `docs/bugs_resueltos.md` y no entra en la cola. Ciclo 146: sin cambios en la cola; se corrigió
+**R-7b3e2d18** —el reporte `StartupLag` descartaba el retraso real de la
+compuerta del splash y cobraba el cierre de la cortina a «notificaciones»
+(issue #53)—, un bug normal de diagnóstico del arranque, probado y publicado,
+que se archiva en `docs/bugs_resueltos.md` y no entra en la cola. Ciclo 145: sin cambios en la cola; se corrigió
 **R-3c9d1a75** —las etiquetas de hardware del entorno del reporte
 (`env.machine`, `env.cpu`, `env.gpu`, `env.ram_gb`, `env.screen` y
 `env.machine_id`) seguían en inglés en los doce catálogos distintos del español
@@ -36,14 +40,15 @@ renderizan una sola vez con `QPixmapCache`; es una mejora normal de rendimiento
 y diagnóstico, no un cambio de engine. Ciclo 139: se corrigió la regresión
 **R-4b7c9e12** que disparó el «fuente» 13,79 s del issue #51 —la comprobación
 de familias con `QFontInfo` resultó más cara que la enumeración cacheada—; el
-caso sigue bajo **R-6d1e4a83** a la espera del próximo `StartupLag`, porque el
-tramo «ventana» también pesa. Ciclo 138: se corrigieron los issues #48
+caso quedó bajo **R-6d1e4a83** a la espera del próximo `StartupLag`, porque el
+tramo «ventana» también pesaba; el #54 del ciclo 147 lo confirmó y la entrada
+se cerró. Ciclo 138: se corrigieron los issues #48
 —AIDE no toleraba las dos firmas de `CopilotClient`—, #49 —el estilo
 PushBox/iOS no se aplicaba, vivía en Apariencia, el aviso de parches decía
 «cada 6 h» y la fuente elegida no llegaba a los QSS— y #50/#52 —el reporte
 `StartupLag` cobraba la espera del splash a «notificaciones»—; los tres quedan
 resueltos, probados y archivados, así que no entran en la cola. El #51
-(«fuente» 13,79 s) sigue bajo **R-6d1e4a83**. Ciclo 137: se completó **Q-020** con el
+(«fuente» 13,79 s) quedó bajo **R-6d1e4a83** y se cerró en el ciclo 147. Ciclo 137: se completó **Q-020** con el
 tramo del editor —diálogo de configuración de Python, selectores de archivo y
 carpeta, lista de intérpretes y posición del cursor—, probado y publicado; la
 pregunta pasa al Historial de `CONFIRM.MD` y no entra en la cola. Ciclo 135:
@@ -89,7 +94,8 @@ ningún catálogo y el reporte `StartupLag` mostraba la clave cruda o su
 traducción automática—; **R-3c8e1a57** separa el desglose de «ventana» en
 armazón, primera página, páginas, barra de estado, tema, personalización,
 landing y cierre, y evita que la segunda pasada del tema re-pula las barras de
-acciones. **R-6d1e4a83** sigue a la espera del próximo `StartupLag`. Del ciclo
+acciones. **R-6d1e4a83** quedó a la espera del próximo `StartupLag` (cerrado en el
+ciclo 147 con el #54). Del ciclo
 127: **R-6a2d8b41** quedó corregido y pasa a `docs/bugs_en_observacion.md` —el
 `QThread` de la página de perfil ya no muere con la página y todos los hilos
 tienen nombre—. Del ciclo 126: **R-6b4c2e19** (issue #39) y **R-6f4a2c91**
