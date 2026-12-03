@@ -1,6 +1,6 @@
 # Cola de bugs y reportes — Influent Package Maker
 
-Última actualización: 2026-12-03 (ciclo 147: sin cambios en la cola; se atendió
+Última actualización: 2026-12-03 (ciclo 148: sin cambios en la cola; se atendió
 el **issue #60** —el aviso de parches decía «cada 6 h» aunque el modo en vivo
 consulta cada 2 min y los controles de actualizaciones vivían dentro de
 «Notificaciones y avisos»—, se movieron a una tarjeta **Actualizaciones**
@@ -8,6 +8,13 @@ independiente con intervalo dinámico, se añadió la tarjeta **Carpetas y datos
 se agruparon las tarjetas, se estrenó el icono SVG de fuentes y se documentaron
 las extensiones del sidebar en `docs/sidebar_extensions.md`; probado y
 publicado, se archiva en `docs/bugs_resueltos.md` y no entra en la cola.
+Ciclo 147: se cerró **R-6d1e4a83** —el
+`StartupLag` del issue #54 confirma que «fuente» bajó de 13,79 s a 0,85 s y
+«ventana» de 10,98 s a 2,76 s, y la interfaz estuvo lista (4,73 s) antes de que
+el splash pudiera retirarse (5,00 s)— y se corrigió **R-7d3a8e42** —la segunda
+pasada del tema re-pulía los 26 controles de la página inicial aunque su hoja
+no cambiara—, un defecto normal de rendimiento, probado y publicado, que se
+archiva en `docs/bugs_resueltos.md` y no entra en la cola.
 Ciclo 146: sin cambios en la cola; se corrigió
 **R-7b3e2d18** —el reporte `StartupLag` descartaba el retraso real de la
 compuerta del splash y cobraba el cierre de la cortina a «notificaciones»
@@ -43,14 +50,15 @@ renderizan una sola vez con `QPixmapCache`; es una mejora normal de rendimiento
 y diagnóstico, no un cambio de engine. Ciclo 139: se corrigió la regresión
 **R-4b7c9e12** que disparó el «fuente» 13,79 s del issue #51 —la comprobación
 de familias con `QFontInfo` resultó más cara que la enumeración cacheada—; el
-caso sigue bajo **R-6d1e4a83** a la espera del próximo `StartupLag`, porque el
-tramo «ventana» también pesa. Ciclo 138: se corrigieron los issues #48
+caso quedó bajo **R-6d1e4a83** a la espera del próximo `StartupLag`, porque el
+tramo «ventana» también pesaba; el #54 del ciclo 147 lo confirmó y la entrada
+se cerró. Ciclo 138: se corrigieron los issues #48
 —AIDE no toleraba las dos firmas de `CopilotClient`—, #49 —el estilo
 PushBox/iOS no se aplicaba, vivía en Apariencia, el aviso de parches decía
 «cada 6 h» y la fuente elegida no llegaba a los QSS— y #50/#52 —el reporte
 `StartupLag` cobraba la espera del splash a «notificaciones»—; los tres quedan
 resueltos, probados y archivados, así que no entran en la cola. El #51
-(«fuente» 13,79 s) sigue bajo **R-6d1e4a83**. Ciclo 137: se completó **Q-020** con el
+(«fuente» 13,79 s) quedó bajo **R-6d1e4a83** y se cerró en el ciclo 147. Ciclo 137: se completó **Q-020** con el
 tramo del editor —diálogo de configuración de Python, selectores de archivo y
 carpeta, lista de intérpretes y posición del cursor—, probado y publicado; la
 pregunta pasa al Historial de `CONFIRM.MD` y no entra en la cola. Ciclo 135:
@@ -96,7 +104,8 @@ ningún catálogo y el reporte `StartupLag` mostraba la clave cruda o su
 traducción automática—; **R-3c8e1a57** separa el desglose de «ventana» en
 armazón, primera página, páginas, barra de estado, tema, personalización,
 landing y cierre, y evita que la segunda pasada del tema re-pula las barras de
-acciones. **R-6d1e4a83** sigue a la espera del próximo `StartupLag`. Del ciclo
+acciones. **R-6d1e4a83** quedó a la espera del próximo `StartupLag` (cerrado en el
+ciclo 147 con el #54). Del ciclo
 127: **R-6a2d8b41** quedó corregido y pasa a `docs/bugs_en_observacion.md` —el
 `QThread` de la página de perfil ya no muere con la página y todos los hilos
 tienen nombre—. Del ciclo 126: **R-6b4c2e19** (issue #39) y **R-6f4a2c91**
@@ -126,7 +135,6 @@ viven en `CONFIRM.MD`, que es la única autoridad para responderlas.
 | ID | Tipo | Prioridad | Estado |
 |---|---|---|---|
 | R-7e3a1b95 | Bug — el splash no aparece primero: la ventana se pinta antes (issue #17) | Alta | Bloqueado en parte: R-2c7d9f41 corrigió la cortina tapada por el landing; falta captura de Windows |
-| R-6d1e4a83 | Bug — arranque con tirones: «fuente» 13,79 s y «ventana» 10,98 s (issue #51) | Media | Corregida la regresión del «fuente» (R-4b7c9e12) y «armazón» ya se separa en titlebar/sidebar (ciclo 140); pendiente el próximo `StartupLag` |
 | R-7c4b9e36 | Cambio de engine — método de compilación y rastreo de la 3.2.6 (issue #26) | Alta | Rastreo por fields **aplicado** (ciclo 109); el método de compilación sigue bloqueado sin la 3.2.6 |
 | R-9a4e2c83 | Cambio de engine — GitHub y CloudCube (issue #11) | Media | Aprobado Q-023; pendiente de implementación |
 | R-5f1b8d24 | Cambio de engine — updater como extensión (issue #11) | Media | Aprobado Q-024; pendiente de implementación |
@@ -135,11 +143,14 @@ viven en `CONFIRM.MD`, que es la única autoridad para responderlas.
 | R-3b7e2d94 | Cambio de engine — addons en `lib/addons/` y DLL (issue #14) | Media | Aprobado Q-031; pendiente de implementación |
 | Q-041 | Cambio de engine — plugin de autoactualización por portal web o git (issue #32) | Media | Vía **git implementada** (ciclo 126, `lib/self_update.py`); falta la vía «portal web» |
 
-**9 entradas en la cola**: 2 bugs (R-7e3a1b95 bloqueado por la coreografía de
-Q-032 y R-6d1e4a83, con la regresión del «fuente» corregida como R-4b7c9e12 y
-a la espera del próximo `StartupLag` para el tramo «ventana») y 7 cambios de
-engine (6 aprobados y pendientes, más R-7c4b9e36
-con el rastreo por fields ya en `main`). No quedan mejoras normales pendientes:
+**8 entradas en la cola**: 1 bug (R-7e3a1b95, bloqueado por la coreografía de
+Q-032 a la espera de una captura de Windows) y 7 cambios de engine (6 aprobados
+y pendientes, más R-7c4b9e36 con el rastreo por fields ya en `main`).
+R-6d1e4a83 («fuente» 13,79 s y «ventana» 10,98 s, issues #37 y #51) se cierra
+en el ciclo 147: el `StartupLag` del issue #54 confirma «fuente» 0,85 s y
+«ventana» 2,76 s, con la interfaz lista en 4,73 s **antes** de que el splash
+pudiera retirarse (5,00 s), y la segunda pasada del tema ya no re-pule los
+controles. No quedan mejoras normales pendientes:
 R-9f3c1d58 se cerró en el ciclo 125 con la ayuda de `--help` traducida, y
 R-4c9e2f73 (issue #34) quedó completa con R-7c4b1e92. R-6a2d8b41 (issue #36)
 quedó corregido y pasa a `docs/bugs_en_observacion.md`.
@@ -191,89 +202,6 @@ web sigue pendiente.
 - **Solución aplicada:** R-2c7d9f41 (ciclo 116): la cortina vuelve a la primera
   capa mientras se funde. El resto, ninguna todavía (no se toca sin evidencia).
 - **Commit / fecha de resolución:** —
-
-### R-6d1e4a83 — Arranque con tirones: «fuente» 13,79 s y «ventana» 10,98 s (issues #37 y #51)
-
-- **Usuario:** JesusQuijada34 (issues #37 y #51, reportes automáticos `StartupLag`).
-- **Fecha del reporte:** 2026-12-02 (#37) y 2026-12-02 (#51).
-- **Prioridad:** Media.
-- **Descripción:** el reporte #37 (Windows 10, 2 núcleos) deja «interfaz
-  lista» en 4,55 s. Fases: «ventana» 3,03 s (con «ventana: páginas» 1,50 s,
-  «landing» 0,28 s y «tema» 0,18 s), «fuente» 0,63 s, «mostrar» 0,58 s,
-  «estilos» 0,22 s e «idioma» 0,04 s. La espera mínima del splash era 5,00 s.
-  Es una reaparición de R-6d1e4a83, que estaba en observación desde el ciclo
-  115; los issues #19, #29, #30 y #33 ya bajaron el arranque desde 14,76 s.
-  El reporte #51, del mismo equipo (2 núcleos, 1,9 GB de RAM), deja «interfaz
-  lista» en 33,13 s: «fuente» 13,79 s, «ventana» 10,98 s («armazón» 4,65 s y
-  «página inicial» 3,51 s), «mostrar» 2,94 s, «compuerta» 2,28 s y «estilos»
-  1,69 s. El salto de «fuente» es la regresión del ciclo 136 (R-4b7c9e12).
-- **Reporte #53 (mismo equipo).** «Interfaz lista en: 2,23 s» con espera
-  mínima de 5,00 s: el `fuente` 13,79 s y la `ventana` 10,98 s del #51 ya no
-  aparecen. El tramo «notificaciones» marca 12,41 s, pero el reporte se envió
-  desde el commit `7eab471` (ciclo 137), anterior a R-2f8d6c14: allí ese tramo
-  incluía la espera del splash y el primer fotograma de la ventana, que bloquea
-  el bucle de eventos. En offscreen `splash.finish()` y
-  `start_notification_service()` miden menos de 1 ms. El bloqueo real era la
-  validación de la sesión cacheada (`fetch_profile`/`fetch_avatar`) en el hilo
-  de la interfaz, corregida en el ciclo 146 como **R-7b4e2a19** (issue #57).
-  Además, **R-7b3e2d18**: el `reset()` del ciclo 138 descartaba también el
-  retraso real de la compuerta; ahora `SplashWaiter.overshoot()` lo publica como
-  `espera_extra` y el cierre de la cortina es su propio tramo `splash_fade`, así
-  que el próximo reporte dirá si pesa el pintado o el servicio.
-- **Pasos para reproducirlo:** arrancar la aplicación en el equipo del reporte
-  y leer el issue automático `StartupLag`.
-- **Evidencia:** en offscreen no se reproduce la lentitud de Windows; la
-  construcción de la ventana mide 0,03–0,07 s. El desglose de #37 muestra que
-  la mitad de «ventana» está en «páginas», pero no separa la primera página de
-  los huecos. Ciclo 138: los reportes #50 y #52 mostraban «notificaciones»
-  4,22 s y 25,07 s con una espera mínima de 5 s; era la espera del splash
-  cobrada a la fase siguiente, corregida como **R-2f8d6c14** con
-  `StartupTimeline.reset()`. Ciclo 139: el «fuente» 13,79 s del #51 era una
-  **regresión del ciclo 136**. El #37, en el mismo equipo de dos núcleos, medía
-  «fuente» 0,63 s con `QFontDatabase.families()` enumerada seis veces; el ciclo
-  136 cambió la comprobación por un sondeo `QFontInfo` por familia y el
-  arranque pasó a hacer 22 sondeos (11 familias × 2 resoluciones, con `Roboto`
-  e `Inter` repetidos). En Windows `QFontInfo` resuelve la fuente completa en
-  cada consulta, de ahí el salto de 0,63 s a 13,79 s.
-- **Estado:** **pendiente de confirmación**. Ciclo 139 (R-4b7c9e12):
-  `family_available()` vuelve a resolver contra la lista de familias enumerada
-  **una sola vez por proceso**, con memo por familia invalidado al registrar
-  una fuente. El arranque simulado hace 32 consultas pero **una única
-  enumeración**. Queda por confirmar con el próximo `StartupLag` cuánto baja
-  «fuente» y si el tramo dominante pasa a «ventana» (10,98 s, con «armazón»
-  4,65 s y «página inicial» 3,51 s). Ciclo 140: como «armazón» no decía qué
-  parte del marco pesaba, el tramo se separa en `ventana_titlebar` (ventana,
-  titlebar, puentes del gestor y modo inmersivo), `ventana_sidebar` (sidebar,
-  iconos y tirador) y `ventana_armazon` (stack y primera pasada del tema); los
-  iconos del sidebar se cachean en `QPixmapCache`. No se toca la coreografía
-  del splash (Q-032).
-- **Solución aplicada:** ciclo 127 (2026-12-02): `lib/fluent_theme.py`
-  (comparación de hoja) y `packagemaker.py` (tramo `ventana_pagina_inicial`).
-  Prueba: `tests/test_startup_theme_before_pages.py`. Ciclo 128: el desglose de
-  «ventana» se separa en `ventana_armazon`, `ventana_pagina_inicial`,
-  `ventana_paginas`, `ventana_estado`, `ventana_tema`,
-  `ventana_personalizacion`, `ventana_landing` y `ventana_cierre`, y la segunda
-  pasada del tema ya no re-pule las barras de acciones ni el título/sidebar
-  (`apply_action_bar_theme`, `apply_widget_style`, `set_qss`). El siguiente
-  `StartupLag` dirá qué tramo pesa. Pruebas:
-  `tests/test_startup_phase_labels.py` y `tests/test_action_bar_theme.py`.
-  Ciclo 136: la resolución de la fuente preferida dejó de enumerar todas las
-  familias con `QFontDatabase.families()`, pero el sondeo `QFontInfo` resultó
-  más caro en Windows y provocó la regresión del ciclo 139. Ciclo 139
-  (**R-4b7c9e12**): `lib/font_manager.py` enumera una sola vez y memoriza por
-  familia; `tests/test_font_startup_caching.py` fija el contrato (una
-  enumeración por proceso, memo por familia e invalidación al registrar).
-  Ciclo 140: `packagemaker.py` añade los tramos `ventana_titlebar` y
-  `ventana_sidebar`, y `lib/app_icons.py` cachea el `QPixmap` del icono en
-  `QPixmapCache` por icono, tamaño y tema (el sidebar y las barras piden los
-  mismos, y cada cambio de tema los vuelve a pedir). Pruebas:
-  `tests/test_startup_phase_labels.py` (orden de tramos y etiqueta en los 14
-  catálogos) y `tests/test_startup_hot_paths.py`
-  (`test_sidebar_icons_render_once_per_key_size_and_theme`). Ciclo 146: el
-  #53 deja la interfaz lista en 2,23 s y mueve el peso a la espera de la
-  compuerta; el exceso ya se mide (`espera_extra`). Sigue pendiente el próximo
-  `StartupLag` para confirmar el tramo restante.
-- **Commit / fecha de resolución:** — (pendiente de confirmación).
 
 ## Cambios de engine pendientes
 

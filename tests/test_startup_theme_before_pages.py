@@ -83,3 +83,73 @@ def test_restyle_skips_widgets_whose_stylesheet_did_not_change(_qt_app):
     widget._pm_theme_factory = (lambda: "QWidget{color:green}", (), {})
     fluent_theme.restyle_themed_widgets()
     assert widget.calls[-1] == "QWidget{color:green}"
+
+
+def test_restyle_skips_template_widgets_whose_stylesheet_did_not_change(_qt_app):
+    """Los controles con plantilla (``set_qss``) tampoco deben re-pulirse.
+
+    ``restyle_themed_widgets`` vaciaba la hoja y la volvía a componer para los
+    widgets con ``_pm_qss_chain``, sin comparar antes: cada pasada del tema
+    re-pulía todos los rótulos y campos de la página inicial (issue #54).
+    """
+    from lib import fluent_theme
+
+    class Recorder:
+        def __init__(self):
+            self.sheet = ""
+            self.calls = []
+
+        def styleSheet(self):
+            return self.sheet
+
+        def setStyleSheet(self, sheet):
+            self.calls.append(sheet)
+            self.sheet = sheet
+
+    widget = Recorder()
+    fluent_theme.set_qss(widget, "packagemaker_071", append=False)
+    fluent_theme.set_qss(widget, "packagemaker_072", append=True)
+    applied = widget.sheet
+    assert fluent_theme.render_qss_chain(widget._pm_qss_chain) == applied, (
+        "la cadena reproducida debe ser exactamente la hoja aplicada"
+    )
+    assert "font-family:'Inter Regular'" in applied and "QLineEdit" in applied
+
+    before = list(widget.calls)
+    fluent_theme.restyle_themed_widgets()
+    assert widget.calls == before, (
+        "re-pulir un control con la misma hoja cuesta una pasada completa del tema"
+    )
+
+
+def test_reapplying_the_same_theme_repolishes_no_widget(_qt_app, monkeypatch):
+    """El arranque aplica el tema dos veces; la segunda no debe tocar nada.
+
+    Issue #54: la segunda pasada re-pulía 26 rótulos y campos de la página
+    inicial (12 ``QLabel`` y 12 ``QLineEdit``) más los dos botones de la barra.
+    """
+    from PyQt6.QtWidgets import QWidget
+
+    import packagemaker as pm
+
+    window = pm.PackageTodoGUI()
+    calls = []
+    real = QWidget.setStyleSheet
+
+    def spy(self, sheet):
+        try:
+            ours = self is window or window.isAncestorOf(self)
+        except RuntimeError:
+            ours = False
+        if ours:
+            calls.append(type(self).__name__)
+        return real(self, sheet)
+
+    monkeypatch.setattr(QWidget, "setStyleSheet", spy)
+    try:
+        window.apply_theme()
+    finally:
+        monkeypatch.setattr(QWidget, "setStyleSheet", real)
+        window.deleteLater()
+
+    assert calls == [], f"se re-pulieron widgets con el mismo tema: {calls[:6]}"

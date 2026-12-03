@@ -1,3 +1,40 @@
+## Ciclo 147 — El tema no re-pule los controles que ya están iguales (issue #54)
+
+**Origen.** Reporte automático `StartupLag` del issue #54 en el equipo del
+propietario (Windows 10, Celeron N2805 de 2 núcleos, 1,9 GB de RAM, Qt 6.11):
+espera mínima del splash 5,00 s, interfaz lista en 4,73 s. Fases: «ventana»
+2,76 s («página inicial» 1,53 s, «titlebar» 0,28 s, «sidebar» 0,20 s),
+«fuente» 0,85 s, «compuerta» 0,43 s, «mostrar» 0,37 s y «estilos» 0,22 s.
+
+**Lectura.** Es el `StartupLag` que R-6d1e4a83 esperaba desde el ciclo 139 y
+confirma las dos correcciones anteriores: «fuente» baja de 13,79 s a 0,85 s
+(la regresión del ciclo 136, R-4b7c9e12) y «ventana» de 10,98 s a 2,76 s. La
+interfaz quedó lista **antes** de que el splash pudiera retirarse, así que el
+usuario no vio ningún tirón: el resto del tiempo lo consume Qt construyendo y
+estilando la primera página en un equipo de 1,46 GHz con 1,9 GB de RAM.
+
+**Hallazgo.** **R-7d3a8e42.** `restyle_themed_widgets()` comparaba la hoja antes
+de aplicarla sólo para los widgets de `apply_widget_style`; para los de
+`set_qss` vaciaba la hoja (`setStyleSheet("")`) y rehacía la cadena de
+plantillas sin comparar. El arranque aplica el tema dos veces, así que la
+segunda pasada re-pulía 26 controles de la página inicial (12 `QLabel`, 12
+`QLineEdit`) y los dos botones de la barra, y lo mismo en cada cambio de tema o
+guardado de ajustes que reaplica el tema.
+
+**Cambio.** `lib/fluent_theme.py`: `render_qss_template()` y
+`render_qss_chain()` reproducen la hoja de una cadena sin tocar el widget, y
+`restyle_themed_widgets()` sólo llama a `setStyleSheet` si la hoja calculada
+difiere. La construcción de la ventana baja de 72 a 46 llamadas a
+`setStyleSheet` y reaplicar el mismo tema pasa de re-pulir 26 widgets a 0.
+Pruebas nuevas en `tests/test_startup_theme_before_pages.py`, ambas fallan con
+el código anterior.
+
+**Cierre.** Suite completa y `pyflakes` limpios. R-6d1e4a83 se cierra y se
+archiva en `docs/bugs_resueltos.md`; R-7d3a8e42 no entra en `bugs.md` porque
+nace resuelto. No se prepara release (siguen cambios de engine aprobados y
+pendientes). Queda abierto R-7e3a1b95 (captura de Windows) y los reportes de
+«notificaciones» (#53 y #57) se atienden en su propio turno.
+
 # Bitácora de ciclos de mantenimiento — Influent Package Maker
 
 Histórico de ciclos (estado de casos, verificaciones y decisiones de
@@ -2359,7 +2396,7 @@ prepara release: siguen cambios de engine aprobados sin implementar y el
 periodo sin reportes nuevos no se ha cumplido. R-6d1e4a83 sigue abierto con el
 issue #51; Q-042 espera respuesta del propietario.
 
-## Centésimo cuadragésimo séptimo ciclo — 2026-12-03
+## Centésimo cuadragésimo octavo ciclo — 2026-12-03
 
 **Objetivo.** Atender el issue #60 de la bandeja compartida: el apartado de
 actualizaciones decía «cada 6 h», sus controles estaban mezclados con
