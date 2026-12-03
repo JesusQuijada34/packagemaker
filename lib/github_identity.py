@@ -249,13 +249,21 @@ def _profile_from_payload(payload: Dict[str, Any], *, authenticated: bool) -> Gi
     )
 
 
-def fetch_profile(token: str = "", *, timeout: float = 10.0) -> GitHubProfile:
-    """Obtiene el perfil autenticado (``/user``) o público por ``login``."""
+def fetch_profile(
+    token: str = "", *, timeout: float = 10.0, persist: bool = True
+) -> GitHubProfile:
+    """Obtiene el perfil autenticado (``/user``) o público por ``login``.
+
+    ``persist=False`` devuelve el perfil sin escribir en ``pm.data``: la
+    validación de la sesión cacheada ocurre en un hilo y los ajustes se guardan
+    después en el hilo de la interfaz (issue #57).
+    """
     token = sanitize_token(token or load_token())
     if token:
         payload = _request(f"{GITHUB_API}/user", token, timeout=timeout)
         profile = _profile_from_payload(payload, authenticated=True)
-        save_profile(profile)
+        if persist:
+            save_profile(profile)
         return profile
 
     login = load_profile().login
@@ -263,7 +271,8 @@ def fetch_profile(token: str = "", *, timeout: float = 10.0) -> GitHubProfile:
         raise GitHubIdentityError("No hay token ni login de GitHub configurado")
     payload = _request(f"{GITHUB_API}/users/{login}", timeout=timeout)
     profile = _profile_from_payload(payload, authenticated=False)
-    save_profile(profile)
+    if persist:
+        save_profile(profile)
     return profile
 
 

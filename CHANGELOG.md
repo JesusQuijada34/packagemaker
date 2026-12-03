@@ -1,3 +1,36 @@
+## 2026-12-03 — La validación de la sesión cacheada ya no congela el arranque (ciclo 146)
+
+Corrección de un bug normal de rendimiento del arranque. No cambia el motor,
+el formato del paquete ni el método de compilación.
+
+- **R-7b4e2a19 — «notificaciones» 17,29 s: la validación del token corría en el
+  hilo de la interfaz (issue #57).** Al entrar con la sesión cacheada,
+  `start_session_gate()` programaba `_resolve_landing_github(quiet=True)` con un
+  `QTimer` y dentro se llamaban `fetch_profile` (tiempo de espera 10 s) y
+  `fetch_avatar` (15 s). En el equipo de dos núcleos del reporte, el bucle de
+  eventos quedó bloqueado hasta que GitHub respondió; el temporizador del
+  splash no pudo dispararse y el aviso se cobró a la fase «notificaciones».
+  La espera deliberada del splash ya no se cobraba a esa fase desde
+  R-2f8d6c14, pero el bloqueo real seguía ahí.
+- **Solución.** La validación arranca un hilo daemon
+  (`pm-session-validation`) y devuelve el resultado por la señal
+  `sessionValidated`; los cambios de interfaz y la escritura en `pm.data` se
+  aplican en el hilo de la ventana. `github_identity.fetch_profile()` acepta
+  `persist=False` para que el hilo no escriba ajustes: el perfil se guarda en
+  el slot de la interfaz con `persist_session()`. Sin red se conserva la sesión
+  cacheada; con un token inválido se limpia y se muestra el landing.
+- **Archivos.** `packagemaker.py`, `lib/github_identity.py`,
+  `tests/test_session_validation_async.py`, `tests/test_github_identity.py`,
+  `CHANGELOG.md` y `docs/bugs_resueltos.md`.
+- **Verificación.** Pruebas nuevas: la validación corre en otro hilo y un
+  `QTimer` de 50 ms se dispara mientras la red «espera» 0,4 s; sin red no se
+  borra la sesión; `fetch_profile(persist=False)` no escribe en `pm.data`.
+  Con el código anterior, `fetch_profile` se ejecutaba en el hilo principal y
+  la prueba falla. Suite completa: 1866 pasan, 1 omitida, 64 subtests;
+  `pyflakes` y `py_compile` limpios.
+- **Reportado por.** JesusQuijada34 (issue #57, reporte automático
+  `StartupLag`).
+
 ## 2026-12-03 — Las etiquetas de hardware del reporte vuelven a su idioma (ciclo 145)
 
 Corrección de un bug normal de i18n detectado en auditoría interna. No cambia
