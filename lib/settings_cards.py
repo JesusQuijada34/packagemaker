@@ -341,6 +341,7 @@ class SettingsListPage(QWidget):
         root.setContentsMargins(0, 0, 0, 0)
         root.setSpacing(8)
         self._cards = []
+        self._sections = []
         self._scroll = QScrollArea()
         self._scroll.setWidgetResizable(True)
         self._scroll.setFrameShape(QFrame.Shape.NoFrame)
@@ -357,6 +358,16 @@ class SettingsListPage(QWidget):
         self._cards.append(card)
         self._layout.addWidget(card)
         return card
+
+    def add_section(self, text: str) -> SectionCaption:
+        """Rótulo de grupo antes de las tarjetas de una misma área."""
+        caption = section_caption(text)
+        self._sections.append(caption)
+        self._layout.addWidget(caption)
+        return caption
+
+    def sections(self):
+        return list(self._sections)
 
     def add_stretch(self) -> None:
         self._layout.addStretch()

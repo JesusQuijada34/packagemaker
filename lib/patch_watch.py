@@ -100,6 +100,28 @@ def disabled_by_env() -> bool:
     return os.environ.get(DISABLE_ENV, "1").strip() == "0"
 
 
+def effective_interval_seconds(live_mode: bool = True) -> float:
+    """Intervalo real entre consultas según el modo en vivo."""
+    return LIVE_INTERVAL_SECONDS if live_mode else DEFAULT_INTERVAL_HOURS * 3600.0
+
+
+def format_interval(seconds: float) -> str:
+    """Etiqueta corta y legible del intervalo (``2 min``, ``6 h``)."""
+    total = max(0.0, float(seconds))
+    if total < 3600.0:
+        minutes = int(round(total / 60.0)) or 1
+        return f"{minutes} min"
+    hours = total / 3600.0
+    if abs(hours - round(hours)) < 1e-6:
+        return f"{int(round(hours))} h"
+    return f"{hours:.1f} h"
+
+
+def interval_label(live_mode: bool = True) -> str:
+    """Texto del intervalo que la interfaz muestra en el aviso de parches."""
+    return format_interval(effective_interval_seconds(live_mode))
+
+
 def resolve_network_mode(value: object = None) -> str:
     """Normaliza el modo de red; sin preferencia se usa «sin restricción»."""
     if value is None:

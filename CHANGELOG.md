@@ -1,3 +1,58 @@
+## 2026-12-03 — Configuración: Actualizaciones con intervalo real, carpetas y docs de extensiones (ciclo 146)
+
+Corrección del issue #60 y de las mejoras normales que pedía el mismo reporte.
+No cambia el motor, el formato del paquete ni el método de compilación.
+
+- **R-5a9c3e72 — El aviso de parches anunciaba «cada 6 h» aunque el modo en vivo
+  consulta cada 2 min, y sus controles vivían dentro de «Notificaciones y
+  avisos».** `config.patch_check_hint` era un texto fijo en los catorce
+  catálogos: el intervalo real depende de `live_mode`
+  (`patch_watch.LIVE_INTERVAL_SECONDS = 120` frente a
+  `DEFAULT_INTERVAL_HOURS = 6`), así que el texto contradecía el comportamiento.
+  Además la tarjeta mezclaba parches, notificaciones y modo táctil.
+- **Solución.** `patch_watch.effective_interval_seconds()`, `format_interval()`
+  e `interval_label()` calculan el intervalo vigente; la nueva tarjeta
+  **Actualizaciones** (clave `updates`, icono `refresh`) reúne el interruptor de
+  parches, el aviso dinámico con `{interval}`, «Comprobar ahora», «Actualizar
+  ahora», el estado y el modo en vivo. Al marcar o desmarcar el modo en vivo el
+  aviso pasa de «cada 2 min» a «cada 6 h» sin reiniciar. Se añade
+  `patch_check_on_startup` (por defecto `true`): el arranque sólo fuerza la
+  consulta si el usuario lo permite, en lugar de ignorar siempre el intervalo.
+- **Mejoras del mismo reporte.**
+  - Tarjeta **Carpetas y datos** (`paths`): archivo de configuración, carpeta de
+    proyectos y carpeta de extensiones, con botones para abrirlas
+    (`open_local_path()` usa `QDesktopServices` y nunca lanza).
+  - La página raíz agrupa sus tarjetas en **General**, **Interfaz**,
+    **Actualizaciones y red** y **Avanzado** (`SettingsListPage.add_section()`).
+  - Icono propio de fuentes: `font` en `lib/app_icons.py`, una «T» con serifas,
+    usado por la tarjeta de fuentes en lugar del genérico de descarga.
+  - La tarjeta Extensiones estrena el botón **Ver documentación**, que abre
+    `docs/sidebar_extensions.md`.
+- **Documentación.** `docs/sidebar_extensions.md` explica el manifiesto YAML
+  completo (campos, secciones, orden, `builder`/`class`/`plugin`, `requires`),
+  un ejemplo de plugin, iconos, traducciones, errores de validación y las reglas
+  de seguridad de `class`/`plugin`. El README enlaza la guía.
+- **i18n.** Dieciséis claves nuevas o revisadas en `config.*`; las traducciones
+  curadas viven en `tools/translations_settings.py` (doce idiomas) y en
+  `tools/translations_updates.py` (`patch_check_hint` con `{interval}`). Los
+  catorce catálogos se regeneran con `python -m tools.generate_lang_files`.
+- **Archivos.** `lib/patch_watch.py`, `lib/settings_panel.py`,
+  `lib/settings_cards.py`, `lib/app_icons.py`, `lib/pm_data.py`,
+  `packagemaker.py`, `tools/translations_settings.py`,
+  `tools/translations_updates.py`, `tools/generate_lang_files.py`,
+  `lang/*.json`, `docs/sidebar_extensions.md`, `README.md`,
+  `tests/test_settings_updates_and_paths.py`, `CHANGELOG.md`, `bugs.md`,
+  `docs/bugs_resueltos.md` y `docs/archive/ciclos_mantenimiento.md`.
+- **Verificación.** Pruebas nuevas en
+  `tests/test_settings_updates_and_paths.py` (19 casos): intervalo de 2 min/6 h,
+  aviso dinámico, controles de parches dentro de su tarjeta y no en
+  notificaciones, orden de tarjetas, grupos de la página raíz, botones de
+  carpetas y de documentación, icono de fuentes, preferencia de arranque y las
+  dieciséis claves en los catorce catálogos. Suite completa: **1882 pasan, 1
+  omitida, 64 subtests**; `pyflakes` y `py_compile` limpios.
+- **Reportado por.** JesusQuijada34 (issue #60, reporte enviado desde la
+  aplicación).
+
 ## 2026-12-03 — Las etiquetas de hardware del reporte vuelven a su idioma (ciclo 145)
 
 Corrección de un bug normal de i18n detectado en auditoría interna. No cambia

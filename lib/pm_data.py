@@ -66,6 +66,9 @@ DEFAULT_USER: Dict[str, Any] = {
     "telemetry_consent_at": "",
     # Vigilancia de parches (Q-013, etapa 1): sólo consulta el repositorio.
     "patch_check_enabled": True,
+    # Issue #60: consultar también al abrir la ventana (sin esperar intervalo).
+    "patch_check_on_startup": True,
+    "live_mode": True,
     "ui_font_family": "",
 }
 

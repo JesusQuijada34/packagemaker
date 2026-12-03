@@ -1,6 +1,14 @@
 # Cola de bugs y reportes — Influent Package Maker
 
-Última actualización: 2026-12-03 (ciclo 145: sin cambios en la cola; se corrigió
+Última actualización: 2026-12-03 (ciclo 146: sin cambios en la cola; se atendió
+el **issue #60** —el aviso de parches decía «cada 6 h» aunque el modo en vivo
+consulta cada 2 min y los controles de actualizaciones vivían dentro de
+«Notificaciones y avisos»—, se movieron a una tarjeta **Actualizaciones**
+independiente con intervalo dinámico, se añadió la tarjeta **Carpetas y datos**,
+se agruparon las tarjetas, se estrenó el icono SVG de fuentes y se documentaron
+las extensiones del sidebar en `docs/sidebar_extensions.md`; probado y
+publicado, se archiva en `docs/bugs_resueltos.md` y no entra en la cola.
+Ciclo 145: sin cambios en la cola; se corrigió
 **R-3c9d1a75** —las etiquetas de hardware del entorno del reporte
 (`env.machine`, `env.cpu`, `env.gpu`, `env.ram_gb`, `env.screen` y
 `env.machine_id`) seguían en inglés en los doce catálogos distintos del español

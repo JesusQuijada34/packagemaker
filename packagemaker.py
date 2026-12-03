@@ -1140,11 +1140,14 @@ class PackageTodoGUI(QMainWindow):
         self.setup_touch_gestures()
 
         i18n.register_ui_refresh(self.apply_ui_language)
-        # El arranque siempre consulta (respeta el ajuste, no el intervalo de
-        # 6 h): así un commit nuevo aparece al abrir la ventana aunque la
-        # última comprobación fuera reciente. El temporizador sigue aplicando
-        # el intervalo para no consultar en cada tick.
-        self._start_patch_watch(force=True)
+        # El arranque consulta si el ajuste ``patch_check_on_startup`` sigue
+        # activo (issue #60), saltándose el intervalo para que un commit nuevo
+        # aparezca al abrir la ventana aunque la última comprobación fuera
+        # reciente. El temporizador sigue aplicando el intervalo en cada tick.
+        store = get_pm_data()
+        self._start_patch_watch(
+            force=bool(store.get_user("patch_check_on_startup", True))
+        )
         self._install_patch_timer()
         self._startup_mark("ventana_cierre")
 
@@ -3247,6 +3250,7 @@ class PackageTodoGUI(QMainWindow):
             "auto_report_errors", "telemetry_enabled", "telemetry_endpoint",
             "network_mode", "custom_accent_color", "display_mode",
             "patch_check_enabled", "notification_style", "live_mode",
+            "patch_check_on_startup",
         )}
         user["base_dir"] = user.get("base_dir") or BASE_DIR
         user["fluthin_apps"] = user.get("fluthin_apps") or Fluthin_APPS
@@ -3276,6 +3280,7 @@ class PackageTodoGUI(QMainWindow):
         self.conf_notifications = widgets["conf_notifications"]
         self.conf_touch_mode = widgets["conf_touch_mode"]
         self.conf_patch_check = widgets["conf_patch_check"]
+        self.conf_patch_check_on_startup = widgets["conf_patch_check_on_startup"]
         self.conf_patch_status = widgets["conf_patch_status"]
         self.conf_live_mode = widgets["conf_live_mode"]
         self.conf_telemetry = widgets["conf_telemetry"]
@@ -3562,6 +3567,9 @@ class PackageTodoGUI(QMainWindow):
                 self.conf_patch_check.setChecked(
                     bool(store.get_user("patch_check_enabled", True))
                 )
+                self.conf_patch_check_on_startup.setChecked(
+                    bool(store.get_user("patch_check_on_startup", True))
+                )
                 self.conf_live_mode.setChecked(
                     bool(store.get_user("live_mode", True))
                 )
@@ -3626,6 +3634,9 @@ class PackageTodoGUI(QMainWindow):
             "card_opacity": round(self.conf_card_opacity_slider.value() / 100.0, 3),
             "touch_mode": bool(self.conf_touch_mode.isChecked()),
             "patch_check_enabled": bool(self.conf_patch_check.isChecked()),
+            "patch_check_on_startup": bool(
+                self.conf_patch_check_on_startup.isChecked()
+            ),
             "live_mode": bool(self.conf_live_mode.isChecked()),
             "auto_report_errors": bool(self.conf_telemetry.isChecked()),
             "telemetry_enabled": bool(self.conf_telemetry_endpoint.isChecked()),

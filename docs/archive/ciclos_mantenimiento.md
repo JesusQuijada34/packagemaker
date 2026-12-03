@@ -2322,3 +2322,37 @@ en `tests/test_report_hardware_and_kinds.py`, que exige el valor curado en
 cambios de engine aprobados sin implementar y el periodo sin reportes nuevos no
 se ha cumplido. R-7e3a1b95 espera captura de Windows; R-6d1e4a83 espera el
 próximo `StartupLag`; Q-042 espera respuesta del propietario.
+
+## Centésimo cuadragésimo sexto ciclo — 2026-12-03
+
+**Objetivo.** Atender el issue #60 de la bandeja compartida: el apartado de
+actualizaciones decía «cada 6 h», sus controles estaban mezclados con
+«Notificaciones y avisos» y faltaba documentación de las extensiones del
+sidebar.
+
+**Hallazgo.** **R-5a9c3e72.** `config.patch_check_hint` era un texto fijo en los
+catorce catálogos, pero el intervalo real depende de `live_mode`
+(`LIVE_INTERVAL_SECONDS = 120` frente a `DEFAULT_INTERVAL_HOURS = 6`). El aviso
+contradecía al temporizador y la tarjeta de notificaciones concentraba parches,
+avisos y modo táctil.
+
+**Cambio.** `patch_watch.effective_interval_seconds()`, `format_interval()` e
+`interval_label()` calculan el intervalo vigente; la tarjeta **Actualizaciones**
+reúne el interruptor de parches, el aviso dinámico con `{interval}`, los botones
+«Comprobar ahora» y «Actualizar ahora», el estado y el modo en vivo. Se añade
+`patch_check_on_startup` para que el arranque respete la preferencia. La nueva
+tarjeta **Carpetas y datos** abre configuración, proyectos y extensiones; la
+página raíz agrupa sus tarjetas en General, Interfaz, Actualizaciones y red y
+Avanzado; las fuentes estrenan el icono `font`; y
+`docs/sidebar_extensions.md` documenta el manifiesto YAML, los iconos, las
+traducciones y las reglas de seguridad de `class`/`plugin`, con enlace desde el
+README.
+
+**Cierre.** Pruebas nuevas en `tests/test_settings_updates_and_paths.py` (19
+casos). Suite completa: 1882 pasan, 1 omitida, 64 subtests; `pyflakes` y
+`py_compile` limpios. Bug y mejoras normales, probados y publicados en `main`;
+se archivan en `docs/bugs_resueltos.md` y no entran en `bugs.md`. No se prepara
+release: siguen cambios de engine aprobados sin implementar y el periodo sin
+reportes nuevos no se ha cumplido. R-7e3a1b95 espera captura de Windows;
+R-6d1e4a83 espera el próximo `StartupLag`; Q-042 espera respuesta del
+propietario.

@@ -61,6 +61,15 @@ zipapp, cx_Freeze y PyOxidizer cuando están disponibles.
 | **AIDE** | Asistente integrado con proveedores, contexto de proyecto y configuración propia. |
 | **Calidad** | Suite de pytest, `pyflakes`, `py_compile` y pruebas de estructura canónica. |
 
+## Extensiones del sidebar
+
+El sidebar y sus páginas se construyen desde manifiestos YAML
+(`lib/addons/*.yaml`). Cualquier usuario puede añadir una página propia dejando
+su manifiesto en `data/addons/` o instalándolo desde
+**Configuración → Extensiones**. El formato, los campos, los ejemplos, los
+iconos, las traducciones y las reglas de seguridad están en
+[`docs/sidebar_extensions.md`](docs/sidebar_extensions.md).
+
 ## Capturas
 
 | Crear | Compilar |

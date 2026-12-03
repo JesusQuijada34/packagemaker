@@ -97,6 +97,24 @@ from lib.window_chrome import DISPLAY_MODE_SPECS
 AUTOSAVE_DELAY_MS = 350
 
 
+def open_local_path(path) -> None:
+    """Abre una carpeta o un archivo con el gestor del sistema, sin lanzar."""
+    target = Path(str(path or "")).expanduser()
+    if not str(target) or str(target) == ".":
+        return
+    try:
+        target.mkdir(parents=True, exist_ok=True)
+    except OSError:
+        pass
+    try:
+        from PyQt6.QtCore import QUrl
+        from PyQt6.QtGui import QDesktopServices
+
+        QDesktopServices.openUrl(QUrl.fromLocalFile(str(target)))
+    except Exception as exc:  # pragma: no cover - depende del escritorio
+        print(f"[PackageMaker] no se pudo abrir {target}: {exc}")
+
+
 class SettingsPanel(QWidget):
     """Configuración completa: tarjetas raíz y detalles.
 
@@ -166,6 +184,8 @@ class SettingsPanel(QWidget):
         store_base = user.get("base_dir")
         store_fluthin = user.get("fluthin_apps")
 
+        self._add_group("config.group_general")
+
         # General: rutas y traducción automática (selección múltiple).
         general = SettingsDetailPage(tr("config.section_general"))
         general.add_widget(section_caption(tr("config.section_general")))
@@ -193,6 +213,9 @@ class SettingsPanel(QWidget):
         # sidebar (Q-030); aquí queda su inicio y cierre de sesión.
         self._build_account_card()
 
+        # Carpetas: abrir de un clic las rutas que usa la aplicación.
+        self._build_paths_card(user)
+
         # Idioma: selección única, se aplica y vuelve sola.
         language = SettingsDetailPage(tr("config.section_language"))
         language.add_widget(section_caption(tr("config.language")))
@@ -217,6 +240,7 @@ class SettingsPanel(QWidget):
         )
 
         # Apariencia: densidad + sliders (selección múltiple).
+        self._add_group("config.group_interface")
         appearance = SettingsDetailPage(tr("config.section_appearance"))
         appearance.add_widget(section_caption(tr("config.section_appearance")))
         density = QComboBox()
@@ -315,48 +339,6 @@ class SettingsPanel(QWidget):
         self.widgets["conf_touch_mode"] = touch
         notices.add_widget(touch)
         notices.add_widget(self._hint(tr("config.touch_mode_hint")))
-
-        # Modo en vivo (issue #43): progreso paso a paso al crear/compilar y
-        # vigilancia de commits de GitHub cada dos minutos.
-        live = QCheckBox(tr("config.live_mode"))
-        live.setChecked(bool(user.get("live_mode", True)))
-        self.widgets["conf_live_mode"] = live
-        notices.add_widget(live)
-        notices.add_widget(self._hint(tr("config.live_mode_hint")))
-
-        # Parches y commits nuevos (Q-013/F-006, primera etapa: sólo consulta).
-        patch_check = QCheckBox(tr("config.patch_check"))
-        patch_check.setChecked(bool(user.get("patch_check_enabled", True)))
-        self.widgets["conf_patch_check"] = patch_check
-        notices.add_widget(patch_check)
-        self.widgets["conf_patch_hint"] = self._hint(tr("config.patch_check_hint"))
-        notices.add_widget(self.widgets["conf_patch_hint"])
-
-        patch_row = QHBoxLayout()
-        self.widgets["conf_patch_check_now"] = QPushButton(tr("updates.check_now"))
-        patch_btn = self.widgets["conf_patch_check_now"]
-        patch_btn.setFixedHeight(36)
-        patch_btn.setCursor(Qt.CursorShape.PointingHandCursor)
-        apply_widget_style(patch_btn, uwp_button_qss)
-        patch_btn.clicked.connect(self.patchCheckRequested.emit)
-        patch_row.addWidget(patch_btn)
-
-        self.widgets["conf_patch_update"] = QPushButton(tr("updates.self_update"))
-        update_btn = self.widgets["conf_patch_update"]
-        update_btn.setFixedHeight(36)
-        update_btn.setCursor(Qt.CursorShape.PointingHandCursor)
-        update_btn.setStyleSheet(uwp_button_qss())
-        update_btn.setEnabled(False)
-        update_btn.clicked.connect(self.selfUpdateRequested.emit)
-        patch_row.addWidget(update_btn)
-        patch_row.addStretch()
-        notices.add_layout(patch_row)
-
-        self.widgets["conf_patch_status"] = QLabel(tr("updates.state_idle"))
-        patch_status = self.widgets["conf_patch_status"]
-        patch_status.setStyleSheet(f"color:{TEXT_DIM};font-size:11px;background:transparent;")
-        patch_status.setWordWrap(True)
-        notices.add_widget(patch_status)
         notices.add_stretch()
         self._register_card(
             "notifications", tr("config.section_notifications"), "touch", notices, multi=True,
@@ -364,6 +346,10 @@ class SettingsPanel(QWidget):
             title_key="config.section_notifications",
             subtitle_key="config.section_notifications_hint",
         )
+
+        # Actualizaciones: parches, commits nuevos y frecuencia de consulta
+        # (issue #60). Vivía dentro de «Notificaciones y avisos» y su texto
+        # anunciaba «cada 6 h» aunque el modo en vivo consulta cada 2 min.
 
         # Fuentes: estado en caché + descarga manual.
         fonts = SettingsDetailPage(tr("config.section_fonts"))
@@ -433,11 +419,14 @@ class SettingsPanel(QWidget):
         fonts.add_widget(self.widgets["conf_fonts_status"])
         fonts.add_stretch()
         self._register_card(
-            "fonts", tr("config.section_fonts"), "download", fonts,
+            "fonts", tr("config.section_fonts"), "font", fonts,
             subtitle=tr("config.section_fonts_hint"),
             title_key="config.section_fonts",
             subtitle_key="config.section_fonts_hint",
         )
+
+        self._add_group("config.group_updates")
+        self._build_updates_card(user)
 
         # Red: compilación aislada o uso medido (Q-019).
         network = SettingsDetailPage(tr("config.section_network"))
@@ -459,6 +448,7 @@ class SettingsPanel(QWidget):
         )
 
         # Privacidad: control del túnel de reportes y del endpoint propio.
+        self._add_group("config.group_advanced")
         privacy = SettingsDetailPage(tr("config.section_privacy"))
         privacy.add_widget(section_caption(tr("config.section_privacy")))
 
@@ -517,6 +507,14 @@ class SettingsPanel(QWidget):
         addons_page.add_widget(self._addons_status)
         self.widgets["conf_addons_warning"] = self._hint(tr("config.addons_warning"))
         addons_page.add_widget(self.widgets["conf_addons_warning"])
+
+        self.widgets["conf_addons_docs"] = QPushButton(tr("config.addons_docs"))
+        docs_btn = self.widgets["conf_addons_docs"]
+        docs_btn.setFixedHeight(36)
+        docs_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        apply_widget_style(docs_btn, uwp_button_qss)
+        docs_btn.clicked.connect(lambda: self._open_docs("sidebar_extensions.md"))
+        addons_page.add_widget(docs_btn)
         addons_page.add_stretch()
         self._register_card(
             "addons", tr("config.section_addons"), "download", addons_page,
@@ -529,6 +527,10 @@ class SettingsPanel(QWidget):
         self.root_page.add_stretch()
         self._add_reset_card()
         self.root_page.add_stretch()
+
+    def _add_group(self, title_key: str) -> None:
+        """Rótulo que agrupa las tarjetas siguientes en la página raíz."""
+        self.root_page.add_section(tr(title_key))
 
     def _register_card(
         self, key, title, icon, page, multi=False, subtitle="",
@@ -545,6 +547,149 @@ class SettingsPanel(QWidget):
             self._multi_details.add(key)
         self.root_page.add_card(card)
         return card
+
+    def _build_paths_card(self, user: Dict[str, object]) -> None:
+        """Tarjeta «Carpetas y datos»: muestra y abre las rutas de la app."""
+        from lib.addons_engine import user_addons_dir
+        from lib.pm_data import get_pm_data
+
+        page = SettingsDetailPage(tr("config.section_paths"))
+        page.add_widget(section_caption(tr("config.section_paths")))
+        try:
+            readonly = get_pm_data().get_readonly()
+        except Exception:
+            readonly = {}
+        data_file = str(readonly.get("data_file") or "")
+        projects_dir = str(user.get("base_dir") or "")
+        addons_dir = str(user_addons_dir())
+        data_dir = str(Path(data_file).parent) if data_file else ""
+
+        for key, label_key, value in (
+            ("conf_paths_data", "config.paths_data", data_file),
+            ("conf_paths_projects", "config.projects_path", projects_dir),
+            ("conf_paths_addons", "config.paths_addons", addons_dir),
+        ):
+            value_lbl = QLabel(value)
+            value_lbl.setWordWrap(True)
+            value_lbl.setTextInteractionFlags(
+                Qt.TextInteractionFlag.TextSelectableByMouse
+            )
+            value_lbl.setStyleSheet(
+                f"color:{TEXT_DIM};font-size:11px;background:transparent;"
+            )
+            self.widgets[key] = value_lbl
+            page.add_widget(self._labelled(tr(label_key), value_lbl))
+
+        row = QHBoxLayout()
+        for key, label_key, target in (
+            ("conf_open_projects", "config.open_projects_dir", projects_dir),
+            ("conf_open_data", "config.open_data_dir", data_dir),
+            ("conf_open_addons", "config.open_addons_dir", addons_dir),
+        ):
+            button = QPushButton(tr(label_key))
+            button.setFixedHeight(36)
+            button.setCursor(Qt.CursorShape.PointingHandCursor)
+            apply_widget_style(button, uwp_button_qss)
+            button.clicked.connect(
+                lambda _=False, path=target: open_local_path(path)
+            )
+            self.widgets[key] = button
+            row.addWidget(button)
+        row.addStretch(1)
+        page.add_layout(row)
+        page.add_widget(self._hint(tr("config.section_paths_hint")))
+        page.add_stretch()
+        self._register_card(
+            "paths", tr("config.section_paths"), "folder", page, multi=True,
+            subtitle=tr("config.section_paths_hint"),
+            title_key="config.section_paths",
+            subtitle_key="config.section_paths_hint",
+        )
+
+    def _build_updates_card(self, user: Dict[str, object]) -> None:
+        """Tarjeta «Actualizaciones»: parches, commits y frecuencia real.
+
+        El aviso anunciaba «cada 6 h» aunque el modo en vivo consulta cada
+        2 min (issue #60); el texto se recalcula desde ``patch_watch`` y se
+        refresca al cambiar el modo.
+        """
+        page = SettingsDetailPage(tr("config.section_updates"))
+        page.add_widget(section_caption(tr("config.section_updates")))
+
+        patch_check = QCheckBox(tr("config.patch_check"))
+        patch_check.setChecked(bool(user.get("patch_check_enabled", True)))
+        self.widgets["conf_patch_check"] = patch_check
+
+        live = QCheckBox(tr("config.live_mode"))
+        live.setChecked(bool(user.get("live_mode", True)))
+        self.widgets["conf_live_mode"] = live
+
+        startup = QCheckBox(tr("config.patch_check_on_startup"))
+        startup.setChecked(bool(user.get("patch_check_on_startup", True)))
+        self.widgets["conf_patch_check_on_startup"] = startup
+
+        self.widgets["conf_patch_hint"] = self._hint("")
+
+        patch_row = QHBoxLayout()
+        self.widgets["conf_patch_check_now"] = QPushButton(tr("updates.check_now"))
+        patch_btn = self.widgets["conf_patch_check_now"]
+        patch_btn.setFixedHeight(36)
+        patch_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        apply_widget_style(patch_btn, uwp_button_qss)
+        patch_btn.clicked.connect(self.patchCheckRequested.emit)
+        patch_row.addWidget(patch_btn)
+
+        self.widgets["conf_patch_update"] = QPushButton(tr("updates.self_update"))
+        update_btn = self.widgets["conf_patch_update"]
+        update_btn.setFixedHeight(36)
+        update_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        update_btn.setStyleSheet(uwp_button_qss())
+        update_btn.setEnabled(False)
+        update_btn.clicked.connect(self.selfUpdateRequested.emit)
+        patch_row.addWidget(update_btn)
+        patch_row.addStretch()
+        page.add_widget(patch_check)
+        page.add_widget(self.widgets["conf_patch_hint"])
+        page.add_layout(patch_row)
+
+        self.widgets["conf_patch_status"] = QLabel(tr("updates.state_idle"))
+        patch_status = self.widgets["conf_patch_status"]
+        patch_status.setStyleSheet(
+            f"color:{TEXT_DIM};font-size:11px;background:transparent;"
+        )
+        patch_status.setWordWrap(True)
+        page.add_widget(patch_status)
+
+        page.add_widget(live)
+        page.add_widget(self._hint(tr("config.live_mode_hint")))
+        page.add_widget(startup)
+        page.add_stretch()
+        live.toggled.connect(self._on_live_mode_toggled)
+        self._register_card(
+            "updates", tr("config.section_updates"), "refresh", page, multi=True,
+            subtitle=tr("config.section_updates_hint"),
+            title_key="config.section_updates",
+            subtitle_key="config.section_updates_hint",
+        )
+        self._refresh_patch_hint()
+
+    def _patch_hint_text(self) -> str:
+        """Aviso con el intervalo real de consulta, no un texto fijo."""
+        from lib import patch_watch
+
+        live = self.widgets.get("conf_live_mode")
+        live_mode = bool(live.isChecked()) if live is not None else True
+        return tr("config.patch_check_hint").format(
+            interval=patch_watch.interval_label(live_mode)
+        )
+
+    def _refresh_patch_hint(self) -> None:
+        hint = self.widgets.get("conf_patch_hint")
+        if hint is not None:
+            hint.setText(self._patch_hint_text())
+
+    def _on_live_mode_toggled(self, _checked: bool) -> None:
+        self._refresh_patch_hint()
 
     def _build_account_card(self) -> None:
         """Tarjeta de cuenta: estado de la sesión de GitHub y sus acciones."""
@@ -747,6 +892,11 @@ class SettingsPanel(QWidget):
         if callable(handler):
             handler()
 
+    def _open_docs(self, name: str) -> None:
+        """Abre un documento de ``docs/``; si falta, su carpeta."""
+        target = Path(__file__).resolve().parent.parent / "docs" / name
+        open_local_path(target if target.is_file() else target.parent)
+
     def _add_reset_card(self) -> None:
         card = SettingsCard(
             tr("config.reset"), card_icon("restart"), ARROW_EXTERNAL, tr("config.reset_hint")
@@ -902,6 +1052,7 @@ class SettingsPanel(QWidget):
             "conf_telemetry",
             "conf_telemetry_endpoint",
             "conf_patch_check",
+            "conf_patch_check_on_startup",
             "conf_live_mode",
         ):
             widget = self.widgets.get(key)
@@ -1097,15 +1248,27 @@ class SettingsPanel(QWidget):
         patch_check = self.widgets.get("conf_patch_check")
         if patch_check is not None:
             patch_check.setText(tr("config.patch_check"))
-        patch_hint = self.widgets.get("conf_patch_hint")
-        if patch_hint is not None:
-            patch_hint.setText(tr("config.patch_check_hint"))
+        startup_check = self.widgets.get("conf_patch_check_on_startup")
+        if startup_check is not None:
+            startup_check.setText(tr("config.patch_check_on_startup"))
+        self._refresh_patch_hint()
         patch_btn = self.widgets.get("conf_patch_check_now")
         if patch_btn is not None:
             patch_btn.setText(tr("updates.check_now"))
         update_btn = self.widgets.get("conf_patch_update")
         if update_btn is not None:
             update_btn.setText(tr("updates.self_update"))
+        docs_btn = self.widgets.get("conf_addons_docs")
+        if docs_btn is not None:
+            docs_btn.setText(tr("config.addons_docs"))
+        for key, label_key in (
+            ("conf_open_projects", "config.open_projects_dir"),
+            ("conf_open_data", "config.open_data_dir"),
+            ("conf_open_addons", "config.open_addons_dir"),
+        ):
+            button = self.widgets.get(key)
+            if button is not None:
+                button.setText(tr(label_key))
         aide_provider = self.widgets.get("conf_aide_provider")
         if aide_provider is not None:
             aide_provider.setItemText(0, tr("aide.provider_copilot"))

@@ -408,6 +408,7 @@ def main() -> None:
     from tools.translations_extension import EXTENSION_CURATED
     from tools.translations_help import HELP_CURATED
     from tools.translations_updates import UPDATES_CURATED
+    from tools.translations_settings import SETTINGS_CURATED
     from tools.translations_pushbox import PUSHBOX_CURATED
     from tools.translations_aide import AIDE_CURATED
     from tools.translations_editor import EDITOR_UI_CURATED
@@ -436,6 +437,7 @@ def main() -> None:
         merged = _deep_merge(merged, _nest(EXTENSION_CURATED.get(code, {})))
         merged = _deep_merge(merged, _nest(HELP_CURATED.get(code, {})))
         merged = _deep_merge(merged, _nest(UPDATES_CURATED.get(code, {})))
+        merged = _deep_merge(merged, _nest(SETTINGS_CURATED.get(code, {})))
         merged = _deep_merge(merged, _nest(PUSHBOX_CURATED.get(code, {})))
         merged = _deep_merge(merged, _nest(AIDE_CURATED.get(code, {})))
         merged = _deep_merge(merged, _nest(EDITOR_UI_CURATED.get(code, {})))
