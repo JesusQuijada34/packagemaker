@@ -5584,14 +5584,23 @@ def main():
     def finish_splash():
         splash_closed["done"] = True
         # La espera mínima del splash es pacing deliberado, no un tirón del
-        # arranque: se descarta para no cobrarla a la fase «notificaciones».
+        # arranque: se descarta para no cobrarla a la fase siguiente. Lo que la
+        # compuerta se retrase *más allá* del mínimo sí es un tirón (el bucle de
+        # eventos ocupado, p. ej. por el primer fotograma) y se mide aparte:
+        # descartarlo todo dejaba ese retraso sin rastro en el reporte.
+        extra_wait = splash_waiter.overshoot()
         timeline.reset()
+        if extra_wait > 0.0:
+            timeline.add("espera_extra", extra_wait)
         if getattr(sys, "frozen", False) and os.environ.get("_PYI_SPLASH_IPC"):
             try:
                 importlib.import_module("pyi_splash").close()
             except (ImportError, OSError):
                 pass
         splash.finish()
+        # El desvanecido se mide aparte del servicio: si la cortina tarda en
+        # cerrarse, el reporte lo dice en vez de culpar a las notificaciones.
+        timeline.mark("splash_fade")
         # Issue #44: las notificaciones son el primer servicio que arranca tras
         # el splash; así el primer aviso no paga la creación del manager.
         main_window.start_notification_service()

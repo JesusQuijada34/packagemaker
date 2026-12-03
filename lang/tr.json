@@ -1048,8 +1048,10 @@
       "idioma_ui": "arayüz dili",
       "verificacion": "doğrulama",
       "compuerta": "kapı",
+      "espera_extra": "ek splash beklemesi",
       "show": "gösterim",
       "splash_visible": "splash görünür",
+      "splash_fade": "splash kapatma",
       "notificaciones": "bildirimler"
     }
   },

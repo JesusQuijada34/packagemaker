@@ -1048,8 +1048,10 @@
       "idioma_ui": "인터페이스 언어",
       "verificacion": "검증",
       "compuerta": "게이트",
+      "espera_extra": "스플래시 추가 대기",
       "show": "표시",
       "splash_visible": "스플래시 표시",
+      "splash_fade": "스플래시 닫기",
       "notificaciones": "알림"
     }
   },

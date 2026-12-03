@@ -1048,8 +1048,10 @@
       "idioma_ui": "Oberflächensprache",
       "verificacion": "Prüfung",
       "compuerta": "Sperre",
+      "espera_extra": "zusätzliche Splash-Wartezeit",
       "show": "Anzeige",
       "splash_visible": "Splash sichtbar",
+      "splash_fade": "Splash schließen",
       "notificaciones": "Benachrichtigungen"
     }
   },

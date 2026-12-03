@@ -1,3 +1,39 @@
+## 2026-12-03 — El reporte de tirones vuelve a medir el retraso real de la compuerta del splash (ciclo 146)
+
+Cierre del issue #53. No cambia el motor, el formato del paquete ni el método de
+compilación.
+
+- **R-7b3e2d18 — «notificaciones» 12,41 s con la interfaz lista en 2,23 s
+  (issue #53).** El reporte se envió desde el commit `7eab471` (ciclo 137),
+  anterior a R-2f8d6c14: en esa versión el cronómetro cobraba a
+  «notificaciones» la espera mínima del splash y, sobre todo, el primer
+  fotograma de la ventana, que bloquea el bucle de eventos y retrasa el aviso
+  con el que la compuerta cierra la cortina. En offscreen `splash.finish()` y
+  `start_notification_service()` miden menos de 1 ms, así que el coste de ese
+  equipo es el pintado, no el servicio de notificaciones.
+- **Causa raíz del silencio posterior.** `StartupTimeline.reset()` (ciclo 138)
+  descarta el tramo entero antes de medir el servicio. Eso quita el pacing
+  deliberado, pero también el retraso real de la compuerta: un tirón de varios
+  segundos podía quedarse sin rastro en el reporte. `SplashWaiter.overshoot()`
+  mide sólo lo que la compuerta se pasa del mínimo y `finish_splash()` lo
+  registra como fase `espera_extra`; la espera deliberada sigue descartada.
+- **Desglose.** El cierre de la cortina (`splash.finish()`) tiene su propia fase
+  `splash_fade`, así que «notificaciones» mide únicamente la preparación del
+  servicio y el próximo `StartupLag` dirá cuál de los dos pesa en Windows.
+- **Archivos.** `lib/startup_timing.py` (`SplashWaiter.overshoot()`),
+  `packagemaker.py` (`finish_splash`), `tools/translations_issue.py`, los 14
+  `lang/*.json`, `tests/test_startup_timing.py` y
+  `tests/test_startup_phase_labels.py`.
+- **Verificación.** Suite completa: 1868 pasan, 1 omitida, 64 subtests;
+  `pyflakes` y `py_compile` limpios. Pruebas nuevas: el exceso de la compuerta
+  se mide sólo por encima del mínimo (y es 0 mientras el pacing sigue en
+  curso), el reporte lo publica como «espera extra del splash» con su etiqueta
+  en los 14 catálogos, y el orden de `finish_splash` (exceso → descarte →
+  cierre → servicio) queda fijado.
+- **Reportado por.** JesusQuijada34 (issue #53, reporte automático
+  `StartupLag`).
+
+
 ## 2026-12-03 — Las etiquetas de hardware del reporte vuelven a su idioma (ciclo 145)
 
 Corrección de un bug normal de i18n detectado en auditoría interna. No cambia

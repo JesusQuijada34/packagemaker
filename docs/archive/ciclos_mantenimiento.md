@@ -2322,3 +2322,39 @@ en `tests/test_report_hardware_and_kinds.py`, que exige el valor curado en
 cambios de engine aprobados sin implementar y el periodo sin reportes nuevos no
 se ha cumplido. R-7e3a1b95 espera captura de Windows; R-6d1e4a83 espera el
 próximo `StartupLag`; Q-042 espera respuesta del propietario.
+
+## Centésimo cuadragésimo sexto ciclo — 2026-12-03
+
+**Objetivo.** Atender el issue #53, el `StartupLag` automático que llegó desde
+el equipo Windows de dos núcleos: «Interfaz lista en: 2,23 s» con una espera
+mínima de splash de 5,00 s y «notificaciones» como fase más lenta (12,41 s).
+
+**Hallazgo.** **R-7b3e2d18.** El reporte se envió desde el commit `7eab471`
+(ciclo 137), anterior a R-2f8d6c14. En esa versión el cronómetro cobraba a
+«notificaciones» la espera mínima del splash y, sobre todo, el primer fotograma
+de la ventana: `main()` muestra la ventana y arranca la compuerta antes de
+entrar en `app.exec()`, así que el primer pintado bloquea el bucle de eventos y
+retrasa el aviso con el que la compuerta cierra la cortina. En offscreen
+`splash.finish()` y `start_notification_service()` miden menos de 1 ms.
+
+**Causa del silencio posterior.** `StartupTimeline.reset()` (ciclo 138)
+descarta el tramo entero antes de medir el servicio. Eso quita el pacing
+deliberado, pero también el retraso real de la compuerta: un tirón de varios
+segundos podía quedarse sin rastro en el reporte.
+
+**Cambio.** `SplashWaiter.overshoot()` mide sólo lo que la compuerta se pasa del
+mínimo y `finish_splash()` lo registra como fase `espera_extra`; la espera
+deliberada sigue descartada. El cierre de la cortina pasa a su propio tramo
+`splash_fade`, así que «notificaciones» mide únicamente la preparación del
+servicio. Etiquetas nuevas en los catorce catálogos vía
+`tools/translations_issue.py` y `python -m tools.generate_lang_files`; la
+prueba de etiquetas del arranque también revisa los nombres literales de
+`timeline.add(...)`.
+
+**Cierre.** Suite completa: 1868 pasan, 1 omitida, 64 subtests; `pyflakes` y
+`py_compile` limpios. Bug normal de diagnóstico, probado y publicado en `main`;
+se archiva en `docs/bugs_resueltos.md` y queda en observación hasta el próximo
+`StartupLag`, que dirá cuánto pesa `espera_extra` y cuánto `splash_fade`. No se
+prepara release: siguen cambios de engine aprobados sin implementar y el
+periodo sin reportes nuevos no se ha cumplido. R-6d1e4a83 sigue abierto con el
+issue #51; Q-042 espera respuesta del propietario.

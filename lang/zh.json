@@ -1048,8 +1048,10 @@
       "idioma_ui": "界面语言",
       "verificacion": "验证",
       "compuerta": "闸门",
+      "espera_extra": "启动画面额外等待",
       "show": "显示",
       "splash_visible": "启动画面可见",
+      "splash_fade": "关闭启动画面",
       "notificaciones": "通知"
     }
   },

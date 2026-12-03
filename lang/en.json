@@ -1048,8 +1048,10 @@
       "idioma_ui": "interface language",
       "verificacion": "verification",
       "compuerta": "gate",
+      "espera_extra": "extra splash wait",
       "show": "show",
       "splash_visible": "splash visible",
+      "splash_fade": "splash close",
       "notificaciones": "notifications"
     }
   },

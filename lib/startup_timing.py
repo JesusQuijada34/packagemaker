@@ -219,6 +219,18 @@ class SplashWaiter:
             return 0.0
         return max(0.0, self._deadline - self._clock())
 
+    def overshoot(self) -> float:
+        """Retraso de la compuerta más allá del mínimo deliberado.
+
+        El mínimo del splash es pacing: se descarta del cronómetro. Pero si el
+        bucle de eventos está ocupado (el primer fotograma de una ventana
+        pesada) el aviso de cierre llega tarde y la cortina se queda en
+        pantalla; ese exceso sí es un tirón y hay que medirlo, no silenciarlo.
+        """
+        if self._deadline is None:
+            return 0.0
+        return max(0.0, self._clock() - self._deadline)
+
     def request(self, close, *, timeline: Optional[StartupTimeline] = None) -> bool:
         """Cierra si ya toca; si no, agenda otro aviso. ``True`` si cerró."""
         if self.ready_seconds is None and timeline is not None:

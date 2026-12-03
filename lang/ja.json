@@ -1048,8 +1048,10 @@
       "idioma_ui": "インターフェースの言語",
       "verificacion": "検証",
       "compuerta": "ゲート",
+      "espera_extra": "スプラッシュの追加待機",
       "show": "表示",
       "splash_visible": "スプラッシュ表示",
+      "splash_fade": "スプラッシュを閉じる",
       "notificaciones": "通知"
     }
   },

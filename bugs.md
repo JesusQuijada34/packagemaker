@@ -1,6 +1,10 @@
 # Cola de bugs y reportes — Influent Package Maker
 
-Última actualización: 2026-12-03 (ciclo 145: sin cambios en la cola; se corrigió
+Última actualización: 2026-12-03 (ciclo 146: sin cambios en la cola; se corrigió
+**R-7b3e2d18** —el reporte `StartupLag` descartaba el retraso real de la
+compuerta del splash y cobraba el cierre de la cortina a «notificaciones»
+(issue #53)—, un bug normal de diagnóstico del arranque, probado y publicado,
+que se archiva en `docs/bugs_resueltos.md` y no entra en la cola. Ciclo 145: sin cambios en la cola; se corrigió
 **R-3c9d1a75** —las etiquetas de hardware del entorno del reporte
 (`env.machine`, `env.cpu`, `env.gpu`, `env.ram_gb`, `env.screen` y
 `env.machine_id`) seguían en inglés en los doce catálogos distintos del español
@@ -194,6 +198,17 @@ web sigue pendiente.
   lista» en 33,13 s: «fuente» 13,79 s, «ventana» 10,98 s («armazón» 4,65 s y
   «página inicial» 3,51 s), «mostrar» 2,94 s, «compuerta» 2,28 s y «estilos»
   1,69 s. El salto de «fuente» es la regresión del ciclo 136 (R-4b7c9e12).
+- **Reporte #53 (mismo equipo).** «Interfaz lista en: 2,23 s» con espera
+  mínima de 5,00 s: el `fuente` 13,79 s y la `ventana` 10,98 s del #51 ya no
+  aparecen. El tramo «notificaciones» marca 12,41 s, pero el reporte se envió
+  desde el commit `7eab471` (ciclo 137), anterior a R-2f8d6c14: allí ese tramo
+  incluía la espera del splash y el primer fotograma de la ventana, que bloquea
+  el bucle de eventos. En offscreen `splash.finish()` y
+  `start_notification_service()` miden menos de 1 ms. Ciclo 146
+  (**R-7b3e2d18**): el `reset()` del ciclo 138 descartaba también ese retraso
+  real; ahora `SplashWaiter.overshoot()` lo publica como `espera_extra` y el
+  cierre de la cortina es su propio tramo `splash_fade`, así que el próximo
+  reporte dirá si pesa el pintado o el servicio.
 - **Pasos para reproducirlo:** arrancar la aplicación en el equipo del reporte
   y leer el issue automático `StartupLag`.
 - **Evidencia:** en offscreen no se reproduce la lentitud de Windows; la
@@ -243,8 +258,10 @@ web sigue pendiente.
   mismos, y cada cambio de tema los vuelve a pedir). Pruebas:
   `tests/test_startup_phase_labels.py` (orden de tramos y etiqueta en los 14
   catálogos) y `tests/test_startup_hot_paths.py`
-  (`test_sidebar_icons_render_once_per_key_size_and_theme`). Sigue pendiente el
-  próximo `StartupLag` para confirmar el tramo restante.
+  (`test_sidebar_icons_render_once_per_key_size_and_theme`). Ciclo 146: el
+  #53 deja la interfaz lista en 2,23 s y mueve el peso a la espera de la
+  compuerta; el exceso ya se mide (`espera_extra`). Sigue pendiente el próximo
+  `StartupLag` para confirmar el tramo restante.
 - **Commit / fecha de resolución:** — (pendiente de confirmación).
 
 ## Cambios de engine pendientes
