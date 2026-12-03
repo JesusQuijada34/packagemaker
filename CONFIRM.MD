@@ -1,7 +1,13 @@
 # Confirmaciones del propietario — Influent Package Maker
 
-- **Última revisión:** 2026-12-03 — centésimo cuadragésimo quinto ciclo;
-  auditoría interna: se corrigió **R-3c9d1a75**, las etiquetas de hardware del
+- **Última revisión:** 2026-12-03 — centésimo cuadragésimo sexto ciclo; se
+  atendió el reporte automático del issue #54: se cerró **R-6d1e4a83** (el
+  arranque bajó de 33,13 s a 4,73 s y la interfaz quedó lista antes de retirar
+  el splash) y se corrigió **R-7d3a8e42** —la segunda pasada del tema re-pulía
+  los 26 controles de la página inicial aunque la hoja no cambiara—. Son un
+  cierre de seguimiento y un defecto normal de rendimiento, probados y
+  publicados en `main`; no cambian el engine, así que no añaden preguntas.
+  Ciclo 145: auditoría interna: se corrigió **R-3c9d1a75**, las etiquetas de hardware del
   entorno del reporte (`env.machine`, `env.cpu`, `env.gpu`, `env.ram_gb`,
   `env.screen` y `env.machine_id`) seguían en inglés en los doce catálogos no
   españoles porque las traducciones curadas se guardaban como claves sueltas en

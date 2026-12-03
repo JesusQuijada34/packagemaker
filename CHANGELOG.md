@@ -1,3 +1,45 @@
+## 2026-12-03 — El tema deja de re-pulir los controles que ya están iguales (ciclo 146)
+
+Corrección de un defecto de rendimiento detectado con el reporte automático del
+issue #54. No cambia el motor, el formato del paquete ni el método de
+compilación.
+
+- **R-7d3a8e42 — Cada pasada del tema re-pulía todos los controles con
+  plantilla aunque su hoja no cambiara.** `restyle_themed_widgets()` resolvía
+  bien los widgets construidos con `apply_widget_style` (comparaba la hoja
+  antes de aplicarla), pero para los construidos con `set_qss` vaciaba la hoja
+  y volvía a componer la cadena de plantillas sin comparar nada. El arranque
+  aplica el tema dos veces —antes de crear las páginas y después—, así que la
+  segunda pasada re-pulía 26 controles de la página inicial (12 `QLabel`, 12
+  `QLineEdit`) más los dos botones de la barra de acciones, y cada cambio de
+  tema claro/oscuro o cada guardado de ajustes que reaplica el tema pagaba lo
+  mismo.
+- **Causa raíz.** La rama de `_pm_qss_chain` no podía comparar porque primero
+  borraba la hoja del widget (`setStyleSheet("")`) y después la reconstruía con
+  `set_qss`, que a su vez re-pulía en cada paso.
+- **Solución.** `lib/fluent_theme.py` gana `render_qss_template()` (resuelve una
+  plantilla sin tocar el widget) y `render_qss_chain()` (reproduce exactamente
+  la hoja que deja aplicada una cadena), y `restyle_themed_widgets()` sólo
+  llama a `setStyleSheet` cuando la hoja calculada difiere de la vigente. El
+  resultado es idéntico píxel a píxel; desaparece el trabajo repetido.
+- **Medición (offscreen, misma sesión).** La construcción de la ventana baja de
+  72 a 46 llamadas a `setStyleSheet`; reaplicar el mismo tema pasa de re-pulir
+  26 widgets a 0. El tramo `ventana_tema` del arranque cae de 3,96 ms a 2,16 ms
+  en el equipo de desarrollo (≈45 %), y en el equipo del reporte (Celeron
+  N2805, 2 núcleos) cada widget re-pulido cuesta una pasada completa de la hoja
+  global.
+- **Archivos.** `lib/fluent_theme.py`, `tests/test_startup_theme_before_pages.py`,
+  `CHANGELOG.md`, `bugs.md`, `CONFIRM.MD`, `docs/bugs_resueltos.md` y
+  `docs/archive/ciclos_mantenimiento.md`.
+- **Verificación.** Dos pruebas nuevas: `test_restyle_skips_template_widgets_whose_stylesheet_did_not_change`
+  (una cadena de dos plantillas no se vuelve a aplicar y la cadena reproducida
+  es idéntica a la hoja vigente) y `test_reapplying_the_same_theme_repolishes_no_widget`
+  (con la ventana real construida, `apply_theme()` sobre el mismo tema no llama
+  a `setStyleSheet`). Ambas fallan con el código anterior (26 widgets
+  re-pulidos) y pasan con el arreglo.
+- **Reportado por.** JesusQuijada34 (issue #54, reporte automático
+  `StartupLag`).
+
 ## 2026-12-03 — Las etiquetas de hardware del reporte vuelven a su idioma (ciclo 145)
 
 Corrección de un bug normal de i18n detectado en auditoría interna. No cambia

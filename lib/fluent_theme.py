@@ -472,9 +472,9 @@ def restyle_themed_widgets() -> None:
             else:
                 chain = getattr(widget, "_pm_qss_chain", None)
                 if chain:
-                    widget.setStyleSheet("")
-                    for key, values, append in chain:
-                        set_qss(widget, key, values=values, append=append)
+                    stylesheet = render_qss_chain(chain)
+                    if widget.styleSheet() != stylesheet:
+                        widget.setStyleSheet(stylesheet)
             alive.append(ref)
         except RuntimeError:
             # El objeto C++ fue destruido aunque el wrapper Python siga vivo.
@@ -495,14 +495,35 @@ def qss_value(value, conversion=None, format_spec=""):
     return format(value, format_spec)
 
 
+def render_qss_template(key: str, values=()) -> str:
+    """Resuelve una plantilla QSS registrada sin aplicarla a ningún widget."""
+    stylesheet = INLINE_STYLES[key]
+    for index, value in enumerate(values):
+        stylesheet = stylesheet.replace(f"\x00QSS_SLOT_{index}\x00", str(value))
+    return stylesheet
+
+
+def render_qss_chain(chain) -> str:
+    """Reproduce el QSS que dejó aplicado una cadena ``_pm_qss_chain``.
+
+    ``set_qss`` acumula la hoja de cada paso sobre la anterior cuando
+    ``append`` es verdadero; reproducir la cadena sin tocar el widget permite
+    comparar con la hoja vigente antes de re-pulir (``restyle_themed_widgets``
+    reaplicaba el estilo de todos los controles en cada pasada del tema).
+    """
+    rendered = ""
+    for key, values, append in chain:
+        stylesheet = render_qss_template(key, values)
+        rendered = f"{rendered.rstrip()}\n{stylesheet}" if append and rendered else stylesheet
+    return rendered
+
+
 def set_qss(widget, stylesheet, values=(), append=False):
     """Apply a centralized stylesheet or a named extracted QSS template."""
     key = None
     if isinstance(stylesheet, str) and stylesheet in INLINE_STYLES:
         key = stylesheet
-        stylesheet = INLINE_STYLES[key]
-        for index, value in enumerate(values):
-            stylesheet = stylesheet.replace(f"\x00QSS_SLOT_{index}\x00", str(value))
+        stylesheet = render_qss_template(key, values)
     elif values:
         raise ValueError("QSS values were supplied for a non-template stylesheet.")
 
