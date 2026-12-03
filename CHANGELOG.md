@@ -1,3 +1,40 @@
+## 2026-12-03 — El grosor del indicador del sidebar aplica la preferencia (ciclo 142)
+
+Corrección de un bug normal de interfaz detectado en auditoría interna. No
+cambia el motor, el formato del paquete ni el método de compilación.
+
+- **R-8d4f1c62 — «Grosor borde activo (sidebar)» no hacía nada.**
+  `lib/SidebarItem.py` pintaba el indicador de selección con
+  `SIDEBAR_INDICATOR_WIDTH` (3 px) fijos. El control de Configuración →
+  Apariencia se guarda como `sidebar_accent_width` (0–8 px) y
+  `apply_theme()` sólo lo pasaba a `sidebar_button_stylesheet()` para botones
+  **sin** `set_dark`, una rama que ya no se ejecuta: todos los ítems del
+  sidebar son `SidebarItem`. Además, `settings_appearance_state()` convertía
+  `0` en `3` con `or 3`, así que mover el control de 3 a 0 tampoco disparaba
+  un repintado. El usuario podía elegir 0–8 px sin que el sidebar cambiara.
+- **Solución.** `SidebarItem` gana `set_indicator_width()` y pinta el
+  indicador con ese ancho (`_indicator_rect()`); `0` lo oculta sin apagar el
+  progreso animado. `apply_theme()` propaga el valor a cada ítem y
+  `settings_appearance_state()` conserva el 0 (`max(0, …)` en vez de `or 3`).
+  El valor por defecto sigue siendo el token `SIDEBAR_INDICATOR_WIDTH`.
+- **Archivos.** `lib/SidebarItem.py`, `packagemaker.py`,
+  `tests/test_hover_and_tokens.py`,
+  `tests/test_settings_appearance_controls.py`, `bugs.md`, `CONFIRM.MD`,
+  `CHANGELOG.md`, `docs/bugs_resueltos.md` y
+  `docs/archive/ciclos_mantenimiento.md`.
+- **Verificación.** Pruebas nuevas: `SidebarIndicatorWidthTests` (5 casos:
+  ancho por defecto del token, cambio de ancho, 0 oculta, valores negativos o
+  no numéricos seguros y pintado en los dos extremos) y dos casos de
+  integración con la ventana real que fijan que `apply_theme()` propaga 7 px y
+  que el 0 sobrevive a `settings_appearance_state()`. Las 7 fallan con el
+  código anterior (`assert 3 == 0` y `AttributeError` por el método ausente) y
+  pasan con el arreglo. Suite completa: 1844 pasan, 1 omitida, 64 subtests;
+  `pyflakes` y `py_compile` limpios.
+- **Reportado por.** Auditoría interna de mantenimiento (ciclo 142), al
+  revisar que las preferencias de Apariencia lleguen a los controles que las
+  consumen.
+
+
 ## 2026-12-03 — La barra fina de actividad sigue el acento al cambiarlo (ciclo 141)
 
 Corrección de un bug normal de interfaz detectado en auditoría interna. No

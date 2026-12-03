@@ -1,9 +1,12 @@
 # Confirmaciones del propietario — Influent Package Maker
 
-- **Última revisión:** 2026-12-03 — centésimo cuadragésimo primer ciclo;
-  auditoría interna: se corrigió **R-5c8a2f14**, el acento de la barra fina de
-  actividad no seguía al cambio de acento de la aplicación. Es un bug normal,
-  probado y publicado en `main`, así que no añade preguntas. Ciclo 140: se
+- **Última revisión:** 2026-12-03 — centésimo cuadragésimo segundo ciclo;
+  auditoría interna: se corrigió **R-8d4f1c62**, el grosor del indicador del
+  sidebar no aplicaba la preferencia de Configuración → Apariencia (0–8 px) y
+  el 0 se convertía en 3. Es un bug normal, probado y publicado en `main`, así
+  que no añade preguntas. Ciclo 141: se corrigió **R-5c8a2f14**, el acento de
+  la barra fina de actividad no seguía al cambio de acento de la aplicación.
+  Es un bug normal, probado y publicado en `main`, así que no añade preguntas. Ciclo 140: se
   separó
   «ventana: armazón» en `ventana_titlebar`/`ventana_sidebar` y se cachearon los
   iconos del sidebar —mejora normal de rendimiento y diagnóstico del issue

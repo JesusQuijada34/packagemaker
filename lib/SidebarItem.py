@@ -108,6 +108,9 @@ class SidebarItem(QPushButton):
         # Acento del indicador: el token por defecto, o el que fije la app al
         # reaplicar el tema (la preferencia del usuario manda sobre el token).
         self._accent = ACCENT
+        # Grosor del indicador en px; la app lo fija con ``set_indicator_width``
+        # desde la preferencia ``sidebar_accent_width`` (0 lo oculta).
+        self._indicator_width = SIDEBAR_INDICATOR_WIDTH
         # Progreso del indicador (0.0 oculto, 1.0 visible). Se anima para que el
         # cambio de página tenga una transición en vez de aparecer de golpe.
         self._indicator_progress = 1.0 if self.isChecked() else 0.0
@@ -230,6 +233,17 @@ class SidebarItem(QPushButton):
             self._apply_style()
             self.update()
 
+    def set_indicator_width(self, width) -> None:
+        """Fija el grosor del indicador en px; ``0`` lo oculta."""
+        try:
+            value = max(0, int(width))
+        except (TypeError, ValueError):
+            value = SIDEBAR_INDICATOR_WIDTH
+        if value == self._indicator_width:
+            return
+        self._indicator_width = value
+        self.update()
+
     def set_compact(self, compact):
         self._compact = bool(compact)
         self.set_label_text(self._label_text)
@@ -298,11 +312,26 @@ class SidebarItem(QPushButton):
         painter.end()
 
     # -- indicador de selección ---------------------------------------
+    def _indicator_rect(self):
+        """Rectángulo del indicador, o ``None`` si está oculto.
+
+        El ancho sale de ``set_indicator_width`` para que la preferencia
+        «grosor borde activo» del panel se refleje de verdad; el alto y el
+        progreso animado no cambian.
+        """
+        progress = self._indicator_progress
+        width = self._indicator_width
+        if progress <= 0.0 or width <= 0:
+            return None
+        height = max(1.0, SIDEBAR_INDICATOR_HEIGHT * progress)
+        y = (self.height() - height) / 2.0
+        return QRect(0, int(y), width, int(height))
+
     def paintEvent(self, event):  # noqa: N802 (API Qt)
         self._paint_hover_background()
         super().paintEvent(event)
-        progress = self._indicator_progress
-        if progress <= 0.0 or not PYQT6_AVAILABLE:
+        rect = self._indicator_rect()
+        if rect is None or not PYQT6_AVAILABLE:
             return
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
@@ -310,14 +339,8 @@ class SidebarItem(QPushButton):
         # El indicador crece y aparece con el progreso animado; el color azul
         # mantiene su intensidad plena al final de la transición.
         color = QColor(self._accent)
-        color.setAlphaF(progress)
+        color.setAlphaF(self._indicator_progress)
         painter.setBrush(color)
-        height = max(1.0, SIDEBAR_INDICATOR_HEIGHT * progress)
-        y = (self.height() - height) / 2.0
-        radius = SIDEBAR_INDICATOR_WIDTH / 2
-        painter.drawRoundedRect(
-            QRect(0, int(y), SIDEBAR_INDICATOR_WIDTH, int(height)),
-            radius,
-            radius,
-        )
+        radius = rect.width() / 2
+        painter.drawRoundedRect(rect, radius, radius)
         painter.end()

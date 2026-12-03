@@ -83,6 +83,31 @@ class TestAppearanceControls:
         window.settings_panel.set_accent_color("#FF5500")
         assert _accent_button(window).text() == "#FF5500"
 
+    def test_sidebar_indicator_width_follows_the_saved_preference(
+        self, window, isolated_store
+    ):
+        import packagemaker as pm
+
+        isolated_store.set_user("sidebar_accent_width", 7)
+        window.apply_theme()
+        widths = {btn._indicator_width for btn in window._sidebar_btn_keys}
+        assert widths == {7}
+        assert pm.settings_appearance_state(isolated_store)["accent_width"] == 7
+
+    def test_zero_sidebar_indicator_width_is_preserved_and_applied(
+        self, window, isolated_store
+    ):
+        import packagemaker as pm
+
+        isolated_store.set_user("sidebar_accent_width", 0)
+        assert pm.settings_appearance_state(isolated_store)["accent_width"] == 0
+        window.apply_theme()
+        for btn in window._sidebar_btn_keys:
+            assert btn._indicator_width == 0
+            btn.setChecked(True)
+            btn._set_indicator_progress(1.0)
+            assert btn._indicator_rect() is None
+
     def test_picking_an_accent_saves_and_repaints(self, window, isolated_store, monkeypatch):
         monkeypatch.setattr(
             QColorDialog, "getColor", staticmethod(lambda *a, **k: QColor("#FF5500"))

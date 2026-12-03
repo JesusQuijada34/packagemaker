@@ -263,7 +263,7 @@ def settings_appearance_state(store) -> dict:
     """
     return {
         "accent": str(get_accent_color()),
-        "accent_width": store.get_user_int("sidebar_accent_width", 3) or 3,
+        "accent_width": max(0, store.get_user_int("sidebar_accent_width", 3)),
         "density": str(store.get_user("ui_density", "normal")),
         "display_mode": str(
             store.get_user("display_mode") or APP_CONFIG.get("DISPLAY_MODE", "")
@@ -2078,7 +2078,7 @@ class PackageTodoGUI(QMainWindow):
     def apply_theme(self):
         store = get_pm_data()
         accent = str(get_accent_color())
-        border_w = store.get_user_int("sidebar_accent_width", 3) or 3
+        border_w = max(0, store.get_user_int("sidebar_accent_width", 3))
         density = str(store.get_user("ui_density", "normal"))
         sidebar_h = SIDEBAR_ITEM_HEIGHT if density != "compact" else 36
         dark = self.last_theme_mode == "dark"
@@ -2131,6 +2131,8 @@ class PackageTodoGUI(QMainWindow):
                 btn.set_dark(dark)
                 if hasattr(btn, "set_accent"):
                     btn.set_accent(accent)
+                if hasattr(btn, "set_indicator_width"):
+                    btn.set_indicator_width(border_w)
             else:
                 set_qss(
                     btn,

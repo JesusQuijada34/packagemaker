@@ -224,6 +224,63 @@ class TokenConsistencyTests(unittest.TestCase):
             self.assertNotEqual(value.split(",")[-1].strip().rstrip(")"), "1.0")
 
 
+class SidebarIndicatorWidthTests(unittest.TestCase):
+    """El grosor del indicador sigue la preferencia del panel (R-8d4f1c62).
+
+    ``SidebarItem`` pintaba una píldora de 3 px fijos y el panel ofrecía un
+    control de 0 a 8 px que no llegaba a ningún sitio.
+    """
+
+    def _item(self):
+        if importlib.util.find_spec("PyQt6.QtWidgets") is None:
+            self.skipTest("PyQt6 no disponible")
+        _ensure_app()
+        from lib.SidebarItem import SidebarItem
+
+        item = SidebarItem("x")
+        item.setChecked(True)
+        item._set_indicator_progress(1.0)
+        return item
+
+    def test_default_width_comes_from_the_token(self):
+        from lib.design_tokens import SIDEBAR_INDICATOR_WIDTH
+
+        item = self._item()
+        self.assertEqual(item._indicator_width, SIDEBAR_INDICATOR_WIDTH)
+        self.assertEqual(item._indicator_rect().width(), SIDEBAR_INDICATOR_WIDTH)
+
+    def test_width_setting_changes_the_painted_rect(self):
+        item = self._item()
+        item.set_indicator_width(7)
+        self.assertEqual(item._indicator_rect().width(), 7)
+
+    def test_zero_width_hides_the_indicator_without_stopping_the_animation(self):
+        item = self._item()
+        item.set_indicator_width(0)
+        self.assertIsNone(item._indicator_rect())
+        self.assertEqual(item.indicatorProgress, 1.0)
+
+    def test_negative_and_invalid_widths_are_safe(self):
+        from lib.design_tokens import SIDEBAR_INDICATOR_WIDTH
+
+        item = self._item()
+        item.set_indicator_width(-4)
+        self.assertEqual(item._indicator_width, 0)
+        item.set_indicator_width("ancho")
+        self.assertEqual(item._indicator_width, SIDEBAR_INDICATOR_WIDTH)
+
+    def test_painting_works_at_both_ends_of_the_range(self):
+        from PyQt6.QtGui import QPixmap
+
+        item = self._item()
+        item.resize(160, 40)
+        for width in (0, 8):
+            item.set_indicator_width(width)
+            pixmap = QPixmap(item.size())
+            item.render(pixmap)
+            self.assertFalse(pixmap.isNull())
+
+
 class EditorAccentTests(unittest.TestCase):
     def test_editor_uses_active_accent(self):
         import pmCodeEditor as ed

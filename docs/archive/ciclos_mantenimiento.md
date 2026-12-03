@@ -2202,3 +2202,32 @@ pasa con el arreglo. `tests/test_activity_bar_and_subtitle.py`: 11 pasan.
 cambios de engine aprobados sin implementar y el periodo sin reportes nuevos no
 se ha cumplido. R-7e3a1b95 espera captura de Windows; R-6d1e4a83 espera el
 próximo `StartupLag`; Q-042 espera respuesta del propietario.
+
+## Centésimo cuadragésimo segundo ciclo — 2026-12-03
+
+**Objetivo.** Auditoría interna de la interfaz: comprobar que las preferencias
+de Configuración → Apariencia llegan de verdad a los controles que las
+consumen, sin tocar el motor.
+
+**Hallazgo.** **R-8d4f1c62.** El control «Grosor borde activo (sidebar)»
+(`sidebar_accent_width`, 0–8 px) no tenía efecto. `lib/SidebarItem.py` pintaba
+el indicador con `SIDEBAR_INDICATOR_WIDTH` (3 px) fijos, y `apply_theme()`
+sólo pasaba el valor a `sidebar_button_stylesheet()` en la rama de botones
+**sin** `set_dark`, que ya no se ejecuta porque todos los ítems del sidebar son
+`SidebarItem`. Además, `settings_appearance_state()` convertía `0` en `3` con
+`or 3`: mover el control de 3 a 0 ni siquiera pedía repintado.
+
+**Cambio.** `SidebarItem.set_indicator_width()` y `_indicator_rect()` pintan
+el indicador con el ancho pedido; `0` lo oculta sin apagar la animación.
+`apply_theme()` propaga el valor a cada ítem y
+`settings_appearance_state()` conserva el 0 (`max(0, …)`). El valor por
+defecto sigue siendo el token. Pruebas nuevas: `SidebarIndicatorWidthTests`
+(5 casos) y dos de integración con la ventana real; las 7 fallan con el código
+anterior y pasan con el arreglo.
+
+**Cierre.** Suite completa: 1844 pasan, 1 omitida, 64 subtests; `pyflakes` y
+`py_compile` limpios. Bug normal, probado y publicado en `main`; se archiva en
+`docs/bugs_resueltos.md` y no entra en `bugs.md`. No se prepara release: siguen
+cambios de engine aprobados sin implementar y el periodo sin reportes nuevos no
+se ha cumplido. R-7e3a1b95 espera captura de Windows; R-6d1e4a83 espera el
+próximo `StartupLag`; Q-042 espera respuesta del propietario.
