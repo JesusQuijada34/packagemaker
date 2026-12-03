@@ -73,6 +73,55 @@ class TestManualFontSelection:
         store.set_user("ui_font_family", "Familia Que No Existe 12345")
         assert pm.app_font().family() == automatic.family()
 
+    def test_the_qss_font_stack_follows_the_chosen_family(self):
+        from lib import design_tokens
+
+        previous = design_tokens.FONT_STACK
+        try:
+            design_tokens.set_ui_font_family("Inter")
+            assert design_tokens.FONT_STACK.startswith("'Inter',")
+            assert "'Inter'," in design_tokens.input_qss()
+            design_tokens.set_ui_font_family("")
+            assert design_tokens.FONT_STACK == design_tokens.DEFAULT_FONT_STACK
+        finally:
+            design_tokens.FONT_STACK = previous
+
+    def test_the_font_family_is_sanitised_before_entering_qss(self):
+        from lib import design_tokens
+
+        previous = design_tokens.FONT_STACK
+        try:
+            design_tokens.set_ui_font_family("Mala',sans-serif; color:red")
+            assert ";" not in design_tokens.FONT_STACK
+            assert "color:red" not in design_tokens.FONT_STACK
+        finally:
+            design_tokens.FONT_STACK = previous
+
+    def test_the_theme_setter_updates_tokens_and_inline_styles(self):
+        from lib import design_tokens, fluent_theme
+
+        previous_tokens = design_tokens.FONT_STACK
+        previous_theme = fluent_theme.FONT_STACK
+        previous_inline = dict(fluent_theme.INLINE_STYLES)
+        try:
+            fluent_theme.set_ui_font_family("Inter")
+            assert design_tokens.FONT_STACK.startswith("'Inter',")
+            assert fluent_theme.FONT_STACK.startswith("'Inter',")
+            assert any("'Inter'," in value for value in fluent_theme.INLINE_STYLES.values())
+        finally:
+            design_tokens.FONT_STACK = previous_tokens
+            fluent_theme.FONT_STACK = previous_theme
+            fluent_theme.INLINE_STYLES.clear()
+            fluent_theme.INLINE_STYLES.update(previous_inline)
+
+    def test_the_entrypoint_rebuilds_the_stylesheets_immediately(self):
+        text = (ROOT / "packagemaker.py").read_text(encoding="utf-8")
+        start = text.index("def _on_font_family_chosen")
+        body = text[start : text.index("def _on_config_language_changed")]
+        assert "set_ui_font_family" in body
+        assert "apply_global_stylesheet" in body
+        assert "restyle_themed_widgets" in body
+
 
 class TestNativeNotifications:
     def test_reporter_uses_the_notifier_when_it_answers(self):
@@ -114,6 +163,7 @@ class TestNativeNotifications:
         calls = []
         monkeypatch_target = pm.PackageTodoGUI._notify_user
         store.set_user("notifications_enabled", False)
+        store.set_user("notification_style", "pushbox")
         assert monkeypatch_target(object(), "error", "Fallo", "detalle") is False
         store.set_user("notifications_enabled", True)
 
@@ -129,3 +179,31 @@ class TestNativeNotifications:
 
         assert delivered is True
         assert calls and calls[0][0][:2] == ("Fallo", "detalle")
+
+    def test_the_ios_style_keeps_the_modal_channel(self, qt_app, store):
+        import packagemaker as pm
+
+        store.set_user("notifications_enabled", True)
+        store.set_user("notification_style", "ios")
+        assert pm.PackageTodoGUI._notify_user(
+            object(), "error", "Fallo", "detalle"
+        ) is False
+
+    def test_forced_update_notice_ignores_the_style(self, qt_app, store):
+        import packagemaker as pm
+        import lib.notificationSystem as notifications
+
+        store.set_user("notifications_enabled", False)
+        store.set_user("notification_style", "ios")
+        calls = []
+        manager = notifications.get_notification_manager()
+        original = manager.notify
+        manager.notify = lambda *a, **k: calls.append((a, k))
+        try:
+            delivered = pm.PackageTodoGUI._notify_user(
+                object(), "info", "Actualización", "nuevo commit", force=True
+            )
+        finally:
+            manager.notify = original
+        assert delivered is True
+        assert calls

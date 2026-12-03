@@ -114,6 +114,44 @@ class CollectContextTest(unittest.TestCase):
         self.assertEqual(aide_backend.collect_project_context("/no/existe"), {})
 
 
+class CopilotClientCompatibilityTest(unittest.TestCase):
+    """R-6b8d4a21 (issue #48): el SDK exige ``mode`` en algunas versiones."""
+
+    def test_a_client_that_requires_mode_is_created_in_cli_mode(self):
+        calls = []
+
+        class Client:
+            def __init__(self, **kwargs):
+                calls.append(dict(kwargs))
+                if "mode" not in kwargs:
+                    raise TypeError(
+                        "Client.__init__() missing 1 required keyword-only "
+                        "argument: 'mode'"
+                    )
+
+        aide_backend._new_copilot_client(Client)
+        self.assertEqual(calls, [{}, {"mode": "copilot-cli"}])
+
+    def test_a_client_without_mode_is_created_unchanged(self):
+        calls = []
+
+        class Client:
+            def __init__(self):
+                calls.append(True)
+
+        aide_backend._new_copilot_client(Client)
+        self.assertEqual(calls, [True])
+
+    def test_unrelated_type_errors_are_not_swallowed(self):
+        class Client:
+            def __init__(self):
+                raise TypeError("boom")
+
+        with self.assertRaises(TypeError):
+            aide_backend._new_copilot_client(Client)
+
+
+
 class OpenAITransportTest(unittest.TestCase):
     def test_ask_openai_parses_content(self):
         payload = b'{"choices": [{"message": {"content": "hola"}}]}'

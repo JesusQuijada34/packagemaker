@@ -1,6 +1,12 @@
 # Cola de bugs y reportes — Influent Package Maker
 
-Última actualización: 2026-12-02 (ciclo 137: se completó **Q-020** con el
+Última actualización: 2026-12-03 (ciclo 138: se corrigieron los issues #48
+—AIDE no toleraba las dos firmas de `CopilotClient`—, #49 —el estilo
+PushBox/iOS no se aplicaba, vivía en Apariencia, el aviso de parches decía
+«cada 6 h» y la fuente elegida no llegaba a los QSS— y #50/#52 —el reporte
+`StartupLag` cobraba la espera del splash a «notificaciones»—; los tres quedan
+resueltos, probados y archivados, así que no entran en la cola. El #51
+(«fuente» 13,79 s) sigue bajo **R-6d1e4a83**. Ciclo 137: se completó **Q-020** con el
 tramo del editor —diálogo de configuración de Python, selectores de archivo y
 carpeta, lista de intérpretes y posición del cursor—, probado y publicado; la
 pregunta pasa al Historial de `CONFIRM.MD` y no entra en la cola. Ciclo 135:
@@ -157,7 +163,11 @@ web sigue pendiente.
 - **Evidencia:** en offscreen no se reproduce la lentitud de Windows; la
   construcción de la ventana mide 0,03–0,07 s. El desglose de #37 muestra que
   la mitad de «ventana» está en «páginas», pero no separa la primera página de
-  los huecos.
+  los huecos. Ciclo 138: los reportes #50 y #52 mostraban «notificaciones»
+  4,22 s y 25,07 s con una espera mínima de 5 s; era la espera del splash
+  cobrada a la fase siguiente, corregida como **R-2f8d6c14** con
+  `StartupTimeline.reset()`. El #51 («fuente» 13,79 s) sigue siendo el coste
+  real pendiente de investigar.
 - **Estado:** **pendiente de confirmación**. Se aplicó una mejora medible:
   `restyle_themed_widgets()` ya no reinstala una hoja idéntica (el arranque
   aplica el tema antes y después de construir las páginas, y la segunda pasada

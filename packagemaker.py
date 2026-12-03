@@ -359,7 +359,7 @@ from lib.splash_window import IntegratedSplash
 from lib.startup_timing import SplashWaiter, StartupTimeline, minimum_splash_seconds
 from lib.window_manager_bridge import install_window_manager_bridges
 from lib.immersive_titlebar import install_immersive_titlebar
-from lib.pushbox import normalize_style
+from lib.pushbox import STYLE_PUSHBOX, normalize_style
 from lib.alert_dialog import AlertDialog
 from lib.report import Reporter, classify_build_message
 # Los avisos usan el diálogo temático propio (blanco/negro, botones verticales
@@ -384,6 +384,7 @@ from lib.fluent_theme import (
     sidebar_stylesheet,
     set_qss,
     set_theme_dark,
+    set_ui_font_family,
     status_bar_stylesheet,
     system_theme_mode,
     titlebar_background_stylesheet,
@@ -439,7 +440,16 @@ if PYQT6_AVAILABLE:
             family = str(get_pm_data().get_user("ui_font_family") or "")
         except Exception:
             family = ""
-        return _ui_font_for_family(family, 11)
+        font = _ui_font_for_family(family, 11)
+        # Los QSS usan la pila tipográfica: mantenerla sincronizada es lo que
+        # hace que la fuente elegida llegue también a los controles estilizados.
+        chosen = (
+            family
+            if family and font is not None and font.family().casefold() == family.casefold()
+            else ""
+        )
+        set_ui_font_family(chosen)
+        return font
 
     def code_font():
         """Fuente monoespaciada para editor y terminal."""
@@ -3297,12 +3307,19 @@ class PackageTodoGUI(QMainWindow):
         commits nuevos» (``patch_check_enabled``), no del interruptor genérico
         ``notifications_enabled``, para que un commit nuevo no se quede sólo en
         un mensaje de 12 s en la barra de estado.
+
+        El estilo elegido en Configuración → Notificaciones decide el canal
+        (issue #49): ``pushbox`` usa la notificación flotante; ``ios`` devuelve
+        ``False`` para que el aviso caiga en el diálogo modal.
         """
         try:
-            if not force and not bool(
-                get_pm_data().get_user("notifications_enabled", False)
-            ):
-                return False
+            if not force:
+                store = get_pm_data()
+                if not bool(store.get_user("notifications_enabled", False)):
+                    return False
+                style = normalize_style(store.get_user("notification_style", "ios"))
+                if style != STYLE_PUSHBOX:
+                    return False
             from lib.notificationSystem import get_notification_manager
 
             get_notification_manager().notify(
@@ -3323,9 +3340,19 @@ class PackageTodoGUI(QMainWindow):
         if app is None:
             return
         font = _ui_font_for_family(family)
-        if font is not None:
-            app.setFont(font)
-            self.setFont(font)
+        if font is None:
+            return
+        app.setFont(font)
+        self.setFont(font)
+        from lib.fluent_theme import restyle_themed_widgets
+
+        set_ui_font_family(
+            family if family and font.family().casefold() == family.casefold() else ""
+        )
+        # La hoja global y los QSS locales llevan la pila tipográfica: se
+        # reconstruyen para que el cambio se vea al instante, sin reiniciar.
+        apply_global_stylesheet(app, get_accent_color())
+        restyle_themed_widgets()
 
     def _on_config_language_changed(self, code: str) -> None:
         """Selección única de idioma: se aplica al instante."""
@@ -5533,6 +5560,9 @@ def main():
 
     def finish_splash():
         splash_closed["done"] = True
+        # La espera mínima del splash es pacing deliberado, no un tirón del
+        # arranque: se descarta para no cobrarla a la fase «notificaciones».
+        timeline.reset()
         if getattr(sys, "frozen", False) and os.environ.get("_PYI_SPLASH_IPC"):
             try:
                 importlib.import_module("pyi_splash").close()

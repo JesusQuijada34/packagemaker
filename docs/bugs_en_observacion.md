@@ -12,6 +12,8 @@ al ciclo anterior.
 
 | ID | Título | Prioridad | Corregido | Prueba de regresión |
 |---|---|---|---|---|
+| R-4a7c2e91 | Configuración → Notificaciones y avisos: el estilo PushBox/iOS no se aplicaba y la fuente elegida no se veía al instante (issue #49) | Media | ciclo 138, 2026-12-03 | `tests/test_settings_fonts_and_notifications.py` (estilo iOS modal, aviso forzado, pila QSS y repintado) y `tests/test_pushbox_notifications.py`. Falta la confirmación visual en Windows. |
+| R-2f8d6c14 | El reporte `StartupLag` cobraba la espera del splash a «notificaciones» (issues #50 y #52) | Media | ciclo 138, 2026-12-03 | `tests/test_startup_timing.py::TestStartupTimeline::test_reset_discards_deliberate_pacing`. Falta el próximo `StartupLag` del equipo Windows para confirmar el desglose. |
 | R-8a3c5e17 | El arranque no se veía deslizarse desde abajo: la animación se agotaba antes del primer fotograma y fundía una ventana translúcida (issue #38) | Media | ciclo 125, 2026-12-02 | `tests/test_startup_entrance_animation.py` (4 casos). Falta la confirmación visual en el equipo Windows del reporte. |
 | R-2b9e4c17 | La notificación no cabía en su ventana translúcida y Windows rechazaba cada fundido (`UpdateLayeredWindowIndirect failed`, `bugs.txt`) | Media | ciclo 121, 2026-12-01 | `tests/test_notification_window_geometry.py` (5 casos). Falta la confirmación visual en Windows y la traza del aviso `must be a top level window` del mismo registro. |
 | R-6a2d8b41 | El `QThread` de la página de perfil se destruía mientras descargaba repositorios (issue #36) | Media | ciclo 127, 2026-12-02 | `tests/test_profile_page.py::test_repository_worker_survives_the_page_and_does_not_warn`. Todos los hilos tienen nombre: si el aviso reaparece, dirá cuál. |

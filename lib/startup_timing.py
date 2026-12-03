@@ -140,6 +140,7 @@ class StartupTimeline:
         self._clock = clock
         self._origin = clock()
         self._last = self._origin
+        self._discarded = 0.0
         self._phases: List[Phase] = []
 
     @classmethod
@@ -164,12 +165,25 @@ class StartupTimeline:
         self._phases.append(phase)
         return phase
 
+    def reset(self) -> float:
+        """Descarta el tramo abierto sin registrarlo y devuelve su duración.
+
+        Se usa para la espera mínima del splash: es pacing deliberado, no un
+        tirón del arranque. Sin esto el tramo se cobraba a la fase siguiente
+        («notificaciones») y el reporte culpaba al servicio equivocado.
+        """
+        now = self._clock()
+        skipped = max(0.0, now - self._last)
+        self._last = now
+        self._discarded += skipped
+        return skipped
+
     @property
     def phases(self) -> Sequence[Phase]:
         return tuple(self._phases)
 
     def total(self) -> float:
-        return max(0.0, self._last - self._origin)
+        return max(0.0, self._last - self._origin - self._discarded)
 
     def lags(self, threshold: float = LAG_THRESHOLD_SECONDS) -> List[Phase]:
         return [phase for phase in self._phases if phase.seconds >= threshold]

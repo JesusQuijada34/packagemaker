@@ -6,6 +6,7 @@ import weakref
 from typing import Callable, Optional
 
 from lib import qss_loader
+from lib import design_tokens as _design_tokens
 from lib.design_tokens import (
     LIGHT_TEXT_DIM,
     LIGHT_TEXT_MUTED,
@@ -258,6 +259,26 @@ STYLE_GROUPS = (
     SHARED_DIALOG_STYLES,
 )
 INLINE_STYLES = {key: stylesheet for group in STYLE_GROUPS for key, stylesheet in group.items()}
+
+
+def set_ui_font_family(family: str) -> str:
+    """Actualiza la pila tipográfica en los tokens y en los estilos en línea.
+
+    ``fluent_theme`` importa ``FONT_STACK`` como valor, así que cambiar sólo el
+    token de ``design_tokens`` dejaba los QSS de este módulo con la pila
+    anterior. Los estilos en línea ya construidos se reescriben para que el
+    cambio de fuente se vea al instante (issue #49).
+    """
+    global FONT_STACK
+    previous = FONT_STACK
+    current = _design_tokens.set_ui_font_family(family)
+    if current == previous:
+        return current
+    FONT_STACK = current
+    for key, stylesheet in list(INLINE_STYLES.items()):
+        if previous in stylesheet:
+            INLINE_STYLES[key] = stylesheet.replace(previous, current)
+    return current
 
 WINUI3_CHECKBOX_QSS = INLINE_STYLES["packagemaker_073"]
 
@@ -755,7 +776,7 @@ def apply_global_stylesheet(app, accent: str = ACCENT, dark: Optional[bool] = No
     """
     if dark is None:
         dark = system_theme_mode() != "light"
-    key = (str(accent), bool(dark))
+    key = (str(accent), bool(dark), FONT_STACK)
     if getattr(app, "_pm_global_stylesheet_key", None) == key:
         return False
     app.setStyleSheet(global_stylesheet(accent, dark))

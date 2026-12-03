@@ -96,8 +96,9 @@ class TestGlobalStylesheet:
 
     def test_entrypoint_installs_it_at_startup(self):
         text = (ROOT / "packagemaker.py").read_text(encoding="utf-8")
-        # Arranque (GUI y CLI) y reaplicado del tema comparten la hoja raíz.
-        assert text.count("apply_global_stylesheet(app") == 3
+        # Arranque (GUI y CLI), reaplicado del tema y cambio de tipografía
+        # comparten la hoja raíz.
+        assert text.count("apply_global_stylesheet(app") == 4
 
     def test_global_stylesheet_is_not_reapplied_when_unchanged(self):
         """Reinstalar la misma hoja re-pule todos los widgets sin cambiar nada."""
@@ -115,6 +116,21 @@ class TestGlobalStylesheet:
         assert theme.apply_global_stylesheet(app, "#FF6B00", dark=True) is True
         assert theme.apply_global_stylesheet(app, "#FF6B00", dark=False) is True
         assert len(app.sheets) == 3
+
+    def test_a_font_change_reapplies_the_global_stylesheet(self):
+        class _FakeApp:
+            def setStyleSheet(self, sheet):  # noqa: N802 - API de Qt
+                pass
+
+        previous = theme.FONT_STACK
+        try:
+            app = _FakeApp()
+            assert theme.apply_global_stylesheet(app, "#0078D4", dark=True) is True
+            assert theme.apply_global_stylesheet(app, "#0078D4", dark=True) is False
+            theme.FONT_STACK = "'Inter',sans-serif"
+            assert theme.apply_global_stylesheet(app, "#0078D4", dark=True) is True
+        finally:
+            theme.FONT_STACK = previous
 
     def test_theme_reapply_reuses_the_same_stylesheet(self):
         text = (ROOT / "packagemaker.py").read_text(encoding="utf-8")

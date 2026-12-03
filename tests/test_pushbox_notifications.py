@@ -103,7 +103,7 @@ class TestNotificationWidgetUpdates:
 
 
 class TestSettingsCard:
-    def test_the_appearance_card_exposes_the_choice(self, qt_app):
+    def test_the_notifications_card_exposes_the_choice(self, qt_app):
         from lib.settings_panel import SettingsPanel
 
         panel = SettingsPanel(None, {"notification_style": "pushbox"})
@@ -133,7 +133,7 @@ class TestHostWiring:
         text = (ROOT / "packagemaker.py").read_text(encoding="utf-8")
         # Issue #43: la creación ya no abre el diálogo de progreso de PushBox;
         # usa la barra determinada de la action bar, archivo por archivo.
-        assert "from lib.pushbox import normalize_style" in text
+        assert "from lib.pushbox import STYLE_PUSHBOX, normalize_style" in text
         assert "show_progress(" not in text
         assert "set_action_bar_progress(" in text
         assert '"notification_style": self.conf_notification_style.currentData()' in text

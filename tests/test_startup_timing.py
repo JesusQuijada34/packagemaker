@@ -97,6 +97,22 @@ class TestStartupTimeline:
         clock.advance(5.0)  # espera deliberada del splash
         assert timeline.total() == pytest.approx(0.4)
 
+    def test_reset_discards_deliberate_pacing(self):
+        """La espera del splash no debe cobrarse a la fase siguiente."""
+        timeline, clock = self._timeline()
+        clock.advance(0.4)
+        timeline.mark("splash_visible")
+        clock.advance(4.6)  # espera mínima del splash
+        assert timeline.reset() == pytest.approx(4.6)
+        clock.advance(0.02)
+        timeline.mark("notificaciones")
+        assert [phase.name for phase in timeline.phases] == [
+            "splash_visible",
+            "notificaciones",
+        ]
+        assert timeline.phases[-1].seconds == pytest.approx(0.02)
+        assert timeline.total() == pytest.approx(0.42)
+
     def test_lags_only_reports_slow_phases(self):
         timeline, clock = self._timeline()
         clock.advance(0.1)
@@ -313,6 +329,8 @@ class TestStartupLagWiring:
         assert "splash_waiter.arm()" in source
         assert "splash_waiter.request(finish_splash" in source
         body = source[source.index("def finish_splash") :]
+        assert body.index("timeline.reset()") < body.index("start_notification_service()")
+        assert body.index("start_notification_service()") < body.index("report_startup_lags(")
         assert body.index("splash.finish()") < body.index("report_startup_lags(")
         assert "minimum_splash_seconds()" in source
 

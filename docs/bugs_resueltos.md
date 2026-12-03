@@ -4,10 +4,13 @@
 corrección vive en `CHANGELOG.md` y en el issue correspondiente. Este archivo
 es histórico: no se lee en los ciclos de mantenimiento.
 
-**241 entradas resueltas.**
+**244 entradas resueltas.**
 
 | ID | Título | Usuario | Fecha | Prioridad | Commit |
 |---|---|---|---|---|---|
+| R-6b8d4a21 | AIDE no respondía con `CopilotClient.__init__() missing ... 'mode'`: el SDK exige `mode` en unas versiones y no lo acepta en otras | JesusQuijada34 (issue #48, reporte desde la aplicación) | 2026-12-03 | Media. | ciclo 138. |
+| R-4a7c2e91 | Configuración → Notificaciones y avisos: el estilo PushBox/iOS vivía en Apariencia y no se aplicaba, el aviso de parches decía «cada 6 h» y la fuente elegida no llegaba a los QSS | JesusQuijada34 (issue #49, reporte desde la aplicación) | 2026-12-03 | Media. | ciclo 138. |
+| R-2f8d6c14 | El reporte `StartupLag` cobraba la espera mínima del splash a la fase «notificaciones» (25,1 s y 4,2 s) | JesusQuijada34 (issues #50 y #52, reportes automáticos desde la aplicación) | 2026-12-03 | Media. | ciclo 138. |
 | R-4c8a9e21 | Registrar dos veces la misma fuente devolvía `None` porque la caché se consultaba por el nombre del archivo y no por la clave del registro | auditoría interna de mantenimiento (ciclo 136), al revisar la resolución de fuentes del arranque | 2026-12-02 | Baja. | ciclo 136. |
 | R-9d3e5a17 | `--inspect` mostraba «Autor :» vacío: la identidad parcial de la cabecera no se completaba desde el `details.xml` en claro | auditoría interna de mantenimiento (ciclo 135), al comprobar el paquete del repositorio | 2026-12-02 | Media. | ciclo 135. |
 | R-2a7c9f31 | `--compiler` se descartaba en silencio junto a `--engine`; ahora el CLI avisa del backend que se usará y del que se ignora | auditoría interna de mantenimiento (ciclo 135), al compilar un proyecto de prueba | 2026-12-02 | Media. | ciclo 135. |

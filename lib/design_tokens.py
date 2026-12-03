@@ -195,8 +195,26 @@ SECTION_LABEL_SIZE = 12
 # --------------------------------------------------------------------------- #
 # Tipografía
 # --------------------------------------------------------------------------- #
-FONT_STACK = "'Roboto','Segoe UI Variable Display','SF Pro Display','Segoe UI','Inter Regular',sans-serif"
+DEFAULT_FONT_STACK = "'Roboto','Segoe UI Variable Display','SF Pro Display','Segoe UI','Inter Regular',sans-serif"
+FONT_STACK = DEFAULT_FONT_STACK
 MONO_STACK = "'Cascadia Code','Consolas','JetBrains Mono','DejaVu Sans Mono',monospace"
+
+
+def set_ui_font_family(family: str) -> str:
+    """Fija la familia elegida a mano al frente de la pila tipográfica.
+
+    Los QSS se construyen con ``FONT_STACK``; dejarlo estático hacía que la
+    fuente elegida en Configuración no llegara a los controles estilizados
+    (issue #49). La familia se sanea para no romper la cadena QSS.
+    """
+    global FONT_STACK
+    raw = str(family or "").strip()
+    cleaned = "".join(ch for ch in raw if ch.isalnum() or ch in " ._-").strip()
+    if cleaned:
+        FONT_STACK = f"'{cleaned}'," + DEFAULT_FONT_STACK
+    else:
+        FONT_STACK = DEFAULT_FONT_STACK
+    return FONT_STACK
 
 
 # --------------------------------------------------------------------------- #

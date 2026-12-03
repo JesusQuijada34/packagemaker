@@ -14,7 +14,7 @@ UPDATES_CURATED: Dict[str, Dict[str, str]] = {}
 
 UPDATES_CURATED["fr"] = {
     "config.patch_check": "Signaler les correctifs et les nouveaux commits",
-    "config.patch_check_hint": "Consulte api.github.com au démarrage toutes les 6 heures. Lecture seule : rien n'est téléchargé ni remplacé.",
+    "config.patch_check_hint": "Consulte api.github.com au démarrage puis toutes les 6 heures ; en mode direct, toutes les 2 minutes. Lecture seule : rien n'est téléchargé ni remplacé.",
     "updates.check_now": "Vérifier maintenant",
     "updates.title": "Correctif disponible",
     "updates.state_idle": "Pas encore vérifié",
@@ -31,7 +31,7 @@ UPDATES_CURATED["fr"] = {
 
 UPDATES_CURATED["de"] = {
     "config.patch_check": "Auf Patches und neue Commits hinweisen",
-    "config.patch_check_hint": "Fragt beim Start alle 6 Stunden api.github.com ab. Nur Lesen: es wird nichts geladen oder ersetzt.",
+    "config.patch_check_hint": "Fragt beim Start und danach alle 6 Stunden api.github.com ab; im Live-Modus alle 2 Minuten. Nur Lesen: es wird nichts geladen oder ersetzt.",
     "updates.check_now": "Jetzt prüfen",
     "updates.title": "Patch verfügbar",
     "updates.state_idle": "Noch nicht geprüft",
@@ -48,7 +48,7 @@ UPDATES_CURATED["de"] = {
 
 UPDATES_CURATED["it"] = {
     "config.patch_check": "Avvisa di patch e nuovi commit",
-    "config.patch_check_hint": "Consulta api.github.com all'avvio ogni 6 ore. Solo lettura: non scarica né sostituisce file.",
+    "config.patch_check_hint": "Consulta api.github.com all'avvio e poi ogni 6 ore; in modalità live, ogni 2 minuti. Solo lettura: non scarica né sostituisce file.",
     "updates.check_now": "Controlla ora",
     "updates.title": "Patch disponibile",
     "updates.state_idle": "Non ancora verificato",
@@ -65,7 +65,7 @@ UPDATES_CURATED["it"] = {
 
 UPDATES_CURATED["pt"] = {
     "config.patch_check": "Avisar sobre patches e novos commits",
-    "config.patch_check_hint": "Consulta api.github.com ao iniciar a cada 6 horas. Apenas leitura: não baixa nem substitui arquivos.",
+    "config.patch_check_hint": "Consulta api.github.com ao iniciar e depois a cada 6 horas; no modo ao vivo, a cada 2 minutos. Apenas leitura: não baixa nem substitui arquivos.",
     "updates.check_now": "Verificar agora",
     "updates.title": "Patch disponível",
     "updates.state_idle": "Ainda não verificado",
@@ -82,7 +82,7 @@ UPDATES_CURATED["pt"] = {
 
 UPDATES_CURATED["nl"] = {
     "config.patch_check": "Melden bij patches en nieuwe commits",
-    "config.patch_check_hint": "Vraagt bij het opstarten elke 6 uur api.github.com. Alleen lezen: er wordt niets gedownload of vervangen.",
+    "config.patch_check_hint": "Vraagt bij het opstarten en daarna elke 6 uur api.github.com; in live-modus elke 2 minuten. Alleen lezen: er wordt niets gedownload of vervangen.",
     "updates.check_now": "Nu controleren",
     "updates.title": "Patch beschikbaar",
     "updates.state_idle": "Nog niet gecontroleerd",
@@ -99,7 +99,7 @@ UPDATES_CURATED["nl"] = {
 
 UPDATES_CURATED["pl"] = {
     "config.patch_check": "Powiadamiaj o poprawkach i nowych commitach",
-    "config.patch_check_hint": "Odpyta api.github.com przy starcie co 6 godzin. Tylko odczyt: nic nie pobiera ani nie zastępuje.",
+    "config.patch_check_hint": "Odpyta api.github.com przy starcie, a potem co 6 godzin; w trybie na żywo co 2 minuty. Tylko odczyt: nic nie pobiera ani nie zastępuje.",
     "updates.check_now": "Sprawdź teraz",
     "updates.title": "Poprawka dostępna",
     "updates.state_idle": "Jeszcze nie sprawdzono",
@@ -116,7 +116,7 @@ UPDATES_CURATED["pl"] = {
 
 UPDATES_CURATED["tr"] = {
     "config.patch_check": "Yamaları ve yeni commit'leri bildir",
-    "config.patch_check_hint": "Açılışta her 6 saatte bir api.github.com'u sorgular. Yalnızca okuma: hiçbir şey indirmez veya değiştirmez.",
+    "config.patch_check_hint": "Açılışta ve sonrasında her 6 saatte bir, canlı modda her 2 dakikada api.github.com'u sorgular. Yalnızca okuma: hiçbir şey indirmez veya değiştirmez.",
     "updates.check_now": "Şimdi denetle",
     "updates.title": "Yama mevcut",
     "updates.state_idle": "Henüz denetlenmedi",
@@ -133,7 +133,7 @@ UPDATES_CURATED["tr"] = {
 
 UPDATES_CURATED["ru"] = {
     "config.patch_check": "Сообщать о патчах и новых коммитах",
-    "config.patch_check_hint": "Запрашивает api.github.com при запуске каждые 6 часов. Только чтение: ничего не скачивается и не заменяется.",
+    "config.patch_check_hint": "Запрашивает api.github.com при запуске, затем каждые 6 часов; в живом режиме — каждые 2 минуты. Только чтение: ничего не скачивается и не заменяется.",
     "updates.check_now": "Проверить сейчас",
     "updates.title": "Доступен патч",
     "updates.state_idle": "Ещё не проверено",
@@ -150,7 +150,7 @@ UPDATES_CURATED["ru"] = {
 
 UPDATES_CURATED["ja"] = {
     "config.patch_check": "パッチと新しいコミットを通知する",
-    "config.patch_check_hint": "起動時に6時間ごとに api.github.com を確認します。読み取りのみで、ダウンロードや置換は行いません。",
+    "config.patch_check_hint": "起動時とその後6時間ごと、ライブモードでは2分ごとに api.github.com を確認します。読み取りのみで、ダウンロードや置換は行いません。",
     "updates.check_now": "今すぐ確認",
     "updates.title": "パッチがあります",
     "updates.state_idle": "まだ確認していません",
@@ -167,7 +167,7 @@ UPDATES_CURATED["ja"] = {
 
 UPDATES_CURATED["ko"] = {
     "config.patch_check": "패치 및 새 커밋 알림",
-    "config.patch_check_hint": "시작할 때 6시간마다 api.github.com을 확인합니다. 읽기 전용이며 다운로드나 파일 교체는 하지 않습니다.",
+    "config.patch_check_hint": "시작할 때와 이후 6시간마다, 라이브 모드에서는 2분마다 api.github.com을 확인합니다. 읽기 전용이며 다운로드나 파일 교체는 하지 않습니다.",
     "updates.check_now": "지금 확인",
     "updates.title": "패치 사용 가능",
     "updates.state_idle": "아직 확인하지 않음",
@@ -184,7 +184,7 @@ UPDATES_CURATED["ko"] = {
 
 UPDATES_CURATED["zh"] = {
     "config.patch_check": "通知补丁和新提交",
-    "config.patch_check_hint": "启动时每 6 小时查询一次 api.github.com。仅读取，不下载也不替换任何文件。",
+    "config.patch_check_hint": "启动时以及之后每 6 小时查询一次 api.github.com；实时模式下每 2 分钟一次。仅读取，不下载也不替换任何文件。",
     "updates.check_now": "立即检查",
     "updates.title": "有可用补丁",
     "updates.state_idle": "尚未检查",
@@ -201,7 +201,7 @@ UPDATES_CURATED["zh"] = {
 
 UPDATES_CURATED["ar"] = {
     "config.patch_check": "التنبيه إلى التصحيحات والالتزامات الجديدة",
-    "config.patch_check_hint": "يفحص api.github.com عند بدء التشغيل كل 6 ساعات. قراءة فقط: لا يُنزّل ولا يستبدل أي ملف.",
+    "config.patch_check_hint": "يفحص api.github.com عند بدء التشغيل ثم كل 6 ساعات، وفي الوضع المباشر كل دقيقتين. قراءة فقط: لا يُنزّل ولا يستبدل أي ملف.",
     "updates.check_now": "تحقق الآن",
     "updates.title": "تصحيح متاح",
     "updates.state_idle": "لم يتم الفحص بعد",

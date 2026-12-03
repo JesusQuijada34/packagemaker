@@ -1,3 +1,51 @@
+## 2026-12-03 — AIDE tolera las dos firmas del SDK de Copilot, Configuración aplica avisos y fuentes al instante, y el reporte de arranque deja de culpar a las notificaciones de la espera del splash (ciclo 138)
+
+Cierre de los issues #48, #49, #50, #51 y #52. No cambia el motor, el formato
+del paquete ni el método de compilación.
+
+- **R-6b8d4a21 — AIDE no respondía con `CopilotClient.__init__() missing 1
+  required keyword-only argument: 'mode'` (issue #48).** El backend llamaba
+  `CopilotClient()` sin argumentos, pero algunas versiones del SDK declaran
+  `mode` como obligatorio y otras no lo aceptan. `_new_copilot_client()` intenta
+  primero la firma sin argumentos y sólo reintenta con `mode="copilot-cli"` si
+  el `TypeError` menciona `mode`; cualquier otro error se propaga.
+- **R-4a7c2e91 — Configuración → Notificaciones y avisos (issue #49).**
+  - El selector PushBox/iOS se movió de Apariencia a la tarjeta
+    «Notificaciones y avisos», junto al interruptor de notificaciones.
+  - `_notify_user()` respeta el estilo: `pushbox` publica la notificación
+    flotante e `ios` devuelve `False` para que el aviso use el diálogo modal.
+    El aviso forzado de commit nuevo (`force=True`) conserva su comportamiento.
+  - El texto de vigilancia de parches ya no sugiere que sólo consulta cada 6 h:
+    indica la comprobación al arrancar y cada 2 min en modo en vivo.
+  - La fuente elegida se aplica al instante. `design_tokens.set_ui_font_family()`
+    reconstruye la pila tipográfica, `fluent_theme.set_ui_font_family()`
+    sincroniza su copia y reescribe los estilos en línea, la hoja global se
+    reaplica (la clave de caché incluye `FONT_STACK`) y
+    `restyle_themed_widgets()` repinta los QSS locales. Las etiquetas de fuentes
+    de Configuración usan la pila dinámica en vez de `Segoe UI` fijo.
+- **R-2f8d6c14 — «notificaciones» 25,1 s y 4,2 s era la espera del splash
+  (issues #50 y #52).** `finish_splash()` marcaba `notificaciones` después de
+  la espera mínima, así que el cronómetro le cobraba todo el pacing. El nuevo
+  `StartupTimeline.reset()` descarta ese tramo antes de medir el servicio y
+  `total()` lo excluye. El issue #51 («fuente» 13,8 s) sigue bajo R-6d1e4a83:
+  este cambio no reduce el coste real de la fuente, pero impide que la espera
+  deliberada se confunda con él.
+- **Archivos.** `lib/aide_backend.py`, `lib/design_tokens.py`,
+  `lib/fluent_theme.py`, `lib/settings_panel.py`, `lib/startup_timing.py`,
+  `packagemaker.py`, `tools/translations_updates.py`,
+  `tools/translations_pushbox.py`, los 14 `lang/*.json`, `tests/test_aide_backend.py`,
+  `tests/test_startup_timing.py`, `tests/test_settings_fonts_and_notifications.py`,
+  `tests/test_pushbox_notifications.py` y `tests/test_design_system_phase3.py`.
+- **Verificación.** Suite completa: 1832 pasan, 2 omitidas, 64 subtests;
+  `pyflakes` y `py_compile` limpios. Pruebas nuevas: cliente de Copilot con y
+  sin `mode`; `reset()` descarta el pacing y el reporte no lo cobra a la fase
+  siguiente; estilo iOS modal, aviso forzado y pila tipográfica dinámica;
+  cambio de fuente reaplica la hoja global; las etiquetas de fuente ya no fijan
+  `Segoe UI`.
+- **Reportado por.** JesusQuijada34 (issues #48, #49, #50, #51 y #52, reportes
+  desde la aplicación).
+
+
 ## 2026-12-02 — El editor de código traduce su diálogo de Python, los selectores de archivo y la lista de intérpretes (ciclo 137)
 
 Cierre del tramo del editor que quedaba de Q-020 (issue #14). No cambia el

@@ -75,6 +75,7 @@ from lib.design_tokens import (
     normalize_accent,
     uwp_button_qss,
 )
+from lib import design_tokens
 from lib.fluent_theme import apply_widget_style, conf_field_stylesheet
 from lib.i18n import tr
 from lib.pm_data import coerce_float, coerce_int, is_compiled_build
@@ -260,19 +261,6 @@ class SettingsPanel(QWidget):
         self.widgets["conf_display_mode"] = display
         appearance.add_widget(self._labelled(tr("config.display_mode"), display))
 
-        pushbox = QComboBox()
-        pushbox.addItem(tr("config.pushbox_ios"), STYLE_IOS)
-        pushbox.addItem(tr("config.pushbox_native"), STYLE_PUSHBOX)
-        idx_pushbox = pushbox.findData(
-            normalize_style(user.get("notification_style", DEFAULT_STYLE))
-        )
-        if idx_pushbox >= 0:
-            pushbox.setCurrentIndex(idx_pushbox)
-        apply_widget_style(pushbox, conf_field_stylesheet)
-        self.widgets["conf_notification_style"] = pushbox
-        appearance.add_widget(self._labelled(tr("config.pushbox"), pushbox))
-        appearance.add_widget(self._hint(tr("config.pushbox_hint")))
-
         self.widgets["conf_sidebar_accent_slider"] = self._slider_row(
             appearance,
             tr("config.sidebar_accent"),
@@ -305,6 +293,23 @@ class SettingsPanel(QWidget):
         notifications.setChecked(bool(user.get("notifications_enabled", False)))
         self.widgets["conf_notifications"] = notifications
         notices.add_widget(notifications)
+
+        # Estilo de los avisos (Q-012 / issue #49): antes vivía en Apariencia y
+        # no llegaba a aplicarse. PushBox usa la notificación flotante; el
+        # diálogo iOS mantiene el aviso modal.
+        pushbox = QComboBox()
+        pushbox.addItem(tr("config.pushbox_ios"), STYLE_IOS)
+        pushbox.addItem(tr("config.pushbox_native"), STYLE_PUSHBOX)
+        idx_pushbox = pushbox.findData(
+            normalize_style(user.get("notification_style", DEFAULT_STYLE))
+        )
+        if idx_pushbox >= 0:
+            pushbox.setCurrentIndex(idx_pushbox)
+        apply_widget_style(pushbox, conf_field_stylesheet)
+        self.widgets["conf_notification_style"] = pushbox
+        notices.add_widget(self._labelled(tr("config.pushbox"), pushbox))
+        notices.add_widget(self._hint(tr("config.pushbox_hint")))
+
         touch = QCheckBox(tr("config.touch_mode"))
         touch.setChecked(bool(user.get("touch_mode", False)))
         self.widgets["conf_touch_mode"] = touch
@@ -374,7 +379,7 @@ class SettingsPanel(QWidget):
             for row_index, (key, info) in enumerate(available_fonts_report().items()):
                 name_lbl = QLabel(info["family"])
                 name_lbl.setStyleSheet(
-                    "font-family:'Segoe UI';font-size:12px;background:transparent;"
+                    f"font-family:{design_tokens.FONT_STACK};font-size:12px;background:transparent;"
                 )
                 state_lbl = QLabel(
                     tr("config.fonts_cached") if info["cached"] else tr("config.fonts_missing")

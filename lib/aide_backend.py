@@ -294,6 +294,22 @@ def _ask_openai(
     return Answer(True, text=str(text), provider="openai", model=model, raw=data)
 
 
+def _new_copilot_client(client_class):
+    """Crea el cliente del SDK respetando las dos firmas publicadas.
+
+    Algunas versiones declaran ``mode`` como argumento obligatorio y otras lo
+    omiten por completo (o le dan un valor por defecto). Llamar sin argumentos
+    es lo correcto cuando funciona; si el SDK exige ``mode``, se reintenta con
+    el modo de CLI que usa AIDE para autenticarse con la cuenta del usuario.
+    """
+    try:
+        return client_class()
+    except TypeError as exc:
+        if "mode" not in str(exc):
+            raise
+        return client_class(mode="copilot-cli")
+
+
 def _ask_copilot(
     prompt: str, settings: Dict[str, object], *, timeout: float
 ) -> Answer:
@@ -307,7 +323,7 @@ def _ask_copilot(
         return Answer(False, error=str(exc), provider="copilot", model=model)
 
     async def _run() -> str:
-        client = CopilotClient()
+        client = _new_copilot_client(CopilotClient)
         await client.start()
         try:
             session = await client.create_session(model=model)
