@@ -2179,3 +2179,26 @@ subtests; `pyflakes` y `py_compile` limpios.
 desglose. R-6d1e4a83 sigue pendiente del próximo `StartupLag`. No se prepara
 release: quedan cambios de engine aprobados sin implementar y el periodo sin
 reportes nuevos no se ha cumplido.
+
+## Centésimo cuadragésimo primer ciclo — 2026-12-03
+
+**Objetivo.** Auditoría interna de la interfaz: comprobar que el acento elegido
+en Configuración → Apariencia llega a todos los controles que lo usan, sin tocar
+el motor ni abrir trabajo de engine.
+
+**Hallazgo.** **R-5c8a2f14.** `apply_theme` de `lib/page_action_bar.py`
+repintaba la píldora, el título, el subtítulo y los botones de cada barra, pero
+no avisaba a la `ActivityBar`. La barra fina, siempre visible con un tinte del
+acento, conservaba el color anterior hasta reiniciar. Reproducido con
+`#ff6b00` → `#FF5500`: el botón cambiaba y `activity_bar._accent` no.
+
+**Cambio.** `_apply_bar_theme()` llama a `activity.set_accent(accent)` con la
+misma guarda que el resto de la barra. Prueba nueva
+`test_theme_refresh_updates_the_marquee_accent`; falla con el código anterior y
+pasa con el arreglo. `tests/test_activity_bar_and_subtitle.py`: 11 pasan.
+
+**Cierre.** Bug normal, probado y publicado en `main`; se archiva en
+`docs/bugs_resueltos.md` y no entra en `bugs.md`. No se prepara release: siguen
+cambios de engine aprobados sin implementar y el periodo sin reportes nuevos no
+se ha cumplido. R-7e3a1b95 espera captura de Windows; R-6d1e4a83 espera el
+próximo `StartupLag`; Q-042 espera respuesta del propietario.

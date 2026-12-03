@@ -184,6 +184,9 @@ def _apply_bar_theme(bar, accent: str, dark: bool) -> None:
         _set_if_changed(subtitle, _subtitle_qss(dark))
     for btn in getattr(bar, "_pm_action_buttons", ()):
         _apply_button_theme(btn, accent, dark)
+    activity = getattr(bar, "activity_bar", None)
+    if activity is not None and hasattr(activity, "set_accent"):
+        activity.set_accent(accent)
 
 
 def make_action_button(text: str, kind: str = "primary", icon=None) -> "QPushButton":

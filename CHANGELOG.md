@@ -1,3 +1,27 @@
+## 2026-12-03 — La barra fina de actividad sigue el acento al cambiarlo (ciclo 141)
+
+Corrección de un bug normal de interfaz detectado en auditoría interna. No
+cambia el motor, el formato del paquete ni el método de compilación.
+
+- **R-5c8a2f14 — el marquee conservaba el acento anterior.** `apply_theme` de
+  `lib/page_action_bar.py` repintaba la píldora, el título, el subtítulo y los
+  botones, pero no llamaba a `ActivityBar.set_accent()`. Al elegir otro acento
+  en Configuración → Apariencia, los botones cambiaban y la barra fina
+  (siempre visible, con su tinte) seguía con el color viejo hasta reiniciar.
+- **Solución.** `_apply_bar_theme()` propaga el acento a `bar.activity_bar` con
+  `set_accent()`, con la misma guarda que el resto de la barra.
+- **Archivos.** `lib/page_action_bar.py`,
+  `tests/test_activity_bar_and_subtitle.py`, `bugs.md`, `CONFIRM.MD`,
+  `CHANGELOG.md`, `docs/bugs_resueltos.md` y
+  `docs/archive/ciclos_mantenimiento.md`.
+- **Verificación.** Prueba nueva `test_theme_refresh_updates_the_marquee_accent`
+  (falla con el código anterior: conserva `#ff6b00` en vez de `#ff5500`).
+  `tests/test_activity_bar_and_subtitle.py`: 11 pasan. Suite completa: 1837
+  pasan, 1 omitida; `pyflakes` y `py_compile` limpios.
+- **Reportado por.** Auditoría interna de mantenimiento (ciclo 141), al revisar
+  la propagación del acento en las barras de acción.
+
+
 ## 2026-12-03 — El desglose de «ventana» separa titlebar y sidebar, y los iconos se renderizan una vez (ciclo 140)
 
 Mejora normal de rendimiento y diagnóstico del issue #51, sin cambios de

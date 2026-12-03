@@ -54,6 +54,21 @@ def test_action_bar_carries_activity_bar_and_subtitle(_app):
     assert action_bar.activity_bar.is_active() is False
 
 
+def test_theme_refresh_updates_the_marquee_accent(_app):
+    """R-5c8a2f14: cambiar el acento no dejaba la barra fina con el color viejo.
+
+    ``apply_theme`` repintaba la píldora y sus botones, pero no avisaba a la
+    ``ActivityBar``; el marquee seguía con el acento anterior hasta reiniciar.
+    """
+    page = QtWidgets.QWidget()
+    layout = QtWidgets.QVBoxLayout(page)
+    action_bar, _title = pab.install_page_action_bar(layout, "Título")
+
+    action_bar.activity_bar.set_accent("#000000")
+    pab.apply_theme(False, "#FF5500")
+    assert action_bar.activity_bar._accent.name() == "#ff5500"
+
+
 def test_subtitle_lives_outside_the_pill(_app):
     """El subtítulo es un hermano de la barra, no un hijo: no hereda su fondo."""
     page = QtWidgets.QWidget()

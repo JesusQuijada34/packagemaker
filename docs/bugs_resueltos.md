@@ -4,10 +4,11 @@
 corrección vive en `CHANGELOG.md` y en el issue correspondiente. Este archivo
 es histórico: no se lee en los ciclos de mantenimiento.
 
-**244 entradas resueltas.**
+**245 entradas resueltas.**
 
 | ID | Título | Usuario | Fecha | Prioridad | Commit |
 |---|---|---|---|---|---|
+| R-5c8a2f14 | La barra fina de actividad conservaba el acento anterior al cambiarlo en Configuración → Apariencia | auditoría interna de mantenimiento (ciclo 141), al revisar la propagación del acento en las barras de acción | 2026-12-03 | Baja. | ciclo 141. |
 | R-6b8d4a21 | AIDE no respondía con `CopilotClient.__init__() missing ... 'mode'`: el SDK exige `mode` en unas versiones y no lo acepta en otras | JesusQuijada34 (issue #48, reporte desde la aplicación) | 2026-12-03 | Media. | ciclo 138. |
 | R-4a7c2e91 | Configuración → Notificaciones y avisos: el estilo PushBox/iOS vivía en Apariencia y no se aplicaba, el aviso de parches decía «cada 6 h» y la fuente elegida no llegaba a los QSS | JesusQuijada34 (issue #49, reporte desde la aplicación) | 2026-12-03 | Media. | ciclo 138. |
 | R-2f8d6c14 | El reporte `StartupLag` cobraba la espera mínima del splash a la fase «notificaciones» (25,1 s y 4,2 s) | JesusQuijada34 (issues #50 y #52, reportes automáticos desde la aplicación) | 2026-12-03 | Media. | ciclo 138. |

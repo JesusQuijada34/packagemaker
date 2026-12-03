@@ -1,9 +1,13 @@
 # Confirmaciones del propietario — Influent Package Maker
 
-- **Última revisión:** 2026-12-03 (centésimo cuadragésimo ciclo; se separó
+- **Última revisión:** 2026-12-03 — centésimo cuadragésimo primer ciclo;
+  auditoría interna: se corrigió **R-5c8a2f14**, el acento de la barra fina de
+  actividad no seguía al cambio de acento de la aplicación. Es un bug normal,
+  probado y publicado en `main`, así que no añade preguntas. Ciclo 140: se
+  separó
   «ventana: armazón» en `ventana_titlebar`/`ventana_sidebar` y se cachearon los
   iconos del sidebar —mejora normal de rendimiento y diagnóstico del issue
-  #51—; no cambia el engine, así que no añade preguntas). Ciclo 139: se
+  #51—; no cambia el engine, así que no añade preguntas. Ciclo 139: se
   corrigió la regresión **R-4b7c9e12** del arranque —«fuente» 13,79 s del
   issue #51— y se actualizó `bugs.md`/`CHANGELOG.md`; es un bug normal, no un
   cambio de engine, así que no añade preguntas. Ciclo 138: se
@@ -18,7 +22,7 @@
   (issue #45: migrar los controles y sus QSS a Leviathan), pendiente de
   respuesta. **Q-012 quedó completa** en el ciclo 130 y pasa al Historial. Q-040
   sigue anulada por instrucción del propietario: los bugs reproducibles se
-  publican sin confirmación)
+  publican sin confirmación
 - **Último commit de `CONFIRM.MD` procesado:** `ef3d70d`
   (2026-12-01, autor `JesusQuijada34 <jesusquijada34.gh@gmail.com>`;
   `author.login = JesusQuijada34` verificado con la API de GitHub). El commit
