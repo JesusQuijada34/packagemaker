@@ -1,10 +1,8 @@
 # Cola de bugs y reportes — Influent Package Maker
 
-Última actualización: 2026-12-03 (ciclo 141: auditoría interna; se corrigió
-**R-5c8a2f14** —al cambiar el acento de la aplicación, la barra fina de
-actividad seguía con el color anterior porque `apply_theme` repintaba la
-píldora y sus botones pero no avisaba a la `ActivityBar`—; es un bug normal,
-probado y archivado, así que no entra en la cola. Ciclo 140: se separó
+Última actualización: 2026-12-03 (ciclo 141: sin cambios en la cola; la
+auditoría interna de interfaz se registró en `CHANGELOG.md` y en la bitácora.
+Ciclo 140: se separó
 «ventana: armazón» en
 **ventana: titlebar** y **ventana: sidebar** para que el próximo `StartupLag`
 del issue #51 diga qué parte del marco pesa, y los iconos del sidebar se
