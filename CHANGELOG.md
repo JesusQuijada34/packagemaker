@@ -1,3 +1,38 @@
+## 2026-12-03 — La fase «fuente» del arranque vuelve a enumerar las familias una sola vez (ciclo 139)
+
+Corrección de la regresión que disparó el «fuente» 13,79 s del issue #51. No
+cambia el motor, el formato del paquete ni el método de compilación.
+
+- **R-4b7c9e12 — «fuente» 13,79 s: la comprobación de familias con
+  `QFontInfo` era más cara que la enumeración cacheada (issue #51).** El ciclo
+  136 sustituyó `QFontDatabase.families()` por un sondeo `QFontInfo` por
+  familia para evitar enumerar todas las instaladas. En Windows, `QFontInfo`
+  resuelve la fuente completa en cada consulta: el mismo equipo de dos núcleos
+  que medía «fuente» 0,63 s en el issue #37 pasó a 13,79 s en el #51. El
+  arranque resuelve la tipografía dos veces (`main()` y la ventana) y probaba
+  11 familias cada vez, con duplicados (`Roboto` e `Inter` se repetían).
+- **Solución.** `family_available()` vuelve a resolver contra
+  `installed_system_families()`, que enumera **una sola vez por proceso**, y
+  guarda el resultado por familia en `_family_availability`. El memo se
+  invalida al registrar una fuente (`register_font_file`), de modo que una
+  familia recién registrada se ve al instante. El arranque simulado hace 32
+  consultas pero **una única enumeración** (antes: 0 enumeraciones y 32
+  sondeos `QFontInfo`). Se retiró el import de `QFontInfo` de
+  `lib/font_manager.py`.
+- **Archivos.** `lib/font_manager.py` y `tests/test_font_startup_caching.py`.
+- **Verificación.** Pruebas actualizadas y nuevas: el arranque enumera como
+  máximo una vez (`test_startup_enumerates_font_families_at_most_once`), el
+  memo consulta cada familia única una sola vez
+  (`test_family_available_is_memoized_per_family`), tres resoluciones seguidas
+  enumeran una vez (`test_repeated_resolution_enumerates_once`) y registrar una
+  fuente invalida el memo (`test_registering_a_font_invalidates_the_family_memo`).
+  Suite completa: 1835 pasan, 1 omitida, 64 subtests; `pyflakes` y
+  `py_compile` limpios.
+- **Reportado por.** JesusQuijada34 (issue #51, reporte automático
+  `StartupLag`). El caso sigue bajo R-6d1e4a83 hasta el próximo `StartupLag` de
+  ese equipo, que confirmará el tramo restante.
+
+
 ## 2026-12-03 — AIDE tolera las dos firmas del SDK de Copilot, Configuración aplica avisos y fuentes al instante, y el reporte de arranque deja de culpar a las notificaciones de la espera del splash (ciclo 138)
 
 Cierre de los issues #48, #49, #50 y #52; el #51 queda abierto bajo

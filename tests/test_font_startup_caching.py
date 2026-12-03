@@ -5,9 +5,11 @@ En un equipo de 2 núcleos la fase «fuente» del arranque costaba 1,23 s
 (issue #29). La causa era trabajo repetido: ``app_font()`` se resuelve tres
 veces al arrancar y cada resolución enumeraba todas las familias instaladas
 (``QFontDatabase.families()``, la llamada más cara en Windows) y releía y
-hasheaba los ~4 MB de fuentes en caché. Estas pruebas fijan el contrato: el
-arranque no enumera todas las familias (consulta la familia concreta con
-``QFontInfo``), un hash por archivo y re-escaneo sólo si la caché cambia.
+hasheaba los ~4 MB de fuentes en caché. El ciclo 136 cambió la enumeración por
+un sondeo ``QFontInfo`` por familia; en Windows cada sondeo resuelve la fuente
+completa y la fase «fuente» pasó de 0,63 s a 13,79 s (issues #37 y #51). Estas
+pruebas fijan el contrato actual: enumerar **una sola vez** por proceso, memo
+por familia y re-escaneo sólo si la caché o las fuentes registradas cambian.
 """
 
 import hashlib
@@ -52,6 +54,7 @@ def clean_font_caches(monkeypatch):
     """Arranca cada prueba con las cachés de fuentes vacías."""
     monkeypatch.setattr(font_manager, "_scan_signature", None, raising=False)
     monkeypatch.setattr(font_manager, "_system_families", None, raising=False)
+    monkeypatch.setattr(font_manager, "_family_availability", {}, raising=False)
     monkeypatch.setattr(font_manager, "_registered_paths", set())
     monkeypatch.setattr(font_manager, "_registered_families", {})
     monkeypatch.setattr(font_manager, "_loaded", {})
@@ -81,7 +84,7 @@ def fake_cache(tmp_path, monkeypatch, clean_font_caches):
     return path
 
 
-def test_startup_does_not_enumerate_all_font_families(
+def test_startup_enumerates_font_families_at_most_once(
     qt_app, clean_font_caches, monkeypatch
 ):
     calls = []
@@ -98,9 +101,10 @@ def test_startup_does_not_enumerate_all_font_families(
     pm.app_font()
     pm.code_font()
 
-    assert calls == [], (
-        "resolver la tipografía no debe recorrer todas las familias instaladas: "
-        "QFontInfo responde por la familia concreta (issue #37)"
+    assert len(calls) == 1, (
+        "el arranque resuelve la tipografía varias veces y debe enumerar las "
+        "familias una sola vez por proceso; sondear cada familia con QFontInfo "
+        "llevó la fase «fuente» de 0,63 s a 13,79 s en Windows (issues #37/#51)"
     )
 
 
@@ -202,7 +206,7 @@ def test_registering_the_same_font_twice_returns_its_family(
     assert len(calls) == 1, "no se debe volver a registrar el mismo archivo"
 
 
-def test_family_available_asks_qt_for_the_concrete_family(
+def test_family_available_matches_installed_families(
     qt_app, clean_font_caches, monkeypatch
 ):
     from PyQt6.QtGui import QFont, QFontInfo
@@ -212,15 +216,66 @@ def test_family_available_asks_qt_for_the_concrete_family(
     assert not font_manager.family_available("PackageMaker Missing Font 98765")
 
 
-def test_resolving_a_family_does_not_need_the_full_family_list(
+def test_family_available_is_memoized_per_family(
     qt_app, clean_font_caches, monkeypatch
 ):
+    calls = []
+
+    def fake_installed():
+        calls.append(1)
+        return {"dejavu sans", "fake sans"}
+
+    monkeypatch.setattr(font_manager, "installed_system_families", fake_installed)
+
+    for _ in range(3):
+        assert font_manager.family_available("DejaVu Sans")
+        assert font_manager.family_available("dejavu sans")
+        assert font_manager.family_available("Fake Sans")
+        assert not font_manager.family_available("Missing Sans")
+
+    assert len(calls) == 3, (
+        "cada familia única se consulta una sola vez: el arranque resuelve la "
+        "tipografía dos veces y no debe repetir el sondeo"
+    )
+
+
+def test_repeated_resolution_enumerates_once(qt_app, clean_font_caches, monkeypatch):
+    calls = []
+    original = QFontDatabase.families
     monkeypatch.setattr(
         QFontDatabase,
         "families",
-        staticmethod(lambda *a, **k: (_ for _ in ()).throw(AssertionError("enumeró"))),
+        staticmethod(lambda *a, **k: calls.append(1) or original()),
     )
 
-    family = font_manager.resolve_family(font_manager.UI_PREFERENCE, kind="ui")
+    for _ in range(3):
+        family = font_manager.resolve_family(font_manager.UI_PREFERENCE, kind="ui")
+        assert family is None or isinstance(family, str)
 
-    assert family is None or isinstance(family, str)
+    assert len(calls) == 1, "resolver la familia no debe re-enumerar en cada llamada"
+
+
+def test_registering_a_font_invalidates_the_family_memo(
+    qt_app, clean_font_caches, monkeypatch, tmp_path
+):
+    monkeypatch.setattr(font_manager, "installed_system_families", lambda: set())
+    assert not font_manager.family_available("Fake Sans")
+
+    monkeypatch.setattr(
+        font_manager, "installed_system_families", lambda: {"fake sans"}
+    )
+    assert not font_manager.family_available("Fake Sans"), (
+        "el memo conserva el resultado anterior hasta que se registre la fuente"
+    )
+
+    font = tmp_path / "registered.ttf"
+    font.write_bytes(b"x")
+    monkeypatch.setattr(QFontDatabase, "addApplicationFont", staticmethod(lambda path: 7))
+    monkeypatch.setattr(
+        QFontDatabase, "applicationFontFamilies", staticmethod(lambda font_id: ["Fake Sans"])
+    )
+
+    assert font_manager.register_font_file(font) == "Fake Sans"
+    assert font_manager.family_available("Fake Sans"), (
+        "registrar una fuente debe invalidar el memo de familias"
+    )

@@ -32,13 +32,11 @@ from pathlib import Path
 from typing import Dict, List, Optional, Sequence
 
 try:  # pragma: no cover - dependencia opcional en entornos headless
-    from PyQt6.QtGui import QFont, QFontDatabase, QFontInfo, QGuiApplication
+    from PyQt6.QtGui import QFontDatabase, QGuiApplication
 
     QT_AVAILABLE = True
 except ImportError:  # pragma: no cover
-    QFont = None
     QFontDatabase = None
-    QFontInfo = None
     QGuiApplication = None
     QT_AVAILABLE = False
 
@@ -150,6 +148,10 @@ _scan_signature: Optional[tuple] = None
 # Familias que conoce Qt (sistema + registradas). ``QFontDatabase.families()``
 # es la llamada más cara de la fase «fuente» en Windows; se enumera una vez.
 _system_families: Optional[frozenset] = None
+# Resultado de ``family_available()`` por familia (clave en minúsculas). El
+# arranque resuelve la tipografía dos veces (``main`` y la ventana) y pregunta
+# por las mismas familias; sin esta caché cada resolución repetía el sondeo.
+_family_availability: Dict[str, bool] = {}
 
 
 def _cache_root() -> Path:
@@ -336,6 +338,7 @@ def register_font_file(path: Path) -> Optional[str]:
     # La familia recién registrada pasa a formar parte de ``families()``.
     global _system_families
     _system_families = None
+    _family_availability.clear()
     return families[0]
 
 
@@ -409,20 +412,27 @@ def installed_system_families() -> set:
 
 
 def family_available(family: str) -> bool:
-    """True si Qt resuelve *family* sin caer en la fuente por defecto.
+    """True si Qt conoce *family* (instalada o registrada en esta sesión).
 
-    ``QFontInfo.exactMatch()`` responde a la consulta de una sola familia. Es
-    mucho más barato que enumerar todas las instaladas con
-    ``QFontDatabase.families()``, la llamada que dominaba la fase «fuente» del
-    arranque en Windows (issue #37).
+    La consulta se resuelve contra la lista de familias, enumerada **una sola
+    vez** por proceso, y el resultado se guarda por familia. Sondear cada
+    familia con ``QFontInfo`` parecía más barato, pero en Windows resuelve la
+    fuente completa en cada consulta: la fase «fuente» pasó de 0,63 s (issue
+    #37, enumeración cacheada) a 13,79 s (issue #51, ``QFontInfo``) en el mismo
+    equipo de dos núcleos.
     """
     if not QT_AVAILABLE or QGuiApplication.instance() is None:
         return False
     name = str(family or "").strip()
     if not name:
         return False
-    info = QFontInfo(QFont(name))
-    return info.exactMatch() and info.family().casefold() == name.casefold()
+    key = name.casefold()
+    known = _family_availability.get(key)
+    if known is not None:
+        return known
+    available = key in installed_system_families()
+    _family_availability[key] = available
+    return available
 
 
 def resolve_family(preference: Sequence[str], kind: str = "ui") -> Optional[str]:
