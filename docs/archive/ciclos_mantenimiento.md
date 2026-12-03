@@ -2258,3 +2258,32 @@ con el código anterior).
 cambios de engine aprobados sin implementar y el periodo sin reportes nuevos no
 se ha cumplido. R-7e3a1b95 espera captura de Windows; R-6d1e4a83 espera el
 próximo `StartupLag`; Q-042 espera respuesta del propietario.
+
+## Centésimo cuadragésimo cuarto ciclo — 2026-12-03
+
+**Objetivo.** Continuar la auditoría interna de la interfaz: comprobar que cada
+preferencia de Configuración llega al control que la consume y que el cambio
+surte efecto sin reiniciar.
+
+**Hallazgo.** **R-1a6f9c42.** «Modo táctil» (Configuración → Notificaciones y
+avisos) guardaba `touch_mode`, pero `setup_touch_gestures()` sólo se ejecutaba
+al construir la ventana. Activar el ajuste no grababa `SwipeGesture` y
+desactivarlo no lo soltaba; como la clave no está en `RESTART_REQUIRED_KEYS`,
+tampoco aparecía el aviso de reinicio: el usuario marcaba la casilla y no
+pasaba nada.
+
+**Cambio.** `PackageTodoGUI.apply_touch_mode(enabled)` concentra
+`grabGesture`/`ungrabGesture` y `setup_touch_gestures()` delega en él con el
+valor guardado. `_save_app_config_compact()` compara `touch_mode` antes y
+después de guardar y aplica el cambio sólo cuando varía, de modo que el gesto
+responde al instante y los demás guardados no tocan el estado del gesto. Se
+retira el `installEventFilter(self)` redundante: `event()` ya recibe el
+`QGestureEvent`. Pruebas nuevas: `tests/test_touch_mode_runtime.py` (6 casos;
+3 fallan con el código anterior).
+
+**Cierre.** Suite completa: 1862 pasan, 1 omitida, 64 subtests; `pyflakes` y
+`py_compile` limpios. Bug normal, probado y publicado en `main`; se archiva en
+`docs/bugs_resueltos.md` y no entra en `bugs.md`. No se prepara release: siguen
+cambios de engine aprobados sin implementar y el periodo sin reportes nuevos no
+se ha cumplido. R-7e3a1b95 espera captura de Windows; R-6d1e4a83 espera el
+próximo `StartupLag`; Q-042 espera respuesta del propietario.

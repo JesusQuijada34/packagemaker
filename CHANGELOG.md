@@ -1,3 +1,32 @@
+## 2026-12-03 — «Modo táctil» se aplica al guardarlo (ciclo 144)
+
+Corrección de un bug normal de interfaz detectado en auditoría interna. No
+cambia el motor, el formato del paquete ni el método de compilación.
+
+- **R-1a6f9c42 — «Modo táctil» no hacía nada hasta reiniciar.**
+  `setup_touch_gestures()` sólo se ejecutaba al construir la ventana, así que
+  marcar Configuración → Notificaciones y avisos → «Modo táctil» no activaba el
+  gesto de deslizar, y desmarcarlo tampoco lo desactivaba. La clave no está en
+  `RESTART_REQUIRED_KEYS`, de modo que tampoco aparecía el aviso de reinicio: el
+  ajuste se guardaba y la interfaz seguía igual.
+- **Solución.** `PackageTodoGUI.apply_touch_mode(enabled)` activa o desactiva
+  `Qt.GestureType.SwipeGesture` (`grabGesture`/`ungrabGesture`) y
+  `setup_touch_gestures()` delega en él con el valor guardado.
+  `_save_app_config_compact()` compara `touch_mode` antes y después de guardar y
+  llama a `apply_touch_mode()` sólo cuando cambió, así que el gesto responde al
+  instante sin reiniciar ni tocar los demás guardados. Se retira el
+  `installEventFilter(self)` redundante: `event()` ya recibe el
+  `QGestureEvent`.
+- **Archivos.** `packagemaker.py`, `tests/test_touch_mode_runtime.py`,
+  `CHANGELOG.md`, `bugs.md`, `CONFIRM.MD`, `docs/bugs_resueltos.md` y
+  `docs/archive/ciclos_mantenimiento.md`.
+- **Verificación.** Pruebas nuevas: seis casos. Tres fallan con el código
+  anterior (`apply_touch_mode` no existía y el guardado no activaba ni
+  desactivaba el gesto); los seis pasan con el arreglo. Suite completa: 1862
+  pasan, 1 omitida, 64 subtests; `pyflakes` y `py_compile` limpios.
+- **Reportado por.** Auditoría interna de mantenimiento (ciclo 144), al revisar
+  que cada preferencia de Configuración llegue al control que la consume.
+
 ## 2026-12-03 — «Opacidad tarjetas UI» llega a las tarjetas (ciclo 143)
 
 Corrección de un bug normal de interfaz detectado en auditoría interna. No

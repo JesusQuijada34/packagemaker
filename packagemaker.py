@@ -1644,10 +1644,15 @@ class PackageTodoGUI(QMainWindow):
 
     def setup_touch_gestures(self):
         """Activa los gestos táctiles de navegación (según el ajuste touch_mode)."""
-        if not get_pm_data().get_user("touch_mode", False):
-            return
-        self.grabGesture(Qt.GestureType.SwipeGesture)
-        self.installEventFilter(self)
+        self.apply_touch_mode(bool(get_pm_data().get_user("touch_mode", False)))
+
+    def apply_touch_mode(self, enabled: bool) -> None:
+        """Activa o desactiva el deslizamiento sin reiniciar la aplicación."""
+        gesture = Qt.GestureType.SwipeGesture
+        if enabled:
+            self.grabGesture(gesture)
+        else:
+            self.ungrabGesture(gesture)
 
     def event(self, event):
         """Maneja eventos incluyendo gestos"""
@@ -3685,6 +3690,7 @@ class PackageTodoGUI(QMainWindow):
 
         store = get_pm_data()
         before = settings_appearance_state(store)
+        before_touch = bool(store.get_user("touch_mode", False))
         if save_app_config(new_config):
             APP_CONFIG = load_app_config()
             BASE_DIR = APP_CONFIG["BASE_DIR"]
@@ -3695,6 +3701,10 @@ class PackageTodoGUI(QMainWindow):
                 store.set_user(key, value)
             store.set_user("notifications_enabled", new_config["notifications_enabled"])
             store.save()
+
+            touch_mode = bool(store.get_user("touch_mode", False))
+            if touch_mode != before_touch:
+                self.apply_touch_mode(touch_mode)
 
             prev_lang = i18n.get_current_lang()
             i18n.set_auto_translate(self.conf_auto_translate.isChecked())

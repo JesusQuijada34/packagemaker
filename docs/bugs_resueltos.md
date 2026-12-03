@@ -4,10 +4,11 @@
 corrección vive en `CHANGELOG.md` y en el issue correspondiente. Este archivo
 es histórico: no se lee en los ciclos de mantenimiento.
 
-**247 entradas resueltas.**
+**248 entradas resueltas.**
 
 | ID | Título | Usuario | Fecha | Prioridad | Commit |
 |---|---|---|---|---|---|
+| R-1a6f9c42 | Configuración → Notificaciones y avisos: «Modo táctil» no activaba ni desactivaba el gesto de deslizar hasta reiniciar, sin aviso de reinicio | auditoría interna de mantenimiento (ciclo 144), al comprobar que cada preferencia de Configuración llegue a su control | 2026-12-03 | Baja. | ciclo 144. |
 | R-4d8b1e73 | Configuración → Apariencia: «Opacidad tarjetas UI» (0–40 %) no aplicaba el alfa a ninguna tarjeta y mover el control no pedía repintado | auditoría interna de mantenimiento (ciclo 143), al comprobar que las preferencias de Apariencia lleguen a sus controles | 2026-12-03 | Baja. | ciclo 143. |
 | R-8d4f1c62 | Configuración → Apariencia: el grosor del indicador del sidebar (0–8 px) no se aplicaba; 0 se convertía en 3 | auditoría interna de mantenimiento (ciclo 142), al revisar que las preferencias de Apariencia lleguen a sus controles | 2026-12-03 | Baja. | ciclo 142. |
 | R-5c8a2f14 | La barra fina de actividad conservaba el acento anterior al cambiarlo en Configuración → Apariencia | auditoría interna de mantenimiento (ciclo 141), al revisar la propagación del acento en las barras de acción | 2026-12-03 | Baja. | ciclo 141. |

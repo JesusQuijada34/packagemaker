@@ -1,7 +1,11 @@
 # Confirmaciones del propietario — Influent Package Maker
 
-- **Última revisión:** 2026-12-03 — centésimo cuadragésimo tercer ciclo;
-  auditoría interna: se corrigió **R-4d8b1e73**, el control «Opacidad tarjetas
+- **Última revisión:** 2026-12-03 — centésimo cuadragésimo cuarto ciclo;
+  auditoría interna: se corrigió **R-1a6f9c42**, «Modo táctil» guardaba
+  `touch_mode` pero el gesto de deslizar sólo se grababa al construir la
+  ventana, así que activarlo o desactivarlo no hacía nada hasta reiniciar y no
+  había aviso de reinicio. Es un bug normal, probado y publicado en `main`, así
+  que no añade preguntas. Ciclo 143: se corrigió **R-4d8b1e73**, el control «Opacidad tarjetas
   UI» guardaba `card_opacity` pero ninguna tarjeta leía el valor y moverlo no
   pedía repintado. Es un bug normal, probado y publicado en `main`, así que no
   añade preguntas. Ciclo 142: se corrigió **R-8d4f1c62**, el grosor del indicador del

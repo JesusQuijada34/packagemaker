@@ -1,6 +1,11 @@
 # Cola de bugs y reportes — Influent Package Maker
 
-Última actualización: 2026-12-03 (ciclo 143: sin cambios en la cola; se corrigió
+Última actualización: 2026-12-03 (ciclo 144: sin cambios en la cola; se corrigió
+**R-1a6f9c42** —«Modo táctil» guardaba la preferencia pero el gesto de deslizar
+sólo se grababa al construir la ventana, así que activarlo o desactivarlo no
+hacía nada hasta reiniciar y no había aviso de reinicio—, un bug normal de
+interfaz, probado y publicado, que se archiva en `docs/bugs_resueltos.md` y no
+entra en la cola. Ciclo 143: sin cambios en la cola; se corrigió
 **R-4d8b1e73** —el control «Opacidad tarjetas UI» guardaba `card_opacity` pero
 ninguna tarjeta leía el valor y moverlo no pedía repintado—, un bug normal de
 interfaz, probado y publicado, que se archiva en `docs/bugs_resueltos.md` y no
