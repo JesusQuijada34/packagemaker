@@ -2153,3 +2153,29 @@ implementar.
 
 **Pendiente.** R-7e3a1b95 espera la captura de Windows; R-6d1e4a83 espera el
 próximo `StartupLag` (incluye el #51); Q-042 espera respuesta del propietario.
+
+## Centésimo cuadragésimo ciclo — 2026-12-03
+
+**Objetivo.** Avanzar R-6d1e4a83 (issue #51) sin tocar el motor: el tramo
+«ventana» (10,98 s) no decía qué parte del marco pesaba y los iconos se
+renderizaban en cada petición.
+
+**Cambios.**
+- **Desglose.** `packagemaker.py` cierra `ventana_titlebar` (ventana, titlebar,
+  puentes e inmersivo) y `ventana_sidebar` (sidebar, iconos y tirador);
+  `ventana_armazon` queda para el stack y la primera pasada del tema. Las
+  etiquetas están en los 14 catálogos (es/en en el catálogo base; los otros 12
+  en `REPORT_CURATED`).
+- **Iconos.** `lib/app_icons.get_sidebar_icon()` cachea el `QPixmap` en
+  `QPixmapCache` por icono, tamaño y tema; la caché se vacía si cambia la
+  `QApplication` (weakref, sin retenerla).
+
+**Pruebas.** `test_sidebar_icons_render_once_per_key_size_and_theme` y el orden
+de tramos en `test_window_measures_its_inner_phases_in_order`; la prueba de
+etiquetas recorre los 14 catálogos. Suite completa: 1836 pasan, 1 omitida, 64
+subtests; `pyflakes` y `py_compile` limpios.
+
+**Cierre.** Commit `528c0ba` en `main`; #51 y #37 comentados con el nuevo
+desglose. R-6d1e4a83 sigue pendiente del próximo `StartupLag`. No se prepara
+release: quedan cambios de engine aprobados sin implementar y el periodo sin
+reportes nuevos no se ha cumplido.
