@@ -1,3 +1,37 @@
+## 2026-12-03 — Verificación y triaje de la cola (ciclo 150)
+
+Ciclo de mantenimiento sin cambios de motor. Se verificaron y cerraron los
+issues #55, #59 y #36, y se triaron los reportes automáticos #62/#64/#65 y la
+propuesta #63.
+
+- **#55 — Fuentes (R-9b5e2a41).** Verificado en `b431a15`:
+  `tests/test_font_family_propagation.py` y
+  `tests/test_settings_fonts_and_notifications.py` (18 pasan). Issue cerrado.
+- **#59 — PushBox y aviso de releases (R-6c8d4f23).** Verificado en `b431a15`:
+  `tests/test_pushbox_notifications.py`,
+  `tests/test_notification_card_redesign.py`,
+  `tests/test_notification_window_geometry.py`, `tests/test_patch_watch.py` y
+  `tests/test_patch_watch_release.py` (60 pasan). Issue cerrado.
+- **#36 — `QThread: Destroyed while thread ... is still running`
+  (R-6a2d8b41).** Verificado en `b431a15`: `tests/test_profile_page.py` (20
+  pasan). Issue cerrado; la ficha pasa de `docs/bugs_en_observacion.md` a
+  `docs/bugs_resueltos.md`.
+- **#62/#64/#65 — `StartupLag`.** Diagnóstico: los tres son del mismo equipo
+  (Celeron N2805, 2 núcleos, 1.9 GB) y del commit `149512a`. El tramo «ventana:
+  página inicial» mide 0.50 s, 1.80 s y 3.03 s con el mismo código: una
+  variación de 6× que apunta a carga del equipo, no a una regresión. `#62` y
+  `#64` se cierran como duplicados; `#65` queda abierto pidiendo un reporte
+  nuevo sobre `main` actual (`b431a15`).
+- **#63 — Ayuda y addons.** Se separa en la mejora normal **R-9c2e4a71**
+  (ampliar los temas de ayuda) y el cambio de engine **Q-043** (ayuda desde
+  `docs/topics/*__LANG.md`, addons como carpetas y gestor de extensiones
+  `.addonkpkg`). Q-043 queda pendiente en `CONFIRM.MD` y no se autoaprueba por
+  la carga de librerías nativas externas.
+- **Archivos.** `bugs.md`, `CONFIRM.MD`, `CHANGELOG.md`,
+  `docs/bugs_resueltos.md`, `docs/bugs_en_observacion.md` y
+  `docs/archive/ciclos_mantenimiento.md`.
+- **Verificación.** Suite completa y `pyflakes` en la revisión final del ciclo.
+
 ## 2026-12-03 — Tipografía en caliente, tarjeta PushBox y aviso de releases (ciclo 149)
 
 Corrección de los issues #55 y #59. No cambia el motor, el formato del paquete

@@ -4,10 +4,11 @@
 corrección vive en `CHANGELOG.md` y en el issue correspondiente. Este archivo
 es histórico: no se lee en los ciclos de mantenimiento.
 
-**254 entradas resueltas.**
+**255 entradas resueltas.**
 
 | ID | Título | Usuario | Fecha | Prioridad | Commit |
 |---|---|---|---|---|---|
+| R-6a2d8b41 | El `QThread` de la página de perfil se destruía mientras descargaba repositorios (issue #36); verificado y cerrado en el ciclo 150 | JesusQuijada34 (issue #36, reporte automático `QtMessage`) | 2026-12-03 | Media. | ciclo 127 (`9a8d9ea`), cerrado en el ciclo 150. |
 | R-9b5e2a41 | La fuente elegida en Configuración no llegaba a los estilos locales: `FONT_STACK` se importaba por valor en cuatro módulos y las hojas de cada widget llevan su propia `font-family`; ahora `ui_font_stack()` y `rewrite_ui_font_family()` propagan el cambio al instante | JesusQuijada34 (issue #55, reporte desde la aplicación) | 2026-12-03 | Media. | ciclo 149. |
 | R-6c8d4f23 | La tarjeta PushBox recortaba el mensaje de tres líneas y los botones; además el aviso de actualización no servía fuera de un clon de git; nueva tarjeta con altura dinámica, expansión y canal de releases | JesusQuijada34 (issue #59, reporte desde la aplicación) | 2026-12-03 | Media. | ciclo 149. |
 | R-5a9c3e72 | Configuración: el aviso de parches anunciaba «cada 6 h» aunque el modo en vivo consulta cada 2 min y los controles de actualizaciones vivían en «Notificaciones y avisos»; se añaden tarjeta propia, intervalo dinámico, tarjeta «Carpetas y datos», grupos de tarjetas, icono de fuentes e índice de extensiones del sidebar | JesusQuijada34 (issue #60, reporte desde la aplicación) | 2026-12-03 | Media. | ciclo 147. |

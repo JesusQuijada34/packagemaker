@@ -1,6 +1,6 @@
 # Confirmaciones del propietario — Influent Package Maker
 
-- **Última revisión:** 2026-12-03 — centésimo cuadragésimo noveno ciclo; se atendieron los issues #55 (la fuente elegida no llegaba a los estilos locales) y #59 (la tarjeta PushBox recortaba el mensaje y el aviso de actualización no servía fuera de un clon de git). Son bugs y mejoras normales, probados y publicados en `main`; no cambian el engine, así que no añaden preguntas. Ciclo 147: se
+- **Última revisión:** 2026-12-03 — centésimo quincuagésimo ciclo; se verificaron y cerraron los issues #55, #59 y #36 con sus pruebas, y se triaron los reportes automáticos #62/#64/#65 (`StartupLag`: carga del equipo sobre el commit `149512a`, la misma compilación varía 6×) y el #63. Son verificaciones y triaje sin cambio de engine, así que no añaden preguntas. El #63 se separa en la mejora de documentación **R-9c2e4a71** y el cambio de engine **Q-043**. Ciclo 149: se atendieron los issues #55 (la fuente elegida no llegaba a los estilos locales) y #59 (la tarjeta PushBox recortaba el mensaje y el aviso de actualización no servía fuera de un clon de git). Son bugs y mejoras normales, probados y publicados en `main`; no cambian el engine, así que no añaden preguntas. Ciclo 147: se
   atendió el reporte automático del issue #54: se cerró **R-6d1e4a83** (el
   arranque bajó de 33,13 s a 4,73 s y la interfaz quedó lista antes de retirar
   el splash) y se corrigió **R-7d3a8e42** —la segunda pasada del tema re-pulía
@@ -54,9 +54,13 @@
   110), `f9117a9` y `629beaf` (ciclos 104 y 99), `f64c65f` (ciclo 97) y
   `0addecb` (2026-11-26, `JesusQuijada34`), que marcó Q-032 y ya está aplicada.
 - **Aprobadores:** JesusQuijada34 (GitHub `JesusQuijada34`) y el bot `owner-proxy` con **autoaprobación total delegada** (`[x] AUTO (owner-proxy)` + `[auto-owner-proxy]`).
-- **Estado:** **1 pregunta pendiente de respuesta** (Q-042, issue #45: migrar
-  los controles y sus QSS a Leviathan; es cambio de engine, se implementará por
-  fases tras la cola de issues abiertas, como pidió el propietario). Q-041 quedó aprobada el
+- **Estado:** **2 preguntas pendientes de respuesta** (Q-042, issue #45: migrar
+  los controles y sus QSS a Leviathan; y Q-043, issue #63: ayuda por
+  `docs/topics/*__LANG.md` y addons como carpetas con gestor de extensiones
+  externas). Ambas son cambios de engine: Q-042 se implementará por fases tras
+  la cola de issues abiertas, como pidió el propietario, y Q-043 no se
+  autoaprueba porque la carga de librerías nativas externas es una restricción
+  de seguridad (sección 21). Q-041 quedó aprobada el
   2026-12-02 (commit `ef3d70d`, «hazlo inteligente») y pasa al backlog de
   cambios de engine pendientes de implementación. Queda 1
   aprobación a medias por implementar (Q-037 —el rastreo de proyectos basado en
@@ -372,6 +376,35 @@ El propietario delegó la aprobación total al bot `owner-proxy` el 2026-12-02. 
   propietario pidió hacerla **después de terminar todas las issues**, así que
   queda en cola y **no se implementa en este ciclo**; al ser un cambio de engine
   que no se puede probar entero de una vez, no se autoaprueba (sección 21).
+
+### Q-043 — Ayuda por tópicos y gestor de addons externos (issue #63)
+- **Tipo:** cambio de engine
+- **Fecha:** 2026-12-03
+- **Qué se propone:** ampliar la ayuda con tópicos en `docs/topics/*__LANG.md`
+  (glosario, índice, ramas, SVG), reorganizar cada addon a una carpeta con
+  `addon.yaml`, `addon.xml`, `settings.json`, `addon.py` y librería (`dll`/`so`),
+  instalar paquetes `.addonkpkg`/ZIP con su id y añadir una página **Addons**
+  con mosaicos y un interruptor de activación inmediata (con aviso y
+  desactivación forzada si la extensión está en uso).
+- **Comportamiento actual:** los manifiestos viven en `lib/addons/*.yaml`
+  (un fichero por página) y el motor solo construye páginas internas; no hay
+  librería de addon ni instalación de extensiones externas. La ayuda tiene 9
+  temas fijos en `lib/help_page.py` con textos en `lang/*.json`.
+- **Comportamiento solicitado:** addons como carpetas con manifiesto, ajustes y
+  punto de entrada; extensión externa empaquetada y página de gestión. La parte
+  de empaquetado y DLL solapa con **Q-031** (ya aprobada, pendiente).
+- **Archivos/componentes afectados:** `lib/addons_engine.py`, `lib/addons/`,
+  `lib/help_page.py`, `docs/topics/`, `packagemaker.py`,
+  `tools/generate_lang_files.py` y `tests/`.
+- **Riesgo y efectos secundarios:** alto. Cargar una librería nativa externa
+  (`dll`/`so`) y ejecutar manifiestos es una superficie de seguridad; exige
+  firma, aislamiento y un respaldo seguro. La ayuda por tópicos es de bajo
+  riesgo y puede entregarse aparte (R-9c2e4a71).
+- **Respuesta del propietario (JesusQuijada34):** `[ ] SÍ`  `[ ] NO`
+- **Estado:** registrada el 2026-12-03 desde el issue #63. No se implementa en
+  este ciclo ni se autoaprueba: la carga de librerías nativas externas entra en
+  las restricciones duras de seguridad de la sección 21. La ampliación de la
+  ayuda queda en `bugs.md` como mejora normal **R-9c2e4a71**.
 
 ---
 

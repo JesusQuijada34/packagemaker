@@ -1,6 +1,6 @@
 # Cola de bugs y reportes — Influent Package Maker
 
-Última actualización: 2026-12-03 (ciclo 149: se atendieron los issues #55 —la fuente elegida en Configuración no llegaba a los estilos locales porque `FONT_STACK` se importaba por valor y las hojas de cada widget llevan su propia `font-family`— y #59 —la tarjeta PushBox recortaba el mensaje y el aviso de actualización no servía fuera de un clon de git—; ambos quedaron resueltos, probados y publicados en `main`, se archivan en `docs/bugs_resueltos.md` y no entran en la cola. Ciclo 148: sin cambios en la cola; se atendió
+Última actualización: 2026-12-03 (ciclo 150: se verificaron con sus pruebas y se cerraron los issues #55, #59 y #36; los reportes automáticos `StartupLag` #62/#64/#65 se diagnosticaron como carga del equipo sobre el commit `149512a` —la misma compilación varía 6× entre ejecuciones— y el #65 queda como seguimiento; el #63 se separó en una mejora de documentación y el cambio de engine **Q-043**. Ciclo 149: se atendieron los issues #55 —la fuente elegida en Configuración no llegaba a los estilos locales porque `FONT_STACK` se importaba por valor y las hojas de cada widget llevan su propia `font-family`— y #59 —la tarjeta PushBox recortaba el mensaje y el aviso de actualización no servía fuera de un clon de git—; ambos quedaron resueltos, probados y publicados en `main`, se archivan en `docs/bugs_resueltos.md` y no entran en la cola. Ciclo 148: sin cambios en la cola; se atendió
 el **issue #60** —el aviso de parches decía «cada 6 h» aunque el modo en vivo
 consulta cada 2 min y los controles de actualizaciones vivían dentro de
 «Notificaciones y avisos»—, se movieron a una tarjeta **Actualizaciones**
@@ -106,7 +106,8 @@ armazón, primera página, páginas, barra de estado, tema, personalización,
 landing y cierre, y evita que la segunda pasada del tema re-pula las barras de
 acciones. **R-6d1e4a83** quedó a la espera del próximo `StartupLag` (cerrado en el
 ciclo 147 con el #54). Del ciclo
-127: **R-6a2d8b41** quedó corregido y pasa a `docs/bugs_en_observacion.md` —el
+127: **R-6a2d8b41** quedó corregido y, verificado en el ciclo 150, pasa a
+`docs/bugs_resueltos.md` —el
 `QThread` de la página de perfil ya no muere con la página y todos los hilos
 tienen nombre—. Del ciclo 126: **R-6b4c2e19** (issue #39) y **R-6f4a2c91**
 (issue #40) quedaron cerrados. Del ciclo 125: **R-5b7d9e24** (issue #35) y
@@ -142,18 +143,23 @@ viven en `CONFIRM.MD`, que es la única autoridad para responderlas.
 | R-9c3f5a28 | Cambio de engine — librería de paneles y pestañas (issue #14) | Media | Aprobado Q-028; pendiente de implementación |
 | R-3b7e2d94 | Cambio de engine — addons en `lib/addons/` y DLL (issue #14) | Media | Aprobado Q-031; pendiente de implementación |
 | Q-041 | Cambio de engine — plugin de autoactualización por portal web o git (issue #32) | Media | Vía **git implementada** (ciclo 126, `lib/self_update.py`); falta la vía «portal web» |
+| R-9c2e4a71 | Mejora — ampliar la ayuda con glosario, índice y tópicos multilingües (issue #63) | Media | Pendiente |
+| Q-043 | Cambio de engine — ayuda por `docs/topics/*__LANG.md`, addons como carpetas y gestor de extensiones (issue #63) | Media | Registrado el 2026-12-03; pendiente de respuesta |
 
-**8 entradas en la cola**: 1 bug (R-7e3a1b95, bloqueado por la coreografía de
-Q-032 a la espera de una captura de Windows) y 7 cambios de engine (6 aprobados
-y pendientes, más R-7c4b9e36 con el rastreo por fields ya en `main`).
+**10 entradas en la cola**: 1 bug (R-7e3a1b95, bloqueado por la coreografía de
+Q-032 a la espera de una captura de Windows), 1 mejora normal (R-9c2e4a71, la
+ampliación de la ayuda del issue #63) y 8 cambios de engine (6 aprobados y
+pendientes, R-7c4b9e36 con el rastreo por fields ya en `main`, y Q-043 pendiente
+de respuesta).
 R-6d1e4a83 («fuente» 13,79 s y «ventana» 10,98 s, issues #37 y #51) se cierra
 en el ciclo 147: el `StartupLag` del issue #54 confirma «fuente» 0,85 s y
 «ventana» 2,76 s, con la interfaz lista en 4,73 s **antes** de que el splash
 pudiera retirarse (5,00 s), y la segunda pasada del tema ya no re-pule los
-controles. No quedan mejoras normales pendientes:
-R-9f3c1d58 se cerró en el ciclo 125 con la ayuda de `--help` traducida, y
-R-4c9e2f73 (issue #34) quedó completa con R-7c4b1e92. R-6a2d8b41 (issue #36)
-quedó corregido y pasa a `docs/bugs_en_observacion.md`.
+controles. Queda como mejora pendiente R-9c2e4a71 (la ampliación de la ayuda
+del issue #63); R-9f3c1d58 se cerró en el ciclo 125 con la ayuda de `--help`
+traducida, y R-4c9e2f73 (issue #34) quedó completa con R-7c4b1e92. R-6a2d8b41
+(issue #36) quedó verificado y cerrado en el ciclo 150 y se archiva en
+`docs/bugs_resueltos.md`.
 Q-013 sigue «aplicada en parte»: la consulta y el aviso de parches ya están en
 `main`, y la aplicación por git llegó en el ciclo 126; la descarga por portal
 web sigue pendiente.
@@ -203,6 +209,24 @@ web sigue pendiente.
   capa mientras se funde. El resto, ninguna todavía (no se toca sin evidencia).
 - **Commit / fecha de resolución:** —
 
+## Mejoras pendientes
+
+### R-9c2e4a71 — Ampliar la ayuda con glosario, índice y tópicos multilingües (issue #63)
+
+- **Usuario:** JesusQuijada34 (issue #63, reporte desde la aplicación).
+- **Fecha del reporte:** 2026-12-03
+- **Prioridad:** Media.
+- **Descripción:** la ayuda tiene 9 temas fijos en `lib/help_page.py`. Se pide
+  documentar todo el comportamiento con glosario, definiciones, índices, ramas
+  y contenido enriquecido, con tópicos multilingües según el idioma de la
+  aplicación.
+- **Alcance (mejora normal):** ampliar `TOPIC_IDS` y los textos `help.*` de los
+  catorce catálogos. La lectura de `docs/topics/*__LANG.md`, la arquitectura de
+  addons por carpetas y el gestor de extensiones externas son cambio de engine
+  (**Q-043**).
+- **Estado:** pendiente.
+- **Commit / fecha de resolución:** —
+
 ## Cambios de engine pendientes
 
 Cambian comportamiento fundamental, UI o empaquetado y **sólo se implementan
@@ -224,6 +248,7 @@ bloque `Q-xxx` de `CONFIRM.MD`; aquí queda el índice.
 | 23 | Q-031 (R-3b7e2d94) | Addons empaquetados en `lib/addons/` y addons DLL | Aprobado; pendiente | alto |
 | 24 | Q-037 (R-7c4b9e36) | Portar el método de compilación y rastreo de la 3.2.6 | Rastreo por fields **aplicado** (ciclo 109, commits `52c97d1` y `ce18b7a`); el método de compilación sigue bloqueado sin la 3.2.6 | alto |
 | 25 | Q-042 (issue #45) | Migrar todos los controles y sus QSS a Leviathan y añadir `actionbar`, `flexsidebar`, `btable` | Registrado el 2026-12-02; **pendiente de respuesta**, en cola tras las issues abiertas | alto |
+| 26 | Q-043 (issue #63) | Ayuda por `docs/topics/*__LANG.md`, addons como carpetas (`addon.yaml`/`addon.xml`/`settings.json`/`addon.py`) y gestor de extensiones `.addonkpkg` | Registrado el 2026-12-03; **pendiente de respuesta**; la parte de empaquetado solapa con Q-031 | alto |
 
 
 ## Estado del release

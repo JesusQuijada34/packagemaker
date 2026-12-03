@@ -2466,3 +2466,28 @@ normales, probados y publicados en `main`; se archivan en
 `docs/bugs_resueltos.md` y no entran en `bugs.md`. No se prepara release:
 siguen cambios de engine aprobados sin implementar y el periodo sin reportes
 nuevos no se ha cumplido.
+
+## Ciclo 150 — Verificación y triaje de la cola (2026-12-03)
+
+**Reportes.** Issues #55 (fuentes), #59 (PushBox), #36 (`QThread` del perfil),
+#62/#64/#65 (`StartupLag`) y #63 (ayuda y addons), todos de JesusQuijada34.
+
+**Hallazgos.** #55, #59 y #36 ya estaban corregidos y publicados en `main`
+(`b431a15`); faltaba la verificación y el cierre. Los tres `StartupLag` son del
+mismo equipo (Celeron N2805, 2 núcleos, 1.9 GB) y del commit `149512a`: el
+tramo «ventana: página inicial» mide 0.50 s, 1.80 s y 3.03 s con el mismo
+código, una variación de 6× que apunta a carga del equipo y no a una regresión.
+El #63 mezcla una mejora de documentación con una arquitectura de addons que
+carga librerías nativas.
+
+**Cierre.** `tests/test_font_family_propagation.py` y
+`tests/test_settings_fonts_and_notifications.py` (18) para #55;
+`tests/test_pushbox_notifications.py`, `tests/test_notification_card_redesign.py`,
+`tests/test_notification_window_geometry.py`, `tests/test_patch_watch.py` y
+`tests/test_patch_watch_release.py` (60) para #59; `tests/test_profile_page.py`
+(20) para #36. Se cierran #55, #59, #36, #62 y #64; #65 queda como seguimiento
+pidiendo un `StartupLag` sobre `main` actual. El #63 se separa en la mejora
+**R-9c2e4a71** y el cambio de engine **Q-043** (pendiente en `CONFIRM.MD`; no
+se autoaprueba por la carga de DLL/SO externas). Sin cambios de motor ni
+release: siguen cambios de engine aprobados sin implementar y el periodo sin
+reportes nuevos no se ha cumplido.
