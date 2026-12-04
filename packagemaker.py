@@ -3018,37 +3018,6 @@ class PackageTodoGUI(QMainWindow):
         self.input_build_platform.setToolTip(tr("build.platform_auto_tooltip"))
         form_layout.addWidget(self.input_build_platform, 3, 1)
 
-        # Fila 4: Modo (Radios)
-        l_mode = uwp_label(tr("build.mode"))
-        l_mode.setAlignment(QtCore.Qt.AlignmentFlag.AlignLeft | QtCore.Qt.AlignmentFlag.AlignTop)
-        set_qss(l_mode, 'packagemaker_031', append=True)
-        form_layout.addWidget(l_mode, 4, 0)
-
-        self.build_mode_group = QButtonGroup()
-        mode_layout = QHBoxLayout()
-        mode_layout.setSpacing(20)
-        mode_layout.setContentsMargins(0, 5, 0, 0)
-
-        def uwp_radio(text):
-            r = QRadioButton(text)
-            r.setMinimumHeight(30)
-            # UWP Radio: Circle with dot - FONDO TRANSPARENTE
-            set_qss(r, 'packagemaker_080', append=False)
-            return r
-
-        self.radio_portable = uwp_radio(tr("build.mode_portable"))
-        self.radio_portable.setChecked(True)
-        self.radio_lite = uwp_radio(tr("build.mode_lite"))
-
-        self.build_mode_group.addButton(self.radio_portable)
-        self.build_mode_group.addButton(self.radio_lite)
-
-        mode_layout.addWidget(self.radio_portable)
-        mode_layout.addWidget(self.radio_lite)
-        mode_layout.addStretch()
-
-        form_layout.addLayout(mode_layout, 4, 1) # Use addLayout directly for cleaner code
-
         # Fila 6: motor de compilación (selección explícita FlatCube/BlindCube).
         # Un ítem marcado como legacy no se deshabilita: elegirlo pide confirmación.
         form_layout.addWidget(uwp_label(tr("build.engine")), 6, 0)
@@ -3193,11 +3162,6 @@ class PackageTodoGUI(QMainWindow):
         custom_path = self.input_custom_path.text().strip()
         if not custom_path: custom_path = None
 
-        # Read from radios
-        build_mode = "portable"
-        if hasattr(self, 'radio_lite') and self.radio_lite.isChecked():
-            build_mode = "lite"
-
         # El motor se elige explícitamente; su backend decide la compilación.
         engine = self._selected_engine()
         if engine is None:
@@ -3228,7 +3192,7 @@ class PackageTodoGUI(QMainWindow):
 
         self.build_thread = BuildThread(
             empresa, nombre, version_full, platformLineEdit, parent=self,
-            custom_path=custom_path, base_dir=BASE_DIR, build_mode=build_mode,
+            custom_path=custom_path, base_dir=BASE_DIR,
             compiler_name=compiler_name, sandbox=sandbox_enabled,
             build_dropper=build_dropper, hardening=hardening,
             env_payload=env_payload,
@@ -3263,8 +3227,6 @@ class PackageTodoGUI(QMainWindow):
             self.input_build_nombre,
             self.input_build_version,
             self.engine_combo,
-            self.radio_portable,
-            self.radio_lite,
             self.dropper_checkbox,
             self.hardening_checkbox,
             self.btn_select_folder,

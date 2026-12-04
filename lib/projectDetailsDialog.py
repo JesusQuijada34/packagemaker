@@ -404,7 +404,6 @@ class ProjectDetailsDialog(QDialog):
             parent=self,
             custom_path=self.pkg.get('folder'),
             base_dir=self.base_dir,
-            build_mode="portable"
         )
         
         # Conectar senales a la consola
@@ -532,7 +531,6 @@ class ProjectDetailsDialog(QDialog):
             parent=self,
             custom_path=self.pkg.get('folder'),
             base_dir=self.base_dir,
-            build_mode="portable"
         )
         self.build_thread.progress.connect(lambda msg: self.lbl_status.setText(msg))
         self.build_thread.finished.connect(self.on_compile_finished)

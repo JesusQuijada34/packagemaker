@@ -1,3 +1,15 @@
+## 2026-12-04 — Limpieza de interfaz, updater y ayuda (ciclo 153)
+
+Cambios de interfaz y mantenimiento pedidos por el propietario. No cambia el
+formato `.iflapp` ni el método de compilación.
+
+- **Modos de compilado en desuso eliminados.** Se quitan «Portable» y «Lite
+  (archivo único)» de la pestaña de compilación y de la TUI: el parámetro
+  `build_mode` nunca cambiaba el resultado del empaquetado. Se eliminan también
+  sus claves de idioma (`build.mode*`, `tui.mode*`, `tui.build_mode`) en los 14
+  catálogos y la frase correspondiente de la ayuda. Pruebas: suite completa
+  (668 pasan, 32 omitidas).
+
 ## 2026-12-04 — Fuentes en caliente y mantenimiento de arranque (ciclo 152)
 
 Corrección de los issues #70 y #73. No cambia el motor, el formato `.iflapp` ni

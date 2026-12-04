@@ -1063,7 +1063,7 @@ class FlangCompiler:
             return False
         return True
 
-    def run(self, build_mode="portable") -> Optional[Path]:
+    def run(self) -> Optional[Path]:
         if not self.output_path_ready:
             self.log(f"[ERROR] {self.last_error}")
             return None
@@ -1173,7 +1173,6 @@ class BuildThread(QThread):
         parent=None,
         custom_path=None,
         base_dir=None,
-        build_mode="portable",
         compiler_name=None,
         sandbox=True,
         build_dropper=False,
@@ -1188,7 +1187,6 @@ class BuildThread(QThread):
         self.version = version
         self.plataforma = plataforma
         self.custom_path = custom_path
-        self.build_mode = build_mode
         self.base_dir = base_dir
         self.compiler_name = compiler_name
         self.sandbox = sandbox
@@ -1270,7 +1268,7 @@ class BuildThread(QThread):
                 build_dropper=self.build_dropper,
                 hardening=self.hardening,
             )
-            result = compiler.run(build_mode=self.build_mode)
+            result = compiler.run()
         except Exception as exc:  # noqa: BLE001 - se informa al usuario
             self.error.emit(f"Error inesperado durante la compilación: {exc}")
             return

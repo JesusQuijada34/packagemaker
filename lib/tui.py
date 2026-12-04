@@ -434,10 +434,6 @@ def _screen_build() -> None:
 
         _info(tr("tui.detected_env").format(env=orange(detected)))
 
-        print(f"\n  {bold(tr('tui.build_mode'))}")
-        mode_idx = _prompt_choice(tr("tui.mode"), [tr("tui.mode_portable"), tr("tui.mode_lite")], default=0)
-        build_mode = "portable" if mode_idx == 0 else "lite"
-
         output_dir = _prompt(tr("tui.output_dir"), str(Path(project_path_str).parent / "dist"))
 
         print()
@@ -447,7 +443,6 @@ def _screen_build() -> None:
         _info(f"{tr('tui.manufacturer_col')}: {orange(empresa)}")
         _info(f"{tr('tui.app_col')}       : {orange(nombre)}")
         _info(f"{tr('tui.version_col')}   : {orange(version_val)}")
-        _info(f"{tr('tui.mode_col')}      : {orange(build_mode)}")
         _info(f"{tr('tui.output_col')}    : {orange(output_dir)}")
         _info(f"{tr('tui.platform_col')}: {orange(detected)}")
         print(_hr())
