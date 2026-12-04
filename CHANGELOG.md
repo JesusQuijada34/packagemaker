@@ -19,6 +19,11 @@ el método de compilación.
   mantienen como fases visibles. Pruebas: `tests/test_startup_timing.py`,
   `tests/test_startup_phase_labels.py` y `tests/test_startup_i18n_performance.py`
   (48 pasan).
+- **R-5d1c7a42 — Sobrepaso pequeño del splash (issue #74).** Se añade una
+  tolerancia de 0,5 s al comparar el tiempo real de interfaz lista con el mínimo
+  deliberado del splash. Así, los 0,16 s de #74 se tratan como jitter normal,
+  mientras que un exceso claro como el de #65 sigue generando diagnóstico.
+  Pruebas nuevas: 2 casos en `tests/test_startup_timing.py`.
 
 > Nota de verificación: en la selección adicional de reportes, el test
 > preexistente `test_enabled_report_is_sanitized` espera literalmente

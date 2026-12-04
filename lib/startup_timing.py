@@ -24,6 +24,9 @@ _MAX_POINTS = 8
 _POINTS_STEP_SECONDS = 0.125
 # Por encima de esto una fase del arranque se considera un tirón perceptible.
 LAG_THRESHOLD_SECONDS = 0.5
+# Margen para el temporizador del splash: un pequeño sobrepaso del mínimo no es
+# perceptible y suele ser jitter normal del planificador del sistema.
+OVERDUE_TOLERANCE_SECONDS = 0.5
 
 #: Variable de entorno para acortar (o anular) la espera en desarrollo y CI.
 ENV_OVERRIDE = "PM_SPLASH_MIN_SECONDS"
@@ -260,9 +263,10 @@ def startup_lag_report(
     """Entrada de reporte si el arranque sufrió tirones; ``None`` si fue fino.
 
     Un tirón es una fase que supera ``threshold`` o una interfaz que no estuvo
-    lista dentro de la espera mínima del splash. ``ready`` es el tiempo real de
-    arranque medido cuando la compuerta decidió: sin él se usa el total del
-    cronómetro, que incluiría la espera deliberada del splash.
+    lista más allá de la tolerancia de jitter después de la espera mínima del
+    splash. ``ready`` es el tiempo real de arranque medido cuando la compuerta
+    decidió: sin él se usa el total del cronómetro, que incluiría la espera
+    deliberada del splash.
     """
     from lib import report_telemetry
 
@@ -288,7 +292,7 @@ def startup_lag_report(
         ]
     else:
         lags = measured_lags
-    overdue = measured > expected
+    overdue = measured - expected >= OVERDUE_TOLERANCE_SECONDS
     if not lags and not overdue:
         return None
 

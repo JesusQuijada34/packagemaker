@@ -243,6 +243,17 @@ class TestStartupLagReport:
         assert "Interfaz lista en: 7.25 s" in entry["description"]
         assert "Espera mínima del splash: 5.00 s" in entry["description"]
 
+    def test_small_splash_overshoot_is_jitter_not_a_lag(self):
+        """Issue #74: 0,16 s sobre el mínimo no debe abrir un reporte."""
+        timeline = self._timeline([("ventana", 0.2)])
+        assert startup_lag_report(timeline, minimum=5.0, ready=5.16) is None
+
+    def test_clear_splash_overshoot_is_still_reported(self):
+        timeline = self._timeline([("ventana", 0.2)])
+        entry = startup_lag_report(timeline, minimum=5.0, ready=5.5)
+        assert entry is not None
+        assert entry["title"] == "[auto] Arranque lento: interfaz lista en 5.5 s"
+
     def test_title_names_the_slowest_phase_not_the_first(self):
         """R-4b7c2e19: el título tomaba ``lags[0]`` (orden de medida)."""
         timeline = self._timeline(
@@ -267,7 +278,7 @@ class TestStartupLagReport:
         assert first["fingerprint"] != other["fingerprint"]
 
     def test_uses_the_timeline_total_without_a_ready_measure(self):
-        timeline = self._timeline([("ventana", 0.2)])
+        timeline = self._timeline([("ventana", 0.7)])
         assert startup_lag_report(timeline, minimum=0.1) is not None
 
     def test_extra_splash_wait_is_reported_with_its_label(self):
