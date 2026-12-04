@@ -53,6 +53,8 @@ zipapp, cx_Freeze y PyOxidizer cuando están disponibles.
 | **Crear** | Proyectos con nombre canónico, estructura obligatoria y plantillas. |
 | **Compilar** | Build headless o con GUI, selección de motor y backend, sandbox aislado por proyecto. |
 | **BlindCube v2** | Contenedor `.iflapp` con cabecera indexada, manifiesto, firma HMAC-SHA256 y payload cifrado. |
+| **Tipografía en caliente** | La fuente elegida o automática se aplica de inmediato a QSS y widgets con `QFont` explícita, sin reiniciar. |
+| **Diagnóstico de arranque** | El reporte de rendimiento separa el tiempo deliberado del splash del trabajo visible para evitar falsos positivos. |
 | **FlatCube v1** | Sandbox básico para entornos portables; se conserva por compatibilidad. |
 | **`.mexf` / `.asksome`** | Contrato YAML v1 declarativo, validación de metadatos, IDs, argumentos y assets. |
 | **CLI headless** | Crear, compilar, inspeccionar, listar motores/backends y operar sin ventana. |

@@ -101,6 +101,25 @@ class TestWidgetPass:
                 previous_inline,
             )
 
+    def test_explicit_ui_fonts_follow_the_effective_automatic_family(self, qt_app):
+        from PyQt6.QtGui import QFont
+        from PyQt6.QtWidgets import QWidget
+
+        from lib import design_tokens, fluent_theme
+
+        previous = design_tokens.FONT_STACK
+        widget = QWidget()
+        try:
+            widget.setFont(QFont("Segoe UI", 11))
+            changed = fluent_theme.apply_ui_font_to_widgets(
+                qt_app, effective_family="Roboto"
+            )
+            assert changed >= 1
+            assert widget.font().family() == "Roboto"
+        finally:
+            widget.deleteLater()
+            design_tokens.FONT_STACK = previous
+
 
 class TestRuntimeAccessor:
     def test_sidebar_reads_the_current_stack_when_it_styles_itself(self, qt_app):

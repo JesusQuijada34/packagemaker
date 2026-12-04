@@ -279,13 +279,15 @@ def set_ui_font_family(family: str) -> str:
     return current
 
 
-def apply_ui_font_to_widgets(app=None) -> int:
-    """Reescribe la tipografía de las hojas locales ya aplicadas.
+def apply_ui_font_to_widgets(app=None, *, effective_family: str = "") -> int:
+    """Reaplica la tipografía UI a hojas locales y ``QFont`` explícitas.
 
     Los estilos que cada widget instaló con ``setStyleSheet`` llevan su propia
     ``font-family`` y ganan a la hoja global, así que el cambio de fuente no los
-    alcanzaba (issue #55). Se recorren sólo en el momento del cambio; las
-    páginas construidas después ya leen la pila vigente.
+    alcanzaba (issue #55). Algunos controles también conservan una ``QFont``
+    explícita, especialmente al volver a «Automática» (issues #70 y #73); si
+    su familia es tipográfica de interfaz se actualiza sin tocar monospace ni
+    emoji.
     """
     try:
         from PyQt6.QtWidgets import QApplication
@@ -295,15 +297,28 @@ def apply_ui_font_to_widgets(app=None) -> int:
     if target is None:
         return 0
     changed = 0
+    target_family = str(effective_family or "").strip()
+    ui_families = {
+        "-apple-system", "arial", "blinkmacsystemfont", "helvetica neue",
+        "inter", "inter regular", "roboto", "sans-serif", "segoe ui",
+        "segoe ui variable", "segoe ui variable display", "segoe ui variable text",
+        "sf pro display", "sf pro text", "system-ui",
+    }
     for widget in target.allWidgets():
         try:
             stylesheet = widget.styleSheet()
-            if not stylesheet or "font-family" not in stylesheet:
-                continue
-            updated = _design_tokens.rewrite_ui_font_family(stylesheet)
-            if updated != stylesheet:
-                widget.setStyleSheet(updated)
-                changed += 1
+            if stylesheet and "font-family" in stylesheet:
+                updated = _design_tokens.rewrite_ui_font_family(stylesheet)
+                if updated != stylesheet:
+                    widget.setStyleSheet(updated)
+                    changed += 1
+            if target_family:
+                current = widget.font()
+                current_family = current.family().strip().casefold()
+                if current_family in ui_families and current_family != target_family.casefold():
+                    current.setFamily(target_family)
+                    widget.setFont(current)
+                    changed += 1
         except Exception:
             continue
     return changed

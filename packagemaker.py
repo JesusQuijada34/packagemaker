@@ -3499,7 +3499,9 @@ class PackageTodoGUI(QMainWindow):
         # La hoja global y los QSS locales llevan la pila tipográfica: se
         # reconstruyen para que el cambio se vea al instante, sin reiniciar.
         apply_global_stylesheet(app, get_accent_color())
-        apply_ui_font_to_widgets(app)
+        # También actualiza QFont explícitas que no obedecen al QSS global;
+        # esto evita que «Automática» deje controles con la fuente anterior.
+        apply_ui_font_to_widgets(app, effective_family=font.family())
         restyle_themed_widgets()
 
     def _on_config_language_changed(self, code: str) -> None:

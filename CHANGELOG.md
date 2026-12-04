@@ -1,3 +1,17 @@
+## 2026-12-04 — Fuentes en caliente y mantenimiento de arranque (ciclo 152)
+
+Corrección de los issues #70 y #73. No cambia el motor, el formato `.iflapp` ni
+el método de compilación.
+
+- **R-2f6d91a0 — La fuente automática dejaba widgets con la tipografía anterior
+  (issues #70 y #73).** El cambio en caliente ya reescribía las hojas QSS, pero
+  algunos controles conservaban una `QFont` explícita. Ahora se actualizan sólo
+  las familias de interfaz con la familia efectiva elegida por Qt; las fuentes
+  monoespaciadas y de emoji se conservan. Pruebas: `tests/test_font_family_propagation.py`,
+  `tests/test_font_application_guard.py`, `tests/test_font_manager.py` y
+  `tests/test_settings_fonts_and_notifications.py` (32 pasan, 1 omitida).
+- **Verificación.** `py_compile` y `pyflakes` limpios en los archivos modificados.
+
 ## 2026-12-03 — AIDE, tarjeta de notificaciones y envío de reportes (ciclo 151)
 
 Corrección de los issues #67 y #69 y mejora del issue #68. No cambia el motor,
