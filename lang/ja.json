@@ -1219,6 +1219,7 @@
   },
   "updates": {
     "check_now": "今すぐ確認",
+    "checking": "アップデートを確認中…",
     "title": "パッチがあります",
     "state_idle": "まだ確認していません",
     "available": "新しいコミットがあります（{sha}）: {message}",

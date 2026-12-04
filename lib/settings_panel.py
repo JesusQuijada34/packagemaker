@@ -1111,6 +1111,34 @@ class SettingsPanel(QWidget):
         if label is not None and message:
             label.setText(message)
 
+    # Controles de la tarjeta «Actualizaciones» que se bloquean mientras una
+    # comprobación está en curso (evita interrupciones y el doble forzado).
+    _PATCH_CHECK_LOCKED = (
+        "conf_patch_check_now",
+        "conf_patch_update",
+        "conf_patch_check",
+        "conf_live_mode",
+        "conf_patch_check_on_startup",
+    )
+
+    def set_patch_checking(self, checking: bool) -> None:
+        """Bloquea la tarjeta de actualizaciones mientras se comprueba.
+
+        Al terminar sólo se reactivan los controles de ajuste; «Actualizar
+        ahora» lo decide ``set_self_update_available`` según el resultado.
+        """
+        for key in self._PATCH_CHECK_LOCKED:
+            widget = self.widgets.get(key)
+            if widget is None:
+                continue
+            if checking:
+                widget.setEnabled(False)
+            elif key != "conf_patch_update":
+                widget.setEnabled(True)
+        label = self.widgets.get("conf_patch_status")
+        if checking and label is not None:
+            label.setText(tr("updates.checking"))
+
     def set_self_update_available(self, available: bool) -> None:
         """Habilita «Actualizar ahora» sólo si el parche se puede aplicar."""
         button = self.widgets.get("conf_patch_update")

@@ -1219,6 +1219,7 @@
   },
   "updates": {
     "check_now": "지금 확인",
+    "checking": "업데이트 확인 중…",
     "title": "패치 사용 가능",
     "state_idle": "아직 확인하지 않음",
     "available": "새 커밋이 있습니다 ({sha}): {message}",

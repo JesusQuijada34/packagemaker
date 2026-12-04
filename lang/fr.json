@@ -1219,6 +1219,7 @@
   },
   "updates": {
     "check_now": "Vérifier maintenant",
+    "checking": "Vérification des mises à jour…",
     "title": "Correctif disponible",
     "state_idle": "Pas encore vérifié",
     "available": "Un nouveau commit est disponible ({sha}) : {message}",

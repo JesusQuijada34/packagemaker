@@ -1219,6 +1219,7 @@
   },
   "updates": {
     "check_now": "立即检查",
+    "checking": "正在检查更新…",
     "title": "有可用补丁",
     "state_idle": "尚未检查",
     "available": "有新提交（{sha}）：{message}",

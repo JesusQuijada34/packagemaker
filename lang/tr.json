@@ -1219,6 +1219,7 @@
   },
   "updates": {
     "check_now": "Şimdi denetle",
+    "checking": "Güncellemeler denetleniyor…",
     "title": "Yama mevcut",
     "state_idle": "Henüz denetlenmedi",
     "available": "Yeni bir commit var ({sha}): {message}",

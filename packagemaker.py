@@ -1255,7 +1255,22 @@ class PackageTodoGUI(QMainWindow):
         ):
             self._start_patch_watch(force=True)
 
-    def _start_patch_watch(self, force: bool = False, enabled: bool = None) -> None:
+    def _set_patch_checking(self, checking: bool) -> None:
+        """Barra de progreso de la action bar y controles bloqueados.
+
+        Mientras se comprueba si hay parches, la barra de la página muestra el
+        marquee y la tarjeta «Actualizaciones» queda bloqueada, así no se
+        puede interrumpir ni forzar dos comprobaciones a la vez.
+        """
+        self._patch_progress = bool(checking)
+        panel = getattr(self, "settings_panel", None)
+        if panel is not None:
+            panel.set_patch_checking(checking)
+        self._set_page_busy(checking, "patch-check")
+
+    def _start_patch_watch(
+        self, force: bool = False, enabled: bool = None, show_progress: bool = False
+    ) -> None:
         """Consulta el repositorio en segundo plano sin bloquear la interfaz.
 
         Sin ``force`` respeta el ajuste y el intervalo; con ``force`` se salta
@@ -1283,6 +1298,9 @@ class PackageTodoGUI(QMainWindow):
                 return
         thread = getattr(self, "_patch_thread", None)
         if thread is not None and thread.is_alive():
+            # Ya hay una comprobación en curso: se engancha su progreso.
+            if show_progress:
+                self._set_patch_checking(True)
             return
         self._patch_thread = threading.Thread(
             target=self._patch_watch_worker,
@@ -1290,7 +1308,14 @@ class PackageTodoGUI(QMainWindow):
             daemon=True,
             name="pm-patch-watch",
         )
-        self._patch_thread.start()
+        if show_progress:
+            self._set_patch_checking(True)
+        try:
+            self._patch_thread.start()
+        except Exception:
+            # Si el hilo no arranca, la interfaz no puede quedar bloqueada.
+            self._set_patch_checking(False)
+            raise
 
     def _patch_watch_worker(self, enabled: bool, network_mode: str) -> None:
         from lib import patch_watch
@@ -1308,6 +1333,8 @@ class PackageTodoGUI(QMainWindow):
 
         previous = getattr(self, "_patch_status", None)
         self._patch_status = status
+        if getattr(self, "_patch_progress", False):
+            self._set_patch_checking(False)
         text = self._patch_status_text(status)
         panel = getattr(self, "settings_panel", None)
         if panel is not None:
@@ -1392,7 +1419,7 @@ class PackageTodoGUI(QMainWindow):
 
     def _check_patches_now(self) -> None:
         """Botón «Comprobar ahora»: consulta explícita, sin esperar intervalo."""
-        self._start_patch_watch(force=True, enabled=True)
+        self._start_patch_watch(force=True, enabled=True, show_progress=True)
 
     # --- Autoactualización por git (Q-041, vía git) ----------------------
     def _refresh_self_update_button(self) -> None:

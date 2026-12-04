@@ -1219,6 +1219,7 @@
   },
   "updates": {
     "check_now": "Nu controleren",
+    "checking": "Controleren op updates…",
     "title": "Patch beschikbaar",
     "state_idle": "Nog niet gecontroleerd",
     "available": "Er is een nieuwe commit ({sha}): {message}",

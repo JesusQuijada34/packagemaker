@@ -3,6 +3,13 @@
 Cambios de interfaz y mantenimiento pedidos por el propietario. No cambia el
 formato `.iflapp` ni el método de compilación.
 
+- **Progreso al comprobar actualizaciones.** «Comprobar ahora» enciende la
+  barra de progreso de la action bar mientras dura la consulta y bloquea la
+  tarjeta «Actualizaciones» (interruptores, «Comprobar ahora» y «Actualizar
+  ahora»), de modo que no se puede interrumpir ni forzar dos comprobaciones a
+  la vez. El estado muestra «Comprobando actualizaciones…» (clave
+  `updates.checking`, en los 14 idiomas) y todo se libera al llegar el
+  resultado. Pruebas: `tests/test_patch_check_progress.py` (3 casos).
 - **Modos de compilado en desuso eliminados.** Se quitan «Portable» y «Lite
   (archivo único)» de la pestaña de compilación y de la TUI: el parámetro
   `build_mode` nunca cambiaba el resultado del empaquetado. Se eliminan también

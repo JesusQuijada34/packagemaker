@@ -1219,6 +1219,7 @@
   },
   "updates": {
     "check_now": "Comprobar ahora",
+    "checking": "Comprobando actualizaciones…",
     "title": "Parche disponible",
     "state_idle": "Sin comprobar todavía",
     "available": "Hay un commit nuevo ({sha}): {message}",
