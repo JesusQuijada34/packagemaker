@@ -2524,3 +2524,33 @@ reportes nuevos no se ha cumplido.
 archivan en `docs/bugs_resueltos.md` y no entran en `bugs.md`. No se prepara
 release: siguen cambios de engine aprobados y pendientes y falta el periodo sin
 reportes nuevos.
+
+## Ciclo 154 — AIDE: modelos reales de Copilot (2026-12-04)
+
+**Origen.** Dos reportes del propietario desde la aplicación: #71 y #77 (el
+segundo duplica el primero). AIDE no procesaba ninguna consulta porque el SDK
+de Copilot respondía `JSON-RPC Error -32603: Execution failed: Model "gpt-5.4"
+is not available`.
+
+**Hallazgos.**
+
+- **R-6f2a9d17.** `DEFAULT_MODEL` era `gpt-5.4`, un nombre que el SDK no
+  conoce; además se guardaba en `aide_model` al editar credenciales, así que el
+  error volvía tras cada ajuste. Ahora el predeterminado es `gpt-4.1`, el
+  marcador antiguo se lee como vacío sólo para Copilot (un endpoint OpenAI
+  propio conserva su modelo) y, antes de abrir la sesión, se consulta
+  `list_models()`. Si el modelo configurado no está en la lista se usa uno
+  publicado; si la versión del SDK no lista modelos, se reintenta con
+  `gpt-4.1`/`gpt-5`/`claude-sonnet-4.5` únicamente cuando el error es del
+  modelo. Si ninguno sirve, la barra de estado explica los disponibles y dónde
+  cambiarlo (`aide.model_unavailable` y `aide.model_unavailable_hint`, en los
+  14 catálogos).
+- **#76 y #78.** Eran preguntas de estado, no bugs: se respondieron con la cola
+  viva (`bugs.md`/`CONFIRM.MD`) y se cerraron. «GlassCube» sigue como Q-007
+  aprobado y pendiente, y la migración a Leviathan como Q-042.
+
+**Cierre.** Suite completa (1947 pasan, 1 omitida, 64 subtests) y `pyflakes`
+limpios. R-6f2a9d17 se archiva en `docs/bugs_resueltos.md`, queda en
+observación en `docs/bugs_en_observacion.md` hasta la confirmación en Windows,
+y sale de `bugs.md`. No se prepara release: siguen cambios de engine aprobados
+y pendientes, R-7e3a1b95 bloqueado y falta el periodo sin reportes nuevos.
