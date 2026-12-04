@@ -261,3 +261,14 @@ Las skills viven en `.agents/skills/` y se cargan automáticamente:
 
 Úsalas antes de crear, editar, compilar, probar, depurar, publicar o mantener el
 repositorio.
+
+## Automatización de issues
+
+- La app crea issues con `app-report`; la GitHub App `openhands-ai` entrega
+  `issues` e `issue_comment`.
+- No uses plugins locales en `/tmp` para automatizaciones: el directorio es
+  efímero y el run falla con `Local plugin path does not exist`.
+- Usa `automation/issues-bot/PROMPT.md` y
+  `scripts/setup_issues_automation.py` para crear un prompt preset permanente.
+- Verifica los runs con `python scripts/setup_issues_automation.py runs <id>`.
+  Si el error es `401`, renueva `OPENHANDS_API_KEY`.

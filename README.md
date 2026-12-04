@@ -327,6 +327,28 @@ incluye comandos y rutas reales del repositorio.
 | `cli` | Crear, compilar, inspeccionar y operar sin GUI. |
 | `repo-maintenance` | `bugs.md`, `CHANGELOG.md`, `CONFIRM.MD` y ciclo pull/push/revisión. |
 
+## Automatización de issues
+
+La app crea issues con la etiqueta `app-report` y la GitHub App `openhands-ai`
+entrega los eventos `issues` e `issue_comment`. Si un bot no reacciona, revisa
+la automatización antes de tocar la app:
+
+```bash
+python scripts/setup_issues_automation.py list
+python scripts/setup_issues_automation.py show <id>
+python scripts/setup_issues_automation.py runs <id>
+```
+
+Para reemplazar una automatización que apunta a un plugin local en `/tmp`:
+
+```bash
+export OPENHANDS_API_KEY="..."
+python scripts/setup_issues_automation.py replace ac8c88e1-3da9-46a3-b0ed-06eb1338547c --yes
+```
+
+El reemplazo es un prompt preset permanente, sin plugins locales. Detalle:
+[`automation/issues-bot/README.md`](automation/issues-bot/README.md).
+
 ## Solución de problemas
 
 | Síntoma | Solución |

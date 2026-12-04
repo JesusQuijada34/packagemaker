@@ -1,3 +1,13 @@
+## 2026-12-04 — bot de issues: reemplazo de plugin local por prompt preset
+
+- Diagnóstico: la app y la GitHub App `openhands-ai` entregan los issues; la
+  automatización `ac8c88e1-3da9-46a3-b0ed-06eb1338547c` fallaba con
+  `Local plugin path does not exist` porque usaba un plugin en `/tmp`.
+- Nuevo `automation/issues-bot/PROMPT.md` y
+  `scripts/setup_issues_automation.py` para crear un prompt preset permanente y
+  desactivar la automatización rota.
+- Comentarios de diagnóstico publicados en #76 y #77.
+
 ## 2026-12-04 — Limpieza de interfaz, updater y ayuda (ciclo 153)
 
 Cambios de interfaz y mantenimiento pedidos por el propietario. No cambia el
