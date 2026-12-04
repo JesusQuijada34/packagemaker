@@ -108,7 +108,6 @@
     "touch_mode_hint": "Deslize com dois dedos para mudar de secao.",
     "live_mode": "Modo em direto",
     "live_mode_hint": "Mostra o passo atual ao criar ou compilar e verifica o GitHub regularmente.",
-    "confirm": "Confirmar",
     "section_general_hint": "Pastas de trabalho e traducao automatica",
     "section_language_hint": "Idioma da interface",
     "section_appearance_hint": "Densidade, acento lateral e opacidade",

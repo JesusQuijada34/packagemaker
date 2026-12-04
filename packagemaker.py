@@ -3336,18 +3336,13 @@ class PackageTodoGUI(QMainWindow):
             f"{ARROW_BACK}  {tr('config.title')}", "secondary"
         )
         self.config_back_btn.setVisible(False)
-        self.config_confirm_btn = make_action_button(tr("config.confirm"), "primary")
-        self.config_confirm_btn.setVisible(False)
         self.config_action_bar, self.config_bar_title = install_page_action_bar(
-            outer, tr("sidebar.config"), buttons=(self.config_confirm_btn,)
+            outer, tr("sidebar.config"), buttons=()
         )
         self.config_action_bar.layout().insertWidget(0, self.config_back_btn)
         # El botón de retroceso no llega por ``buttons=``: se registra a mano
         # para que el cambio de tema también repinte su QSS y su hover.
-        self.config_action_bar._pm_action_buttons = (
-            self.config_back_btn,
-            self.config_confirm_btn,
-        )
+        self.config_action_bar._pm_action_buttons = (self.config_back_btn,)
 
         store = get_pm_data()
         user = {k: store.get_user(k) for k in (
@@ -3373,7 +3368,6 @@ class PackageTodoGUI(QMainWindow):
         self.settings_panel.selfUpdateRequested.connect(self._on_self_update_requested)
         self.settings_panel.aideSettingsChanged.connect(self._on_aide_settings_changed)
         self.config_back_btn.clicked.connect(self.settings_panel.go_back)
-        self.config_confirm_btn.clicked.connect(self.settings_panel.confirm_and_go_back)
         outer.addWidget(self.settings_panel, 1)
 
         widgets = self.settings_panel.widgets
@@ -3767,13 +3761,11 @@ class PackageTodoGUI(QMainWindow):
         if panel is not None:
             panel.retranslate()
 
-    def _on_config_navigation(self, title: str, depth: int, confirm_text: str) -> None:
+    def _on_config_navigation(self, title: str, depth: int) -> None:
         """Refleja la navegación del panel en la única barra de la página."""
         self.config_bar_title.setText(title or tr("sidebar.config"))
         self.config_back_btn.setText(f"{ARROW_BACK}  {tr('config.title')}")
         self.config_back_btn.setVisible(depth > 0)
-        self.config_confirm_btn.setText(confirm_text or tr("config.confirm"))
-        self.config_confirm_btn.setVisible(depth > 0 and bool(confirm_text))
 
     def _browse_config_dir(self):
         folder = QFileDialog.getExistingDirectory(

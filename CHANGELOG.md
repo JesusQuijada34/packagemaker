@@ -10,6 +10,12 @@ formato `.iflapp` ni el método de compilación.
   la vez. El estado muestra «Comprobando actualizaciones…» (clave
   `updates.checking`, en los 14 idiomas) y todo se libera al llegar el
   resultado. Pruebas: `tests/test_patch_check_progress.py` (3 casos).
+- **Botón «Confirmar» eliminado de Configuración.** Cada control ya se guarda
+  y se aplica al instante por el autosave del panel, así que el botón no
+  añadía nada y confundía. Se quitan el botón, `confirm_and_go_back`, el tercer
+  argumento de `navigationChanged` y la clave `config.confirm` (14 idiomas).
+  Pruebas: `tests/test_settings_navigation_bar.py` actualizado, con un caso
+  nuevo que comprueba que el cambio se aplica sin confirmar.
 - **Modos de compilado en desuso eliminados.** Se quitan «Portable» y «Lite
   (archivo único)» de la pestaña de compilación y de la TUI: el parámetro
   `build_mode` nunca cambiaba el resultado del empaquetado. Se eliminan también

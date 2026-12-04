@@ -108,7 +108,6 @@
     "touch_mode_hint": "두 손가락으로 밀어 섹션을 전환합니다.",
     "live_mode": "라이브 모드",
     "live_mode_hint": "만들기 또는 빌드 중 현재 단계를 표시하고 GitHub를 자주 확인합니다.",
-    "confirm": "확인",
     "section_general_hint": "작업 폴더 및 자동 번역",
     "section_language_hint": "인터페이스 언어",
     "section_appearance_hint": "밀도, 측면 강조 및 불투명도",

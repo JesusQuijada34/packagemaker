@@ -118,10 +118,10 @@ def open_local_path(path) -> None:
 class SettingsPanel(QWidget):
     """Configuración completa: tarjetas raíz y detalles.
 
-    La navegación se comunica al anfitrión con ``navigationChanged`` (título,
-    profundidad y texto de confirmación) para que la página coloque la flecha
-    de retroceso y el botón de confirmar en **su** barra de acciones: el panel
-    no dibuja una segunda barra.
+    La navegación se comunica al anfitrión con ``navigationChanged`` (título y
+    profundidad) para que la página coloque la flecha de retroceso en **su**
+    barra de acciones: el panel no dibuja una segunda barra. No hay botón de
+    «Confirmar»: todos los controles se guardan y se aplican al instante.
     """
 
     settingsChanged = pyqtSignal()
@@ -132,7 +132,7 @@ class SettingsPanel(QWidget):
     languageChanged = pyqtSignal(str)
     fontChosen = pyqtSignal(str)
     networkModeChanged = pyqtSignal(str)
-    navigationChanged = pyqtSignal(str, int, str)
+    navigationChanged = pyqtSignal(str, int)
     # La página AIDE comparte estos ajustes con esta tarjeta (Q-029): avisa
     # para que refresque sus campos sin reiniciar.
     aideSettingsChanged = pyqtSignal()
@@ -983,10 +983,6 @@ class SettingsPanel(QWidget):
         self._current_key = None
         self.navigator.pop()
 
-    def confirm_and_go_back(self) -> None:
-        self._emit_changed()
-        self.go_back()
-
     def _on_depth_changed(self, depth: int) -> None:
         if depth == 0:
             for card in self._cards.values():
@@ -1003,12 +999,9 @@ class SettingsPanel(QWidget):
         if depth is None:
             depth = self.navigator.depth()
         title = tr("config.title")
-        confirm = ""
         if depth > 0:
             title = self._titles.get(self._current_key, "") or title
-            if self._current_key in self._multi_details:
-                confirm = tr("config.confirm")
-        self.navigationChanged.emit(title, depth, confirm)
+        self.navigationChanged.emit(title, depth)
 
     def _on_language_chosen(self, code: str) -> None:
         """Selección única: marca, aplica y vuelve sola."""

@@ -20,7 +20,7 @@ if str(ROOT) not in sys.path:
 
 pytest.importorskip("PyQt6.QtWidgets")
 
-from PyQt6.QtWidgets import QApplication, QPushButton, QWidget  # noqa: E402
+from PyQt6.QtWidgets import QApplication, QWidget  # noqa: E402
 
 import lib.i18n as i18n  # noqa: E402
 from lib import pm_data  # noqa: E402
@@ -91,24 +91,22 @@ def test_settings_page_has_a_single_action_bar(window):
 def test_root_bar_shows_only_the_page_title(window):
     assert window.config_bar_title.text() == i18n.tr("sidebar.config")
     assert window.config_back_btn.isHidden()
-    assert window.config_confirm_btn.isHidden()
 
 
-def test_detail_sets_title_back_and_confirm(window):
+def test_detail_sets_title_and_back(window):
     panel = window.settings_panel
     panel._open("privacy")
     assert window.config_bar_title.text() == i18n.tr("config.section_privacy")
     assert not window.config_back_btn.isHidden()
     assert i18n.tr("config.title") in window.config_back_btn.text()
-    assert not window.config_confirm_btn.isHidden()
-    assert window.config_confirm_btn.text() == i18n.tr("config.confirm")
+    # Los ajustes se aplican al instante: no existe botón «Confirmar».
+    assert not hasattr(window, "config_confirm_btn")
 
 
-def test_single_choice_detail_has_no_confirm_button(window):
+def test_single_choice_detail_sets_the_title(window):
     panel = window.settings_panel
     panel._open("language")
     assert window.config_bar_title.text() == i18n.tr("config.section_language")
-    assert window.config_confirm_btn.isHidden()
 
 
 def test_going_back_restores_the_root_bar(window):
@@ -119,7 +117,6 @@ def test_going_back_restores_the_root_bar(window):
     _pump(QApplication.instance())
     assert window.config_bar_title.text() == i18n.tr("config.title")
     assert window.config_back_btn.isHidden()
-    assert window.config_confirm_btn.isHidden()
     assert panel.navigator.depth() == 0
 
 
@@ -146,15 +143,15 @@ def test_back_button_keeps_its_name_after_retranslate(window):
     assert text.strip("\u2039 ").strip() == i18n.tr("config.title")
 
 
-def test_navigation_signal_reports_title_depth_and_confirm(window):
+def test_navigation_signal_reports_title_and_depth(window):
     panel = window.settings_panel
     seen = []
-    panel.navigationChanged.connect(lambda t, d, c: seen.append((t, d, c)))
+    panel.navigationChanged.connect(lambda t, d: seen.append((t, d)))
     panel._open("privacy")
-    assert seen[-1] == (i18n.tr("config.section_privacy"), 1, i18n.tr("config.confirm"))
+    assert seen[-1] == (i18n.tr("config.section_privacy"), 1)
     _pump(QApplication.instance())
     panel.go_back()
-    assert seen[-1] == (i18n.tr("config.title"), 0, "")
+    assert seen[-1] == (i18n.tr("config.title"), 0)
 
 
 def test_language_change_retranslates_bar_and_cards(window):
@@ -188,18 +185,17 @@ def test_back_click_is_ignored_while_animating(window):
     assert window.config_bar_title.text() == i18n.tr("config.title")
 
 
-def test_confirm_button_returns_to_the_root(window):
+def test_edits_apply_live_without_a_confirm_step(window):
     panel = window.settings_panel
     panel._open("general")
     _pump(QApplication.instance())
-    window.config_confirm_btn.click()
-    _pump(QApplication.instance())
-    assert panel.navigator.depth() == 0
-    assert isinstance(window.config_confirm_btn, QPushButton)
-    assert window.config_confirm_btn.isHidden()
+    fired = []
+    panel.settingsChanged.connect(lambda: fired.append(1))
+    panel.flush_autosave()
+    panel._schedule_save()
+    panel.flush_autosave()
+    assert fired, "el autosave debe emitir el cambio sin pulsar Confirmar"
 
-
-# --- Tarjeta «Red» (Q-019) -------------------------------------------------
 def test_network_card_offers_both_modes(window):
     panel = window.settings_panel
     assert set(panel._network_rows) == {"unrestricted", "metered"}

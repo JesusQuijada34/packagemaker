@@ -108,7 +108,6 @@
     "touch_mode_hint": "اسحب بإصبعين للتبديل بين الأقسام.",
     "live_mode": "الوضع المباشر",
     "live_mode_hint": "يعرض الخطوة الحالية أثناء الإنشاء أو البناء ويتحقق من GitHub بانتظام.",
-    "confirm": "تأكيد",
     "section_general_hint": "مجلدات العمل والترجمة التلقائية",
     "section_language_hint": "لغة الواجهة",
     "section_appearance_hint": "الكثافة ولون التمييز الجانبي والعتامة",

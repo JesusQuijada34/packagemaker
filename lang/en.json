@@ -108,7 +108,6 @@
     "touch_mode_hint": "Swipe to switch sections.",
     "live_mode": "Live mode",
     "live_mode_hint": "Show the current step while creating or building and check GitHub frequently.",
-    "confirm": "Confirm",
     "section_general_hint": "Working paths and automatic translation",
     "section_language_hint": "Interface language",
     "section_appearance_hint": "Density, side accent and opacity",

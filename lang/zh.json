@@ -108,7 +108,6 @@
     "touch_mode_hint": "用双指滑动切换分区。",
     "live_mode": "实时模式",
     "live_mode_hint": "在创建或构建时显示当前步骤，并经常检查 GitHub。",
-    "confirm": "确认",
     "section_general_hint": "工作路径与自动翻译",
     "section_language_hint": "界面语言",
     "section_appearance_hint": "密度、侧边强调与不透明度",

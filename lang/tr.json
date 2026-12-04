@@ -108,7 +108,6 @@
     "touch_mode_hint": "Bolumu degistirmek icin iki parmakla kaydirin.",
     "live_mode": "Canlı mod",
     "live_mode_hint": "Oluşturma veya derleme sırasında geçerli adımı gösterir ve GitHub'ı sık sık kontrol eder.",
-    "confirm": "Onayla",
     "section_general_hint": "Calisma klasorleri ve otomatik ceviri",
     "section_language_hint": "Arayuz dili",
     "section_appearance_hint": "Yogunluk, yan vurgu ve opaklik",
