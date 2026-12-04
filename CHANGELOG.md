@@ -12,6 +12,19 @@ el método de compilación.
   `tests/test_settings_fonts_and_notifications.py` (32 pasan, 1 omitida).
 - **Verificación.** `py_compile` y `pyflakes` limpios en los archivos modificados.
 
+- **R-4c8e2d17 — Reportes automáticos de arranque durante el splash (issue #72;
+  relacionados #65, #74 y #75).** `StartupLag` ya no reporta como tirón una
+  fase lenta anterior a `compuerta` cuando la interfaz quedó lista antes de la
+  espera mínima del splash. La compuerta, el desvanecido y la espera extra se
+  mantienen como fases visibles. Pruebas: `tests/test_startup_timing.py`,
+  `tests/test_startup_phase_labels.py` y `tests/test_startup_i18n_performance.py`
+  (48 pasan).
+
+> Nota de verificación: en la selección adicional de reportes, el test
+> preexistente `test_enabled_report_is_sanitized` espera literalmente
+> `<path>`, pero la implementación actual sanea esa ruta como `~/packagemaker`;
+> este commit no modifica ese contrato ajeno al arreglo de StartupLag.
+
 ## 2026-12-03 — AIDE, tarjeta de notificaciones y envío de reportes (ciclo 151)
 
 Corrección de los issues #67 y #69 y mejora del issue #68. No cambia el motor,

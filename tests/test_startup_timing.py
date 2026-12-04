@@ -217,6 +217,13 @@ class TestStartupLagReport:
         timeline = self._timeline([("estilos", 0.05), ("ventana", 0.4)])
         assert startup_lag_report(timeline, minimum=5.0, ready=0.45) is None
 
+    def test_slow_hidden_phases_are_masked_by_the_splash(self):
+        """Issue #72: una fase lenta cubierta por el pacing no es visible."""
+        timeline = self._timeline(
+            [("ventana", 1.9), ("ventana_pagina_inicial", 1.0), ("compuerta", 0.2)]
+        )
+        assert startup_lag_report(timeline, minimum=5.0, ready=3.1) is None
+
     def test_slow_phase_is_reported(self):
         timeline = self._timeline([("ventana", 1.4)])
         entry = startup_lag_report(timeline, minimum=5.0, ready=1.4)

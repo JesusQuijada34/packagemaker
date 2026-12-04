@@ -268,7 +268,26 @@ def startup_lag_report(
 
     expected = minimum_splash_seconds() if minimum is None else float(minimum)
     measured = timeline.total() if ready is None else max(0.0, float(ready))
-    lags = timeline.lags(threshold)
+    measured_lags = timeline.lags(threshold)
+    # El trabajo anterior a ``compuerta`` queda completamente cubierto por el
+    # splash si la interfaz estuvo lista antes de su espera mínima. Reportarlo
+    # como «tirón» genera falsos positivos (issues #72, #74 y #75): el usuario
+    # no vio esa fase. Se conservan la compuerta, el desvanecido y la espera
+    # extra, que sí pueden retrasar u ocultar la interfaz.
+    if measured < expected:
+        phase_names = [phase.name for phase in timeline.phases]
+        try:
+            visible_from = phase_names.index("compuerta") + 1
+        except ValueError:
+            visible_from = 0
+        lags = [
+            phase
+            for index, phase in enumerate(timeline.phases)
+            if phase in measured_lags
+            and (index >= visible_from or phase.name == "espera_extra")
+        ]
+    else:
+        lags = measured_lags
     overdue = measured > expected
     if not lags and not overdue:
         return None
