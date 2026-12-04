@@ -38,7 +38,22 @@ SETTING_ENDPOINT = "aide_endpoint"
 SETTING_API_KEY = "aide_api_key"
 SETTING_SEND_CONTEXT = "aide_send_context"
 
-DEFAULT_MODEL = "gpt-5.4"
+DEFAULT_MODEL = "gpt-4.1"
+
+#: El nombre que la app usaba antes de conocer los modelos reales del SDK.
+#: Algunos equipos lo guardaron en ``aide_model``; se trata como vacío para no
+#: volver a enviarlo (issues #71 y #77).
+LEGACY_MODELS = frozenset({"gpt-5.4"})
+
+#: Modelos que el SDK de Copilot publica habitualmente, por si la versión
+#: instalada no ofrece ``list_models()``.
+FALLBACK_MODELS = ("gpt-4.1", "gpt-5", "claude-sonnet-4.5")
+
+
+def normalize_model(model: object) -> str:
+    """Descarta el marcador antiguo y devuelve un nombre de modelo usable."""
+    name = str(model or "").strip()
+    return DEFAULT_MODEL if not name or name in LEGACY_MODELS else name
 
 
 @dataclass
@@ -65,6 +80,10 @@ class Answer:
     provider: str = ""
     model: str = ""
     raw: Dict = field(default_factory=dict)
+    #: Clave i18n para el fallo, cuando el backend sabe cómo explicarlo mejor
+    #: que volcando el error crudo del proveedor.
+    error_key: str = ""
+    error_params: Dict[str, str] = field(default_factory=dict)
 
 
 def _store():
@@ -76,9 +95,13 @@ def _store():
 def get_settings() -> Dict[str, object]:
     try:
         store = _store()
+        provider = str(store.get_user(SETTING_PROVIDER, "copilot") or "copilot")
+        model = str(store.get_user(SETTING_MODEL, DEFAULT_MODEL) or DEFAULT_MODEL)
+        if provider != "openai":
+            model = normalize_model(model)
         return {
-            "provider": str(store.get_user(SETTING_PROVIDER, "copilot") or "copilot"),
-            "model": str(store.get_user(SETTING_MODEL, DEFAULT_MODEL) or DEFAULT_MODEL),
+            "provider": provider,
+            "model": model,
             "endpoint": str(store.get_user(SETTING_ENDPOINT, "") or "").strip(),
             "api_key": str(store.get_user(SETTING_API_KEY, "") or ""),
             "send_context": bool(store.get_user(SETTING_SEND_CONTEXT, False)),
@@ -320,35 +343,132 @@ def _new_copilot_client(client_class):
     raise last_error
 
 
+class ModelUnavailableError(RuntimeError):
+    """Ningún modelo del SDK pudo abrir sesión (issue #77)."""
+
+    def __init__(self, model: str, available: Sequence[str] = ()):
+        self.model = model
+        self.available = tuple(available)
+        super().__init__(f'Model "{model}" is not available')
+
+
+def _model_name(entry: object) -> str:
+    """Extrae el identificador de un modelo listado por el SDK."""
+    if isinstance(entry, str):
+        return entry.strip()
+    if isinstance(entry, dict):
+        for key in ("id", "name", "model"):
+            value = entry.get(key)
+            if value:
+                return str(value).strip()
+        return ""
+    for attr in ("id", "name", "model"):
+        value = getattr(entry, attr, "")
+        if value:
+            return str(value).strip()
+    return ""
+
+
+async def _available_models(client) -> list:
+    """Lista los modelos que el SDK ofrece; vacío si no puede saberlo."""
+    lister = getattr(client, "list_models", None)
+    if not callable(lister):
+        return []
+    try:
+        result = lister()
+        if hasattr(result, "__await__"):
+            result = await result
+        if isinstance(result, dict):
+            result = result.get("models") or result.get("data") or ()
+    except Exception:
+        return []
+    names = []
+    try:
+        entries = list(result or ())
+    except TypeError:
+        return []
+    for entry in entries:
+        name = _model_name(entry)
+        if name and name not in names:
+            names.append(name)
+    return names
+
+
+def _is_model_unavailable(exc: BaseException) -> bool:
+    text = str(exc).lower()
+    return "model" in text and any(
+        marker in text
+        for marker in ("not available", "unavailable", "not found", "not supported")
+    )
+
+
+async def _create_copilot_session(client, requested: str):
+    """Abre sesión con un modelo que el SDK acepte.
+
+    Si el modelo configurado no está en la lista del SDK se usa el primero
+    disponible; si la lista no existe, se reintenta con ``FALLBACK_MODELS``.
+    """
+    available = await _available_models(client)
+    candidates: list = []
+    if not available or requested in available:
+        candidates.append(requested)
+    candidates.extend(name for name in available if name not in candidates)
+    candidates.extend(name for name in FALLBACK_MODELS if name not in candidates)
+
+    last_error: Optional[BaseException] = None
+    for model in candidates:
+        try:
+            return await client.create_session(model=model), model
+        except Exception as exc:
+            if not _is_model_unavailable(exc):
+                raise
+            last_error = exc
+    raise ModelUnavailableError(requested, available) from last_error
+
+
 def _ask_copilot(
     prompt: str, settings: Dict[str, object], *, timeout: float
 ) -> Answer:
     """Ejecuta el SDK oficial. Devuelve el error tal cual si falla."""
-    model = str(settings.get("model") or DEFAULT_MODEL)
+    requested = normalize_model(settings.get("model"))
     try:
         import asyncio
 
         from copilot import CopilotClient
     except Exception as exc:
-        return Answer(False, error=str(exc), provider="copilot", model=model)
+        return Answer(False, error=str(exc), provider="copilot", model=requested)
 
-    async def _run() -> str:
+    async def _run() -> tuple:
         client = _new_copilot_client(CopilotClient)
         await client.start()
         try:
-            session = await client.create_session(model=model)
+            session, model = await _create_copilot_session(client, requested)
             response = await asyncio.wait_for(
                 session.send_and_wait(prompt), timeout=timeout
             )
             data = getattr(response, "data", None)
-            return str(getattr(data, "content", "") or "")
+            return str(getattr(data, "content", "") or ""), model
         finally:
             await client.stop()
 
     try:
-        text = asyncio.run(_run())
+        text, model = asyncio.run(_run())
+    except ModelUnavailableError as exc:
+        params = {"model": exc.model}
+        key = "aide.model_unavailable_hint"
+        if exc.available:
+            key = "aide.model_unavailable"
+            params["models"] = ", ".join(exc.available)
+        return Answer(
+            False,
+            error=str(exc),
+            provider="copilot",
+            model=exc.model,
+            error_key=key,
+            error_params=params,
+        )
     except Exception as exc:
-        return Answer(False, error=str(exc), provider="copilot", model=model)
+        return Answer(False, error=str(exc), provider="copilot", model=requested)
     if not text:
         return Answer(
             False, error="Copilot devolvió una respuesta vacía", provider="copilot", model=model

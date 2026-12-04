@@ -4,10 +4,11 @@
 corrección vive en `CHANGELOG.md` y en el issue correspondiente. Este archivo
 es histórico: no se lee en los ciclos de mantenimiento.
 
-**258 entradas resueltas.**
+**259 entradas resueltas.**
 
 | ID | Título | Usuario | Fecha | Prioridad | Commit |
 |---|---|---|---|---|---|
+| R-6f2a9d17 | AIDE enviaba el modelo `gpt-5.4`, que Copilot no conoce (`JSON-RPC Error -32603`); ahora elige un modelo real del SDK, descarta el marcador antiguo y, si ninguno sirve, explica cuáles hay y dónde cambiarlo (issues #71 y #77) | JesusQuijada34 (issues #71 y #77, reportes desde la aplicación) | 2026-12-04 | Alta. | ciclo 154. |
 | R-8a2e5b41 | El envío de reportes no mostraba progreso y usaba texto temporal: ahora corre en un hilo, enciende la barra de actividad, deshabilita los controles que podrían interrumpirlo y anuncia el resultado con una notificación (issue #68) | JesusQuijada34 (issue #68, reporte desde la aplicación) | 2026-12-03 | Media. | ciclo 151. |
 | R-7c1d4e28 | La notificación mostraba un recuadro borroso enorme con la capa blanca en el centro: el desenfoque de Windows se aplicaba a toda la ventana, márgenes de la sombra incluidos (issue #67) | JesusQuijada34 (issue #67, reporte desde la aplicación) | 2026-12-03 | Media. | ciclo 151. |
 | R-3f7a2c95 | AIDE no respondía con «mode must be 'coding-agent' or 'empty'»: el reintento usaba `mode="copilot-cli"`, un valor que el SDK rechaza (issue #69) | JesusQuijada34 (issue #69, reporte desde la aplicación) | 2026-12-03 | Media. | ciclo 151. |

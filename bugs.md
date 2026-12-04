@@ -1,6 +1,6 @@
 # Cola de bugs y reportes — Influent Package Maker
 
-Última actualización: 2026-12-03 (ciclo 151: se corrigieron y publicaron los issues #69 —AIDE reintentaba con un `mode` que el SDK rechaza—, #67 —el desenfoque de Windows pintaba un recuadro borroso mayor que la tarjeta de notificación— y #68 —el envío de reportes no mostraba progreso, no bloqueaba los controles y usaba texto temporal en vez de notificaciones—; los tres se archivan en `docs/bugs_resueltos.md` y no entran en la cola. El reporte `StartupLag` #66 se trió como variación de carga del mismo equipo (ventana 1.74 s frente a 4.06 s del #65) y se cerró; el seguimiento sigue en #65. Ciclo 150: se verificaron con sus pruebas y se cerraron los issues #55, #59 y #36; los reportes automáticos `StartupLag` #62/#64/#65 se diagnosticaron como carga del equipo sobre el commit `149512a` —la misma compilación varía 6× entre ejecuciones— y el #65 queda como seguimiento; el #63 se separó en una mejora de documentación y el cambio de engine **Q-043**. Ciclo 149: se atendieron los issues #55 —la fuente elegida en Configuración no llegaba a los estilos locales porque `FONT_STACK` se importaba por valor y las hojas de cada widget llevan su propia `font-family`— y #59 —la tarjeta PushBox recortaba el mensaje y el aviso de actualización no servía fuera de un clon de git—; ambos quedaron resueltos, probados y publicados en `main`, se archivan en `docs/bugs_resueltos.md` y no entran en la cola. Ciclo 148: sin cambios en la cola; se atendió
+Última actualización: 2026-12-04 (ciclo 154: se corrigieron los issues #71 y #77 —AIDE enviaba el modelo `gpt-5.4`, que Copilot no conoce; ahora elige un modelo real del SDK, descarta el marcador antiguo y, si ninguno sirve, explica cuáles hay y dónde cambiarlo—; resuelto, probado y publicado, se archiva en `docs/bugs_resueltos.md` y no entra en la cola. Ciclo 151: se corrigieron y publicaron los issues #69 —AIDE reintentaba con un `mode` que el SDK rechaza—, #67 —el desenfoque de Windows pintaba un recuadro borroso mayor que la tarjeta de notificación— y #68 —el envío de reportes no mostraba progreso, no bloqueaba los controles y usaba texto temporal en vez de notificaciones—; los tres se archivan en `docs/bugs_resueltos.md` y no entran en la cola. El reporte `StartupLag` #66 se trió como variación de carga del mismo equipo (ventana 1.74 s frente a 4.06 s del #65) y se cerró; el seguimiento sigue en #65. Ciclo 150: se verificaron con sus pruebas y se cerraron los issues #55, #59 y #36; los reportes automáticos `StartupLag` #62/#64/#65 se diagnosticaron como carga del equipo sobre el commit `149512a` —la misma compilación varía 6× entre ejecuciones— y el #65 queda como seguimiento; el #63 se separó en una mejora de documentación y el cambio de engine **Q-043**. Ciclo 149: se atendieron los issues #55 —la fuente elegida en Configuración no llegaba a los estilos locales porque `FONT_STACK` se importaba por valor y las hojas de cada widget llevan su propia `font-family`— y #59 —la tarjeta PushBox recortaba el mensaje y el aviso de actualización no servía fuera de un clon de git—; ambos quedaron resueltos, probados y publicados en `main`, se archivan en `docs/bugs_resueltos.md` y no entran en la cola. Ciclo 148: sin cambios en la cola; se atendió
 el **issue #60** —el aviso de parches decía «cada 6 h» aunque el modo en vivo
 consulta cada 2 min y los controles de actualizaciones vivían dentro de
 «Notificaciones y avisos»—, se movieron a una tarjeta **Actualizaciones**
@@ -208,23 +208,6 @@ web sigue pendiente.
 - **Solución aplicada:** R-2c7d9f41 (ciclo 116): la cortina vuelve a la primera
   capa mientras se funde. El resto, ninguna todavía (no se toca sin evidencia).
 - **Commit / fecha de resolución:** —
-
-### R-6f2a9d17 — AIDE: el modelo configurado `gpt-5.4` no existe (issue #77)
-
-- **Usuario:** JesusQuijada34 (issue #77, reporte desde la aplicación).
-- **Fecha del reporte:** 2026-12-04
-- **Prioridad:** Alta.
-- **Descripción:** al enviar una solicitud de IA, el proveedor Copilot responde
-  `JSON-RPC Error -32603: Execution failed: Model "gpt-5.4" is not available` y
-  la operación no se procesa. La app debería elegir un modelo compatible o
-  mostrar los modelos disponibles y cómo corregir la configuración.
-- **Pasos para reproducir:** abrir AIDE, configurar el proveedor con el modelo
-  `gpt-5.4`, enviar una solicitud y observar el error JSON-RPC.
-- **Estado:** pendiente; el bot de issues no pudo procesarlo porque la
-  automatización `ac8c88e1…` apunta a un plugin local en `/tmp` que ya no existe.
-- **Solución aplicada:** —
-- **Commit / pull request relacionado:** —
-- **Fecha de resolución:** —
 
 ## Mejoras pendientes
 

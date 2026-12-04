@@ -407,12 +407,15 @@ class AidePage(QWidget):
                 self.transcript.remove_last()
             if self._pending_question:
                 self.prompt_input.setPlainText(self._pending_question)
-            reason = f"aide.state_{answer.error}"
-            translated = tr(reason)
-            if translated != reason:
-                self.status.setText(translated)
+            if answer.error_key:
+                self.status.setText(_t(answer.error_key, **answer.error_params))
             else:
-                self.status.setText(_t("aide.error", error=answer.error))
+                reason = f"aide.state_{answer.error}"
+                translated = tr(reason)
+                if translated != reason:
+                    self.status.setText(translated)
+                else:
+                    self.status.setText(_t("aide.error", error=answer.error))
         self._pending_question = ""
         self._pending_bubble = None
         self._update_send_enabled()

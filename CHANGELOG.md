@@ -1,3 +1,30 @@
+## 2026-12-04 — AIDE: modelos reales de Copilot y error accionable (ciclo 154)
+
+Corrección de los issues **#71** y **#77** (el segundo duplica el primero). No
+cambia el motor, el formato `.iflapp` ni el método de compilación.
+
+- **R-6f2a9d17 — AIDE enviaba el modelo `gpt-5.4`, que Copilot no conoce.**
+  El modelo predeterminado era un marcador inventado y el SDK lo rechazaba con
+  `JSON-RPC Error -32603: Execution failed: Model "gpt-5.4" is not available`,
+  así que ninguna consulta se procesaba. Ahora:
+  - el predeterminado es `gpt-4.1` y el valor antiguo guardado en `aide_model`
+    se lee como vacío; el nombre de un endpoint OpenAI propio se conserva tal
+    cual;
+  - antes de abrir la sesión se consulta `list_models()` y, si el modelo
+    configurado no está en la lista, se usa uno que el SDK publique;
+  - si la versión del SDK no ofrece listado, se reintenta con
+    `gpt-4.1`, `gpt-5` y `claude-sonnet-4.5` **sólo** cuando el error es del
+    modelo (cualquier otro fallo no se reintenta);
+  - si ninguno abre sesión, la barra de estado muestra un mensaje traducido con
+    los modelos disponibles y dónde cambiarlo (`aide.model_unavailable` y
+    `aide.model_unavailable_hint`, en los 14 catálogos).
+  Pruebas: `tests/test_aide_backend.py` (normalización, elección entre modelos,
+  reintentos y catálogos), `tests/test_aide_chat.py` (mensaje en la página) y
+  `tests/test_aide_settings_card.py`.
+- **Verificación.** Suite completa, `py_compile` y `pyflakes` limpios.
+- **Usuario que reportó:** JesusQuijada34 (issues #71 y #77, reportes desde la
+  aplicación). **Commit:** ciclo 154, publicado en `main`.
+
 ## 2026-12-04 — bot de issues: reemplazo de plugin local por prompt preset
 
 - Diagnóstico: la app y la GitHub App `openhands-ai` entregan los issues; la

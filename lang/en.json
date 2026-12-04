@@ -1194,7 +1194,9 @@
     "api_key_saved": "Saved key; type a new one to replace it",
     "new_chat": "New conversation",
     "settings": "Settings",
-    "empty_chat": "Write your first question about the code."
+    "empty_chat": "Write your first question about the code.",
+    "model_unavailable": "The model “{model}” is not available. Valid models: {models}. Choose another in Settings → Model.",
+    "model_unavailable_hint": "The model “{model}” is not available for your account. Choose another valid model in Settings (for example, gpt-4.1)."
   },
   "env": {
     "field": "Field",

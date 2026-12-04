@@ -141,6 +141,25 @@ def test_failed_answer_leaves_the_history_clean(qt_app, isolated_store):
         page.deleteLater()
 
 
+def test_model_failure_explains_how_to_fix_it(qt_app, isolated_store):
+    """R-6f2a9d17: el usuario debe saber qué modelo elegir (issues #71/#77)."""
+    page = _make_page()
+    try:
+        page.prompt_input.setPlainText("hola")
+        page._on_send()
+        answer = _answer(ok=False, error='Model "gpt-5.4" is not available')
+        answer.error_key = "aide.model_unavailable_hint"
+        answer.error_params = {"model": "gpt-5.4"}
+        page._on_answer(answer)
+
+        status = page.status.text()
+        assert "gpt-5.4" in status
+        assert "Ajustes" in status
+        assert "not available" not in status
+    finally:
+        page.deleteLater()
+
+
 def test_clear_starts_a_new_conversation(qt_app, isolated_store):
     page = _make_page()
     try:

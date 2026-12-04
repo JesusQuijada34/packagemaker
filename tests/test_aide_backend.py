@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """AIDE: disponibilidad honesta, saneado del contexto y privacidad."""
 
+import json
 import sys
 import tempfile
 import unittest
@@ -183,6 +184,190 @@ class CopilotClientCompatibilityTest(unittest.TestCase):
 
         with self.assertRaises(ValueError):
             aide_backend._new_copilot_client(Client)
+
+
+class _FakeSession:
+    def __init__(self, text="hola"):
+        self._text = text
+
+    async def send_and_wait(self, _prompt):
+        class Response:
+            data = type("Data", (), {"content": self._text})()
+
+        return Response()
+
+
+class _FakeCopilotClient:
+    """SDK mínimo: sólo lo que usa ``_ask_copilot``."""
+
+    models: tuple = ("gpt-4.1", "claude-sonnet-4.5")
+    list_models_available = True
+
+    def __init__(self):
+        self.created = []
+        self.started = False
+        self.stopped = False
+
+    async def start(self):
+        self.started = True
+
+    async def stop(self):
+        self.stopped = True
+
+    async def list_models(self):
+        return list(self.models)
+
+    async def create_session(self, model):
+        self.created.append(model)
+        if model not in self.models:
+            raise RuntimeError(
+                "JSON-RPC Error -32603: Execution failed: "
+                f'Model "{model}" is not available.'
+            )
+        return _FakeSession()
+
+
+class CopilotModelResolutionTest(unittest.TestCase):
+    """R-6f2a9d17 (issues #71 y #77): «gpt-5.4» no existe en Copilot."""
+
+    def _ask(self, client, model):
+        module = mock.Mock(CopilotClient=lambda: client)
+        with mock.patch.dict(sys.modules, {"copilot": module}):
+            return aide_backend._ask_copilot(
+                "hola",
+                {"provider": "copilot", "model": model},
+                timeout=5,
+            )
+
+    def test_default_model_is_not_the_legacy_placeholder(self):
+        self.assertEqual(aide_backend.DEFAULT_MODEL, "gpt-4.1")
+        self.assertNotEqual(aide_backend.normalize_model("gpt-5.4"), "gpt-5.4")
+
+    def test_blank_or_legacy_model_falls_back_to_the_default(self):
+        self.assertEqual(aide_backend.normalize_model(""), aide_backend.DEFAULT_MODEL)
+        self.assertEqual(
+            aide_backend.normalize_model(" gpt-5.4 "), aide_backend.DEFAULT_MODEL
+        )
+        self.assertEqual(aide_backend.normalize_model("gpt-5"), "gpt-5")
+
+    def test_configured_model_is_kept_when_available(self):
+        client = _FakeCopilotClient()
+        answer = self._ask(client, "claude-sonnet-4.5")
+        self.assertTrue(answer.ok)
+        self.assertEqual(answer.model, "claude-sonnet-4.5")
+        self.assertEqual(client.created, ["claude-sonnet-4.5"])
+
+    def test_missing_model_is_replaced_by_an_available_one(self):
+        client = _FakeCopilotClient()
+        answer = self._ask(client, "modelo-inventado")
+        self.assertTrue(answer.ok)
+        self.assertEqual(answer.model, "gpt-4.1")
+        self.assertEqual(client.created, ["gpt-4.1"])
+
+    def test_legacy_model_is_never_sent_to_the_sdk(self):
+        client = _FakeCopilotClient()
+        answer = self._ask(client, "gpt-5.4")
+        self.assertTrue(answer.ok)
+        self.assertNotIn("gpt-5.4", client.created)
+
+    def test_model_error_is_retried_when_listing_is_unavailable(self):
+        client = _FakeCopilotClient()
+        client.models = ("gpt-5",)
+        client.list_models_available = False
+        client.list_models = None
+        answer = self._ask(client, "modelo-inventado")
+        self.assertTrue(answer.ok)
+        self.assertEqual(answer.model, "gpt-5")
+        self.assertEqual(client.created, ["modelo-inventado", "gpt-4.1", "gpt-5"])
+
+    def test_all_models_failing_reports_the_available_ones(self):
+        client = _FakeCopilotClient()
+        client.models = ()
+        answer = self._ask(client, "modelo-inventado")
+        self.assertFalse(answer.ok)
+        self.assertEqual(answer.error_key, "aide.model_unavailable_hint")
+
+    def test_model_listing_accepts_objects_dicts_and_strings(self):
+        import asyncio
+
+        class Model:
+            def __init__(self, model_id):
+                self.id = model_id
+
+        class Client:
+            async def list_models(self):
+                return {
+                    "models": [
+                        Model("gpt-4.1"),
+                        {"id": "gpt-5"},
+                        "claude-sonnet-4.5",
+                    ]
+                }
+
+        self.assertEqual(
+            asyncio.run(aide_backend._available_models(Client())),
+            ["gpt-4.1", "gpt-5", "claude-sonnet-4.5"],
+        )
+
+    def test_unrelated_errors_are_not_retried(self):
+        class Client(_FakeCopilotClient):
+            async def create_session(self, model):
+                self.created.append(model)
+                raise ValueError("boom")
+
+        client = Client()
+        answer = self._ask(client, "gpt-4.1")
+        self.assertFalse(answer.ok)
+        self.assertIn("boom", answer.error)
+        self.assertEqual(client.created, ["gpt-4.1"])
+
+
+class ModelSettingsTest(unittest.TestCase):
+    class _Store:
+        def __init__(self, values):
+            self.values = values
+
+        def get_user(self, key, default=None):
+            return self.values.get(key, default)
+
+    def _settings(self, **values):
+        with mock.patch.object(
+            aide_backend, "_store", lambda: self._Store(values)
+        ):
+            return aide_backend.get_settings()
+
+    def test_saved_legacy_model_is_read_as_the_default(self):
+        settings = self._settings(aide_provider="copilot", aide_model="gpt-5.4")
+        self.assertEqual(settings["model"], aide_backend.DEFAULT_MODEL)
+
+    def test_custom_openai_model_is_kept(self):
+        settings = self._settings(
+            aide_provider="openai", aide_model="mi-modelo-local"
+        )
+        self.assertEqual(settings["model"], "mi-modelo-local")
+
+
+class ModelErrorCatalogTest(unittest.TestCase):
+    def test_every_language_explains_the_model_failure(self):
+        lang_dir = Path(__file__).resolve().parents[1] / "lang"
+        catalogs = {
+            path.stem: json.loads(path.read_text(encoding="utf-8"))
+            for path in lang_dir.glob("*.json")
+        }
+        self.assertEqual(len(catalogs), 14)
+        english = catalogs["en"]["aide"]
+        for code, catalog in catalogs.items():
+            aide = catalog["aide"]
+            for key in ("model_unavailable", "model_unavailable_hint"):
+                self.assertIn(key, aide, f"{code} no traduce {key}")
+                self.assertIn("{model}", aide[key], f"{code} pierde {{model}}")
+            self.assertIn("{models}", aide["model_unavailable"])
+            if code != "en":
+                self.assertNotEqual(
+                    aide["model_unavailable_hint"],
+                    english["model_unavailable_hint"],
+                    f"{code} deja el mensaje en inglés",
+                )
 
 
 class OpenAITransportTest(unittest.TestCase):

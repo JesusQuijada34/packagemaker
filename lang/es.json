@@ -1194,7 +1194,9 @@
     "api_key_saved": "Clave guardada; escribe otra para cambiarla",
     "new_chat": "Nueva conversación",
     "settings": "Ajustes",
-    "empty_chat": "Escribe tu primera pregunta sobre el código."
+    "empty_chat": "Escribe tu primera pregunta sobre el código.",
+    "model_unavailable": "El modelo «{model}» no está disponible. Modelos válidos: {models}. Elige otro en Ajustes → Modelo.",
+    "model_unavailable_hint": "El modelo «{model}» no está disponible para tu cuenta. Elige otro modelo válido en Ajustes (por ejemplo, gpt-4.1)."
   },
   "env": {
     "field": "Dato",
