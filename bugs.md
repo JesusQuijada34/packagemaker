@@ -209,6 +209,23 @@ web sigue pendiente.
   capa mientras se funde. El resto, ninguna todavía (no se toca sin evidencia).
 - **Commit / fecha de resolución:** —
 
+### R-6f2a9d17 — AIDE: el modelo configurado `gpt-5.4` no existe (issue #77)
+
+- **Usuario:** JesusQuijada34 (issue #77, reporte desde la aplicación).
+- **Fecha del reporte:** 2026-12-04
+- **Prioridad:** Alta.
+- **Descripción:** al enviar una solicitud de IA, el proveedor Copilot responde
+  `JSON-RPC Error -32603: Execution failed: Model "gpt-5.4" is not available` y
+  la operación no se procesa. La app debería elegir un modelo compatible o
+  mostrar los modelos disponibles y cómo corregir la configuración.
+- **Pasos para reproducir:** abrir AIDE, configurar el proveedor con el modelo
+  `gpt-5.4`, enviar una solicitud y observar el error JSON-RPC.
+- **Estado:** pendiente; el bot de issues no pudo procesarlo porque la
+  automatización `ac8c88e1…` apunta a un plugin local en `/tmp` que ya no existe.
+- **Solución aplicada:** —
+- **Commit / pull request relacionado:** —
+- **Fecha de resolución:** —
+
 ## Mejoras pendientes
 
 ### R-9c2e4a71 — Ampliar la ayuda con glosario, índice y tópicos multilingües (issue #63)
