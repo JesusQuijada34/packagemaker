@@ -23,7 +23,7 @@ python scripts/oh_chat.py status          # estado del sandbox y del agente
 python scripts/oh_chat.py read --last 5   # últimas respuestas
 python scripts/oh_chat.py say "continua con la fase 2.3"
 python scripts/oh_chat.py say "revisa los tests" --wait 30
-python scripts/oh_chat.py new "revisa la cola de bugs.md" --repo JesusQuijada34/packagemaker
+python scripts/oh_chat.py new "revisa los issues abiertos" --repo JesusQuijada34/packagemaker
 ```
 
 Necesita `OPENHANDS_API_KEY` en el entorno. La clave de sesión del sandbox la
@@ -34,7 +34,7 @@ pide el script a la API y nunca se imprime.
 ```bash
 python scripts/watch_and_act.py                                  # sólo avisar
 python scripts/watch_and_act.py --run-tests                      # valida cada push
-python scripts/watch_and_act.py --ask "continua con bugs.md"     # delega el trabajo
+python scripts/watch_and_act.py --ask "continua con el siguiente issue"     # delega el trabajo
 ```
 
 Cada commit dispara las acciones una sola vez; el SHA se guarda en

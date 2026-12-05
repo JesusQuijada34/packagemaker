@@ -78,8 +78,8 @@ def test_ask_sends_the_prompt_to_the_resolved_conversation(state_file, monkeypat
         watch_and_act.oh_chat, "send_message", lambda cid, text, run=True: sent.append((cid, text))
     )
 
-    assert watch_and_act.main(["--once", "--ask", "continua con bugs.md"]) == 0
-    assert sent == [("conv-1", "continua con bugs.md")]
+    assert watch_and_act.main(["--once", "--ask", "continua con el siguiente issue"]) == 0
+    assert sent == [("conv-1", "continua con el siguiente issue")]
 
 
 def test_ask_failure_does_not_kill_the_watcher(state_file, monkeypatch, capsys):

@@ -1,4 +1,4 @@
-"""Fase 3 de bugs.md: librería de splash compartida e inyección bootloader.
+"""Fase 3 del plan de splash (issue #94): librería de splash compartida e inyección bootloader.
 
 Ejercita el código real de :mod:`lib.bootloader_injection` (AST) y de
 :mod:`lib.splash_bootloader` (autocontenido), sin mocks.

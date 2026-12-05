@@ -151,7 +151,7 @@ Repo: `https://github.com/JesusQuijada34/packagemaker.git`, rama de trabajo `mai
   stdlib + PyQt6 opcional; nunca importa módulos de PackageMaker). `arm()` lee
   el acento del SO y resuelve el icono del proyecto; `start()`/`finish()` crean
   y desvanecen la ventana. Se **copia** a la `lib/` de los proyectos compilados.
-- `lib/bootloader_injection.py` — inyección AST (Fase 3 de `bugs.md`):
+- `lib/bootloader_injection.py` — inyección AST (Fase 3 del splash, issue #94):
   `inject_source()` inserta la cabecera post-imports y el cierre post-UI-init
   (antes de `app.exec()`/`exec_()` o tras el primer `.show()`), respetando la
   indentación e idempotente por la sentinela `_pm_splash`.
@@ -257,7 +257,7 @@ Las skills viven en `.agents/skills/` y se cargan automáticamente:
 - `i18n` — traducciones.
 - `ui-theme` — tokens, QSS y temas.
 - `cli` — CLI headless.
-- `repo-maintenance` — `bugs.md`, `CHANGELOG.md`, `CONFIRM.MD` y ciclo pull/push/revisión.
+- `repo-maintenance` — issues de GitHub, `CHANGELOG.md` y ciclo pull/push/revisión.
 
 Úsalas antes de crear, editar, compilar, probar, depurar, publicar o mantener el
 repositorio.

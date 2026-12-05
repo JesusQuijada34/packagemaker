@@ -50,7 +50,7 @@ El payload del evento está en el contexto de la conversación. Puede ser
    python -m py_compile $(git ls-files '*.py')
    ```
 7. **Actualiza `CHANGELOG.md`** con ID, usuario, fecha, causa, solución, pruebas
-   y commit. Después purga el bug de `bugs.md` si estaba allí.
+   y commit. La cola vive en los issues: no hay fichero de bugs que purgar.
 8. **Commit y push** a `main`:
    ```bash
    git fetch origin main
@@ -84,8 +84,9 @@ incluidos los de engine**, si cumple todas estas condiciones:
 - No es destructivo: nada de borrado masivo, `force push`, reescritura de
   historial ni dependencias no confiables.
 - Pasa la suite y `pyflakes`.
-- Queda registrado en `CHANGELOG.md` y, si aplica, en `CONFIRM.MD` con
-  `[x] AUTO (owner-proxy)` y el marcador `[auto-owner-proxy]`.
+- Queda registrado en `CHANGELOG.md`. La aprobación se anota como comentario en el
+  issue del cambio de engine con `[x] AUTO (owner-proxy)` y el marcador
+  `[auto-owner-proxy]`; `CONFIRM.MD` ya no existe.
 
 Si alguna restricción dura falla, **no autoapruebes**: comenta el motivo y deja
 el issue abierto para el propietario. No pidas confirmación para lo que cumpla.

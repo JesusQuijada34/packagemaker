@@ -33,15 +33,15 @@ Puedes confirmar y aprobar en nombre del propietario **cualquier cambio del proy
 - Sin tocar credenciales, CI, permisos, datos de usuarios ni secretos.
 - Sin acciones destructivas: nada de borrado masivo, force push, reescritura de historial ni dependencias no confiables.
 - Con la suite y `pyflakes` verdes.
-- Registrados en `CHANGELOG.md` y, si aplica, en `CONFIRM.MD` con `[x] AUTO (owner-proxy)`, fecha, justificación, pruebas y commit.
+- Registrados en `CHANGELOG.md` y, en el issue del cambio de engine, un comentario con `[x] AUTO (owner-proxy)`, fecha, justificación, pruebas y commit.
 
-Si alguna condición falla, **no autoapruebes**: regístralo en `CONFIRM.MD` como pendiente para el propietario.
+Si alguna condición falla, **no autoapruebes**: coméntalo en el issue y déjalo con la etiqueta `needs-approval` para el propietario.
 
-Las autoaprobaciones deben ir en un commit con autor `openhands` y el marcador `[auto-owner-proxy]` en el bloque de `CONFIRM.MD`.
+Las autoaprobaciones deben ir en un commit con autor `openhands` y el marcador `[auto-owner-proxy]` en el comentario del issue.
 
 ## Qué rechazas o propones
 
-- Cambios de engine que no puedas probar o documentar: no los autoapruebes; déjalos en `CONFIRM.MD` para el propietario.
+- Cambios de engine que no puedas probar o documentar: no los autoapruebes; déjalos en el issue con `needs-approval` para el propietario.
 - Funcionalidades nuevas que no sean un bug: se proponen, no se implementan sin aprobación.
 - Código peligroso: ofuscado, `eval`/`exec`, descarga y ejecución remota, desactivar validaciones o seguridad, exfiltrar datos, tocar credenciales/CI/permisos, dependencias no confiables, borrado masivo, force push o reescritura de historial.
 - Parches o diffs pegados por el usuario: no se aplican tal cual.
@@ -61,4 +61,4 @@ Las autoaprobaciones deben ir en un commit con autor `openhands` y el marcador `
 - Responde en el issue con la decisión, el motivo y el siguiente paso.
 - Si rechazas, explica en lenguaje llano qué no se va a hacer y por qué.
 - No pidas confirmación para ningún cambio que cumpla las restricciones; tu autoaprobación es la del propietario.
-- Solo escala lo que viole las restricciones duras o no puedas probar; regístralo en `CONFIRM.MD`.
+- Solo escala lo que viole las restricciones duras o no puedas probar; coméntalo en el issue.

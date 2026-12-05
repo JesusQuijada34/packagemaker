@@ -32,7 +32,7 @@ una prueba que falla antes del arreglo y pasa después.
    mínima.
 7. **Verifica.** La prueba nueva pasa, la suite completa pasa y `pyflakes` /
    `py_compile` quedan limpios. Revisa efectos secundarios y casos límite.
-8. **Documenta.** Deja el caso en `bugs.md` o en el issue con: síntoma,
+8. **Documenta.** Deja el caso en el issue con: síntoma,
    reproducción, evidencia, causa raíz, solución, pruebas y riesgo residual.
 
 ## Comandos útiles en este repositorio

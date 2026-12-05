@@ -325,7 +325,7 @@ incluye comandos y rutas reales del repositorio.
 | `i18n` | Traducir la interfaz y el CLI sin dejar literales. |
 | `ui-theme` | Tokens, QSS, temas claro/oscuro, action bar y capturas. |
 | `cli` | Crear, compilar, inspeccionar y operar sin GUI. |
-| `repo-maintenance` | `bugs.md`, `CHANGELOG.md`, `CONFIRM.MD` y ciclo pull/push/revisión. |
+| `repo-maintenance` | issues de GitHub, `CHANGELOG.md` y ciclo pull/push/revisión. |
 
 ## Automatización de issues
 
@@ -371,7 +371,7 @@ El reemplazo es un prompt preset permanente, sin plugins locales. Detalle:
 - Los QSS se editan en `source/qss/*.qss`, no en el `.py`.
 - Toda acción de shell debe funcionar también en modo headless.
 - Todo cambio funcional lleva prueba y entrada en `CHANGELOG.md`.
-- Los bugs resueltos se archivan en `docs/bugs_resueltos.md` y el detalle vive
+- Los bugs resueltos se archivan en `CHANGELOG.md` y el detalle vive
   en `CHANGELOG.md`.
 
 ## Licencia

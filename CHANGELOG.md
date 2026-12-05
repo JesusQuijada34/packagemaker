@@ -1,3 +1,29 @@
+## 2026-12-05 — La cola de trabajo pasa a los issues de GitHub (ciclo 160)
+
+Cambio de proceso, no de engine. No cambia el formato `.iflapp`, el método de
+compilación ni el comportamiento de la aplicación.
+
+- **Los ficheros de gestión salen del repositorio.** `bugs.md`, `CONFIRM.MD`,
+  `docs/bugs_resueltos.md`, `docs/bugs_en_observacion.md` y
+  `docs/archive/confirm_history.md` ocupaban ~130 KB y duplicaban lo que ya
+  vive en los issues. Toda la cola se migró a GitHub: 24 issues (#86–#109) con
+  etiquetas `bug`, `enhancement`, `engine-change`, `needs-approval`,
+  `approved` y `archive`.
+- **Los cambios de engine se aprueban en su issue.** La marca `[x] SÍ` del
+  propietario y la autoaprobación de `owner-proxy` (`[x] AUTO (owner-proxy)` +
+  `[auto-owner-proxy]`) se anotan como comentario en el issue correspondiente,
+  con la etiqueta `needs-approval` o `approved` como estado visible.
+- **El historial de aprobaciones no se pierde.** Las decisiones de `CONFIRM.MD`
+  quedan archivadas en el issue #109.
+- **Se actualizaron** `automation/issues-bot/PROMPT.md`, las skills
+  `repo-maintenance`, `owner-proxy`, `debugging`, `detective` y
+  `package-lifecycle`, `AGENTS.md`, `README.md` y `scripts/README_TERMINAL.md`
+  para que ninguna instrucción apunte a un fichero que ya no existe.
+- **Pruebas.** Se retiró `tests/test_confirm_channel.py`, que validaba la
+  integridad de `CONFIRM.MD`; el resto de referencias se reescribieron. Suite
+  completa: 1979 pasan, 1 omitida, 64 subtests; `pyflakes` y `py_compile`
+  limpios.
+
 ## 2026-12-05 — AIDE: cancelar la espera en curso (ciclo 159)
 
 Mejora normal derivada del push a `main` del propietario (commit `61e5694`),

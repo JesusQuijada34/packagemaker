@@ -1,25 +1,29 @@
 ---
 name: repo-maintenance
-description: Mantener la cola y la documentación de Package Maker: bugs.md, CHANGELOG.md, CONFIRM.MD, archivos históricos y ciclo pull/push/revisión.
+description: Mantener la cola y la documentación de Package Maker: issues de GitHub, CHANGELOG.md, archivos históricos y ciclo pull/push/revisión.
 ---
 
 # Mantenimiento del repositorio
 
-## Cola activa
+## Cola activa: los issues
 
-- `bugs.md`: solo pendientes. Nada de "Corregido", "Resuelto" ni "En
-  observación".
-- `docs/bugs_resueltos.md`: índice compacto de resueltos. El detalle vive en
-  `CHANGELOG.md` y en el issue.
-- `docs/bugs_en_observacion.md`: casos en observación.
-- `docs/archive/`: bitácora de ciclos e historial completo de `CONFIRM.MD`. No
-  se lee en los ciclos.
+La cola vive **solo** en los issues de GitHub. No hay ficheros de bugs en el
+repositorio: `bugs.md`, `CONFIRM.MD`, `docs/bugs_resueltos.md`,
+`docs/bugs_en_observacion.md` y `docs/archive/confirm_history.md` se retiraron
+para que la gestión ocurra en los issues y los bots trabajen desde ahí.
+
+Etiquetas de la cola:
+
+- `bug`, `enhancement`, `documentation` — tipo de trabajo.
+- `engine-change` — cambia comportamiento fundamental, UI o empaquetado.
+- `needs-approval` — espera la marca `[x] SÍ` del propietario en el issue.
+- `approved` — el propietario ya lo aprobó; puede implementarse.
+- `blocked` — falta información o una dependencia externa.
 
 ## Changelog obligatorio
 
-Antes de purgar un bug de `bugs.md`, debe existir su entrada en
-`CHANGELOG.md` con ID, usuario, fecha, causa, solución, pruebas y commit. Si
-falta, no se purga.
+Antes de cerrar un issue, debe existir su entrada en `CHANGELOG.md` con ID,
+usuario, fecha, causa, solución, pruebas y commit. Si falta, no se cierra.
 
 ## Autoaprobación
 
@@ -32,8 +36,10 @@ del proyecto**, incluidos los de engine, si cumple las restricciones duras:
 - sin acciones destructivas, force push ni reescritura de historial;
 - con suite y `pyflakes` verdes.
 
-Marca `[x] AUTO (owner-proxy)` y firma con `[auto-owner-proxy]`. Si algo viola
-las restricciones, no lo autoapruebes: déjalo en `CONFIRM.MD`.
+La aprobación se anota como comentario en el issue del cambio de engine con
+`[x] AUTO (owner-proxy)` y el marcador `[auto-owner-proxy]`. Si algo viola las
+restricciones, no lo autoapruebes: coméntalo en el issue y déjalo con
+`needs-approval`.
 
 ## Ciclo de publicación
 

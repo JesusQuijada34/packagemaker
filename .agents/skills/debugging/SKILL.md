@@ -20,7 +20,7 @@ description: Resolver problemas de Package Maker con método: reproducir, aislar
 7. **Corrige lo mínimo:** no mezcles refactors ni mejoras con el arreglo.
 8. **Verifica:** suite completa, `pyflakes`, `py_compile` y el caso original.
 9. **Registra:** `CHANGELOG.md` con ID, usuario, fecha, causa, solución, pruebas
-   y commit; después purga `bugs.md`.
+   y commit; la cola vive en los issues, no hay fichero que purgar.
 
 ## Comandos
 

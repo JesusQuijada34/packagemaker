@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Inyección de un *bootloader* de splash en los guiones de un proyecto iflapp.
 
-Fase 3 de ``bugs.md``. Al compilar un proyecto que usa PyQt6 o ``leviathan_ui``,
+Fase 3 del plan de splash (issue #94). Al compilar un proyecto que usa PyQt6 o ``leviathan_ui``,
 PackageMaker debe:
 
 1. **Copiar** :mod:`lib.splash_bootloader` a la carpeta ``lib/`` del proyecto.

@@ -94,6 +94,6 @@ Comprueba cabecera, identidad, firma y que el payload no filtre texto en claro.
 
 ## 6. Cerrar
 
-- Registra el cambio en `CHANGELOG.md` antes de purgar el bug de `bugs.md`.
-- Actualiza `bugs.md` y, si aplica, `CONFIRM.MD`.
+- Registra el cambio en `CHANGELOG.md` antes de cerrar el issue.
+- Comenta el resultado en el issue y ciérralo cuando esté probado y publicado.
 - Commit descriptivo y push a `main`; nunca force push.

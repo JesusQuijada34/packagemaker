@@ -12,7 +12,7 @@ avisar, ejecutar la suite o pedirle a OpenHands que continúe el trabajo.
     python scripts/watch_and_act.py --run-tests
 
     # pedirle a OpenHands que siga con la cola de bugs tras cada push
-    python scripts/watch_and_act.py --ask "continua con la siguiente fase de bugs.md"
+    python scripts/watch_and_act.py --ask "continua con el siguiente issue pendiente"
 
 Las acciones se ejecutan una sola vez por commit: el SHA se guarda en
 ``.openhands/watch_and_act.json`` y sobrevive a reinicios del script.
