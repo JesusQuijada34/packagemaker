@@ -1,3 +1,33 @@
+## 2026-12-05 — Acerca de con desplazamiento y reportes pendientes completos (ciclo 158)
+
+Corrección de los issues **#84** (parte reproducible) y **#83** (punto 1). No
+cambia el motor, el formato `.iflapp` ni el método de compilación.
+
+- **R-4a8e2c73 — El Acerca de recortaba su contenido.** La página montaba todo
+  el contenido directamente en el layout de la pestaña. En una ventana de
+  1366×768 la altura mínima (704 px) superaba la disponible y el layout
+  comprimía las etiquetas: la descripción del motor quedaba en 4 px de alto y
+  no se leía. Ahora la barra de acciones queda fija y el cuerpo vive en un
+  `QScrollArea` transparente con la barra de desplazamiento del sistema de
+  diseño, así que nada se recorta ni al maximizar.
+- **R-7f3b9d15 — «Adjuntar los reportes automáticos pendientes» no los
+  adjuntaba.** La casilla sólo añadía una lista de títulos y tipos, sin la
+  descripción, el traceback ni el entorno, así que el issue llegaba sin nada
+  que diagnosticar. Ahora adjunta `reportes_pendientes.txt` con el contenido
+  completo de cada reporte encolado (máximo 20).
+- **Archivos.** `packagemaker.py`, `lib/report_page.py`,
+  `tests/test_about_page_scroll.py` (nuevo), `tests/test_report_page_ui.py`,
+  `CHANGELOG.md`, `bugs.md`, `docs/bugs_resueltos.md` y
+  `docs/archive/ciclos_mantenimiento.md`.
+- **Verificación.** Pruebas nuevas: el Acerca de tiene un `QScrollArea`, su
+  cuerpo se desplaza en vez de comprimirse, la descripción del motor conserva
+  su altura de línea y la barra de acciones queda fuera del área desplazable;
+  la casilla adjunta título, descripción, traceback y entorno de cada reporte
+  pendiente y no adjunta nada cuando está desmarcada. Suite completa: 1975
+  pasan, 1 omitida, 64 subtests; `pyflakes` y `py_compile` limpios.
+- **Reportado por.** JesusQuijada34 (issues #83 y #84, reportes desde la
+  aplicación).
+
 ## 2026-12-05 — AIDE: historial persistente y estados honestos por mensaje (ciclo 157)
 
 Mejora normal **R-2e7b9a43** (issues #79 y #80). No cambia el motor, el formato

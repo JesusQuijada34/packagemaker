@@ -98,6 +98,46 @@ def test_kind_combo_selects_report_kind(page):
     assert report.kind == "suggestion"
 
 
+def test_pending_reports_are_attached_with_their_content(
+    page, isolated_queue
+):
+    """Issue #83: la casilla adjunta los reportes pendientes completos."""
+    report_queue.enqueue(
+        {
+            "title": "ValueError en el arranque",
+            "description": "Fallo al leer la configuración.",
+            "kind": "crash",
+            "traceback": "Traceback (most recent call last):\nValueError: bad",
+            "environment": {"app_version": "v3.2.7-26.05-20.13", "os": "Windows"},
+            "auto": True,
+        }
+    )
+    page.title_input.setText("Algo falla")
+    page.description_input.setPlainText("Paso X y ocurre Y")
+    page.include_logs.setChecked(True)
+    report = page.build_report()
+    names = [name for name, _ in report.attachments]
+    assert "reportes_pendientes.txt" in names
+    content = dict(report.attachments)["reportes_pendientes.txt"]
+    assert "ValueError en el arranque" in content
+    assert "Fallo al leer la configuración." in content
+    assert "ValueError: bad" in content
+    assert "v3.2.7-26.05-20.13" in content
+
+
+def test_pending_reports_are_not_attached_when_unchecked(
+    page, isolated_queue
+):
+    report_queue.enqueue(
+        {"title": "ValueError", "description": "x", "kind": "crash", "auto": True}
+    )
+    page.title_input.setText("Algo falla")
+    page.description_input.setPlainText("Paso X y ocurre Y")
+    page.include_logs.setChecked(False)
+    report = page.build_report()
+    assert all(name != "reportes_pendientes.txt" for name, _ in report.attachments)
+
+
 def test_send_without_session_does_not_call_api(
     page, notifications, isolated_queue, monkeypatch
 ):

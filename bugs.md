@@ -1,6 +1,6 @@
 # Cola de bugs y reportes — Influent Package Maker
 
-Última actualización: 2026-12-05 (ciclo 157: se completó la mejora normal **R-2e7b9a43** —el historial de AIDE se guarda por usuario en `data/aide_history.json`, se restaura al abrir la página, «Nueva conversación» lo borra y cada mensaje muestra su estado real (enviando/enviado), sin simular una lectura—; probado y publicado, se archiva en `docs/bugs_resueltos.md`. Ciclo 156: se corrigió el issue #81 —AIDE mostraba `Model "gpt-4.1" is not available` con el traceback del SDK porque la disponibilidad del modelo se rechaza al enviar, no al crear la sesión; ahora prueba los modelos candidatos también en el envío, muestra una sola línea de error y el aviso ya no sugiere un modelo concreto; resuelto, probado y publicado, se archiva en `docs/bugs_resueltos.md` y no entra en la cola—; el reporte automático `StartupLag` #82 (ventana 3,04 s en el mismo equipo del #65) se trió como variación de carga y se cerró. Ciclo 155: se corrigieron los issues #79 y #80 —duplicados—; AIDE pedía el modelo «auto», que depende de un servicio de routing que puede no responder, y la interfaz se congelaba al abrir la página y al enviar porque `copilot_available()` importaba el SDK en el hilo de la GUI y el contexto se recorría antes de lanzar el hilo. Resueltos, probados y publicados, se archivan en `docs/bugs_resueltos.md` y no entran en la cola; además las burbujas de AIDE aceptan Markdown, son más anchas (680 px) y la transcripción baja sola al último mensaje. La petición de historial persistente, acuses de lectura y control de la interfaz por JSON se separa: la mejora normal queda como **R-2e7b9a43** y el control por JSON/ids y la redirección a páginas como el cambio de engine **Q-044**. Ciclo 154: se corrigieron los issues #71 y #77 —AIDE enviaba el modelo `gpt-5.4`, que Copilot no conoce; ahora elige un modelo real del SDK, descarta el marcador antiguo y, si ninguno sirve, explica cuáles hay y dónde cambiarlo—; resuelto, probado y publicado, se archiva en `docs/bugs_resueltos.md` y no entra en la cola. Ciclo 151: se corrigieron y publicaron los issues #69 —AIDE reintentaba con un `mode` que el SDK rechaza—, #67 —el desenfoque de Windows pintaba un recuadro borroso mayor que la tarjeta de notificación— y #68 —el envío de reportes no mostraba progreso, no bloqueaba los controles y usaba texto temporal en vez de notificaciones—; los tres se archivan en `docs/bugs_resueltos.md` y no entran en la cola. El reporte `StartupLag` #66 se trió como variación de carga del mismo equipo (ventana 1.74 s frente a 4.06 s del #65) y se cerró; el seguimiento sigue en #65. Ciclo 150: se verificaron con sus pruebas y se cerraron los issues #55, #59 y #36; los reportes automáticos `StartupLag` #62/#64/#65 se diagnosticaron como carga del equipo sobre el commit `149512a` —la misma compilación varía 6× entre ejecuciones— y el #65 queda como seguimiento; el #63 se separó en una mejora de documentación y el cambio de engine **Q-043**. Ciclo 149: se atendieron los issues #55 —la fuente elegida en Configuración no llegaba a los estilos locales porque `FONT_STACK` se importaba por valor y las hojas de cada widget llevan su propia `font-family`— y #59 —la tarjeta PushBox recortaba el mensaje y el aviso de actualización no servía fuera de un clon de git—; ambos quedaron resueltos, probados y publicados en `main`, se archivan en `docs/bugs_resueltos.md` y no entran en la cola. Ciclo 148: sin cambios en la cola; se atendió
+Última actualización: 2026-12-05 (ciclo 158: se corrigieron y publicaron **R-4a8e2c73** —el Acerca de no tenía desplazamiento y el layout comprimía las etiquetas a 4 px, así que la descripción del motor no se veía— y **R-7f3b9d15** —la casilla «Adjuntar los reportes automáticos pendientes» solo añadía títulos y tipos; ahora adjunta descripción, traceback y entorno de hasta 20 reportes—; ambos se archivan en `docs/bugs_resueltos.md`. Del issue #83 se separan las peticiones restantes en las mejoras **R-8f3a1c64** (notificaciones, contador, iconos SVG y QMessageBox iOS), **R-5b7c2e19** (supervisor de reinicio tras un parche o release) y **R-7d4a2b86** (telemetría ante fallos internos), y el cambio de engine **Q-045** (addons como carpetas, YAML ampliado y notificaciones como extensión). Del issue #84 queda **R-6d2a8f31** (arrastre de la ventana maximizada y pausa al maximizar), pendiente de una grabación en Windows porque `restore_for_drag` ya está implementado y probado. El issue #85 queda como **R-9e4b1d72**: el envío ya corre fuera del hilo de la interfaz desde el ciclo 155 (incluido en el commit reportado `5ff3367`), pero faltan el catálogo de modelos, la caché de rechazos y una cancelación visible. Ciclo 157: se completó la mejora normal **R-2e7b9a43** —el historial de AIDE se guarda por usuario en `data/aide_history.json`, se restaura al abrir la página, «Nueva conversación» lo borra y cada mensaje muestra su estado real (enviando/enviado), sin simular una lectura—; probado y publicado, se archiva en `docs/bugs_resueltos.md`. Ciclo 156: se corrigió el issue #81 —AIDE mostraba `Model "gpt-4.1" is not available` con el traceback del SDK porque la disponibilidad del modelo se rechaza al enviar, no al crear la sesión; ahora prueba los modelos candidatos también en el envío, muestra una sola línea de error y el aviso ya no sugiere un modelo concreto; resuelto, probado y publicado, se archiva en `docs/bugs_resueltos.md` y no entra en la cola—; el reporte automático `StartupLag` #82 (ventana 3,04 s en el mismo equipo del #65) se trió como variación de carga y se cerró. Ciclo 157: se completó la mejora normal **R-2e7b9a43** —el historial de AIDE se guarda por usuario en `data/aide_history.json`, se restaura al abrir la página, «Nueva conversación» lo borra y cada mensaje muestra su estado real (enviando/enviado), sin simular una lectura—; probado y publicado, se archiva en `docs/bugs_resueltos.md`. Ciclo 156: se corrigió el issue #81 —AIDE mostraba `Model "gpt-4.1" is not available` con el traceback del SDK porque la disponibilidad del modelo se rechaza al enviar, no al crear la sesión; ahora prueba los modelos candidatos también en el envío, muestra una sola línea de error y el aviso ya no sugiere un modelo concreto; resuelto, probado y publicado, se archiva en `docs/bugs_resueltos.md` y no entra en la cola—; el reporte automático `StartupLag` #82 (ventana 3,04 s en el mismo equipo del #65) se trió como variación de carga y se cerró. Ciclo 155: se corrigieron los issues #79 y #80 —duplicados—; AIDE pedía el modelo «auto», que depende de un servicio de routing que puede no responder, y la interfaz se congelaba al abrir la página y al enviar porque `copilot_available()` importaba el SDK en el hilo de la GUI y el contexto se recorría antes de lanzar el hilo. Resueltos, probados y publicados, se archivan en `docs/bugs_resueltos.md` y no entran en la cola; además las burbujas de AIDE aceptan Markdown, son más anchas (680 px) y la transcripción baja sola al último mensaje. La petición de historial persistente, acuses de lectura y control de la interfaz por JSON se separa: la mejora normal queda como **R-2e7b9a43** y el control por JSON/ids y la redirección a páginas como el cambio de engine **Q-044**. Ciclo 154: se corrigieron los issues #71 y #77 —AIDE enviaba el modelo `gpt-5.4`, que Copilot no conoce; ahora elige un modelo real del SDK, descarta el marcador antiguo y, si ninguno sirve, explica cuáles hay y dónde cambiarlo—; resuelto, probado y publicado, se archiva en `docs/bugs_resueltos.md` y no entra en la cola. Ciclo 151: se corrigieron y publicaron los issues #69 —AIDE reintentaba con un `mode` que el SDK rechaza—, #67 —el desenfoque de Windows pintaba un recuadro borroso mayor que la tarjeta de notificación— y #68 —el envío de reportes no mostraba progreso, no bloqueaba los controles y usaba texto temporal en vez de notificaciones—; los tres se archivan en `docs/bugs_resueltos.md` y no entran en la cola. El reporte `StartupLag` #66 se trió como variación de carga del mismo equipo (ventana 1.74 s frente a 4.06 s del #65) y se cerró; el seguimiento sigue en #65. Ciclo 150: se verificaron con sus pruebas y se cerraron los issues #55, #59 y #36; los reportes automáticos `StartupLag` #62/#64/#65 se diagnosticaron como carga del equipo sobre el commit `149512a` —la misma compilación varía 6× entre ejecuciones— y el #65 queda como seguimiento; el #63 se separó en una mejora de documentación y el cambio de engine **Q-043**. Ciclo 149: se atendieron los issues #55 —la fuente elegida en Configuración no llegaba a los estilos locales porque `FONT_STACK` se importaba por valor y las hojas de cada widget llevan su propia `font-family`— y #59 —la tarjeta PushBox recortaba el mensaje y el aviso de actualización no servía fuera de un clon de git—; ambos quedaron resueltos, probados y publicados en `main`, se archivan en `docs/bugs_resueltos.md` y no entran en la cola. Ciclo 148: sin cambios en la cola; se atendió
 el **issue #60** —el aviso de parches decía «cada 6 h» aunque el modo en vivo
 consulta cada 2 min y los controles de actualizaciones vivían dentro de
 «Notificaciones y avisos»—, se movieron a una tarjeta **Actualizaciones**
@@ -143,15 +143,21 @@ viven en `CONFIRM.MD`, que es la única autoridad para responderlas.
 | R-9c3f5a28 | Cambio de engine — librería de paneles y pestañas (issue #14) | Media | Aprobado Q-028; pendiente de implementación |
 | R-3b7e2d94 | Cambio de engine — addons en `lib/addons/` y DLL (issue #14) | Media | Aprobado Q-031; pendiente de implementación |
 | Q-041 | Cambio de engine — plugin de autoactualización por portal web o git (issue #32) | Media | Vía **git implementada** (ciclo 126, `lib/self_update.py`); falta la vía «portal web» |
+| R-6d2a8f31 | Bug — arrastre de la ventana maximizada y pausa al maximizar/restaurar (issue #84) | Media | Pendiente de una grabación en Windows: `restore_for_drag` ya está implementado y probado |
+| R-9e4b1d72 | Bug — AIDE: catálogo de modelos, rechazos repetidos, errores genéricos y congelación al enviar (issue #85) | Alta | Parcial: el envío ya corre fuera del hilo de la GUI (ciclo 155); faltan catálogo, caché de rechazos, diagnóstico y cancelación |
+| R-8f3a1c64 | Mejora — notificaciones: solapamiento, contador 9+, iconos SVG, animaciones y QMessageBox estilo iOS (issue #83) | Media | Pendiente |
+| R-5b7c2e19 | Mejora — supervisor de reinicio y aplicación por diferencias tras un parche o release (issue #83) | Media | Pendiente |
+| R-7d4a2b86 | Mejora — reportes y telemetría automáticos ante fallos internos, con cola sin conexión (issue #83) | Media | Pendiente |
 | R-9c2e4a71 | Mejora — ampliar la ayuda con glosario, índice y tópicos multilingües (issue #63) | Media | Pendiente |
 | Q-043 | Cambio de engine — ayuda por `docs/topics/*__LANG.md`, addons como carpetas y gestor de extensiones (issue #63) | Media | Registrado el 2026-12-03; pendiente de respuesta |
 | Q-044 | Cambio de engine — control de la interfaz por JSON/ids (tipo `app.makeself(...)`) y redirección a páginas/extensiones (issues #79 y #80) | Media | Registrado el 2026-12-05; pendiente de respuesta |
 
-**11 entradas en la cola**: 1 bug (R-7e3a1b95, bloqueado por la coreografía de
-Q-032 a la espera de una captura de Windows), 1 mejora normal (R-9c2e4a71, la
-ampliación de la ayuda del issue #63) y 9 cambios de engine (6 aprobados y
-pendientes, R-7c4b9e36 con el rastreo por fields ya en `main`, y Q-043/Q-044
-pendientes de respuesta).
+**17 entradas en la cola**: 3 bugs (R-7e3a1b95, bloqueado por la coreografía
+de Q-032 a la espera de una captura de Windows; R-6d2a8f31, a la espera de una
+grabación del arrastre maximizado; y R-9e4b1d72, AIDE con el envío ya fuera del
+hilo de la GUI), 4 mejoras normales (R-9c2e4a71 y las tres del issue #83) y 10
+cambios de engine (6 aprobados y pendientes, R-7c4b9e36 con el rastreo por
+fields ya en `main`, y Q-043/Q-044/Q-045 pendientes de respuesta).
 R-6d1e4a83 («fuente» 13,79 s y «ventana» 10,98 s, issues #37 y #51) se cierra
 en el ciclo 147: el `StartupLag` del issue #54 confirma «fuente» 0,85 s y
 «ventana» 2,76 s, con la interfaz lista en 4,73 s **antes** de que el splash
@@ -210,6 +216,57 @@ web sigue pendiente.
   capa mientras se funde. El resto, ninguna todavía (no se toca sin evidencia).
 - **Commit / fecha de resolución:** —
 
+### R-6d2a8f31 — Arrastre de la ventana maximizada y pausa al maximizar (issue #84)
+
+- **Usuario:** JesusQuijada34 (issue #84, reporte desde la aplicación).
+- **Fecha del reporte:** 2026-12-05
+- **Prioridad:** Media.
+- **Descripción:** con la ventana maximizada, arrastrar la titlebar no debe
+  moverla como si estuviera en tamaño normal; si el gesto empieza, la ventana
+  debe restaurarse bajo el cursor. Además, maximizar o restaurar no debe dejar
+  la interfaz congelada ni con pausas perceptibles. La parte reproducible del
+  issue (el Acerca de sin desplazamiento y con textos recortados) se corrigió
+  como **R-4a8e2c73** en el ciclo 158.
+- **Evidencia:** `WindowManagerBridge.restore_for_drag()` ya restaura la
+  ventana y recoloca el cursor con la misma proporción antes de
+  `startSystemMove()`; `tests/test_window_manager_bridge.py::MaximizedDragTests`
+  cubre pulsación sin arrastre, jitter, restauración antes de mover, posición
+  relativa, límites de pantalla y respaldo manual. En Linux/offscreen no se
+  reproduce el fallo. `toggle_frameless_maximize()` sólo reaplica las esquinas
+  (`_refresh_window_corners`), no el tema completo, desde el ciclo 147.
+- **Estado:** pendiente de una grabación del arranque/gesto en Windows que
+  muestre si la ventana se mueve sin restaurar, si no se mueve o si la pausa es
+  de repintado de la ventana translúcida. Sin esa evidencia no se cambia el
+  orden aprobado en Q-011/F-004.
+- **Commit / fecha de resolución:** —
+
+### R-9e4b1d72 — AIDE: catálogo de modelos, rechazos repetidos y congelación al enviar (issue #85)
+
+- **Usuario:** JesusQuijada34 (issue #85, reporte desde la aplicación sobre el
+  commit `5ff3367`).
+- **Fecha del reporte:** 2026-12-05
+- **Prioridad:** Alta.
+- **Descripción:** Copilot rechaza `gpt-4.1`, `gpt-5` y `claude-sonnet-4.5`
+  con `-32603`/«not available». Se pide consultar el catálogo al iniciar sesión
+  y al cambiar la configuración, mostrar sólo los modelos disponibles, no
+  repetir indefinidamente un modelo rechazado, ofrecer un modelo de respaldo
+  configurable y distinguir disponibilidad, autenticación, plan y conexión.
+  También se reporta que la interfaz se congela con el cursor en espera
+  mientras AIDE procesa incluso un «hola».
+- **Evidencia:** el envío ya corre en el hilo daemon `pm-aide`
+  (`ask_async`, ciclo 155, `ce7c9f5`, incluido en el commit reportado
+  `5ff3367`), el contexto del proyecto se recolecta dentro de ese hilo y
+  `copilot_available()` no importa el SDK en la GUI. El backend ya prueba los
+  modelos candidatos en la creación y en el envío (ciclo 156). No se ha podido
+  reproducir la congelación en Linux/offscreen; el catálogo sólo se consulta al
+  enviar, no al abrir la página ni al guardar la configuración, y un modelo
+  rechazado se vuelve a probar en el siguiente envío.
+- **Estado:** parcial. Falta el catálogo en la configuración, la caché de
+  modelos rechazados, el diagnóstico por categoría y una cancelación visible;
+  la congelación necesita una captura o el desglose de tiempos del equipo del
+  reporte para descartar que sea el propio SDK en un Celeron de dos núcleos.
+- **Commit / fecha de resolución:** —
+
 ## Mejoras pendientes
 
 ### R-9c2e4a71 — Ampliar la ayuda con glosario, índice y tópicos multilingües (issue #63)
@@ -225,6 +282,55 @@ web sigue pendiente.
   catorce catálogos. La lectura de `docs/topics/*__LANG.md`, la arquitectura de
   addons por carpetas y el gestor de extensiones externas son cambio de engine
   (**Q-043**).
+- **Estado:** pendiente.
+- **Commit / fecha de resolución:** —
+
+### R-8f3a1c64 — Notificaciones: solapamiento, contador, iconos SVG y QMessageBox iOS (issue #83)
+
+- **Usuario:** JesusQuijada34 (issue #83, reporte desde la aplicación).
+- **Fecha del reporte:** 2026-12-05
+- **Prioridad:** Media.
+- **Descripción:** cuando llega una notificación mientras la anterior se
+  cierra, la nueva queda parcialmente oculta por la izquierda. Se pide un
+  contador independiente debajo de la bandeja (oculto con 0 o 1 notificación,
+  limitado a «9+»), una transición suave sin solaparse y ocultar la bandeja
+  cuando no queden avisos. Además: iconos SVG en lugar de emojis, icono de la
+  aplicación que generó el aviso y un SVG secundario del tipo de mensaje
+  (información, pregunta, advertencia, error) con parpadeo controlado y
+  transiciones al expandir/contraer; y un `QMessageBox` con estilo iOS.
+- **Alcance:** mejora normal de interfaz; la notificación como extensión
+  reutilizable y el cargador de addons son **Q-045**.
+- **Estado:** pendiente.
+- **Commit / fecha de resolución:** —
+
+### R-5b7c2e19 — Supervisor de reinicio y aplicación por diferencias tras un parche o release (issue #83)
+
+- **Usuario:** JesusQuijada34 (issue #83, reporte desde la aplicación).
+- **Fecha del reporte:** 2026-12-05
+- **Prioridad:** Media.
+- **Descripción:** al terminar la descarga de un parche o de una release debe
+  arrancar un supervisor que reinicie la aplicación, comparar los archivos
+  (nuevos, cambiados y eliminados), respetar la estructura de la nueva versión
+  y conservar los datos del usuario cuando sea posible.
+- **Alcance:** mejora normal sobre `lib/self_update.py` y el updater; no cambia
+  el formato `.iflapp` ni el método de compilación. Cualquier reemplazo debe ser
+  reversible y conservar `data/`.
+- **Estado:** pendiente.
+- **Commit / fecha de resolución:** —
+
+### R-7d4a2b86 — Reportes y telemetría automáticos ante fallos internos (issue #83)
+
+- **Usuario:** JesusQuijada34 (issue #83, reporte desde la aplicación).
+- **Fecha del reporte:** 2026-12-05
+- **Prioridad:** Media.
+- **Descripción:** si un fallo interno impide abrir la interfaz o usar una
+  función esencial, debe iniciarse el sistema de reportes; sin conexión, el
+  reporte se guarda en cola y se envía cuando vuelva la red. Debe poder
+  ejecutarse desde consola o desde el ejecutable cuando la GUI no carga,
+  reintentar los pendientes al arrancar y no duplicar entradas.
+- **Alcance:** mejora normal sobre `lib/crash_capture.py`,
+  `lib/report_queue.py` y el CLI headless; la cola ya existe y el anti-duplicado
+  por huella también.
 - **Estado:** pendiente.
 - **Commit / fecha de resolución:** —
 
@@ -251,6 +357,7 @@ bloque `Q-xxx` de `CONFIRM.MD`; aquí queda el índice.
 | 25 | Q-042 (issue #45) | Migrar todos los controles y sus QSS a Leviathan y añadir `actionbar`, `flexsidebar`, `btable` | Registrado el 2026-12-02; **pendiente de respuesta**, en cola tras las issues abiertas | alto |
 | 26 | Q-043 (issue #63) | Ayuda por `docs/topics/*__LANG.md`, addons como carpetas (`addon.yaml`/`addon.xml`/`settings.json`/`addon.py`) y gestor de extensiones `.addonkpkg` | Registrado el 2026-12-03; **pendiente de respuesta**; la parte de empaquetado solapa con Q-031 | alto |
 | 27 | Q-044 (issues #79 y #80) | Control de la interfaz por JSON/ids (tipo `app.makeself(main="...")`) y redirección automática a páginas/extensiones | Registrado el 2026-12-05; **pendiente de respuesta** | alto |
+| 28 | Q-045 (issue #83) | Addons como carpetas con scripts propios y cargador común, YAML ampliado y notificaciones como extensión reutilizable | Registrado el 2026-12-05; **pendiente de respuesta** | alto |
 
 
 ## Estado del release

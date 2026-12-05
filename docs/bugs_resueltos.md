@@ -4,10 +4,12 @@
 corrección vive en `CHANGELOG.md` y en el issue correspondiente. Este archivo
 es histórico: no se lee en los ciclos de mantenimiento.
 
-**263 entradas resueltas.**
+**265 entradas resueltas.**
 
 | ID | Título | Usuario | Fecha | Prioridad | Commit |
 |---|---|---|---|---|---|
+| R-4a8e2c73 | El Acerca de no tenía desplazamiento: en ventanas bajas el layout comprimía las etiquetas a 4 px y la descripción del motor desaparecía; ahora el cuerpo vive en un `QScrollArea` y la barra de acciones queda fija (issue #84, parte reproducible) | JesusQuijada34 (issue #84, reporte desde la aplicación) | 2026-12-05 | Media. | ciclo 158. |
+| R-7f3b9d15 | «Adjuntar los reportes automáticos pendientes» sólo añadía títulos y tipos; ahora adjunta el contenido completo (descripción, traceback y entorno) de hasta 20 reportes en `reportes_pendientes.txt` (issue #83, punto 1) | JesusQuijada34 (issue #83, reporte desde la aplicación) | 2026-12-05 | Media. | ciclo 158. |
 | R-2e7b9a43 | AIDE pierde la conversación al cerrar la app y no muestra el estado de cada mensaje; ahora el historial se guarda por usuario en `data/aide_history.json`, se restaura al abrir la página, «Nueva conversación» lo borra y cada mensaje muestra «enviando»/«enviado» sin simular lectura (issues #79 y #80) | JesusQuijada34 (issues #79 y #80, reportes desde la aplicación) | 2026-12-05 | Media. | ciclo 157. |
 | R-3d9f1a62 | AIDE fallaba con `Model "gpt-4.1" is not available` y el traceback JSON-RPC: el SDK valida el modelo al enviar, no al crear la sesión; ahora se reintenta con otro modelo en el envío y los errores se muestran en una línea (issue #81) | JesusQuijada34 (issue #81, reporte desde la aplicación) | 2026-12-05 | Alta. | ciclo 156. |
 | R-7a9c3e51 | AIDE pedía el modelo «auto» y fallaba con «Auto couldn't pick a model: the routing service is unavailable»; ahora normaliza los enrutadores, elige siempre un modelo concreto y explica el fallo de routing (issues #79 y #80) | JesusQuijada34 (issues #79 y #80, reportes desde la aplicación) | 2026-12-05 | Alta. | ciclo 155. |

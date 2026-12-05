@@ -352,6 +352,7 @@ from lib.design_tokens import (
     WINDOW_BG,
     WINDOW_RADIUS,
     normalize_accent,
+    scrollbar_qss,
 )
 from lib.SidebarItem import SidebarItem
 from lib.sidebar_resize import SidebarResizeHandle
@@ -4036,9 +4037,9 @@ class PackageTodoGUI(QMainWindow):
         # Enable styled background for proper inheritance
         target.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
         # Don't set individual background - let it inherit from parent
-        layout = QVBoxLayout(target)
-        layout.setSpacing(20)
-        layout.setContentsMargins(CONTENT_PADDING, CONTENT_PADDING, CONTENT_PADDING, CONTENT_PADDING)
+        outer = QVBoxLayout(target)
+        outer.setSpacing(10)
+        outer.setContentsMargins(CONTENT_PADDING, CONTENT_PADDING, CONTENT_PADDING, CONTENT_PADDING)
 
         # Barra de acciones superior (estilo macOS): enlaces reales a GitHub y
         # Telegram como botones circulares de icono (UWP). El icono usa el gris
@@ -4057,10 +4058,34 @@ class PackageTodoGUI(QMainWindow):
             lambda: self._open_external_url("https://t.me/JesusDaviel34")
         )
         self.about_action_bar, self.about_bar_title = install_page_action_bar(
-            layout,
+            outer,
             tr("sidebar.about"),
             [self.about_telegram_btn, self.about_github_btn],
         )
+
+        # El contenido no cabe en ventanas bajas (1366x768): sin desplazamiento
+        # el layout comprimía las etiquetas a unos pocos píxeles y la
+        # descripción del motor desaparecía (issue #84).
+        self.about_scroll = QtWidgets.QScrollArea()
+        self.about_scroll.setWidgetResizable(True)
+        self.about_scroll.setFrameShape(QFrame.Shape.NoFrame)
+        self.about_scroll.setHorizontalScrollBarPolicy(
+            Qt.ScrollBarPolicy.ScrollBarAlwaysOff
+        )
+        self.about_scroll.setStyleSheet(
+            "QScrollArea{background:transparent;border:none;}" + scrollbar_qss()
+        )
+        self.about_scroll.viewport().setAutoFillBackground(False)
+        self.about_scroll.viewport().setStyleSheet("background:transparent;")
+        outer.addWidget(self.about_scroll, 1)
+
+        body = QWidget()
+        body.setObjectName("AboutBody")
+        body.setStyleSheet("background:transparent;")
+        self.about_scroll.setWidget(body)
+        layout = QVBoxLayout(body)
+        layout.setSpacing(20)
+        layout.setContentsMargins(0, 0, 0, 0)
 
         # Clean layout
 

@@ -133,6 +133,37 @@ KIND_KEYS = ("bug", "crash", "suggestion", "ui", "performance", "installation")
 MAX_DESCRIPTION_CHARS = 8000
 
 
+def _pending_reports_text(entries: List[dict]) -> str:
+    """Contenido completo de los reportes automáticos encolados.
+
+    La casilla promete adjuntar los reportes pendientes, no sólo sus títulos:
+    sin la descripción y el traceback el issue llegaba sin nada que diagnosticar
+    (issue #83).
+    """
+    blocks = []
+    for index, entry in enumerate(entries, 1):
+        title = str(entry.get("title", "")).strip() or "(sin título)"
+        kind = str(entry.get("kind", "")).strip()
+        heading = f"## {index}. {title}" + (f" ({kind})" if kind else "")
+        block = [heading]
+        description = str(entry.get("description", "")).strip()
+        if description:
+            block.append(description)
+        trace = str(entry.get("traceback", "")).strip()
+        if trace:
+            block.append("```\n" + trace + "\n```")
+        environment = entry.get("environment")
+        if isinstance(environment, dict) and environment:
+            try:
+                table = report_telemetry.environment_markdown(environment)
+            except Exception:
+                table = ""
+            if table:
+                block.append(table)
+        blocks.append("\n\n".join(block))
+    return "\n\n---\n\n".join(blocks)
+
+
 class _TaskWorker(QThread):
     """Ejecuta una función bloqueante fuera del hilo de la interfaz."""
 
@@ -526,13 +557,9 @@ class ReportPage(QWidget):
         if self.include_logs.isChecked():
             pending = report_queue.pending()
             if pending:
-                lines = [
-                    f"- {entry.get('title', '')} ({entry.get('kind', '')})"
-                    for entry in pending[:20]
-                ]
-                attachments.append(
-                    ("colaL_reportes.txt", "\n".join(lines))
-                )
+                text = _pending_reports_text(pending[:20])
+                if text:
+                    attachments.append(("reportes_pendientes.txt", text))
 
         return github_issue_reporter.Report(
             title=title,

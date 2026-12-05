@@ -1,6 +1,6 @@
 # Confirmaciones del propietario — Influent Package Maker
 
-- **Última revisión:** 2026-12-05 — centésimo quincuagésimo séptimo ciclo; se completó la mejora normal **R-2e7b9a43** (historial de AIDE persistente por usuario y estados reales «enviando»/«enviado», sin simular lectura), probada y publicada en `main`; no cambia el engine, así que no añade preguntas. Ciclo 156: se corrigió y publicó el issue #81 (AIDE mostraba `Model "gpt-4.1" is not available` con el traceback del SDK porque la disponibilidad del modelo se valida al enviar, no al crear la sesión; ahora se reintenta con otro modelo y los errores se muestran en una línea) y se trió el `StartupLag` #82 como variación de carga del seguimiento #65. Es un bug normal, probado y publicado en `main`; no cambia el engine, así que no añade preguntas. Ciclo 155: se corrigieron y publicaron los issues #79 y #80 (AIDE pedía el modelo «auto», que depende de un servicio de routing que puede no responder, y la interfaz se congelaba al abrir la página y al enviar), y se añadieron Markdown, burbujas de 680 px y auto-scroll. Son bugs y una mejora normal, probados y publicados en `main`; no cambian el engine. La petición de control de la interfaz por JSON/ids y redirección a páginas queda como **Q-044**, pendiente de respuesta; el historial persistente y los acuses honestos quedan como **R-2e7b9a43**. Ciclo 154: se corrigieron y publicaron los issues #71 y #77 (AIDE enviaba el modelo `gpt-5.4`, que Copilot no conoce; ahora elige un modelo real del SDK y explica los disponibles si ninguno sirve). Es un bug normal, probado y publicado en `main`, así que no añade preguntas. Ciclo 151; se corrigieron y publicaron los issues #69 (AIDE reintentaba con un `mode` que el SDK rechaza), #67 (el desenfoque de Windows pintaba un recuadro borroso mayor que la tarjeta de notificación) y #68 (el envío de reportes muestra progreso, bloquea los controles y anuncia el resultado con notificaciones), y se trió el `StartupLag` #66. Son bugs y una mejora normal, probados y publicados en `main`; no cambian el engine, así que no añaden preguntas. Ciclo 150; se verificaron y cerraron los issues #55, #59 y #36 con sus pruebas, y se triaron los reportes automáticos #62/#64/#65 (`StartupLag`: carga del equipo sobre el commit `149512a`, la misma compilación varía 6×) y el #63. Son verificaciones y triaje sin cambio de engine, así que no añaden preguntas. El #63 se separa en la mejora de documentación **R-9c2e4a71** y el cambio de engine **Q-043**. Ciclo 149: se atendieron los issues #55 (la fuente elegida no llegaba a los estilos locales) y #59 (la tarjeta PushBox recortaba el mensaje y el aviso de actualización no servía fuera de un clon de git). Son bugs y mejoras normales, probados y publicados en `main`; no cambian el engine, así que no añaden preguntas. Ciclo 147: se
+- **Última revisión:** 2026-12-05 — centésimo quincuagésimo octavo ciclo; se corrigieron y publicaron **R-4a8e2c73** (el Acerca de no tenía desplazamiento y recortaba la descripción del motor) y **R-7f3b9d15** (la casilla de reportes pendientes sólo adjuntaba títulos). Son bugs normales, probados y publicados en `main`; no cambian el engine. Del issue #83 se separan las mejoras normales **R-8f3a1c64**, **R-5b7c2e19** y **R-7d4a2b86** y el cambio de engine **Q-045** (addons como carpetas, YAML ampliado y notificaciones como extensión), que queda pendiente de respuesta. Del issue #84 queda **R-6d2a8f31** a la espera de una grabación en Windows y del #85 queda **R-9e4b1d72**. Ciclo 157; se completó la mejora normal **R-2e7b9a43** (historial de AIDE persistente por usuario y estados reales «enviando»/«enviado», sin simular lectura), probada y publicada en `main`; no cambia el engine, así que no añade preguntas. Ciclo 156: se corrigió y publicó el issue #81 (AIDE mostraba `Model "gpt-4.1" is not available` con el traceback del SDK porque la disponibilidad del modelo se valida al enviar, no al crear la sesión; ahora se reintenta con otro modelo y los errores se muestran en una línea) y se trió el `StartupLag` #82 como variación de carga del seguimiento #65. Es un bug normal, probado y publicado en `main`; no cambia el engine, así que no añade preguntas. Ciclo 155: se corrigieron y publicaron los issues #79 y #80 (AIDE pedía el modelo «auto», que depende de un servicio de routing que puede no responder, y la interfaz se congelaba al abrir la página y al enviar), y se añadieron Markdown, burbujas de 680 px y auto-scroll. Son bugs y una mejora normal, probados y publicados en `main`; no cambian el engine. La petición de control de la interfaz por JSON/ids y redirección a páginas queda como **Q-044**, pendiente de respuesta; el historial persistente y los acuses honestos quedan como **R-2e7b9a43**. Ciclo 154: se corrigieron y publicaron los issues #71 y #77 (AIDE enviaba el modelo `gpt-5.4`, que Copilot no conoce; ahora elige un modelo real del SDK y explica los disponibles si ninguno sirve). Es un bug normal, probado y publicado en `main`, así que no añade preguntas. Ciclo 151; se corrigieron y publicaron los issues #69 (AIDE reintentaba con un `mode` que el SDK rechaza), #67 (el desenfoque de Windows pintaba un recuadro borroso mayor que la tarjeta de notificación) y #68 (el envío de reportes muestra progreso, bloquea los controles y anuncia el resultado con notificaciones), y se trió el `StartupLag` #66. Son bugs y una mejora normal, probados y publicados en `main`; no cambian el engine, así que no añaden preguntas. Ciclo 150; se verificaron y cerraron los issues #55, #59 y #36 con sus pruebas, y se triaron los reportes automáticos #62/#64/#65 (`StartupLag`: carga del equipo sobre el commit `149512a`, la misma compilación varía 6×) y el #63. Son verificaciones y triaje sin cambio de engine, así que no añaden preguntas. El #63 se separa en la mejora de documentación **R-9c2e4a71** y el cambio de engine **Q-043**. Ciclo 149: se atendieron los issues #55 (la fuente elegida no llegaba a los estilos locales) y #59 (la tarjeta PushBox recortaba el mensaje y el aviso de actualización no servía fuera de un clon de git). Son bugs y mejoras normales, probados y publicados en `main`; no cambian el engine, así que no añaden preguntas. Ciclo 147: se
   atendió el reporte automático del issue #54: se cerró **R-6d1e4a83** (el
   arranque bajó de 33,13 s a 4,73 s y la interfaz quedó lista antes de retirar
   el splash) y se corrigió **R-7d3a8e42** —la segunda pasada del tema re-pulía
@@ -54,10 +54,11 @@
   110), `f9117a9` y `629beaf` (ciclos 104 y 99), `f64c65f` (ciclo 97) y
   `0addecb` (2026-11-26, `JesusQuijada34`), que marcó Q-032 y ya está aplicada.
 - **Aprobadores:** JesusQuijada34 (GitHub `JesusQuijada34`) y el bot `owner-proxy` con **autoaprobación total delegada** (`[x] AUTO (owner-proxy)` + `[auto-owner-proxy]`).
-- **Estado:** **2 preguntas pendientes de respuesta** (Q-042, issue #45: migrar
-  los controles y sus QSS a Leviathan; y Q-043, issue #63: ayuda por
+- **Estado:** **3 preguntas pendientes de respuesta** (Q-042, issue #45: migrar
+  los controles y sus QSS a Leviathan; Q-043, issue #63: ayuda por
   `docs/topics/*__LANG.md` y addons como carpetas con gestor de extensiones
-  externas). Ambas son cambios de engine: Q-042 se implementará por fases tras
+  externas; y Q-045, issue #83: addons con scripts propios y cargador común,
+  YAML ampliado y notificaciones como extensión reutilizable). Ambas son cambios de engine: Q-042 se implementará por fases tras
   la cola de issues abiertas, como pidió el propietario, y Q-043 no se
   autoaprueba porque la carga de librerías nativas externas es una restricción
   de seguridad (sección 21). Q-041 quedó aprobada el
@@ -433,6 +434,40 @@ El propietario delegó la aprobación total al bot `owner-proxy` el 2026-12-02. 
   la ejecución de acciones desde texto libre requiere lista blanca y
   confirmación. El historial persistente y los acuses honestos quedan como
   mejora normal **R-2e7b9a43**.
+
+### Q-045 — Addons como carpetas con scripts propios, YAML ampliado y notificaciones como extensión (issue #83)
+- **Tipo:** cambio de engine
+- **Fecha:** 2026-12-05
+- **Qué se propone:** organizar cada función en `addons/` como una carpeta con
+  sus propios scripts de Python (`addon.py`, `addon.yaml`/`addon.xml`,
+  `settings.json`), con un addon principal que actúe de cargador e importe las
+  extensiones mediante una interfaz común. Los componentes de creación y
+  compilación (makeself, BlindCube, FlatCube) pasarían a ser addons
+  independientes y el paquete final no llevaría scripts sueltos. El YAML de
+  addons se ampliaría para describir estructura, diseño y comportamiento. La
+  notificación se convertiría en un widget reutilizable/extensión que una
+  aplicación pueda invocar aunque el servicio estuviera apagado.
+- **Comportamiento actual:** las páginas son addons declarativos
+  (`lib/addons/*.yaml`) cuyos builders viven en `packagemaker.py`; el YAML sólo
+  declara id, sección, orden, textos e icono. Las notificaciones son un módulo
+  interno (`lib/notificationSystem.py`), no una extensión invocable.
+- **Comportamiento solicitado:** addons autocontenidos con código propio,
+  cargador común, YAML ampliado y servicio de notificaciones reutilizable.
+- **Archivos/componentes afectados:** `lib/addons_engine.py`, `addons/`,
+  `packagemaker.py`, `lib/notificationSystem.py`, `lib/notification_card.py`,
+  los builders de compilación y el empaquetado de `scripts/ci_build.py`.
+- **Riesgo y efectos secundarios:** alto. Cargar código de addons externos
+  amplía la superficie de ejecución y solapa con Q-031 (addons empaquetados y
+  DLL) y Q-043 (addons como carpetas y gestor de extensiones). La carga de
+  librerías nativas o código no confiable entra en las restricciones duras de
+  seguridad de la sección 21. Exige una interfaz estable, lista blanca y
+  pruebas de compatibilidad con los addons actuales.
+- **Respuesta del propietario (JesusQuijada34):** `[ ] SÍ`  `[ ] NO`
+- **Estado:** registrada el 2026-12-05 desde el issue #83. No se implementa ni
+  se autoaprueba: la carga de código externo es una restricción de seguridad y
+  el cambio no se puede probar de extremo a extremo en este entorno. Las partes
+  de interfaz (notificaciones, contador, iconos SVG, QMessageBox iOS) quedan
+  como mejora normal **R-8f3a1c64**.
 
 ---
 

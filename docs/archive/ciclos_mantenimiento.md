@@ -2653,3 +2653,44 @@ limpios. R-2e7b9a43 se archiva en `docs/bugs_resueltos.md` y sale de la cola;
 quedan 11 entradas pendientes (1 bug bloqueado, 1 mejora normal y 9 cambios de
 engine). No se prepara release: siguen cambios de engine aprobados y pendientes
 y falta el periodo sin reportes nuevos.
+
+## Ciclo 158 — Acerca de con desplazamiento y reportes pendientes completos (2026-12-05)
+
+**Origen.** Issues #83 («Reportes locales y mejoras») y #84 («error de
+extension»), enviados desde la aplicación en el mismo equipo del propietario
+(Windows 10, Celeron N2805, 1,9 GB de RAM, Qt 6.11). El #83 trae diez
+peticiones mezcladas; el #84 describe el Acerca de recortado y el arrastre de
+la ventana maximizada.
+
+**Triaje.** Se atienden primero los defectos reproducibles:
+
+- **R-4a8e2c73 (issue #84).** `init_about_tab()` montaba el contenido
+  directamente en el layout de la pestaña. Medido en offscreen con la ventana a
+  1000×500, la página tenía una altura mínima de 704 px y el layout comprimía
+  las etiquetas: `BlindCube v2.1` y `GNU GPL v3` quedaban a 4 px de alto y la
+  descripción del motor no se veía. Ahora la barra de acciones permanece fija y
+  el cuerpo vive en un `QScrollArea` transparente con la barra del sistema de
+  diseño; con la misma ventana el cuerpo mide 527 px, el desplazamiento
+  vertical llega a 186 px y las etiquetas recuperan sus 14 px de línea.
+- **R-7f3b9d15 (issue #83, punto 1).** La casilla «Adjuntar los reportes
+  automáticos pendientes» construía una lista de títulos y tipos, sin la
+  descripción ni el traceback. `_pending_reports_text()` adjunta ahora el
+  contenido completo (descripción, traceback y tabla de entorno) de hasta 20
+  reportes en `reportes_pendientes.txt`.
+
+**Lo que queda del #84.** El arrastre de la titlebar maximizada ya restaura la
+ventana antes de moverla (`restore_for_drag`, cubierto por
+`tests/test_window_manager_bridge.py::MaximizedDragTests` desde Q-011/F-004) y
+no se reproduce en Linux/offscreen. La pausa al maximizar depende del coste de
+recomponer la ventana translúcida en el equipo del reporte. Ambas partes quedan
+en la cola como **R-6d2a8f31** a la espera de una grabación en Windows.
+
+**Lo que queda del #83.** Las demás peticiones se separan por naturaleza:
+notificaciones y QMessageBox (**R-8f3a1c64**), supervisor de actualización
+(**R-5b7c2e19**), telemetría ante fallos internos (**R-7d4a2b86**) y addons,
+YAML y notificaciones como extensión (**Q-045**, cambio de engine).
+
+**Cierre.** Suite completa (1975 pasan, 1 omitida, 64 subtests) y `pyflakes` y
+`py_compile` limpios. R-4a8e2c73 y R-7f3b9d15 se archivan en
+`docs/bugs_resueltos.md`; la cola queda con las entradas pendientes de #83,
+#84 y #85.
