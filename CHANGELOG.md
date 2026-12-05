@@ -1,3 +1,36 @@
+## 2026-12-05 — La cola de reportes se vacía desde el CLI y al arrancar (ciclo 165)
+
+Mejora normal del issue **#92** (R-7d4a2b86, reporte del issue #83). No cambia
+el motor, el formato `.iflapp` ni el método de compilación.
+
+- **Reintento al arrancar.** `packagemaker.py` lanza en un hilo daemon
+  `flush_queued_reports()`, que publica los reportes encolados con la sesión de
+  GitHub del usuario. Sólo corre con el envío automático activo, red «sin
+  restricción» y `PM_REPORT_FLUSH` distinto de `0`; si algo falla, la cola
+  queda intacta.
+- **CLI sin GUI.** `--flush-reports` vacía la cola desde la consola o el
+  ejecutable cuando la interfaz no arranca. Sin sesión no toca nada y sale con
+  código 1; los envíos fallidos se vuelven a encolar.
+- **Fallos de arranque.** Cuando `collect_internal_errors()` impide abrir la
+  ventana, `queue_startup_errors()` encola un reporte `StartupError` antes de
+  cerrar, en vez de limitarse a mostrar la ventana de error.
+- **Sin duplicados.** `report_queue.enqueue()` descarta una huella ya enviada o
+  ya pendiente; `has_pending()` expone la comprobación.
+- **Código compartido.** `github_issue_reporter.report_from_entry()` y
+  `send_entry()` centralizan la conversión de una entrada de la cola en un
+  `Report`; la página de Reportes y el CLI usan la misma ruta.
+- **Archivos.** `lib/report_queue.py`, `lib/github_issue_reporter.py`,
+  `lib/report_page.py`, `lib/cliHandler.py`, `packagemaker.py`,
+  `tools/translations_cli.py`, `tools/translations_cli_help.py`, los catorce
+  catálogos `lang/*.json`, `tests/test_report_flush.py`, `CHANGELOG.md` y
+  `docs/archive/ciclos_mantenimiento.md`.
+- **Verificación.** Veintiuna pruebas nuevas en `tests/test_report_flush.py`
+  (deduplicado por huella, entradas sin huella, mapeo de campos, fallo de la
+  API, flag y despacho del CLI, vaciado con y sin sesión, errores de arranque
+  y las guardas del reintento automático). Suite completa y `pyflakes`
+  limpios.
+- **Reportado por.** JesusQuijada34 (issue #83, migrado a #92).
+
 ## 2026-12-05 — Notificaciones con iconos SVG y confirmación iOS (ciclo 164)
 
 Mejora normal del issue **#90** (R-8f3a1c64, reporte del issue #83). No cambia

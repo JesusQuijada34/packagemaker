@@ -364,6 +364,10 @@ class CLIHandler:
         inspect_group.add_argument('--shell-preview', metavar='DIR', help=tr("cli.help_shell_preview"))
         inspect_group.add_argument('--install-shell-integration', action='store_true', help=tr("cli.help_install_shell_integration"))
         inspect_group.add_argument('--list-compilers', action='store_true', help=tr("cli.help_list_compilers"))
+        inspect_group.add_argument(
+            '--flush-reports', action='store_true',
+            help=tr("cli.help_flush_reports")
+        )
         inspect_group.add_argument('--list-engines', action='store_true', help=tr("cli.help_list_engines"))
         inspect_group.add_argument('--list-hardening', action='store_true', help=tr("cli.help_list_hardening"))
 
@@ -593,6 +597,9 @@ class CLIHandler:
 
         elif getattr(args, 'list_compilers', False):
             return ('list_compilers', None, shell_options)
+
+        elif getattr(args, 'flush_reports', False):
+            return ('flush_reports', None, shell_options)
 
         elif getattr(args, 'list_engines', False):
             return ('list_engines', None, shell_options)
@@ -891,6 +898,34 @@ class VersionUpdateHelper:
             import traceback
             traceback.print_exc()
             return False
+
+
+# === Report Queue Helper ===
+class ReportFlushHelper:
+    """Reintenta la cola de reportes sin abrir la interfaz (issue #92).
+
+    Sirve cuando la GUI no arranca: el fallo quedó encolado por
+    ``crash_capture`` y aquí se publica con la sesión de GitHub del usuario.
+    """
+
+    @staticmethod
+    def flush(data=None):
+        from lib import github_issue_reporter, report_queue
+
+        if not github_issue_reporter.has_session():
+            print(tr("cli.reports_no_session"))
+            return False
+        if not report_queue.count():
+            print(tr("cli.reports_empty"))
+            return True
+        outcome = report_queue.drain(github_issue_reporter.send_entry)
+        print(
+            tr("cli.reports_result").format(
+                sent=int(outcome.get("sent", 0) or 0),
+                failed=int(outcome.get("failed", 0) or 0),
+            )
+        )
+        return int(outcome.get("failed", 0) or 0) == 0
 
 
 # === Compiler Report Helper ===
@@ -1513,6 +1548,9 @@ def _handle_shell_actions(action, data=None):
 
     elif action == 'list_compilers':
         return CompilerReportHelper.report()
+
+    elif action == 'flush_reports':
+        return ReportFlushHelper.flush(data or {})
 
     elif action == 'list_engines':
         return EngineReportHelper.report()

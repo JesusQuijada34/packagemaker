@@ -9,12 +9,16 @@ la ventana. En esos casos el reporte no se pierde: se guarda en
 from __future__ import annotations
 
 import json
+import threading
 import time
 from pathlib import Path
 from typing import Any, Dict, List
 
 _MAX_ENTRIES = 50
 _QUEUE_NAME = "report_queue.json"
+# El arranque vacía la cola en un hilo mientras la página de Reportes puede
+# reintentarla: sin este cerrojo dos drains tomarían las mismas entradas.
+_LOCK = threading.Lock()
 
 
 def _queue_path() -> Path:
@@ -49,14 +53,37 @@ def _write(entries: List[Dict[str, Any]]) -> bool:
 
 
 def enqueue(entry: Dict[str, Any]) -> bool:
-    """Guarda un reporte pendiente. Devuelve si se pudo persistir."""
+    """Guarda un reporte pendiente. Devuelve si se pudo persistir.
+
+    Una huella ya enviada o ya encolada no se vuelve a guardar: un fallo que se
+    repite en cada arranque llenaría la cola con la misma entrada.
+    """
     if not isinstance(entry, dict) or not entry.get("title"):
         return False
-    entries = _read()
+    fingerprint = str(entry.get("fingerprint", "") or "")
     entry = dict(entry)
     entry.setdefault("queued_at", time.time())
-    entries.append(entry)
-    return _write(entries)
+    with _LOCK:
+        entries = _read()
+        if fingerprint and (
+            already_sent(fingerprint)
+            or any(
+                str(item.get("fingerprint", "") or "") == fingerprint
+                for item in entries
+            )
+        ):
+            return False
+        entries.append(entry)
+        return _write(entries)
+
+
+def has_pending(fingerprint: str) -> bool:
+    """Indica si la huella ya espera en la cola."""
+    if not fingerprint:
+        return False
+    return any(
+        str(item.get("fingerprint", "") or "") == fingerprint for item in _read()
+    )
 
 
 def pending() -> List[Dict[str, Any]]:
@@ -80,10 +107,11 @@ def remove(index: int) -> None:
 
 def take_all() -> List[Dict[str, Any]]:
     """Vacía la cola y devuelve lo que había (para reintentar el envío)."""
-    entries = _read()
-    if entries:
-        _write([])
-    return entries
+    with _LOCK:
+        entries = _read()
+        if entries:
+            _write([])
+        return entries
 
 
 def drain(sender) -> Dict[str, int]:
@@ -106,7 +134,8 @@ def drain(sender) -> Dict[str, int]:
             failed += 1
             remaining.append(entry)
     if remaining:
-        _write(_read() + remaining)
+        with _LOCK:
+            _write(_read() + remaining)
     return {"sent": sent, "failed": failed}
 
 

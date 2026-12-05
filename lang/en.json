@@ -1508,6 +1508,10 @@
     "help_list_addons": "List the sidebar extensions (lib/addons/*.yaml)",
     "help_download_fonts": "Download fonts (all or a comma-separated list)",
     "help_force_fonts": "Force re-download even if cached",
-    "warn_engine_backend": "[WARN] The {engine} engine uses the {backend} backend; --compiler {requested} is ignored."
+    "warn_engine_backend": "[WARN] The {engine} engine uses the {backend} backend; --compiler {requested} is ignored.",
+    "reports_no_session": "[ERROR] No GitHub session; the report queue is left untouched.",
+    "reports_empty": "[INFO] No pending reports.",
+    "reports_result": "[OK] Reports sent: {sent}; failed: {failed}",
+    "help_flush_reports": "Retry pending reports from the queue without opening the UI"
   }
 }

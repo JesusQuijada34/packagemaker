@@ -1508,6 +1508,10 @@
     "help_list_addons": "List the sidebar extensions (lib/addons/*.yaml)",
     "help_download_fonts": "Download fonts (all or a comma-separated list)",
     "help_force_fonts": "Force re-download even if cached",
-    "warn_engine_backend": "[WARN] De engine {engine} gebruikt de backend {backend}; --compiler {requested} wordt genegeerd."
+    "warn_engine_backend": "[WARN] De engine {engine} gebruikt de backend {backend}; --compiler {requested} wordt genegeerd.",
+    "reports_no_session": "[ERROR] Geen GitHub-sessie; de rapportenwachtrij blijft ongewijzigd.",
+    "reports_empty": "[INFO] Geen openstaande rapporten.",
+    "reports_result": "[OK] Verzonden rapporten: {sent}; mislukt: {failed}",
+    "help_flush_reports": "Retry pending reports from the queue without opening the UI"
   }
 }

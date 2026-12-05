@@ -1508,6 +1508,10 @@
     "help_list_addons": "List the sidebar extensions (lib/addons/*.yaml)",
     "help_download_fonts": "Download fonts (all or a comma-separated list)",
     "help_force_fonts": "Force re-download even if cached",
-    "warn_engine_backend": "[WARN] {engine} 엔진은 {backend} 백엔드를 사용하므로 --compiler {requested}은(는) 무시됩니다."
+    "warn_engine_backend": "[WARN] {engine} 엔진은 {backend} 백엔드를 사용하므로 --compiler {requested}은(는) 무시됩니다.",
+    "reports_no_session": "[ERROR] GitHub 세션이 없습니다. 보고서 대기열은 그대로 유지됩니다.",
+    "reports_empty": "[INFO] 대기 중인 보고서가 없습니다.",
+    "reports_result": "[OK] 보낸 보고서: {sent}; 실패: {failed}",
+    "help_flush_reports": "Retry pending reports from the queue without opening the UI"
   }
 }

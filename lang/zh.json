@@ -1508,6 +1508,10 @@
     "help_list_addons": "List the sidebar extensions (lib/addons/*.yaml)",
     "help_download_fonts": "Download fonts (all or a comma-separated list)",
     "help_force_fonts": "Force re-download even if cached",
-    "warn_engine_backend": "[WARN] {engine} 引擎使用 {backend} 后端，--compiler {requested} 将被忽略。"
+    "warn_engine_backend": "[WARN] {engine} 引擎使用 {backend} 后端，--compiler {requested} 将被忽略。",
+    "reports_no_session": "[ERROR] 没有 GitHub 会话；报告队列保持不变。",
+    "reports_empty": "[INFO] 没有待处理的报告。",
+    "reports_result": "[OK] 已发送报告：{sent}；失败：{failed}",
+    "help_flush_reports": "Retry pending reports from the queue without opening the UI"
   }
 }

@@ -277,6 +277,27 @@ def create_issue(report: Report, *, token: str = "") -> Result:
 # ── Reportes automáticos desde el capturador de excepciones ──────────────────
 
 
+def report_from_entry(entry: Dict[str, Any]) -> Report:
+    """Convierte una entrada de ``report_queue`` en un ``Report`` publicable."""
+    return Report(
+        title=str(entry.get("title", "")),
+        description=str(entry.get("description", "")),
+        kind=str(entry.get("kind", "bug") or "bug"),
+        attachments=list(entry.get("attachments", []) or []),
+        environment=entry.get("environment") or None,
+        fingerprint=str(entry.get("fingerprint", "") or ""),
+        traceback_text=str(entry.get("traceback", "") or ""),
+    )
+
+
+def send_entry(entry: Dict[str, Any], *, token: str = "") -> bool:
+    """Publica una entrada encolada; devuelve si el issue quedó creado."""
+    try:
+        return bool(create_issue(report_from_entry(entry), token=token).ok)
+    except Exception:  # noqa: BLE001 - la cola lo cuenta como fallo y lo reintenta
+        return False
+
+
 def report_exception(
     exc_type: type,
     exc_value: BaseException,

@@ -5475,6 +5475,77 @@ class PackageTodoGUI(QMainWindow):
 
 main_window = None
 
+REPORT_FLUSH_ENV = "PM_REPORT_FLUSH"
+
+
+def flush_queued_reports() -> dict:
+    """Publica los reportes encolados; nunca lanza (issue #92).
+
+    Se usa al arrancar y desde ``--flush-reports`` cuando la GUI no carga.
+    Sin sesión de GitHub no se intenta: ``send_entry`` fallaría y la cola
+    quedaría intacta de todos modos.
+    """
+    try:
+        from lib import github_issue_reporter, report_queue
+
+        if not report_queue.count() or not github_issue_reporter.has_session():
+            return {"sent": 0, "failed": 0}
+        return report_queue.drain(github_issue_reporter.send_entry)
+    except Exception:  # noqa: BLE001 - el reintento no puede tumbar el arranque
+        return {"sent": 0, "failed": 0}
+
+
+def _flush_queued_reports_async() -> None:
+    """Reintenta la cola en un hilo daemon si el usuario lo permite."""
+    if os.environ.get(REPORT_FLUSH_ENV) == "0":
+        return
+    try:
+        from lib import crash_capture
+
+        if not crash_capture.auto_report_enabled():
+            return
+        from lib.patch_watch import NETWORK_METERED, resolve_network_mode
+
+        if resolve_network_mode() == NETWORK_METERED:
+            return
+    except Exception:
+        return
+    threading.Thread(
+        target=flush_queued_reports, name="pm-report-flush", daemon=True
+    ).start()
+
+
+def queue_startup_errors(errors) -> bool:
+    """Encola los errores internos que impiden abrir la interfaz (issue #92).
+
+    Sin ventana no hay dónde preguntar, así que el reporte queda en la cola y
+    ``--flush-reports`` lo publica cuando haya sesión. Respeta el ajuste de
+    envío automático y el anti-duplicado por huella.
+    """
+    errors = [str(item) for item in (errors or []) if str(item).strip()]
+    if not errors:
+        return False
+    try:
+        from lib import crash_capture, report_queue, report_telemetry
+
+        if not crash_capture.auto_report_enabled():
+            return False
+        text = "\n".join(errors)
+        return bool(
+            report_queue.enqueue(
+                {
+                    "title": f"[auto] StartupError: {errors[0]}"[:240],
+                    "description": f"{tr('startup.internal_error_body')}\n\n{text}",
+                    "kind": "StartupError",
+                    "fingerprint": report_telemetry.fingerprint("StartupError", text),
+                    "environment": report_telemetry.collect_environment(),
+                    "auto": True,
+                }
+            )
+        )
+    except Exception:  # noqa: BLE001 - el reporte no puede impedir el cierre
+        return False
+
 
 def report_startup_lags(timeline, errors=(), minimum=None, ready=None) -> bool:
     """Encola el reporte de tirones del arranque si el envío automático está activo.
@@ -5559,6 +5630,7 @@ def main():
         # ── Modo TUI explícito ─────────────────────────────────────────────
         if getattr(args, 'tui', False):
             _claim_single_instance()
+            _flush_queued_reports_async()
             from lib.tui import run_tui
             run_tui()
             return
@@ -5579,6 +5651,7 @@ def main():
                 'show_version',
                 'version_update',
                 'list_compilers',
+                'flush_reports',
                 'list_engines',
                 'list_hardening',
                 'inspect_iflapp',
@@ -5674,6 +5747,7 @@ def main():
     if startup_plan.internal_errors:
         # El error se reporta antes de crear la ventana: un fallo de arranque
         # no deja un marco vacío (Q-032). El proceso sale con 1.
+        queue_startup_errors(startup_plan.internal_errors)
         sys.exit(
             show_startup_error(
                 tr("startup.internal_error_title"),
@@ -5694,6 +5768,7 @@ def main():
     timeline.mark("ventana")
     main_window.apply_ui_language()
     timeline.mark("idioma_ui")
+    _flush_queued_reports_async()
 
     # Q-032 (patrón UWP): el splash es un hijo del área de contenido. Se crea
     # antes del primer ``show`` para que el primer fotograma ya lo muestre con

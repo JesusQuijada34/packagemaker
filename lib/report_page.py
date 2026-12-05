@@ -673,22 +673,10 @@ class ReportPage(QWidget):
         if self._busy:
             return
 
-        def _sender(entry) -> bool:
-            report = github_issue_reporter.Report(
-                title=str(entry.get("title", "")),
-                description=str(entry.get("description", "")),
-                kind=str(entry.get("kind", "bug")),
-                attachments=list(entry.get("attachments", []) or []),
-                environment=entry.get("environment") or None,
-                fingerprint=str(entry.get("fingerprint", "") or ""),
-                traceback_text=str(entry.get("traceback", "") or ""),
-            )
-            try:
-                return github_issue_reporter.create_issue(report).ok
-            except Exception:  # noqa: BLE001 - drain lo cuenta como fallido
-                return False
-
-        self._run_task(lambda: report_queue.drain(_sender), self._on_resend_finished)
+        self._run_task(
+            lambda: report_queue.drain(github_issue_reporter.send_entry),
+            self._on_resend_finished,
+        )
 
     def _on_resend_finished(self, outcome) -> None:
         failed = int(outcome.get("failed", 0) or 0)

@@ -1,0 +1,320 @@
+# -*- coding: utf-8 -*-
+"""Cola de reportes: deduplicado, ``--flush-reports`` y reintento al arrancar.
+
+Issue #92 (R-7d4a2b86): un fallo interno que impide abrir la interfaz deja el
+reporte encolado. Aquí se prueba que la cola no acumula la misma huella, que
+el CLI puede vaciarla sin GUI y que el arranque sólo la reintenta cuando el
+usuario lo permite (envío automático activo, red sin restricción y sesión).
+"""
+
+from __future__ import annotations
+
+import sys
+import threading
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from lib import github_issue_reporter, report_queue  # noqa: E402
+
+
+@pytest.fixture()
+def queue_file(tmp_path, monkeypatch):
+    path = tmp_path / "report_queue.json"
+    monkeypatch.setattr(report_queue, "_queue_path", lambda: path)
+    return path
+
+
+def test_enqueue_deduplicates_pending_fingerprint(queue_file):
+    entry = {"title": "boom", "description": "d", "fingerprint": "abc"}
+
+    assert report_queue.enqueue(entry) is True
+    assert report_queue.enqueue(dict(entry)) is False
+
+    assert report_queue.count() == 1
+    assert report_queue.has_pending("abc") is True
+    assert report_queue.has_pending("otra") is False
+
+
+def test_enqueue_skips_already_sent_fingerprint(queue_file, monkeypatch):
+    monkeypatch.setattr(
+        report_queue, "already_sent", lambda fingerprint: fingerprint == "sent"
+    )
+
+    assert report_queue.enqueue({"title": "boom", "fingerprint": "sent"}) is False
+    assert report_queue.count() == 0
+
+
+def test_entries_without_fingerprint_are_not_deduplicated(queue_file):
+    assert report_queue.enqueue({"title": "manual", "description": "d"}) is True
+    assert report_queue.enqueue({"title": "manual", "description": "d"}) is True
+    assert report_queue.count() == 2
+
+
+def test_concurrent_drains_do_not_send_the_same_entry_twice(queue_file):
+    report_queue.enqueue({"title": "t", "fingerprint": "f"})
+    sent = []
+    barrier = threading.Barrier(2)
+
+    def sender(entry):
+        sent.append(entry)
+        return True
+
+    def worker():
+        barrier.wait()
+        report_queue.drain(sender)
+
+    threads = [threading.Thread(target=worker) for _ in range(2)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+
+    assert len(sent) == 1
+    assert report_queue.count() == 0
+
+
+def test_report_from_entry_keeps_every_field():
+    entry = {
+        "title": "t",
+        "description": "d",
+        "kind": "warning",
+        "attachments": [("log.txt", "texto")],
+        "environment": {"app_version": "3.2.7"},
+        "fingerprint": "f",
+        "traceback": "Traceback",
+    }
+
+    report = github_issue_reporter.report_from_entry(entry)
+
+    assert report.title == "t"
+    assert report.description == "d"
+    assert report.kind == "warning"
+    assert report.attachments == [("log.txt", "texto")]
+    assert report.environment == {"app_version": "3.2.7"}
+    assert report.fingerprint == "f"
+    assert report.traceback_text == "Traceback"
+
+
+def test_send_entry_publishes_through_create_issue(monkeypatch):
+    seen = {}
+
+    def fake_create(report, token=""):
+        seen["report"] = report
+        return github_issue_reporter.Result(ok=True, issue_number=7)
+
+    monkeypatch.setattr(github_issue_reporter, "create_issue", fake_create)
+
+    assert github_issue_reporter.send_entry(
+        {"title": "t", "description": "d", "fingerprint": "f"}
+    )
+    assert seen["report"].fingerprint == "f"
+
+
+def test_send_entry_returns_false_when_the_api_fails(monkeypatch):
+    def boom(*args, **kwargs):
+        raise RuntimeError("sin red")
+
+    monkeypatch.setattr(github_issue_reporter, "create_issue", boom)
+
+    assert github_issue_reporter.send_entry({"title": "t"}) is False
+
+
+def test_cli_flag_maps_to_the_flush_action(monkeypatch):
+    from lib.cliHandler import CLIHandler
+
+    monkeypatch.setattr(sys, "argv", ["packagemaker.py", "--flush-reports"])
+    handler = CLIHandler(base_dir=ROOT)
+    action, data, options = handler.get_action(handler.parse())
+
+    assert action == "flush_reports"
+    assert data is None
+    assert options["compact"] is False
+
+
+def test_handle_cli_action_dispatches_the_flush(monkeypatch):
+    from lib.cliHandler import ReportFlushHelper, handle_cli_action
+
+    calls = []
+    monkeypatch.setattr(
+        ReportFlushHelper,
+        "flush",
+        staticmethod(lambda data=None: calls.append(data) or True),
+    )
+
+    assert handle_cli_action("flush_reports", None, None) is True
+    assert calls == [{}]
+
+
+def test_flush_without_session_keeps_the_queue(queue_file, monkeypatch, capsys):
+    from lib.cliHandler import ReportFlushHelper
+
+    report_queue.enqueue({"title": "t", "fingerprint": "f"})
+    monkeypatch.setattr(github_issue_reporter, "has_session", lambda: False)
+
+    assert ReportFlushHelper.flush() is False
+    assert report_queue.count() == 1
+    assert capsys.readouterr().out.strip()
+
+
+def test_flush_with_session_drains_the_queue(queue_file, monkeypatch):
+    from lib.cliHandler import ReportFlushHelper
+
+    report_queue.enqueue({"title": "t", "fingerprint": "f"})
+    monkeypatch.setattr(github_issue_reporter, "has_session", lambda: True)
+    monkeypatch.setattr(github_issue_reporter, "send_entry", lambda entry: True)
+
+    assert ReportFlushHelper.flush() is True
+    assert report_queue.count() == 0
+
+
+def test_failed_send_stays_queued(queue_file, monkeypatch):
+    from lib.cliHandler import ReportFlushHelper
+
+    report_queue.enqueue({"title": "t", "fingerprint": "f"})
+    monkeypatch.setattr(github_issue_reporter, "has_session", lambda: True)
+    monkeypatch.setattr(github_issue_reporter, "send_entry", lambda entry: False)
+
+    assert ReportFlushHelper.flush() is False
+    assert report_queue.count() == 1
+
+
+def test_flush_queued_reports_skips_without_session(queue_file, monkeypatch):
+    import packagemaker as pm
+
+    report_queue.enqueue({"title": "t", "fingerprint": "f"})
+    monkeypatch.setattr(github_issue_reporter, "has_session", lambda: False)
+
+    assert pm.flush_queued_reports() == {"sent": 0, "failed": 0}
+    assert report_queue.count() == 1
+
+
+def test_flush_queued_reports_sends_with_session(queue_file, monkeypatch):
+    import packagemaker as pm
+
+    report_queue.enqueue({"title": "t", "fingerprint": "f"})
+    monkeypatch.setattr(github_issue_reporter, "has_session", lambda: True)
+    monkeypatch.setattr(github_issue_reporter, "send_entry", lambda entry: True)
+
+    assert pm.flush_queued_reports() == {"sent": 1, "failed": 0}
+    assert report_queue.count() == 0
+
+
+def test_startup_errors_are_queued_once(queue_file, monkeypatch):
+    import packagemaker as pm
+    from lib import crash_capture
+
+    monkeypatch.setattr(crash_capture, "auto_report_enabled", lambda: True)
+
+    assert pm.queue_startup_errors(["faltan plantillas"]) is True
+    assert pm.queue_startup_errors(["faltan plantillas"]) is False
+    assert report_queue.count() == 1
+    entry = report_queue.pending()[0]
+    assert entry["kind"] == "StartupError"
+    assert "faltan plantillas" in entry["description"]
+
+
+def test_startup_errors_respect_the_auto_report_setting(queue_file, monkeypatch):
+    import packagemaker as pm
+    from lib import crash_capture
+
+    monkeypatch.setattr(crash_capture, "auto_report_enabled", lambda: False)
+
+    assert pm.queue_startup_errors(["faltan plantillas"]) is False
+    assert report_queue.count() == 0
+
+
+def test_startup_errors_without_errors_do_nothing(queue_file):
+    import packagemaker as pm
+
+    assert pm.queue_startup_errors([]) is False
+    assert report_queue.count() == 0
+
+
+class _FakeThread:
+    def __init__(self, target=None, name="", daemon=False):
+        self.target = target
+        self.name = name
+        self.daemon = daemon
+        self.started = False
+
+    def start(self):
+        self.started = True
+
+
+def _capture_thread(monkeypatch, module):
+    created = []
+
+    def factory(*args, **kwargs):
+        thread = _FakeThread(*args, **kwargs)
+        created.append(thread)
+        return thread
+
+    monkeypatch.setattr(module.threading, "Thread", factory)
+    return created
+
+
+def test_startup_flush_is_disabled_by_env(monkeypatch):
+    import packagemaker as pm
+
+    monkeypatch.setenv(pm.REPORT_FLUSH_ENV, "0")
+    created = _capture_thread(monkeypatch, pm)
+
+    pm._flush_queued_reports_async()
+
+    assert created == []
+
+
+def test_startup_flush_respects_auto_report_setting(monkeypatch):
+    import packagemaker as pm
+    from lib import crash_capture
+
+    monkeypatch.delenv(pm.REPORT_FLUSH_ENV, raising=False)
+    monkeypatch.setattr(crash_capture, "auto_report_enabled", lambda: False)
+    created = _capture_thread(monkeypatch, pm)
+
+    pm._flush_queued_reports_async()
+
+    assert created == []
+
+
+def test_startup_flush_respects_metered_network(monkeypatch):
+    import packagemaker as pm
+    from lib import crash_capture, patch_watch
+
+    monkeypatch.delenv(pm.REPORT_FLUSH_ENV, raising=False)
+    monkeypatch.setattr(crash_capture, "auto_report_enabled", lambda: True)
+    monkeypatch.setattr(
+        patch_watch, "resolve_network_mode", lambda *args: patch_watch.NETWORK_METERED
+    )
+    created = _capture_thread(monkeypatch, pm)
+
+    pm._flush_queued_reports_async()
+
+    assert created == []
+
+
+def test_startup_flush_runs_in_a_daemon_thread(monkeypatch):
+    import packagemaker as pm
+    from lib import crash_capture, patch_watch
+
+    monkeypatch.delenv(pm.REPORT_FLUSH_ENV, raising=False)
+    monkeypatch.setattr(crash_capture, "auto_report_enabled", lambda: True)
+    monkeypatch.setattr(
+        patch_watch,
+        "resolve_network_mode",
+        lambda *args: patch_watch.NETWORK_UNRESTRICTED,
+    )
+    created = _capture_thread(monkeypatch, pm)
+
+    pm._flush_queued_reports_async()
+
+    assert len(created) == 1
+    assert created[0].target is pm.flush_queued_reports
+    assert created[0].name == "pm-report-flush"
+    assert created[0].daemon is True
+    assert created[0].started is True

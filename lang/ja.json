@@ -1508,6 +1508,10 @@
     "help_list_addons": "List the sidebar extensions (lib/addons/*.yaml)",
     "help_download_fonts": "Download fonts (all or a comma-separated list)",
     "help_force_fonts": "Force re-download even if cached",
-    "warn_engine_backend": "[WARN] エンジン {engine} はバックエンド {backend} を使用するため、--compiler {requested} は無視されます。"
+    "warn_engine_backend": "[WARN] エンジン {engine} はバックエンド {backend} を使用するため、--compiler {requested} は無視されます。",
+    "reports_no_session": "[ERROR] GitHub セッションがありません。レポートキューはそのまま残ります。",
+    "reports_empty": "[INFO] 保留中のレポートはありません。",
+    "reports_result": "[OK] 送信したレポート: {sent}; 失敗: {failed}",
+    "help_flush_reports": "Retry pending reports from the queue without opening the UI"
   }
 }

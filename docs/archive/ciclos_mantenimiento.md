@@ -2819,3 +2819,32 @@ en `tests/test_alert_dialog.py`.
 cierra: sus dos puntos pendientes quedan cubiertos. La expansión del mensaje
 mantiene el cambio de tamaño instantáneo por la restricción de las ventanas
 translúcidas en Windows (R-2b9e4c17).
+
+## Ciclo 165 — La cola de reportes se vacía desde el CLI y al arrancar (2026-12-05)
+
+**Origen.** Issue #92 (R-7d4a2b86), derivado del reporte #83: si un fallo
+interno impide abrir la interfaz, el reporte debe iniciarse solo, quedar en
+cola sin conexión, poder enviarse desde consola y no duplicarse.
+
+**Hallazgo.** `crash_capture` ya encolaba los fallos, pero no había forma de
+vaciarlos sin abrir la página de Reportes, el arranque no los reintentaba y
+`report_queue.enqueue()` aceptaba la misma huella tantas veces como se
+reintentara el fallo. Además, los errores internos que cortaban el arranque
+sólo se mostraban en `StartupErrorWindow`; no se encolaban.
+
+**Cambio.** `flush_queued_reports()` y `--flush-reports` comparten
+`github_issue_reporter.send_entry()`. `enqueue()` descarta huellas ya enviadas
+o pendientes. El arranque (GUI y TUI) lanza el vaciado en un hilo daemon sólo
+con envío automático activo, red sin restricción y `PM_REPORT_FLUSH` distinto
+de `0`. `queue_startup_errors()` encola los errores que impiden abrir la
+ventana antes de salir. Tres claves `cli.reports_*` traducidas en los catorce
+catálogos y `cli.help_flush_reports` en español e inglés.
+
+**Pruebas.** `tests/test_report_flush.py` (21 casos): deduplicado con y sin
+huella, mapeo de campos, fallo de la API, flag y despacho del CLI, vaciado con
+y sin sesión, reencolado de fallidos, errores de arranque y guardas del
+reintento automático (env, ajuste y red medida).
+
+**Cierre.** Suite completa y `pyflakes` limpios. Issue #92 cerrado. No se
+prepara release: siguen abiertos los bugs bloqueados por evidencia (#86, #87,
+#88) y los cambios de engine aprobados.

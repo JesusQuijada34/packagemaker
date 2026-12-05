@@ -2451,3 +2451,89 @@ CLI_CURATED["ar"].update({
     "cli.compiler_display_pyoxidizer": "PyOxidizer (ثنائي Rust مستقل)",
 })
 
+
+
+# ---------------------------------------------------------------------------
+# Cola de reportes (issue #92)
+#
+# ``--flush-reports`` reintenta los reportes encolados cuando la GUI no
+# arranca. Los mensajes viven aquí para no editar los catálogos a mano.
+# ---------------------------------------------------------------------------
+
+CLI_SOURCE.update({
+    "cli.reports_no_session": "[ERROR] No hay sesión de GitHub; la cola de reportes queda intacta.",
+    "cli.reports_empty": "[INFO] No hay reportes pendientes.",
+    "cli.reports_result": "[OK] Reportes enviados: {sent}; fallidos: {failed}",
+})
+
+CLI_ENGLISH.update({
+    "cli.reports_no_session": "[ERROR] No GitHub session; the report queue is left untouched.",
+    "cli.reports_empty": "[INFO] No pending reports.",
+    "cli.reports_result": "[OK] Reports sent: {sent}; failed: {failed}",
+})
+
+# Cola de reportes (issue #92): los doce idiomas restantes necesitan una
+# traducción propia; el test de i18n no acepta el respaldo inglés.
+for _code, _overlay in {
+    "fr": {
+        "cli.reports_no_session": "[ERROR] Aucune session GitHub ; la file de rapports reste intacte.",
+        "cli.reports_empty": "[INFO] Aucun rapport en attente.",
+        "cli.reports_result": "[OK] Rapports envoyés : {sent} ; échoués : {failed}",
+    },
+    "de": {
+        "cli.reports_no_session": "[ERROR] Keine GitHub-Sitzung; die Berichtswarteschlange bleibt unverändert.",
+        "cli.reports_empty": "[INFO] Keine ausstehenden Berichte.",
+        "cli.reports_result": "[OK] Gesendete Berichte: {sent}; fehlgeschlagen: {failed}",
+    },
+    "it": {
+        "cli.reports_no_session": "[ERROR] Nessuna sessione GitHub; la coda dei report resta invariata.",
+        "cli.reports_empty": "[INFO] Nessun report in attesa.",
+        "cli.reports_result": "[OK] Report inviati: {sent}; non riusciti: {failed}",
+    },
+    "pt": {
+        "cli.reports_no_session": "[ERROR] Sem sessão do GitHub; a fila de relatórios permanece intacta.",
+        "cli.reports_empty": "[INFO] Não há relatórios pendentes.",
+        "cli.reports_result": "[OK] Relatórios enviados: {sent}; falhados: {failed}",
+    },
+    "nl": {
+        "cli.reports_no_session": "[ERROR] Geen GitHub-sessie; de rapportenwachtrij blijft ongewijzigd.",
+        "cli.reports_empty": "[INFO] Geen openstaande rapporten.",
+        "cli.reports_result": "[OK] Verzonden rapporten: {sent}; mislukt: {failed}",
+    },
+    "pl": {
+        "cli.reports_no_session": "[ERROR] Brak sesji GitHub; kolejka raportów pozostaje nietknięta.",
+        "cli.reports_empty": "[INFO] Brak oczekujących raportów.",
+        "cli.reports_result": "[OK] Wysłane raporty: {sent}; nieudane: {failed}",
+    },
+    "tr": {
+        "cli.reports_no_session": "[ERROR] GitHub oturumu yok; rapor kuyruğu olduğu gibi kalır.",
+        "cli.reports_empty": "[INFO] Bekleyen rapor yok.",
+        "cli.reports_result": "[OK] Gönderilen raporlar: {sent}; başarısız: {failed}",
+    },
+    "ru": {
+        "cli.reports_no_session": "[ERROR] Нет сеанса GitHub; очередь отчётов остаётся без изменений.",
+        "cli.reports_empty": "[INFO] Нет ожидающих отчётов.",
+        "cli.reports_result": "[OK] Отправлено отчётов: {sent}; не удалось: {failed}",
+    },
+    "ja": {
+        "cli.reports_no_session": "[ERROR] GitHub セッションがありません。レポートキューはそのまま残ります。",
+        "cli.reports_empty": "[INFO] 保留中のレポートはありません。",
+        "cli.reports_result": "[OK] 送信したレポート: {sent}; 失敗: {failed}",
+    },
+    "ko": {
+        "cli.reports_no_session": "[ERROR] GitHub 세션이 없습니다. 보고서 대기열은 그대로 유지됩니다.",
+        "cli.reports_empty": "[INFO] 대기 중인 보고서가 없습니다.",
+        "cli.reports_result": "[OK] 보낸 보고서: {sent}; 실패: {failed}",
+    },
+    "zh": {
+        "cli.reports_no_session": "[ERROR] 没有 GitHub 会话；报告队列保持不变。",
+        "cli.reports_empty": "[INFO] 没有待处理的报告。",
+        "cli.reports_result": "[OK] 已发送报告：{sent}；失败：{failed}",
+    },
+    "ar": {
+        "cli.reports_no_session": "[ERROR] لا توجد جلسة GitHub؛ تبقى قائمة التقارير كما هي.",
+        "cli.reports_empty": "[INFO] لا توجد تقارير معلّقة.",
+        "cli.reports_result": "[OK] التقارير المرسلة: {sent}؛ الفاشلة: {failed}",
+    },
+}.items():
+    CLI_CURATED[_code].update(_overlay)

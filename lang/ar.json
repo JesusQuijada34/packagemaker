@@ -1508,6 +1508,10 @@
     "help_list_addons": "List the sidebar extensions (lib/addons/*.yaml)",
     "help_download_fonts": "Download fonts (all or a comma-separated list)",
     "help_force_fonts": "Force re-download even if cached",
-    "warn_engine_backend": "[WARN] محرك {engine} يستخدم الواجهة الخلفية {backend}؛ يتم تجاهل --compiler {requested}."
+    "warn_engine_backend": "[WARN] محرك {engine} يستخدم الواجهة الخلفية {backend}؛ يتم تجاهل --compiler {requested}.",
+    "reports_no_session": "[ERROR] لا توجد جلسة GitHub؛ تبقى قائمة التقارير كما هي.",
+    "reports_empty": "[INFO] لا توجد تقارير معلّقة.",
+    "reports_result": "[OK] التقارير المرسلة: {sent}؛ الفاشلة: {failed}",
+    "help_flush_reports": "Retry pending reports from the queue without opening the UI"
   }
 }
