@@ -35,7 +35,7 @@ compilación.
 - **Verificación.** Pruebas nuevas: «auto» nunca se pide, un modelo concreto de
   la lista sustituye al enrutador, el fallo de routing se explica, la
   comprobación de disponibilidad no importa el SDK, el contexto se recolecta
-  en el hilo y las respuestas usan Markdown. Suite completa: 1955 pasan,
+  en el hilo y las respuestas usan Markdown. Suite completa: 1956 pasan,
   1 omitida, 64 subtests; `pyflakes` y `py_compile` limpios.
 - **Reportado por.** JesusQuijada34 (issues #79 y #80, reportes desde la
   aplicación).

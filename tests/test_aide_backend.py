@@ -285,6 +285,22 @@ class CopilotModelResolutionTest(unittest.TestCase):
         self.assertEqual(aide_backend.normalize_model("auto"), aide_backend.DEFAULT_MODEL)
         self.assertEqual(aide_backend.normalize_model("AUTO"), aide_backend.DEFAULT_MODEL)
 
+    def test_availability_check_does_not_import_the_sdk(self):
+        """Abrir AIDE no debe ejecutar el SDK en el hilo de la GUI (R-4b2d8f60)."""
+        import builtins
+
+        real_import = builtins.__import__
+        imported = []
+
+        def guard(name, *args, **kwargs):
+            imported.append(name)
+            return real_import(name, *args, **kwargs)
+
+        with mock.patch.object(aide_backend, "_module_available", return_value=True):
+            with mock.patch("builtins.__import__", guard):
+                aide_backend.copilot_available()
+        self.assertNotIn(aide_backend.COPILOT_MODULE, imported)
+
     def test_configured_model_is_kept_when_available(self):
         client = _FakeCopilotClient()
         answer = self._ask(client, "claude-sonnet-4.5")

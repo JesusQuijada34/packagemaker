@@ -2587,7 +2587,7 @@ redirección a páginas y control de la interfaz por JSON).
   respuesta; no se autoaprueba porque no se puede probar aquí de extremo a
   extremo y exige lista blanca y confirmación).
 
-**Cierre.** Suite completa (1955 pasan, 1 omitida, 64 subtests) y `pyflakes`
+**Cierre.** Suite completa (1956 pasan, 1 omitida, 64 subtests) y `pyflakes`
 limpios. R-7a9c3e51 y R-4b2d8f60 se archivan en `docs/bugs_resueltos.md` y
 salen de `bugs.md`. No se prepara release: siguen cambios de engine aprobados
 y pendientes, R-7e3a1b95 bloqueado y falta el periodo sin reportes nuevos.
