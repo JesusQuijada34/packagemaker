@@ -1121,6 +1121,7 @@
     "intro": "Quick guide to the whole application. Type a word to filter the topics.",
     "search_placeholder": "Search help",
     "empty": "No topic matches your search.",
+    "index": "Index",
     "topics": {
       "start": {
         "title": "Create a project",
@@ -1150,6 +1151,10 @@
         "title": "Harden the binary",
         "body": "Hardening adds layers to the package: strip and upx reduce size, checksum and integrity detect tampering, and sign seals the content with HMAC-SHA256. compile-only keeps only the bytecode and rename-symbols obfuscates the names. Enable only what you need: upx and rename-symbols can break programs that read their own code."
       },
+      "updates": {
+        "title": "Updates and patches",
+        "body": "PackageMaker checks every six hours whether main has new commits; the notice appears in the status bar and nothing is downloaded on its own. On a git install the patch is applied from the notice with fetch and merge --ff-only, never force or rebase, and the previous commit is kept so it can be rolled back. If the tree has local changes, the branch is not main or the folder is not a repository, nothing is touched. In metered network mode the check is skipped and updates are left to the user."
+      },
       "cli": {
         "title": "Working without the window",
         "body": "Terminal commands never open the interface and keep working while a window is open: --list-compilers, --list-hardening, --list-fonts, --inspect with the path to a package, --create and --compile. Creating a project needs --force to overwrite an existing one. On a machine without a screen, --tui opens the application in text mode. Every command accepts --help."
@@ -1157,6 +1162,10 @@
       "report": {
         "title": "Report a bug",
         "body": "The Reports page opens an issue in the repository with your GitHub account and attaches the device environment. Failures the application detects by itself are kept in the queue and sent if you enable automatic sending. Include the steps to reproduce it and do not paste credentials or private paths: the issue is public."
+      },
+      "glossary": {
+        "title": "Glossary",
+        "body": "Publisher: the signature on the package, which keeps its capitalisation. App: the application name, always lowercase. Platform: the name suffix that marks the target (Danenone, Knosthalij or AlphaCube). Version: the vX.x[.z] number plus the YY.MM-HH.MM packaging stamp. Package: the .iflapp container with header, icon, details and signature. Engine: the backend that turns the project into a binary (Nuitka, PyInstaller, zipapp, cx_Freeze or PyOxidizer). Isolated environment: the build/pm-sandbox folder with one virtual environment per backend. Hardening: the strip, upx, checksum, HMAC-SHA256 signature and integrity layers. Patch: a new commit on main that is announced and applied without downloads. Addon: an extension with a YAML manifest that adds a page or a feature."
       }
     }
   },

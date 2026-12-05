@@ -2,16 +2,17 @@
 """Página de ayuda global de la aplicación (Q-021, issue #11).
 
 Una sola página con los temas de todas las áreas —crear, interfaz, artefactos,
-nombres, compilar, aislar, blindar, comandos y reportar— y un buscador que
-filtra por título y cuerpo. Los textos viven en ``lang/*.json`` bajo ``help.*``
-para que se traduzcan como el resto de la interfaz; aquí sólo se decide qué
-temas hay y cómo se pintan.
+nombres, compilar, aislar, blindar, actualizar, comandos, reportar y glosario—,
+un índice que salta a cada tema y un buscador que filtra por título y cuerpo.
+Los textos viven en ``lang/*.json`` bajo ``help.*`` para que se traduzcan como
+el resto de la interfaz; aquí sólo se decide qué temas hay y cómo se pintan.
 
 Todo el color sale de ``lib/design_tokens``.
 """
 
 from __future__ import annotations
 
+import html
 from typing import Dict, List, Tuple
 
 try:
@@ -35,6 +36,7 @@ except ImportError:  # pragma: no cover - entorno sin Qt (CLI headless)
 
 
 from lib.design_tokens import (
+    ACCENT,
     CONTENT_PADDING,
     LIGHT_TEXT,
     LIGHT_TEXT_MUTED,
@@ -79,8 +81,10 @@ TOPIC_IDS: Tuple[str, ...] = (
     "build",
     "sandbox",
     "harden",
+    "updates",
     "cli",
     "report",
+    "glossary",
 )
 
 
@@ -138,9 +142,19 @@ class HelpPage(QWidget):
         apply_widget_style(self.intro_label, _intro_qss)
         self._body_layout.addWidget(self.intro_label)
 
+        self.index_label = QLabel()
+        self.index_label.setObjectName("HelpIndex")
+        self.index_label.setWordWrap(True)
+        self.index_label.setTextFormat(Qt.TextFormat.RichText)
+        self.index_label.setOpenExternalLinks(False)
+        self.index_label.linkActivated.connect(self._jump_to)
+        apply_widget_style(self.index_label, _intro_qss)
+        self._body_layout.addWidget(self.index_label)
+
         self._cards: Dict[str, Tuple[QFrame, QLabel, QLabel]] = {}
         for topic_id in TOPIC_IDS:
             self._cards[topic_id] = self._build_card(topic_id)
+        self._render_index()
 
         self.empty_label = QLabel(tr("help.empty"))
         self.empty_label.setWordWrap(True)
@@ -173,18 +187,45 @@ class HelpPage(QWidget):
         self._body_layout.addWidget(card)
         return card, title, body
 
+    # ── índice ──────────────────────────────────────────────────────────────
+
+    def _render_index(self, visible_ids: "List[str] | None" = None) -> None:
+        ids = list(self._cards) if visible_ids is None else list(visible_ids)
+        if not ids:
+            self.index_label.setVisible(False)
+            return
+        links = " · ".join(
+            f'<a href="{topic_id}" style="color:{ACCENT};text-decoration:none;">'
+            f"{html.escape(self._cards[topic_id][1].text())}</a>"
+            for topic_id in ids
+        )
+        self.index_label.setText(f"{html.escape(tr('help.index'))}: {links}")
+        self.index_label.setVisible(True)
+
+    def _jump_to(self, topic_id: str) -> None:
+        entry = self._cards.get(topic_id)
+        if entry is None:
+            return
+        card = entry[0]
+        if card.isHidden() and self.search_input.text():
+            self.search_input.clear()
+        bar = self.scroll.verticalScrollBar()
+        bar.setValue(max(bar.minimum(), card.y() - 8))
+
     # ── buscador ────────────────────────────────────────────────────────────
 
     def _apply_filter(self, text: str = "") -> None:
         needle = (text or "").strip().casefold()
-        visible = 0
-        for card, title, body in self._cards.values():
+        visible: List[str] = []
+        for topic_id, (card, title, body) in self._cards.items():
             matches = not needle or needle in (
                 f"{title.text()}\n{body.text()}".casefold()
             )
             card.setVisible(matches)
-            visible += int(matches)
-        self.empty_label.setVisible(visible == 0)
+            if matches:
+                visible.append(topic_id)
+        self._render_index(visible)
+        self.empty_label.setVisible(not visible)
 
     # ── idioma ──────────────────────────────────────────────────────────────
 

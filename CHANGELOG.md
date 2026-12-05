@@ -1,3 +1,34 @@
+## 2026-12-05 — La ayuda gana índice, glosario y el tema de actualizaciones (ciclo 166)
+
+Mejora normal del issue **#89** (R-9c2e4a71, reporte del issue #63). No cambia
+el motor, el formato `.iflapp` ni el método de compilación.
+
+- **Índice navegable.** `HelpPage` pinta bajo la introducción un índice con un
+  enlace por tema (`help.index`); al pulsar uno la lista se desplaza hasta su
+  tarjeta. El índice sigue al buscador: oculta los temas filtrados y se esconde
+  cuando no queda ninguno.
+- **Glosario.** Nuevo tema `glossary` con los términos que usa la aplicación:
+  publisher, app, plataforma, versión, paquete, motor, entorno aislado,
+  blindaje, parche y addon.
+- **Actualizaciones.** Nuevo tema `updates`: la comprobación cada seis horas,
+  el `fetch` + `merge --ff-only` sin force ni rebase, la reversión al commit
+  anterior y el modo red «uso medido».
+- **Catorce idiomas.** `help.index` y los dos temas nuevos están traducidos en
+  los catorce catálogos; las doce lenguas adicionales se curan en
+  `tools/translations_help.py` y se regeneran con
+  `python -m tools.generate_lang_files`.
+- **Archivos.** `lib/help_page.py`, `lang/es.json`, `lang/en.json`, los doce
+  catálogos restantes, `tools/translations_help.py`, `tests/test_help_page.py`,
+  `CHANGELOG.md` y `docs/archive/ciclos_mantenimiento.md`.
+- **Verificación.** Tres pruebas nuevas en `tests/test_help_page.py` (índice
+  completo y salto, índice que sigue al filtro y se oculta, glosario con sus
+  términos), dos casos más en la búsqueda por tema y el índice comprobado en la
+  retraducción. La búsqueda pasa a exigir que el tema esperado aparezca entre
+  los resultados, porque un término puede documentarse en varios temas. Suite
+  completa: 2053 pasan, 1 omitida, 64 subtests; `pyflakes` y `py_compile`
+  limpios.
+- **Reportado por.** JesusQuijada34 (issue #63, migrado a #89).
+
 ## 2026-12-05 — La cola de reportes se vacía desde el CLI y al arrancar (ciclo 165)
 
 Mejora normal del issue **#92** (R-7d4a2b86, reporte del issue #83). No cambia

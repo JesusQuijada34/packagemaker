@@ -1121,6 +1121,7 @@
     "intro": "Tüm uygulama için hızlı kılavuz. Konuları filtrelemek için bir sözcük yazın.",
     "search_placeholder": "Yardımda ara",
     "empty": "Aramayla eşleşen konu yok.",
+    "index": "Dizin",
     "topics": {
       "start": {
         "title": "Proje oluştur",
@@ -1150,6 +1151,10 @@
         "title": "İkili dosyayı koru",
         "body": "Koruma pakete katman ekler: strip ve upx boyutu küçültür, checksum ve integrity kurcalamayı saptar, sign içeriği HMAC-SHA256 ile mühürler. compile-only yalnızca bayt kodunu bırakır ve rename-symbols adları gizler. Yalnızca gerekeni açın: upx ve rename-symbols kendi kodunu okuyan programları bozabilir."
       },
+      "updates": {
+        "title": "Güncellemeler ve yamalar",
+        "body": "PackageMaker altı saatte bir main üzerinde yeni commit olup olmadığını denetler; bildirim durum çubuğunda görünür ve kendiliğinden hiçbir şey indirilmez. git kurulumunda yama bildirimden fetch ve merge --ff-only ile uygulanır; force veya rebase asla kullanılmaz ve geri dönebilmek için önceki commit saklanır. Yerel değişiklik varsa, dal main değilse veya klasör bir depo değilse hiçbir şeye dokunulmaz. «Ölçülü kullanım» ağ modunda denetim atlanır ve güncellemeler kullanıcıya bırakılır."
+      },
       "cli": {
         "title": "Pencere olmadan çalışma",
         "body": "Uçbirim komutları arayüzü asla açmaz ve pencere açıkken de çalışır: --list-compilers, --list-hardening, --list-fonts, bir paketin yoluyla --inspect, --create ve --compile. Proje oluşturmak, var olanın üzerine yazmak için --force gerektirir. Ekransız bir makinede --tui uygulamayı metin modunda açar. Tüm komutlar --help kabul eder."
@@ -1157,6 +1162,10 @@
       "report": {
         "title": "Hata bildir",
         "body": "Bildirimler sayfası GitHub hesabınızla depoda bir issue açar ve cihaz ortamını ekler. Uygulamanın kendi bulduğu arızalar kuyrukta kalır ve otomatik gönderimi açarsanız gönderilir. Yeniden üretme adımlarını ekleyin; kimlik bilgilerini veya özel yolları yapıştırmayın: issue herkese açıktır."
+      },
+      "glossary": {
+        "title": "Sözlük",
+        "body": "Publisher: paketin imzası, büyük harflerini korur. Uygulama: programın adı, her zaman küçük harfle. Platform: hedefi belirten ad eki (Danenone, Knosthalij veya AlphaCube). Sürüm: vX.x[.z] numarası ve YY.AA-SS.DD paketleme damgası. Paket: başlık, simge, ayrıntılar ve imza içeren .iflapp kabı. Motor: projeyi ikili dosyaya çeviren arka uç (Nuitka, PyInstaller, zipapp, cx_Freeze veya PyOxidizer). Yalıtılmış ortam: her arka uç için sanal ortam barındıran build/pm-sandbox klasörü. Sertleştirme: strip, upx, sağlama toplamı, HMAC-SHA256 imzası ve bütünlük katmanları. Yama: main üzerindeki yeni commit; duyurulur ve indirme yapılmadan uygulanır. Eklenti: sayfa veya işlev ekleyen YAML bildirimli uzantı."
       }
     }
   },

@@ -167,3 +167,100 @@ HELP_CURATED["ar"] = {
     "help.topics.cli.title": "العمل بلا نافذة",
     "help.topics.cli.body": "أوامر الطرفية لا تفتح الواجهة أبداً وتعمل حتى مع نافذة مفتوحة: ‏--list-compilers و--list-hardening و--list-fonts و--inspect مع مسار حزمة و--create و--compile. ويتطلب إنشاء مشروع الخيار --force لاستبدال مشروع قائم. وعلى جهاز بلا شاشة يفتح --tui التطبيق في وضع النص. وكل الأوامر تقبل --help.",
 }
+
+# Ciclo 166 (issue #89): índice, actualizaciones y glosario.
+HELP_CURATED["fr"].update({
+    "help.index": "Sommaire",
+    "help.topics.updates.title": "Mises à jour et correctifs",
+    "help.topics.updates.body": "PackageMaker vérifie toutes les six heures si main a de nouveaux commits ; l'avis apparaît dans la barre d'état et rien n'est téléchargé automatiquement. Sur une installation git, le correctif s'applique depuis l'avis avec fetch et merge --ff-only, jamais force ni rebase, et le commit précédent est conservé pour pouvoir revenir en arrière. Si l'arbre a des changements locaux, si la branche n'est pas main ou si le dossier n'est pas un dépôt, rien n'est touché. En mode réseau « usage mesuré », la vérification est ignorée et les mises à jour restent à la charge de l'utilisateur.",
+    "help.topics.glossary.title": "Glossaire",
+    "help.topics.glossary.body": "Éditeur : signature du paquet, qui garde ses majuscules. Application : nom de l'application, toujours en minuscules. Plateforme : suffixe du nom qui indique la cible (Danenone, Knosthalij ou AlphaCube). Version : numéro vX.x[.z] avec l'estampille AA.MM-HH.MM du conditionnement. Paquet : conteneur .iflapp avec en-tête, icône, détails et signature. Moteur : backend qui transforme le projet en binaire (Nuitka, PyInstaller, zipapp, cx_Freeze ou PyOxidizer). Environnement isolé : dossier build/pm-sandbox avec un environnement virtuel par backend. Blindage : couches strip, upx, somme de contrôle, signature HMAC-SHA256 et intégrité. Correctif : nouveau commit de main annoncé puis appliqué sans téléchargement. Extension : addon avec manifeste YAML qui ajoute une page ou une fonction.",
+})
+
+HELP_CURATED["de"].update({
+    "help.index": "Übersicht",
+    "help.topics.updates.title": "Aktualisierungen und Patches",
+    "help.topics.updates.body": "PackageMaker prüft alle sechs Stunden, ob main neue Commits hat; der Hinweis erscheint in der Statusleiste und es wird nichts von selbst heruntergeladen. Bei einer git-Installation wird der Patch aus dem Hinweis mit fetch und merge --ff-only angewendet, nie mit force oder rebase, und der vorige Commit bleibt für ein Zurück erhalten. Bei lokalen Änderungen, einem anderen Branch als main oder ohne Repository wird nichts angefasst. Im Netzmodus „gemessene Nutzung“ entfällt die Prüfung und die Aktualisierung bleibt dem Benutzer überlassen.",
+    "help.topics.glossary.title": "Glossar",
+    "help.topics.glossary.body": "Herausgeber: Signatur des Pakets, behält die Großschreibung. App: Name der Anwendung, immer klein geschrieben. Plattform: Namensendung für das Ziel (Danenone, Knosthalij oder AlphaCube). Version: Nummer vX.x[.z] mit dem Stempel JJ.MM-HH.MM der Paketierung. Paket: .iflapp-Container mit Kopf, Symbol, Details und Signatur. Engine: Backend, das das Projekt in eine Binärdatei übersetzt (Nuitka, PyInstaller, zipapp, cx_Freeze oder PyOxidizer). Isolierte Umgebung: Ordner build/pm-sandbox mit einer virtuellen Umgebung je Backend. Härtung: Schichten aus strip, upx, Prüfsumme, HMAC-SHA256-Signatur und Integrität. Patch: neuer Commit auf main, der gemeldet und ohne Downloads angewendet wird. Addon: Erweiterung mit YAML-Manifest, die eine Seite oder eine Funktion hinzufügt.",
+})
+
+HELP_CURATED["it"].update({
+    "help.index": "Indice",
+    "help.topics.updates.title": "Aggiornamenti e patch",
+    "help.topics.updates.body": "PackageMaker controlla ogni sei ore se main ha nuovi commit; l'avviso compare nella barra di stato e non scarica nulla da solo. Con un'installazione git la patch si applica dall'avviso con fetch e merge --ff-only, mai force né rebase, e il commit precedente resta per poter tornare indietro. Se l'albero ha modifiche locali, il ramo non è main o la cartella non è un repository, non si tocca nulla. In modalità rete «uso misurato» il controllo viene saltato e gli aggiornamenti restano all'utente.",
+    "help.topics.glossary.title": "Glossario",
+    "help.topics.glossary.body": "Publisher: firma del pacchetto, conserva le maiuscole. App: nome dell'applicazione, sempre in minuscolo. Piattaforma: suffisso del nome che indica la destinazione (Danenone, Knosthalij o AlphaCube). Versione: numero vX.x[.z] con il timbro AA.MM-HH.MM del confezionamento. Pacchetto: contenitore .iflapp con intestazione, icona, dettagli e firma. Motore: backend che traduce il progetto in binario (Nuitka, PyInstaller, zipapp, cx_Freeze o PyOxidizer). Ambiente isolato: cartella build/pm-sandbox con un ambiente virtuale per backend. Blindatura: livelli strip, upx, checksum, firma HMAC-SHA256 e integrità. Patch: nuovo commit di main annunciato e applicato senza download. Addon: estensione con manifest YAML che aggiunge una pagina o una funzione.",
+})
+
+HELP_CURATED["pt"].update({
+    "help.index": "Índice",
+    "help.topics.updates.title": "Atualizações e correções",
+    "help.topics.updates.body": "O PackageMaker verifica a cada seis horas se main tem commits novos; o aviso aparece na barra de estado e nada é baixado por conta própria. Numa instalação git, a correção é aplicada a partir do aviso com fetch e merge --ff-only, nunca force nem rebase, e o commit anterior é guardado para poder reverter. Se a árvore tiver alterações locais, o ramo não for main ou a pasta não for um repositório, nada é tocado. No modo de rede «uso medido» a verificação é omitida e as atualizações ficam com o utilizador.",
+    "help.topics.glossary.title": "Glossário",
+    "help.topics.glossary.body": "Publisher: assinatura do pacote, que conserva as maiúsculas. App: nome da aplicação, sempre em minúsculas. Plataforma: sufixo do nome que indica o destino (Danenone, Knosthalij ou AlphaCube). Versão: número vX.x[.z] com o selo AA.MM-HH.MM do empacotamento. Pacote: contêiner .iflapp com cabeçalho, ícone, detalhes e assinatura. Motor: backend que converte o projeto em binário (Nuitka, PyInstaller, zipapp, cx_Freeze ou PyOxidizer). Ambiente isolado: pasta build/pm-sandbox com um ambiente virtual por backend. Blindagem: camadas strip, upx, checksum, assinatura HMAC-SHA256 e integridade. Correção: novo commit de main anunciado e aplicado sem downloads. Addon: extensão com manifesto YAML que adiciona uma página ou uma função.",
+})
+
+HELP_CURATED["nl"].update({
+    "help.index": "Inhoud",
+    "help.topics.updates.title": "Updates en patches",
+    "help.topics.updates.body": "PackageMaker controleert elke zes uur of main nieuwe commits heeft; de melding verschijnt in de statusbalk en er wordt niets vanzelf gedownload. Bij een git-installatie wordt de patch vanuit de melding toegepast met fetch en merge --ff-only, nooit force of rebase, en de vorige commit blijft bewaard om terug te kunnen. Bij lokale wijzigingen, een andere branch dan main of geen repository wordt niets aangeraakt. In netwerkmodus ‘gemeten gebruik’ vervalt de controle en blijven updates aan de gebruiker.",
+    "help.topics.glossary.title": "Woordenlijst",
+    "help.topics.glossary.body": "Publisher: de ondertekening van het pakket, met behoud van hoofdletters. App: de naam van de toepassing, altijd in kleine letters. Platform: het achtervoegsel dat de bestemming aangeeft (Danenone, Knosthalij of AlphaCube). Versie: nummer vX.x[.z] met de stempel JJ.MM-UU.MM van het verpakken. Pakket: .iflapp-container met kop, pictogram, details en handtekening. Engine: backend die het project naar een binair bestand vertaalt (Nuitka, PyInstaller, zipapp, cx_Freeze of PyOxidizer). Geïsoleerde omgeving: map build/pm-sandbox met een virtuele omgeving per backend. Beveiliging: lagen strip, upx, controlesom, HMAC-SHA256-handtekening en integriteit. Patch: nieuwe commit op main die wordt gemeld en zonder downloads wordt toegepast. Addon: uitbreiding met YAML-manifest die een pagina of functie toevoegt.",
+})
+
+HELP_CURATED["pl"].update({
+    "help.index": "Spis treści",
+    "help.topics.updates.title": "Aktualizacje i poprawki",
+    "help.topics.updates.body": "PackageMaker co sześć godzin sprawdza, czy main ma nowe commity; powiadomienie pojawia się na pasku stanu i nic nie jest pobierane samoczynnie. W instalacji git poprawkę stosuje się z powiadomienia przez fetch i merge --ff-only, nigdy force ani rebase, a poprzedni commit zostaje do wycofania. Przy lokalnych zmianach, innej gałęzi niż main lub braku repozytorium nic nie jest ruszane. W trybie sieci „użycie mierzone” sprawdzanie jest pomijane, a aktualizacje zostają po stronie użytkownika.",
+    "help.topics.glossary.title": "Słownik",
+    "help.topics.glossary.body": "Publisher: podpis pakietu, zachowuje wielkie litery. Aplikacja: nazwa programu, zawsze małymi literami. Platforma: przyrostek nazwy wskazujący cel (Danenone, Knosthalij lub AlphaCube). Wersja: numer vX.x[.z] ze znacznikiem RR.MM-DD.MM pakowania. Pakiet: kontener .iflapp z nagłówkiem, ikoną, szczegółami i podpisem. Silnik: backend zamieniający projekt w plik binarny (Nuitka, PyInstaller, zipapp, cx_Freeze lub PyOxidizer). Środowisko izolowane: katalog build/pm-sandbox ze środowiskiem wirtualnym dla każdego backendu. Ochrona: warstwy strip, upx, suma kontrolna, podpis HMAC-SHA256 i integralność. Poprawka: nowy commit na main ogłaszany i stosowany bez pobierania. Addon: rozszerzenie z manifestem YAML dodające stronę lub funkcję.",
+})
+
+HELP_CURATED["tr"].update({
+    "help.index": "Dizin",
+    "help.topics.updates.title": "Güncellemeler ve yamalar",
+    "help.topics.updates.body": "PackageMaker altı saatte bir main üzerinde yeni commit olup olmadığını denetler; bildirim durum çubuğunda görünür ve kendiliğinden hiçbir şey indirilmez. git kurulumunda yama bildirimden fetch ve merge --ff-only ile uygulanır; force veya rebase asla kullanılmaz ve geri dönebilmek için önceki commit saklanır. Yerel değişiklik varsa, dal main değilse veya klasör bir depo değilse hiçbir şeye dokunulmaz. «Ölçülü kullanım» ağ modunda denetim atlanır ve güncellemeler kullanıcıya bırakılır.",
+    "help.topics.glossary.title": "Sözlük",
+    "help.topics.glossary.body": "Publisher: paketin imzası, büyük harflerini korur. Uygulama: programın adı, her zaman küçük harfle. Platform: hedefi belirten ad eki (Danenone, Knosthalij veya AlphaCube). Sürüm: vX.x[.z] numarası ve YY.AA-SS.DD paketleme damgası. Paket: başlık, simge, ayrıntılar ve imza içeren .iflapp kabı. Motor: projeyi ikili dosyaya çeviren arka uç (Nuitka, PyInstaller, zipapp, cx_Freeze veya PyOxidizer). Yalıtılmış ortam: her arka uç için sanal ortam barındıran build/pm-sandbox klasörü. Sertleştirme: strip, upx, sağlama toplamı, HMAC-SHA256 imzası ve bütünlük katmanları. Yama: main üzerindeki yeni commit; duyurulur ve indirme yapılmadan uygulanır. Eklenti: sayfa veya işlev ekleyen YAML bildirimli uzantı.",
+})
+
+HELP_CURATED["ru"].update({
+    "help.index": "Указатель",
+    "help.topics.updates.title": "Обновления и патчи",
+    "help.topics.updates.body": "PackageMaker каждые шесть часов проверяет, есть ли в main новые коммиты; уведомление появляется в строке состояния, и ничего не загружается само. В установке git патч применяется из уведомления через fetch и merge --ff-only, никогда force или rebase, а предыдущий коммит сохраняется для отката. При локальных изменениях, ветке не main или отсутствии репозитория ничего не трогается. В режиме сети «измеряемый трафик» проверка пропускается, и обновления остаются за пользователем.",
+    "help.topics.glossary.title": "Глоссарий",
+    "help.topics.glossary.body": "Publisher: подпись пакета, сохраняет заглавные буквы. Приложение: имя программы, всегда строчными. Платформа: суффикс имени, указывающий назначение (Danenone, Knosthalij или AlphaCube). Версия: номер vX.x[.z] с отметкой ГГ.ММ-ЧЧ.ММ упаковки. Пакет: контейнер .iflapp с заголовком, значком, сведениями и подписью. Движок: серверная часть, превращающая проект в двоичный файл (Nuitka, PyInstaller, zipapp, cx_Freeze или PyOxidizer). Изолированная среда: папка build/pm-sandbox с виртуальной средой для каждой серверной части. Защита: слои strip, upx, контрольная сумма, подпись HMAC-SHA256 и целостность. Патч: новый коммит main, о котором сообщается и который применяется без загрузок. Дополнение: расширение с манифестом YAML, добавляющее страницу или функцию.",
+})
+
+HELP_CURATED["ja"].update({
+    "help.index": "索引",
+    "help.topics.updates.title": "更新とパッチ",
+    "help.topics.updates.body": "PackageMaker は 6 時間ごとに main の新しいコミットを確認します。通知はステータスバーに表示され、自動では何もダウンロードしません。git の導入環境では、通知から fetch と merge --ff-only でパッチを適用し、force や rebase は使いません。元に戻せるよう前のコミットを保存します。ローカルの変更がある場合、ブランチが main でない場合、リポジトリでない場合は何も変更しません。「従量制」ネットワークモードでは確認を行わず、更新は利用者に任せます。",
+    "help.topics.glossary.title": "用語集",
+    "help.topics.glossary.body": "Publisher: パッケージの署名。大文字を保ちます。アプリ: アプリケーション名。常に小文字です。プラットフォーム: 対象を示す名前の接尾辞 (Danenone、Knosthalij、AlphaCube)。バージョン: vX.x[.z] の番号と YY.MM-HH.MM の梱包日時。パッケージ: ヘッダー、アイコン、詳細、署名を含む .iflapp コンテナ。エンジン: プロジェクトをバイナリに変換するバックエンド (Nuitka、PyInstaller、zipapp、cx_Freeze、PyOxidizer)。隔離環境: バックエンドごとに仮想環境を持つ build/pm-sandbox フォルダー。強化: strip、upx、チェックサム、HMAC-SHA256 署名、整合性の各層。パッチ: main の新しいコミット。通知され、ダウンロードなしで適用されます。アドオン: ページや機能を追加する YAML マニフェスト付き拡張。",
+})
+
+HELP_CURATED["ko"].update({
+    "help.index": "색인",
+    "help.topics.updates.title": "업데이트와 패치",
+    "help.topics.updates.body": "PackageMaker는 6시간마다 main에 새 커밋이 있는지 확인합니다. 알림은 상태 표시줄에 나타나며 스스로 아무것도 내려받지 않습니다. git 설치에서는 알림에서 fetch와 merge --ff-only로 패치를 적용하고 force나 rebase는 쓰지 않으며, 되돌릴 수 있도록 이전 커밋을 보관합니다. 로컬 변경이 있거나 브랜치가 main이 아니거나 저장소가 아니면 아무것도 건드리지 않습니다. ‘종량제’ 네트워크 모드에서는 확인을 건너뛰고 업데이트는 사용자에게 맡깁니다.",
+    "help.topics.glossary.title": "용어집",
+    "help.topics.glossary.body": "Publisher: 패키지의 서명이며 대문자를 유지합니다. 앱: 애플리케이션 이름, 항상 소문자입니다. 플랫폼: 대상을 나타내는 이름 접미사(Danenone, Knosthalij, AlphaCube). 버전: vX.x[.z] 번호와 YY.MM-HH.MM 패키징 표시. 패키지: 헤더, 아이콘, 세부 정보, 서명이 있는 .iflapp 컨테이너. 엔진: 프로젝트를 바이너리로 바꾸는 백엔드(Nuitka, PyInstaller, zipapp, cx_Freeze, PyOxidizer). 격리 환경: 백엔드마다 가상 환경을 두는 build/pm-sandbox 폴더. 보강: strip, upx, 체크섬, HMAC-SHA256 서명, 무결성 계층. 패치: main의 새 커밋으로, 알림 후 다운로드 없이 적용됩니다. 애드온: 페이지나 기능을 추가하는 YAML 매니페스트 확장.",
+})
+
+HELP_CURATED["zh"].update({
+    "help.index": "索引",
+    "help.topics.updates.title": "更新与补丁",
+    "help.topics.updates.body": "PackageMaker 每六小时检查 main 是否有新提交；提示显示在状态栏，不会自行下载任何内容。在 git 安装中，从提示处用 fetch 和 merge --ff-only 应用补丁，绝不使用 force 或 rebase，并保留上一个提交以便回退。如果有本地改动、分支不是 main 或不是仓库，则不做任何更改。在“计量使用”网络模式下跳过检查，更新由用户决定。",
+    "help.topics.glossary.title": "术语表",
+    "help.topics.glossary.body": "Publisher：包的署名，保留大写。应用：应用程序名称，始终小写。平台：表示目标的后缀（Danenone、Knosthalij 或 AlphaCube）。版本：vX.x[.z] 编号加 YY.MM-HH.MM 打包时间。包：包含头、图标、详细信息和签名的 .iflapp 容器。引擎：把项目转换为二进制的后端（Nuitka、PyInstaller、zipapp、cx_Freeze 或 PyOxidizer）。隔离环境：build/pm-sandbox 文件夹，每个后端一个虚拟环境。加固：strip、upx、校验和、HMAC-SHA256 签名和完整性各层。补丁：main 上的新提交，会提示并在不下载的情况下应用。插件：带 YAML 清单、可添加页面或功能的扩展。",
+})
+
+HELP_CURATED["ar"].update({
+    "help.index": "فهرس",
+    "help.topics.updates.title": "التحديثات والرقع",
+    "help.topics.updates.body": "يتحقق PackageMaker كل ست ساعات مما إذا كان main يحتوي التزامات جديدة؛ يظهر الإشعار في شريط الحالة ولا ينزّل شيئًا من تلقاء نفسه. في تثبيت git تُطبق الرقعة من الإشعار عبر fetch وmerge --ff-only، دون force أو rebase، ويُحفظ الالتزام السابق للرجوع. إذا كانت هناك تغييرات محلية أو كان الفرع ليس main أو لم يكن المجلد مستودعًا فلا يُلمس شيء. في وضع الشبكة «الاستخدام المقاس» يُتخطى الفحص وتُترك التحديثات للمستخدم.",
+    "help.topics.glossary.title": "مسرد المصطلحات",
+    "help.topics.glossary.body": "Publisher: توقيع الحزمة ويحتفظ بالأحرف الكبيرة. التطبيق: اسم البرنامج، دائمًا بأحرف صغيرة. المنصة: لاحقة الاسم التي تحدد الهدف (Danenone أو Knosthalij أو AlphaCube). الإصدار: رقم vX.x[.z] مع ختم التغليف YY.MM-HH.MM. الحزمة: حاوية .iflapp مع رأس وأيقونة وتفاصيل وتوقيع. المحرك: الواجهة الخلفية التي تحوّل المشروع إلى ملف ثنائي (Nuitka أو PyInstaller أو zipapp أو cx_Freeze أو PyOxidizer). البيئة المعزولة: مجلد build/pm-sandbox مع بيئة افتراضية لكل واجهة خلفية. التحصين: طبقات strip وupx والمجموع الاختباري وتوقيع HMAC-SHA256 والسلامة. الرقعة: التزام جديد في main يُعلن عنه ويُطبق دون تنزيلات. الإضافة: امتداد بملف تعريف YAML يضيف صفحة أو وظيفة.",
+})

@@ -1121,6 +1121,7 @@
     "intro": "Guia rápida de toda a aplicação. Escreve uma palavra para filtrar os temas.",
     "search_placeholder": "Pesquisar na ajuda",
     "empty": "Nenhum tema corresponde à pesquisa.",
+    "index": "Índice",
     "topics": {
       "start": {
         "title": "Criar um projeto",
@@ -1150,6 +1151,10 @@
         "title": "Blindar o binário",
         "body": "O blindamento acrescenta camadas ao pacote: strip e upx reduzem o tamanho, checksum e integrity detetam manipulações e sign sela o conteúdo com HMAC-SHA256. compile-only deixa apenas o bytecode e rename-symbols ofusca os nomes. Ativa apenas o que precisares: upx e rename-symbols podem quebrar programas que leem o próprio código."
       },
+      "updates": {
+        "title": "Atualizações e correções",
+        "body": "O PackageMaker verifica a cada seis horas se main tem commits novos; o aviso aparece na barra de estado e nada é baixado por conta própria. Numa instalação git, a correção é aplicada a partir do aviso com fetch e merge --ff-only, nunca force nem rebase, e o commit anterior é guardado para poder reverter. Se a árvore tiver alterações locais, o ramo não for main ou a pasta não for um repositório, nada é tocado. No modo de rede «uso medido» a verificação é omitida e as atualizações ficam com o utilizador."
+      },
       "cli": {
         "title": "Trabalhar sem janela",
         "body": "Os comandos de terminal nunca abrem a interface e continuam a funcionar com uma janela aberta: --list-compilers, --list-hardening, --list-fonts, --inspect com o caminho de um pacote, --create e --compile. Criar um projeto exige --force para substituir um existente. Num computador sem ecrã, --tui abre a aplicação em modo texto. Todos os comandos aceitam --help."
@@ -1157,6 +1162,10 @@
       "report": {
         "title": "Reportar uma falha",
         "body": "A página Relatórios abre um issue no repositório com a tua conta do GitHub e anexa o ambiente do dispositivo. As falhas que a aplicação deteta sozinha ficam na fila e são enviadas se ativares o envio automático. Inclui os passos para reproduzir e não coles credenciais nem caminhos privados: o issue é público."
+      },
+      "glossary": {
+        "title": "Glossário",
+        "body": "Publisher: assinatura do pacote, que conserva as maiúsculas. App: nome da aplicação, sempre em minúsculas. Plataforma: sufixo do nome que indica o destino (Danenone, Knosthalij ou AlphaCube). Versão: número vX.x[.z] com o selo AA.MM-HH.MM do empacotamento. Pacote: contêiner .iflapp com cabeçalho, ícone, detalhes e assinatura. Motor: backend que converte o projeto em binário (Nuitka, PyInstaller, zipapp, cx_Freeze ou PyOxidizer). Ambiente isolado: pasta build/pm-sandbox com um ambiente virtual por backend. Blindagem: camadas strip, upx, checksum, assinatura HMAC-SHA256 e integridade. Correção: novo commit de main anunciado e aplicado sem downloads. Addon: extensão com manifesto YAML que adiciona uma página ou uma função."
       }
     }
   },

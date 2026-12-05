@@ -1121,6 +1121,7 @@
     "intro": "整个应用的快速指南。输入关键词即可筛选主题。",
     "search_placeholder": "搜索帮助",
     "empty": "没有与搜索匹配的主题。",
+    "index": "索引",
     "topics": {
       "start": {
         "title": "创建项目",
@@ -1150,6 +1151,10 @@
         "title": "加固二进制文件",
         "body": "加固会为软件包增加多层防护：strip 和 upx 减小体积，checksum 和 integrity 检测篡改，sign 使用 HMAC-SHA256 封签内容。compile-only 只保留字节码，rename-symbols 混淆名称。只启用需要的项：upx 和 rename-symbols 可能破坏会读取自身代码的程序。"
       },
+      "updates": {
+        "title": "更新与补丁",
+        "body": "PackageMaker 每六小时检查 main 是否有新提交；提示显示在状态栏，不会自行下载任何内容。在 git 安装中，从提示处用 fetch 和 merge --ff-only 应用补丁，绝不使用 force 或 rebase，并保留上一个提交以便回退。如果有本地改动、分支不是 main 或不是仓库，则不做任何更改。在“计量使用”网络模式下跳过检查，更新由用户决定。"
+      },
       "cli": {
         "title": "不用窗口工作",
         "body": "终端命令不会打开界面，窗口开着时也能用：--list-compilers、--list-hardening、--list-fonts、带包路径的 --inspect、--create 和 --compile。创建项目时用 --force 覆盖已有项目。没有屏幕的机器上，--tui 以文本模式启动。所有命令都接受 --help。"
@@ -1157,6 +1162,10 @@
       "report": {
         "title": "报告错误",
         "body": "“报告”页面会使用你的 GitHub 账号在仓库中打开 issue，并附带设备环境。应用自行捕获的故障会进入队列，启用自动发送后会提交。请附上复现步骤，不要粘贴凭据或私人路径：issue 是公开的。"
+      },
+      "glossary": {
+        "title": "术语表",
+        "body": "Publisher：包的署名，保留大写。应用：应用程序名称，始终小写。平台：表示目标的后缀（Danenone、Knosthalij 或 AlphaCube）。版本：vX.x[.z] 编号加 YY.MM-HH.MM 打包时间。包：包含头、图标、详细信息和签名的 .iflapp 容器。引擎：把项目转换为二进制的后端（Nuitka、PyInstaller、zipapp、cx_Freeze 或 PyOxidizer）。隔离环境：build/pm-sandbox 文件夹，每个后端一个虚拟环境。加固：strip、upx、校验和、HMAC-SHA256 签名和完整性各层。补丁：main 上的新提交，会提示并在不下载的情况下应用。插件：带 YAML 清单、可添加页面或功能的扩展。"
       }
     }
   },

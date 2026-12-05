@@ -2848,3 +2848,39 @@ reintento automático (env, ajuste y red medida).
 **Cierre.** Suite completa y `pyflakes` limpios. Issue #92 cerrado. No se
 prepara release: siguen abiertos los bugs bloqueados por evidencia (#86, #87,
 #88) y los cambios de engine aprobados.
+
+## Ciclo 166 — Ayuda con índice, glosario y actualizaciones (2026-12-05)
+
+**Origen.** Issue #89 (R-9c2e4a71), derivado del reporte #63: la ayuda tenía
+nueve temas fijos y pedía glosario, definiciones e índice con contenido
+enriquecido. Los tres bugs abiertos (#86, #87 y #88) siguen bloqueados por
+evidencia del equipo del reporte, así que el ciclo avanza con la mejora normal.
+
+**Diagnóstico.** `lib/help_page.py` sólo pintaba tarjetas de texto: no había
+forma de saltar a un tema ni un índice, y dos áreas del comportamiento —el
+glosario de términos y el ciclo de actualizaciones— no estaban documentadas.
+La búsqueda ya filtraba por título y cuerpo, pero el lector tenía que recorrer
+toda la página.
+
+**Cambio.** `HelpPage` añade `self.index_label`, un `QLabel` con enlaces
+`href="<tema>"` que se reconstruye en `_render_index()` y sigue al filtro; si no
+queda ningún tema visible, el índice se esconde. `_jump_to()` desplaza la barra
+hasta la tarjeta y, si el tema estaba filtrado, limpia antes el buscador. Los
+temas nuevos son `updates` (comprobación de parches, `fetch` + `merge --ff-only`
+y reversión) y `glossary` (publisher, app, plataforma, versión, paquete, motor,
+entorno aislado, blindaje, parche y addon). Las claves `help.index` y los dos
+temas se añaden a `lang/es.json` y `lang/en.json` y se curan en las doce lenguas
+restantes desde `tools/translations_help.py`.
+
+**Pruebas.** `test_index_lists_every_topic_and_jumps` comprueba un enlace por
+tema y el desplazamiento real con la página visible; `test_index_follows_the_filter_and_hides_when_empty`
+el filtrado y la ocultación; `test_glossary_documents_the_core_terms` los
+términos del glosario; la búsqueda por tema gana los casos `merge --ff-only` y
+`build/pm-sandbox`, y la retraducción verifica el índice en inglés y español. La
+aserción exacta de un solo tema pasa a «el tema esperado está entre los
+resultados», porque un término puede aparecer en varios temas.
+
+**Cierre.** Suite completa (2053 pasan, 1 omitida, 64 subtests) y `pyflakes` y
+`py_compile` limpios. Issue #89 cerrado. No se prepara release: siguen abiertos
+los bugs bloqueados por evidencia (#86, #87, #88) y los cambios de engine
+aprobados.

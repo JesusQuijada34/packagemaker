@@ -1121,6 +1121,7 @@
     "intro": "Beknopte gids voor de hele applicatie. Typ een woord om de onderwerpen te filteren.",
     "search_placeholder": "Help doorzoeken",
     "empty": "Geen onderwerp komt overeen met de zoekopdracht.",
+    "index": "Inhoud",
     "topics": {
       "start": {
         "title": "Een project maken",
@@ -1150,6 +1151,10 @@
         "title": "Het binaire bestand beveiligen",
         "body": "Beveiliging voegt lagen toe: strip en upx verkleinen, checksum en integrity detecteren manipulatie en sign verzegelt de inhoud met HMAC-SHA256. compile-only laat alleen bytecode over en rename-symbols versluiert de namen. Schakel alleen in wat je nodig hebt: upx en rename-symbols kunnen programma's breken die hun eigen code lezen."
       },
+      "updates": {
+        "title": "Updates en patches",
+        "body": "PackageMaker controleert elke zes uur of main nieuwe commits heeft; de melding verschijnt in de statusbalk en er wordt niets vanzelf gedownload. Bij een git-installatie wordt de patch vanuit de melding toegepast met fetch en merge --ff-only, nooit force of rebase, en de vorige commit blijft bewaard om terug te kunnen. Bij lokale wijzigingen, een andere branch dan main of geen repository wordt niets aangeraakt. In netwerkmodus ‘gemeten gebruik’ vervalt de controle en blijven updates aan de gebruiker."
+      },
       "cli": {
         "title": "Werken zonder venster",
         "body": "Terminalopdrachten openen nooit de interface en blijven werken terwijl een venster open is: --list-compilers, --list-hardening, --list-fonts, --inspect met het pad naar een pakket, --create en --compile. Voor het aanmaken van een project is --force nodig om een bestaand project te overschrijven. Op een machine zonder scherm opent --tui de toepassing in tekstmodus. Alle opdrachten accepteren --help."
@@ -1157,6 +1162,10 @@
       "report": {
         "title": "Een fout melden",
         "body": "De pagina Meldingen opent een issue in de repository met je GitHub-account en voegt de apparaatomgeving toe. Fouten die de applicatie zelf vindt, blijven in de wachtrij en worden verzonden als je automatisch verzenden aanzet. Voeg de stappen toe om het te reproduceren en plak geen inloggegevens of privépaden: het issue is openbaar."
+      },
+      "glossary": {
+        "title": "Woordenlijst",
+        "body": "Publisher: de ondertekening van het pakket, met behoud van hoofdletters. App: de naam van de toepassing, altijd in kleine letters. Platform: het achtervoegsel dat de bestemming aangeeft (Danenone, Knosthalij of AlphaCube). Versie: nummer vX.x[.z] met de stempel JJ.MM-UU.MM van het verpakken. Pakket: .iflapp-container met kop, pictogram, details en handtekening. Engine: backend die het project naar een binair bestand vertaalt (Nuitka, PyInstaller, zipapp, cx_Freeze of PyOxidizer). Geïsoleerde omgeving: map build/pm-sandbox met een virtuele omgeving per backend. Beveiliging: lagen strip, upx, controlesom, HMAC-SHA256-handtekening en integriteit. Patch: nieuwe commit op main die wordt gemeld en zonder downloads wordt toegepast. Addon: uitbreiding met YAML-manifest die een pagina of functie toevoegt."
       }
     }
   },

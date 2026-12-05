@@ -1121,6 +1121,7 @@
     "intro": "Skrócony przewodnik po całej aplikacji. Wpisz słowo, aby filtrować tematy.",
     "search_placeholder": "Szukaj w pomocy",
     "empty": "Żaden temat nie pasuje do wyszukiwania.",
+    "index": "Spis treści",
     "topics": {
       "start": {
         "title": "Tworzenie projektu",
@@ -1150,6 +1151,10 @@
         "title": "Ochrona pliku binarnego",
         "body": "Ochrona dodaje warstwy: strip i upx zmniejszają rozmiar, checksum i integrity wykrywają manipulacje, a sign pieczętuje zawartość przez HMAC-SHA256. compile-only zostawia tylko bytecode, a rename-symbols zaciera nazwy. Włączaj tylko potrzebne: upx i rename-symbols mogą psuć programy czytające własny kod."
       },
+      "updates": {
+        "title": "Aktualizacje i poprawki",
+        "body": "PackageMaker co sześć godzin sprawdza, czy main ma nowe commity; powiadomienie pojawia się na pasku stanu i nic nie jest pobierane samoczynnie. W instalacji git poprawkę stosuje się z powiadomienia przez fetch i merge --ff-only, nigdy force ani rebase, a poprzedni commit zostaje do wycofania. Przy lokalnych zmianach, innej gałęzi niż main lub braku repozytorium nic nie jest ruszane. W trybie sieci „użycie mierzone” sprawdzanie jest pomijane, a aktualizacje zostają po stronie użytkownika."
+      },
       "cli": {
         "title": "Praca bez okna",
         "body": "Polecenia terminala nigdy nie otwierają interfejsu i działają także przy otwartym oknie: --list-compilers, --list-hardening, --list-fonts, --inspect ze ścieżką pakietu, --create i --compile. Utworzenie projektu wymaga --force, aby nadpisać istniejący. Na maszynie bez ekranu --tui otwiera aplikację w trybie tekstowym. Wszystkie polecenia przyjmują --help."
@@ -1157,6 +1162,10 @@
       "report": {
         "title": "Zgłaszanie błędu",
         "body": "Strona Zgłoszenia otwiera issue w repozytorium z Twoim kontem GitHub i dołącza środowisko urządzenia. Błędy wykryte automatycznie trafiają do kolejki i są wysyłane po włączeniu automatycznego wysyłania. Podaj kroki reprodukcji i nie wklejaj danych logowania ani prywatnych ścieżek: issue jest publiczne."
+      },
+      "glossary": {
+        "title": "Słownik",
+        "body": "Publisher: podpis pakietu, zachowuje wielkie litery. Aplikacja: nazwa programu, zawsze małymi literami. Platforma: przyrostek nazwy wskazujący cel (Danenone, Knosthalij lub AlphaCube). Wersja: numer vX.x[.z] ze znacznikiem RR.MM-DD.MM pakowania. Pakiet: kontener .iflapp z nagłówkiem, ikoną, szczegółami i podpisem. Silnik: backend zamieniający projekt w plik binarny (Nuitka, PyInstaller, zipapp, cx_Freeze lub PyOxidizer). Środowisko izolowane: katalog build/pm-sandbox ze środowiskiem wirtualnym dla każdego backendu. Ochrona: warstwy strip, upx, suma kontrolna, podpis HMAC-SHA256 i integralność. Poprawka: nowy commit na main ogłaszany i stosowany bez pobierania. Addon: rozszerzenie z manifestem YAML dodające stronę lub funkcję."
       }
     }
   },

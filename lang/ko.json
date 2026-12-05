@@ -1121,6 +1121,7 @@
     "intro": "앱 전체의 빠른 안내입니다. 단어를 입력하면 주제가 걸러집니다.",
     "search_placeholder": "도움말 검색",
     "empty": "검색과 일치하는 주제가 없습니다.",
+    "index": "색인",
     "topics": {
       "start": {
         "title": "프로젝트 만들기",
@@ -1150,6 +1151,10 @@
         "title": "바이너리 보호",
         "body": "보호는 패키지에 계층을 더합니다. strip과 upx는 크기를 줄이고, checksum과 integrity는 변조를 감지하며, sign은 HMAC-SHA256으로 내용을 봉인합니다. compile-only는 바이트코드만 남기고 rename-symbols는 이름을 난독화합니다. 필요한 것만 켜세요. upx와 rename-symbols는 자기 코드를 읽는 프로그램을 깨뜨릴 수 있습니다."
       },
+      "updates": {
+        "title": "업데이트와 패치",
+        "body": "PackageMaker는 6시간마다 main에 새 커밋이 있는지 확인합니다. 알림은 상태 표시줄에 나타나며 스스로 아무것도 내려받지 않습니다. git 설치에서는 알림에서 fetch와 merge --ff-only로 패치를 적용하고 force나 rebase는 쓰지 않으며, 되돌릴 수 있도록 이전 커밋을 보관합니다. 로컬 변경이 있거나 브랜치가 main이 아니거나 저장소가 아니면 아무것도 건드리지 않습니다. ‘종량제’ 네트워크 모드에서는 확인을 건너뛰고 업데이트는 사용자에게 맡깁니다."
+      },
       "cli": {
         "title": "창 없이 작업하기",
         "body": "터미널 명령은 화면을 열지 않으며 창이 열려 있어도 동작합니다. --list-compilers, --list-hardening, --list-fonts, 패키지 경로를 주는 --inspect, --create, --compile이 있습니다. 기존 프로젝트를 덮어쓰려면 --create에 --force가 필요합니다. 화면이 없는 환경에서는 --tui가 텍스트 모드로 실행합니다. 모든 명령은 --help를 받습니다."
@@ -1157,6 +1162,10 @@
       "report": {
         "title": "버그 신고",
         "body": "신고 페이지는 GitHub 계정으로 저장소에 issue를 열고 기기 환경을 첨부합니다. 앱이 스스로 감지한 오류는 대기열에 남고 자동 전송을 켜면 전송됩니다. 재현 단계를 적고 자격 증명이나 개인 경로는 붙이지 마세요. issue는 공개됩니다."
+      },
+      "glossary": {
+        "title": "용어집",
+        "body": "Publisher: 패키지의 서명이며 대문자를 유지합니다. 앱: 애플리케이션 이름, 항상 소문자입니다. 플랫폼: 대상을 나타내는 이름 접미사(Danenone, Knosthalij, AlphaCube). 버전: vX.x[.z] 번호와 YY.MM-HH.MM 패키징 표시. 패키지: 헤더, 아이콘, 세부 정보, 서명이 있는 .iflapp 컨테이너. 엔진: 프로젝트를 바이너리로 바꾸는 백엔드(Nuitka, PyInstaller, zipapp, cx_Freeze, PyOxidizer). 격리 환경: 백엔드마다 가상 환경을 두는 build/pm-sandbox 폴더. 보강: strip, upx, 체크섬, HMAC-SHA256 서명, 무결성 계층. 패치: main의 새 커밋으로, 알림 후 다운로드 없이 적용됩니다. 애드온: 페이지나 기능을 추가하는 YAML 매니페스트 확장."
       }
     }
   },

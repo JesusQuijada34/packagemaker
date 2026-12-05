@@ -117,13 +117,13 @@ def test_search_filters_by_title_and_body(page):
     from lib.help_page import TOPIC_IDS
 
     page.search_input.setText("Nuitka")
-    assert page.visible_topic_ids() == ["build"]
+    assert "build" in page.visible_topic_ids()
 
     page.search_input.setText("HMAC")
-    assert page.visible_topic_ids() == ["harden"]
+    assert "harden" in page.visible_topic_ids()
 
     page.search_input.setText("issu")  # cuerpo del tema de reportes
-    assert page.visible_topic_ids() == ["report"]
+    assert "report" in page.visible_topic_ids()
 
     page.search_input.clear()
     assert page.visible_topic_ids() == list(TOPIC_IDS)
@@ -132,16 +132,57 @@ def test_search_filters_by_title_and_body(page):
 def test_reference_topics_explain_artifacts_and_commands(page):
     """Issue #22: cada artefacto y cada botón deben estar documentados."""
     cases = {
-        "autorun.bat": ["artifacts"],
-        "AlphaCube": ["naming"],
-        "entorno virtual": ["sandbox"],
-        "--list-compilers": ["cli"],
-        "triple gesto": ["interface"],
+        "autorun.bat": "artifacts",
+        "AlphaCube": "naming",
+        "entorno virtual": "sandbox",
+        "--list-compilers": "cli",
+        "triple gesto": "interface",
+        "merge --ff-only": "updates",
+        "build/pm-sandbox": "glossary",
     }
     for needle, expected in cases.items():
         page.search_input.setText(needle)
-        assert page.visible_topic_ids() == expected, needle
+        assert expected in page.visible_topic_ids(), needle
     page.search_input.clear()
+
+
+def test_index_lists_every_topic_and_jumps(page):
+    from lib.help_page import TOPIC_IDS
+
+    page.resize(900, 600)
+    page.show()
+    try:
+        text = page.index_label.text()
+        for topic_id in TOPIC_IDS:
+            assert f'href="{topic_id}"' in text
+        assert not page.index_label.isHidden()
+        assert page.scroll.verticalScrollBar().maximum() > 0
+
+        page._jump_to("glossary")
+        assert page.scroll.verticalScrollBar().value() > 0
+    finally:
+        page.hide()
+
+
+def test_index_follows_the_filter_and_hides_when_empty(page):
+    page.search_input.setText("--list-compilers")
+    text = page.index_label.text()
+    assert 'href="cli"' in text
+    assert 'href="glossary"' not in text
+
+    page.search_input.setText("zzzz-no-existe")
+    assert page.index_label.isHidden()
+
+    page.search_input.clear()
+    assert not page.index_label.isHidden()
+    assert 'href="glossary"' in page.index_label.text()
+
+
+def test_glossary_documents_the_core_terms(page):
+    _card, title, body = page._cards["glossary"]
+    assert title.text() == i18n.tr("help.topics.glossary.title")
+    for term in ("Publisher", ".iflapp", "pm-sandbox", "HMAC-SHA256"):
+        assert term in body.text(), term
 
 
 def test_help_texts_are_translated_in_every_catalog():
@@ -178,12 +219,16 @@ def test_search_without_matches_shows_the_empty_state(page):
 def test_retranslate_follows_the_active_language(page):
     try:
         assert page.bar_title.text() == "Ayuda"
+        assert page.index_label.text().startswith("Índice:")
         assert i18n.i18n.load_translation("en")
         page.retranslate()
         assert page.bar_title.text() == "Help"
         assert page.search_input.placeholderText() == "Search help"
         assert page._cards["build"][1].text() == "Build a package"
+        assert page.index_label.text().startswith("Index:")
+        assert "Build a package" in page.index_label.text()
     finally:
         i18n.i18n.load_translation("es")
         page.retranslate()
     assert page.bar_title.text() == "Ayuda"
+    assert page.index_label.text().startswith("Índice:")

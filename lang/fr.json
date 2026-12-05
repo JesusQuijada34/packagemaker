@@ -1121,6 +1121,7 @@
     "intro": "Guide rapide de toute l'application. Saisissez un mot pour filtrer les thèmes.",
     "search_placeholder": "Rechercher dans l'aide",
     "empty": "Aucun thème ne correspond à la recherche.",
+    "index": "Sommaire",
     "topics": {
       "start": {
         "title": "Créer un projet",
@@ -1150,6 +1151,10 @@
         "title": "Protéger le binaire",
         "body": "Le blindage ajoute des couches au paquet : strip et upx réduisent la taille, checksum et integrity détectent les manipulations et sign scelle le contenu avec HMAC-SHA256. compile-only ne garde que le bytecode et rename-symbols obscurcit les noms. N'activez que le nécessaire : upx et rename-symbols peuvent casser les programmes qui lisent leur propre code."
       },
+      "updates": {
+        "title": "Mises à jour et correctifs",
+        "body": "PackageMaker vérifie toutes les six heures si main a de nouveaux commits ; l'avis apparaît dans la barre d'état et rien n'est téléchargé automatiquement. Sur une installation git, le correctif s'applique depuis l'avis avec fetch et merge --ff-only, jamais force ni rebase, et le commit précédent est conservé pour pouvoir revenir en arrière. Si l'arbre a des changements locaux, si la branche n'est pas main ou si le dossier n'est pas un dépôt, rien n'est touché. En mode réseau « usage mesuré », la vérification est ignorée et les mises à jour restent à la charge de l'utilisateur."
+      },
       "cli": {
         "title": "Travailler sans la fenêtre",
         "body": "Les commandes du terminal n'ouvrent jamais l'interface et fonctionnent même avec une fenêtre ouverte : --list-compilers, --list-hardening, --list-fonts, --inspect avec le chemin d'un paquet, --create et --compile. Créer un projet exige --force pour écraser un projet existant. Sur une machine sans écran, --tui ouvre l'application en mode texte. Toutes les commandes acceptent --help."
@@ -1157,6 +1162,10 @@
       "report": {
         "title": "Signaler un bug",
         "body": "La page Rapports ouvre un issue dans le dépôt avec votre compte GitHub et joint l'environnement de l'appareil. Les pannes que l'application détecte seule restent dans la file et sont envoyées si vous activez l'envoi automatique. Indiquez les étapes de reproduction et ne collez ni identifiants ni chemins privés : l'issue est public."
+      },
+      "glossary": {
+        "title": "Glossaire",
+        "body": "Éditeur : signature du paquet, qui garde ses majuscules. Application : nom de l'application, toujours en minuscules. Plateforme : suffixe du nom qui indique la cible (Danenone, Knosthalij ou AlphaCube). Version : numéro vX.x[.z] avec l'estampille AA.MM-HH.MM du conditionnement. Paquet : conteneur .iflapp avec en-tête, icône, détails et signature. Moteur : backend qui transforme le projet en binaire (Nuitka, PyInstaller, zipapp, cx_Freeze ou PyOxidizer). Environnement isolé : dossier build/pm-sandbox avec un environnement virtuel par backend. Blindage : couches strip, upx, somme de contrôle, signature HMAC-SHA256 et intégrité. Correctif : nouveau commit de main annoncé puis appliqué sans téléchargement. Extension : addon avec manifeste YAML qui ajoute une page ou une fonction."
       }
     }
   },

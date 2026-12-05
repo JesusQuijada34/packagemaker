@@ -1121,6 +1121,7 @@
     "intro": "Kurzanleitung für die ganze Anwendung. Ein Wort eingeben, um die Themen zu filtern.",
     "search_placeholder": "Hilfe durchsuchen",
     "empty": "Kein Thema passt zur Suche.",
+    "index": "Übersicht",
     "topics": {
       "start": {
         "title": "Ein Projekt erstellen",
@@ -1150,6 +1151,10 @@
         "title": "Die Binärdatei härten",
         "body": "Die Härtung fügt dem Paket Schichten hinzu: strip und upx verkleinern, checksum und integrity erkennen Manipulationen und sign versiegelt den Inhalt mit HMAC-SHA256. compile-only behält nur den Bytecode und rename-symbols verschleiert die Namen. Aktiviere nur, was du brauchst: upx und rename-symbols können Programme brechen, die ihren eigenen Code lesen."
       },
+      "updates": {
+        "title": "Aktualisierungen und Patches",
+        "body": "PackageMaker prüft alle sechs Stunden, ob main neue Commits hat; der Hinweis erscheint in der Statusleiste und es wird nichts von selbst heruntergeladen. Bei einer git-Installation wird der Patch aus dem Hinweis mit fetch und merge --ff-only angewendet, nie mit force oder rebase, und der vorige Commit bleibt für ein Zurück erhalten. Bei lokalen Änderungen, einem anderen Branch als main oder ohne Repository wird nichts angefasst. Im Netzmodus „gemessene Nutzung“ entfällt die Prüfung und die Aktualisierung bleibt dem Benutzer überlassen."
+      },
       "cli": {
         "title": "Arbeiten ohne Fenster",
         "body": "Terminalbefehle öffnen die Oberfläche nie und funktionieren auch bei offenem Fenster: --list-compilers, --list-hardening, --list-fonts, --inspect mit dem Pfad zu einem Paket, --create und --compile. Zum Erstellen eines Projekts ist --force nötig, um ein vorhandenes zu überschreiben. Auf einem Rechner ohne Bildschirm öffnet --tui die Anwendung im Textmodus. Alle Befehle akzeptieren --help."
@@ -1157,6 +1162,10 @@
       "report": {
         "title": "Einen Fehler melden",
         "body": "Die Seite Berichte öffnet ein Issue im Repository mit deinem GitHub-Konto und hängt die Geräteumgebung an. Fehler, die die Anwendung selbst erkennt, bleiben in der Warteschlange und werden bei aktiviertem automatischem Senden gesendet. Gib die Schritte zur Reproduktion an und füge keine Zugangsdaten oder privaten Pfade ein: das Issue ist öffentlich."
+      },
+      "glossary": {
+        "title": "Glossar",
+        "body": "Herausgeber: Signatur des Pakets, behält die Großschreibung. App: Name der Anwendung, immer klein geschrieben. Plattform: Namensendung für das Ziel (Danenone, Knosthalij oder AlphaCube). Version: Nummer vX.x[.z] mit dem Stempel JJ.MM-HH.MM der Paketierung. Paket: .iflapp-Container mit Kopf, Symbol, Details und Signatur. Engine: Backend, das das Projekt in eine Binärdatei übersetzt (Nuitka, PyInstaller, zipapp, cx_Freeze oder PyOxidizer). Isolierte Umgebung: Ordner build/pm-sandbox mit einer virtuellen Umgebung je Backend. Härtung: Schichten aus strip, upx, Prüfsumme, HMAC-SHA256-Signatur und Integrität. Patch: neuer Commit auf main, der gemeldet und ohne Downloads angewendet wird. Addon: Erweiterung mit YAML-Manifest, die eine Seite oder eine Funktion hinzufügt."
       }
     }
   },
