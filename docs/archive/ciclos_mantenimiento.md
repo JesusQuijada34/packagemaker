@@ -2732,8 +2732,7 @@ reutiliza `tui.cancelled`, ya traducido en los catorce catálogos.
 `py_compile` limpios. R-9a3c7e21 se archiva en `docs/bugs_resueltos.md`; la cola
 sigue sin bugs nuevos y R-9e4b1d72 actualiza su estado con la cancelación hecha.
 
-
-## Ciclo 161 — AIDE: errores por causa y catálogo al cambiar ajustes (2026-12-05)
+## Ciclo 162 — AIDE: errores por causa y catálogo al cambiar ajustes (2026-12-05)
 
 **Origen.** Issue #85 (R-9e4b1d72), el punto pendiente del reporte de AIDE: el
 mensaje de fallo no distinguía si el problema era de sesión, de plan o de red.

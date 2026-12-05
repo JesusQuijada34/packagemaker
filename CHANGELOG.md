@@ -1,4 +1,24 @@
-## 2026-12-05 — AIDE: el fallo dice si es de sesión, plan o red (ciclo 161)
+## 2026-12-05 — La TUI degrada sus glifos en consolas heredadas (ciclo 161)
+
+Mejora normal sobre la interfaz de texto. No cambia el formato `.iflapp`, el
+método de compilación ni el comportamiento de la GUI.
+
+- **R-739d5fec — `UnicodeEncodeError` en consolas Windows con `cp1252`.** Los
+  mensajes de la TUI imprimían `✔`, `✖`, `⚠`, `ℹ`, `›`, `●`, `○`, `─`, `█` y
+  `·` sin comprobar la codificación de la salida, así que en una consola heredada
+  cada aviso abortaba el comando con `UnicodeEncodeError`. Ahora `_sym()` degrada
+  cada glifo a su equivalente ASCII (`OK`, `x`, `!`, `i`, `>`, `*`, `-`, `-`,
+  `#`, `.`) cuando `sys.stdout.encoding` no puede representarlo, y lo deja
+  intacto cuando la terminal es UTF-8.
+- **Detección por llamada.** `_ASCII_ONLY` queda en `None` y la comprobación se
+  hace al imprimir, para que un cambio de `stdout` (redirección, `capsys`,
+  consola reabierta) se respete. `True`/`False` siguen forzando el modo.
+- **Pruebas.** `tests/test_tui_ascii_fallback.py` (18 casos) escribe en un
+  `stdout` real `cp1252` con `errors="strict"` y comprueba que `_ok`, `_err`,
+  `_warn`, `_info`, `_banner`, `_hr` y `_prompt_choice` no lanzan, además del
+  mapeo de cada glifo y la detección con un stream sin `encoding`.
+
+## 2026-12-05 — AIDE: el fallo dice si es de sesión, plan o red (ciclo 162)
 
 Mejora normal del issue **#85** (R-9e4b1d72). No cambia el motor, el formato
 `.iflapp` ni el método de compilación.
