@@ -1196,7 +1196,7 @@
     "settings": "Instellingen",
     "empty_chat": "Schrijf je eerste vraag over de code.",
     "model_unavailable": "Het model ‘{model}’ is niet beschikbaar. Geldige modellen: {models}. Kies een ander in Instellingen → Model.",
-    "model_unavailable_hint": "Het model ‘{model}’ is niet beschikbaar voor je account. Kies een ander geldig model in Instellingen (bijvoorbeeld gpt-4.1).",
+    "model_unavailable_hint": "Het model ‘{model}’ is niet beschikbaar voor je account. Kies een ander geldig model in Instellingen → Model.",
     "model_routing": "Copilot kon geen model kiezen: de routingdienst reageert niet. Kies een concreet model in Instellingen → Model (bijvoorbeeld gpt-4.1) of probeer het opnieuw."
   },
   "env": {

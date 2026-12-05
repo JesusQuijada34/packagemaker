@@ -406,6 +406,82 @@ class CopilotModelResolutionTest(unittest.TestCase):
         self.assertEqual(client.created, ["gpt-4.1"])
 
 
+class _SendTimeRejectingSession:
+    """El SDK acepta la sesión pero rechaza el modelo al enviar (issue #81).
+
+    El SDK real valida la disponibilidad del modelo al procesar el mensaje, no
+    al crear la sesión, y devuelve el error con su traceback dentro del texto.
+    """
+
+    def __init__(self, model, entitled):
+        self.model = model
+        self.entitled = entitled
+
+    async def send_and_wait(self, _prompt):
+        if self.model not in self.entitled:
+            raise RuntimeError(
+                "JsonRpcClient.request JSON-RPC request finished\n"
+                "Traceback (most recent call last):\n"
+                '  File "copilot/_jsonrpc.py", line 330, in request\n'
+                "copilot._jsonrpc.JsonRpcError: JSON-RPC Error -32603: "
+                f'Execution failed: Model "{self.model}" is not available.'
+            )
+        return await _FakeSession().send_and_wait(_prompt)
+
+
+class SendTimeModelResolutionTest(unittest.TestCase):
+    """Issue #81: el modelo puede rechazarse al enviar, no al crear sesión."""
+
+    def _ask(self, client, model):
+        module = mock.Mock(CopilotClient=lambda: client)
+        with mock.patch.dict(sys.modules, {"copilot": module}):
+            return aide_backend._ask_copilot(
+                "hola",
+                {"provider": "copilot", "model": model},
+                timeout=5,
+            )
+
+    def _client(self, models, entitled):
+        class Client(_FakeCopilotClient):
+            async def create_session(self, model):
+                self.created.append(model)
+                return _SendTimeRejectingSession(model, entitled)
+
+        client = Client()
+        client.models = models
+        return client
+
+    def test_model_rejected_at_send_time_is_retried_with_another(self):
+        client = self._client(("gpt-4.1", "gpt-5"), ("gpt-5",))
+        answer = self._ask(client, "gpt-4.1")
+        self.assertTrue(answer.ok)
+        self.assertEqual(answer.model, "gpt-5")
+        self.assertEqual(client.created, ["gpt-4.1", "gpt-5"])
+
+    def test_all_models_rejected_at_send_time_are_explained(self):
+        client = self._client(("gpt-4.1",), ())
+        answer = self._ask(client, "gpt-4.1")
+        self.assertFalse(answer.ok)
+        self.assertEqual(answer.error_key, "aide.model_unavailable")
+        self.assertIn("gpt-4.1", answer.error_params["models"])
+        # El traceback del SDK no debe llegar a la interfaz.
+        self.assertNotIn("Traceback", answer.error)
+
+    def test_unrelated_send_error_is_shortened(self):
+        class Session:
+            async def send_and_wait(self, _prompt):
+                raise RuntimeError("traza\nTraceback (most recent call last):\nValueError: boom")
+
+        class Client(_FakeCopilotClient):
+            async def create_session(self, model):
+                self.created.append(model)
+                return Session()
+
+        answer = self._ask(Client(), "gpt-4.1")
+        self.assertFalse(answer.ok)
+        self.assertEqual(answer.error, "ValueError: boom")
+
+
 class ModelSettingsTest(unittest.TestCase):
     class _Store:
         def __init__(self, values):
@@ -446,6 +522,13 @@ class ModelErrorCatalogTest(unittest.TestCase):
                 self.assertIn(key, aide, f"{code} no traduce {key}")
                 self.assertIn("{model}", aide[key], f"{code} pierde {{model}}")
             self.assertIn("{models}", aide["model_unavailable"])
+            # El aviso no debe sugerir un modelo concreto: puede ser justo el
+            # que acaba de rechazarse (issue #81).
+            self.assertNotIn(
+                "gpt-4.1",
+                aide["model_unavailable_hint"],
+                f"{code} sugiere el modelo que acaba de fallar",
+            )
             if code != "en":
                 self.assertNotEqual(
                     aide["model_unavailable_hint"],

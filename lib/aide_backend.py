@@ -23,6 +23,7 @@ hayan marcado. El saneado reutiliza ``lib.report_telemetry.sanitize``.
 
 from __future__ import annotations
 
+import asyncio
 import importlib.util
 import json
 import urllib.error
@@ -430,47 +431,78 @@ def _is_model_unavailable(exc: BaseException) -> bool:
     )
 
 
+def _short_error(exc: BaseException) -> str:
+    """Última línea del error, sin el traceback que adjunta el SDK.
+
+    El SDK de Copilot devuelve el traceback entero dentro del mensaje y la
+    interfaz lo mostraba tal cual (issue #81).
+    """
+    lines = [line.strip() for line in str(exc).splitlines() if line.strip()]
+    return lines[-1] if lines else exc.__class__.__name__
+
+
 def _is_routing_failure(exc: BaseException) -> bool:
     """El servicio de routing no pudo elegir modelo (issues #79 y #80)."""
     text = str(exc).lower()
     return "routing service" in text or "couldn't pick a model" in text
 
 
-async def _create_copilot_session(client, requested: str):
-    """Abre sesión con un modelo concreto que el SDK acepte.
+def _candidate_models(available: Sequence[str], requested: str) -> Tuple[list, list]:
+    """Modelos a probar, en orden, sin enrutadores.
 
-    Se descartan los modelos enrutadores («auto»): no nombran un modelo y
-    dependen de un servicio de routing que puede no estar disponible. Si el
-    modelo configurado no está en la lista se usa el primero concreto; si la
-    lista no existe, se reintenta con ``FALLBACK_MODELS``.
+    Si el SDK lista modelos, el configurado sólo se prueba cuando está en la
+    lista; si no la ofrece, se prueban los de respaldo. El SDK puede aceptar
+    la sesión y rechazar el modelo al enviar (issue #81), así que la lista
+    sirve para ambos intentos.
     """
-    available = await _available_models(client)
     concrete = [name for name in available if not _is_routing_model(name)]
     candidates: list = []
     if (not concrete or requested in concrete) and not _is_routing_model(requested):
         candidates.append(requested)
     candidates.extend(name for name in concrete if name not in candidates)
     candidates.extend(name for name in FALLBACK_MODELS if name not in candidates)
+    return candidates, concrete
+
+
+async def _send_with_copilot(client, requested: str, prompt: str, timeout: float):
+    """Abre sesión y envía el mensaje, cambiando de modelo si hace falta.
+
+    La disponibilidad del modelo puede rechazarse al crear la sesión o al
+    enviar el mensaje; se reintenta con el siguiente candidato en ambos casos.
+    """
+    available = await _available_models(client)
+    candidates, concrete = _candidate_models(available, requested)
 
     last_error: Optional[BaseException] = None
     for model in candidates:
         try:
-            return await client.create_session(model=model), model
+            session = await client.create_session(model=model)
         except Exception as exc:
-            if not _is_model_unavailable(exc):
+            if _is_routing_failure(exc) or not _is_model_unavailable(exc):
                 raise
             last_error = exc
-    raise ModelUnavailableError(requested, available) from last_error
+            continue
+        try:
+            response = await asyncio.wait_for(
+                session.send_and_wait(prompt), timeout=timeout
+            )
+        except Exception as exc:
+            # El routing no se arregla cambiando de modelo: se explica.
+            if _is_routing_failure(exc) or not _is_model_unavailable(exc):
+                raise
+            last_error = exc
+            continue
+        data = getattr(response, "data", None)
+        return str(getattr(data, "content", "") or ""), model
+    raise ModelUnavailableError(requested, concrete) from last_error
 
 
 def _ask_copilot(
     prompt: str, settings: Dict[str, object], *, timeout: float
 ) -> Answer:
-    """Ejecuta el SDK oficial. Devuelve el error tal cual si falla."""
+    """Ejecuta el SDK oficial. Devuelve un error accionable si falla."""
     requested = normalize_model(settings.get("model"))
     try:
-        import asyncio
-
         from copilot import CopilotClient
     except Exception as exc:
         return Answer(False, error=str(exc), provider="copilot", model=requested)
@@ -479,12 +511,7 @@ def _ask_copilot(
         client = _new_copilot_client(CopilotClient)
         await client.start()
         try:
-            session, model = await _create_copilot_session(client, requested)
-            response = await asyncio.wait_for(
-                session.send_and_wait(prompt), timeout=timeout
-            )
-            data = getattr(response, "data", None)
-            return str(getattr(data, "content", "") or ""), model
+            return await _send_with_copilot(client, requested, prompt, timeout)
         finally:
             await client.stop()
 
@@ -498,7 +525,7 @@ def _ask_copilot(
             params["models"] = ", ".join(exc.available)
         return Answer(
             False,
-            error=str(exc),
+            error=_short_error(exc),
             provider="copilot",
             model=exc.model,
             error_key=key,
@@ -510,12 +537,14 @@ def _ask_copilot(
         if _is_routing_failure(exc):
             return Answer(
                 False,
-                error=str(exc),
+                error=_short_error(exc),
                 provider="copilot",
                 model=requested,
                 error_key="aide.model_routing",
             )
-        return Answer(False, error=str(exc), provider="copilot", model=requested)
+        return Answer(
+            False, error=_short_error(exc), provider="copilot", model=requested
+        )
     if not text:
         return Answer(
             False, error="Copilot devolvió una respuesta vacía", provider="copilot", model=model

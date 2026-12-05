@@ -1196,7 +1196,7 @@
     "settings": "Ustawienia",
     "empty_chat": "Napisz pierwsze pytanie o kod.",
     "model_unavailable": "Model „{model}” nie jest dostępny. Prawidłowe modele: {models}. Wybierz inny w Ustawieniach → Model.",
-    "model_unavailable_hint": "Model „{model}” nie jest dostępny na Twoim koncie. Wybierz inny prawidłowy model w Ustawieniach (na przykład gpt-4.1).",
+    "model_unavailable_hint": "Model „{model}” nie jest dostępny na Twoim koncie. Wybierz inny prawidłowy model w Ustawieniach → Model.",
     "model_routing": "Copilot nie mógł wybrać modelu: usługa routingu nie odpowiada. Wybierz konkretny model w Ustawieniach → Model (na przykład gpt-4.1) lub spróbuj ponownie."
   },
   "env": {

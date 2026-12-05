@@ -1196,7 +1196,7 @@
     "settings": "Settings",
     "empty_chat": "Write your first question about the code.",
     "model_unavailable": "The model “{model}” is not available. Valid models: {models}. Choose another in Settings → Model.",
-    "model_unavailable_hint": "The model “{model}” is not available for your account. Choose another valid model in Settings (for example, gpt-4.1).",
+    "model_unavailable_hint": "The model “{model}” is not available for your account. Choose another valid model in Settings → Model.",
     "model_routing": "Copilot couldn't pick a model: the routing service is unavailable. Choose a concrete model in Settings → Model (for example, gpt-4.1) or try again."
   },
   "env": {

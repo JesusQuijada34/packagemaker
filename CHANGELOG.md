@@ -1,3 +1,32 @@
+## 2026-12-05 — AIDE: reintenta el modelo al enviar y no vuelca el traceback (ciclo 156)
+
+Corrección del issue **#81**. No cambia el motor, el formato `.iflapp` ni el
+método de compilación.
+
+- **R-3d9f1a62 — AIDE fallaba con `Model "gpt-4.1" is not available` y el
+  traceback completo del SDK.** El SDK de Copilot acepta
+  `create_session(model=...)` y valida la disponibilidad del modelo al procesar
+  el mensaje, así que el reintento de modelos sólo cubría la creación de la
+  sesión: el error llegaba desde `send_and_wait` y la interfaz lo mostraba tal
+  cual, con el `JsonRpcClient.request` y su `Traceback`. Ahora:
+  - `_send_with_copilot()` prueba los modelos candidatos en la creación **y**
+    en el envío; si el modelo no está disponible, pasa al siguiente;
+  - el fallo de routing se sigue explicando por separado y no se reintenta con
+    otro modelo;
+  - los errores del SDK se muestran en una sola línea (`_short_error`), sin el
+    traceback que adjunta el cliente JSON-RPC;
+  - `aide.model_unavailable_hint` ya no propone `gpt-4.1`, que puede ser justo
+    el modelo rechazado (14 catálogos).
+- **Archivos.** `lib/aide_backend.py`, `tools/translations_aide.py`,
+  `lang/*.json`, `tests/test_aide_backend.py`, `CHANGELOG.md`, `bugs.md`,
+  `docs/bugs_resueltos.md` y `docs/archive/ciclos_mantenimiento.md`.
+- **Verificación.** Pruebas nuevas: el modelo rechazado al enviar se reintenta
+  con otro disponible, si todos fallan se explica con la lista, el routing no
+  se reintenta como si fuera un modelo y un error ajeno se muestra sin
+  traceback. Suite completa: 1959 pasan, 1 omitida, 64 subtests; `pyflakes` y
+  `py_compile` limpios.
+- **Reportado por.** JesusQuijada34 (issue #81, reporte desde la aplicación).
+
 ## 2026-12-05 — AIDE: modelos concretos, sin congelar la interfaz y burbujas legibles (ciclo 155)
 
 Corrección de los issues **#79** y **#80** (duplicados) y mejoras normales de

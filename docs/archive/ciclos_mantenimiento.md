@@ -2591,3 +2591,38 @@ redirección a páginas y control de la interfaz por JSON).
 limpios. R-7a9c3e51 y R-4b2d8f60 se archivan en `docs/bugs_resueltos.md` y
 salen de `bugs.md`. No se prepara release: siguen cambios de engine aprobados
 y pendientes, R-7e3a1b95 bloqueado y falta el periodo sin reportes nuevos.
+
+## Ciclo 156 — AIDE: reintento del modelo al enviar (2026-12-05)
+
+**Origen.** Reporte del propietario desde la aplicación: issue #81, «AIDE
+EXTENSION», con el traceback `JsonRpcClient.request JSON-RPC request finished`
+y `JsonRpcError: JSON-RPC Error -32603: Execution failed: Model "gpt-4.1" is
+not available`. El mismo envío adjuntó el reporte automático `StartupLag` #82
+(ventana 3,04 s), del mismo equipo del seguimiento #65.
+
+**Hallazgo (R-3d9f1a62).** El SDK de Copilot acepta
+`create_session(model=...)` y valida la disponibilidad del modelo al procesar
+el mensaje. El reintento de modelos del ciclo 154 sólo cubría `create_session`,
+así que un modelo que el SDK acepta al crear la sesión pero rechaza al enviar
+llegaba hasta `_ask_copilot` como error genérico y la interfaz mostraba el
+traceback completo. `_available_models()` tampoco basta: la lista del SDK puede
+incluir modelos a los que la cuenta no tiene acceso.
+
+**Corrección.**
+
+- `_candidate_models()` calcula los modelos concretos que se van a probar.
+- `_send_with_copilot()` recorre esa lista en la creación y en el envío; un
+  `model ... not available` pasa al siguiente candidato, mientras que un fallo
+  de routing se eleva de inmediato para explicarlo como `aide.model_routing`.
+- `_short_error()` deja la última línea del error, sin el traceback que adjunta
+  el cliente JSON-RPC.
+- El aviso `aide.model_unavailable_hint` deja de proponer `gpt-4.1` (podía ser
+  el modelo rechazado) en los 14 catálogos; `tests/test_aide_backend.py`
+  comprueba que ningún catálogo lo nombre.
+
+**Cierre.** Suite completa (1959 pasan, 1 omitida, 64 subtests) y `pyflakes`
+limpios. R-3d9f1a62 se archiva en `docs/bugs_resueltos.md` y sale de la cola.
+El `StartupLag` #82 se trió como variación de carga del mismo equipo y se cerró
+con enlace al seguimiento #65. No se prepara release: siguen cambios de engine
+aprobados y pendientes, R-7e3a1b95 bloqueado y falta el periodo sin reportes
+nuevos.

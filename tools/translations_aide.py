@@ -221,51 +221,51 @@ AIDE_CURATED["zh"] = {
 _MODEL_ERRORS: Dict[str, Dict[str, str]] = {
     "fr": {
         "aide.model_unavailable": "Le modèle « {model} » n'est pas disponible. Modèles valides : {models}. Choisissez-en un autre dans Réglages → Modèle.",
-        "aide.model_unavailable_hint": "Le modèle « {model} » n'est pas disponible pour votre compte. Choisissez un autre modèle valide dans Réglages (par exemple, gpt-4.1).",
+        "aide.model_unavailable_hint": "Le modèle « {model} » n'est pas disponible pour votre compte. Choisissez un autre modèle valide dans Réglages → Modèle.",
     },
     "de": {
         "aide.model_unavailable": "Das Modell „{model}“ ist nicht verfügbar. Gültige Modelle: {models}. Wählen Sie in Einstellungen → Modell ein anderes.",
-        "aide.model_unavailable_hint": "Das Modell „{model}“ ist für Ihr Konto nicht verfügbar. Wählen Sie in den Einstellungen ein anderes gültiges Modell (zum Beispiel gpt-4.1).",
+        "aide.model_unavailable_hint": "Das Modell „{model}“ ist für Ihr Konto nicht verfügbar. Wählen Sie in den Einstellungen → Modell ein anderes gültiges Modell.",
     },
     "it": {
         "aide.model_unavailable": "Il modello «{model}» non è disponibile. Modelli validi: {models}. Scegline un altro in Impostazioni → Modello.",
-        "aide.model_unavailable_hint": "Il modello «{model}» non è disponibile per il tuo account. Scegli un altro modello valido in Impostazioni (ad esempio gpt-4.1).",
+        "aide.model_unavailable_hint": "Il modello «{model}» non è disponibile per il tuo account. Scegli un altro modello valido in Impostazioni → Modello.",
     },
     "pt": {
         "aide.model_unavailable": "O modelo «{model}» não está disponível. Modelos válidos: {models}. Escolha outro em Definições → Modelo.",
-        "aide.model_unavailable_hint": "O modelo «{model}» não está disponível para a sua conta. Escolha outro modelo válido em Definições (por exemplo, gpt-4.1).",
+        "aide.model_unavailable_hint": "O modelo «{model}» não está disponível para a sua conta. Escolha outro modelo válido em Definições → Modelo.",
     },
     "nl": {
         "aide.model_unavailable": "Het model ‘{model}’ is niet beschikbaar. Geldige modellen: {models}. Kies een ander in Instellingen → Model.",
-        "aide.model_unavailable_hint": "Het model ‘{model}’ is niet beschikbaar voor je account. Kies een ander geldig model in Instellingen (bijvoorbeeld gpt-4.1).",
+        "aide.model_unavailable_hint": "Het model ‘{model}’ is niet beschikbaar voor je account. Kies een ander geldig model in Instellingen → Model.",
     },
     "pl": {
         "aide.model_unavailable": "Model „{model}” nie jest dostępny. Prawidłowe modele: {models}. Wybierz inny w Ustawieniach → Model.",
-        "aide.model_unavailable_hint": "Model „{model}” nie jest dostępny na Twoim koncie. Wybierz inny prawidłowy model w Ustawieniach (na przykład gpt-4.1).",
+        "aide.model_unavailable_hint": "Model „{model}” nie jest dostępny na Twoim koncie. Wybierz inny prawidłowy model w Ustawieniach → Model.",
     },
     "ru": {
         "aide.model_unavailable": "Модель «{model}» недоступна. Допустимые модели: {models}. Выберите другую в «Настройки» → «Модель».",
-        "aide.model_unavailable_hint": "Модель «{model}» недоступна для вашей учётной записи. Выберите другую допустимую модель в настройках (например, gpt-4.1).",
+        "aide.model_unavailable_hint": "Модель «{model}» недоступна для вашей учётной записи. Выберите другую допустимую модель в «Настройки» → «Модель».",
     },
     "tr": {
         "aide.model_unavailable": "«{model}» modeli kullanılamıyor. Geçerli modeller: {models}. Ayarlar → Model bölümünden başka bir model seçin.",
-        "aide.model_unavailable_hint": "«{model}» modeli hesabınız için kullanılamıyor. Ayarlar bölümünden geçerli başka bir model seçin (örneğin gpt-4.1).",
+        "aide.model_unavailable_hint": "«{model}» modeli hesabınız için kullanılamıyor. Ayarlar → Model bölümünden geçerli başka bir model seçin.",
     },
     "ar": {
         "aide.model_unavailable": "الطراز «{model}» غير متاح. الطرازات الصالحة: {models}. اختر طرازًا آخر من الإعدادات ← الطراز.",
-        "aide.model_unavailable_hint": "الطراز «{model}» غير متاح لحسابك. اختر طرازًا صالحًا آخر من الإعدادات (مثل gpt-4.1).",
+        "aide.model_unavailable_hint": "الطراز «{model}» غير متاح لحسابك. اختر طرازًا صالحًا آخر من الإعدادات ← الطراز.",
     },
     "ja": {
         "aide.model_unavailable": "モデル「{model}」は利用できません。有効なモデル: {models}。設定 → モデルで別のモデルを選択してください。",
-        "aide.model_unavailable_hint": "モデル「{model}」はお使いのアカウントでは利用できません。設定で別の有効なモデルを選択してください（例: gpt-4.1）。",
+        "aide.model_unavailable_hint": "モデル「{model}」はお使いのアカウントでは利用できません。設定 → モデルで別の有効なモデルを選択してください。",
     },
     "ko": {
         "aide.model_unavailable": "모델 '{model}'을(를) 사용할 수 없습니다. 사용 가능한 모델: {models}. 설정 → 모델에서 다른 모델을 선택하세요.",
-        "aide.model_unavailable_hint": "모델 '{model}'을(를) 계정에서 사용할 수 없습니다. 설정에서 다른 유효한 모델을 선택하세요(예: gpt-4.1).",
+        "aide.model_unavailable_hint": "모델 '{model}'을(를) 계정에서 사용할 수 없습니다. 설정 → 모델에서 다른 유효한 모델을 선택하세요.",
     },
     "zh": {
         "aide.model_unavailable": "模型“{model}”不可用。可用模型：{models}。请在“设置 → 模型”中选择其他模型。",
-        "aide.model_unavailable_hint": "模型“{model}”在你的账户中不可用。请在设置中选择其他有效模型（例如 gpt-4.1）。",
+        "aide.model_unavailable_hint": "模型“{model}”在你的账户中不可用。请在“设置 → 模型”中选择其他有效模型。",
     },
 }
 
