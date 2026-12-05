@@ -569,6 +569,33 @@ def _ask_copilot(
     return Answer(True, text=text, provider="copilot", model=model)
 
 
+def copilot_models_async(on_done: Callable[[list], None]) -> None:
+    """Consulta el catálogo de Copilot en un hilo, nunca en la GUI."""
+    import threading
+
+    def _worker() -> None:
+        try:
+            from copilot import CopilotClient
+
+            async def _run() -> list:
+                client = _new_copilot_client(CopilotClient)
+                await client.start()
+                try:
+                    return await _available_models(client)
+                finally:
+                    await client.stop()
+
+            models = asyncio.run(_run())
+        except Exception:
+            models = []
+        try:
+            on_done(models)
+        except Exception:
+            pass
+
+    threading.Thread(target=_worker, name="pm-aide-models", daemon=True).start()
+
+
 def collect_project_context(
     root, max_files: int = 12, max_chars: int = 4000
 ) -> Dict[str, str]:
@@ -651,6 +678,7 @@ def ask_async(
     context_root: str = "",
     app_version: str = "",
     history: Optional[Sequence[Turn]] = None,
+    cancel_event: object = None,
 ) -> None:
     """Lanza ``ask`` en un hilo daemon y entrega el resultado en *on_done*.
 
@@ -670,6 +698,8 @@ def ask_async(
             app_version=app_version,
             history=history,
         )
+        if cancel_event is not None and getattr(cancel_event, "is_set", lambda: False)():
+            answer = Answer(False, error="cancelled", provider="copilot", error_key="cancelled")
         try:
             on_done(answer)
         except Exception:

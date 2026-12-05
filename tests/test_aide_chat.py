@@ -54,6 +54,24 @@ def isolated_store(tmp_path, monkeypatch):
     return store
 
 
+@pytest.fixture(autouse=True)
+def no_external_aide_requests(request, monkeypatch):
+    """Las pruebas de UI no deben abrir sesiones reales ni tocar Copilot."""
+    from lib import aide_backend
+
+    if "qt_app" in getattr(request, "fixturenames", ()) or "qt_app" in request.node.fixturenames:
+        monkeypatch.setattr(
+            aide_backend,
+            "ask_async",
+            lambda *args, **kwargs: None,
+        )
+        monkeypatch.setattr(
+            aide_backend,
+            "availability",
+            lambda *args, **kwargs: aide_backend.Availability(False, "test"),
+        )
+
+
 def _make_page():
     from lib.aide_page import AidePage
 
