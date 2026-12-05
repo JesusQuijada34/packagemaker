@@ -7,6 +7,7 @@ import tempfile
 import threading
 import time
 import unittest
+import urllib.error
 from pathlib import Path
 from unittest import mock
 
@@ -639,6 +640,108 @@ class ModelRejectionCacheTest(unittest.TestCase):
         with mock.patch.dict(sys.modules, {"copilot": module}):
             models = aide_backend._list_copilot_models(timeout=5)
         self.assertEqual(models, ["gpt-5"])
+
+
+class ErrorClassificationTest(unittest.TestCase):
+    """Issue #85 (R-9e4b1d72): distinguir sesión, plan/cuota y conexión."""
+
+    class _HttpError(Exception):
+        def __init__(self, code, message="error"):
+            super().__init__(message)
+            self.code = code
+
+    def test_status_codes_map_to_categories(self):
+        cases = {
+            401: "auth",
+            403: "auth",
+            429: "plan",
+            500: "connection",
+            503: "connection",
+        }
+        for code, expected in cases.items():
+            self.assertEqual(
+                aide_backend.classify_error(self._HttpError(code)),
+                expected,
+                f"HTTP {code}",
+            )
+
+    def test_quota_words_in_a_forbidden_response_mean_plan(self):
+        exc = self._HttpError(403, "Forbidden: quota exceeded for this plan")
+        self.assertEqual(aide_backend.classify_error(exc), "plan")
+
+    def test_text_markers_are_understood_without_a_status(self):
+        self.assertEqual(
+            aide_backend.classify_error(RuntimeError("Unauthorized: bad credentials")),
+            "auth",
+        )
+        self.assertEqual(
+            aide_backend.classify_error(RuntimeError("rate limit reached")),
+            "plan",
+        )
+        self.assertEqual(
+            aide_backend.classify_error(RuntimeError("getaddrinfo failed: no DNS")),
+            "connection",
+        )
+
+    def test_an_unrelated_error_stays_unknown(self):
+        self.assertEqual(aide_backend.classify_error(RuntimeError("boom")), "unknown")
+        self.assertEqual(aide_backend._error_key(RuntimeError("boom")), "")
+
+    def test_copilot_auth_failure_is_explained(self):
+        class Client(_FakeCopilotClient):
+            async def create_session(self, model):
+                self.created.append(model)
+                raise RuntimeError("Unauthorized: session expired")
+
+        module = mock.Mock(CopilotClient=lambda: Client())
+        with mock.patch.dict(sys.modules, {"copilot": module}):
+            answer = aide_backend._ask_copilot(
+                "hola", {"provider": "copilot", "model": "gpt-4.1"}, timeout=5
+            )
+        self.assertFalse(answer.ok)
+        self.assertEqual(answer.error_key, "aide.error_auth")
+        self.assertIn("error", answer.error_params)
+
+    def test_openai_http_error_is_explained(self):
+        import io
+
+        exc = urllib.error.HTTPError(
+            "https://x/v1/chat/completions",
+            401,
+            "Unauthorized",
+            {},
+            io.BytesIO(b"invalid token"),
+        )
+        with mock.patch.object(
+            aide_backend.urllib.request, "urlopen", side_effect=exc
+        ):
+            answer = aide_backend._ask_openai(
+                "x", {"endpoint": "https://x/v1", "api_key": "k"}, timeout=5
+            )
+        self.assertFalse(answer.ok)
+        self.assertEqual(answer.error_key, "aide.error_auth")
+        self.assertIn("HTTP 401", answer.error)
+
+
+class ErrorCategoryCatalogTest(unittest.TestCase):
+    def test_every_language_translates_each_category(self):
+        lang_dir = Path(__file__).resolve().parents[1] / "lang"
+        catalogs = {
+            path.stem: json.loads(path.read_text(encoding="utf-8"))
+            for path in lang_dir.glob("*.json")
+        }
+        self.assertEqual(len(catalogs), 14)
+        english = catalogs["en"]["aide"]
+        for key in ("error_auth", "error_plan", "error_connection"):
+            self.assertIn(key, english)
+            for code, catalog in catalogs.items():
+                self.assertIn(key, catalog["aide"], f"{code} no traduce aide.{key}")
+                if code != "en":
+                    self.assertNotEqual(
+                        catalog["aide"][key],
+                        english[key],
+                        f"{code} deja aide.{key} en inglés",
+                    )
 
 
 class AskAsyncCancellationTests(unittest.TestCase):

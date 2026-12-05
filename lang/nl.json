@@ -1198,6 +1198,9 @@
     "model_unavailable": "Het model ‘{model}’ is niet beschikbaar. Geldige modellen: {models}. Kies een ander in Instellingen → Model.",
     "model_unavailable_hint": "Het model ‘{model}’ is niet beschikbaar voor je account. Kies een ander geldig model in Instellingen → Model.",
     "model_routing": "Copilot kon geen model kiezen: de routingdienst reageert niet. Kies een concreet model in Instellingen → Model (bijvoorbeeld gpt-4.1) of probeer het opnieuw.",
+    "error_auth": "De sessie is ongeldig of verlopen. Meld je opnieuw aan met je GitHub-account en probeer het nog eens.",
+    "error_plan": "Je abonnement of quotum staat dit verzoek niet toe. Controleer het abonnement of de gebruikslimiet en probeer het opnieuw.",
+    "error_connection": "De dienst is niet bereikbaar. Controleer je netwerkverbinding en probeer het opnieuw.",
     "status_sending": "Versturen…",
     "status_sent": "Verzonden"
   },

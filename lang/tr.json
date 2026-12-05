@@ -1198,6 +1198,9 @@
     "model_unavailable": "«{model}» modeli kullanılamıyor. Geçerli modeller: {models}. Ayarlar → Model bölümünden başka bir model seçin.",
     "model_unavailable_hint": "«{model}» modeli hesabınız için kullanılamıyor. Ayarlar → Model bölümünden geçerli başka bir model seçin.",
     "model_routing": "Copilot bir model seçemedi: yönlendirme hizmeti yanıt vermiyor. Ayarlar → Model bölümünden somut bir model seçin (örneğin gpt-4.1) veya tekrar deneyin.",
+    "error_auth": "Oturum geçersiz veya süresi dolmuş. GitHub hesabınızla yeniden oturum açıp tekrar deneyin.",
+    "error_plan": "Planınız veya kotanız bu isteğe izin vermiyor. Aboneliği ya da kullanım sınırını kontrol edip tekrar deneyin.",
+    "error_connection": "Hizmete ulaşılamadı. Ağ bağlantınızı kontrol edip tekrar deneyin.",
     "status_sending": "Gönderiliyor…",
     "status_sent": "Gönderildi"
   },

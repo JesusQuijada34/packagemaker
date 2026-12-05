@@ -342,9 +342,23 @@ def _ask_openai(
             data = json.loads(response.read().decode("utf-8"))
     except urllib.error.HTTPError as exc:
         detail = exc.read().decode("utf-8", "replace")[:300]
-        return Answer(False, error=f"HTTP {exc.code}: {detail}", provider="openai", model=model)
+        return Answer(
+            False,
+            error=f"HTTP {exc.code}: {detail}",
+            provider="openai",
+            model=model,
+            error_key=_error_key(exc),
+            error_params={"error": _short_error(exc)},
+        )
     except Exception as exc:
-        return Answer(False, error=str(exc), provider="openai", model=model)
+        return Answer(
+            False,
+            error=str(exc),
+            provider="openai",
+            model=model,
+            error_key=_error_key(exc),
+            error_params={"error": _short_error(exc)},
+        )
 
     try:
         text = data["choices"][0]["message"]["content"]
@@ -456,6 +470,95 @@ def _is_routing_failure(exc: BaseException) -> bool:
     return "routing service" in text or "couldn't pick a model" in text
 
 
+_AUTH_MARKERS = (
+    "unauthorized",
+    "unauthenticated",
+    "authentication",
+    "invalid token",
+    "token expired",
+    "session expired",
+    "not logged in",
+    "login required",
+    "bad credentials",
+    "401",
+)
+_PLAN_MARKERS = (
+    "quota",
+    "rate limit",
+    "rate-limit",
+    "too many requests",
+    "insufficient",
+    "billing",
+    "subscription",
+    "payment required",
+    "upgrade",
+    "429",
+)
+_CONNECTION_MARKERS = (
+    "connection",
+    "connect",
+    "network",
+    "timed out",
+    "timeout",
+    "dns",
+    "unreachable",
+    "refused",
+    "getaddrinfo",
+    "ssl",
+    "certificate",
+    "temporary failure",
+    "offline",
+    "socket",
+    "service unavailable",
+    "502",
+    "503",
+    "504",
+)
+
+
+def _status_code(exc: BaseException) -> Optional[int]:
+    for attr in ("code", "status", "status_code"):
+        value = getattr(exc, attr, None)
+        if isinstance(value, int):
+            return value
+    return None
+
+
+def classify_error(exc: BaseException) -> str:
+    """Traduce el fallo a una categoría accionable (issue #85, R-9e4b1d72).
+
+    Devuelve ``auth``, ``plan``, ``connection`` o ``unknown`` para que la
+    interfaz explique si hay que iniciar sesión, revisar la suscripción o la
+    red, en vez de mostrar un error genérico. La disponibilidad del modelo se
+    trata aparte con ``ModelUnavailableError``.
+    """
+    status = _status_code(exc)
+    text = str(exc).lower()
+    if status == 401:
+        return "auth"
+    if status == 429:
+        return "plan"
+    if status == 403:
+        if any(marker in text for marker in _PLAN_MARKERS):
+            return "plan"
+        return "auth"
+    if status is not None and status >= 500:
+        return "connection"
+    if any(marker in text for marker in _AUTH_MARKERS):
+        return "auth"
+    if any(marker in text for marker in _PLAN_MARKERS):
+        return "plan"
+    if any(marker in text for marker in _CONNECTION_MARKERS):
+        return "connection"
+    return "unknown"
+
+
+def _error_key(exc: BaseException) -> str:
+    """Clave i18n para el fallo, o cadena vacía si no hay una mejor que el crudo."""
+    category = classify_error(exc)
+    return "" if category == "unknown" else f"aide.error_{category}"
+
+
 def _candidate_models(available: Sequence[str], requested: str) -> Tuple[list, list]:
     """Modelos a probar, en orden, sin enrutadores.
 
@@ -560,7 +663,12 @@ def _ask_copilot(
                 error_key="aide.model_routing",
             )
         return Answer(
-            False, error=_short_error(exc), provider="copilot", model=requested
+            False,
+            error=_short_error(exc),
+            provider="copilot",
+            model=requested,
+            error_key=_error_key(exc),
+            error_params={"error": _short_error(exc)},
         )
     if not text:
         return Answer(

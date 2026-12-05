@@ -312,3 +312,72 @@ _ROUTING_ERRORS: Dict[str, str] = {
 
 for _code, _text in _ROUTING_ERRORS.items():
     AIDE_CURATED.setdefault(_code, {})["aide.model_routing"] = _text
+
+
+#: Fallo clasificado por su causa: sesión, plan/cuota o red (issue #85,
+#: R-9e4b1d72). El backend devuelve la categoría y la interfaz la traduce.
+_ERROR_CATEGORIES: Dict[str, Dict[str, str]] = {
+    "fr": {
+        "aide.error_auth": "La session n'est pas valide ou a expiré. Reconnectez-vous avec votre compte GitHub et réessayez.",
+        "aide.error_plan": "Votre forfait ou votre quota ne permet pas cette requête. Vérifiez l'abonnement ou la limite d'utilisation, puis réessayez.",
+        "aide.error_connection": "Impossible de joindre le service. Vérifiez votre connexion réseau et réessayez.",
+    },
+    "de": {
+        "aide.error_auth": "Die Sitzung ist ungültig oder abgelaufen. Melden Sie sich erneut mit Ihrem GitHub-Konto an und versuchen Sie es noch einmal.",
+        "aide.error_plan": "Ihr Tarif oder Kontingent erlaubt diese Anfrage nicht. Prüfen Sie das Abonnement oder das Nutzungslimit und versuchen Sie es erneut.",
+        "aide.error_connection": "Der Dienst ist nicht erreichbar. Prüfen Sie Ihre Netzwerkverbindung und versuchen Sie es erneut.",
+    },
+    "it": {
+        "aide.error_auth": "La sessione non è valida o è scaduta. Accedi di nuovo con il tuo account GitHub e riprova.",
+        "aide.error_plan": "Il tuo piano o la quota non consentono questa richiesta. Controlla l'abbonamento o il limite di utilizzo e riprova.",
+        "aide.error_connection": "Impossibile raggiungere il servizio. Controlla la connessione di rete e riprova.",
+    },
+    "pt": {
+        "aide.error_auth": "A sessão não é válida ou expirou. Inicie sessão novamente com a sua conta GitHub e tente outra vez.",
+        "aide.error_plan": "O seu plano ou quota não permite este pedido. Verifique a subscrição ou o limite de utilização e tente novamente.",
+        "aide.error_connection": "Não foi possível contactar o serviço. Verifique a ligação de rede e tente novamente.",
+    },
+    "nl": {
+        "aide.error_auth": "De sessie is ongeldig of verlopen. Meld je opnieuw aan met je GitHub-account en probeer het nog eens.",
+        "aide.error_plan": "Je abonnement of quotum staat dit verzoek niet toe. Controleer het abonnement of de gebruikslimiet en probeer het opnieuw.",
+        "aide.error_connection": "De dienst is niet bereikbaar. Controleer je netwerkverbinding en probeer het opnieuw.",
+    },
+    "pl": {
+        "aide.error_auth": "Sesja jest nieprawidłowa lub wygasła. Zaloguj się ponownie na konto GitHub i spróbuj jeszcze raz.",
+        "aide.error_plan": "Twój plan lub limit nie pozwala na to żądanie. Sprawdź subskrypcję albo limit użycia i spróbuj ponownie.",
+        "aide.error_connection": "Nie można połączyć się z usługą. Sprawdź połączenie sieciowe i spróbuj ponownie.",
+    },
+    "ru": {
+        "aide.error_auth": "Сеанс недействителен или истёк. Войдите снова в учётную запись GitHub и повторите попытку.",
+        "aide.error_plan": "Ваш план или квота не позволяют выполнить этот запрос. Проверьте подписку или лимит использования и повторите попытку.",
+        "aide.error_connection": "Не удалось связаться с сервисом. Проверьте сетевое подключение и повторите попытку.",
+    },
+    "tr": {
+        "aide.error_auth": "Oturum geçersiz veya süresi dolmuş. GitHub hesabınızla yeniden oturum açıp tekrar deneyin.",
+        "aide.error_plan": "Planınız veya kotanız bu isteğe izin vermiyor. Aboneliği ya da kullanım sınırını kontrol edip tekrar deneyin.",
+        "aide.error_connection": "Hizmete ulaşılamadı. Ağ bağlantınızı kontrol edip tekrar deneyin.",
+    },
+    "ar": {
+        "aide.error_auth": "الجلسة غير صالحة أو منتهية الصلاحية. سجّل الدخول مجددًا بحساب GitHub ثم أعد المحاولة.",
+        "aide.error_plan": "خطتك أو حصتك لا تسمح بهذا الطلب. تحقق من الاشتراك أو حد الاستخدام ثم أعد المحاولة.",
+        "aide.error_connection": "تعذّر الوصول إلى الخدمة. تحقق من اتصال الشبكة ثم أعد المحاولة.",
+    },
+    "ja": {
+        "aide.error_auth": "セッションが無効か期限切れです。GitHub アカウントで再度サインインしてから、もう一度お試しください。",
+        "aide.error_plan": "プランまたは割り当てがこのリクエストを許可していません。サブスクリプションまたは使用上限を確認して、もう一度お試しください。",
+        "aide.error_connection": "サービスに接続できませんでした。ネットワーク接続を確認して、もう一度お試しください。",
+    },
+    "ko": {
+        "aide.error_auth": "세션이 유효하지 않거나 만료되었습니다. GitHub 계정으로 다시 로그인한 뒤 재시도하세요.",
+        "aide.error_plan": "요금제 또는 할당량이 이 요청을 허용하지 않습니다. 구독 또는 사용 한도를 확인한 뒤 다시 시도하세요.",
+        "aide.error_connection": "서비스에 연결할 수 없습니다. 네트워크 연결을 확인한 뒤 다시 시도하세요.",
+    },
+    "zh": {
+        "aide.error_auth": "会话无效或已过期。请使用 GitHub 账户重新登录后重试。",
+        "aide.error_plan": "你的套餐或配额不允许此请求。请检查订阅或使用上限后重试。",
+        "aide.error_connection": "无法连接到服务。请检查网络连接后重试。",
+    },
+}
+
+for _code, _keys in _ERROR_CATEGORIES.items():
+    AIDE_CURATED.setdefault(_code, {}).update(_keys)

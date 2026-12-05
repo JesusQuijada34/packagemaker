@@ -2731,3 +2731,34 @@ reutiliza `tui.cancelled`, ya traducido en los catorce catálogos.
 **Cierre.** Suite completa (1983 pasan, 1 omitida, 64 subtests) y `pyflakes` y
 `py_compile` limpios. R-9a3c7e21 se archiva en `docs/bugs_resueltos.md`; la cola
 sigue sin bugs nuevos y R-9e4b1d72 actualiza su estado con la cancelación hecha.
+
+
+## Ciclo 161 — AIDE: errores por causa y catálogo al cambiar ajustes (2026-12-05)
+
+**Origen.** Issue #85 (R-9e4b1d72), el punto pendiente del reporte de AIDE: el
+mensaje de fallo no distinguía si el problema era de sesión, de plan o de red.
+
+**Diagnóstico.** `_ask_copilot` y `_ask_openai` devolvían `Answer(error=...)` sin
+`error_key`, así que la página caía en `aide.error` y mostraba el texto crudo del
+proveedor. No había ninguna clasificación: un 401, un 429 y un DNS caído se
+veían igual.
+
+**Corrección.** `aide_backend.classify_error()` usa el código HTTP (`code`,
+`status`, `status_code`) y, cuando no hay código, marcadores del texto
+(`unauthorized`, `quota`, `rate limit`, `getaddrinfo`, …). Devuelve `auth`,
+`plan`, `connection` o `unknown`; `_error_key()` lo convierte en
+`aide.error_<categoría>` y sólo devuelve cadena vacía para `unknown`, que
+conserva el mensaje genérico anterior. Se aplica en los dos caminos del
+proveedor. Además, `AidePage.refresh_settings()` vuelve a pedir el catálogo si
+la configuración guardada cambió de proveedor o de modelo, como pedía el issue.
+
+**Pruebas.** `ErrorClassificationTest` cubre 401/403/429/5xx, el 403 con cuota,
+los marcadores sin código, el caso desconocido y los caminos de Copilot y
+OpenAI. `ErrorCategoryCatalogTest` exige las tres claves en los catorce
+catálogos y que ninguna quede en inglés. `test_saving_a_new_model_refreshes_the_catalog`
+comprueba que guardar otro modelo relanza la consulta y que repetir sin cambios
+no la duplica.
+
+**Cierre.** Suite completa (1987 pasan, 1 omitida, 64 subtests) y `pyflakes` y
+`py_compile` limpios. R-9e4b1d72 queda resuelto salvo la confirmación de la
+congelación en el equipo del reporte; el issue #88 sigue abierto por ese punto.

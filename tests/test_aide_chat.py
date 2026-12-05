@@ -458,6 +458,27 @@ def test_rejected_model_refreshes_the_catalog(qt_app, isolated_store, monkeypatc
         page.deleteLater()
 
 
+def test_saving_a_new_model_refreshes_the_catalog(qt_app, isolated_store, monkeypatch):
+    """Issue #85: al cambiar la configuración se vuelve a pedir el catálogo."""
+    from lib import aide_backend
+
+    callbacks = []
+    monkeypatch.setattr(
+        aide_backend, "models_async", lambda cb, **kwargs: callbacks.append(cb)
+    )
+    page = _make_page()
+    try:
+        calls_before = len(callbacks)
+        aide_backend.save_settings(aide_model="gpt-5")
+        page.refresh_settings()
+        assert len(callbacks) == calls_before + 1
+        # Sin cambios reales no se repite la consulta.
+        page.refresh_settings()
+        assert len(callbacks) == calls_before + 1
+    finally:
+        page.deleteLater()
+
+
 def test_message_status_is_sending_then_sent_and_never_read(qt_app, isolated_store):
     """Sólo se muestran estados que el proveedor confirma (R-2e7b9a43)."""
     page = _make_page()

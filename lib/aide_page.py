@@ -390,6 +390,7 @@ class AidePage(QWidget):
 
     def refresh_settings(self) -> None:
         """Relee los ajustes guardados (Configuración → AIDE) sin pisar lo escrito."""
+        previous = self._settings
         self._settings = aide_backend.get_settings()
         provider = str(self._settings.get("provider") or "copilot")
         index = self.provider_combo.findData(provider)
@@ -414,6 +415,13 @@ class AidePage(QWidget):
             else _t("aide.api_key_placeholder")
         )
         self._refresh_state()
+        if (
+            previous.get("provider") != self._settings.get("provider")
+            or previous.get("model") != self._settings.get("model")
+        ):
+            # El catálogo depende de la cuenta y del proveedor: al cambiar
+            # cualquiera de los dos se vuelve a consultar (issue #85).
+            self._refresh_available_models()
 
     # --- conversación ---------------------------------------------------
     def _restore_history(self) -> None:

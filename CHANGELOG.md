@@ -1,3 +1,31 @@
+## 2026-12-05 — AIDE: el fallo dice si es de sesión, plan o red (ciclo 161)
+
+Mejora normal del issue **#85** (R-9e4b1d72). No cambia el motor, el formato
+`.iflapp` ni el método de compilación.
+
+- **El error deja de ser genérico.** `aide_backend.classify_error()` separa los
+  fallos en `auth`, `plan`, `connection` y `unknown` usando el código HTTP y el
+  texto del proveedor. La página muestra `aide.error_auth` («vuelve a iniciar
+  sesión»), `aide.error_plan` («revisa la suscripción o el límite») o
+  `aide.error_connection` («comprueba la red») en vez de volcar el mensaje
+  crudo. Un fallo desconocido conserva el comportamiento anterior.
+- **El catálogo se vuelve a consultar al cambiar la configuración.** Si la
+  tarjeta Configuración → AIDE guarda otro proveedor o modelo,
+  `AidePage.refresh_settings()` pide de nuevo la lista de modelos; antes sólo se
+  pedía al abrir la página y al cambiar de proveedor.
+- **Archivos.** `lib/aide_backend.py`, `lib/aide_page.py`,
+  `tools/translations_aide.py`, `lang/*.json` (3 claves nuevas en los 14
+  catálogos), `tests/test_aide_backend.py`, `tests/test_aide_chat.py`,
+  `CHANGELOG.md` y `docs/archive/ciclos_mantenimiento.md`.
+- **Verificación.** Pruebas nuevas: clasificación por código y por texto,
+  `error_key` en los caminos de Copilot y OpenAI, catálogo traducido en los 14
+  idiomas y consulta del catálogo al guardar un modelo nuevo. Suite completa:
+  1987 pasan, 1 omitida, 64 subtests; `pyflakes` y `py_compile` limpios.
+- **Reportado por.** JesusQuijada34 (issue #85, reporte desde la aplicación).
+- **Pendiente del issue.** Confirmar si la congelación persiste con el envío ya
+  fuera del hilo de la GUI; hace falta una captura o el desglose de tiempos del
+  equipo del reporte. El issue #88 sigue abierto por ese punto.
+
 ## 2026-12-05 — La cola de trabajo pasa a los issues de GitHub (ciclo 160)
 
 Cambio de proceso, no de engine. No cambia el formato `.iflapp`, el método de

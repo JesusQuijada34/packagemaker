@@ -1198,6 +1198,9 @@
     "model_unavailable": "Das Modell „{model}“ ist nicht verfügbar. Gültige Modelle: {models}. Wählen Sie in Einstellungen → Modell ein anderes.",
     "model_unavailable_hint": "Das Modell „{model}“ ist für Ihr Konto nicht verfügbar. Wählen Sie in den Einstellungen → Modell ein anderes gültiges Modell.",
     "model_routing": "Copilot konnte kein Modell auswählen: Der Routing-Dienst antwortet nicht. Wählen Sie in Einstellungen → Modell ein konkretes Modell (zum Beispiel gpt-4.1) oder versuchen Sie es erneut.",
+    "error_auth": "Die Sitzung ist ungültig oder abgelaufen. Melden Sie sich erneut mit Ihrem GitHub-Konto an und versuchen Sie es noch einmal.",
+    "error_plan": "Ihr Tarif oder Kontingent erlaubt diese Anfrage nicht. Prüfen Sie das Abonnement oder das Nutzungslimit und versuchen Sie es erneut.",
+    "error_connection": "Der Dienst ist nicht erreichbar. Prüfen Sie Ihre Netzwerkverbindung und versuchen Sie es erneut.",
     "status_sending": "Wird gesendet…",
     "status_sent": "Gesendet"
   },
