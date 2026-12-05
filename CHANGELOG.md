@@ -1,3 +1,30 @@
+## 2026-12-05 — AIDE: catálogo de modelos y rechazos que no se repiten (ciclo 158)
+
+Mejora normal del issue **#85**. No cambia el motor, el formato `.iflapp` ni el
+método de compilación.
+
+- **El modelo se elige de un catálogo real.** El campo de modelo es ahora un
+  desplegable editable que se rellena con los modelos que Copilot ofrece a la
+  cuenta, consultados en el hilo `pm-aide-models` al abrir AIDE y al cambiar de
+  proveedor. Si la consulta falla se conserva lo escrito para que el usuario
+  pueda probar un identificador propio.
+- **Un modelo rechazado no se vuelve a pedir en cada envío.** El backend
+  recuerda los modelos que el servicio rechazó en esta sesión, los salta
+  mientras quede otro candidato y los retira del catálogo mostrado; al cambiar
+  el modelo a mano se olvidan para darle otra oportunidad.
+- **Archivos.** `lib/aide_backend.py`, `lib/aide_page.py`,
+  `tests/test_aide_backend.py`, `tests/test_aide_chat.py`, `CHANGELOG.md`,
+  `bugs.md` y `docs/archive/ciclos_mantenimiento.md`.
+- **Verificación.** Pruebas nuevas: un modelo rechazado no se vuelve a pedir en
+  el siguiente envío, el catálogo oculta los rechazados y la página rellena el
+  desplegable y lo refresca cuando el modelo falla. Suite completa: 1979 pasan,
+  1 omitida, 64 subtests; `pyflakes` y `py_compile` limpios.
+- **Reportado por.** JesusQuijada34 (issue #85, reporte desde la aplicación).
+- **Pendiente del issue.** Distinguir autenticación, plan y conexión en el
+  mensaje de error, una cancelación visible durante la espera y confirmar con
+  el equipo del reporte si la congelación persiste con el envío ya fuera del
+  hilo de la GUI (**R-9e4b1d72**).
+
 ## 2026-12-05 — Acerca de con desplazamiento y reportes pendientes completos (ciclo 158)
 
 Corrección de los issues **#84** (parte reproducible) y **#83** (punto 1). No

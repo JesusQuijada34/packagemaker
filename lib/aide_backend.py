@@ -57,6 +57,11 @@ FALLBACK_MODELS = ("gpt-4.1", "gpt-5", "claude-sonnet-4.5")
 #: siempre pide un modelo concreto.
 ROUTING_MODELS = frozenset({"auto", "default"})
 
+#: Modelos que el servicio rechazó como no disponibles en esta sesión. Se
+#: saltan mientras quede algún candidato para no repetir la misma petición
+#: fallida en cada envío (issue #85); se olvidan al cambiar el modelo a mano.
+_rejected_models: set = set()
+
 
 def normalize_model(model: object) -> str:
     """Descarta el marcador antiguo y los enrutadores; devuelve uno usable."""
@@ -159,6 +164,10 @@ def save_settings(**values: object) -> None:
                 SETTING_SEND_CONTEXT,
             }:
                 store.set_user(key, value)
+        if SETTING_MODEL in values:
+            # El usuario eligió otro modelo: merece un intento nuevo aunque el
+            # anterior hubiera sido rechazado (issue #85).
+            _rejected_models.clear()
         store.save()
     except Exception:
         pass
@@ -461,6 +470,11 @@ def _candidate_models(available: Sequence[str], requested: str) -> Tuple[list, l
         candidates.append(requested)
     candidates.extend(name for name in concrete if name not in candidates)
     candidates.extend(name for name in FALLBACK_MODELS if name not in candidates)
+    # No repetir un modelo que el servicio ya rechazó mientras quede otro.
+    if _rejected_models:
+        fresh = [name for name in candidates if name not in _rejected_models]
+        if fresh:
+            candidates = fresh
     return candidates, concrete
 
 
@@ -480,6 +494,7 @@ async def _send_with_copilot(client, requested: str, prompt: str, timeout: float
         except Exception as exc:
             if _is_routing_failure(exc) or not _is_model_unavailable(exc):
                 raise
+            _rejected_models.add(model)
             last_error = exc
             continue
         try:
@@ -490,8 +505,10 @@ async def _send_with_copilot(client, requested: str, prompt: str, timeout: float
             # El routing no se arregla cambiando de modelo: se explica.
             if _is_routing_failure(exc) or not _is_model_unavailable(exc):
                 raise
+            _rejected_models.add(model)
             last_error = exc
             continue
+        _rejected_models.discard(model)
         data = getattr(response, "data", None)
         return str(getattr(data, "content", "") or ""), model
     raise ModelUnavailableError(requested, concrete) from last_error
@@ -585,6 +602,45 @@ def collect_project_context(
         except Exception:
             continue
     return context
+
+
+def _list_copilot_models(timeout: float = 20.0) -> list:
+    """Modelos que Copilot ofrece a esta cuenta; vacío si no puede saberlo.
+
+    Se ejecuta fuera del hilo de la interfaz: el SDK arranca un proceso y la
+    consulta puede tardar (issue #85).
+    """
+    try:
+        from copilot import CopilotClient
+    except Exception:
+        return []
+
+    async def _run() -> list:
+        client = _new_copilot_client(CopilotClient)
+        await client.start()
+        try:
+            return await asyncio.wait_for(_available_models(client), timeout=timeout)
+        finally:
+            await client.stop()
+
+    try:
+        models = asyncio.run(_run())
+    except Exception:
+        return []
+    return [name for name in models if name not in _rejected_models]
+
+
+def models_async(on_done: Callable[[list], None], *, timeout: float = 20.0) -> None:
+    """Consulta el catálogo de Copilot en un hilo y entrega la lista a *on_done*."""
+    import threading
+
+    def _worker() -> None:
+        try:
+            on_done(_list_copilot_models(timeout=timeout))
+        except Exception:
+            pass
+
+    threading.Thread(target=_worker, name="pm-aide-models", daemon=True).start()
 
 
 def ask_async(

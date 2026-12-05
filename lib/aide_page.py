@@ -188,6 +188,9 @@ class AidePage(QWidget):
     # widgets desde el hilo de la GUI. El backend entrega aquí y la señal
     # cruza al hilo correcto por conexión en cola.
     answered = pyqtSignal(object)
+    # El catálogo de modelos se consulta en `pm-aide-models`; la señal lo
+    # devuelve al hilo de la GUI para rellenar el desplegable (issue #85).
+    modelsListed = pyqtSignal(object)
     # La tarjeta Configuración → AIDE edita el mismo almacén: avisarle cuando
     # el cambio se haga aquí para que no muestre el estado anterior (issue #35).
     settingsChanged = pyqtSignal()
@@ -200,6 +203,7 @@ class AidePage(QWidget):
         self._pending_bubble = None
         self.history: List[Tuple[str, str]] = []
         self.answered.connect(self._on_answer)
+        self.modelsListed.connect(self._on_models_listed)
 
         layout = QVBoxLayout(self)
         layout.setContentsMargins(
@@ -259,10 +263,17 @@ class AidePage(QWidget):
         self.key_input.editingFinished.connect(self._on_credentials_changed)
         settings_layout.addWidget(self.key_input)
 
-        self.model_input = QLineEdit(str(self._settings.get("model") or ""))
+        self.model_combo = QComboBox()
+        self.model_combo.setEditable(True)
+        apply_widget_style(self.model_combo, combo_qss)
+        self.model_input = self.model_combo.lineEdit()
         self.model_input.setPlaceholderText(aide_backend.DEFAULT_MODEL)
+        current_model = str(self._settings.get("model") or "")
+        if current_model:
+            self.model_combo.addItem(current_model)
         self.model_input.editingFinished.connect(self._on_credentials_changed)
-        settings_layout.addWidget(self.model_input)
+        self.model_combo.activated.connect(lambda _index: self._on_credentials_changed())
+        settings_layout.addWidget(self.model_combo)
 
         layout.addWidget(self.settings_panel)
 
@@ -304,6 +315,33 @@ class AidePage(QWidget):
         self._send_shortcut.activated.connect(self._on_send)
 
         self._refresh_state()
+        self._refresh_available_models()
+
+    # --- catálogo de modelos -------------------------------------------
+    def _refresh_available_models(self) -> None:
+        """Pide el catálogo real a Copilot sin bloquear la interfaz."""
+        if str(self._settings.get("provider") or "copilot") != "copilot":
+            return
+        aide_backend.models_async(self.modelsListed.emit)
+
+    def _on_models_listed(self, models) -> None:
+        models = [str(name) for name in (models or []) if str(name).strip()]
+        if not models:
+            return
+        current = self.model_input.text().strip()
+        blocked = self.model_combo.blockSignals(True)
+        self.model_combo.clear()
+        self.model_combo.addItems(models)
+        if current and current not in models:
+            # Se conserva lo escrito para que el usuario pueda probar un
+            # identificador propio, pero las alternativas ya están a la vista.
+            self.model_combo.insertItem(0, current)
+            self.model_combo.setCurrentIndex(0)
+        elif current:
+            self.model_combo.setCurrentText(current)
+        else:
+            self.model_combo.setCurrentIndex(0)
+        self.model_combo.blockSignals(blocked)
 
     # --- estado ---------------------------------------------------------
     def _refresh_state(self) -> None:
@@ -327,6 +365,7 @@ class AidePage(QWidget):
         if provider:
             aide_backend.save_settings(aide_provider=str(provider))
             self._refresh_state()
+            self._refresh_available_models()
             self.settingsChanged.emit()
 
     def _on_credentials_changed(self) -> None:
@@ -464,6 +503,13 @@ class AidePage(QWidget):
                 self.prompt_input.setPlainText(self._pending_question)
             if answer.error_key:
                 self.status.setText(_t(answer.error_key, **answer.error_params))
+                if answer.error_key in (
+                    "aide.model_unavailable",
+                    "aide.model_unavailable_hint",
+                ):
+                    # El catálogo pudo cambiar o el modelo configurado ya no
+                    # existe: se refresca sin bloquear (issue #85).
+                    self._refresh_available_models()
             else:
                 reason = f"aide.state_{answer.error}"
                 translated = tr(reason)

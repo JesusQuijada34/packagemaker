@@ -60,10 +60,12 @@ def _make_page():
     return AidePage()
 
 
-def _answer(text="", ok=True, error="", provider="copilot", model="m"):
+def _answer(text="", ok=True, error="", provider="copilot", model="m", **extra):
     from lib import aide_backend
 
-    return aide_backend.Answer(ok, text=text, error=error, provider=provider, model=model)
+    return aide_backend.Answer(
+        ok, text=text, error=error, provider=provider, model=model, **extra
+    )
 
 
 # --- transcripción ----------------------------------------------------------
@@ -365,6 +367,54 @@ def test_clear_removes_the_saved_history(qt_app, isolated_store):
         assert restored.transcript.count() == 0
     finally:
         restored.deleteLater()
+
+
+def test_model_selector_lists_the_catalog(qt_app, isolated_store, monkeypatch):
+    """Issue #85: el desplegable muestra los modelos que Copilot ofrece."""
+    from lib import aide_backend
+
+    callbacks = []
+    monkeypatch.setattr(
+        aide_backend, "models_async", lambda cb, **kwargs: callbacks.append(cb)
+    )
+    page = _make_page()
+    try:
+        assert callbacks, "la página debe pedir el catálogo al abrirse"
+        callbacks[0](["gpt-5", "claude-sonnet-4.5"])
+        items = [
+            page.model_combo.itemText(index)
+            for index in range(page.model_combo.count())
+        ]
+        assert "gpt-5" in items
+        assert "claude-sonnet-4.5" in items
+        assert page.model_combo.isEditable()
+        assert page.model_input is page.model_combo.lineEdit()
+    finally:
+        page.deleteLater()
+
+
+def test_rejected_model_refreshes_the_catalog(qt_app, isolated_store, monkeypatch):
+    """Issue #85: si el modelo falla, se vuelve a pedir el catálogo."""
+    from lib import aide_backend
+
+    callbacks = []
+    monkeypatch.setattr(
+        aide_backend, "models_async", lambda cb, **kwargs: callbacks.append(cb)
+    )
+    page = _make_page()
+    try:
+        page._on_send()
+        calls_before = len(callbacks)
+        page._on_answer(
+            _answer(
+                ok=False,
+                error="model unavailable",
+                error_key="aide.model_unavailable",
+            )
+        )
+        assert len(callbacks) == calls_before + 1
+    finally:
+        page.deleteLater()
 
 
 def test_message_status_is_sending_then_sent_and_never_read(qt_app, isolated_store):

@@ -144,7 +144,7 @@ viven en `CONFIRM.MD`, que es la única autoridad para responderlas.
 | R-3b7e2d94 | Cambio de engine — addons en `lib/addons/` y DLL (issue #14) | Media | Aprobado Q-031; pendiente de implementación |
 | Q-041 | Cambio de engine — plugin de autoactualización por portal web o git (issue #32) | Media | Vía **git implementada** (ciclo 126, `lib/self_update.py`); falta la vía «portal web» |
 | R-6d2a8f31 | Bug — arrastre de la ventana maximizada y pausa al maximizar/restaurar (issue #84) | Media | Pendiente de una grabación en Windows: `restore_for_drag` ya está implementado y probado |
-| R-9e4b1d72 | Bug — AIDE: catálogo de modelos, rechazos repetidos, errores genéricos y congelación al enviar (issue #85) | Alta | Parcial: el envío ya corre fuera del hilo de la GUI (ciclo 155); faltan catálogo, caché de rechazos, diagnóstico y cancelación |
+| R-9e4b1d72 | Bug — AIDE: catálogo de modelos, rechazos repetidos, errores genéricos y congelación al enviar (issue #85) | Alta | Parcial: envío fuera del hilo (ciclo 155), catálogo y caché de rechazos (ciclo 158); faltan diagnóstico, cancelación y confirmar la congelación |
 | R-8f3a1c64 | Mejora — notificaciones: solapamiento, contador 9+, iconos SVG, animaciones y QMessageBox estilo iOS (issue #83) | Media | Pendiente |
 | R-5b7c2e19 | Mejora — supervisor de reinicio y aplicación por diferencias tras un parche o release (issue #83) | Media | Pendiente |
 | R-7d4a2b86 | Mejora — reportes y telemetría automáticos ante fallos internos, con cola sin conexión (issue #83) | Media | Pendiente |
@@ -261,10 +261,14 @@ web sigue pendiente.
   reproducir la congelación en Linux/offscreen; el catálogo sólo se consulta al
   enviar, no al abrir la página ni al guardar la configuración, y un modelo
   rechazado se vuelve a probar en el siguiente envío.
-- **Estado:** parcial. Falta el catálogo en la configuración, la caché de
-  modelos rechazados, el diagnóstico por categoría y una cancelación visible;
-  la congelación necesita una captura o el desglose de tiempos del equipo del
-  reporte para descartar que sea el propio SDK en un Celeron de dos núcleos.
+- **Estado:** parcial. El catálogo ya se consulta al abrir AIDE y al cambiar
+  de proveedor (desplegable editable con los modelos disponibles), y un modelo
+  rechazado se salta en los envíos siguientes y desaparece del catálogo hasta
+  que el usuario cambie de modelo. Faltan el diagnóstico por categoría
+  (autenticación, plan, conexión), una cancelación visible y confirmar si la
+  congelación persiste con el envío ya fuera del hilo de la GUI; para esto
+  último hace falta una captura o el desglose de tiempos del equipo del
+  reporte.
 - **Commit / fecha de resolución:** —
 
 ## Mejoras pendientes

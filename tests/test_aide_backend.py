@@ -260,6 +260,10 @@ class _FakeCopilotClient:
 class CopilotModelResolutionTest(unittest.TestCase):
     """R-6f2a9d17 (issues #71 y #77): «gpt-5.4» no existe en Copilot."""
 
+    def setUp(self):
+        aide_backend._rejected_models.clear()
+        self.addCleanup(aide_backend._rejected_models.clear)
+
     def _ask(self, client, model):
         module = mock.Mock(CopilotClient=lambda: client)
         with mock.patch.dict(sys.modules, {"copilot": module}):
@@ -584,6 +588,55 @@ class OpenAITransportTest(unittest.TestCase):
             )
         self.assertFalse(answer.ok)
         self.assertIn("inesperada", answer.error)
+
+
+class ModelRejectionCacheTest(unittest.TestCase):
+    """Issue #85: no repetir un modelo rechazado ni mostrarlo en el catálogo."""
+
+    def setUp(self):
+        aide_backend._rejected_models.clear()
+        self.addCleanup(aide_backend._rejected_models.clear)
+
+    def _ask(self, client, model):
+        module = mock.Mock(CopilotClient=lambda: client)
+        with mock.patch.dict(sys.modules, {"copilot": module}):
+            return aide_backend._ask_copilot(
+                "hola",
+                {"provider": "copilot", "model": model},
+                timeout=5,
+            )
+
+    def test_rejected_model_is_not_requested_again(self):
+        class Client(_FakeCopilotClient):
+            models = ("gpt-4.1", "gpt-5")
+
+            async def create_session(self, model):
+                self.created.append(model)
+                if model == "gpt-4.1":
+                    raise RuntimeError(
+                        'JSON-RPC Error -32603: Execution failed: '
+                        'Model "gpt-4.1" is not available.'
+                    )
+                return _FakeSession()
+
+        client = Client()
+        first = self._ask(client, "gpt-4.1")
+        second = self._ask(client, "gpt-4.1")
+
+        self.assertTrue(first.ok)
+        self.assertEqual(first.model, "gpt-5")
+        self.assertTrue(second.ok)
+        self.assertEqual(second.model, "gpt-5")
+        self.assertEqual(client.created, ["gpt-4.1", "gpt-5", "gpt-5"])
+
+    def test_catalog_hides_rejected_models(self):
+        client = _FakeCopilotClient()
+        client.models = ("gpt-4.1", "gpt-5")
+        aide_backend._rejected_models.add("gpt-4.1")
+        module = mock.Mock(CopilotClient=lambda: client)
+        with mock.patch.dict(sys.modules, {"copilot": module}):
+            models = aide_backend._list_copilot_models(timeout=5)
+        self.assertEqual(models, ["gpt-5"])
 
 
 if __name__ == "__main__":

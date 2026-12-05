@@ -2690,7 +2690,17 @@ notificaciones y QMessageBox (**R-8f3a1c64**), supervisor de actualización
 (**R-5b7c2e19**), telemetría ante fallos internos (**R-7d4a2b86**) y addons,
 YAML y notificaciones como extensión (**Q-045**, cambio de engine).
 
-**Cierre.** Suite completa (1975 pasan, 1 omitida, 64 subtests) y `pyflakes` y
+**R-9e4b1d72 (issue #85, parte segura).** El campo de modelo es ahora un
+desplegable editable que se rellena con el catálogo real de Copilot, consultado
+en el hilo `pm-aide-models` al abrir AIDE y al cambiar de proveedor. El backend
+recuerda los modelos rechazados en la sesión, los salta mientras quede otro
+candidato y los oculta del catálogo; al cambiar el modelo a mano se olvidan.
+No se pudo reproducir la congelación reportada: el envío ya corre en el hilo
+`pm-aide` desde el ciclo 155 (commit `ce7c9f5`, incluido en el `5ff3367` del
+reporte), así que la ficha queda abierta a la espera de una captura o del
+desglose de tiempos del equipo.
+
+**Cierre.** Suite completa (1979 pasan, 1 omitida, 64 subtests) y `pyflakes` y
 `py_compile` limpios. R-4a8e2c73 y R-7f3b9d15 se archivan en
 `docs/bugs_resueltos.md`; la cola queda con las entradas pendientes de #83,
 #84 y #85.
