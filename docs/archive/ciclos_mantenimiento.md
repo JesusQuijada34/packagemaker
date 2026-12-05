@@ -2761,3 +2761,33 @@ no la duplica.
 **Cierre.** Suite completa (1987 pasan, 1 omitida, 64 subtests) y `pyflakes` y
 `py_compile` limpios. R-9e4b1d72 queda resuelto salvo la confirmación de la
 congelación en el equipo del reporte; el issue #88 sigue abierto por ese punto.
+
+## Ciclo 163 — Bandeja de notificaciones con contador y sin saltos (2026-12-05)
+
+**Origen.** Issue #90 (R-8f3a1c64), punto 2 del reporte #83: al llegar una
+notificación mientras la anterior se cerraba, la nueva quedaba parcialmente
+oculta, y se pedía un contador independiente debajo de la bandeja.
+
+**Diagnóstico.** Dos causas. (1) No existía ningún contador: el manager sólo
+apilaba tarjetas. (2) `NotificationWidget.show_notification()` anima `pos`
+desde fuera de pantalla y `NotificationManager._reposition_notifications()`
+creaba otra animación sobre la misma propiedad; si la anterior se cerraba
+mientras la nueva entraba, la animación de entrada imponía su valor final y la
+tarjeta saltaba sobre la que se estaba yendo.
+
+**Corrección.** `NotificationCounter` es una ventana `Tool` translúcida y sin
+foco, con la píldora del acento del sistema; se oculta con 0 o 1 aviso y
+satura en «9+». El manager la muestra desde el segundo aviso, sube la bandeja
+`COUNTER_SPACING + COUNTER_OVERHANG` para que la ventana de la tarjeta no se
+solape con la del contador y detiene `anim_pos` antes de reacomodar,
+reutilizando `_reposition_anim`. `_calculate_position()` acepta
+`bottom_shift`.
+
+**Pruebas.** `tests/test_notification_counter.py` (12 casos): visibilidad con
+0/1/2, ocultación al volver a uno, saturación en «9+», alineación con el borde
+de la tarjeta, no solapamiento tarjeta/contador, orden del apilado tras el
+desplazamiento y parada de la animación de entrada.
+
+**Cierre.** Suite completa (2017 pasan, 1 omitida, 64 subtests) y `pyflakes` y
+`py_compile` limpios. El issue #90 sigue abierto por los iconos SVG y el
+`QMessageBox` estilo iOS.

@@ -1,3 +1,28 @@
+## 2026-12-05 — Bandeja de notificaciones con contador y sin saltos (ciclo 163)
+
+Mejora normal del issue **#90** (R-8f3a1c64, reporte del issue #83). No cambia
+el motor, el formato `.iflapp` ni el método de compilación.
+
+- **Contador independiente.** `NotificationCounter` (`lib/notificationSystem.py`)
+  es una ventana propia con una píldora del acento del sistema debajo de la
+  bandeja. Se oculta con cero o una notificación, cuenta las visibles y satura
+  en «9+». La bandeja se sube lo justo para que la ventana de la tarjeta (con su
+  margen de sombra) no se solape con la del contador.
+- **Sin saltos al reacomodar.** La animación de entrada y la de reacomodo
+  escribían la misma propiedad `pos`; cuando una notificación llegaba mientras
+  la anterior se cerraba, la entrada imponía su posición final y la tarjeta
+  saltaba sobre la anterior. `_reposition_notifications()` detiene la animación
+  de entrada antes de mover y reutiliza una sola animación por tarjeta.
+- **Archivos.** `lib/notificationSystem.py`, `tests/test_notification_counter.py`,
+  `CHANGELOG.md` y `docs/archive/ciclos_mantenimiento.md`.
+- **Verificación.** Doce pruebas nuevas: visibilidad con 0/1/2 avisos, retorno a
+  uno, saturación en «9+», geometría del contador y del apilado, y parada de la
+  animación de entrada. Suite completa: 2017 pasan, 1 omitida, 64 subtests;
+  `pyflakes` y `py_compile` limpios.
+- **Reportado por.** JesusQuijada34 (issue #83, migrado a #90).
+- **Pendiente del issue.** Los iconos SVG de la notificación y el `QMessageBox`
+  con estilo iOS siguen abiertos en #90.
+
 ## 2026-12-05 — La TUI degrada sus glifos en consolas heredadas (ciclo 161)
 
 Mejora normal sobre la interfaz de texto. No cambia el formato `.iflapp`, el

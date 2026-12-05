@@ -5,6 +5,7 @@ Notificaciones fluidas que aparecen desde el borde derecho con animaciones suave
 import sys
 from typing import Callable, List, Optional
 
+from lib.design_tokens import TEXT, active_accent, ui_font_stack
 from lib.i18n import tr
 from lib.notification_card import NotificationWidget
 from lib.notification_types import NotificationAction, NotificationData
@@ -16,9 +17,12 @@ try:
         QPoint,
         QPropertyAnimation,
         QTimer,
+        Qt,
     )
+    from PyQt6.QtGui import QFont
     from PyQt6.QtWidgets import (
         QApplication,
+        QLabel,
         QPushButton,
         QVBoxLayout,
         QWidget,
@@ -32,6 +36,10 @@ except ImportError:
         pass
 
     class QWidget:
+        def __init__(self, *args, **kwargs):
+            pass
+
+    class QLabel:
         def __init__(self, *args, **kwargs):
             pass
 
@@ -61,11 +69,98 @@ except ImportError:
         def __init__(self, *args, **kwargs):
             pass
 
+    class QFont:
+        class Weight:
+            Medium = 500
+
     class QEasingCurve:
         class Type:
             OutCubic = 0
             InCubic = 0
 
+    class Qt:
+        class WindowType:
+            Tool = 0
+            FramelessWindowHint = 0
+            WindowStaysOnTopHint = 0
+            WindowDoesNotAcceptFocus = 0
+
+        class WidgetAttribute:
+            WA_TranslucentBackground = 0
+            WA_ShowWithoutActivating = 0
+
+        class FocusPolicy:
+            NoFocus = 0
+
+        class AlignmentFlag:
+            AlignCenter = 0
+
+
+
+class NotificationCounter(QWidget):
+    """Contador independiente bajo la bandeja de notificaciones (issue #83).
+
+    Es una ventana propia, no un hijo de la tarjeta, para que la bandeja pueda
+    apilarse sin que el contador herede el cierre de una notificación concreta.
+    Muestra un solo dígito y satura en ``9+``.
+    """
+
+    HEIGHT = 20
+    MIN_WIDTH = 22
+    PADDING_H = 7
+    FONT_PX = 11
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setWindowFlags(
+            Qt.WindowType.Tool
+            | Qt.WindowType.FramelessWindowHint
+            | Qt.WindowType.WindowStaysOnTopHint
+            | Qt.WindowType.WindowDoesNotAcceptFocus
+        )
+        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
+        self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating)
+        self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.setObjectName("NotificationCounter")
+
+        self.label = QLabel("", self)
+        self.label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        families = [
+            part.strip().strip("'\"")
+            for part in ui_font_stack().split(",")
+            if part.strip()
+        ]
+        font = QFont()
+        if families:
+            font.setFamilies(families)
+        font.setPixelSize(self.FONT_PX)
+        font.setWeight(QFont.Weight.Medium)
+        self.label.setFont(font)
+        self.setStyleSheet(
+            "QWidget#NotificationCounter{"
+            f"background:{active_accent()};border-radius:{self.HEIGHT // 2}px;"
+            "}"
+            f"QLabel{{color:{TEXT};background:transparent;}}"
+        )
+        self._count = 0
+        self.set_count(0)
+
+    def set_count(self, count: int) -> None:
+        self._count = max(0, int(count))
+        text = "9+" if self._count > 9 else str(self._count)
+        self.label.setText(text)
+        width = max(
+            self.MIN_WIDTH,
+            self.label.fontMetrics().horizontalAdvance(text) + 2 * self.PADDING_H,
+        )
+        self.setFixedSize(width, self.HEIGHT)
+        self.label.setGeometry(0, 0, width, self.HEIGHT)
+
+    def count(self) -> int:
+        return self._count
+
+    def text(self) -> str:
+        return self.label.text()
 
 
 class NotificationManager(QObject):
@@ -80,11 +175,20 @@ class NotificationManager(QObject):
     NOTIFICATION_SPACING = 10
     MARGIN_RIGHT = 20
     MARGIN_BOTTOM = 20
+    COUNTER_SPACING = 8
+    # Espacio transparente que la ventana de una tarjeta reserva bajo la
+    # tarjeta para su sombra; el contador queda por debajo para no solaparse
+    # con otra ventana translúcida (issue #83).
+    COUNTER_OVERHANG = (
+        NotificationWidget.CARD_INSET + NotificationWidget.SHADOW_Y_OFFSET_HOVER
+    )
     
     def __init__(self, parent=None):
         super().__init__(parent)
         self.notifications: List[NotificationWidget] = []
         self.queue: List[NotificationData] = []
+        self._counter: Optional[NotificationCounter] = None
+        self._counter_visible = False
         
     def notify(
         self,
@@ -160,26 +264,79 @@ class NotificationManager(QObject):
         notification.closed.connect(lambda: self._on_notification_closed(notification))
         notification.resized.connect(self._reposition_notifications)
 
+        # Agregar a lista, actualizar el contador y reacomodar las que ya
+        # estaban visibles si el contador apareció o desapareció.
+        self.notifications.append(notification)
+        if self._sync_counter():
+            self._reposition_notifications()
+
         # Calcular posicion con el alto real de esta tarjeta y de las previas.
         pos = self._calculate_position(
-            len(self.notifications),
+            len(self.notifications) - 1,
             card_height=notification.card_height(),
-            preceding=self.notifications,
+            preceding=self.notifications[:-1],
+            bottom_shift=self._bottom_shift(),
         )
 
-        # Agregar a lista y mostrar
-        self.notifications.append(notification)
         notification.show_notification(pos)
 
         return notification
 
+    def _ensure_counter(self) -> NotificationCounter:
+        if self._counter is None:
+            self._counter = NotificationCounter()
+        return self._counter
+
+    def _bottom_shift(self) -> int:
+        """Altura que se sube la bandeja para dejar sitio al contador."""
+        if not self._counter_visible:
+            return 0
+        counter = self._ensure_counter()
+        return counter.height() + self.COUNTER_SPACING + self.COUNTER_OVERHANG
+
+    def _counter_position(self, counter: NotificationCounter) -> QPoint:
+        screen = QApplication.primaryScreen().geometry()
+        return QPoint(
+            screen.width() - self.MARGIN_RIGHT - counter.width(),
+            screen.height() - self.MARGIN_BOTTOM - counter.height(),
+        )
+
+    def _sync_counter(self) -> bool:
+        """Ajusta el contador al número de avisos visibles.
+
+        Se oculta con cero o una notificación y satura en ``9+``. Devuelve si
+        cambió la visibilidad, para que el llamador reacomode la bandeja.
+        """
+        count = len(self.notifications)
+        counter = self._ensure_counter()
+        counter.set_count(count)
+
+        should_show = count >= 2
+        changed = should_show != self._counter_visible
+        self._counter_visible = should_show
+
+        if should_show:
+            counter.move(self._counter_position(counter))
+            if not counter.isVisible():
+                counter.show()
+            counter.raise_()
+        elif counter.isVisible():
+            counter.hide()
+
+        return changed
+
     def _calculate_position(
-        self, index: int, card_height: int = None, preceding=None
+        self,
+        index: int,
+        card_height: int = None,
+        preceding=None,
+        bottom_shift: int = 0,
     ) -> QPoint:
         """Calcular posicion en pantalla para la notificacion.
 
         Con ``preceding`` apila por la altura real de cada ventana (issue #59);
-        sin él conserva la rejilla fija de los avisos cortos.
+        sin él conserva la rejilla fija de los avisos cortos. ``bottom_shift``
+        sube la bandeja cuando el contador ocupa el borde inferior (issue #83).
         """
         screen = QApplication.primaryScreen().geometry()
 
@@ -204,6 +361,7 @@ class NotificationManager(QObject):
             - self.MARGIN_BOTTOM
             - NotificationWidget.CARD_INSET
             - height
+            - int(bottom_shift)
         )
         if preceding is None:
             y -= index * (self.NOTIFICATION_HEIGHT + self.NOTIFICATION_SPACING)
@@ -219,6 +377,7 @@ class NotificationManager(QObject):
             self.notifications.remove(notification)
             
         # Reposicionar notificaciones restantes
+        self._sync_counter()
         self._reposition_notifications()
         
         # Procesar cola
@@ -230,19 +389,32 @@ class NotificationManager(QObject):
         """Animar reposicionamiento de notificaciones con alturas reales."""
         preceding = []
         for notification in self.notifications:
+            if not notification.isVisible():
+                continue
             new_pos = self._calculate_position(
                 len(preceding),
                 card_height=notification.card_height(),
                 preceding=list(preceding),
+                bottom_shift=self._bottom_shift(),
             )
+            # La animación de entrada y la de reacomodo escriben la misma
+            # propiedad ``pos``; si la entrada sigue viva, su valor final gana
+            # y la tarjeta salta sobre la anterior (issue #83).
+            entrance = getattr(notification, "anim_pos", None)
+            if entrance is not None:
+                entrance.stop()
+            previous = getattr(notification, "_reposition_anim", None)
+            if previous is not None:
+                previous.stop()
 
             # Animar a nueva posicion
-            anim = QPropertyAnimation(notification, b"pos")
+            anim = QPropertyAnimation(notification, b"pos", notification)
             anim.setDuration(250)
             anim.setEasingCurve(QEasingCurve.Type.OutCubic)
             anim.setStartValue(notification.pos())
             anim.setEndValue(new_pos)
             anim.start()
+            notification._reposition_anim = anim
             preceding.append(notification)
 
 
