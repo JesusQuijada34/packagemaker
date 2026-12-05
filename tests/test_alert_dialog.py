@@ -136,5 +136,29 @@ class AlertDialogQtTests(unittest.TestCase):
         dialog.accept()
 
 
+class SelfUpdateConfirmTests(unittest.TestCase):
+    """Issue #90: la confirmación de autoactualización usa el diálogo iOS."""
+
+    def test_confirm_no_longer_uses_a_raw_qmessagebox(self):
+        text = source("packagemaker.py")
+        self.assertIn(
+            "from lib.alert_dialog import AlertDialog, pm_confirm", text
+        )
+        self.assertIn("return pm_confirm(", text)
+
+    def test_confirm_delegates_to_pm_confirm(self):
+        from unittest import mock
+
+        import packagemaker
+
+        with mock.patch.object(
+            packagemaker, "pm_confirm", return_value=True
+        ) as confirm:
+            self.assertTrue(
+                packagemaker.PackageTodoGUI._confirm_self_update(object())
+            )
+            confirm.assert_called_once()
+
+
 if __name__ == "__main__":
     unittest.main()

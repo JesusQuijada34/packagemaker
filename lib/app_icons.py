@@ -280,6 +280,67 @@ ICONS_SVG = {
 }
 
 
+#: Iconos de tipo para las notificaciones (issue #90): círculo relleno del
+#: color del aviso con el glifo en blanco. Se dibujan como SVG para que no
+#: dependan de la fuente de emojis del sistema, que cambia entre plataformas.
+NOTIFICATION_TYPE_ICONS = {
+    "info": (
+        '<circle cx="12" cy="12" r="10.5" fill="{color}"/>',
+        '<circle cx="12" cy="7.6" r="1.35" fill="#ffffff"/>'
+        '<path d="M12 10.8V16.8" stroke="#ffffff" stroke-width="2.2"'
+        ' stroke-linecap="round"/>',
+    ),
+    "question": (
+        '<circle cx="12" cy="12" r="10.5" fill="{color}"/>',
+        '<path d="M9.4 9.2C9.4 7.6 10.5 6.6 12 6.6s2.6 1 2.6 2.6'
+        'c0 1.7-2.6 2-2.6 3.9" stroke="#ffffff" stroke-width="2.1"'
+        ' fill="none" stroke-linecap="round"/>'
+        '<circle cx="12" cy="17" r="1.3" fill="#ffffff"/>',
+    ),
+    "warning": (
+        '<path d="M12 2.8 22 21H2Z" fill="{color}" stroke="{color}"'
+        ' stroke-width="1.2" stroke-linejoin="round"/>',
+        '<path d="M12 9V14.2" stroke="#ffffff" stroke-width="2.2"'
+        ' stroke-linecap="round"/>'
+        '<circle cx="12" cy="17.4" r="1.25" fill="#ffffff"/>',
+    ),
+    "error": (
+        '<circle cx="12" cy="12" r="10.5" fill="{color}"/>',
+        '<path d="M8.6 8.6 15.4 15.4M15.4 8.6 8.6 15.4" stroke="#ffffff"'
+        ' stroke-width="2.2" stroke-linecap="round"/>',
+    ),
+    "success": (
+        '<circle cx="12" cy="12" r="10.5" fill="{color}"/>',
+        '<path d="M7.2 12.4 10.6 15.8 16.9 8.6" stroke="#ffffff"'
+        ' stroke-width="2.3" fill="none" stroke-linecap="round"'
+        ' stroke-linejoin="round"/>',
+    ),
+}
+
+
+def notification_type_svg(notification_type: str, color: str = ACCENT) -> str:
+    """SVG del icono de tipo de una notificación, con *color* de relleno."""
+    shape, glyph = NOTIFICATION_TYPE_ICONS.get(
+        notification_type, NOTIFICATION_TYPE_ICONS["info"]
+    )
+    return (
+        '<svg width="64" height="64" viewBox="0 0 24 24" fill="none"'
+        ' xmlns="http://www.w3.org/2000/svg">'
+        + shape.format(color=color or ACCENT)
+        + glyph
+        + "</svg>"
+    )
+
+
+def notification_type_pixmap(
+    notification_type: str, size: int = 24, color: str = ACCENT
+) -> 'QPixmap':
+    """Pixmap del icono de tipo de una notificación."""
+    return svg_to_pixmap(
+        notification_type_svg(notification_type, color), size
+    )
+
+
 def icon_button(btn, key: str, size: int = 18) -> None:
     """Asigna icono a un QPushButton."""
     btn.setIcon(get_icon(key, size, dark=theme_is_dark()))

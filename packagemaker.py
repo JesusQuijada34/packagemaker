@@ -365,7 +365,7 @@ from lib.startup_timing import SplashWaiter, StartupTimeline, minimum_splash_sec
 from lib.window_manager_bridge import install_window_manager_bridges
 from lib.immersive_titlebar import install_immersive_titlebar
 from lib.pushbox import STYLE_PUSHBOX, normalize_style
-from lib.alert_dialog import AlertDialog
+from lib.alert_dialog import AlertDialog, pm_confirm
 from lib.report import Reporter, classify_build_message
 # Los avisos usan el diálogo temático propio (blanco/negro, botones verticales
 # de ancho completo con separadores). ``LeviathanDialog`` queda como alias para
@@ -1468,12 +1468,9 @@ class PackageTodoGUI(QMainWindow):
         self._self_update_thread.start()
 
     def _confirm_self_update(self) -> bool:
-        from PyQt6.QtWidgets import QMessageBox
-
-        answer = QMessageBox.question(
+        return pm_confirm(
             self, tr("updates.title"), tr("updates.self_update_confirm")
         )
-        return answer == QMessageBox.StandardButton.Yes
 
     def _self_update_worker(self) -> None:
         from lib import self_update

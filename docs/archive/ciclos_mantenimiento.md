@@ -2791,3 +2791,31 @@ desplazamiento y parada de la animación de entrada.
 **Cierre.** Suite completa (2017 pasan, 1 omitida, 64 subtests) y `pyflakes` y
 `py_compile` limpios. El issue #90 sigue abierto por los iconos SVG y el
 `QMessageBox` estilo iOS.
+
+## Ciclo 164 — Iconos SVG de notificación y confirmación iOS (2026-12-05)
+
+**Origen.** Issue #90 (R-8f3a1c64), puntos que quedaban abiertos tras el
+ciclo 163: los emojis de la tarjeta, el icono de la aplicación con distintivo
+de tipo y la confirmación con `QMessageBox` estilo iOS.
+
+**Diagnóstico.** `NotificationWidget.ICONS` usaba `ℹ️`, `⚠️`, `❌` y `✅`, que
+dependen de la fuente de emojis del sistema y se ven distintos en cada
+plataforma; además el icono de la app se perdía cuando no se pasaba
+`icon_path`. La confirmación de autoactualización seguía abriendo un
+`QMessageBox.question` nativo aunque `lib/alert_dialog.py` ya ofrece el
+diálogo iOS.
+
+**Cambio.** `lib/app_icons.py` genera SVG por tipo (`info`, `question`,
+`warning`, `error`, `success`) con el color del aviso. La tarjeta usa como
+icono principal el de la aplicación (`icon_path` o `app/app-icon.png`) y
+superpone un distintivo SVG del tipo; `warning`/`error` parpadean tres veces
+con una sola `QPropertyAnimation` y opacidad inicial 1,0. `_confirm_self_update`
+delega en `pm_confirm()`.
+
+**Pruebas.** `tests/test_notification_icons.py` (10 casos) y dos casos nuevos
+en `tests/test_alert_dialog.py`.
+
+**Cierre.** Suite completa y `pyflakes`/`py_compile` limpios. El issue #90 se
+cierra: sus dos puntos pendientes quedan cubiertos. La expansión del mensaje
+mantiene el cambio de tamaño instantáneo por la restricción de las ventanas
+translúcidas en Windows (R-2b9e4c17).

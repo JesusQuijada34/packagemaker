@@ -1,3 +1,39 @@
+## 2026-12-05 — Notificaciones con iconos SVG y confirmación iOS (ciclo 164)
+
+Mejora normal del issue **#90** (R-8f3a1c64, reporte del issue #83). No cambia
+el motor, el formato `.iflapp` ni el método de compilación.
+
+- **Iconos SVG en lugar de emojis.** `lib/app_icons.py` gana
+  `notification_type_svg()` y `notification_type_pixmap()`: un círculo relleno
+  del color del aviso con el glifo en blanco para `info`, `question`,
+  `warning`, `error` y `success`. El glifo ya no depende de la fuente de emojis
+  del sistema, que cambia de forma y tamaño entre Windows, macOS y Linux.
+- **Icono de la aplicación + distintivo de tipo.** `NotificationWidget` pinta
+  como icono principal el de la aplicación que generó el aviso (`icon_path` o
+  `app/app-icon.png`, con respaldo al SVG del tipo) y superpone un distintivo
+  SVG del tipo en la esquina inferior derecha. `warning` y `error` parpadean
+  tres veces (parpadeo finito, no infinito) con una sola animación reutilizada;
+  `info` y `success` quedan fijos y el distintivo arranca con opacidad 1,0.
+- **Confirmación de autoactualización estilo iOS.** `_confirm_self_update()`
+  deja el `QMessageBox.question` crudo y usa `pm_confirm()` de
+  `lib/alert_dialog.py`, el diálogo temático de tarjeta redondeada, icono en
+  círculo y botones en píldora.
+- **Archivos.** `lib/app_icons.py`, `lib/notification_card.py`,
+  `packagemaker.py`, `tests/test_notification_icons.py`,
+  `tests/test_alert_dialog.py`, `CHANGELOG.md` y
+  `docs/archive/ciclos_mantenimiento.md`.
+- **Verificación.** Diez pruebas nuevas en `tests/test_notification_icons.py`
+  (SVG por tipo, respaldo sin icono de app, icono explícito, distintivo dentro
+  del icono, opacidad inicial y parpadeo finito sólo en avisos) y dos en
+  `tests/test_alert_dialog.py` (la confirmación usa `pm_confirm`). Suite
+  completa: 2029 pasan, 1 omitida, 64 subtests; `pyflakes` y `py_compile`
+  limpios.
+- **Reportado por.** JesusQuijada34 (issue #83, migrado a #90).
+- **Decisión de diseño.** La expansión del mensaje conserva el cambio de
+  tamaño instantáneo: animar la geometría de una ventana translúcida con sombra
+  choca con `UpdateLayeredWindow` en Windows (R-2b9e4c17). El reacomodo de la
+  bandeja sigue siendo animado, como en el ciclo 163.
+
 ## 2026-12-05 — Bandeja de notificaciones con contador y sin saltos (ciclo 163)
 
 Mejora normal del issue **#90** (R-8f3a1c64, reporte del issue #83). No cambia

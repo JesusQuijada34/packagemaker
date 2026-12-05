@@ -13,6 +13,7 @@ que nada quede recortado ni empuje los botones fuera de la tarjeta.
 from __future__ import annotations
 
 import os
+from pathlib import Path
 from typing import Dict
 
 from lib.design_tokens import active_accent, ui_font_stack
@@ -36,6 +37,7 @@ try:
         QApplication,
         QFrame,
         QGraphicsDropShadowEffect,
+        QGraphicsOpacityEffect,
         QHBoxLayout,
         QLabel,
         QPushButton,
@@ -69,6 +71,10 @@ except ImportError:  # pragma: no cover - entorno sin interfaz
             pass
 
     class QGraphicsDropShadowEffect:
+        def __init__(self, *args, **kwargs):
+            pass
+
+    class QGraphicsOpacityEffect:
         def __init__(self, *args, **kwargs):
             pass
 
@@ -208,12 +214,11 @@ class NotificationWidget(QWidget):
         },
     }
 
-    ICONS = {
-        "info": "ℹ️",
-        "warning": "⚠️",
-        "error": "❌",
-        "success": "✅",
-    }
+    #: Tipos que reclaman atención con un parpadeo finito del distintivo.
+    BLINKING_TYPES = ("warning", "error")
+    BADGE_SIZE = 16
+    BADGE_INSET = 0
+    BADGE_BLINK_LOOPS = 3
 
     CARD_WIDTH = 340
     CARD_HEIGHT = 100  # altura mínima; el contenido puede hacerla crecer
@@ -325,20 +330,19 @@ class NotificationWidget(QWidget):
         layout.addWidget(self.accent_bar, alignment=Qt.AlignmentFlag.AlignVCenter)
 
         icon_label = QLabel()
-        if self.data.icon_path and os.path.exists(self.data.icon_path):
-            pixmap = QPixmap(self.data.icon_path).scaled(
-                self.ICON_SIZE,
-                self.ICON_SIZE,
-                Qt.AspectRatioMode.KeepAspectRatio,
-                Qt.TransformationMode.SmoothTransformation,
-            )
-            icon_label.setPixmap(pixmap)
-        else:
-            icon_label.setText(self.ICONS.get(self.data.notification_type, "ℹ️"))
-            icon_label.setStyleSheet(
-                f"font-size: 24px; color: {colors['icon']}; background: transparent;"
-            )
         icon_label.setFixedSize(self.ICON_SIZE, self.ICON_SIZE)
+        icon_label.setStyleSheet("background: transparent;")
+        self.icon_label = icon_label
+        self.type_badge = None
+        self._badge_animation = None
+        app_icon = self._app_icon_pixmap()
+        if app_icon is not None:
+            icon_label.setPixmap(app_icon)
+            self._install_type_badge(colors["icon"])
+        else:
+            icon_label.setPixmap(
+                self._type_pixmap(self.ICON_SIZE, colors["icon"])
+            )
         layout.addWidget(icon_label, alignment=Qt.AlignmentFlag.AlignTop)
 
         content_layout = QVBoxLayout()
@@ -423,6 +427,79 @@ class NotificationWidget(QWidget):
 
         if self.data.clickable or self.data.on_click:
             self.container.setCursor(Qt.CursorShape.PointingHandCursor)
+
+    @staticmethod
+    def _default_app_icon_path() -> str:
+        root = Path(__file__).resolve().parent.parent
+        for name in ("app-icon.png", "app-icon.ico"):
+            candidate = root / "app" / name
+            if candidate.exists():
+                return str(candidate)
+        return ""
+
+    def _app_icon_pixmap(self):
+        """Icono de la aplicación que generó el aviso, si existe."""
+        if not PYQT6_AVAILABLE:
+            return None
+        path = self.data.icon_path or self._default_app_icon_path()
+        if not path or not os.path.exists(path):
+            return None
+        pixmap = QPixmap(path)
+        if pixmap.isNull():
+            return None
+        return pixmap.scaled(
+            self.ICON_SIZE,
+            self.ICON_SIZE,
+            Qt.AspectRatioMode.KeepAspectRatio,
+            Qt.TransformationMode.SmoothTransformation,
+        )
+
+    def _type_pixmap(self, size: int, color: str):
+        if not PYQT6_AVAILABLE:
+            return QPixmap()
+        from lib.app_icons import notification_type_pixmap
+
+        return notification_type_pixmap(self.data.notification_type, size, color)
+
+    def _install_type_badge(self, color: str) -> None:
+        """Distintivo SVG del tipo sobre el icono de la aplicación."""
+        badge = QLabel(self.icon_label)
+        badge.setFixedSize(self.BADGE_SIZE, self.BADGE_SIZE)
+        badge.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        badge.setPixmap(self._type_pixmap(self.BADGE_SIZE - 2, color))
+        badge.setStyleSheet(
+            f"QLabel {{ background: #ffffff;"
+            f" border-radius: {self.BADGE_SIZE // 2}px; }}"
+        )
+        offset = self.ICON_SIZE - self.BADGE_SIZE + self.BADGE_INSET
+        badge.move(offset, offset)
+        badge.show()
+        self.type_badge = badge
+
+        self._badge_effect = QGraphicsOpacityEffect(badge)
+        self._badge_effect.setOpacity(1.0)
+        badge.setGraphicsEffect(self._badge_effect)
+        if self.data.notification_type in self.BLINKING_TYPES:
+            animation = QPropertyAnimation(self._badge_effect, b"opacity", self)
+            animation.setDuration(420)
+            animation.setLoopCount(self.BADGE_BLINK_LOOPS)
+            animation.setKeyValueAt(0.0, 1.0)
+            animation.setKeyValueAt(0.5, 0.25)
+            animation.setKeyValueAt(1.0, 1.0)
+            self._badge_animation = animation
+
+    def blink_badge(self):
+        """Inicia el parpadeo finito del distintivo (o ``None`` si no aplica)."""
+        animation = getattr(self, "_badge_animation", None)
+        if animation is None:
+            return None
+        animation.stop()
+        animation.start()
+        return animation
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        self.blink_badge()
 
     def _control_button(self, text: str, colors: Dict[str, str]) -> QPushButton:
         btn = QPushButton(text)
