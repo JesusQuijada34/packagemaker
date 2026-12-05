@@ -269,6 +269,27 @@ _MODEL_ERRORS: Dict[str, Dict[str, str]] = {
     },
 }
 
+#: Estados reales de un mensaje de AIDE (R-2e7b9a43). No hay «leído»: el SDK
+#: no confirma la lectura, así que no se simula.
+_HISTORY_KEYS: Dict[str, Dict[str, str]] = {
+    "fr": {"aide.status_sending": "Envoi…", "aide.status_sent": "Envoyé"},
+    "de": {"aide.status_sending": "Wird gesendet…", "aide.status_sent": "Gesendet"},
+    "it": {"aide.status_sending": "Invio…", "aide.status_sent": "Inviato"},
+    "pt": {"aide.status_sending": "A enviar…", "aide.status_sent": "Enviado"},
+    "nl": {"aide.status_sending": "Versturen…", "aide.status_sent": "Verzonden"},
+    "pl": {"aide.status_sending": "Wysyłanie…", "aide.status_sent": "Wysłano"},
+    "ru": {"aide.status_sending": "Отправка…", "aide.status_sent": "Отправлено"},
+    "tr": {"aide.status_sending": "Gönderiliyor…", "aide.status_sent": "Gönderildi"},
+    "ar": {"aide.status_sending": "جارٍ الإرسال…", "aide.status_sent": "أُرسل"},
+    "ja": {"aide.status_sending": "送信中…", "aide.status_sent": "送信済み"},
+    "ko": {"aide.status_sending": "보내는 중…", "aide.status_sent": "보냄"},
+    "zh": {"aide.status_sending": "正在发送…", "aide.status_sent": "已发送"},
+}
+
+for _code, _keys in _HISTORY_KEYS.items():
+    AIDE_CURATED.setdefault(_code, {}).update(_keys)
+
+
 for _code, _keys in _MODEL_ERRORS.items():
     AIDE_CURATED.setdefault(_code, {}).update(_keys)
 

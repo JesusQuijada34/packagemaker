@@ -2626,3 +2626,30 @@ El `StartupLag` #82 se trió como variación de carga del mismo equipo y se cerr
 con enlace al seguimiento #65. No se prepara release: siguen cambios de engine
 aprobados y pendientes, R-7e3a1b95 bloqueado y falta el periodo sin reportes
 nuevos.
+
+## Ciclo 157 — AIDE: historial persistente y estados honestos (2026-12-05)
+
+**Origen.** Mejora normal **R-2e7b9a43**, separada en el ciclo 155 de los
+issues #79 y #80: la conversación de AIDE vivía sólo en memoria y se perdía al
+cerrar la app, y no había estado por mensaje.
+
+**Implementación.**
+
+- `lib/aide_history.py` guarda los turnos en `data/aide_history.json` bajo una
+  clave por usuario (`github_identity.load_profile().login`, o `local`), con
+  límites de 50 turnos y 8000 caracteres. La escritura es atómica (temporal +
+  `os.replace`) y el archivo nunca sale del equipo.
+- `AidePage._restore_history()` reconstruye la transcripción al abrir la página
+  y `clear_conversation()` borra también el archivo. `_on_answer()` guarda el
+  turno cuando el proveedor responde.
+- `_Transcript` añade una etiqueta de estado por burbuja de usuario:
+  «Enviando…» al salir y «Enviado» al responder. No hay «Leído»: el SDK no
+  confirma la lectura y no se simula.
+- Las claves `aide.status_sending`/`aide.status_sent` se añadieron a los 14
+  catálogos.
+
+**Cierre.** Suite completa (1969 pasan, 1 omitida, 64 subtests) y `pyflakes`
+limpios. R-2e7b9a43 se archiva en `docs/bugs_resueltos.md` y sale de la cola;
+quedan 11 entradas pendientes (1 bug bloqueado, 1 mejora normal y 9 cambios de
+engine). No se prepara release: siguen cambios de engine aprobados y pendientes
+y falta el periodo sin reportes nuevos.

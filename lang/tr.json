@@ -1197,7 +1197,9 @@
     "empty_chat": "Kod hakkındaki ilk sorunuzu yazın.",
     "model_unavailable": "«{model}» modeli kullanılamıyor. Geçerli modeller: {models}. Ayarlar → Model bölümünden başka bir model seçin.",
     "model_unavailable_hint": "«{model}» modeli hesabınız için kullanılamıyor. Ayarlar → Model bölümünden geçerli başka bir model seçin.",
-    "model_routing": "Copilot bir model seçemedi: yönlendirme hizmeti yanıt vermiyor. Ayarlar → Model bölümünden somut bir model seçin (örneğin gpt-4.1) veya tekrar deneyin."
+    "model_routing": "Copilot bir model seçemedi: yönlendirme hizmeti yanıt vermiyor. Ayarlar → Model bölümünden somut bir model seçin (örneğin gpt-4.1) veya tekrar deneyin.",
+    "status_sending": "Gönderiliyor…",
+    "status_sent": "Gönderildi"
   },
   "env": {
     "field": "Veri",

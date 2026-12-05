@@ -1197,7 +1197,9 @@
     "empty_chat": "Schreiben Sie Ihre erste Frage zum Code.",
     "model_unavailable": "Das Modell „{model}“ ist nicht verfügbar. Gültige Modelle: {models}. Wählen Sie in Einstellungen → Modell ein anderes.",
     "model_unavailable_hint": "Das Modell „{model}“ ist für Ihr Konto nicht verfügbar. Wählen Sie in den Einstellungen → Modell ein anderes gültiges Modell.",
-    "model_routing": "Copilot konnte kein Modell auswählen: Der Routing-Dienst antwortet nicht. Wählen Sie in Einstellungen → Modell ein konkretes Modell (zum Beispiel gpt-4.1) oder versuchen Sie es erneut."
+    "model_routing": "Copilot konnte kein Modell auswählen: Der Routing-Dienst antwortet nicht. Wählen Sie in Einstellungen → Modell ein konkretes Modell (zum Beispiel gpt-4.1) oder versuchen Sie es erneut.",
+    "status_sending": "Wird gesendet…",
+    "status_sent": "Gesendet"
   },
   "env": {
     "field": "Angabe",

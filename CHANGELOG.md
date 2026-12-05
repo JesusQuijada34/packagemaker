@@ -1,3 +1,29 @@
+## 2026-12-05 — AIDE: historial persistente y estados honestos por mensaje (ciclo 157)
+
+Mejora normal **R-2e7b9a43** (issues #79 y #80). No cambia el motor, el formato
+`.iflapp` ni el método de compilación.
+
+- **La conversación de AIDE se perdía al cerrar la aplicación.** Ahora se
+  guarda en `data/aide_history.json` bajo una clave por usuario (el login de
+  GitHub, o `local` sin sesión). Al abrir la página se restaura en la
+  transcripción y el hilo vuelve a viajar al proveedor; «Nueva conversación»
+  borra también el historial guardado. El archivo nunca sale del equipo.
+- **Estado real de cada mensaje.** La burbuja del usuario muestra «Enviando…»
+  al salir y «Enviado» cuando el proveedor responde. No se muestra «Leído»
+  porque el SDK no confirma la lectura; no se simula un estado que no existe.
+- **Archivos.** `lib/aide_history.py` (nuevo), `lib/aide_page.py`,
+  `tools/translations_aide.py`, `lang/*.json`, `tests/test_aide_history.py`
+  (nuevo), `tests/test_aide_chat.py`, `CHANGELOG.md`, `bugs.md`,
+  `docs/bugs_resueltos.md` y `docs/archive/ciclos_mantenimiento.md`.
+- **Verificación.** Pruebas nuevas: guardado y carga por usuario, borrado
+  selectivo, límites de turnos y caracteres, archivo corrupto y turnos
+  malformados, restauración en una página nueva, borrado con «Nueva
+  conversación», estados «Enviando…»/«Enviado» sin «Leído» y las dos claves en
+  los 14 catálogos. Suite completa: 1969 pasan, 1 omitida, 64 subtests;
+  `pyflakes` y `py_compile` limpios.
+- **Reportado por.** JesusQuijada34 (issues #79 y #80, reportes desde la
+  aplicación).
+
 ## 2026-12-05 — AIDE: reintenta el modelo al enviar y no vuelca el traceback (ciclo 156)
 
 Corrección del issue **#81**. No cambia el motor, el formato `.iflapp` ni el

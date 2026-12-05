@@ -4,10 +4,11 @@
 corrección vive en `CHANGELOG.md` y en el issue correspondiente. Este archivo
 es histórico: no se lee en los ciclos de mantenimiento.
 
-**262 entradas resueltas.**
+**263 entradas resueltas.**
 
 | ID | Título | Usuario | Fecha | Prioridad | Commit |
 |---|---|---|---|---|---|
+| R-2e7b9a43 | AIDE pierde la conversación al cerrar la app y no muestra el estado de cada mensaje; ahora el historial se guarda por usuario en `data/aide_history.json`, se restaura al abrir la página, «Nueva conversación» lo borra y cada mensaje muestra «enviando»/«enviado» sin simular lectura (issues #79 y #80) | JesusQuijada34 (issues #79 y #80, reportes desde la aplicación) | 2026-12-05 | Media. | ciclo 157. |
 | R-3d9f1a62 | AIDE fallaba con `Model "gpt-4.1" is not available` y el traceback JSON-RPC: el SDK valida el modelo al enviar, no al crear la sesión; ahora se reintenta con otro modelo en el envío y los errores se muestran en una línea (issue #81) | JesusQuijada34 (issue #81, reporte desde la aplicación) | 2026-12-05 | Alta. | ciclo 156. |
 | R-7a9c3e51 | AIDE pedía el modelo «auto» y fallaba con «Auto couldn't pick a model: the routing service is unavailable»; ahora normaliza los enrutadores, elige siempre un modelo concreto y explica el fallo de routing (issues #79 y #80) | JesusQuijada34 (issues #79 y #80, reportes desde la aplicación) | 2026-12-05 | Alta. | ciclo 155. |
 | R-4b2d8f60 | La interfaz se congelaba al abrir AIDE y al enviar: `copilot_available()` importaba el SDK en el hilo de la GUI y el contexto del proyecto se recorría antes de lanzar el hilo; ahora usa `find_spec` y recolecta el contexto dentro del hilo `pm-aide` | JesusQuijada34 (issues #79 y #80, reportes desde la aplicación) | 2026-12-05 | Alta. | ciclo 155. |

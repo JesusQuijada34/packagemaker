@@ -328,3 +328,57 @@ def test_assistant_bubbles_render_markdown(qt_app, isolated_store):
         assert "**negrita**" in assistant_bubble.text()
     finally:
         page.deleteLater()
+
+
+def test_history_survives_a_new_page(qt_app, isolated_store):
+    """R-2e7b9a43: la conversación no se pierde al cerrar la aplicación."""
+    page = _make_page()
+    try:
+        page.prompt_input.setPlainText("¿dónde se compila?")
+        page._on_send()
+        page._on_answer(_answer("en lib/compilers.py"))
+    finally:
+        page.deleteLater()
+
+    restored = _make_page()
+    try:
+        assert restored.history == [("¿dónde se compila?", "en lib/compilers.py")]
+        assert restored.transcript.count() == 2
+        assert "lib/compilers.py" in restored.transcript.plain_text()
+    finally:
+        restored.deleteLater()
+
+
+def test_clear_removes_the_saved_history(qt_app, isolated_store):
+    page = _make_page()
+    try:
+        page.prompt_input.setPlainText("hola")
+        page._on_send()
+        page._on_answer(_answer("buenas"))
+        page.clear_conversation()
+    finally:
+        page.deleteLater()
+
+    restored = _make_page()
+    try:
+        assert restored.history == []
+        assert restored.transcript.count() == 0
+    finally:
+        restored.deleteLater()
+
+
+def test_message_status_is_sending_then_sent_and_never_read(qt_app, isolated_store):
+    """Sólo se muestran estados que el proveedor confirma (R-2e7b9a43)."""
+    page = _make_page()
+    try:
+        page.prompt_input.setPlainText("hola")
+        page._on_send()
+        bubble = page._pending_bubble
+        assert page.transcript.status_text(bubble) == "Enviando…"
+
+        page._on_answer(_answer("buenas"))
+
+        assert page.transcript.status_text(bubble) == "Enviado"
+        assert "Leído" not in page.transcript.plain_text()
+    finally:
+        page.deleteLater()

@@ -45,7 +45,7 @@ except ImportError:  # pragma: no cover - entorno sin Qt (CLI headless)
         return None
 
 
-from lib import aide_backend
+from lib import aide_backend, aide_history
 from lib.design_tokens import (
     ACCENT,
     CARD_RADIUS,
@@ -103,6 +103,7 @@ class _Transcript(QWidget):
         self._layout.setSpacing(10)
         self._bubbles: List["QLabel"] = []
         self._rows: List["QWidget"] = []
+        self._statuses: dict = {}
 
         self.placeholder = QLabel(placeholder)
         self.placeholder.setWordWrap(True)
@@ -126,7 +127,16 @@ class _Transcript(QWidget):
         line.setContentsMargins(0, 0, 0, 0)
         if role == "user":
             line.addStretch(1)
-            line.addWidget(bubble)
+            column = QVBoxLayout()
+            column.setContentsMargins(0, 0, 0, 0)
+            column.setSpacing(2)
+            column.addWidget(bubble, 0, Qt.AlignmentFlag.AlignRight)
+            status = QLabel("")
+            status.setStyleSheet(f"color:{TEXT_DIM};font-size:11px;")
+            status.setVisible(False)
+            column.addWidget(status, 0, Qt.AlignmentFlag.AlignRight)
+            line.addLayout(column)
+            self._statuses[id(bubble)] = status
         else:
             line.addWidget(bubble)
             line.addStretch(1)
@@ -138,6 +148,17 @@ class _Transcript(QWidget):
         self.placeholder.setVisible(False)
         return bubble
 
+    def set_status(self, bubble: "QLabel", text: str) -> None:
+        """Estado real del mensaje: «enviando» o «enviado» (nunca «leído»)."""
+        status = self._statuses.get(id(bubble))
+        if status is not None:
+            status.setText(text)
+            status.setVisible(bool(text))
+
+    def status_text(self, bubble: "QLabel") -> str:
+        status = self._statuses.get(id(bubble))
+        return status.text() if status is not None else ""
+
     def count(self) -> int:
         return len(self._bubbles)
 
@@ -148,7 +169,8 @@ class _Transcript(QWidget):
         if not self._rows:
             return
         row = self._rows.pop()
-        self._bubbles.pop()
+        bubble = self._bubbles.pop()
+        self._statuses.pop(id(bubble), None)
         self._layout.removeWidget(row)
         row.setParent(None)
         row.deleteLater()
@@ -258,6 +280,7 @@ class AidePage(QWidget):
         self.transcript = _Transcript(_t("aide.empty_chat"))
         self.scroll.setWidget(self.transcript)
         layout.addWidget(self.scroll, 1)
+        self._restore_history()
 
         self.prompt_input = QPlainTextEdit()
         self.prompt_input.setPlaceholderText(_t("aide.placeholder"))
@@ -351,10 +374,23 @@ class AidePage(QWidget):
         self._refresh_state()
 
     # --- conversación ---------------------------------------------------
+    def _restore_history(self) -> None:
+        """Recupera la conversación guardada del usuario activo."""
+        self.history = aide_history.load_history()
+        for question, reply in self.history:
+            self.transcript.add("user", question)
+            self.transcript.add("assistant", reply, markdown=True)
+        if self.history:
+            self._scroll_to_bottom()
+
     def clear_conversation(self) -> None:
-        """Vacía la transcripción y el hilo que viaja al proveedor."""
+        """Vacía la transcripción, el hilo y el historial guardado."""
         self.transcript.clear()
         self.history.clear()
+        try:
+            aide_history.clear_history()
+        except Exception:
+            pass
         self._pending_question = ""
         self._pending_bubble = None
         self._refresh_state()
@@ -377,6 +413,7 @@ class AidePage(QWidget):
         self._busy = True
         self._pending_question = message
         self._pending_bubble = self.transcript.add("user", message)
+        self.transcript.set_status(self._pending_bubble, _t("aide.status_sending"))
         self._scroll_to_bottom()
         self.prompt_input.clear()
         self.send_button.setEnabled(False)
@@ -403,10 +440,18 @@ class AidePage(QWidget):
     def _on_answer(self, answer: aide_backend.Answer) -> None:
         self._busy = False
         if answer.ok:
+            if self._pending_bubble is not None:
+                self.transcript.set_status(
+                    self._pending_bubble, _t("aide.status_sent")
+                )
             self.transcript.add("assistant", answer.text, markdown=True)
             self._scroll_to_bottom()
             if self._pending_question:
                 self.history.append((self._pending_question, answer.text))
+                try:
+                    aide_history.save_history(self.history)
+                except Exception:
+                    pass
             self.status.setText(
                 _t("aide.answer_from", provider=answer.provider, model=answer.model)
             )

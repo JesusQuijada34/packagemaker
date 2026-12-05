@@ -1197,7 +1197,9 @@
     "empty_chat": "写下你关于代码的第一个问题。",
     "model_unavailable": "模型“{model}”不可用。可用模型：{models}。请在“设置 → 模型”中选择其他模型。",
     "model_unavailable_hint": "模型“{model}”在你的账户中不可用。请在“设置 → 模型”中选择其他有效模型。",
-    "model_routing": "Copilot 无法选择模型：路由服务无响应。请在“设置 → 模型”中选择一个具体模型（例如 gpt-4.1），或重试。"
+    "model_routing": "Copilot 无法选择模型：路由服务无响应。请在“设置 → 模型”中选择一个具体模型（例如 gpt-4.1），或重试。",
+    "status_sending": "正在发送…",
+    "status_sent": "已发送"
   },
   "env": {
     "field": "项目",
