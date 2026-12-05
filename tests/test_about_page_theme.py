@@ -71,3 +71,17 @@ def test_about_social_icons_are_visible_in_light_mode(qapp, isolated_store):
         win.close()
         qapp.processEvents()
         set_theme_dark(original)
+
+
+def test_about_page_has_a_scrollable_content_area(qapp, isolated_store):
+    import packagemaker as pm
+
+    win = pm.PackageTodoGUI()
+    try:
+        win.page_about
+        assert hasattr(win, "about_scroll")
+        assert win.about_scroll.widget() is not None
+        assert win.about_scroll.verticalScrollBarPolicy() != 0
+    finally:
+        win.close()
+        qapp.processEvents()

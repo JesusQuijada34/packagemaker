@@ -191,6 +191,29 @@ def test_send_clears_the_prompt_box(qt_app, isolated_store, monkeypatch):
         page.deleteLater()
 
 
+def test_busy_send_button_cancels_and_restores_the_prompt(
+    qt_app, isolated_store, monkeypatch
+):
+    from lib import aide_backend
+
+    monkeypatch.setattr(aide_backend, "ask_async", lambda *a, **k: None)
+    page = _make_page()
+    try:
+        page.prompt_input.setPlainText("pregunta")
+        page._on_send()
+        assert page.send_button.isEnabled()
+        assert page.send_button.text() == i18n.tr("cancel")
+
+        page._on_send()
+
+        assert not page._busy
+        assert page.prompt_input.toPlainText() == "pregunta"
+        assert page.transcript.count() == 0
+        assert page.send_button.text() == i18n.tr("aide.send")
+    finally:
+        page.deleteLater()
+
+
 # --- transporte -------------------------------------------------------------
 class _FakeResponse:
     def __init__(self, payload):
