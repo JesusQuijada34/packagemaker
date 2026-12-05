@@ -38,6 +38,37 @@ if os.name == "nt":
         _USE_COLOR = False
 
 
+# Glifos decorativos y su equivalente ASCII para consolas heredadas (cp1252).
+_ASCII_FALLBACK = {
+    "✔": "OK", "✖": "x", "⚠": "!", "ℹ": "i",
+    "›": ">", "●": "*", "○": "-", "─": "-", "█": "#", "·": ".",
+}
+
+
+def _stdout_is_ascii() -> bool:
+    """¿La salida no puede codificar los glifos decorativos?"""
+    encoding = getattr(sys.stdout, "encoding", None)
+    if not encoding:
+        return False
+    try:
+        "✔⚠ℹ›●○─█·".encode(encoding)
+    except (UnicodeEncodeError, LookupError):
+        return True
+    return False
+
+
+# ``None`` detecta por llamada; ``True``/``False`` fuerzan el modo.
+_ASCII_ONLY = None
+
+
+def _sym(char: str) -> str:
+    """Degrada un glifo a ASCII cuando la consola no admite UTF-8."""
+    ascii_only = _stdout_is_ascii() if _ASCII_ONLY is None else _ASCII_ONLY
+    if ascii_only:
+        return _ASCII_FALLBACK.get(char, char)
+    return char
+
+
 def _c(code: str, text: str) -> str:
     """Envuelve texto con código ANSI si el terminal lo soporta."""
     if not _USE_COLOR:
@@ -67,7 +98,7 @@ def _cols() -> int:
 
 
 def _hr(char: str = "─") -> str:
-    return dim(char * min(_cols(), 80))
+    return dim(_sym(char) * min(_cols(), 80))
 
 
 def _safe_exists(path: Path | str) -> bool:
@@ -81,7 +112,7 @@ def _safe_exists(path: Path | str) -> bool:
 def _banner() -> None:
     """Cabecera de la app."""
     print()
-    print(orange("█") * 2 + bold(orange("  Influent Package Maker")) + gray("  v" + _get_version()))
+    print(orange(_sym("█")) * 2 + bold(orange("  Influent Package Maker")) + gray("  v" + _get_version()))
     print(_hr())
 
 
@@ -118,7 +149,7 @@ def _prompt(label: str, default: str = "") -> str:
     """Input con prompt coloreado y soporte para valor por defecto."""
     dflt = gray(f"  [{default}]") if default else ""
     try:
-        val = input(f"  {cyan('›')} {label}{dflt}: ").strip()
+        val = input(f"  {cyan(_sym('›'))} {label}{dflt}: ").strip()
     except (KeyboardInterrupt, EOFError):
         print()
         return default
@@ -128,7 +159,7 @@ def _prompt(label: str, default: str = "") -> str:
 def _prompt_bool(label: str, default: bool = True) -> bool:
     hint = gray("S/n" if default else "s/N")
     try:
-        val = input(f"  {cyan('›')} {label} [{hint}]: ").strip().lower()
+        val = input(f"  {cyan(_sym('›'))} {label} [{hint}]: ").strip().lower()
     except (KeyboardInterrupt, EOFError):
         print()
         return default
@@ -142,10 +173,10 @@ def _prompt_bool(label: str, default: bool = True) -> bool:
 def _prompt_choice(label: str, choices: List[str], default: int = 0) -> int:
     """Menú inline retorna índice 0-based. default es índice."""
     for i, c in enumerate(choices):
-        marker = orange("●") if i == default else gray("○")
+        marker = orange(_sym("●")) if i == default else gray(_sym("○"))
         print(f"    {marker} {bold(str(i + 1))}. {c}")
     try:
-        raw = input(f"  {cyan('›')} {label} [{default + 1}]: ").strip()
+        raw = input(f"  {cyan(_sym('›'))} {label} [{default + 1}]: ").strip()
         idx = int(raw) - 1
         if 0 <= idx < len(choices):
             return idx
@@ -167,7 +198,7 @@ def _select_menu(prompt: str, allow_back: bool = True) -> int:
     """
     back_hint = tr("tui.select_back_hint") if allow_back else ""
     try:
-        raw = input(f"\n  {cyan('›')} {prompt}:{back_hint} ").strip().lower()
+        raw = input(f"\n  {cyan(_sym('›'))} {prompt}:{back_hint} ").strip().lower()
         if allow_back and raw in ('q', 'b', 'quit', 'back'):
             return -1
         return int(raw)
@@ -176,19 +207,19 @@ def _select_menu(prompt: str, allow_back: bool = True) -> int:
 
 
 def _ok(msg: str) -> None:
-    print(f"\n  {green('✔')} {msg}")
+    print(f"\n  {green(_sym('✔'))} {msg}")
 
 
 def _err(msg: str) -> None:
-    print(f"\n  {red('✖')} {msg}")
+    print(f"\n  {red(_sym('✖'))} {msg}")
 
 
 def _warn(msg: str) -> None:
-    print(f"\n  {yellow('⚠')} {msg}")
+    print(f"\n  {yellow(_sym('⚠'))} {msg}")
 
 
 def _info(msg: str) -> None:
-    print(f"  {blue('ℹ')} {msg}")
+    print(f"  {blue(_sym('ℹ'))} {msg}")
 
 
 def _pause() -> None:
@@ -252,9 +283,9 @@ def _run_live(cmd: List[str], cwd: Optional[Path] = None) -> int:
     Retorna el código de salida.
     """
     import subprocess
-    print(_hr("·"))
+    print(_hr(_sym("·")))
     print(gray(f"  $ {' '.join(str(c) for c in cmd)}"))
-    print(_hr("·"))
+    print(_hr(_sym("·")))
     try:
         proc = subprocess.Popen(
             cmd,
