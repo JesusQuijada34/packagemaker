@@ -12,10 +12,10 @@ Todo el color sale de ``lib/design_tokens`` y todo el texto de ``tr()``.
 
 from __future__ import annotations
 
-from typing import Dict, List, Optional, Tuple
+from typing import List, Tuple
 
 try:
-    from PyQt6.QtCore import Qt, pyqtSignal
+    from PyQt6.QtCore import Qt, QTimer, pyqtSignal
     from PyQt6.QtGui import QKeySequence, QShortcut
     from PyQt6.QtWidgets import (
         QCheckBox,
@@ -72,7 +72,7 @@ def _t(key: str, **kwargs) -> str:
 #: resto de páginas: el QSS nunca escribe el acento literal.
 ACCENT_COLOR = active_accent() or ACCENT
 
-BUBBLE_MAX_WIDTH = 560
+BUBBLE_MAX_WIDTH = 680
 
 
 def _bubble_qss(role: str) -> str:
@@ -110,8 +110,11 @@ class _Transcript(QWidget):
         self._layout.addWidget(self.placeholder)
         self._layout.addStretch(1)
 
-    def add(self, role: str, text: str) -> "QLabel":
-        bubble = QLabel(text)
+    def add(self, role: str, text: str, markdown: bool = False) -> "QLabel":
+        bubble = QLabel()
+        if markdown:
+            bubble.setTextFormat(Qt.TextFormat.MarkdownText)
+        bubble.setText(text)
         bubble.setWordWrap(True)
         bubble.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         bubble.setStyleSheet(_bubble_qss(role))
@@ -364,12 +367,6 @@ class AidePage(QWidget):
         except Exception:
             return ""
 
-    def _collect_files(self) -> Optional[Dict[str, str]]:
-        if not self.context_check.isChecked():
-            return None
-        root = self._project_root()
-        return aide_backend.collect_project_context(root) if root else None
-
     def _on_send(self) -> None:
         if self._busy:
             return
@@ -380,21 +377,34 @@ class AidePage(QWidget):
         self._busy = True
         self._pending_question = message
         self._pending_bubble = self.transcript.add("user", message)
+        self._scroll_to_bottom()
         self.prompt_input.clear()
         self.send_button.setEnabled(False)
         self.status.setText(_t("aide.thinking"))
+        # El contexto se recolecta en el hilo del backend: recorrer el proyecto
+        # aquí congelaba la ventana al enviar (issues #79 y #80).
+        context_root = self._project_root() if self.context_check.isChecked() else ""
         aide_backend.ask_async(
             message,
             self.answered.emit,
-            files=self._collect_files(),
+            context_root=context_root,
             app_version=_t("app.version"),
             history=list(self.history),
         )
 
+    def _scroll_to_bottom(self) -> None:
+        """Baja al último mensaje cuando el layout ya recalculó su altura."""
+        QTimer.singleShot(0, self._scroll_to_bottom_now)
+
+    def _scroll_to_bottom_now(self) -> None:
+        bar = self.scroll.verticalScrollBar()
+        bar.setValue(bar.maximum())
+
     def _on_answer(self, answer: aide_backend.Answer) -> None:
         self._busy = False
         if answer.ok:
-            self.transcript.add("assistant", answer.text)
+            self.transcript.add("assistant", answer.text, markdown=True)
+            self._scroll_to_bottom()
             if self._pending_question:
                 self.history.append((self._pending_question, answer.text))
             self.status.setText(

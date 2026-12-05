@@ -1,6 +1,6 @@
 # Confirmaciones del propietario — Influent Package Maker
 
-- **Última revisión:** 2026-12-04 — centésimo quincuagésimo cuarto ciclo; se corrigieron y publicaron los issues #71 y #77 (AIDE enviaba el modelo `gpt-5.4`, que Copilot no conoce; ahora elige un modelo real del SDK y explica los disponibles si ninguno sirve). Es un bug normal, probado y publicado en `main`, así que no añade preguntas. Ciclo 151; se corrigieron y publicaron los issues #69 (AIDE reintentaba con un `mode` que el SDK rechaza), #67 (el desenfoque de Windows pintaba un recuadro borroso mayor que la tarjeta de notificación) y #68 (el envío de reportes muestra progreso, bloquea los controles y anuncia el resultado con notificaciones), y se trió el `StartupLag` #66. Son bugs y una mejora normal, probados y publicados en `main`; no cambian el engine, así que no añaden preguntas. Ciclo 150; se verificaron y cerraron los issues #55, #59 y #36 con sus pruebas, y se triaron los reportes automáticos #62/#64/#65 (`StartupLag`: carga del equipo sobre el commit `149512a`, la misma compilación varía 6×) y el #63. Son verificaciones y triaje sin cambio de engine, así que no añaden preguntas. El #63 se separa en la mejora de documentación **R-9c2e4a71** y el cambio de engine **Q-043**. Ciclo 149: se atendieron los issues #55 (la fuente elegida no llegaba a los estilos locales) y #59 (la tarjeta PushBox recortaba el mensaje y el aviso de actualización no servía fuera de un clon de git). Son bugs y mejoras normales, probados y publicados en `main`; no cambian el engine, así que no añaden preguntas. Ciclo 147: se
+- **Última revisión:** 2026-12-05 — centésimo quincuagésimo quinto ciclo; se corrigieron y publicaron los issues #79 y #80 (AIDE pedía el modelo «auto», que depende de un servicio de routing que puede no responder, y la interfaz se congelaba al abrir la página y al enviar), y se añadieron Markdown, burbujas de 680 px y auto-scroll. Son bugs y una mejora normal, probados y publicados en `main`; no cambian el engine. La petición de control de la interfaz por JSON/ids y redirección a páginas queda como **Q-044**, pendiente de respuesta; el historial persistente y los acuses honestos quedan como **R-2e7b9a43**. Ciclo 154: se corrigieron y publicaron los issues #71 y #77 (AIDE enviaba el modelo `gpt-5.4`, que Copilot no conoce; ahora elige un modelo real del SDK y explica los disponibles si ninguno sirve). Es un bug normal, probado y publicado en `main`, así que no añade preguntas. Ciclo 151; se corrigieron y publicaron los issues #69 (AIDE reintentaba con un `mode` que el SDK rechaza), #67 (el desenfoque de Windows pintaba un recuadro borroso mayor que la tarjeta de notificación) y #68 (el envío de reportes muestra progreso, bloquea los controles y anuncia el resultado con notificaciones), y se trió el `StartupLag` #66. Son bugs y una mejora normal, probados y publicados en `main`; no cambian el engine, así que no añaden preguntas. Ciclo 150; se verificaron y cerraron los issues #55, #59 y #36 con sus pruebas, y se triaron los reportes automáticos #62/#64/#65 (`StartupLag`: carga del equipo sobre el commit `149512a`, la misma compilación varía 6×) y el #63. Son verificaciones y triaje sin cambio de engine, así que no añaden preguntas. El #63 se separa en la mejora de documentación **R-9c2e4a71** y el cambio de engine **Q-043**. Ciclo 149: se atendieron los issues #55 (la fuente elegida no llegaba a los estilos locales) y #59 (la tarjeta PushBox recortaba el mensaje y el aviso de actualización no servía fuera de un clon de git). Son bugs y mejoras normales, probados y publicados en `main`; no cambian el engine, así que no añaden preguntas. Ciclo 147: se
   atendió el reporte automático del issue #54: se cerró **R-6d1e4a83** (el
   arranque bajó de 33,13 s a 4,73 s y la interfaz quedó lista antes de retirar
   el splash) y se corrigió **R-7d3a8e42** —la segunda pasada del tema re-pulía
@@ -405,6 +405,34 @@ El propietario delegó la aprobación total al bot `owner-proxy` el 2026-12-02. 
   este ciclo ni se autoaprueba: la carga de librerías nativas externas entra en
   las restricciones duras de seguridad de la sección 21. La ampliación de la
   ayuda queda en `bugs.md` como mejora normal **R-9c2e4a71**.
+
+### Q-044 — Control de la interfaz por JSON/ids y redirección a páginas (issues #79 y #80)
+- **Tipo:** cambio de engine
+- **Fecha:** 2026-12-05
+- **Qué se propone:** que AIDE pueda invocar acciones de la interfaz mediante
+  una API de comandos con id (al estilo de los comandos de VS Code), por
+  ejemplo `app.makeself(main="...", ...)`, y que al pedir «créame un proyecto»
+  o «compílalo» redirija a la página correspondiente y rellene el formulario.
+- **Comportamiento actual:** AIDE responde con texto y la conversación queda en
+  la página. No ejecuta acciones ni cambia de página; la creación y la
+  compilación se hacen a mano en sus páginas.
+- **Comportamiento solicitado:** un registro de comandos con id y validación de
+  argumentos, invocación desde el asistente y navegación entre páginas con
+  precarga de campos, incluida la posibilidad de disparar la creación con los
+  archivos adjuntos.
+- **Archivos/componentes afectados:** `lib/aide_backend.py`, `lib/aide_page.py`,
+  `packagemaker.py`, `lib/page_action_bar.py`, el motor de addons y `tests/`.
+- **Riesgo y efectos secundarios:** alto. Ejecutar acciones desde texto libre
+  (crear, compilar, escribir ajustes) abre una superficie de abuso y de errores
+  destructivos; exige una lista blanca de comandos, confirmación del usuario
+  para acciones que escriben y pruebas de extremo a extremo. No se puede
+  verificar en este entorno sin el SDK de Copilot instalado.
+- **Respuesta del propietario (JesusQuijada34):** `[ ] SÍ`  `[ ] NO`
+- **Estado:** registrada el 2026-12-05 desde los issues #79 y #80. No se
+  implementa ni se autoaprueba: no se puede probar de extremo a extremo aquí y
+  la ejecución de acciones desde texto libre requiere lista blanca y
+  confirmación. El historial persistente y los acuses honestos quedan como
+  mejora normal **R-2e7b9a43**.
 
 ---
 

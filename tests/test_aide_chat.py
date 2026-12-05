@@ -249,3 +249,82 @@ def test_history_block_is_sanitised():
     block = aide_backend.build_history_block([(f"token={secret}", "fin")])
     assert secret not in block
     assert "fin" in block
+
+
+def test_context_is_collected_in_the_background_thread(tmp_path):
+    """Recorrer el proyecto no debe ocurrir en el hilo de la GUI (#79/#80)."""
+    import threading
+
+    from lib import aide_backend
+
+    (tmp_path / "main.py").write_text("print(1)\n", encoding="utf-8")
+    captured = {}
+    done = threading.Event()
+
+    def fake_ask(message, **kwargs):
+        captured.update(kwargs)
+        return aide_backend.Answer(True, text="ok")
+
+    with mock.patch.object(aide_backend, "ask", fake_ask):
+        aide_backend.ask_async(
+            "hola", lambda _answer: done.set(), context_root=str(tmp_path)
+        )
+        assert done.wait(5)
+
+    assert "main.py" in captured["files"]
+
+
+def test_send_asks_the_backend_to_collect_the_context(qt_app, isolated_store, monkeypatch, tmp_path):
+    from lib import aide_backend
+
+    isolated_store.set_user("last_project_root", str(tmp_path))
+    isolated_store.save()
+    captured = {}
+    monkeypatch.setattr(
+        aide_backend,
+        "ask_async",
+        lambda message, on_done, **kwargs: captured.update(kwargs),
+    )
+    page = _make_page()
+    try:
+        page.context_check.setChecked(True)
+        page.prompt_input.setPlainText("hola")
+        page._on_send()
+        assert captured["context_root"] == str(tmp_path)
+        assert "files" not in captured
+    finally:
+        page.deleteLater()
+
+
+def test_routing_failure_is_explained_without_the_traceback(qt_app, isolated_store):
+    page = _make_page()
+    try:
+        page.prompt_input.setPlainText("hola")
+        page._on_send()
+        answer = _answer(ok=False, error="Auto couldn't pick a model")
+        answer.error_key = "aide.model_routing"
+        page._on_answer(answer)
+
+        status = page.status.text()
+        assert "routing" in status.lower() or "modelo" in status.lower()
+        assert "Traceback" not in status
+    finally:
+        page.deleteLater()
+
+
+def test_assistant_bubbles_render_markdown(qt_app, isolated_store):
+    from PyQt6.QtCore import Qt
+
+    page = _make_page()
+    try:
+        page.prompt_input.setPlainText("hola")
+        page._on_send()
+        page._on_answer(_answer("**negrita** y `código`"))
+
+        user_bubble = page.transcript._bubbles[0]
+        assistant_bubble = page.transcript._bubbles[-1]
+        assert user_bubble.textFormat() != Qt.TextFormat.MarkdownText
+        assert assistant_bubble.textFormat() == Qt.TextFormat.MarkdownText
+        assert "**negrita**" in assistant_bubble.text()
+    finally:
+        page.deleteLater()

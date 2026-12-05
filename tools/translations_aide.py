@@ -271,3 +271,23 @@ _MODEL_ERRORS: Dict[str, Dict[str, str]] = {
 
 for _code, _keys in _MODEL_ERRORS.items():
     AIDE_CURATED.setdefault(_code, {}).update(_keys)
+
+
+#: El servicio de routing de Copilot no pudo elegir modelo (issues #79 y #80).
+_ROUTING_ERRORS: Dict[str, str] = {
+    "fr": "Copilot n'a pas pu choisir de modèle : le service de routage ne répond pas. Choisissez un modèle concret dans Réglages → Modèle (par exemple, gpt-4.1) ou réessayez.",
+    "de": "Copilot konnte kein Modell auswählen: Der Routing-Dienst antwortet nicht. Wählen Sie in Einstellungen → Modell ein konkretes Modell (zum Beispiel gpt-4.1) oder versuchen Sie es erneut.",
+    "it": "Copilot non è riuscito a scegliere un modello: il servizio di routing non risponde. Scegli un modello concreto in Impostazioni → Modello (ad esempio, gpt-4.1) o riprova.",
+    "pt": "O Copilot não conseguiu escolher um modelo: o serviço de routing não responde. Escolha um modelo concreto em Definições → Modelo (por exemplo, gpt-4.1) ou tente novamente.",
+    "nl": "Copilot kon geen model kiezen: de routingdienst reageert niet. Kies een concreet model in Instellingen → Model (bijvoorbeeld gpt-4.1) of probeer het opnieuw.",
+    "pl": "Copilot nie mógł wybrać modelu: usługa routingu nie odpowiada. Wybierz konkretny model w Ustawieniach → Model (na przykład gpt-4.1) lub spróbuj ponownie.",
+    "ru": "Copilot не смог выбрать модель: служба маршрутизации не отвечает. Выберите конкретную модель в «Настройки» → «Модель» (например, gpt-4.1) или повторите попытку.",
+    "tr": "Copilot bir model seçemedi: yönlendirme hizmeti yanıt vermiyor. Ayarlar → Model bölümünden somut bir model seçin (örneğin gpt-4.1) veya tekrar deneyin.",
+    "ar": "لم يتمكن Copilot من اختيار طراز: خدمة التوجيه لا تستجيب. اختر طرازًا محددًا من الإعدادات ← الطراز (مثل gpt-4.1) أو أعد المحاولة.",
+    "ja": "Copilot がモデルを選択できませんでした。ルーティング サービスが応答していません。設定 → モデルで具体的なモデル（例: gpt-4.1）を選ぶか、もう一度お試しください。",
+    "ko": "Copilot이 모델을 선택하지 못했습니다. 라우팅 서비스가 응답하지 않습니다. 설정 → 모델에서 구체적인 모델(예: gpt-4.1)을 선택하거나 다시 시도하세요.",
+    "zh": "Copilot 无法选择模型：路由服务无响应。请在“设置 → 模型”中选择一个具体模型（例如 gpt-4.1），或重试。",
+}
+
+for _code, _text in _ROUTING_ERRORS.items():
+    AIDE_CURATED.setdefault(_code, {})["aide.model_routing"] = _text

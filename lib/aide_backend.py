@@ -23,6 +23,7 @@ hayan marcado. El saneado reutiliza ``lib.report_telemetry.sanitize``.
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import urllib.error
 import urllib.request
@@ -49,11 +50,40 @@ LEGACY_MODELS = frozenset({"gpt-5.4"})
 #: instalada no ofrece ``list_models()``.
 FALLBACK_MODELS = ("gpt-4.1", "gpt-5", "claude-sonnet-4.5")
 
+#: Modelos «enrutadores»: no nombran un modelo concreto, sino que piden al
+#: servicio de routing que elija uno. Si ese servicio no responde, el envío
+#: falla con «Auto couldn't pick a model» (issues #79 y #80), así que AIDE
+#: siempre pide un modelo concreto.
+ROUTING_MODELS = frozenset({"auto", "default"})
+
 
 def normalize_model(model: object) -> str:
-    """Descarta el marcador antiguo y devuelve un nombre de modelo usable."""
+    """Descarta el marcador antiguo y los enrutadores; devuelve uno usable."""
     name = str(model or "").strip()
-    return DEFAULT_MODEL if not name or name in LEGACY_MODELS else name
+    if not name or name in LEGACY_MODELS or name.lower() in ROUTING_MODELS:
+        return DEFAULT_MODEL
+    return name
+
+
+def _is_routing_model(model: object) -> bool:
+    return str(model or "").strip().lower() in ROUTING_MODELS
+
+
+def _module_available(name: str) -> bool:
+    """¿Está instalado el módulo? Sin ejecutarlo (importarlo congela la GUI).
+
+    ``find_spec`` consulta el sistema de importación sin correr el módulo; en
+    una máquina lenta importar el SDK de Copilot bloquea la ventana al abrir
+    AIDE (issues #79 y #80).
+    """
+    try:
+        return importlib.util.find_spec(name) is not None
+    except (ImportError, ValueError):
+        try:
+            __import__(name)
+            return True
+        except Exception:
+            return False
 
 
 @dataclass
@@ -135,9 +165,7 @@ def save_settings(**values: object) -> None:
 
 def copilot_available() -> Availability:
     """Comprueba el SDK y la sesión de GitHub sin lanzar ninguna petición."""
-    try:
-        __import__(COPILOT_MODULE)
-    except Exception:
+    if not _module_available(COPILOT_MODULE):
         return Availability(False, "missing_sdk")
     try:
         from lib import github_identity
@@ -402,17 +430,26 @@ def _is_model_unavailable(exc: BaseException) -> bool:
     )
 
 
-async def _create_copilot_session(client, requested: str):
-    """Abre sesión con un modelo que el SDK acepte.
+def _is_routing_failure(exc: BaseException) -> bool:
+    """El servicio de routing no pudo elegir modelo (issues #79 y #80)."""
+    text = str(exc).lower()
+    return "routing service" in text or "couldn't pick a model" in text
 
-    Si el modelo configurado no está en la lista del SDK se usa el primero
-    disponible; si la lista no existe, se reintenta con ``FALLBACK_MODELS``.
+
+async def _create_copilot_session(client, requested: str):
+    """Abre sesión con un modelo concreto que el SDK acepte.
+
+    Se descartan los modelos enrutadores («auto»): no nombran un modelo y
+    dependen de un servicio de routing que puede no estar disponible. Si el
+    modelo configurado no está en la lista se usa el primero concreto; si la
+    lista no existe, se reintenta con ``FALLBACK_MODELS``.
     """
     available = await _available_models(client)
+    concrete = [name for name in available if not _is_routing_model(name)]
     candidates: list = []
-    if not available or requested in available:
+    if (not concrete or requested in concrete) and not _is_routing_model(requested):
         candidates.append(requested)
-    candidates.extend(name for name in available if name not in candidates)
+    candidates.extend(name for name in concrete if name not in candidates)
     candidates.extend(name for name in FALLBACK_MODELS if name not in candidates)
 
     last_error: Optional[BaseException] = None
@@ -468,6 +505,16 @@ def _ask_copilot(
             error_params=params,
         )
     except Exception as exc:
+        # El routing puede fallar incluso con un modelo concreto; se explica
+        # en lugar de volcar el traceback del SDK (issues #79 y #80).
+        if _is_routing_failure(exc):
+            return Answer(
+                False,
+                error=str(exc),
+                provider="copilot",
+                model=requested,
+                error_key="aide.model_routing",
+            )
         return Answer(False, error=str(exc), provider="copilot", model=requested)
     if not text:
         return Answer(
@@ -516,15 +563,27 @@ def ask_async(
     on_done: Callable[[Answer], None],
     *,
     files: Optional[Dict[str, str]] = None,
+    context_root: str = "",
     app_version: str = "",
     history: Optional[Sequence[Turn]] = None,
 ) -> None:
-    """Lanza ``ask`` en un hilo daemon y entrega el resultado en *on_done*."""
+    """Lanza ``ask`` en un hilo daemon y entrega el resultado en *on_done*.
+
+    El contexto del proyecto se recolecta dentro del hilo: recorrer el árbol de
+    ficheros en el hilo de la GUI congelaba la ventana al enviar (issues #79 y
+    #80). ``context_root`` sólo se usa cuando no llega ``files`` ya resuelto.
+    """
     import threading
 
     def _worker() -> None:
+        selected = files
+        if selected is None and context_root:
+            selected = collect_project_context(context_root)
         answer = ask(
-            message, files=files, app_version=app_version, history=history
+            message,
+            files=selected,
+            app_version=app_version,
+            history=history,
         )
         try:
             on_done(answer)

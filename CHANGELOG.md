@@ -1,3 +1,45 @@
+## 2026-12-05 — AIDE: modelos concretos, sin congelar la interfaz y burbujas legibles (ciclo 155)
+
+Corrección de los issues **#79** y **#80** (duplicados) y mejoras normales de
+la misma conversación. No cambia el motor, el formato `.iflapp` ni el método de
+compilación.
+
+- **R-7a9c3e51 — AIDE pedía el modelo «auto» y fallaba con «Auto couldn't pick
+  a model: the routing service is unavailable».** El SDK de Copilot publica
+  «auto» en `list_models()` y, como el modelo predeterminado no estaba en esa
+  lista, `_create_copilot_session()` abría la sesión con «auto». Ese nombre no
+  elige un modelo: delega en un servicio de routing que, si no responde, hace
+  fallar el envío con el traceback del SDK. Ahora:
+  - `normalize_model()` mapea «auto»/«default» al modelo concreto
+    predeterminado (`gpt-4.1`);
+  - `_create_copilot_session()` descarta los enrutadores y elige siempre un
+    modelo concreto; sólo usa uno si no hay ningún otro;
+  - un fallo de routing en el envío se traduce a `aide.model_routing` (en los
+    14 catálogos) en lugar de volcar el traceback.
+- **R-4b2d8f60 — la interfaz se congelaba al abrir AIDE y al enviar.** Abrir la
+  página llamaba a `copilot_available()`, que hacía `__import__(copilot)` en el
+  hilo de la GUI: en el equipo del reporte (2 núcleos, 1,9 GB) importar el SDK
+  bloqueaba la ventana. Ahora la comprobación usa
+  `importlib.util.find_spec()`, que no ejecuta el módulo; la importación real
+  ocurre en el hilo `pm-aide`. Además, el contexto del proyecto se recolecta
+  dentro de ese hilo (`ask_async(..., context_root=...)`) y no recorriendo el
+  árbol en el hilo de la GUI al pulsar «Preguntar».
+- **Mejora normal — burbujas de AIDE.** Las respuestas se pintan como Markdown
+  (`Qt.TextFormat.MarkdownText`), las burbujas pasan de 560 a 680 px y la
+  transcripción baja sola al último mensaje.
+- **Archivos.** `lib/aide_backend.py`, `lib/aide_page.py`,
+  `tools/translations_aide.py`, `lang/*.json`, `tests/test_aide_backend.py`,
+  `tests/test_aide_chat.py`, `CHANGELOG.md`, `bugs.md`,
+  `docs/bugs_resueltos.md`, `CONFIRM.MD` y
+  `docs/archive/ciclos_mantenimiento.md`.
+- **Verificación.** Pruebas nuevas: «auto» nunca se pide, un modelo concreto de
+  la lista sustituye al enrutador, el fallo de routing se explica, la
+  comprobación de disponibilidad no importa el SDK, el contexto se recolecta
+  en el hilo y las respuestas usan Markdown. Suite completa: 1955 pasan,
+  1 omitida, 64 subtests; `pyflakes` y `py_compile` limpios.
+- **Reportado por.** JesusQuijada34 (issues #79 y #80, reportes desde la
+  aplicación).
+
 ## 2026-12-04 — AIDE: modelos reales de Copilot y error accionable (ciclo 154)
 
 Corrección de los issues **#71** y **#77** (el segundo duplica el primero). No

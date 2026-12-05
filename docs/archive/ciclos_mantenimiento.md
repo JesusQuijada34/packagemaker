@@ -2554,3 +2554,40 @@ limpios. R-6f2a9d17 se archiva en `docs/bugs_resueltos.md`, queda en
 observación en `docs/bugs_en_observacion.md` hasta la confirmación en Windows,
 y sale de `bugs.md`. No se prepara release: siguen cambios de engine aprobados
 y pendientes, R-7e3a1b95 bloqueado y falta el periodo sin reportes nuevos.
+
+## Ciclo 155 — AIDE: modelos concretos y sin congelar la interfaz (2026-12-05)
+
+**Origen.** Dos reportes del propietario desde la aplicación: #79 y #80
+(duplicados). AIDE fallaba con `JSON-RPC Error -32603: Execution failed: Auto
+couldn't pick a model: the routing service is unavailable`, la interfaz se
+congelaba al abrir la extensión y al enviar un mensaje, y se pedían mejoras de
+chatbot (historial, acuses, Markdown, burbujas más anchas, desplazamiento,
+redirección a páginas y control de la interfaz por JSON).
+
+**Hallazgos.**
+
+- **R-7a9c3e51.** El SDK publica «auto» en `list_models()`. Como el modelo
+  predeterminado no estaba en esa lista, `_create_copilot_session()` abría la
+  sesión con «auto», un nombre que delega en el servicio de routing; si ese
+  servicio falla, el envío revienta con el traceback. Ahora `normalize_model()`
+  mapea «auto»/«default» a un modelo concreto, `_create_copilot_session()`
+  descarta los enrutadores y el fallo de routing se traduce a
+  `aide.model_routing` en los 14 catálogos.
+- **R-4b2d8f60.** `copilot_available()` hacía `__import__(copilot)` en el hilo
+  de la GUI al construir la página; en el equipo del reporte (2 núcleos,
+  1,9 GB) importar el SDK bloqueaba la ventana. Ahora usa
+  `importlib.util.find_spec()` y la importación real ocurre en el hilo
+  `pm-aide`. El contexto del proyecto también se recolecta dentro de ese hilo
+  (`ask_async(..., context_root=...)`).
+- **Mejora normal.** Las respuestas se pintan como Markdown, las burbujas pasan
+  a 680 px y la transcripción baja sola al último mensaje.
+- **Separación.** El historial persistente y los acuses honestos quedan como
+  **R-2e7b9a43** (mejora normal); el control de la interfaz por JSON/ids y la
+  redirección a páginas quedan como **Q-044** (cambio de engine, pendiente de
+  respuesta; no se autoaprueba porque no se puede probar aquí de extremo a
+  extremo y exige lista blanca y confirmación).
+
+**Cierre.** Suite completa (1955 pasan, 1 omitida, 64 subtests) y `pyflakes`
+limpios. R-7a9c3e51 y R-4b2d8f60 se archivan en `docs/bugs_resueltos.md` y
+salen de `bugs.md`. No se prepara release: siguen cambios de engine aprobados
+y pendientes, R-7e3a1b95 bloqueado y falta el periodo sin reportes nuevos.

@@ -1196,7 +1196,8 @@
     "settings": "Configurações",
     "empty_chat": "Escreva sua primeira pergunta sobre o código.",
     "model_unavailable": "O modelo «{model}» não está disponível. Modelos válidos: {models}. Escolha outro em Definições → Modelo.",
-    "model_unavailable_hint": "O modelo «{model}» não está disponível para a sua conta. Escolha outro modelo válido em Definições (por exemplo, gpt-4.1)."
+    "model_unavailable_hint": "O modelo «{model}» não está disponível para a sua conta. Escolha outro modelo válido em Definições (por exemplo, gpt-4.1).",
+    "model_routing": "O Copilot não conseguiu escolher um modelo: o serviço de routing não responde. Escolha um modelo concreto em Definições → Modelo (por exemplo, gpt-4.1) ou tente novamente."
   },
   "env": {
     "field": "Dado",

@@ -58,6 +58,25 @@ class AvailabilityTest(unittest.TestCase):
         self.assertFalse(answer.ok)
         self.assertTrue(answer.error)
 
+    def test_copilot_availability_does_not_import_the_sdk(self):
+        """Abrir AIDE no debe importar el SDK en el hilo de la GUI (#79/#80)."""
+        import builtins
+
+        imports = []
+        real_import = builtins.__import__
+
+        def guarded(name, *args, **kwargs):
+            if name == "copilot":
+                imports.append(name)
+            return real_import(name, *args, **kwargs)
+
+        with mock.patch("builtins.__import__", guarded), mock.patch(
+            "importlib.util.find_spec", return_value=object()
+        ), mock.patch("lib.github_identity.load_token", return_value="t"):
+            state = aide_backend.copilot_available()
+        self.assertTrue(state.ok)
+        self.assertEqual(imports, [], "la comprobación no debe importar el SDK")
+
 
 class PromptTest(unittest.TestCase):
     def test_system_prompt_mentions_repo_rules(self):
@@ -197,6 +216,17 @@ class _FakeSession:
         return Response()
 
 
+class _RoutingFailureSession:
+    """Sesión «auto»: el servicio de routing no responde (issues #79/#80)."""
+
+    async def send_and_wait(self, _prompt):
+        raise RuntimeError(
+            "JSON-RPC Error -32603: Execution failed: Auto couldn't pick a model: "
+            "the routing service is unavailable (a network error after 2 attempts). "
+            "Try again, or choose a different model."
+        )
+
+
 class _FakeCopilotClient:
     """SDK mínimo: sólo lo que usa ``_ask_copilot``."""
 
@@ -250,6 +280,11 @@ class CopilotModelResolutionTest(unittest.TestCase):
         )
         self.assertEqual(aide_backend.normalize_model("gpt-5"), "gpt-5")
 
+    def test_routing_model_is_never_requested(self):
+        """Issues #79/#80: «auto» delega en el routing, que puede no estar."""
+        self.assertEqual(aide_backend.normalize_model("auto"), aide_backend.DEFAULT_MODEL)
+        self.assertEqual(aide_backend.normalize_model("AUTO"), aide_backend.DEFAULT_MODEL)
+
     def test_configured_model_is_kept_when_available(self):
         client = _FakeCopilotClient()
         answer = self._ask(client, "claude-sonnet-4.5")
@@ -263,6 +298,39 @@ class CopilotModelResolutionTest(unittest.TestCase):
         self.assertTrue(answer.ok)
         self.assertEqual(answer.model, "gpt-4.1")
         self.assertEqual(client.created, ["gpt-4.1"])
+
+    def test_routing_model_in_the_list_is_skipped(self):
+        """El SDK ofrece «auto»; nunca debe elegirse como modelo de la sesión."""
+
+        class Client(_FakeCopilotClient):
+            models = ("auto", "gpt-5")
+
+            async def create_session(self, model):
+                self.created.append(model)
+                if model == "auto":
+                    return _RoutingFailureSession()
+                return _FakeSession()
+
+        client = Client()
+        answer = self._ask(client, aide_backend.DEFAULT_MODEL)
+        self.assertTrue(answer.ok)
+        self.assertEqual(answer.model, "gpt-5")
+        self.assertNotIn("auto", client.created)
+
+    def test_routing_failure_at_send_time_is_explained(self):
+        """Si el routing falla igualmente, se explica en vez de volcar el error."""
+
+        class Client(_FakeCopilotClient):
+            models = ("gpt-4.1",)
+
+            async def create_session(self, model):
+                self.created.append(model)
+                return _RoutingFailureSession()
+
+        client = Client()
+        answer = self._ask(client, aide_backend.DEFAULT_MODEL)
+        self.assertFalse(answer.ok)
+        self.assertEqual(answer.error_key, "aide.model_routing")
 
     def test_legacy_model_is_never_sent_to_the_sdk(self):
         client = _FakeCopilotClient()

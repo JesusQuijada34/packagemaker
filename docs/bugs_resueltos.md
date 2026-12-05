@@ -4,10 +4,12 @@
 corrección vive en `CHANGELOG.md` y en el issue correspondiente. Este archivo
 es histórico: no se lee en los ciclos de mantenimiento.
 
-**259 entradas resueltas.**
+**261 entradas resueltas.**
 
 | ID | Título | Usuario | Fecha | Prioridad | Commit |
 |---|---|---|---|---|---|
+| R-7a9c3e51 | AIDE pedía el modelo «auto» y fallaba con «Auto couldn't pick a model: the routing service is unavailable»; ahora normaliza los enrutadores, elige siempre un modelo concreto y explica el fallo de routing (issues #79 y #80) | JesusQuijada34 (issues #79 y #80, reportes desde la aplicación) | 2026-12-05 | Alta. | ciclo 155. |
+| R-4b2d8f60 | La interfaz se congelaba al abrir AIDE y al enviar: `copilot_available()` importaba el SDK en el hilo de la GUI y el contexto del proyecto se recorría antes de lanzar el hilo; ahora usa `find_spec` y recolecta el contexto dentro del hilo `pm-aide` | JesusQuijada34 (issues #79 y #80, reportes desde la aplicación) | 2026-12-05 | Alta. | ciclo 155. |
 | R-6f2a9d17 | AIDE enviaba el modelo `gpt-5.4`, que Copilot no conoce (`JSON-RPC Error -32603`); ahora elige un modelo real del SDK, descarta el marcador antiguo y, si ninguno sirve, explica cuáles hay y dónde cambiarlo (issues #71 y #77) | JesusQuijada34 (issues #71 y #77, reportes desde la aplicación) | 2026-12-04 | Alta. | ciclo 154. |
 | R-8a2e5b41 | El envío de reportes no mostraba progreso y usaba texto temporal: ahora corre en un hilo, enciende la barra de actividad, deshabilita los controles que podrían interrumpirlo y anuncia el resultado con una notificación (issue #68) | JesusQuijada34 (issue #68, reporte desde la aplicación) | 2026-12-03 | Media. | ciclo 151. |
 | R-7c1d4e28 | La notificación mostraba un recuadro borroso enorme con la capa blanca en el centro: el desenfoque de Windows se aplicaba a toda la ventana, márgenes de la sombra incluidos (issue #67) | JesusQuijada34 (issue #67, reporte desde la aplicación) | 2026-12-03 | Media. | ciclo 151. |
