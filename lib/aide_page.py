@@ -12,6 +12,7 @@ Todo el color sale de ``lib/design_tokens`` y todo el texto de ``tr()``.
 
 from __future__ import annotations
 
+import threading
 from typing import List, Tuple
 
 try:
@@ -199,6 +200,7 @@ class AidePage(QWidget):
         super().__init__(parent)
         self._settings = aide_backend.get_settings()
         self._busy = False
+        self._cancel_event = None
         self._pending_question = ""
         self._pending_bubble = None
         self.history: List[Tuple[str, str]] = []
@@ -355,7 +357,8 @@ class AidePage(QWidget):
 
     def _update_send_enabled(self) -> None:
         state = aide_backend.availability(self._settings)
-        self.send_button.setEnabled(state.ok and not self._busy)
+        # Mientras se espera, el mismo botón cancela: debe seguir activo.
+        self.send_button.setEnabled(True if self._busy else state.ok)
 
     def _toggle_settings(self, checked: bool) -> None:
         self.settings_panel.setVisible(bool(checked))
@@ -444,18 +447,21 @@ class AidePage(QWidget):
 
     def _on_send(self) -> None:
         if self._busy:
+            self._cancel_pending()
             return
         message = self.prompt_input.toPlainText().strip()
         if not message:
             self.status.setText(_t("aide.empty_prompt"))
             return
         self._busy = True
+        self._cancel_event = threading.Event()
         self._pending_question = message
         self._pending_bubble = self.transcript.add("user", message)
         self.transcript.set_status(self._pending_bubble, _t("aide.status_sending"))
         self._scroll_to_bottom()
         self.prompt_input.clear()
-        self.send_button.setEnabled(False)
+        self.send_button.setText(_t("common.cancel"))
+        self.send_button.setEnabled(True)
         self.status.setText(_t("aide.thinking"))
         # El contexto se recolecta en el hilo del backend: recorrer el proyecto
         # aquí congelaba la ventana al enviar (issues #79 y #80).
@@ -466,7 +472,31 @@ class AidePage(QWidget):
             context_root=context_root,
             app_version=_t("app.version"),
             history=list(self.history),
+            cancel_event=self._cancel_event,
         )
+
+    def _cancel_pending(self) -> None:
+        """Cancela la espera: retira la burbuja y devuelve el texto al campo.
+
+        La llamada al SDK ya en vuelo no se puede abortar, pero su respuesta se
+        descarta en ``ask_async`` cuando el evento está marcado.
+        """
+        if self._cancel_event is not None:
+            self._cancel_event.set()
+        self._cancel_event = None
+        self._busy = False
+        if self._pending_bubble is not None:
+            self.transcript.remove_last()
+        if self._pending_question:
+            self.prompt_input.setPlainText(self._pending_question)
+        self._pending_question = ""
+        self._pending_bubble = None
+        self.status.setText(_t("tui.cancelled"))
+        self._restore_send_button()
+
+    def _restore_send_button(self) -> None:
+        self.send_button.setText(_t("aide.send"))
+        self._update_send_enabled()
 
     def _scroll_to_bottom(self) -> None:
         """Baja al último mensaje cuando el layout ya recalculó su altura."""
@@ -477,6 +507,13 @@ class AidePage(QWidget):
         bar.setValue(bar.maximum())
 
     def _on_answer(self, answer: aide_backend.Answer) -> None:
+        if answer.error_key == "cancelled":
+            # La interfaz ya restauró la pregunta al cancelar: no se vuelve a
+            # tocar la transcripción ni el campo. Si el usuario ya lanzó otra
+            # petición, su botón «Cancelar» se conserva.
+            if not self._busy:
+                self._restore_send_button()
+            return
         self._busy = False
         if answer.ok:
             if self._pending_bubble is not None:
@@ -519,7 +556,8 @@ class AidePage(QWidget):
                     self.status.setText(_t("aide.error", error=answer.error))
         self._pending_question = ""
         self._pending_bubble = None
-        self._update_send_enabled()
+        self._cancel_event = None
+        self._restore_send_button()
 
     # --- i18n -----------------------------------------------------------
     def retranslate(self) -> None:
@@ -529,7 +567,7 @@ class AidePage(QWidget):
         self.prompt_input.setPlaceholderText(_t("aide.placeholder"))
         self.transcript.placeholder.setText(_t("aide.empty_chat"))
         self.context_check.setText(_t("aide.attach_context"))
-        self.send_button.setText(_t("aide.send"))
+        self.send_button.setText(_t("common.cancel") if self._busy else _t("aide.send"))
         self.settings_button.setText(_t("aide.settings"))
         self.clear_button.setText(_t("aide.new_chat"))
         self.key_input.setPlaceholderText(

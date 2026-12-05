@@ -276,6 +276,13 @@ class I18nManager:
             return text
         is_key = "." in text and not text.startswith(" ") and len(text) < 120
 
+        if not is_key:
+            # Claves sueltas del grupo común ("cancel", "ok"): se resuelven sin
+            # exigir el prefijo para que una clave suelta no caiga al inglés.
+            common = self._lookup_key(f"common.{text}")
+            if common:
+                return common
+
         if is_key:
             resolved = self._lookup_key(text)
             if resolved:

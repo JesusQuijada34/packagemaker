@@ -2704,3 +2704,30 @@ desglose de tiempos del equipo.
 `py_compile` limpios. R-4a8e2c73 y R-7f3b9d15 se archivan en
 `docs/bugs_resueltos.md`; la cola queda con las entradas pendientes de #83,
 #84 y #85.
+
+
+## Ciclo 159 — AIDE: cancelar la espera en curso (2026-12-05)
+
+**Origen.** Push del propietario a `main` (`61e5694`, «New bugs and suggested
+recomendations»). No era sólo documentación: añadió el parámetro `cancel_event`
+en `ask_async`, un `copilot_models_async` sin uso y dos pruebas. La del botón
+de cancelación fallaba; la del `QScrollArea` del Acerca de ya pasaba.
+
+**R-9a3c7e21.** Mientras AIDE esperaba, `_on_send` deshabilitaba el botón y
+cualquier pulsación se ignoraba, así que la pregunta quedaba retenida sin forma
+de cancelar. Ahora el botón pasa a «Cancelar» y sigue activo; al pulsarlo se
+marca el `threading.Event`, se retira la burbuja pendiente, se devuelve el texto
+al campo y se descarta la respuesta que llegue tarde (comprobación en
+`ask_async`). La llamada al SDK en vuelo no se aborta, pero su resultado no
+llega a la interfaz.
+
+**i18n.** `tr("cancel")` devolvía el literal inglés porque la clave vive en
+`common.cancel`; `I18nManager.translate()` prueba ahora `common.<clave>` para
+claves sueltas. El botón usa `_t("common.cancel")` y el estado de cancelación
+reutiliza `tui.cancelled`, ya traducido en los catorce catálogos.
+
+**Limpieza.** Se retira `copilot_models_async`, duplicado de `models_async`.
+
+**Cierre.** Suite completa (1983 pasan, 1 omitida, 64 subtests) y `pyflakes` y
+`py_compile` limpios. R-9a3c7e21 se archiva en `docs/bugs_resueltos.md`; la cola
+sigue sin bugs nuevos y R-9e4b1d72 actualiza su estado con la cancelación hecha.

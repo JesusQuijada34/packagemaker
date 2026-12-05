@@ -1,3 +1,33 @@
+## 2026-12-05 — AIDE: cancelar la espera en curso (ciclo 159)
+
+Mejora normal derivada del push a `main` del propietario (commit `61e5694`),
+que añadió la prueba de cancelación y el parámetro `cancel_event` sin cablear.
+No cambia el motor, el formato `.iflapp` ni el método de compilación.
+
+- **R-9a3c7e21 — El botón de AIDE no permitía cancelar.** Mientras AIDE
+  esperaba la respuesta, el botón de envío quedaba deshabilitado y no había
+  forma de recuperar la pregunta ni de detener la espera. Ahora el mismo botón
+  pasa a «Cancelar» y sigue activo: al pulsarlo retira la burbuja pendiente,
+  devuelve el texto al campo, restaura el estado y descarta la respuesta que
+  llegue tarde mediante `threading.Event` + `cancel_event` en `ask_async`.
+  La llamada al SDK ya en vuelo no se puede abortar, pero su resultado se
+  ignora.
+- **`tr("cancel")` resolvía en inglés.** Las claves sueltas del grupo `common`
+  no se encontraban sin el prefijo; ahora `translate()` prueba `common.<clave>`
+  antes de caer al inglés, así que el botón muestra «Cancelar» en cada idioma.
+- **Limpieza.** Se retira `copilot_models_async`, un duplicado sin uso de
+  `models_async` que había añadido el mismo push.
+- **Archivos.** `lib/aide_page.py`, `lib/aide_backend.py`, `lib/i18n.py`,
+  `tests/test_aide_backend.py`, `tests/test_aide_chat.py`,
+  `tests/test_about_page_theme.py`, `CHANGELOG.md`, `bugs.md` y
+  `docs/bugs_resueltos.md`.
+- **Verificación.** Pruebas nuevas: la espera cancelada descarta la respuesta y
+  la espera activa la entrega (`AskAsyncCancellationTests`), y el botón de la
+  página cancela y restaura la pregunta (push del propietario). Suite completa:
+  1983 pasan, 1 omitida, 64 subtests; `pyflakes` y `py_compile` limpios.
+- **Reportado por.** JesusQuijada34 (push `61e5694` a `main`, prueba de
+  regresión del issue #85).
+
 ## 2026-12-05 — AIDE: catálogo de modelos y rechazos que no se repiten (ciclo 158)
 
 Mejora normal del issue **#85**. No cambia el motor, el formato `.iflapp` ni el

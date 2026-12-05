@@ -4,6 +4,8 @@
 import json
 import sys
 import tempfile
+import threading
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -637,6 +639,40 @@ class ModelRejectionCacheTest(unittest.TestCase):
         with mock.patch.dict(sys.modules, {"copilot": module}):
             models = aide_backend._list_copilot_models(timeout=5)
         self.assertEqual(models, ["gpt-5"])
+
+
+class AskAsyncCancellationTests(unittest.TestCase):
+    """El resultado de una espera cancelada no debe llegar a la interfaz."""
+
+    def _wait(self, received):
+        deadline = time.monotonic() + 5
+        while not received and time.monotonic() < deadline:
+            time.sleep(0.01)
+        self.assertTrue(received, "ask_async no entregó el resultado")
+
+    def test_cancelled_wait_discards_the_answer(self):
+        cancel = threading.Event()
+        cancel.set()
+        received = []
+        with mock.patch.object(
+            aide_backend, "ask", return_value=aide_backend.Answer(True, text="ok")
+        ):
+            aide_backend.ask_async("q", received.append, cancel_event=cancel)
+            self._wait(received)
+        self.assertFalse(received[0].ok)
+        self.assertEqual(received[0].error_key, "cancelled")
+
+    def test_active_wait_delivers_the_answer(self):
+        received = []
+        with mock.patch.object(
+            aide_backend, "ask", return_value=aide_backend.Answer(True, text="ok")
+        ):
+            aide_backend.ask_async(
+                "q", received.append, cancel_event=threading.Event()
+            )
+            self._wait(received)
+        self.assertTrue(received[0].ok)
+        self.assertEqual(received[0].text, "ok")
 
 
 if __name__ == "__main__":
