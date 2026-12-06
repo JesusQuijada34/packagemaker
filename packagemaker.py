@@ -1108,7 +1108,7 @@ class PackageTodoGUI(QMainWindow):
         self.stack.setCurrentIndex(0)
 
         # Initialize Theme Check
-        self.theme_timer = QTimer()
+        self.theme_timer = QTimer(self)
         self.theme_timer.timeout.connect(self.check_theme_change)
         self.theme_timer.start(1000)
         app_instance = QApplication.instance()
@@ -3306,7 +3306,18 @@ class PackageTodoGUI(QMainWindow):
         self._set_build_running(False)
         self.reporter.error(tr("build.compilation_error"), msg, dialog=True)
 
+    def _stop_window_timers(self):
+        """Detiene los sondeos periódicos: una ventana cerrada no debe repintar."""
+        for name in ("theme_timer", "_patch_timer"):
+            timer = getattr(self, name, None)
+            if timer is not None:
+                try:
+                    timer.stop()
+                except RuntimeError:
+                    pass
+
     def closeEvent(self, event):
+        self._stop_window_timers()
         if getattr(self, "_force_close", False):
             super().closeEvent(event)
             return

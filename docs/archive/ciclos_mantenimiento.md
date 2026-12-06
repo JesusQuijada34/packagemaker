@@ -2954,3 +2954,35 @@ caracteres inseguros.
 `py_compile` limpios. Issue #122 cerrado. No se prepara release: siguen abiertos
 los bugs bloqueados por evidencia (#86, #87, #88) y los cambios de engine
 aprobados.
+
+## Ciclo 171 — La ventana cerrada deja de sondear el tema (2026-12-06)
+
+**Origen.** Auditoría interna al repetir la suite completa: el archivo
+`tests/test_action_bar_theme.py` pasó en aislado pero falló una vez dentro de la
+suite con `bar_counter.count == 1`. Los tres bugs abiertos (#86, #87, #88)
+siguen bloqueados por evidencia del equipo del reporte y los cambios de engine
+aprobados son de alcance grande, así que el ciclo corrige este fallo de ciclo de
+vida reproducible.
+
+**Diagnóstico.** `PackageTodoGUI.theme_timer` se creaba como `QTimer()` sin
+padre y `closeEvent` no lo detenía. El cierre animado ignora el evento y la
+ventana sigue viva hasta que termina la animación; el temporizador continúa
+latiendo cada segundo y, si `system_theme_mode()` no coincide con su
+`last_theme_mode`, llama a `apply_theme()`. Esa función repinta todas las barras
+de `page_action_bar._BARS`, incluidas las de otras ventanas. Un script de
+reproducción confirmó un `StyleChange` en la barra de la segunda ventana y que
+el temporizador de la primera seguía activo con `parent() is None`.
+
+**Cambio.** `QTimer(self)` y `_stop_window_timers()` al inicio de `closeEvent`,
+que detiene `theme_timer` y `_patch_timer` de forma idempotente. El tema se
+aplica igual mientras la ventana está viva.
+
+**Pruebas.** `tests/test_window_timer_lifecycle.py` con tres casos: propiedad
+del temporizador, parada al cerrar (tema y parches) y ausencia de `StyleChange`
+en la barra de otra ventana durante 120 ms con un temporizador de 10 ms y un
+tema pendiente distinto. Las tres fallan con el código anterior.
+
+**Cierre.** Suite completa (2091 pasan, 1 omitida, 64 subtests), `pyflakes` y
+`py_compile` limpios. Ocho ejecuciones seguidas de la barra de acciones sin
+fallos. Issue #123 cerrado. No se prepara release: siguen abiertos los bugs
+bloqueados por evidencia (#86, #87, #88) y los cambios de engine aprobados.

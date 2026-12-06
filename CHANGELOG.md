@@ -1,3 +1,33 @@
+## 2026-12-06 — Una ventana cerrada deja de sondear y repintar otras ventanas (ciclo 171)
+
+Corrección **R-4c7d2e91** (issue **#123**), hallada en auditoría interna al
+repetir la suite completa. No cambia el motor, el formato `.iflapp` ni el método
+de compilación: el tema se sigue aplicando igual mientras la ventana está viva.
+
+- **Causa.** `PackageTodoGUI.theme_timer` se creaba sin padre (`QTimer()`) y
+  `closeEvent` no lo detenía. Como el cierre es animado, el temporizador seguía
+  latiendo cada segundo después de cerrar. Al detectar un cambio de tema,
+  `check_theme_change()` llama a `apply_theme()`, que repinta **todas** las
+  barras de acción del proceso (`page_action_bar._BARS`). Una ventana anterior
+  con otro `last_theme_mode` re-pulía la barra de la ventana en curso y hacía
+  intermitente `test_reapplying_the_same_bar_theme_does_not_repolish` (contador
+  `StyleChange == 1`) en la suite completa, no en aislado.
+- **Solución.** El temporizador pasa a ser hijo de la ventana (`QTimer(self)`) y
+  `closeEvent` llama a `_stop_window_timers()`, que detiene `theme_timer` y
+  `_patch_timer` de forma idempotente antes de la animación de cierre. Una
+  ventana cerrada ya no sondea ni puede reestilar otras ventanas.
+- **Pruebas.** `tests/test_window_timer_lifecycle.py` comprueba que el
+  temporizador pertenece a la ventana, que el cierre lo detiene (también el de
+  parches) y que una ventana cerrada con un tema pendiente distinto del sistema
+  no provoca `StyleChange` en la barra de otra ventana. Las tres pruebas fallan
+  con el código anterior.
+- **Archivos.** `packagemaker.py`, `tests/test_window_timer_lifecycle.py`,
+  `CHANGELOG.md` y `docs/archive/ciclos_mantenimiento.md`.
+- **Verificación.** Suite completa: **2091 pasan, 1 omitida, 64 subtests**;
+  `pyflakes` y `py_compile` limpios. El archivo de la barra de acciones pasó
+  ocho ejecuciones seguidas sin fallos.
+- **Reportado por.** Auditoría interna (sin reporte de usuario).
+
 ## 2026-12-06 — Los nombres con espacios o guiones repetidos se crean (ciclo 170)
 
 Corrección **R-7a2d9c64** (issue **#122**), hallada en auditoría interna sin
