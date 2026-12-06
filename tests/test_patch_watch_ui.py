@@ -7,6 +7,7 @@ red se sustituye por un ``check_for_update`` falso: estos tests nunca salen del
 equipo.
 """
 
+import os
 import sys
 import time
 from pathlib import Path
@@ -245,6 +246,46 @@ def test_finished_self_update_marks_the_patch_as_applied(window):
     assert window.conf_patch_status.text() == window._patch_status_text(
         window._patch_status
     )
+
+
+def test_restart_after_update_spawns_the_supervisor(window, monkeypatch):
+    """R-5b7c2e19: el supervisor espera a este proceso y relanza la aplicación."""
+    import packagemaker as pm
+    from lib import update_supervisor
+
+    calls = {}
+    monkeypatch.setattr(update_supervisor, "restart_enabled", lambda: True)
+    monkeypatch.setattr(
+        update_supervisor,
+        "spawn_restart",
+        lambda **kwargs: calls.update(kwargs) or object(),
+    )
+    monkeypatch.setattr(
+        pm, "QApplication", type("FakeApp", (), {"instance": staticmethod(lambda: None)})
+    )
+
+    assert window._restart_after_update() is True
+    assert calls["wait_pid"] == os.getpid()
+
+
+def test_finished_self_update_restarts_only_when_the_commit_changed(window, monkeypatch):
+    from lib import self_update
+
+    calls = []
+    monkeypatch.setattr(
+        window, "_restart_after_update", lambda: calls.append(True) or True
+    )
+
+    window._on_self_update_finished(
+        self_update.Result(True, previous="a" * 40, current="b" * 40)
+    )
+    assert calls == [True]
+
+    calls.clear()
+    window._on_self_update_finished(
+        self_update.Result(True, previous="b" * 40, current="b" * 40)
+    )
+    assert calls == []
 
 
 def test_patch_available_notifies_with_generic_notifications_off(

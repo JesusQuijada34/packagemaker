@@ -73,6 +73,7 @@ class Result:
     previous: str = ""
     current: str = ""
     detail: str = ""
+    changes: tuple = ()
 
     @property
     def changed(self) -> bool:
@@ -218,7 +219,22 @@ def apply(
         patch_watch.mark_applied(head, patch_watch.state_path(base))
     except Exception:
         pass
-    return Result(True, previous=previous, current=head)
+
+    changes = ()
+    try:
+        from lib import update_supervisor
+
+        changes = tuple(update_supervisor.git_changes(base, previous, head))
+        update_supervisor.write_report(
+            base / "data" / update_supervisor.REPORT_FILE,
+            changes,
+            previous=previous,
+            current=head,
+            target=str(base),
+        )
+    except Exception:
+        changes = ()
+    return Result(True, previous=previous, current=head, changes=changes)
 
 
 def rollback(

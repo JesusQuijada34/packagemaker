@@ -1496,12 +1496,28 @@ class PackageTodoGUI(QMainWindow):
                 panel.set_patch_status(self._patch_status_text(self._patch_status))
             text = tr("updates.self_update_done").format(sha=result.short_current)
             mode = "success"
+            if getattr(result, "changed", False):
+                self._restart_after_update()
         else:
             text = tr("updates.self_update_error").format(error=result.detail or "")
             mode = "warning"
         self.status_bar.showMessage(text, 20000)
         self._notify_user(mode, tr("updates.title"), text, force=True)
         self._refresh_self_update_button()
+
+    def _restart_after_update(self) -> bool:
+        """Arranca el supervisor que relanza la app cuando este proceso termine."""
+        from lib import update_supervisor
+
+        if not update_supervisor.restart_enabled():
+            return False
+        process = update_supervisor.spawn_restart(wait_pid=os.getpid())
+        if process is None:
+            return False
+        app = QApplication.instance()
+        if app is not None:
+            QTimer.singleShot(update_supervisor.RESTART_GRACE_MS, app.quit)
+        return True
 
     def _on_aide_settings_changed(self) -> None:
         """La tarjeta Configuración → AIDE y la página AIDE comparten ajustes."""
@@ -5591,6 +5607,14 @@ def _claim_single_instance():
 
 def main():
     global main_window
+
+    # Modo supervisor (R-5b7c2e19): el ejecutable compilado se reutiliza para
+    # esperar al proceso anterior y relanzar la aplicación tras una actualización.
+    if "--pm-supervisor" in sys.argv[1:]:
+        from lib import update_supervisor
+
+        index = sys.argv.index("--pm-supervisor")
+        sys.exit(update_supervisor.main(sys.argv[index + 1:]))
 
     # Captura de fallos desde el primer instante: si la aplicación revienta
     # importando módulos de arranque todavía no hay ventana donde preguntar, así

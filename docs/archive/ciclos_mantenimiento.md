@@ -2884,3 +2884,41 @@ resultados», porque un término puede aparecer en varios temas.
 `py_compile` limpios. Issue #89 cerrado. No se prepara release: siguen abiertos
 los bugs bloqueados por evidencia (#86, #87, #88) y los cambios de engine
 aprobados.
+
+## Ciclo 167 — Supervisión de reinicio y actualización por diferencias (2026-12-06)
+
+**Origen.** Issue #91 (R-5b7c2e19), punto 3 del reporte #83: al terminar una
+descarga de parche o release debe arrancar un supervisor que reinicie la
+aplicación, comparar archivos nuevos/cambiados/eliminados, respetar la
+estructura de la versión nueva y conservar los datos del usuario. Los tres bugs
+abiertos (#86, #87, #88) siguen bloqueados por evidencia del equipo del reporte,
+así que el ciclo avanza con la mejora normal.
+
+**Diagnóstico.** `lib/self_update.py` aplicaba el fast-forward de git pero no
+dejaba rastro del diff ni relanzaba la aplicación; `InstallerWorker` e
+`IFLAPPInstallerWorker` sobrescribían el destino archivo a archivo, sin borrar
+los obsoletos ni respaldar lo reemplazado, y el updater de los proyectos
+generados hacía lo mismo. No existía una pieza que esperara al proceso actual
+para volver a abrirlo.
+
+**Cambio.** `lib/update_supervisor.py` concentra las piezas: `snapshot`,
+`diff_snapshots` y `git_changes` para el diff; `apply_tree` para aplicar con
+respaldo reversible y `rollback` para deshacer; `spawn_restart` y el modo
+`--pm-supervisor` para esperar al PID y relanzar. `self_update.apply()` guarda
+el diff en `data/update_report.json`; la ventana y `ModernUpdaterWindow` usan el
+supervisor; los dos workers y la plantilla `project/updater.py.template` aplican
+por diferencias conservando `data/`; el CLI gana `--apply-update`, `--rollback`
+y `--restart`.
+
+**Pruebas.** Veinticuatro casos nuevos en `tests/test_update_supervisor.py`,
+`tests/test_updater_apply_update.py`, `tests/test_self_update.py`,
+`tests/test_patch_watch_ui.py` y `tests/test_template_updater_iflapp.py`:
+huellas, diff de git, aplicación y reversión, preservación de `data/`, fallo de
+copia con rollback, respeto del ejecutable en uso, línea de comandos del
+supervisor, espera/relanzamiento, informe y los instaladores de extremo a
+extremo.
+
+**Cierre.** Suite completa (2077 pasan, 1 omitida, 64 subtests), `pyflakes` y
+`py_compile` limpios. Issue #91 cerrado. No se prepara release: siguen abiertos
+los bugs bloqueados por evidencia (#86, #87, #88) y los cambios de engine
+aprobados.

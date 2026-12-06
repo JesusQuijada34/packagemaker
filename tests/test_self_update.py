@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-from lib import patch_watch, self_update
+from lib import patch_watch, self_update, update_supervisor
 
 pytestmark = pytest.mark.skipif(shutil.which("git") is None, reason="git no disponible")
 
@@ -145,6 +145,24 @@ def test_apply_when_already_current_reports_no_change(clone):
 def test_rollback_rejects_a_bad_sha(clone):
     _, local = clone
     assert self_update.rollback("no-es-un-sha", local) is False
+
+
+def test_apply_records_the_git_diff_report(clone):
+    work, local = clone
+    remote = _publish(work, 2)
+
+    result = self_update.apply(local)
+
+    assert result.ok is True
+    assert [(change.path, change.kind) for change in result.changes] == [
+        ("app.py", update_supervisor.KIND_CHANGED)
+    ]
+    report = update_supervisor.read_report(
+        local / "data" / update_supervisor.REPORT_FILE
+    )
+    assert report["previous"] == result.previous
+    assert report["current"] == remote
+    assert report["changes"] == [{"path": "app.py", "kind": "changed"}]
 
 
 def test_local_commit_prefers_head_over_an_old_marker(clone, tmp_path):

@@ -114,6 +114,42 @@ def test_install_encrypted_iflapp_needs_the_password(tmp_path: Path):
     assert (target / "details.xml").is_file()
 
 
+def _package_from(tmp_path: Path, name: str, files: dict) -> Path:
+    source = tmp_path / name
+    for relative, text in files.items():
+        path = source / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+    package = tmp_path / f"{name}.iflapp"
+    pack_iflapp(source, package, identity=IDENTITY)
+    return package
+
+
+def test_install_applies_only_the_differences_and_preserves_data(tmp_path: Path):
+    project = _project(tmp_path)
+    first = _package_from(
+        tmp_path, "v1", {"main.py": "viejo\n", "obsoleto.py": "fuera\n"}
+    )
+    second = _package_from(
+        tmp_path, "v2", {"main.py": "nuevo\n", "nuevo.py": "añadido\n"}
+    )
+    target = tmp_path / "installed"
+
+    initial = _run(project, "--install", str(first), "--target", str(target))
+    assert initial.returncode == 0, initial.stdout + initial.stderr
+    (target / "data").mkdir(exist_ok=True)
+    (target / "data" / "usuario.db").write_text("datos\n", encoding="utf-8")
+
+    updated = _run(project, "--install", str(second), "--target", str(target))
+
+    assert updated.returncode == 0, updated.stdout + updated.stderr
+    assert (target / "main.py").read_text(encoding="utf-8") == "nuevo\n"
+    assert (target / "nuevo.py").is_file()
+    assert not (target / "obsoleto.py").exists()
+    assert (target / "data" / "usuario.db").read_text(encoding="utf-8") == "datos\n"
+    assert list((target / "data" / "update-backup").iterdir())
+
+
 def test_install_rejects_corrupt_iflapp(tmp_path: Path):
     project = _project(tmp_path)
     package = tmp_path / "broken.iflapp"

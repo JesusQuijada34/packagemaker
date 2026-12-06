@@ -185,9 +185,14 @@ class ModernUpdaterWindow(QMainWindow):
         self.thread.quit()
         if ok:
             self.lbl_status.setText(tr("updater.update_done"))
-            # Relaunch
-            exe = f"{self.app_data['app']}.exe"
-            if os.path.exists(exe): subprocess.Popen(exe)
+            # Relanzar con el supervisor (R-5b7c2e19): respeta autorun y evita
+            # duplicar la lógica de arranque de cada plataforma.
+            from lib import update_supervisor
+
+            if update_supervisor.spawn_restart(os.getcwd()) is None:
+                exe = f"{self.app_data['app']}.exe"
+                if os.path.exists(exe):
+                    subprocess.Popen(exe)
             QTimer.singleShot(1500, self.close)
         else:
             self.lbl_status.setText(tr("updater.error").format(error=msg))

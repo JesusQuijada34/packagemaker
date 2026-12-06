@@ -102,6 +102,20 @@ def _no_single_instance_guard():
 
 
 @pytest.fixture(scope="session", autouse=True)
+def _no_update_restart():
+    """La suite nunca relanza la aplicación tras una actualización simulada."""
+    from lib import update_supervisor
+
+    previous = os.environ.get(update_supervisor.DISABLE_ENV)
+    os.environ[update_supervisor.DISABLE_ENV] = "0"
+    yield
+    if previous is None:
+        os.environ.pop(update_supervisor.DISABLE_ENV, None)
+    else:
+        os.environ[update_supervisor.DISABLE_ENV] = previous
+
+
+@pytest.fixture(scope="session", autouse=True)
 def _qt_app():
     global _APP
     try:

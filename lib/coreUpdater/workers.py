@@ -6,6 +6,7 @@ Worker classes for background installation tasks.
 import os
 import sys
 import shutil
+import tempfile
 import zipfile
 import time
 import traceback
@@ -93,22 +94,23 @@ class InstallerWorker(QObject):
             time.sleep(2) 
 
             self.status.emit(tr("updater.status_overwriting"))
-            for root, dirs, files in os.walk(ext_dir):
-                rel = os.path.relpath(root, ext_dir)
-                dest_fold = rel if rel != "." else "."
-                if dest_fold != "." and not os.path.exists(dest_fold):
-                    os.makedirs(dest_fold)
-                for file in files:
-                    src = os.path.join(root, file)
-                    dst = os.path.join(dest_fold, file)
-                    if os.path.abspath(dst) == os.path.abspath(sys.argv[0]): continue 
-                    if os.path.exists(dst):
-                        try: os.remove(dst)
-                        except OSError:  # Rename strategy for locked files
-                            try: os.rename(dst, dst + f".old.{int(time.time())}")
-                            except OSError: continue
-                    try: shutil.move(src, dst)
-                    except OSError: pass
+            # Aplicar por diferencias conserva ``data/``, elimina los archivos
+            # obsoletos y deja respaldo reversible (R-5b7c2e19).
+            from lib import update_supervisor
+
+            result = update_supervisor.apply_tree(
+                ext_dir, os.getcwd(), skip=(sys.argv[0],)
+            )
+            if not result.ok:
+                self.error = result.detail or "No se pudo aplicar la actualización"
+                self.finished.emit(False, self.error)
+                return False
+            update_supervisor.write_report(
+                os.path.join("data", update_supervisor.REPORT_FILE),
+                result.changes,
+                target=os.getcwd(),
+            )
+            log(f"[UPDATE] Aplicado {result.summary()} en {os.getcwd()}")
 
             # Sincronizar plantillas antes de borrar
             try:
@@ -140,11 +142,11 @@ class InstallerWorker(QObject):
 
 class IFLAPPInstallerWorker(QObject):
     """Worker para instalar archivos .iflapp en segundo plano."""
-    
+
     finished = pyqtSignal(bool, str)
     progress = pyqtSignal(int)
     status = pyqtSignal(str)
-    
+
     def __init__(self, iflapp_path, target_dir):
         super().__init__()
         self.iflapp_path = iflapp_path
@@ -153,28 +155,49 @@ class IFLAPPInstallerWorker(QObject):
 
     def run(self):
         self.error = ""
+        staging = None
         try:
             self.status.emit(tr("updater.status_unpacking"))
-            
+
             # Crear directorio destino si no existe
             os.makedirs(self.target_dir, exist_ok=True)
-            
-            # Extraer archivo .iflapp (contenedor v2 o ZIP histórico)
+
+            # Extraer a un directorio temporal y aplicar sólo las diferencias:
+            # así se eliminan los archivos obsoletos, se conserva ``data/`` y
+            # todo cambio queda respaldado para poder revertirlo (R-5b7c2e19).
             from lib.blindcubeEngine.iflapp_format import extract_iflapp, read_iflapp_header, sniff_format
 
+            staging = tempfile.mkdtemp(prefix="pm_update_")
+            label = ""
             if sniff_format(self.iflapp_path) == "iflapp2":
-                files = extract_iflapp(self.iflapp_path, self.target_dir)
+                extract_iflapp(self.iflapp_path, staging)
                 header = read_iflapp_header(self.iflapp_path, include_blobs=False)
-                self.status.emit(f"{header.identity().get('name') or header.identity().get('app') or 'Aplicación'} instalado")
+                identity = header.identity()
+                label = identity.get("name") or identity.get("app") or ""
             else:
-                with zipfile.ZipFile(self.iflapp_path, 'r') as zf:
-                    files = safe_extract_zip(zf, self.target_dir)
-            total = len(files)
-            for i, _ in enumerate(files):
-                self.progress.emit(int((i + 1) * 100 / total) if total else 100)
-            
+                with zipfile.ZipFile(self.iflapp_path, "r") as zf:
+                    safe_extract_zip(zf, staging)
+
+            self.progress.emit(60)
+            self.status.emit(tr("updater.status_overwriting"))
+
+            from lib import update_supervisor
+
+            result = update_supervisor.apply_tree(staging, self.target_dir)
+            if not result.ok:
+                self.error = result.detail or "No se pudo aplicar la actualización"
+                self.finished.emit(False, self.error)
+                return False
+            update_supervisor.write_report(
+                os.path.join(self.target_dir, "data", update_supervisor.REPORT_FILE),
+                result.changes,
+                target=self.target_dir,
+            )
+            log(f"[IFLAPP] Aplicado {result.summary()} en {self.target_dir}")
+
+            self.progress.emit(90)
             self.status.emit(tr("updater.status_configuring"))
-            
+
             # Verificar details.xml
             import xml.etree.ElementTree as ET
             details_path = os.path.join(self.target_dir, "details.xml")
@@ -182,8 +205,11 @@ class IFLAPPInstallerWorker(QObject):
                 tree = ET.parse(details_path)
                 root = tree.getroot()
                 app_name = root.findtext("app", "Aplicación")
+                label = label or app_name
                 self.status.emit(f"{app_name} instalado correctamente")
-            
+            elif label:
+                self.status.emit(f"{label} instalado")
+
             self.progress.emit(100)
             self.finished.emit(True, "OK")
             return True
@@ -193,6 +219,9 @@ class IFLAPPInstallerWorker(QObject):
             self.error = str(e)
             self.finished.emit(False, str(e))
             return False
+        finally:
+            if staging:
+                shutil.rmtree(staging, ignore_errors=True)
 
 
 class EXEInstallerWorker(QObject):

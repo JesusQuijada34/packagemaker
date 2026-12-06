@@ -412,6 +412,12 @@ def show_info_gui():
     sys.exit(app.exec())
 
 def main():
+    if "--pm-supervisor" in sys.argv[1:]:
+        from lib import update_supervisor
+
+        index = sys.argv.index("--pm-supervisor")
+        sys.exit(update_supervisor.main(sys.argv[index + 1:]))
+
     parser = argparse.ArgumentParser(
         description="Updater e instalador para Influent Package Maker",
         formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -422,6 +428,8 @@ Ejemplos:
   updater.py --silent --accept-license  Actualizar silenciosamente (acepta términos)
   updater.py --install app.iflapp    Instalar paquete .iflapp
   updater.py --install app.iflapp --target "C:/Apps/MiApp" --silent
+  updater.py --apply-update ./nueva --target ./app --restart
+  updater.py --rollback ./app/data/update-backup/20260101-120000 --target ./app
 
 Modos de actualización:
   1. Busca ejecutable setup (.exe) con formato packagemaker
@@ -435,6 +443,9 @@ Modos de actualización:
     parser.add_argument("--accept-license", action="store_true", help="Aceptar términos de licencia automáticamente (requiere --silent)")
     parser.add_argument("--no-cache", action="store_true", help="Deshabilitar caché en memoria")
     parser.add_argument("--install", metavar="FILE", help="Instalar archivo .iflapp")
+    parser.add_argument("--apply-update", metavar="DIR", help="Aplicar una versión extraída por diferencias")
+    parser.add_argument("--rollback", metavar="DIR", help="Revertir una actualización con su respaldo")
+    parser.add_argument("--restart", action="store_true", help="Reabrir la aplicación al terminar")
     parser.add_argument("--target", metavar="DIR", help="Directorio destino para instalación")
     parser.add_argument("--version", action="store_true", help="Mostrar versión del updater")
     
@@ -444,10 +455,39 @@ Modos de actualización:
         print("Influent FireCube Updater v2.1")
         return
     
+    if args.apply_update:
+        from lib import update_supervisor
+
+        target = args.target or os.getcwd()
+        result = update_supervisor.apply_tree(args.apply_update, target)
+        if result.ok:
+            update_supervisor.write_report(
+                os.path.join(target, "data", update_supervisor.REPORT_FILE),
+                result.changes,
+                target=target,
+            )
+            print(f"OK: {result.summary()} en {target}")
+            if args.restart:
+                update_supervisor.spawn_restart(target)
+        else:
+            print(f"ERROR: {result.detail}")
+        sys.exit(0 if result.ok else 1)
+
+    if args.rollback:
+        from lib import update_supervisor
+
+        ok = update_supervisor.rollback(args.rollback, args.target)
+        print(f"{'OK' if ok else 'ERROR'}: reversión de {args.rollback}")
+        sys.exit(0 if ok else 1)
+
     if args.install:
         if not args.silent:
             _require_gui()
         success, msg = install_iflapp(args.install, args.target, args.silent)
+        if success and args.restart:
+            from lib import update_supervisor
+
+            update_supervisor.spawn_restart(args.target or os.getcwd())
         if args.silent:
             print(f"{'OK' if success else 'ERROR'}: {msg}")
         sys.exit(0 if success else 1)

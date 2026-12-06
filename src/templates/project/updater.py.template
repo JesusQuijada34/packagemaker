@@ -8,6 +8,8 @@ This template is used when creating new projects.
 import sys
 import os
 import argparse
+import hashlib
+import json
 import tempfile
 import time
 import shutil
@@ -222,6 +224,164 @@ def _sync_templates(extracted_dir, target):
         except Exception as e:
             log(f"[TEMPLATE SYNC] Error: {e}")
 
+_PRESERVED_TOP = {"data"}
+_EXCLUDED_PARTS = {
+    ".git", ".hg", ".svn", "__pycache__", ".pytest_cache", ".mypy_cache",
+    ".ruff_cache", ".tox", ".venv", "venv", "node_modules", "build", "dist",
+    "update_temp_extracted",
+}
+
+
+def _skipped(relative):
+    parts = str(relative).replace("\\", "/").split("/")
+    if parts and parts[0] in _PRESERVED_TOP:
+        return True
+    if any(part in _EXCLUDED_PARTS for part in parts):
+        return True
+    name = parts[-1] if parts else ""
+    return name.endswith((".pyc", ".pyo")) or ".old." in name
+
+
+def _sha256(path):
+    digest = hashlib.sha256()
+    with open(path, "rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _snapshot(target):
+    result = {}
+    for root, dirs, files in os.walk(target):
+        rel_root = os.path.relpath(root, target)
+        for name in files:
+            relative = name if rel_root == "." else os.path.join(rel_root, name)
+            relative = relative.replace(os.sep, "/")
+            if _skipped(relative):
+                continue
+            try:
+                result[relative] = _sha256(os.path.join(root, name))
+            except OSError:
+                pass
+    return result
+
+
+def _rollback_tree(backup, target):
+    """Restaura el respaldo de ``_apply_tree`` (best effort)."""
+    try:
+        with open(os.path.join(backup, "manifest.json"), encoding="utf-8") as handle:
+            manifest = json.load(handle)
+    except (OSError, ValueError):
+        return False
+    ok = True
+    for change in reversed(manifest.get("changes") or []):
+        relative = str(change.get("path") or "")
+        if not relative or _skipped(relative):
+            continue
+        destination = os.path.join(target, relative)
+        if change.get("kind") == "added":
+            try:
+                if os.path.exists(destination):
+                    os.remove(destination)
+            except OSError:
+                ok = False
+            continue
+        origin = os.path.join(backup, relative)
+        if not os.path.exists(origin):
+            ok = False
+            continue
+        try:
+            folder = os.path.dirname(destination)
+            if folder:
+                os.makedirs(folder, exist_ok=True)
+            shutil.copy2(origin, destination)
+        except OSError:
+            ok = False
+    return ok
+
+
+def _apply_tree(source, target, skip=()):
+    """Aplica sólo las diferencias y conserva ``data/`` (R-5b7c2e19)."""
+    before = _snapshot(target)
+    source_files = {}
+    for root, dirs, files in os.walk(source):
+        rel_root = os.path.relpath(root, source)
+        for name in files:
+            relative = name if rel_root == "." else os.path.join(rel_root, name)
+            relative = relative.replace(os.sep, "/")
+            if _skipped(relative):
+                continue
+            source_files[relative] = os.path.join(root, name)
+
+    target_abs = os.path.abspath(target)
+    skip_paths = set()
+    for item in skip:
+        candidate = os.path.abspath(item)
+        if candidate == target_abs or candidate.startswith(target_abs + os.sep):
+            skip_paths.add(os.path.relpath(candidate, target_abs).replace(os.sep, "/"))
+
+    added = sorted(p for p in source_files if p not in before and p not in skip_paths)
+    changed = sorted(
+        p for p in source_files
+        if p in before and p not in skip_paths and _sha256(source_files[p]) != before[p]
+    )
+    removed = sorted(p for p in before if p not in source_files and p not in skip_paths)
+    if not (added or changed or removed):
+        return True, "sin cambios"
+
+    backup = None
+    if changed or removed:
+        backup = os.path.join(
+            target, "data", "update-backup", datetime.now().strftime("%Y%m%d-%H%M%S-%f")
+        )
+        try:
+            os.makedirs(backup, exist_ok=True)
+            for relative in changed + removed:
+                destination = os.path.join(backup, relative)
+                folder = os.path.dirname(destination)
+                if folder:
+                    os.makedirs(folder, exist_ok=True)
+                shutil.copy2(os.path.join(target, relative), destination)
+            changes = (
+                [{"path": p, "kind": "added"} for p in added]
+                + [{"path": p, "kind": "changed"} for p in changed]
+                + [{"path": p, "kind": "removed"} for p in removed]
+            )
+            with open(os.path.join(backup, "manifest.json"), "w", encoding="utf-8") as handle:
+                json.dump(
+                    {"target": target, "changes": changes, "rolled_back": False},
+                    handle,
+                    indent=2,
+                    ensure_ascii=False,
+                )
+        except OSError as exc:
+            return False, f"no se pudo respaldar la actualización: {exc}"
+
+    copied = []
+    try:
+        for relative in added + changed:
+            destination = os.path.join(target, relative)
+            folder = os.path.dirname(destination)
+            if folder:
+                os.makedirs(folder, exist_ok=True)
+            shutil.copy2(source_files[relative], destination)
+            if relative in added:
+                copied.append(relative)
+        for relative in removed:
+            os.remove(os.path.join(target, relative))
+    except OSError as exc:
+        if backup:
+            _rollback_tree(backup, target)
+        else:
+            for relative in copied:
+                try:
+                    os.remove(os.path.join(target, relative))
+                except OSError:
+                    pass
+        return False, f"no se pudo aplicar la actualización: {exc}"
+    return True, f"+{len(added)} ~{len(changed)} -{len(removed)}"
+
+
 def install_archive(archive_path, target=".", app_name=None, status=None, password=None):
     """Instala un paquete ``.iflapp`` o ``.zip`` sobre *target*.
 
@@ -251,26 +411,14 @@ def install_archive(archive_path, target=".", app_name=None, status=None, passwo
             _kill_target(app_name)
             time.sleep(2)
 
-        if status: status("Sobrescribiendo sistema...")
+        if status: status("Aplicando diferencias...")
         os.makedirs(target, exist_ok=True)
-        for root, dirs, files in os.walk(ext_dir):
-            rel = os.path.relpath(root, ext_dir)
-            dest_fold = target if rel == "." else os.path.join(target, rel)
-            os.makedirs(dest_fold, exist_ok=True)
-            for file in files:
-                src = os.path.join(root, file)
-                dst = os.path.join(dest_fold, file)
-                if os.path.abspath(dst) == os.path.abspath(sys.argv[0]): continue
-                if os.path.exists(dst):
-                    try: os.remove(dst)
-                    except OSError:
-                        try: os.rename(dst, dst + f".old.{int(time.time())}")
-                        except OSError: continue
-                try: shutil.move(src, dst)
-                except OSError: pass
+        ok, detail = _apply_tree(ext_dir, target, skip=(sys.argv[0],))
+        if not ok:
+            return False, detail
 
         _sync_templates(ext_dir, target)
-        return True, f"paquete instalado en {target}"
+        return True, f"paquete instalado en {target} ({detail})"
     finally:
         shutil.rmtree(ext_dir, ignore_errors=True)
 

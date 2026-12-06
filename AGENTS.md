@@ -129,6 +129,14 @@ Repo: `https://github.com/JesusQuijada34/packagemaker.git`, rama de trabajo `mai
   vuelve por la señal `patchChecked`; cada 6 h, se salta en modo red «uso
   medido» y se apaga con `PM_PATCH_CHECK=0` (`tests/conftest.py` lo apaga en la
   suite para que ningún test salga del equipo).
+- `lib/update_supervisor.py` — aplicación por diferencias y reinicio
+  (R-5b7c2e19, issue #91): `snapshot`/`diff_snapshots` y `git_changes` detectan
+  archivos nuevos, cambiados y eliminados; `apply_tree` los aplica conservando
+  `data/` y respaldando lo reemplazado para que `rollback` sea reversible;
+  `spawn_restart` arranca un proceso supervisor que espera al PID actual y
+  relanza la aplicación. `self_update.apply()` deja el diff en
+  `data/update_report.json`; `updater.py` añade `--apply-update`, `--rollback`
+  y `--restart`. Se apaga con `PM_UPDATE_RESTART=0` (la suite lo hace).
 - `lib/single_instance.py` — instancia única (issue #25/R-3d6a8f25): bloqueo del
   sistema operativo sobre un archivo por usuario (`flock` en POSIX,
   `msvcrt.locking` en Windows) con el PID del dueño dentro; el kernel lo libera

@@ -1,3 +1,49 @@
+## 2026-12-06 — Supervisión de reinicio y actualización por diferencias (ciclo 167)
+
+Mejora normal del issue **#91** (R-5b7c2e19, punto 3 del reporte #83). No cambia
+el motor, el formato `.iflapp` ni el método de compilación.
+
+- **Comparación de versiones.** `lib/update_supervisor.py` calcula la huella
+  SHA-256 de cada archivo (`snapshot`), compara dos árboles (`diff_snapshots`) y
+  lee el diff de un clon de git (`git_changes`). Informa de archivos nuevos,
+  cambiados y eliminados sin tocar `data/` ni los artefactos de compilación
+  (`build/`, `__pycache__`, `.git`, `node_modules`, `.venv`...).
+- **Aplicación reversible.** `apply_tree()` copia sólo lo que cambia, elimina
+  los archivos obsoletos y guarda una copia de todo lo reemplazado en
+  `data/update-backup/<marca>/` con un `manifest.json`; `rollback()` restaura el
+  estado anterior. `data/` nunca se sobrescribe ni se borra. Si una copia falla
+  a mitad, la actualización se revierte antes de devolver error.
+- **Instaladores.** `IFLAPPInstallerWorker` e `InstallerWorker` extraen a un
+  directorio temporal y aplican el árbol por diferencias en vez de sobrescribir
+  a ciegas; el segundo respeta el ejecutable en uso. El updater de los proyectos
+  generados (`src/templates/project/updater.py.template`) hace lo mismo con su
+  propia copia autocontenida.
+- **Supervisor de reinicio.** Tras un `self_update.apply()` correcto, la ventana
+  arranca `update_supervisor.spawn_restart(wait_pid=...)`, que espera a que este
+  proceso termine y relanza la aplicación. `ModernUpdaterWindow` también usa el
+  supervisor al terminar una release. Se apaga con `PM_UPDATE_RESTART=0` y la
+  suite lo hace para no relanzar procesos.
+- **CLI.** `updater.py` añade `--apply-update DIR`, `--rollback DIR` y
+  `--restart`; el ejecutable compilado atiende `--pm-supervisor`.
+- **Informe.** `self_update.apply()` deja el diff aplicado en
+  `data/update_report.json`, y los instaladores hacen lo mismo con el árbol
+  aplicado.
+- **Archivos.** `lib/update_supervisor.py`, `lib/self_update.py`,
+  `lib/coreUpdater/workers.py`, `lib/coreUpdater/windows.py`, `updater.py`,
+  `packagemaker.py`, `src/templates/project/updater.py.template`, `AGENTS.md`,
+  `tests/conftest.py`, `tests/test_update_supervisor.py`,
+  `tests/test_updater_apply_update.py`, `tests/test_self_update.py`,
+  `tests/test_patch_watch_ui.py`, `tests/test_template_updater_iflapp.py`,
+  `CHANGELOG.md` y `docs/archive/ciclos_mantenimiento.md`.
+- **Verificación.** Veinticuatro pruebas nuevas: comparación de huellas, diff de
+  git con renombrados/altas/bajas, aplicación y reversión completa, respaldo de
+  `data/`, fallo de copia con rollback, respeto del ejecutable en uso, línea de
+  comando del supervisor, espera y relanzamiento, informe del diff y los dos
+  instaladores (`.iflapp` y release) con sus pruebas de extremo a extremo. Suite
+  completa: 2077 pasan, 1 omitida, 64 subtests; `pyflakes` y `py_compile`
+  limpios.
+- **Reportado por.** JesusQuijada34 (issue #83, punto 3; migrado a #91).
+
 ## 2026-12-05 — La ayuda gana índice, glosario y el tema de actualizaciones (ciclo 166)
 
 Mejora normal del issue **#89** (R-9c2e4a71, reporte del issue #63). No cambia
