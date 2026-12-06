@@ -1,3 +1,30 @@
+## 2026-12-06 — Los nombres con espacios o guiones repetidos se crean (ciclo 170)
+
+Corrección **R-7a2d9c64** (issue **#122**), hallada en auditoría interna sin
+reporte externo. No cambia el formato canónico, el motor, el formato `.iflapp`
+ni el método de compilación: un nombre válido se normaliza igual que antes.
+
+- **Causa.** `ProjectNameFormatter.normalize_publisher()` y `normalize_app_id()`
+  cambiaban cada espacio por un guion sin colapsar los separadores. `My  Company`
+  y `My - Company` acababan en `My--Company`, que el patrón de segmento
+  (`^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$`) rechaza, así que la creación abortaba con
+  «Publisher inválido» aunque el propio mensaje permite espacios y guiones.
+- **Solución.** `_collapse_separators()` reduce las secuencias de espacios y
+  guiones (`[\s-]+`) a un único guion y recorta los de los extremos antes de
+  validar. Los caracteres no permitidos (`/`, `.`, `@`…) siguen rechazándose y
+  una entrada sin letras ni números cae a los valores por defecto.
+- **Pruebas.** `SeparatorNormalizationTests` cubre publisher y app con espacios
+  dobles, `espacio-guion-espacio`, guiones consecutivos y extremos, la carpeta
+  canónica resultante (`My-Company.my-app.v1.0-26.12-06.01-Danenone`) con su
+  `parse_project_folder()`, la caída a los valores por defecto y que los
+  caracteres inseguros siguen rechazándose.
+- **Archivos.** `lib/makeselfEngine/naming.py`,
+  `tests/test_project_name_formatter.py`, `CHANGELOG.md` y
+  `docs/archive/ciclos_mantenimiento.md`.
+- **Verificación.** Suite completa: 2088 pasan, 1 omitida, 64 subtests;
+  `pyflakes` y `py_compile` limpios.
+- **Reportado por.** Auditoría interna (sin reporte de usuario).
+
 ## 2026-12-06 — El ZIP histórico no puede escribir fuera del destino (ciclo 169)
 
 Corrección de seguridad **R-8b4f2d61** (issue **#121**), hallada en auditoría

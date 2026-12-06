@@ -182,3 +182,40 @@ class AccentTransliterationTests(unittest.TestCase):
     def test_unsafe_characters_still_rejected(self):
         with self.assertRaises(ValueError):
             ProjectNameFormatter.normalize_publisher("bad/name")
+
+
+class SeparatorNormalizationTests(unittest.TestCase):
+    """R-7a2d9c64: espacios y guiones consecutivos se reducen a un guion."""
+
+    def test_publisher_collapses_repeated_spaces_and_hyphens(self):
+        self.assertEqual(
+            ProjectNameFormatter.normalize_publisher("My  Company"), "My-Company"
+        )
+        self.assertEqual(
+            ProjectNameFormatter.normalize_publisher("My - Company"), "My-Company"
+        )
+        self.assertEqual(
+            ProjectNameFormatter.normalize_publisher("  - ACME -- Corp -  "),
+            "ACME-Corp",
+        )
+
+    def test_app_id_collapses_repeated_spaces_and_hyphens(self):
+        self.assertEqual(
+            ProjectNameFormatter.normalize_app_id("My  App"), "my-app"
+        )
+        self.assertEqual(
+            ProjectNameFormatter.normalize_app_id("Hello - World"), "hello-world"
+        )
+
+    def test_canonical_folder_with_separator_runs_round_trips(self):
+        folder = ProjectNameFormatter.format_project_folder(
+            "My - Company", "My  App", "1.0", "Linux", "26.12-06.01"
+        )
+        self.assertEqual(folder, "My-Company.my-app.v1.0-26.12-06.01-Danenone")
+        parsed = ProjectNameFormatter.parse_project_folder(folder)
+        self.assertEqual(parsed["publisher"], "My-Company")
+        self.assertEqual(parsed["app"], "my-app")
+
+    def test_separator_only_input_falls_back_to_defaults(self):
+        self.assertEqual(ProjectNameFormatter.normalize_publisher(" - "), "Influent")
+        self.assertEqual(ProjectNameFormatter.normalize_app_id(" -- "), "myapp")

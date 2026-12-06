@@ -26,6 +26,7 @@ class ProjectNameFormatter:
 
     ALLOWED_PLATFORMS = ("Danenone", "Knosthalij", "AlphaCube")
     _SAFE_SEGMENT_PATTERN = re.compile(r"^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$")
+    _SEPARATOR_RUN_PATTERN = re.compile(r"[\s-]+")
     _VERSION_PATTERN = re.compile(
         r"^v?(?P<base>\d+\.\d+(?:\.\d+)*)"
         r"(?:-(?P<timestamp>\d{2}\.\d{2}-\d{2}\.\d{2}))?"
@@ -55,9 +56,20 @@ class ProjectNameFormatter:
         return "".join(ch for ch in decomposed if not unicodedata.combining(ch))
 
     @staticmethod
+    def _collapse_separators(value: str) -> str:
+        """Reduce espacios y guiones consecutivos a un solo guion.
+
+        ``My  Company`` y ``My - Company`` son entradas válidas (el mensaje de
+        error admite espacios y guiones), pero dejaban ``My--Company`` y el
+        patrón de segmento los rechazaba.
+        """
+        return ProjectNameFormatter._SEPARATOR_RUN_PATTERN.sub("-", value).strip("-")
+
+    @staticmethod
     def normalize_publisher(publisher: str) -> str:
         """Normaliza el publisher sin perder la capitalización declarada."""
-        value = ProjectNameFormatter.transliterate(publisher).strip().replace(" ", "-")
+        value = ProjectNameFormatter.transliterate(publisher).strip()
+        value = ProjectNameFormatter._collapse_separators(value)
         if not value:
             return "Influent"
         if not ProjectNameFormatter._SAFE_SEGMENT_PATTERN.fullmatch(value):
@@ -69,9 +81,8 @@ class ProjectNameFormatter:
     @staticmethod
     def normalize_app_id(app_id: str) -> str:
         """Normaliza el identificador de aplicación en un segmento válido."""
-        value = (
-            ProjectNameFormatter.transliterate(app_id).strip().lower().replace(" ", "-")
-        )
+        value = ProjectNameFormatter.transliterate(app_id).strip().lower()
+        value = ProjectNameFormatter._collapse_separators(value)
         if not value:
             return "myapp"
         if not ProjectNameFormatter._SAFE_SEGMENT_PATTERN.fullmatch(value):

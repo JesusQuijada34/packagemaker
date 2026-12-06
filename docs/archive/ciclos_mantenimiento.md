@@ -2922,3 +2922,35 @@ extremo.
 `py_compile` limpios. Issue #91 cerrado. No se prepara release: siguen abiertos
 los bugs bloqueados por evidencia (#86, #87, #88) y los cambios de engine
 aprobados.
+
+## Ciclo 170 — Nombres con espacios o guiones repetidos (2026-12-06)
+
+**Origen.** Auditoría interna sin reporte externo. Los tres bugs abiertos
+(#86, #87, #88) siguen bloqueados por evidencia del equipo del reporte y los
+cambios de engine aprobados son de alcance grande, así que el ciclo corrige un
+fallo funcional reproducible en la creación de proyectos.
+
+**Diagnóstico.** `ProjectNameFormatter.normalize_publisher()` y
+`normalize_app_id()` sustituían cada espacio por un guion, pero no colapsaban
+los separadores consecutivos. `My  Company` (dos espacios) y `My - Company`
+(espacio-guion-espacio) producían `My--Company`, que el patrón
+`^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$` rechaza. El usuario recibía «Publisher
+inválido: use solo letras, números, espacios o guiones» aunque su entrada
+cumplía justo lo que el mensaje permite, y no podía crear el proyecto.
+
+**Cambio.** `_collapse_separators()` reduce `[\s-]+` a un único guion y recorta
+los guiones de los extremos antes de validar. Se aplica a publisher (conserva
+capitalización) y a app (minúsculas). Los caracteres no permitidos (`/`, `.`,
+`@`…) siguen rechazándose y una entrada sin letras ni números cae a `Influent`
+/ `myapp`.
+
+**Pruebas.** `SeparatorNormalizationTests` en
+`tests/test_project_name_formatter.py`: espacios dobles, espacio-guion-espacio,
+guiones consecutivos y en los extremos, la carpeta canónica resultante y su
+`parse_project_folder()`, la caída a los valores por defecto y el rechazo de
+caracteres inseguros.
+
+**Cierre.** Suite completa (2088 pasan, 1 omitida, 64 subtests), `pyflakes` y
+`py_compile` limpios. Issue #122 cerrado. No se prepara release: siguen abiertos
+los bugs bloqueados por evidencia (#86, #87, #88) y los cambios de engine
+aprobados.
