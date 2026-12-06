@@ -2986,3 +2986,38 @@ tema pendiente distinto. Las tres fallan con el código anterior.
 `py_compile` limpios. Ocho ejecuciones seguidas de la barra de acciones sin
 fallos. Issue #123 cerrado. No se prepara release: siguen abiertos los bugs
 bloqueados por evidencia (#86, #87, #88) y los cambios de engine aprobados.
+
+## Ciclo 172 — El saneado de reportes oculta todas las rutas (2026-12-06)
+
+**Origen.** Auditoría interna sin reporte externo. Los tres bugs abiertos
+(#86, #87, #88) siguen bloqueados por evidencia del equipo del reporte y los
+cambios de engine aprobados son de alcance grande, así que el ciclo corrige un
+fallo de privacidad reproducible en el saneado de los reportes.
+
+**Diagnóstico.** `report_telemetry.sanitize()` y `errorReporter.sanitize()`
+sustituían el `home` del usuario y aplicaban `_ABSOLUTE_PATH_RE`, pero la
+expresión sólo cubría `C:\...`, rutas POSIX y URLs con `http(s)://`. Una ruta
+Windows con barras inclinadas (`D:/Proyectos/Alice/app.py`), un recurso UNC
+(`\\servidor\recurso\app.py`) o una URL `file:///C:/Users/Bob/x.py` pasaban
+intactas. En una ruta entre comillas con espacios
+(`File "C:\Program Files\App\app.exe", line 5`) el patrón se detenía en el
+primer espacio y publicaba la cola (`Files\App\app.exe`). El texto saneado se
+usa en el cuerpo del issue de GitHub, en el endpoint de telemetría y en el
+contexto que `aide_backend` envía al proveedor.
+
+**Cambio.** `_ABSOLUTE_PATH_RE` reconoce ahora rutas Windows con `\` o `/`,
+recursos UNC y URLs `file://`; el bloque entre comillas va primero y se oculta
+entero para conservar los espacios. `errorReporter.sanitize()` sustituye el
+`home` con cualquiera de los dos separadores. Las URLs `http(s)://` y las rutas
+relativas no se tocan.
+
+**Pruebas.** Siete casos nuevos entre `tests/test_report_extension.py` y
+`tests/test_error_reporter.py`: rutas Windows con `/`, UNC, `file://`, rutas
+entrecomilladas con espacios en Windows y POSIX, el `home` con ambos
+separadores y la conservación de URLs y rutas relativas. Cinco fallan con el
+código anterior y pasan con el arreglo.
+
+**Cierre.** Suite completa (2098 pasan, 1 omitida, 64 subtests), `pyflakes` y
+`py_compile` limpios. Issue #124 cerrado. No se prepara release: siguen abiertos
+los bugs bloqueados por evidencia (#86, #87, #88) y los cambios de engine
+aprobados.

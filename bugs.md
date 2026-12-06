@@ -1,0 +1,43 @@
+# Cola de trabajo — PackageMaker
+
+Última revisión: 2026-12-06 (ciclo 172).
+
+La fuente de verdad es GitHub Issues; este archivo mantiene sólo el índice de
+lo pendiente. El historial de lo resuelto vive en `CHANGELOG.md`, en
+`docs/archive/ciclos_mantenimiento.md` y en el issue correspondiente. Aquí no
+se anota nada «Corregido», «Resuelto» ni «En observación»: la observación se
+sigue en `docs/bugs_en_observacion.md` y en el issue.
+
+## Bugs abiertos
+
+| ID | Issue | Usuario | Fecha | Prioridad | Descripción | Estado |
+|----|-------|---------|-------|-----------|-------------|--------|
+| R-7e3a1b95 | #86 | JesusQuijada34 | 2026-11-28 | Alta | Al arrancar, la ventana se oculta primero y luego «salta» el splash. | Bloqueado: falta una captura o grabación del arranque en Windows; la parte reproducible (landing sobre la cortina) se corrigió como R-2c7d9f41. |
+| R-6d2a8f31 | #87 | JesusQuijada34 | 2026-12-05 | Media | Con la ventana maximizada, arrastrar la titlebar y la pausa al maximizar o restaurar. | Bloqueado: falta una grabación del gesto en Windows; la parte reproducible (Acerca de sin scroll) se corrigió como R-4a8e2c73. |
+| R-9e4b1d72 | #88 | JesusQuijada34 | 2026-12-05 | Alta | AIDE: catálogo de modelos, rechazos repetidos y congelación al enviar. | Parcial: catálogo, omisión de modelos rechazados, cancelación y diagnóstico por categoría resueltos; falta confirmar la congelación con el envío ya fuera del hilo de la GUI. |
+
+## Mejoras pendientes
+
+Ninguna. Las mejoras abiertas anteriores están cerradas y registradas en
+`CHANGELOG.md`.
+
+## Cambios de engine pendientes
+
+| ID | Issue | Estado |
+|----|-------|--------|
+| Q-007 | #93 | Aprobado; pendiente de implementación. |
+| Q-008 | #94 | Aprobado; pendiente de implementación. |
+| Q-011 | #95 | Aprobado; pendiente de implementación. |
+| Q-013 | #96 | Aprobado; pendiente de implementación. |
+| Q-014 | #97 | Aprobado; pendiente de implementación. |
+| Q-023 | #98 | Aprobado; pendiente de implementación. |
+| Q-024 | #99 | Aprobado; pendiente de implementación. |
+| Q-025 | #100 | Aprobado; pendiente de implementación. |
+| Q-028 | #101 | Aprobado; pendiente de implementación. |
+| Q-031 | #102 | Aprobado; pendiente de implementación. |
+| Q-037 | #103 | Aprobado; pendiente de implementación. |
+| Q-041 | #104 | Aprobado; pendiente de implementación. |
+| Q-042 | #105 | Requiere aprobación explícita del propietario en el issue. |
+| Q-043 | #106 | Requiere aprobación explícita del propietario en el issue. |
+| Q-044 | #107 | Requiere aprobación explícita del propietario en el issue. |
+| Q-045 | #108 | Requiere aprobación explícita del propietario en el issue. |

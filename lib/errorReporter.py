@@ -32,9 +32,17 @@ SETTING_CONSENT = "telemetry_consent_at"
 _TIMEOUT_SECONDS = 5.0
 _MAX_TRACEBACK_CHARS = 8000
 
-# Ruta absoluta POSIX o Windows, con o sin comillas.
+# Ruta absoluta POSIX o Windows (con \ o /), recurso UNC y URL ``file://``.
+# Las rutas entre comillas se ocultan enteras para no dejar la parte que sigue
+# al primer espacio (``"C:\Program Files\App\app.exe"``).
 _ABSOLUTE_PATH_RE = re.compile(
-    r"(?<![\w:/~])(?:[A-Za-z]:\\[^\s'\"]+|/(?:[\w.\-]+/)*[\w.\-]+)"
+    r"(?<![\w:/~])(?:"
+    r"file://[^\s'\"]+"
+    r"|[\"'](?:[A-Za-z]:[\\/]|\\\\|/)[^\"']*[\"']"
+    r"|[A-Za-z]:[\\/][^\s'\"]+"
+    r"|\\\\[^\s'\"]+"
+    r"|/(?:[\w.\-]+/)*[\w.\-]+"
+    r")"
 )
 # Valores con pinta de credencial dentro de un texto libre.
 _SECRET_RE = re.compile(
@@ -66,7 +74,13 @@ def sanitize(text: str, home: Optional[str] = None) -> str:
     value = str(text or "")
     home_path = home or os.path.expanduser("~")
     if home_path and home_path not in ("~", "/"):
-        value = value.replace(home_path, "~")
+        variants = {
+            home_path,
+            home_path.replace("\\", "/"),
+            home_path.replace("/", "\\"),
+        }
+        for variant in variants:
+            value = value.replace(variant, "~")
     value = _SECRET_RE.sub(r"\1\2<redacted>", value)
     value = _ABSOLUTE_PATH_RE.sub("<path>", value)
     return value[:_MAX_TRACEBACK_CHARS]

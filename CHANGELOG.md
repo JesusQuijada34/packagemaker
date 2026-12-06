@@ -1,3 +1,35 @@
+## 2026-12-06 — El saneado de reportes oculta todas las rutas (ciclo 172)
+
+Corrección **R-3f7c9a52** (issue **#124**), hallada en auditoría interna sin
+reporte externo. No cambia el motor, el formato `.iflapp` ni el método de
+compilación: el texto sin rutas se publica igual que antes.
+
+- **Causa.** `report_telemetry.sanitize()` y `errorReporter.sanitize()`
+  prometían ocultar cualquier ruta absoluta, pero `_ABSOLUTE_PATH_RE` sólo
+  reconocía `C:\...`, rutas POSIX y el `home` del usuario. Una ruta Windows con
+  barra inclinada (`D:/Proyectos/...`), un recurso UNC
+  (`\\servidor\recurso\...`) o una URL `file:///C:/Users/...` se publicaban
+  intactas en el issue de GitHub, en la telemetría y en el contexto que AIDE
+  envía al proveedor. Una ruta entre comillas con espacios
+  (`"C:\Program Files\App\app.exe"`) se cortaba en el primer espacio y dejaba
+  `Files\App\app.exe` visible.
+- **Solución.** La expresión regular de ambos módulos reconoce rutas Windows
+  con `\` o `/`, recursos UNC y URLs `file://`; el bloque entre comillas se
+  oculta entero para no perder los espacios. `errorReporter.sanitize()`
+  sustituye el `home` con cualquiera de los dos separadores. Las URLs
+  `http(s)://` y las rutas relativas siguen intactas.
+- **Pruebas.** `tests/test_report_extension.py` y
+  `tests/test_error_reporter.py` añaden siete casos: rutas Windows con `/`,
+  UNC, `file://`, rutas entrecomilladas con espacios (Windows y POSIX), el
+  `home` con ambos separadores y la conservación de URLs y rutas relativas.
+  Cinco fallan con el código anterior.
+- **Archivos.** `lib/report_telemetry.py`, `lib/errorReporter.py`,
+  `tests/test_report_extension.py`, `tests/test_error_reporter.py`,
+  `CHANGELOG.md`, `bugs.md` y `docs/archive/ciclos_mantenimiento.md`.
+- **Verificación.** Suite completa: **2098 pasan, 1 omitida, 64 subtests**;
+  `pyflakes` y `py_compile` limpios.
+- **Reportado por.** Auditoría interna (sin reporte de usuario).
+
 ## 2026-12-06 — Una ventana cerrada deja de sondear y repintar otras ventanas (ciclo 171)
 
 Corrección **R-4c7d2e91** (issue **#123**), hallada en auditoría interna al

@@ -109,6 +109,54 @@ def test_sanitize_redacts_paths_and_secrets():
     assert "<redacted>" in cleaned
 
 
+def test_sanitize_redacts_windows_forward_slashes_unc_and_file_urls():
+    from lib import errorReporter
+
+    text = (
+        "fallo en D:/Proyectos/Alice/app.py, "
+        "en \\\\servidor\\recurso\\app.py y "
+        "en file:///C:/Users/Bob/x.py"
+    )
+    cleaned = errorReporter.sanitize(text, home="/home/alice")
+    assert "D:/Proyectos/Alice" not in cleaned
+    assert "servidor" not in cleaned
+    assert "C:/Users/Bob" not in cleaned
+    assert cleaned.count("<path>") == 3
+
+
+def test_sanitize_redacts_quoted_paths_with_spaces_completely():
+    from lib import errorReporter
+
+    cleaned = errorReporter.sanitize(
+        'File "C:\\Program Files\\App\\app.exe", line 5 y '
+        'el archivo "/home/John Doe/x.py" no existe',
+        home="/home/alice",
+    )
+    assert "Program Files" not in cleaned
+    assert "Files\\App" not in cleaned
+    assert "app.exe" not in cleaned
+    assert "John Doe" not in cleaned
+    assert "Doe/x.py" not in cleaned
+    assert cleaned.count("<path>") == 2
+
+
+def test_sanitize_replaces_home_with_either_separator():
+    from lib import errorReporter
+
+    cleaned = errorReporter.sanitize(
+        "Fallo en C:\\Users\\Alice\\app.py y en C:/Users/Alice/app.py",
+        home="C:\\Users\\Alice",
+    )
+    assert "Alice" not in cleaned
+
+
+def test_sanitize_preserves_urls_and_relative_paths():
+    from lib import errorReporter
+
+    text = "mira https://github.com/x/y/issues/1 y lib/app.py"
+    assert errorReporter.sanitize(text) == text
+
+
 def test_excepthook_chain_preserves_original(store):
     from lib import errorReporter
 

@@ -44,6 +44,35 @@ class TelemetrySanitizeTest(unittest.TestCase):
         self.assertNotIn("hunter2", cleaned)
         self.assertIn("<redacted>", cleaned)
 
+    def test_windows_paths_with_forward_slashes_and_unc_are_removed(self):
+        text = (
+            "fallo en D:/Proyectos/Alice/app.py, "
+            "en \\\\servidor\\recurso\\app.py y "
+            "en file:///C:/Users/Bob/x.py"
+        )
+        cleaned = report_telemetry.sanitize(text, home="/home/alice")
+        self.assertNotIn("D:/Proyectos/Alice", cleaned)
+        self.assertNotIn("servidor", cleaned)
+        self.assertNotIn("C:/Users/Bob", cleaned)
+        self.assertEqual(cleaned.count("<path>"), 3)
+
+    def test_quoted_paths_with_spaces_are_removed_completely(self):
+        cleaned = report_telemetry.sanitize(
+            'File "C:\\Program Files\\App\\app.exe", line 5 y '
+            'el archivo "/home/John Doe/x.py" no existe',
+            home="/home/alice",
+        )
+        self.assertNotIn("Program Files", cleaned)
+        self.assertNotIn("Files\\App", cleaned)
+        self.assertNotIn("app.exe", cleaned)
+        self.assertNotIn("John Doe", cleaned)
+        self.assertNotIn("Doe/x.py", cleaned)
+        self.assertEqual(cleaned.count("<path>"), 2)
+
+    def test_urls_and_relative_paths_are_preserved(self):
+        text = "mira https://github.com/x/y/issues/1 y lib/app.py"
+        self.assertEqual(report_telemetry.sanitize(text), text)
+
     def test_environment_has_no_personal_data(self):
         environment = report_telemetry.collect_environment()
         blob = json.dumps(environment).lower()

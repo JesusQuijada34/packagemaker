@@ -22,8 +22,19 @@ from typing import Any, Dict, Optional
 
 _REPO_ROOT = Path(__file__).resolve().parent.parent
 
-# Rutas absolutas POSIX y Windows (con o sin comillas).
-_ABSOLUTE_PATH_RE = re.compile(r"(?<![\w:/~])(?:[A-Za-z]:\\[^\s'\"]+|/(?:[\w.\-]+/)*[\w.\-]+)")
+# Rutas absolutas POSIX y Windows (con \ o /), recursos UNC y URLs ``file://``.
+# El bloque entre comillas va primero para conservar los espacios de una ruta
+# como ``"C:\Program Files\App\app.exe"``; sin él sólo se ocultaba la primera
+# palabra y el resto de la ruta quedaba en el reporte.
+_ABSOLUTE_PATH_RE = re.compile(
+    r"(?<![\w:/~])(?:"
+    r"file://[^\s'\"]+"
+    r"|[\"'](?:[A-Za-z]:[\\/]|\\\\|/)[^\"']*[\"']"
+    r"|[A-Za-z]:[\\/][^\s'\"]+"
+    r"|\\\\[^\s'\"]+"
+    r"|/(?:[\w.\-]+/)*[\w.\-]+"
+    r")"
+)
 # Valores con pinta de credencial dentro de texto libre.
 _SECRET_RE = re.compile(r"(?i)\b(token|password|passwd|secret|api[_-]?key)\b(\s*[=:]\s*)\S+")
 
