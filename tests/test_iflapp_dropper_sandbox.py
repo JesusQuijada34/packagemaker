@@ -1,9 +1,11 @@
 import base64
+import io
 import os
 import subprocess
 import sys
 import tempfile
 import unittest
+import uuid
 import zipfile
 from unittest.mock import patch
 from pathlib import Path
@@ -111,6 +113,52 @@ class DropperTests(unittest.TestCase):
                 text=True,
             )
             self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_dropper_runs_legacy_zip_payload(self):
+        """El contenedor ZIP histórico sigue siendo un punto de entrada válido."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            package = _make_package(root)
+            dropper = create_dropper(package, root / "demo.run")
+            buffer = io.BytesIO()
+            with zipfile.ZipFile(buffer, "w") as archive:
+                archive.writestr("main.py", "print('legacy-zip-ok')\n")
+            legacy = self._replace_embedded_payload(dropper, buffer.getvalue())
+            result = subprocess.run(
+                [sys.executable, str(legacy)],
+                capture_output=True,
+                text=True,
+                timeout=60,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("legacy-zip-ok", result.stdout)
+
+    def test_legacy_zip_payload_cannot_escape_the_work_directory(self):
+        """Regresión: el ZIP histórico se extraía con ``extractall`` (zip slip)."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            package = _make_package(root)
+            dropper = create_dropper(package, root / "demo.run")
+            escaped_name = f"pm_dropper_zip_slip_{uuid.uuid4().hex}.txt"
+            escaped = Path(tempfile.gettempdir()) / escaped_name
+            buffer = io.BytesIO()
+            with zipfile.ZipFile(buffer, "w") as archive:
+                archive.writestr(f"../{escaped_name}", "fuera\n")
+                archive.writestr("main.py", "print('no-debe-ejecutarse')\n")
+            malicious = self._replace_embedded_payload(dropper, buffer.getvalue())
+            try:
+                result = subprocess.run(
+                    [sys.executable, str(malicious)],
+                    capture_output=True,
+                    text=True,
+                    timeout=60,
+                )
+                self.assertNotEqual(result.returncode, 0)
+                self.assertNotIn("Traceback", result.stderr)
+                self.assertIn("Path traversal", result.stderr)
+                self.assertFalse(escaped.exists())
+            finally:
+                escaped.unlink(missing_ok=True)
 
     @staticmethod
     def _replace_embedded_payload(dropper: Path, payload: bytes) -> Path:

@@ -13,6 +13,9 @@ import importlib.util
 import json
 import subprocess
 import sys
+import tempfile
+import uuid
+import zipfile
 from pathlib import Path
 
 import pytest
@@ -162,6 +165,26 @@ def test_install_rejects_corrupt_iflapp(tmp_path: Path):
     assert result.returncode == 1
     assert "ERROR:" in result.stdout
     assert ".iflapp" in result.stdout
+
+
+def test_install_rejects_zip_slip_before_writing_outside(tmp_path: Path):
+    """Regresión: un ZIP de actualización con ``../`` escribía fuera del destino."""
+    project = _project(tmp_path)
+    escaped_name = f"pm_template_zip_slip_{uuid.uuid4().hex}.txt"
+    escaped = Path(tempfile.gettempdir()) / escaped_name
+    package = tmp_path / "malicious.zip"
+    with zipfile.ZipFile(package, "w") as archive:
+        archive.writestr(f"../{escaped_name}", "fuera\n")
+        archive.writestr("main.py", "nuevo\n")
+    target = tmp_path / "installed"
+    try:
+        result = _run(project, "--install", str(package), "--target", str(target))
+        assert result.returncode == 1
+        assert "ERROR:" in result.stdout
+        assert not escaped.exists()
+        assert not (target / "main.py").exists()
+    finally:
+        escaped.unlink(missing_ok=True)
 
 
 def test_template_rollback_never_touches_files_outside_the_target(tmp_path: Path):

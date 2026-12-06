@@ -10,6 +10,7 @@ import os
 import argparse
 import hashlib
 import json
+import stat
 import tempfile
 import time
 import shutil
@@ -268,6 +269,28 @@ def _inside(base, relative):
     return destination
 
 
+def _extract_zip(archive_path, destination):
+    """Extrae un ZIP validando cada entrada antes de escribir."""
+    with zipfile.ZipFile(archive_path, "r") as archive:
+        planned = []
+        for info in archive.infolist():
+            if stat.S_ISLNK((info.external_attr >> 16) & 0o170000):
+                raise OSError("enlace no permitido en el ZIP: %s" % info.filename)
+            target = _inside(destination, info.filename)
+            if target is None:
+                raise OSError("ruta no segura en el ZIP: %s" % info.filename)
+            planned.append((info, target))
+        for info, target in planned:
+            if info.is_dir() or info.filename.endswith("/") or info.filename.endswith(chr(92)):
+                os.makedirs(target, exist_ok=True)
+                continue
+            folder = os.path.dirname(target)
+            if folder:
+                os.makedirs(folder, exist_ok=True)
+            with archive.open(info, "r") as source, open(target, "wb") as output:
+                output.write(source.read())
+
+
 def _sha256(path):
     digest = hashlib.sha256()
     with open(path, "rb") as handle:
@@ -442,8 +465,10 @@ def install_archive(archive_path, target=".", app_name=None, status=None, passwo
                 return False, f"el paquete .iflapp no se pudo extraer: {exc}"
         elif zipfile.is_zipfile(archive_path):
             if status: status("Descomprimiendo actualización...")
-            with zipfile.ZipFile(archive_path, "r") as z:
-                z.extractall(ext_dir)
+            try:
+                _extract_zip(archive_path, ext_dir)
+            except (OSError, zipfile.BadZipFile, RuntimeError) as exc:
+                return False, f"el paquete .zip no se pudo extraer: {exc}"
         else:
             return False, "el paquete no es un .iflapp ni un .zip válido"
 

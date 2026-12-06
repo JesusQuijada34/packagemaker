@@ -209,17 +209,32 @@ def _extract_zip(data, dest):
     with tempfile.NamedTemporaryFile(suffix=".zip", delete=False) as tmp:
         tmp.write(data)
         zip_path = tmp.name
+    files = []
     try:
         with zipfile.ZipFile(zip_path) as archive:
-            archive.extractall(dest)
-    except (zipfile.BadZipFile, OSError, ValueError) as exc:
+            for info in archive.infolist():
+                if stat.S_ISLNK((info.external_attr >> 16) & 0o170000):
+                    raise SystemExit("Enlaces no permitidos en el paquete: " + info.filename)
+                target = _safe(dest, info.filename)
+                if target == dest:
+                    continue
+                if info.is_dir() or info.filename.endswith("/") or info.filename.endswith(chr(92)):
+                    os.makedirs(target, exist_ok=True)
+                    continue
+                os.makedirs(os.path.dirname(target) or dest, exist_ok=True)
+                with archive.open(info, "r") as source, open(target, "wb") as output:
+                    output.write(source.read())
+                files.append(target)
+    except SystemExit:
+        raise
+    except (zipfile.BadZipFile, OSError, RuntimeError, ValueError) as exc:
         raise SystemExit("Contenido ZIP corrupto: %s." % exc)
     finally:
         try:
             os.unlink(zip_path)
         except OSError:
             pass
-    return [], {"app": "", "name": ""}
+    return files, {"app": "", "name": ""}
 
 
 def _launch(dest, header):

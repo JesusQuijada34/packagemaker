@@ -242,6 +242,13 @@ Repo: `https://github.com/JesusQuijada34/packagemaker.git`, rama de trabajo `mai
 - `create_project_from_templates` valida `templates_available()` **antes** de
   crear la carpeta: sin plantillas (p. ej. bundle sin `src/templates`) lanza
   `FileNotFoundError` en vez de dejar un proyecto vacío.
+- **Extracción de archivos recibidos** (R-8b4f2d61): ningún ZIP descargado o
+  adjunto puede extraerse con `extractall`. Usa `lib/safe_zip.safe_extract_zip`
+  cuando el módulo pueda importar `lib`; el stub del dropper y la plantilla
+  `project/updater.py.template` son autocontenidos y llevan su propia validación
+  (`_safe`/`_inside`, rechazo de enlaces simbólicos). `tests/test_safe_zip.py`,
+  `tests/test_iflapp_dropper_sandbox.py` y `tests/test_template_updater_iflapp.py`
+  cubren el traversal.
 - **Doble clic de la titlebar** (Q-038 B, R-6c2e4d91):
   `WindowManagerBridge.schedule_maximize()` difiere el maximizado
   `DOUBLE_CLICK_MAXIMIZE_DELAY_MS` (300 ms) y `ImmersiveTitleBar.enter()` lo

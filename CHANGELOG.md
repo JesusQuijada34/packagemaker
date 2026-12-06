@@ -1,3 +1,32 @@
+## 2026-12-06 — El ZIP histórico no puede escribir fuera del destino (ciclo 169)
+
+Corrección de seguridad **R-8b4f2d61** (issue **#121**), hallada en auditoría
+interna sin reporte externo. No cambia el comportamiento del motor, el formato
+`.iflapp` ni el método de compilación: un ZIP legítimo se extrae igual que antes.
+
+- **Causa.** Quedaban dos extracciones con `extractall` sin validar nombres: el
+  stub autocontenido de `lib/blindcubeEngine/dropper.py` (payload ZIP histórico
+  de los `.run`) y `install_archive()` de
+  `src/templates/project/updater.py.template` (ZIP de actualización de los
+  proyectos generados). Una entrada `../victima.txt` o una ruta absoluta
+  escribía fuera del directorio temporal.
+- **Solución.** El dropper valida cada entrada con el `_safe()` que ya usaba el
+  TAR, rechaza enlaces simbólicos y escribe archivo a archivo. La plantilla gana
+  `_extract_zip()`, que resuelve cada ruta con `_inside()` (realpath +
+  `commonpath`), rechaza enlaces y devuelve `ERROR` antes de escribir. El resto
+  de extracciones ya usaban `lib/safe_zip.safe_extract_zip`.
+- **Pruebas.** `test_legacy_zip_payload_cannot_escape_the_work_directory` y
+  `test_install_rejects_zip_slip_before_writing_outside` fallan con el código
+  anterior y pasan con el arreglo; `test_dropper_runs_legacy_zip_payload`
+  confirma que el ZIP histórico legítimo sigue funcionando.
+- **Archivos.** `lib/blindcubeEngine/dropper.py`,
+  `src/templates/project/updater.py.template`,
+  `tests/test_iflapp_dropper_sandbox.py`,
+  `tests/test_template_updater_iflapp.py`, `AGENTS.md` y `CHANGELOG.md`.
+- **Verificación.** Suite completa: **2083 pasan, 2 omitidas, 64 subtests**;
+  `pyflakes` y `py_compile` limpios.
+- **Reportado por.** Auditoría interna (sin reporte de usuario).
+
 ## 2026-12-06 — La reversión de actualizaciones no sale del destino (ciclo 168)
 
 Corrección de seguridad **R-4c9e2a71** (issue **#120**), hallada en auditoría
