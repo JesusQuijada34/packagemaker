@@ -3155,3 +3155,39 @@ pasan con el arreglo.
 `py_compile` limpios. Issue #128 cerrado. No se prepara release: siguen abiertos
 los bugs bloqueados por evidencia (#86, #87, #88) y los cambios de engine
 aprobados.
+
+## Ciclo 177 — El diálogo de creación acepta el payload del CLI (2026-12-06)
+
+**Triaje.** El único reporte nuevo es el issue #129 (R-7f2c4a91, prioridad
+media, auditoría interna): el flujo GUI de `create` recibía el diccionario del
+CLI y lo trataba como ruta. Los bugs #86 y #87 siguen bloqueados por evidencia
+de Windows; #88 espera confirmar la congelación de AIDE. Los cambios de engine
+aprobados (#93–#104) siguen pendientes y no se tocan en un ciclo de corrección.
+
+**Diagnóstico.** `_handle_gui_actions()` llama a `showCreateProjectDialog(data)`
+con el `dict` que construye `CLIHandler.get_action()`. El método hacía
+`os.path.basename(projectPath)` y, con un diccionario, lanzaba `TypeError`; el
+diálogo mostraba un error y no creaba nada. Además, el formulario no leía
+`--name`, `--version`, `--author`, `--publisher`, `--description` ni
+`--platform`, y `_ejecutarCreacionProyecto()` escribía `Knosthalij` tanto en la
+carpeta canónica como en `details.xml` aunque se pidiera Linux o Multi.
+
+**Cambio.** Nuevo `_create_project_dialog_defaults()` que acepta la ruta
+histórica o el payload del CLI y devuelve los valores iniciales del formulario.
+El diálogo prerrellena nombre, versión, autor, publisher, descripción y
+plataforma; la ruta simple conserva el nombre de la carpeta y `Knosthalij`.
+`_ejecutarCreacionProyecto()` acepta `platform` y `shortname`, usa el
+`shortname` como identificador de la aplicación y normaliza la plataforma con
+`ProjectNameFormatter.normalize_platform()`. Un valor desconocido se rechaza con
+el mensaje de validación antes de crear ninguna carpeta.
+
+**Pruebas.** `tests/test_create_dialog_cli_payload.py` (5 casos; los 5 fallan
+con el código anterior): payload del CLI y ruta simple, prerrelleno real del
+diálogo sin `TypeError`, creación con `--platform linux` y `--shortname
+mi-app` (carpeta `Acme.mi-app.v1.0.0-…-Danenone` y `<platform>Danenone</platform>`)
+y rechazo de `StoneCube` sin escribir nada.
+
+**Cierre.** Suite completa (2120 pasan, 1 omitida, 73 subtests), `pyflakes` y
+`py_compile` limpios. Issue #129 cerrado. No se prepara release: siguen abiertos
+los bugs bloqueados por evidencia (#86, #87, #88) y los cambios de engine
+aprobados.

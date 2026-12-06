@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-06 (ciclo 176).
-Último commit procesado: `ee9d041` (HEAD de `main` al iniciar el ciclo).
+Última revisión: 2026-12-06 (ciclo 177).
+Último commit procesado: `a841ff4` (HEAD de `main` al iniciar el ciclo).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
 irreversibles fuera de `main` que necesitan la respuesta del propietario. Los
@@ -14,10 +14,16 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
 
 ## Pendientes
 
-Ninguno. El ciclo 176 no propone cambios de engine ni acciones irreversibles
+Ninguno. El ciclo 177 no propone cambios de engine ni acciones irreversibles
 fuera de `main`.
 
 ## Historial
+
+- **Ciclo 177 (2026-12-06).** Sin preguntas nuevas. La corrección R-7f2c4a91
+  (payload del CLI en el diálogo de creación, issue #129) es un bug normal:
+  normaliza la entrada del diálogo y deja de forzar `Knosthalij`, pero no cambia
+  el formato `.iflapp`, la ley de nombres ni el método de compilación. No
+  requiere confirmación.
 
 - **Ciclo 176 (2026-12-06).** Sin preguntas nuevas. La corrección R-3b7d1f9a
   (alias históricos de plataforma en el build, issue #128) es un bug normal:

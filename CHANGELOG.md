@@ -1,3 +1,39 @@
+## 2026-12-06 — El diálogo de creación acepta el payload del CLI (ciclo 177)
+
+Corrección **R-7f2c4a91** (issue **#129**), hallada en auditoría interna sin
+reporte externo. No cambia el motor, el formato `.iflapp`, la ley de nombres ni
+el método de compilación: la ruta simple del diálogo conserva su comportamiento
+anterior y el proyecto creado sigue saliendo de `ProjectNameFormatter`.
+
+- **Causa.** `_handle_gui_actions()` entrega a `showCreateProjectDialog()` el
+  diccionario de datos del CLI, pero el método esperaba una ruta y llamaba a
+  `os.path.basename(projectPath)`. Con un `dict` eso lanzaba `TypeError`, el
+  diálogo mostraba un error y no creaba el proyecto. Además, el formulario
+  ignoraba `--name`, `--version`, `--author`, `--publisher`, `--description` y
+  `--platform`, y `_ejecutarCreacionProyecto()` forzaba siempre `Knosthalij` en
+  la carpeta canónica y en `details.xml`, aunque el CLI pidiera `linux` o `all`.
+- **Solución.** `_create_project_dialog_defaults()` normaliza la ruta histórica
+  o el payload del CLI y prerrellena nombre, versión, autor, publisher,
+  descripción y plataforma; la ruta simple mantiene el nombre de la carpeta y
+  `Knosthalij`. `_ejecutarCreacionProyecto()` acepta `platform` y `shortname`,
+  usa el `shortname` del CLI como identificador de la aplicación y normaliza la
+  plataforma con `ProjectNameFormatter.normalize_platform()` para el nombre de
+  carpeta, `details.xml` y las plantillas. Una plataforma desconocida se rechaza
+  con el mensaje de validación y no deja una carpeta a medias.
+- **Pruebas.** `tests/test_create_dialog_cli_payload.py` (5 casos; los 5 fallan
+  con el código anterior): normalización del payload y de la ruta simple,
+  prerrelleno real del diálogo sin `TypeError`, creación con `--platform linux`
+  y `--shortname mi-app` (carpeta `Acme.mi-app.v1.0.0-…-Danenone` y
+  `<platform>Danenone</platform>` en `details.xml`) y rechazo de `StoneCube`
+  sin escribir nada.
+- **Archivos.** `packagemaker.py`,
+  `tests/test_create_dialog_cli_payload.py`, `CHANGELOG.md`, `bugs.md`,
+  `CONFIRM.MD`, `docs/bugs_en_observacion.md` y
+  `docs/archive/ciclos_mantenimiento.md`.
+- **Verificación.** Suite completa: **2120 pasan, 1 omitida, 73 subtests**;
+  `pyflakes` y `py_compile` limpios.
+- **Reportado por.** Auditoría interna (sin reporte de usuario), issue #129.
+
 ## 2026-12-06 — La compilación acepta los alias históricos de plataforma (ciclo 176)
 
 Corrección **R-3b7d1f9a** (issue **#128**), hallada en auditoría interna sin

@@ -795,6 +795,44 @@ def get_app_version():
             print(f"Error reading details.xml: {e}")
     return "Not available"  # Fallback por defecto
 
+
+def _create_project_dialog_defaults(project_source):
+    """Valores iniciales del diálogo de creación.
+
+    Acepta la ruta histórica o el diccionario que entrega el CLI. La ruta
+    simple conserva el comportamiento anterior; el diccionario prerrellena los
+    campos y evita que ``os.path.basename()`` reciba un ``dict``.
+    """
+    if isinstance(project_source, dict):
+        payload = dict(project_source)
+    else:
+        payload = {"path": project_source}
+
+    base_path = payload.get("path") or BASE_DIR
+    name = str(payload.get("name") or "").strip()
+    if not name:
+        name = os.path.basename(str(base_path).rstrip("/\\")) or str(base_path)
+
+    platform = payload.get("platform") or "Knosthalij"
+    try:
+        from lib.projectNameFormatter import ProjectNameFormatter
+
+        platform = ProjectNameFormatter.normalize_platform(platform)
+    except ValueError:
+        platform = str(platform)
+
+    return {
+        "path": base_path,
+        "name": name,
+        "shortname": str(payload.get("shortname") or "").strip(),
+        "version": str(payload.get("version") or "1.0"),
+        "author": str(payload.get("author") or "").strip(),
+        "publisher": str(payload.get("publisher") or "").strip(),
+        "description": str(payload.get("description") or ""),
+        "platform": platform,
+    }
+
+
 class PackageTodoGUI(QMainWindow):
     # La vigilancia de parches corre en un hilo daemon; la señal cruza el
     # resultado al hilo de la interfaz por conexión en cola (Q-013, etapa 1).
@@ -4233,6 +4271,7 @@ class PackageTodoGUI(QMainWindow):
     def showCreateProjectDialog(self, projectPath):
         """Muestra ventana completa para crear un proyecto"""
         try:
+            defaults = _create_project_dialog_defaults(projectPath)
             # Crear diálogo personalizado con QDialog
             dialogoCrearProyecto = QDialog(self)
             dialogoCrearProyecto.setWindowTitle(tr("dialog.create_project_title"))
@@ -4268,7 +4307,7 @@ class PackageTodoGUI(QMainWindow):
             lblTitulo.setAlignment(Qt.AlignmentFlag.AlignCenter)
             contentLayout.addWidget(lblTitulo)
 
-            lblRuta = QLabel(tr("dialog.location").format(path=projectPath))
+            lblRuta = QLabel(tr("dialog.location").format(path=defaults["path"]))
             set_qss(lblRuta, 'packagemaker_091', append=False)
             lblRuta.setWordWrap(True)
             contentLayout.addWidget(lblRuta)
@@ -4282,8 +4321,7 @@ class PackageTodoGUI(QMainWindow):
             set_qss(lblNombre, 'packagemaker_092', append=False)
             formLayout.addWidget(lblNombre)
 
-            txtNombreProyecto = QLineEdit()
-            txtNombreProyecto.setText(os.path.basename(projectPath))
+            txtNombreProyecto = QLineEdit(defaults["name"])
             set_qss(txtNombreProyecto, 'packagemaker_093', append=False)
             formLayout.addWidget(txtNombreProyecto)
 
@@ -4292,7 +4330,7 @@ class PackageTodoGUI(QMainWindow):
             set_qss(lblVersion, 'packagemaker_094', append=False)
             formLayout.addWidget(lblVersion)
 
-            txtVersion = QLineEdit("1.0")
+            txtVersion = QLineEdit(defaults["version"])
             set_qss(txtVersion, 'packagemaker_095', append=False)
             formLayout.addWidget(txtVersion)
 
@@ -4302,7 +4340,10 @@ class PackageTodoGUI(QMainWindow):
             formLayout.addWidget(lblAutor)
 
             from lib import github_identity
-            txtAutor = QLineEdit(github_identity.load_profile().login or "")
+            autor = defaults["author"]
+            if not autor or autor.lower() == "unknown":
+                autor = github_identity.load_profile().login or ""
+            txtAutor = QLineEdit(autor)
             txtAutor.setReadOnly(True)
             txtAutor.setEnabled(False)
             txtAutor.setPlaceholderText(tr("dialog.author_placeholder"))
@@ -4314,7 +4355,7 @@ class PackageTodoGUI(QMainWindow):
             set_qss(lblPublisher, 'packagemaker_098', append=False)
             formLayout.addWidget(lblPublisher)
 
-            txtPublisher = QLineEdit()
+            txtPublisher = QLineEdit(defaults["publisher"])
             txtPublisher.setPlaceholderText(tr("dialog.company_placeholder"))
             set_qss(txtPublisher, 'packagemaker_099', append=False)
             formLayout.addWidget(txtPublisher)
@@ -4325,6 +4366,7 @@ class PackageTodoGUI(QMainWindow):
             formLayout.addWidget(lblDescripcion)
 
             txtDescripcion = QTextEdit()
+            txtDescripcion.setPlainText(defaults["description"])
             txtDescripcion.setPlaceholderText(tr("dialog.description_placeholder"))
             txtDescripcion.setMaximumHeight(100)
             set_qss(txtDescripcion, 'packagemaker_101', append=False)
@@ -4366,13 +4408,15 @@ class PackageTodoGUI(QMainWindow):
             # Conectar botones
             btnCancelar.clicked.connect(dialogoCrearProyecto.close)
             btnCrear.clicked.connect(lambda: self._ejecutarCreacionProyecto(
-                projectPath,
+                defaults["path"],
                 txtNombreProyecto.text(),
                 txtVersion.text(),
                 txtAutor.text(),
                 txtPublisher.text(),
                 txtDescripcion.toPlainText(),
-                dialogoCrearProyecto
+                dialogoCrearProyecto,
+                platform=defaults["platform"],
+                shortname=defaults["shortname"],
             ))
 
             dialogoCrearProyecto.exec()
@@ -4381,7 +4425,7 @@ class PackageTodoGUI(QMainWindow):
             print(f"Error showing create-project dialog: {e}")
             LeviathanDialog.launch(self, tr("common.error"), tr("manager.error_status").format(error=e), mode="error")
 
-    def _ejecutarCreacionProyecto(self, rutaBase, nombreProyecto, version, autor, publisher, descripcion, dialogo):
+    def _ejecutarCreacionProyecto(self, rutaBase, nombreProyecto, version, autor, publisher, descripcion, dialogo, platform=None, shortname=None):
         """Ejecuta la creación del proyecto"""
         try:
             # Validar nombre
@@ -4391,7 +4435,7 @@ class PackageTodoGUI(QMainWindow):
 
             from lib.makeselfEngine.template_engine import create_project_from_templates
 
-            app_id = nombreProyecto.strip().lower().replace(" ", "-")
+            app_id = (shortname or nombreProyecto).strip().lower().replace(" ", "-")
 
             # El nombre de la carpeta debe ser el canónico (con versión y
             # plataforma), no ``publisher.app`` a secas.
@@ -4408,9 +4452,12 @@ class PackageTodoGUI(QMainWindow):
                     publisher or autor or "influent"
                 )
                 app_id = ProjectNameFormatter.normalize_app_id(app_id)
+                platform_value = ProjectNameFormatter.normalize_platform(
+                    platform or "Knosthalij"
+                )
                 timestamp = ProjectNameFormatter.get_timestamp()
                 folder_name = ProjectNameFormatter.format_project_folder(
-                    pub, app_id, version_base, "Knosthalij", timestamp
+                    pub, app_id, version_base, platform_value, timestamp
                 )
             except ValueError as exc:
                 LeviathanDialog.launch(self, tr("common.error"), str(exc), mode="error")
@@ -4436,7 +4483,7 @@ class PackageTodoGUI(QMainWindow):
                 app_id,
                 nombreProyecto.strip(),
                 autor or "Unknown",
-                "Knosthalij",
+                platform_value,
                 version_base=version_base,
                 description=descripcion or "Proyecto creado con Influent Package Maker",
                 timestamp=timestamp,
