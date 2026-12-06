@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-06 (ciclo 177).
-Último commit procesado: `a841ff4` (HEAD de `main` al iniciar el ciclo).
+Última revisión: 2026-12-06 (ciclo 178).
+Último commit procesado: `e0afd3e` (HEAD de `main` al iniciar el ciclo).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
 irreversibles fuera de `main` que necesitan la respuesta del propietario. Los
@@ -14,10 +14,33 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
 
 ## Pendientes
 
-Ninguno. El ciclo 177 no propone cambios de engine ni acciones irreversibles
-fuera de `main`.
+### Q-046 — Actualizaciones automáticas con reinicio solicitado
+- **Tipo:** cambio de engine
+- **Fecha:** 2026-12-06
+- **Qué se propone:** el issue #136 pide, además del arreglo visual ya
+  publicado, que la aplicación se actualice sola y que pida reiniciar y se
+  reinicie. Hoy `patch_watch` sólo detecta el parche y «Actualizar ahora» exige
+  pulsar el botón y confirmar; `self_update.apply()` + `spawn_restart()` ya
+  existen (R-5b7c2e19).
+- **Archivos/componentes afectados:** `lib/patch_watch.py`,
+  `lib/self_update.py`, `lib/update_supervisor.py`, `packagemaker.py`.
+- **Riesgo y efectos secundarios:** aplicar commits de `main` sin confirmación
+  ejecuta código remoto de forma automática; un reinicio inesperado puede
+  interrumpir una compilación o perder trabajo sin guardar. Requiere decidir
+  si la descarga y el reinicio son silenciosos o con aviso, y cómo se comporta
+  en modo de red «uso medido».
+- **Respuesta:** `[ ] SÍ`  `[ ] NO`  `[ ] AUTO (owner-proxy)`
+- **Justificación de la autoaprobación:** no aplica: toca ejecución de código
+  remoto y reinicio del proceso, así que no cumple las restricciones duras de
+  la sección 21 y queda para el propietario.
 
 ## Historial
+
+- **Ciclo 178 (2026-12-06).** Sin autoaprobaciones. R-4c8d2f61 (issue #136),
+  R-7a1e5c93 (issue #135) y R-2f9b6d47 (issue #132) son bugs normales de UI y
+  de diagnóstico: no cambian el motor, el formato `.iflapp`, la ley de nombres
+  ni el método de compilación. La petición de actualización automática del
+  issue #136 queda como Q-046.
 
 - **Ciclo 177 (2026-12-06).** Sin preguntas nuevas. La corrección R-7f2c4a91
   (payload del CLI en el diálogo de creación, issue #129) es un bug normal:

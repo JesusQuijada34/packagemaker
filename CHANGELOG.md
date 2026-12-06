@@ -40,8 +40,11 @@ No cambian el motor, el formato `.iflapp` ni la ley de nombres.
   `tests/test_notification_icons.py`, `tests/test_notification_card_redesign.py`,
   `tests/test_activity_bar_and_subtitle.py`, `tests/test_live_mode.py`,
   `tests/test_project_details_build_lock.py`,
-  `tests/test_build_sandbox_network.py`, `CHANGELOG.md`,
-  `docs/bugs_en_observacion.md`.
+  `tests/test_build_sandbox_network.py`, `CHANGELOG.md`, `CONFIRM.MD`,
+  `docs/bugs_en_observacion.md`. La petición de actualización automática con
+  reinicio del issue #136 queda como **Q-046** en `CONFIRM.MD`: aplicar código
+  remoto y reiniciar sin confirmación es un cambio de comportamiento y no se
+  autoaprueba.
 - **Verificación.** Suite completa: **2138 pasan, 1 omitida, 73 subtests**;
   `pyflakes` y `py_compile` limpios.
 - **Reportado por.** `JesusQuijada34`, issues #136, #135 y #132.
