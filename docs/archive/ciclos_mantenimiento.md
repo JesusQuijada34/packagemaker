@@ -3121,3 +3121,37 @@ mayúscula. Los dos fallan con el código anterior.
 `py_compile` limpios. Issue #127 cerrado. No se prepara release: siguen abiertos
 los bugs bloqueados por evidencia (#86, #87, #88) y los cambios de engine
 aprobados.
+
+## Ciclo 176 — La compilación acepta los alias históricos de plataforma (2026-12-06)
+
+**Triaje.** No hay reportes nuevos ni pull requests. Los tres bugs abiertos
+siguen bloqueados por evidencia del equipo del reporte (#86 y #87 necesitan una
+grabación en Windows; #88 espera confirmar si la congelación de AIDE persiste).
+Los cambios de engine aprobados (#93–#104) son de alcance grande, así que el
+ciclo corrige un fallo reproducible de compatibilidad en el build.
+
+**Diagnóstico.** La ley de nombres sólo admite `Danenone`, `Knosthalij` y
+`AlphaCube`, pero los proyectos creados por versiones anteriores pueden
+declarar `Windows`, `Linux` o `Multi` en `details.xml`.
+`FlangCompiler.parse_details_xml()` guardaba el valor crudo en `platform_type`
+y `should_compile_for_platform()` lo comparaba con las tres formas canónicas.
+Cualquier alias devolvía `False` para todas las plataformas, así que el build
+abortaba con el error de plataforma y no generaba el paquete. La reproducción
+con un `details.xml` que declara `Windows` confirmó que ni `Windows` ni `Linux`
+pasaban la puerta.
+
+**Cambio.** `parse_details_xml()` normaliza la plataforma con
+`ProjectNameFormatter.normalize_platform()`, la misma autoridad que usan la
+creación de proyectos, la CLI y el localizador. Un valor desconocido se
+conserva tal cual para que el error del build muestre exactamente lo declarado.
+
+**Pruebas.** `tests/test_build_platform_aliases.py` cubre `Windows`, `Linux`,
+`Multi`, `windows` y `all`; comprueba que `platform_type` queda canónico, que
+el proyecto pasa la puerta de plataforma y que `StoneCube` se conserva para el
+mensaje de error. Los nueve subtests de alias fallan con el código anterior y
+pasan con el arreglo.
+
+**Cierre.** Suite completa (2115 pasan, 1 omitida, 73 subtests), `pyflakes` y
+`py_compile` limpios. Issue #128 cerrado. No se prepara release: siguen abiertos
+los bugs bloqueados por evidencia (#86, #87, #88) y los cambios de engine
+aprobados.

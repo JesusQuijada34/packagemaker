@@ -291,7 +291,15 @@ class FlangCompiler:
                 self.metadata = apply_signer(self.metadata)
             except Exception:
                 pass
-            self.platform_type = self.metadata['platform']
+            raw_platform = self.metadata['platform']
+            try:
+                self.platform_type = ProjectNameFormatter.normalize_platform(
+                    raw_platform
+                )
+            except ValueError:
+                # Un valor desconocido se conserva para que el error del build
+                # muestre exactamente lo que declara el proyecto.
+                self.platform_type = raw_platform
             self.log(f"[INFO] Metadatos cargados: {self.metadata}")
             return True
         except Exception as e:

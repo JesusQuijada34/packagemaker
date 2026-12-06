@@ -1,3 +1,33 @@
+## 2026-12-06 — La compilación acepta los alias históricos de plataforma (ciclo 176)
+
+Corrección **R-3b7d1f9a** (issue **#128**), hallada en auditoría interna sin
+reporte externo. No cambia el formato del paquete ni la ley de nombres: un
+proyecto con plataforma canónica compila igual y los alias pasan a normalizarse
+como ya hacía el resto de la aplicación.
+
+- **Causa.** La ley de nombres sólo admite `Danenone`, `Knosthalij` y
+  `AlphaCube`, pero los proyectos creados por versiones anteriores pueden
+  declarar `Windows`, `Linux` o `Multi` en `details.xml`.
+  `FlangCompiler.parse_details_xml()` guardaba el valor crudo en
+  `platform_type` y `should_compile_for_platform()` lo comparaba con las tres
+  formas canónicas. Cualquier alias devolvía `False` para todas las
+  plataformas, así que el build abortaba con el error de plataforma y no
+  generaba el paquete.
+- **Solución.** `parse_details_xml()` normaliza la plataforma con
+  `ProjectNameFormatter.normalize_platform()`. Un valor desconocido se conserva
+  tal cual para que el error del build muestre exactamente lo declarado.
+- **Pruebas.** `tests/test_build_platform_aliases.py` cubre `Windows`, `Linux`,
+  `Multi`, `windows` y `all`; comprueba que `platform_type` queda canónico, que
+  el proyecto pasa la puerta de plataforma y que `StoneCube` se conserva para el
+  mensaje de error. Los nueve subtests de alias fallan con el código anterior.
+- **Archivos.** `lib/blindcubeEngine/BuildThread.py`,
+  `tests/test_build_platform_aliases.py`, `CHANGELOG.md`, `bugs.md`,
+  `CONFIRM.MD`, `docs/bugs_en_observacion.md` y
+  `docs/archive/ciclos_mantenimiento.md`.
+- **Verificación.** Suite completa: **2115 pasan, 1 omitida, 73 subtests**;
+  `pyflakes` y `py_compile` limpios.
+- **Reportado por.** Auditoría interna (sin reporte de usuario).
+
 ## 2026-12-06 — La página Crear conserva la capitalización del publisher (ciclo 175)
 
 Corrección **R-c10d7dbd** (issue **#127**), hallada en auditoría interna sin
