@@ -84,7 +84,7 @@ def test_reapplying_the_same_bar_theme_does_not_repolish(window, _qt_app):
     aunque fueran idénticas, así que la segunda pasada del tema re-pulía el
     árbol de cada barra sin cambiar un píxel (R-6d1e4a83).
     """
-    from PyQt6.QtCore import QEvent, QObject
+    from PyQt6.QtCore import QCoreApplication, QEvent, QObject
 
     class StyleCounter(QObject):
         def __init__(self):
@@ -102,6 +102,11 @@ def test_reapplying_the_same_bar_theme_does_not_repolish(window, _qt_app):
     _qt_app.processEvents()
 
     pab.apply_action_bar_theme(True, "#0078D4")
+    _qt_app.processEvents()
+    # El primer cambio de hoja encola StyleChange; en una suite cargada puede
+    # entregarse después de instalar los contadores y contarse como si lo
+    # hubiera provocado la segunda pasada.
+    QCoreApplication.sendPostedEvents(None, QEvent.Type.StyleChange)
     _qt_app.processEvents()
 
     bar_counter = StyleCounter()

@@ -1,3 +1,41 @@
+## 2026-12-06 — La reversión de actualizaciones no sale del destino (ciclo 168)
+
+Corrección de seguridad **R-4c9e2a71** (issue **#120**), hallada en auditoría
+interna sin reporte externo. No cambia el comportamiento del motor, el formato
+`.iflapp` ni el método de compilación: un manifiesto válido se revierte igual
+que antes.
+
+- **Causa.** `update_supervisor.rollback()` y `_rollback_tree()` de la plantilla
+  de proyecto tomaban la ruta `path` del `manifest.json` y la unían al destino
+  sin normalizarla. Un respaldo manipulado con `"path": "../victima.txt"` (o una
+  ruta absoluta) borraba o sobrescribía archivos fuera de la carpeta de la
+  aplicación. `apply_tree()` tampoco comprobaba que el destino siguiera dentro
+  del árbol si un subdirectorio era un enlace simbólico.
+- **Solución.** `_safe_relative()` rechaza rutas absolutas, unidades de Windows
+  y componentes `..`; `_inside()` resuelve la ruta y exige que quede dentro de
+  la base. `rollback()` marca la reversión como incompleta (`False`) cuando el
+  manifiesto trae una entrada insegura y no toca nada fuera del destino.
+  `apply_tree()` aborta y revierte antes de copiar o borrar una ruta insegura.
+  La misma validación se aplicó a la copia autocontenida de
+  `src/templates/project/updater.py.template`.
+- **Pruebas.** `tests/test_update_supervisor.py` cubre `..`, rutas absolutas y
+  un enlace simbólico que apunta fuera; `tests/test_template_updater_iflapp.py`
+  repite el caso en el updater que se copia a los proyectos. Cuatro pruebas
+  nuevas que fallan con el código anterior.
+- **Estabilidad de la suite.** Dos pruebas dependían de estado global de otras
+  pruebas y fallaban de forma intermitente: `test_action_bar_theme` contaba un
+  `StyleChange` encolado por la primera pasada del tema y
+  `test_pushbox_notifications` encontraba el gestor global de notificaciones
+  lleno (devolvía `None`). Ahora la primera drena los eventos encolados y la
+  segunda reinicia el gestor por prueba.
+- **Archivos.** `lib/update_supervisor.py`,
+  `src/templates/project/updater.py.template`, `tests/test_update_supervisor.py`,
+  `tests/test_template_updater_iflapp.py`, `tests/test_action_bar_theme.py`,
+  `tests/test_pushbox_notifications.py` y `CHANGELOG.md`.
+- **Verificación.** Suite completa: **2081 pasan, 1 omitida, 64 subtests**;
+  `pyflakes` y `py_compile` limpios.
+- **Reportado por.** Auditoría interna (sin reporte de usuario).
+
 ## 2026-12-06 — Supervisión de reinicio y actualización por diferencias (ciclo 167)
 
 Mejora normal del issue **#91** (R-5b7c2e19, punto 3 del reporte #83). No cambia

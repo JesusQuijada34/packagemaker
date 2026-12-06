@@ -242,6 +242,32 @@ def _skipped(relative):
     return name.endswith((".pyc", ".pyo")) or ".old." in name
 
 
+def _safe_relative(relative):
+    """Normaliza una ruta relativa del manifiesto y rechaza escapes."""
+    text = str(relative or "").replace("\\", "/")
+    if not text or text.startswith("/") or (len(text) > 1 and text[1] == ":"):
+        return None
+    parts = [part for part in text.split("/") if part not in ("", ".")]
+    if not parts or ".." in parts:
+        return None
+    return "/".join(parts)
+
+
+def _inside(base, relative):
+    """Ruta absoluta dentro de ``base``, o ``None`` si se sale del árbol."""
+    safe = _safe_relative(relative)
+    if safe is None:
+        return None
+    root = os.path.realpath(base)
+    destination = os.path.realpath(os.path.join(root, safe.replace("/", os.sep)))
+    try:
+        if os.path.commonpath([root, destination]) != root:
+            return None
+    except ValueError:
+        return None
+    return destination
+
+
 def _sha256(path):
     digest = hashlib.sha256()
     with open(path, "rb") as handle:
@@ -275,10 +301,17 @@ def _rollback_tree(backup, target):
         return False
     ok = True
     for change in reversed(manifest.get("changes") or []):
-        relative = str(change.get("path") or "")
-        if not relative or _skipped(relative):
+        relative = _safe_relative(change.get("path"))
+        if relative is None:
+            # Un manifiesto manipulado no puede tocar nada fuera del destino.
+            ok = False
             continue
-        destination = os.path.join(target, relative)
+        if _skipped(relative):
+            continue
+        destination = _inside(target, relative)
+        if destination is None:
+            ok = False
+            continue
         if change.get("kind") == "added":
             try:
                 if os.path.exists(destination):
@@ -286,8 +319,8 @@ def _rollback_tree(backup, target):
             except OSError:
                 ok = False
             continue
-        origin = os.path.join(backup, relative)
-        if not os.path.exists(origin):
+        origin = _inside(backup, relative)
+        if origin is None or not os.path.exists(origin):
             ok = False
             continue
         try:
@@ -337,11 +370,14 @@ def _apply_tree(source, target, skip=()):
         try:
             os.makedirs(backup, exist_ok=True)
             for relative in changed + removed:
-                destination = os.path.join(backup, relative)
+                destination = _inside(backup, relative)
+                origin = _inside(target, relative)
+                if destination is None or origin is None:
+                    return False, "ruta no segura en la actualización: %s" % relative
                 folder = os.path.dirname(destination)
                 if folder:
                     os.makedirs(folder, exist_ok=True)
-                shutil.copy2(os.path.join(target, relative), destination)
+                shutil.copy2(origin, destination)
             changes = (
                 [{"path": p, "kind": "added"} for p in added]
                 + [{"path": p, "kind": "changed"} for p in changed]
@@ -360,7 +396,9 @@ def _apply_tree(source, target, skip=()):
     copied = []
     try:
         for relative in added + changed:
-            destination = os.path.join(target, relative)
+            destination = _inside(target, relative)
+            if destination is None:
+                raise OSError("ruta no segura en la actualización: %s" % relative)
             folder = os.path.dirname(destination)
             if folder:
                 os.makedirs(folder, exist_ok=True)
@@ -368,7 +406,10 @@ def _apply_tree(source, target, skip=()):
             if relative in added:
                 copied.append(relative)
         for relative in removed:
-            os.remove(os.path.join(target, relative))
+            destination = _inside(target, relative)
+            if destination is None:
+                raise OSError("ruta no segura en la actualización: %s" % relative)
+            os.remove(destination)
     except OSError as exc:
         if backup:
             _rollback_tree(backup, target)

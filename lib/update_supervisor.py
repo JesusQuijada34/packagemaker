@@ -145,6 +145,35 @@ def _skipped(path: os.PathLike | str, preserve: Sequence[str]) -> bool:
     return is_preserved(path, preserve) or _is_excluded(path)
 
 
+def _safe_relative(path: os.PathLike | str) -> Optional[Path]:
+    """Normaliza una ruta relativa y rechaza escapes del árbol."""
+    try:
+        candidate = Path(str(path))
+    except (TypeError, ValueError):
+        return None
+    if candidate.is_absolute() or candidate.drive:
+        return None
+    parts = [part for part in candidate.parts if part not in ("", ".")]
+    if not parts or ".." in parts:
+        return None
+    return Path(*parts)
+
+
+def _inside(base: Path, relative: os.PathLike | str) -> Optional[Path]:
+    """Ruta absoluta dentro de ``base``, o ``None`` si se sale del árbol."""
+    safe = _safe_relative(relative)
+    if safe is None:
+        return None
+    try:
+        root = base.resolve()
+        destination = (root / safe).resolve()
+        if not destination.is_relative_to(root):
+            return None
+    except (OSError, ValueError):
+        return None
+    return destination
+
+
 def _sha256(path: Path) -> str:
     digest = hashlib.sha256()
     with path.open("rb") as handle:
@@ -358,8 +387,14 @@ def apply_tree(
             return ApplyResult(False, detail=f"backup_failed: {exc}")
 
         for relative in changed + removed:
-            origin = dst / relative
-            destination = backup / relative
+            origin = _inside(dst, relative)
+            destination = _inside(backup, relative)
+            if origin is None or destination is None:
+                return ApplyResult(
+                    False,
+                    detail=f"unsafe_path: {relative}",
+                    backup_dir=str(backup),
+                )
             try:
                 destination.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(origin, destination)
@@ -383,22 +418,30 @@ def apply_tree(
             rollback(backup, dst)
         else:
             for relative in added:
+                target_path = _inside(dst, relative)
+                if target_path is None:
+                    continue
                 try:
-                    (dst / relative).unlink()
+                    target_path.unlink()
                 except OSError:
                     pass
         return ApplyResult(False, detail=detail, backup_dir=str(backup or ""))
 
     for relative in added + changed:
-        destination = dst / relative
+        destination = _inside(dst, relative)
+        if destination is None:
+            return _abort(f"unsafe_path: {relative}")
         try:
             destination.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(source_files[relative], destination)
         except OSError as exc:
             return _abort(f"copy_failed: {relative}: {exc}")
     for relative in removed:
+        destination = _inside(dst, relative)
+        if destination is None:
+            return _abort(f"unsafe_path: {relative}")
         try:
-            (dst / relative).unlink()
+            destination.unlink()
         except OSError as exc:
             return _abort(f"remove_failed: {relative}: {exc}")
 
@@ -424,10 +467,17 @@ def rollback(backup_dir: os.PathLike, target: Optional[os.PathLike] = None) -> b
     for change in reversed(manifest.get("changes") or []):
         if not isinstance(change, dict):
             continue
-        relative = str(change.get("path") or "")
-        if not relative or is_preserved(relative):
+        relative = _safe_relative(str(change.get("path") or ""))
+        if relative is None:
+            # Un manifiesto manipulado no puede tocar nada fuera del destino.
+            ok = False
             continue
-        destination = base / relative
+        if is_preserved(relative):
+            continue
+        destination = _inside(base, relative)
+        if destination is None:
+            ok = False
+            continue
         if change.get("kind") == KIND_ADDED:
             try:
                 if destination.exists():
@@ -435,8 +485,8 @@ def rollback(backup_dir: os.PathLike, target: Optional[os.PathLike] = None) -> b
             except OSError:
                 ok = False
             continue
-        origin = backup / relative
-        if not origin.exists():
+        origin = _inside(backup, relative)
+        if origin is None or not origin.exists():
             ok = False
             continue
         try:

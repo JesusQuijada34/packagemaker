@@ -9,6 +9,8 @@ que usa PackageMaker y el updater lo emplea en ``--install``.
 
 from __future__ import annotations
 
+import importlib.util
+import json
 import subprocess
 import sys
 from pathlib import Path
@@ -160,3 +162,31 @@ def test_install_rejects_corrupt_iflapp(tmp_path: Path):
     assert result.returncode == 1
     assert "ERROR:" in result.stdout
     assert ".iflapp" in result.stdout
+
+
+def test_template_rollback_never_touches_files_outside_the_target(tmp_path: Path):
+    project = _project(tmp_path)
+    spec = importlib.util.spec_from_file_location(
+        "pm_template_updater", project / "updater.py"
+    )
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+
+    target = tmp_path / "installed"
+    target.mkdir()
+    victim = tmp_path / "victima.txt"
+    victim.write_text("importante\n", encoding="utf-8")
+    backup = tmp_path / "backup"
+    backup.mkdir()
+    (backup / "manifest.json").write_text(
+        json.dumps(
+            {
+                "target": str(target),
+                "changes": [{"path": "../victima.txt", "kind": "added"}],
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    assert module._rollback_tree(str(backup), str(target)) is False
+    assert victim.read_text(encoding="utf-8") == "importante\n"

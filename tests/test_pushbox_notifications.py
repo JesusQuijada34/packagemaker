@@ -22,6 +22,24 @@ def qt_app():
     app.processEvents()
 
 
+@pytest.fixture(autouse=True)
+def fresh_notifications():
+    """Aísla el gestor global: otras pruebas pueden dejar la cola llena."""
+    from lib import notificationSystem
+
+    notificationSystem._notification_manager = None
+    yield
+    manager = notificationSystem._notification_manager
+    if manager is not None:
+        manager.queue.clear()
+        for widget in list(manager.notifications):
+            try:
+                widget.close_notification()
+            except RuntimeError:
+                pass
+    notificationSystem._notification_manager = None
+
+
 @pytest.fixture
 def store(tmp_path, monkeypatch):
     from lib import pm_data

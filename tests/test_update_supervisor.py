@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import json
 import shutil
 import subprocess
 import sys
@@ -109,6 +110,64 @@ def test_rollback_restores_the_previous_tree(tmp_path):
 
 def test_rollback_rejects_a_directory_without_manifest(tmp_path):
     assert update_supervisor.rollback(tmp_path) is False
+
+
+def _write_manifest(backup: Path, target: Path, changes) -> None:
+    backup.mkdir(parents=True, exist_ok=True)
+    (backup / "manifest.json").write_text(
+        json.dumps({"target": str(target), "changes": changes}), encoding="utf-8"
+    )
+
+
+def test_rollback_never_touches_files_outside_the_target(tmp_path):
+    target = tmp_path / "app"
+    target.mkdir()
+    victim = tmp_path / "victima.txt"
+    victim.write_text("importante\n", encoding="utf-8")
+    backup = tmp_path / "backup"
+    _write_manifest(
+        backup,
+        target,
+        [{"path": "../victima.txt", "kind": update_supervisor.KIND_ADDED}],
+    )
+
+    assert update_supervisor.rollback(backup) is False
+    assert victim.read_text(encoding="utf-8") == "importante\n"
+
+
+def test_rollback_rejects_absolute_paths_in_the_manifest(tmp_path):
+    target = tmp_path / "app"
+    target.mkdir()
+    victim = tmp_path / "victima.txt"
+    victim.write_text("importante\n", encoding="utf-8")
+    backup = tmp_path / "backup"
+    _write_manifest(
+        backup,
+        target,
+        [{"path": str(victim), "kind": update_supervisor.KIND_ADDED}],
+    )
+
+    assert update_supervisor.rollback(backup) is False
+    assert victim.read_text(encoding="utf-8") == "importante\n"
+
+
+def test_rollback_does_not_follow_a_symlink_out_of_the_target(tmp_path):
+    target = tmp_path / "app"
+    target.mkdir()
+    outside = tmp_path / "fuera"
+    outside.mkdir()
+    victim = outside / "victima.txt"
+    victim.write_text("importante\n", encoding="utf-8")
+    (target / "enlace").symlink_to(outside, target_is_directory=True)
+    backup = tmp_path / "backup"
+    _write_manifest(
+        backup,
+        target,
+        [{"path": "enlace/victima.txt", "kind": update_supervisor.KIND_ADDED}],
+    )
+
+    assert update_supervisor.rollback(backup) is False
+    assert victim.read_text(encoding="utf-8") == "importante\n"
 
 
 def test_apply_tree_without_changes_does_not_create_a_backup(tmp_path):
