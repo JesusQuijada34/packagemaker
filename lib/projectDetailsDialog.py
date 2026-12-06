@@ -380,7 +380,11 @@ class ProjectDetailsDialog(QDialog):
     def install_action(self):
         """Compila primero, luego instala como paquete Fluthin. Muestra consola de progreso."""
         from lib.installConsoleDialog import InstallConsoleDialog
-        
+
+        if getattr(self, "_building", False):
+            return
+        self._set_building(True, tr("manager.compiling_status"))
+
         # Abrir consola de instalacion para mostrar progreso
         self.install_console = InstallConsoleDialog(self)
         self.install_console.show()
@@ -415,6 +419,7 @@ class ProjectDetailsDialog(QDialog):
     
     def _on_compile_finished_for_install(self, msg):
         """Cuando termina compilacion, proceder a instalar"""
+        self._set_building(False)
         self.install_console.log(tr("manager.compile_success_log").format(msg=msg))
         self.install_console.log(tr("manager.step_install"))
         
@@ -486,6 +491,7 @@ class ProjectDetailsDialog(QDialog):
     
     def _on_compile_error_for_install(self, msg):
         """Error durante compilacion"""
+        self._set_building(False)
         self.install_console.log(tr("manager.compile_error_log").format(error=msg))
         self.install_console.log(tr("manager.install_cancelled"))
 
@@ -513,10 +519,38 @@ class ProjectDetailsDialog(QDialog):
 
          LeviathanDialog.launch(self, tr("manager.delete"), tr("manager.delete_confirm"), mode="error", buttons=["SI", "NO"], callback=do_delete)
 
+    def _build_action_buttons(self):
+        """Botones que no deben usarse mientras hay una compilación en curso."""
+        buttons = []
+        for name in (
+            "btn_run",
+            "btn_install",
+            "btn_delete",
+            "btn_uninstall",
+            "btn_compile",
+        ):
+            button = getattr(self, name, None)
+            if button is not None:
+                buttons.append(button)
+        return buttons
+
+    def _set_building(self, building: bool, status: str = "") -> None:
+        """Bloquea instalar, borrar, ejecutar y compilar durante el build (#135).
+
+        Antes sólo se deshabilitaba el botón de compilar: se podía lanzar un
+        segundo empaquetado o borrar la carpeta del proyecto mientras el hilo
+        seguía copiando archivos.
+        """
+        self._building = bool(building)
+        for button in self._build_action_buttons():
+            button.setEnabled(not building)
+        if building and status:
+            self.lbl_status.setText(status)
+
     def compile_action(self):
-        # Trigger compilation using BuildThread
-        self.btn_compile.setEnabled(False)
-        self.lbl_status.setText(tr("manager.compiling_status"))
+        if getattr(self, "_building", False):
+            return
+        self._set_building(True, tr("manager.compiling_status"))
 
         # Extract metadata
         empresa = self.pkg.get('empresa', 'influent')
@@ -539,8 +573,8 @@ class ProjectDetailsDialog(QDialog):
         self.build_thread.start()
 
     def on_compile_finished(self, msg):
+        self._set_building(False)
         self.lbl_status.setText(msg)
-        self.btn_compile.setEnabled(True)
         # Mostrar notificacion Windows 11
         success(
             tr("manager.compile_success_title"),
@@ -552,8 +586,8 @@ class ProjectDetailsDialog(QDialog):
         )
 
     def on_compile_error(self, msg):
+        self._set_building(False)
         self.lbl_status.setText(tr("manager.error_status").format(error=msg))
-        self.btn_compile.setEnabled(True)
         # Mostrar notificacion de error
         error(
             tr("manager.compile_error_title"),

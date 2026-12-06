@@ -1,6 +1,6 @@
 # Bugs en observación
 
-Última revisión: 2026-12-06 (ciclo 177).
+Última revisión: 2026-12-06 (ciclo 178).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
@@ -8,9 +8,20 @@ observación antes de darse por cerrado. Los pendientes activos viven en
 
 ## Entradas
 
-Ninguna entrada en observación en este ciclo. **R-7f2c4a91** (issue #129) es
-una corrección de prioridad media sin reporte externo: se publica en `main` con
-su prueba de regresión y no requiere observación. El punto abierto de
-**R-9e4b1d72** (issue #88, confirmar si la congelación de AIDE persiste con el
-envío fuera del hilo de la GUI) sigue como bug parcial en `bugs.md` hasta que
-llegue la evidencia del equipo del reporte.
+- **R-4c8d2f61** (issue #136, `JesusQuijada34`, 2026-12-06, alta). Notificación
+  ilegible: distintivo desplazado sobre la descripción y título sin reservar la
+  línea del icono. Corregido y probado en `main`; en observación hasta el
+  2026-12-09 para confirmar el renderizado en Windows.
+- **R-7a1e5c93** (issue #135, `JesusQuijada34`, 2026-12-06, alta). La ficha del
+  proyecto permitía compilar, instalar o borrar durante el build. Corregido y
+  probado en `main`; en observación hasta el 2026-12-09.
+- **R-2f9b6d47** (issue #132, `JesusQuijada34`, 2026-12-06, alta). Cabecera de
+  Construir comprimida por el progreso, marquee global y fallo de red tratado
+  como aviso. Corregido y probado en `main`; en observación hasta el
+  2026-12-09.
+
+**R-7f2c4a91** (issue #129) es una corrección de prioridad media sin reporte
+externo: se publica en `main` con su prueba de regresión y no requiere
+observación. El punto abierto de **R-9e4b1d72** (issue #88, confirmar si la
+congelación de AIDE persiste con el envío fuera del hilo de la GUI) sigue como
+bug parcial en `bugs.md` hasta que llegue la evidencia del equipo del reporte.

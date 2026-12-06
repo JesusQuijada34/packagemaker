@@ -1,3 +1,51 @@
+## 2026-12-06 — Notificaciones y pestaña Construir (ciclo 178)
+
+Tres correcciones reportadas por `JesusQuijada34`: **R-4c8d2f61** (issue
+**#136**), **R-7a1e5c93** (issue **#135**) y **R-2f9b6d47** (issue **#132**).
+No cambian el motor, el formato `.iflapp` ni la ley de nombres.
+
+- **#136 — notificaciones ilegibles.** Causa: el distintivo del tipo era un
+  `QLabel` con `QGraphicsOpacityEffect` anidado dentro de la sombra gráfica del
+  contenedor; Qt lo pintaba desplazado hasta el texto, encima de la descripción.
+  Además el título y la descripción compartían una línea sin reservar la altura
+  del icono. Solución: `_BadgeLabel` dibuja el distintivo en su `paintEvent`
+  (círculo blanco + SVG) y anima una propiedad propia `badge_opacity`, sin
+  efectos anidados; el título reserva `ICON_SIZE - TEXT_SPACING` y la
+  descripción empieza justo en el borde inferior del icono.
+- **#135 — acciones de la ficha durante el build.** Causa: sólo se
+  deshabilitaba «Compilar»; con el hilo en marcha se podía lanzar un segundo
+  empaquetado, instalar o borrar la carpeta del proyecto. Solución:
+  `ProjectDetailsDialog._set_building()` bloquea ejecutar, instalar, borrar,
+  desinstalar y compilar mientras dura el build (y la instalación que compila
+  primero); `compile_action()`/`install_action()` ignoran un segundo disparo.
+- **#132 — cabecera de Construir y errores sin conexión.** Causa: el progreso
+  se copiaba bajo el título, así que un error largo estiraba la cabecera y
+  comprimía los controles; el marquee de trabajo era global y se encendía en
+  cualquier página; y un fallo de `pip` por falta de internet se registraba como
+  `[WARN]`. Solución: el progreso vive sólo en la barra de estado; el marquee se
+  resuelve por fuente (`build` enciende únicamente la barra de Construir);
+  `build_sandbox.is_network_failure()` detecta el fallo de red y
+  `_open_sandbox()` lo informa como `[ERROR]`, corta la instalación remota y
+  sigue con el backend embebido y las dependencias locales (modo de red de uso
+  medido). La tarjeta de notificación se ancla por su borde inferior al crecer y
+  la «x» cierra al instante aunque el puntero esté encima.
+- **Pruebas.** `tests/test_notification_icons.py` (posición y pintado del
+  distintivo), `tests/test_notification_card_redesign.py` (línea título-icono,
+  anclaje al expandir, cierre forzado), `tests/test_activity_bar_and_subtitle.py`
+  (marquee por página), `tests/test_live_mode.py` (progreso sólo en la barra de
+  estado), `tests/test_project_details_build_lock.py` (bloqueo de acciones) y
+  `tests/test_build_sandbox_network.py` (detección de red y `[ERROR]`).
+- **Archivos.** `lib/notification_card.py`, `packagemaker.py`,
+  `lib/projectDetailsDialog.py`, `lib/blindcubeEngine/build_sandbox.py`,
+  `tests/test_notification_icons.py`, `tests/test_notification_card_redesign.py`,
+  `tests/test_activity_bar_and_subtitle.py`, `tests/test_live_mode.py`,
+  `tests/test_project_details_build_lock.py`,
+  `tests/test_build_sandbox_network.py`, `CHANGELOG.md`,
+  `docs/bugs_en_observacion.md`.
+- **Verificación.** Suite completa: **2138 pasan, 1 omitida, 73 subtests**;
+  `pyflakes` y `py_compile` limpios.
+- **Reportado por.** `JesusQuijada34`, issues #136, #135 y #132.
+
 ## 2026-12-06 — El diálogo de creación acepta el payload del CLI (ciclo 177)
 
 Corrección **R-7f2c4a91** (issue **#129**), hallada en auditoría interna sin

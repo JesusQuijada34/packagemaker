@@ -34,7 +34,8 @@ def test_live_mode_preference_defaults_to_enabled(monkeypatch):
     assert pm.PackageTodoGUI._live_mode_enabled(_Window()) is True
 
 
-def test_build_progress_updates_the_action_bar_subtitle(monkeypatch):
+def test_build_progress_stays_in_the_status_bar(monkeypatch):
+    """El progreso no se copia bajo el título: los errores largos lo estiraban (#132)."""
     import packagemaker as pm
 
     class _Label:
@@ -69,8 +70,8 @@ def test_build_progress_updates_the_action_bar_subtitle(monkeypatch):
     pm.PackageTodoGUI._on_build_progress(window, "Compilando con Nuitka…")
 
     assert window.reporter.messages == ["Compilando con Nuitka…"]
-    assert "Nuitka" in window.build_action_bar.subtitle_label.text
-    assert window.build_action_bar.subtitle_label.visible is True
+    assert window.build_action_bar.subtitle_label.text is None
+    assert window.build_action_bar.subtitle_label.visible is None
 
 
 def test_live_mode_keys_exist_in_every_catalog():

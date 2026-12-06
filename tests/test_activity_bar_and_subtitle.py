@@ -146,14 +146,17 @@ def window(_qt_app):
     _qt_app.processEvents()
 
 
-def test_busy_state_follows_the_visible_page(window):
-    """Si el trabajo sigue vivo al cambiar de página, la barra nueva se anima."""
+def test_busy_state_stays_on_the_page_that_requested_it(window):
+    """La compilación no enciende el marquee de las demás páginas (#132)."""
     window.switch_page(0)
     window._set_page_busy(True, "build")
-    assert window.page_create._pm_action_bar.activity_bar.is_active() is True
+    assert window.page_create._pm_action_bar.activity_bar.is_active() is False
 
     window.switch_page(window._addon_index["build"])
     assert window.page_build._pm_action_bar.activity_bar.is_active() is True
+
+    window.switch_page(0)
+    assert window.page_create._pm_action_bar.activity_bar.is_active() is False
 
     window._set_page_busy(False, "build")
     assert window.page_build._pm_action_bar.activity_bar.is_active() is False
@@ -174,9 +177,9 @@ def test_marquee_stays_on_until_the_last_job_ends(window):
     window.switch_page(0)
     bar = window.page_create._pm_action_bar
 
-    window._set_page_busy(True, "build")
+    window._set_page_busy(True, "patch-check")
     window._set_page_busy(True, "self-update")
-    window._set_page_busy(False, "build")
+    window._set_page_busy(False, "patch-check")
     assert bar.activity_bar.is_active() is True
 
     window._set_page_busy(False, "self-update")

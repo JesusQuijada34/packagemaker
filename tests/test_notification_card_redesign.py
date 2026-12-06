@@ -68,6 +68,21 @@ class TestExpansion:
         finally:
             widget.deleteLater()
 
+    def test_expanding_keeps_the_bottom_edge_anchored(self, app):
+        """Al expandir, la tarjeta sube en vez de salirse por abajo (#132)."""
+        widget = _widget("Texto muy largo. " * 60)
+        try:
+            widget.move(500, 300)
+            widget.show()
+            app.processEvents()
+            bottom = widget.y() + widget.height()
+            widget._toggle_expanded()
+            assert widget.y() < 300
+            assert widget.y() + widget.height() == bottom
+        finally:
+            widget.close()
+            widget.deleteLater()
+
     def test_expanded_window_still_contains_card_and_shadow(self, app):
         from lib.notification_card import NotificationWidget
 
@@ -90,6 +105,23 @@ class TestExpansion:
 
 
 class TestLayout:
+    def test_title_shares_the_icon_line_and_message_starts_at_its_bottom(self, app):
+        """Icono y título en la misma línea; descripción al pie del icono (#136)."""
+        from PyQt6.QtCore import QPoint
+
+        widget = _widget("Mensaje de prueba")
+        try:
+            widget.show()
+            app.processEvents()
+            icon = widget.icon_label.mapTo(widget.container, QPoint(0, 0))
+            title = widget.title_label.mapTo(widget.container, QPoint(0, 0))
+            message = widget.message_label.mapTo(widget.container, QPoint(0, 0))
+            assert title.y() == icon.y()
+            assert message.y() == icon.y() + widget.ICON_SIZE
+        finally:
+            widget.close()
+            widget.deleteLater()
+
     def test_actions_sit_below_the_message(self, app):
         from PyQt6.QtCore import QPoint
 
@@ -123,6 +155,33 @@ class TestLayout:
             assert widget.accent_bar.height() == widget.ACCENT_BAR_HEIGHT
             assert "border-radius: 2px" in widget.accent_bar.styleSheet()
         finally:
+            widget.deleteLater()
+
+
+class TestCloseButton:
+    def test_close_button_closes_even_with_the_pointer_over_the_card(self, app):
+        """La «x» obedece al instante; antes esperaba a que saliera el ratón."""
+        widget = _widget("Mensaje")
+        try:
+            widget.show()
+            app.processEvents()
+            widget.is_hovered = True
+            widget.close_notification(force=True)
+            assert widget._closing
+        finally:
+            widget.close()
+            widget.deleteLater()
+
+    def test_automatic_close_still_waits_while_hovered(self, app):
+        widget = _widget("Mensaje")
+        try:
+            widget.show()
+            app.processEvents()
+            widget.is_hovered = True
+            widget.close_notification()
+            assert not getattr(widget, "_closing", False)
+        finally:
+            widget.close()
             widget.deleteLater()
 
 

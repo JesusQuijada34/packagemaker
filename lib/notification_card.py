@@ -30,14 +30,14 @@ try:
         QRect,
         Qt,
         QTimer,
+        pyqtProperty,
         pyqtSignal,
     )
-    from PyQt6.QtGui import QColor, QFont, QFontMetrics, QPixmap
+    from PyQt6.QtGui import QColor, QFont, QFontMetrics, QPainter, QPixmap
     from PyQt6.QtWidgets import (
         QApplication,
         QFrame,
         QGraphicsDropShadowEffect,
-        QGraphicsOpacityEffect,
         QHBoxLayout,
         QLabel,
         QPushButton,
@@ -71,10 +71,6 @@ except ImportError:  # pragma: no cover - entorno sin interfaz
             pass
 
     class QGraphicsDropShadowEffect:
-        def __init__(self, *args, **kwargs):
-            pass
-
-    class QGraphicsOpacityEffect:
         def __init__(self, *args, **kwargs):
             pass
 
@@ -162,6 +158,9 @@ except ImportError:  # pragma: no cover - entorno sin interfaz
         class TextFlag:
             TextWordWrap = 0
 
+        class PenStyle:
+            NoPen = 0
+
     class QEasingCurve:
         class Type:
             OutCubic = 0
@@ -169,6 +168,72 @@ except ImportError:  # pragma: no cover - entorno sin interfaz
 
     def pyqtSignal(*args, **kwargs):
         return None
+
+    def pyqtProperty(*args, **kwargs):
+        return property()
+
+
+if PYQT6_AVAILABLE:
+
+    class _BadgeLabel(QLabel):
+        """Distintivo del tipo pintado sobre el icono.
+
+        Se dibuja a mano en lugar de usar un ``QGraphicsOpacityEffect``: el
+        contenedor ya lleva una sombra gráfica y, al anidar dos efectos, Qt
+        pintaba el distintivo desplazado lejos del icono (issue #136).
+        """
+
+        def __init__(self, pixmap, parent=None):
+            super().__init__(parent)
+            self._badge_pixmap = pixmap
+            self._opacity = 1.0
+
+        def pixmap(self):
+            return self._badge_pixmap
+
+        def opacity(self) -> float:
+            return self._opacity
+
+        def set_opacity(self, value) -> None:
+            value = max(0.0, min(1.0, float(value)))
+            if value != self._opacity:
+                self._opacity = value
+                self.update()
+
+        badge_opacity = pyqtProperty(float, fget=opacity, fset=set_opacity)
+
+        def paintEvent(self, event):  # noqa: N802 - firma de Qt
+            painter = QPainter(self)
+            painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+            painter.setOpacity(self._opacity)
+            painter.setPen(Qt.PenStyle.NoPen)
+            painter.setBrush(QColor("#ffffff"))
+            painter.drawEllipse(self.rect().adjusted(0, 0, -1, -1))
+            pixmap = self._badge_pixmap
+            if pixmap is not None and not pixmap.isNull():
+                painter.drawPixmap(
+                    (self.width() - pixmap.width()) // 2,
+                    (self.height() - pixmap.height()) // 2,
+                    pixmap,
+                )
+
+else:
+
+    class _BadgeLabel:
+        def __init__(self, *args, **kwargs):
+            self._opacity = 1.0
+
+        def setFixedSize(self, *args):  # noqa: N802
+            pass
+
+        def move(self, *args):
+            pass
+
+        def show(self):
+            pass
+
+        def opacity(self) -> float:
+            return self._opacity
 
 
 class NotificationWidget(QWidget):
@@ -233,9 +298,13 @@ class NotificationWidget(QWidget):
     CARD_MARGIN_H = 14
     CARD_MARGIN_V = 12
     CONTENT_SPACING = 10
+    TEXT_SPACING = 6
     ACCENT_BAR_WIDTH = 4
     ACCENT_BAR_HEIGHT = 28
     ICON_SIZE = 32
+    # La línea del título ocupa lo que el icono menos el hueco del texto, de
+    # modo que la descripción empieza justo en el borde inferior del icono.
+    TITLE_HEIGHT = ICON_SIZE - TEXT_SPACING
     CONTROL_SIZE = 20
     MAX_LINES = 3
     TEXT_WIDTH = (
@@ -346,7 +415,7 @@ class NotificationWidget(QWidget):
         layout.addWidget(icon_label, alignment=Qt.AlignmentFlag.AlignTop)
 
         content_layout = QVBoxLayout()
-        content_layout.setSpacing(6)
+        content_layout.setSpacing(self.TEXT_SPACING)
         content_layout.setContentsMargins(0, 0, 0, 0)
 
         title_label = QLabel(self.data.title)
@@ -356,6 +425,15 @@ class NotificationWidget(QWidget):
             " padding: 0; margin: 0;"
         )
         title_label.setWordWrap(False)
+        title_label.setAlignment(
+            Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignTop
+        )
+        title_label.setFixedHeight(
+            max(self.TITLE_HEIGHT, title_label.fontMetrics().height())
+        )
+        title_label.setSizePolicy(
+            QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed
+        )
         content_layout.addWidget(title_label)
         self.title_label = title_label
 
@@ -405,6 +483,9 @@ class NotificationWidget(QWidget):
             actions_layout.addStretch()
             content_layout.addLayout(actions_layout)
 
+        # El espacio sobrante (tarjeta mínima más alta que el contenido) se
+        # queda abajo: el título sigue alineado con el icono (issue #136).
+        content_layout.addStretch(1)
         layout.addLayout(content_layout, stretch=1)
 
         controls = QWidget()
@@ -415,7 +496,9 @@ class NotificationWidget(QWidget):
         self.close_btn = None
         if self.data.show_close_button:
             self.close_btn = self._control_button("✕", colors)
-            self.close_btn.clicked.connect(self.close_notification)
+            self.close_btn.clicked.connect(
+                lambda: self.close_notification(force=True)
+            )
             controls_layout.addWidget(self.close_btn)
         self.expand_btn = self._control_button("⌄", colors)
         self.expand_btn.setToolTip(tr("notifications.expand"))
@@ -463,24 +546,18 @@ class NotificationWidget(QWidget):
 
     def _install_type_badge(self, color: str) -> None:
         """Distintivo SVG del tipo sobre el icono de la aplicación."""
-        badge = QLabel(self.icon_label)
-        badge.setFixedSize(self.BADGE_SIZE, self.BADGE_SIZE)
-        badge.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        badge.setPixmap(self._type_pixmap(self.BADGE_SIZE - 2, color))
-        badge.setStyleSheet(
-            f"QLabel {{ background: #ffffff;"
-            f" border-radius: {self.BADGE_SIZE // 2}px; }}"
+        badge = _BadgeLabel(
+            self._type_pixmap(self.BADGE_SIZE - 2, color), self.icon_label
         )
+        badge.setFixedSize(self.BADGE_SIZE, self.BADGE_SIZE)
         offset = self.ICON_SIZE - self.BADGE_SIZE + self.BADGE_INSET
         badge.move(offset, offset)
         badge.show()
         self.type_badge = badge
-
-        self._badge_effect = QGraphicsOpacityEffect(badge)
-        self._badge_effect.setOpacity(1.0)
-        badge.setGraphicsEffect(self._badge_effect)
+        # Compatibilidad: antes el distintivo se animaba con un efecto gráfico.
+        self._badge_effect = None
         if self.data.notification_type in self.BLINKING_TYPES:
-            animation = QPropertyAnimation(self._badge_effect, b"opacity", self)
+            animation = QPropertyAnimation(badge, b"badge_opacity", self)
             animation.setDuration(420)
             animation.setLoopCount(self.BADGE_BLINK_LOOPS)
             animation.setKeyValueAt(0.0, 1.0)
@@ -542,11 +619,15 @@ class NotificationWidget(QWidget):
         )
         self.message_label.setFixedHeight(message_height)
 
-        title_height = self.title_label.fontMetrics().height()
-        actions_height = 6 + 24 if self.data.actions else 0
-        progress_height = 6 + 4 if self.data.show_progress else 0
+        title_height = self.title_label.height()
+        actions_height = self.TEXT_SPACING + 24 if self.data.actions else 0
+        progress_height = self.TEXT_SPACING + 4 if self.data.show_progress else 0
         content_height = (
-            title_height + 6 + message_height + actions_height + progress_height
+            title_height
+            + self.TEXT_SPACING
+            + message_height
+            + actions_height
+            + progress_height
         )
         controls_height = self.CONTROL_SIZE
         if overflow:
@@ -560,10 +641,18 @@ class NotificationWidget(QWidget):
         self._card_height = int(
             max(self.CARD_HEIGHT, body_height + 2 * self.CARD_MARGIN_V + 2)
         )
+        previous_height = self.height()
         self.setFixedSize(
             self.WINDOW_WIDTH,
             self._card_height + 2 * self.CARD_INSET + self.SHADOW_Y_OFFSET_HOVER,
         )
+        # Al crecer (o encogerse) la tarjeta se mantiene anclada por su borde
+        # inferior: si sólo cambiara el alto, se expandiría hacia abajo en vez
+        # de subir respetando el margen de la pantalla (issue #132).
+        if self.isVisible() and previous_height:
+            delta = self.height() - previous_height
+            if delta:
+                self.move(self.x(), self.y() - delta)
         self.container.setGeometry(self._card_geometry())
 
     def _toggle_expanded(self) -> None:
@@ -752,12 +841,20 @@ class NotificationWidget(QWidget):
     def _check_hover(self):
         return None
 
-    def close_notification(self):
+    def close_notification(self, force: bool = False):
+        """Cierra la tarjeta; ``force`` la cierra aunque el ratón esté encima.
+
+        El cierre automático espera a que el puntero salga, pero la «x» es una
+        orden explícita: antes no cerraba hasta mover el ratón (issue #132).
+        """
+        if getattr(self, "_closing", False):
+            return
         if hasattr(self, "_check_hover_timer"):
             self._check_hover_timer.stop()
-        if self.is_hovered:
+        if self.is_hovered and not force:
             QTimer.singleShot(500, self.close_notification)
             return
+        self._closing = True
         current_pos = self.pos()
         self.anim_out_pos.setStartValue(current_pos)
         self.anim_out_pos.setEndValue(QPoint(current_pos.x() + 100, current_pos.y()))

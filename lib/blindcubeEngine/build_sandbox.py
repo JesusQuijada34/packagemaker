@@ -95,6 +95,35 @@ def project_requirements(project_path: Path) -> Tuple[str, ...]:
     return ()
 
 
+_NETWORK_FAILURE_MARKERS = (
+    "errno 11001",
+    "errno 101",
+    "getaddrinfo",
+    "name resolution",
+    "temporary failure",
+    "network is unreachable",
+    "connection refused",
+    "connection reset",
+    "newconnectionerror",
+    "max retries exceeded",
+    "urlopen error",
+    "proxyerror",
+    "sslerror",
+    "could not find a version",
+)
+
+
+def is_network_failure(detail: object) -> bool:
+    """Distingue un fallo de red de un fallo real de dependencias.
+
+    Cuando no hay internet, ``pip`` falla con ``[Errno 11001]`` o similares.
+    Ese caso no es un aviso: se corta, se informa como error y se sigue con el
+    backend embebido y las dependencias locales (issue #132).
+    """
+    text = str(detail or "").lower()
+    return any(marker in text for marker in _NETWORK_FAILURE_MARKERS)
+
+
 @dataclass(frozen=True)
 class SandboxPlan:
     """Descripción inspeccionable del entorno aislado de un proyecto."""
@@ -156,6 +185,7 @@ class BuildSandbox:
     ):
         self.plan = plan
         self.last_error = ""
+        self.network_error = False
         self._log = log or (lambda _message: None)
         self._runner = runner or subprocess.run
         self._prepared = False
@@ -238,7 +268,14 @@ class BuildSandbox:
                 timeout=_PIP_TIMEOUT,
             )
             if not ok:
-                self.last_error = f"pip install falló: {detail}"
+                self.network_error = is_network_failure(detail)
+                if self.network_error:
+                    self.last_error = (
+                        "sin conexión a internet para instalar las "
+                        f"dependencias: {detail}"
+                    )
+                else:
+                    self.last_error = f"pip install falló: {detail}"
                 return False
             self._write_marker(packages)
 
@@ -438,10 +475,17 @@ class IsolatedBackend:
         sandbox = self._sandbox_factory(plan)
         if not sandbox.prepare():
             self._sandbox_failed = True
-            self._log(
-                f"[WARN] Entorno aislado no disponible ({sandbox.last_error}); "
-                "se compila con el backend embebido."
-            )
+            if getattr(sandbox, "network_error", False):
+                self._log(
+                    f"[ERROR] {sandbox.last_error}. Se corta la instalación "
+                    "remota y se compila con el backend embebido y las "
+                    "dependencias locales (modo de red de uso medido)."
+                )
+            else:
+                self._log(
+                    f"[WARN] Entorno aislado no disponible ({sandbox.last_error}); "
+                    "se compila con el backend embebido."
+                )
             return None
         self._sandbox = sandbox
         return sandbox

@@ -855,9 +855,10 @@ class PackageTodoGUI(QMainWindow):
         self._startup_subphases = []
         self._startup_subphase_clock = time.perf_counter()
         # Trabajo en curso que enciende el marquee de la barra de acciones
-        # (Q-012). El estado es global: si el usuario cambia de página con una
-        # compilación en marcha, la barra de la página nueva también se anima.
+        # (Q-012). La barra se resuelve por fuente: el progreso de una
+        # compilación no debe animar las demás páginas (issue #132).
         self._busy_sources = set()
+        self._busy_bars = set()
         self._live_mode_applied = self._live_mode_enabled()
         self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.compact_mode = compact_mode
@@ -3333,10 +3334,13 @@ class PackageTodoGUI(QMainWindow):
         self._set_page_busy(running, "build")
 
     def _on_build_progress(self, msg):
-        """Progreso continuo: barra de estado y, en modo en vivo, bajo el título."""
+        """Progreso continuo sólo en la barra de estado.
+
+        Antes también se copiaba bajo el título de la página; los mensajes
+        largos de error estiraban la cabecera y comprimían los controles
+        (issue #132). La descripción de la página se recupera al terminar.
+        """
         self.reporter.progress(msg)
-        if self._live_mode_enabled():
-            set_action_bar_subtitle(self.build_action_bar, str(msg))
 
     def _on_build_finished(self, msg):
         self._set_build_running(False)
@@ -3572,11 +3576,24 @@ class PackageTodoGUI(QMainWindow):
         except Exception:
             return True
 
+    #: Fuentes de trabajo cuya barra pertenece a una página concreta. Las que
+    #: no aparecen aquí (comprobación de parches, autoactualización) son
+    #: globales y usan la barra de la página visible.
+    _BUSY_PAGE_SOURCES = {"build": "build", "create": "create"}
+
+    def _page_action_bar(self, page_id: str):
+        page = self.__dict__.get(f"page_{page_id}")
+        if page is None:
+            page = getattr(self, f"tab_{page_id}", None)
+        return getattr(page, "_pm_action_bar", None)
+
     def _set_page_busy(self, busy: bool, source: str = "page") -> None:
-        """Enciende el marquee de la barra de la página visible.
+        """Enciende el marquee de la barra que pidió el trabajo.
 
         Cada trabajo se identifica con *source*: mientras quede uno activo, el
-        marquee sigue encendido aunque otro termine.
+        marquee sigue encendido aunque otro termine. La compilación enciende
+        sólo la barra de la página Construir, no la de la página que se esté
+        viendo (issue #132).
         """
         if busy:
             self._busy_sources.add(source)
@@ -3585,9 +3602,29 @@ class PackageTodoGUI(QMainWindow):
         self._apply_page_busy()
 
     def _apply_page_busy(self) -> None:
-        """Refleja el trabajo en curso en la barra de la página visible."""
-        bar = getattr(self.stack.currentWidget(), "_pm_action_bar", None)
-        set_action_bar_busy(bar, bool(self._busy_sources))
+        """Refleja el trabajo en curso sólo en las barras que lo pidieron."""
+        active = set()
+        current_bar = None
+        for source in self._busy_sources:
+            page_id = self._BUSY_PAGE_SOURCES.get(source)
+            if page_id:
+                # Si la página aún no se ha construido, no hay barra que
+                # encender; no se cae a la de la página visible.
+                bar = self._page_action_bar(page_id)
+            else:
+                if current_bar is None:
+                    current_bar = getattr(
+                        self.stack.currentWidget(), "_pm_action_bar", None
+                    )
+                bar = current_bar
+            if bar is not None:
+                active.add(bar)
+        for bar in getattr(self, "_busy_bars", set()):
+            if bar not in active:
+                set_action_bar_busy(bar, False)
+        for bar in active:
+            set_action_bar_busy(bar, True)
+        self._busy_bars = active
 
     def _on_settings_changed(self) -> None:
         """Guardado automático disparado por cualquier cambio en el panel."""

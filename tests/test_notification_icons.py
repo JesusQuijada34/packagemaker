@@ -99,8 +99,42 @@ class TestCardIcon:
     def test_badge_starts_fully_opaque(self, app):
         widget = _widget(notification_type="warning")
         try:
-            assert widget._badge_effect.opacity() == 1.0
+            assert widget.type_badge.opacity() == 1.0
         finally:
+            widget.deleteLater()
+
+    def test_badge_is_painted_at_the_icon_corner(self, app):
+        """El distintivo no puede quedar lejos del icono (issue #136).
+
+        Un ``QGraphicsOpacityEffect`` anidado dentro de la sombra del
+        contenedor desplazaba el distintivo hasta el texto.
+        """
+        from PyQt6.QtCore import QPoint, QRect
+        from PyQt6.QtGui import QImage
+
+        widget = _widget(notification_type="error")
+        try:
+            widget.show()
+            app.processEvents()
+            badge = widget.type_badge
+            origin = badge.mapTo(widget, QPoint(0, 0))
+            expected = widget.icon_label.mapTo(widget, QPoint(0, 0)) + QPoint(
+                widget.ICON_SIZE - widget.BADGE_SIZE,
+                widget.ICON_SIZE - widget.BADGE_SIZE,
+            )
+            assert origin == expected
+            image = QImage(widget.size(), QImage.Format.Format_ARGB32)
+            image.fill(0)
+            widget.render(image)
+            corner = QRect(
+                origin.x() + badge.width() // 2,
+                origin.y() + badge.height() // 2,
+                1,
+                1,
+            )
+            assert image.pixelColor(corner.center()).alpha() > 0
+        finally:
+            widget.close()
             widget.deleteLater()
 
     def test_card_no_longer_uses_emoji_text(self, app):
