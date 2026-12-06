@@ -3087,3 +3087,37 @@ cuatro fallan con el código anterior y pasan con el arreglo.
 `py_compile` limpios. Issue #126 cerrado. No se prepara release: siguen abiertos
 los bugs bloqueados por evidencia (#86, #87, #88) y los cambios de engine
 aprobados.
+
+## Ciclo 175 — La página Crear conserva la capitalización del publisher (2026-12-06)
+
+**Triaje.** No hay reportes nuevos ni pull requests. Los tres bugs abiertos
+siguen bloqueados por evidencia del equipo del reporte (#86 y #87 necesitan una
+grabación en Windows; #88 espera confirmar si la congelación de AIDE persiste).
+Los cambios de engine aprobados (#93–#104) son de alcance grande, así que el
+ciclo corrige un fallo reproducible de la ley de nombres en la interfaz.
+
+**Diagnóstico.** La ley exige conservar la capitalización del publisher, pero
+`on_github_verification_finished()` (`packagemaker.py`) calculaba
+`empresa = self.input_empresa.text().strip().lower().replace(" ", "-")` antes de
+llamar a `build_variables()` y `create_project_from_templates()`. Un publisher
+`JesusQuijada34` producía la carpeta
+`jesusquijada34.demoapp.v1.0-…-Knosthalij` y `details.xml` guardaba
+`jesusquijada34`. El asistente `pm_dashboard`, la CLI, las plantillas y la ruta
+histórica ya conservaban la capitalización desde R-5d8b3a26; la página Crear
+era la única ruta que quedaba.
+
+**Cambio.** Se retira el `.lower()` del fabricante. Los espacios siguen
+convirtiéndose en guiones antes de `validate_build_fields()`, y
+`ProjectNameFormatter.normalize_publisher()` translitera acentos y colapsa
+separadores sin tocar mayúsculas ni minúsculas.
+
+**Pruebas.** `tests/test_create_page_publisher_case.py` construye la GUI real
+(`PackageTodoGUI`), rellena el formulario de Crear y crea un proyecto de
+extremo a extremo: la carpeta y `details.xml` conservan `JesusQuijada34`; el
+segundo caso comprueba que `Jesús` se translitera a `Jesus` sin perder la
+mayúscula. Los dos fallan con el código anterior.
+
+**Cierre.** Suite completa (2112 pasan, 1 omitida, 64 subtests), `pyflakes` y
+`py_compile` limpios. Issue #127 cerrado. No se prepara release: siguen abiertos
+los bugs bloqueados por evidencia (#86, #87, #88) y los cambios de engine
+aprobados.

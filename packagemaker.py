@@ -2845,7 +2845,9 @@ class PackageTodoGUI(QMainWindow):
             # se ponía "StoneCube", que la ley de nombres no reconoce.
             plataforma_seleccionada = _PLATFORM_INFO.platform
 
-        empresa = self.input_empresa.text().strip().lower().replace(" ", "-")
+        # El publisher conserva la capitalización declarada (ley de nombres):
+        # ``normalize_publisher`` sólo translitera acentos y colapsa separadores.
+        empresa = self.input_empresa.text().strip().replace(" ", "-")
         nombre_logico = self.input_nombre_logico.text().strip().lower()
         version_raw = self.input_version.text().strip()
 

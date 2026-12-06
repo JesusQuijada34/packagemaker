@@ -1,3 +1,34 @@
+## 2026-12-06 — La página Crear conserva la capitalización del publisher (ciclo 175)
+
+Corrección **R-c10d7dbd** (issue **#127**), hallada en auditoría interna sin
+reporte externo. No cambia el motor, el formato `.iflapp`, la ley de nombres ni
+el método de compilación: la carpeta creada pasa a cumplir la ley que ya
+aplicaban el resto de rutas de creación.
+
+- **Causa.** La ley de nombres exige que el publisher conserve la capitalización
+  declarada (`JesusQuijada34`, no `jesusquijada34`), pero la página **Crear**
+  la destruía con `str.lower()` antes de generar el proyecto.
+  `on_github_verification_finished()` (`packagemaker.py`) calculaba
+  `empresa = self.input_empresa.text().strip().lower().replace(" ", "-")`, así
+  que la carpeta canónica y `details.xml` guardaban el publisher en minúsculas.
+  El resto de rutas de creación (asistente `pm_dashboard`, CLI, plantillas y la
+  ruta histórica) ya lo conservaban desde R-5d8b3a26; la página Crear era la
+  única que quedaba.
+- **Solución.** La página Crear conserva el texto del fabricante y deja que
+  `ProjectNameFormatter.normalize_publisher()` translitere acentos y colapse
+  separadores sin cambiar mayúsculas ni minúsculas. Los espacios se siguen
+  convirtiendo en guiones antes de la validación, igual que antes.
+- **Pruebas.** `tests/test_create_page_publisher_case.py` crea un proyecto real
+  desde la página Crear y comprueba que la carpeta y `details.xml` conservan
+  `JesusQuijada34`; un segundo caso verifica que `Jesús` se translitera a
+  `Jesus` sin perder la mayúscula. Ambos fallan con el código anterior.
+- **Archivos.** `packagemaker.py`, `tests/test_create_page_publisher_case.py`,
+  `CHANGELOG.md`, `bugs.md`, `CONFIRM.MD`,
+  `docs/bugs_en_observacion.md` y `docs/archive/ciclos_mantenimiento.md`.
+- **Verificación.** Suite completa: **2112 pasan, 1 omitida, 64 subtests**;
+  `pyflakes` y `py_compile` limpios.
+- **Reportado por.** Auditoría interna (sin reporte de usuario).
+
 ## 2026-12-06 — El publisher conserva su capitalización en los metadatos y en la ficha (ciclo 174)
 
 Corrección **R-5d8b3a26** (issue **#126**), hallada en auditoría interna sin
