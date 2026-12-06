@@ -252,7 +252,8 @@ class ProjectDetailsDialog(QDialog):
         title_lbl.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
 
         ver = self.pkg.get('version', '0.0')
-        pub = self.pkg.get('empresa', 'Unknown').capitalize()
+        # El publisher conserva la capitalización declarada en los metadatos.
+        pub = self.pkg.get('empresa', 'Unknown')
         categ = self.pkg.get('rating', 'Unknown') if not self.is_app else "Instalado"
 
         # Determine colors for meta text - siempre modo oscuro

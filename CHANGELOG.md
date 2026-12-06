@@ -1,3 +1,41 @@
+## 2026-12-06 — El publisher conserva su capitalización en los metadatos y en la ficha (ciclo 174)
+
+Corrección **R-5d8b3a26** (issue **#126**), hallada en auditoría interna sin
+reporte externo. No cambia el motor, el formato `.iflapp`, la ley de nombres ni
+el método de compilación: un publisher ya canónico produce el mismo nombre de
+carpeta que antes.
+
+- **Causa.** La ley de nombres exige que el publisher conserve la capitalización
+  declarada (`JesusQuijada34`, no `Jesusquijada34`), pero tres rutas la destruían
+  con `str.capitalize()`.
+  (a) `build_variables()` (`lib/makeselfEngine/templates.py`) calculaba
+  `COMPANY = publisher_slug.capitalize()`. Como `__COMPANY__` alimenta
+  `version.res`, el proyecto generado declaraba `CompanyName`, `FileDescription`,
+  `ProductName` y `LegalCopyright` en minúsculas mientras `details.xml` seguía
+  mostrando el publisher correcto: los dos ficheros de identidad del mismo
+  proyecto no coincidían.
+  (b) `ProjectDetailsDialog` (`lib/projectDetailsDialog.py`) aplicaba
+  `.capitalize()` al publisher de la ficha, así que la interfaz mostraba
+  `Jesusquijada34`.
+  (c) `create_version_res()` de la fábrica histórica (`lib/projectFactory.py`)
+  repetía el mismo `.capitalize()`.
+- **Solución.** Las tres rutas usan el publisher normalizado tal cual. El
+  publisher sigue pasando por `normalize_publisher()`, que translitera acentos y
+  colapsa separadores, pero ya no cambia mayúsculas ni minúsculas.
+- **Pruebas.** `tests/test_publisher_capitalization.py` añade cuatro casos:
+  `build_variables()` conserva `PUBLISHER`, `COMPANY`, `PRODUCT_NAME`,
+  `FILE_DESCRIPTION` y `LEGAL_COPYRIGHT`; un proyecto creado de extremo a
+  extremo comparte el publisher en `details.xml` y `version.res`; la fábrica
+  histórica conserva la capitalización en `version.res`; y la ficha del
+  proyecto muestra el publisher exacto. Los cuatro fallan con el código
+  anterior.
+- **Archivos.** `lib/makeselfEngine/templates.py`, `lib/projectDetailsDialog.py`,
+  `lib/projectFactory.py`, `tests/test_publisher_capitalization.py`,
+  `CHANGELOG.md`, `docs/archive/ciclos_mantenimiento.md` y `CONFIRM.MD`.
+- **Verificación.** Suite completa: **2110 pasan, 1 omitida, 64 subtests**;
+  `pyflakes` y `py_compile` limpios.
+- **Reportado por.** Auditoría interna (sin reporte de usuario).
+
 ## 2026-12-06 — El asistente de proyecto respeta la plataforma y la versión (ciclo 173)
 
 Corrección **R-2f9c4e71** (issue **#125**), hallada en auditoría interna sin

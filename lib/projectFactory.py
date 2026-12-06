@@ -142,8 +142,8 @@ def create_version_res(path, empresa, nombre_completo, nombre_logico, version, a
         {
             "FILE_VERSION": version,
             "XTE": xte,
-            "COMPANY": empresa.capitalize(),
-            "FILE_DESCRIPTION": f"{empresa.capitalize()} {nombre_completo} by {autor}",
+            "COMPANY": empresa,
+            "FILE_DESCRIPTION": f"{empresa} {nombre_completo} by {autor}",
             "PRODUCT_VERSION": version.split("-")[0] if "-" in version else version,
             "FILE_VERSION_NUMERIC": numeric_version(version),
             "PRODUCT_VERSION_NUMERIC": numeric_version(version),

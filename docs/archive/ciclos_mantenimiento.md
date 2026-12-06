@@ -3055,3 +3055,35 @@ inválido (`bad/name`), porque la versión ya no es una entrada inválida.
 `py_compile` limpios. Issue #125 cerrado. No se prepara release: siguen abiertos
 los bugs bloqueados por evidencia (#86, #87, #88) y los cambios de engine
 aprobados.
+
+## Ciclo 174 — El publisher conserva su capitalización en los metadatos y en la ficha (2026-12-06)
+
+**Triaje.** No hay reportes nuevos ni pull requests. Los tres bugs abiertos
+siguen bloqueados por evidencia del equipo del reporte (#86 y #87 necesitan una
+grabación en Windows; #88 espera confirmar si la congelación de AIDE persiste).
+Los cambios de engine aprobados (#93–#104) son de alcance grande, así que el
+ciclo corrige un fallo reproducible de la ley de nombres.
+
+**Diagnóstico.** La ley exige conservar la capitalización del publisher, pero
+`build_variables()` (`lib/makeselfEngine/templates.py`) calculaba
+`COMPANY = publisher_slug.capitalize()`. `__COMPANY__` alimenta `version.res`,
+así que el proyecto generado declaraba `CompanyName`, `FileDescription`,
+`ProductName` y `LegalCopyright` con el publisher en minúsculas
+(`Jesusquijada34`) mientras `details.xml` conservaba `JesusQuijada34`.
+`ProjectDetailsDialog` (`lib/projectDetailsDialog.py`) aplicaba el mismo
+`.capitalize()` al publisher de la ficha, y `create_version_res()` de la
+fábrica histórica (`lib/projectFactory.py`) lo repetía.
+
+**Cambio.** Las tres rutas usan el publisher normalizado tal cual. Sigue
+pasando por `normalize_publisher()` (translitera acentos y colapsa separadores),
+pero ya no altera mayúsculas ni minúsculas.
+
+**Pruebas.** `tests/test_publisher_capitalization.py` añade cuatro casos:
+variables de plantilla, proyecto creado de extremo a extremo
+(`details.xml` + `version.res`), fábrica histórica y ficha del proyecto. Los
+cuatro fallan con el código anterior y pasan con el arreglo.
+
+**Cierre.** Suite completa (2110 pasan, 1 omitida, 64 subtests), `pyflakes` y
+`py_compile` limpios. Issue #126 cerrado. No se prepara release: siguen abiertos
+los bugs bloqueados por evidencia (#86, #87, #88) y los cambios de engine
+aprobados.

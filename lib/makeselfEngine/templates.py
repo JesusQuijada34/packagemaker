@@ -212,7 +212,9 @@ def build_variables(
     year = license_year or time.strftime("%Y")
     xte = "exe" if plat in ("Knosthalij", "AlphaCube") else "appImage"
     product_version = version_clean
-    company = publisher_slug.capitalize()
+    # El publisher conserva su capitalización (ley de nombres): ``capitalize()``
+    # convertía «JesusQuijada34» en «Jesusquijada34» dentro de ``version.res``.
+    company = publisher_slug
 
     return {
         "PUBLISHER": publisher_slug,
