@@ -17,8 +17,10 @@ observación posterior se sigue en `docs/bugs_en_observacion.md` y en el issue.
 
 ## Mejoras pendientes
 
-Ninguna. Las mejoras abiertas anteriores están cerradas y registradas en
-`CHANGELOG.md`.
+| ID | Issue | Usuario | Fecha | Prioridad | Descripción | Estado |
+|----|-------|---------|-------|-----------|-------------|--------|
+| P-0130 | #130 | JesusQuijada34 | 2026-12-06 | Media | Arranque con tirones (2.9 s): «ventana» 2.86 s, «página inicial» 1.97 s, «fuente» 1.12 s. | Pendiente de perfilado en el equipo del reporte. |
+| P-0134 | #134 | JesusQuijada34 | 2026-12-06 | Alta | Arranque con tirones (17.5 s): «ventana» 17.51 s, «página inicial» 10.42 s, «fuente» 7.19 s. | Pendiente de perfilado; requiere medir con la misma compilación que el reporte. |
 
 ## Cambios de engine pendientes
 
@@ -41,3 +43,4 @@ Ninguna. Las mejoras abiertas anteriores están cerradas y registradas en
 | Q-044 | #107 | Requiere aprobación explícita del propietario en el issue. |
 | Q-045 | #108 | Requiere aprobación explícita del propietario en el issue. |
 | Q-046 | #136 | Requiere aprobación explícita: actualización automática con reinicio (ver `CONFIRM.MD`). |
+| Q-047 | #133 | Requiere aprobación explícita: reescritura de motores y formatos `.flatkpkg`/`.blindkpkg` (ver `CONFIRM.MD`). |

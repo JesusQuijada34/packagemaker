@@ -34,13 +34,36 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   remoto y reinicio del proceso, así que no cumple las restricciones duras de
   la sección 21 y queda para el propietario.
 
+### Q-047 — Reescritura de los motores FlatCube/BlindCube y nuevos formatos
+- **Tipo:** cambio de engine
+- **Fecha:** 2026-12-06
+- **Qué se propone:** el issue #133 pide reemplazar el método de compilación
+  por el del source de la release 3.2.7, eliminar el borrado de carpetas y
+  respetar `.gitignore`, no dejar `dist/` ni `.pyc` dentro del paquete, y
+  cambiar los formatos a `.flatkpkg` (ZIP) y `.blindkpkg` (LZMA + blindaje +
+  magic bytes + dropper + manifiesto), eliminando los checkboxes selectivos.
+- **Archivos/componentes afectados:** `lib/blindcubeEngine/*`,
+  `lib/iflapp_format.py`, `lib/iflapp_reader.py`, `lib/dropper.py`,
+  `lib/hardening.py`, `lib/compilers.py`, `packagemaker.py` y las pruebas de
+  formato.
+- **Riesgo y efectos secundarios:** rompe compatibilidad con `.iflapp`, con la
+  API de `pack_iflapp()`/`verify_iflapp()` y con los proyectos existentes;
+  requiere migración, lectura de ambos formatos y una suite nueva. El borrado
+  de carpetas y el respeto de `.gitignore` son bugs destructivos que deben
+  corregirse con pruebas antes de tocar el formato.
+- **Respuesta:** `[ ] SÍ`  `[ ] NO`  `[ ] AUTO (owner-proxy)`
+- **Justificación de la autoaprobación:** no aplica: cambia el formato de
+  paquete, la API pública y el método de compilación; no puede autoaprobarse
+  sin migración y pruebas de compatibilidad.
+
 ## Historial
 
 - **Ciclo 178 (2026-12-06).** Sin autoaprobaciones. R-4c8d2f61 (issue #136),
   R-7a1e5c93 (issue #135) y R-2f9b6d47 (issue #132) son bugs normales de UI y
   de diagnóstico: no cambian el motor, el formato `.iflapp`, la ley de nombres
   ni el método de compilación. La petición de actualización automática del
-  issue #136 queda como Q-046.
+  issue #136 queda como Q-046 y la reescritura de motores y formatos del issue
+  #133 como Q-047.
 
 - **Ciclo 177 (2026-12-06).** Sin preguntas nuevas. La corrección R-7f2c4a91
   (payload del CLI en el diálogo de creación, issue #129) es un bug normal:
