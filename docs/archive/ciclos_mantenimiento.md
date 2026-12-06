@@ -3021,3 +3021,37 @@ código anterior y pasan con el arreglo.
 `py_compile` limpios. Issue #124 cerrado. No se prepara release: siguen abiertos
 los bugs bloqueados por evidencia (#86, #87, #88) y los cambios de engine
 aprobados.
+
+## Ciclo 173 — El asistente de proyecto respeta la plataforma y la versión (2026-12-06)
+
+**Triaje.** No hay reportes nuevos ni pull requests. Los tres bugs abiertos
+siguen bloqueados por evidencia del equipo del reporte (#86 y #87 necesitan una
+grabación en Windows; #88 espera confirmar si la congelación de AIDE persiste).
+Los cambios de engine aprobados (#93–#104) son de alcance grande, así que el
+ciclo corrige un fallo reproducible del asistente de nuevo proyecto.
+
+**Diagnóstico.** `NewProjectWizard.create_project()` (`lib/pm_dashboard.py`)
+deducía la plataforma del texto visible del desplegable con un mapa de etiquetas
+en español (`"Windows"`, `"Linux"`, `"Multiplataforma"`). Como los ítems se
+rellenan con `tr(...)`, en inglés la opción «Cross-platform» no coincidía y el
+proyecto se creaba como `Knosthalij`. Además, la versión se pasaba cruda a
+`format_project_folder()`: un `2` o `v2`, válidos en el diálogo principal, la
+CLI y las plantillas, abortaba con «Versión inválida».
+
+**Cambio.** La plataforma canónica viaja como dato del ítem
+(`addItem(tr(clave), "Knosthalij"|"Danenone"|"AlphaCube")`) y se lee con
+`currentData()`. La versión se normaliza con
+`ProjectNameFormatter.normalize_version_base()` antes de construir la carpeta,
+igual que el resto de la aplicación.
+
+**Pruebas.** `tests/test_dashboard_new_project.py` añade ocho casos (datos
+canónicos en español, inglés, francés y alemán; «Cross-platform» → `-AlphaCube`
+con `details.xml` `AlphaCube`; Windows y Linux conservan su plataforma; versión
+`2` → `v2.0`; versión sin números → `1.0`). Siete fallan con el código anterior.
+`test_dashboard_notifications.py` ejerce la ruta de error con un identificador
+inválido (`bad/name`), porque la versión ya no es una entrada inválida.
+
+**Cierre.** Suite completa (2106 pasan, 1 omitida, 64 subtests), `pyflakes` y
+`py_compile` limpios. Issue #125 cerrado. No se prepara release: siguen abiertos
+los bugs bloqueados por evidencia (#86, #87, #88) y los cambios de engine
+aprobados.

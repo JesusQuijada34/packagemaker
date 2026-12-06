@@ -1,3 +1,40 @@
+## 2026-12-06 — El asistente de proyecto respeta la plataforma y la versión (ciclo 173)
+
+Corrección **R-2f9c4e71** (issue **#125**), hallada en auditoría interna sin
+reporte externo. No cambia el motor, el formato `.iflapp`, la ley de nombres ni
+el método de compilación: una entrada válida produce el mismo nombre canónico
+que antes.
+
+- **Causa.** `NewProjectWizard.create_project()` (`lib/pm_dashboard.py`) tenía
+  dos fallos. (a) La plataforma se deducía del **texto visible** del
+  desplegable con un mapa de etiquetas en español (`"Windows"`, `"Linux"`,
+  `"Multiplataforma"`), pero los ítems se rellenan con `tr(...)`: en cualquier
+  idioma distinto del español, «Cross-platform» y sus traducciones no
+  coincidían y la opción multi-plataforma caía al valor por defecto
+  `Knosthalij`. (b) La versión se pasaba cruda a
+  `format_project_folder()`; un `2` o `v2` —válidos en el diálogo principal, la
+  CLI y las plantillas— abortaba con «Versión inválida».
+- **Solución.** La plataforma canónica viaja como dato del ítem
+  (`addItem(tr(clave), "Knosthalij"|"Danenone"|"AlphaCube")`) y se lee con
+  `currentData()`, así que el idioma ya no interviene. La versión se normaliza
+  con `ProjectNameFormatter.normalize_version_base()` antes de construir la
+  carpeta, con el mismo criterio que el resto de la aplicación (sin números cae
+  a `1.0`).
+- **Pruebas.** `tests/test_dashboard_new_project.py` añade ocho casos: los
+  datos canónicos de los tres ítems en español, inglés, francés y alemán; que
+  «Cross-platform» crea una carpeta `-AlphaCube` con `details.xml`
+  `AlphaCube`; que Windows y Linux conservan su plataforma; que la versión `2`
+  produce `v2.0`; y que una versión sin números cae a `1.0`. Siete fallan con el
+  código anterior. `test_dashboard_notifications.py` usa ahora un
+  identificador inválido (`bad/name`) para ejercer la ruta de error, porque la
+  versión ya no es una entrada inválida.
+- **Archivos.** `lib/pm_dashboard.py`, `tests/test_dashboard_new_project.py`,
+  `tests/test_dashboard_notifications.py`, `CHANGELOG.md`, `bugs.md`,
+  `docs/bugs_en_observacion.md` y `docs/archive/ciclos_mantenimiento.md`.
+- **Verificación.** Suite completa: **2106 pasan, 1 omitida, 64 subtests**;
+  `pyflakes` y `py_compile` limpios.
+- **Reportado por.** Auditoría interna (sin reporte de usuario).
+
 ## 2026-12-06 — El saneado de reportes oculta todas las rutas (ciclo 172)
 
 Corrección **R-3f7c9a52** (issue **#124**), hallada en auditoría interna sin

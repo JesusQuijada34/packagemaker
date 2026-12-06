@@ -193,7 +193,16 @@ class NewProjectWizard(QDialog):
         form.addRow(tr("dialog.author_name"), self.input_author)
 
         self.input_platform = QComboBox()
-        self.input_platform.addItems([tr("dashboard.platform_windows"), tr("dashboard.platform_linux"), tr("dashboard.platform_multi")])
+        # La plataforma canónica viaja en los datos del ítem: derivarla del
+        # texto visible fallaba en cuanto la interfaz no estaba en español
+        # («Cross-platform» no coincidía con «Multiplataforma» y caía a
+        # Knosthalij).
+        for label_key, platform_id in (
+            ("dashboard.platform_windows", "Knosthalij"),
+            ("dashboard.platform_linux", "Danenone"),
+            ("dashboard.platform_multi", "AlphaCube"),
+        ):
+            self.input_platform.addItem(tr(label_key), platform_id)
         form.addRow(tr("dashboard.platform"), self.input_platform)
 
         self.input_location = QLineEdit()
@@ -237,12 +246,7 @@ class NewProjectWizard(QDialog):
             )
             return
 
-        platform_map = {
-            "Windows": "Knosthalij",
-            "Linux": "Danenone",
-            "Multiplataforma": "AlphaCube",
-        }
-        plat = platform_map.get(self.input_platform.currentText(), "Knosthalij")
+        plat = self.input_platform.currentData() or "Knosthalij"
 
         base_dir = self.input_location.text().strip() or str(
             Path.home() / "Documents" / "Packagemaker Projects"
@@ -254,6 +258,9 @@ class NewProjectWizard(QDialog):
         try:
             # El publisher conserva su capitalización también en la carpeta.
             publisher = ProjectNameFormatter.normalize_publisher(publisher)
+            # El resto de la aplicación acepta ``1`` o ``v2``; el asistente
+            # pasaba la versión cruda y abortaba con «Versión inválida».
+            version = ProjectNameFormatter.normalize_version_base(version)
             timestamp = ProjectNameFormatter.get_timestamp()
             folder_name = ProjectNameFormatter.format_project_folder(
                 publisher, app_id, version, plat, timestamp

@@ -55,9 +55,9 @@ def test_missing_fields_raise_a_warning_notification(wizard, monkeypatch):
 def test_invalid_name_raises_an_error_notification(wizard, monkeypatch):
     calls = _record(monkeypatch)
     wizard.input_publisher.setText("Acme")
-    wizard.input_app.setText("app")
+    wizard.input_app.setText("bad/name")
     wizard.input_name.setText("Nombre")
-    wizard.input_version.setText("no-es-version")
+    wizard.input_version.setText("1.0.0")
     wizard.create_project()
     assert calls and calls[0][0] == "error"
 
