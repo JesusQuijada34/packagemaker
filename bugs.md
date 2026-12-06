@@ -40,3 +40,4 @@ Ninguna. Las mejoras abiertas anteriores están cerradas y registradas en
 | Q-043 | #106 | Requiere aprobación explícita del propietario en el issue. |
 | Q-044 | #107 | Requiere aprobación explícita del propietario en el issue. |
 | Q-045 | #108 | Requiere aprobación explícita del propietario en el issue. |
+| Q-046 | #136 | Requiere aprobación explícita: actualización automática con reinicio (ver `CONFIRM.MD`). |

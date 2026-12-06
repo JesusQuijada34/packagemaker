@@ -3191,3 +3191,40 @@ y rechazo de `StoneCube` sin escribir nada.
 `py_compile` limpios. Issue #129 cerrado. No se prepara release: siguen abiertos
 los bugs bloqueados por evidencia (#86, #87, #88) y los cambios de engine
 aprobados.
+
+## Ciclo 178 — Notificaciones y pestaña Construir (2026-12-06)
+
+**Triaje.** Tres reportes del propietario: #136 (notificación ilegible), #135
+(la pestaña Construir permite repetir el build) y #132 (progreso global,
+cabecera comprimida, fallo de red tratado como aviso y notificación que no se
+cierra con la «x»). Los bugs #86 y #87 siguen bloqueados por evidencia de
+Windows; #88 espera confirmar la congelación de AIDE. Los cambios de engine
+aprobados (#93–#104) siguen pendientes.
+
+**Diagnóstico.** El distintivo del tipo era un `QLabel` con
+`QGraphicsOpacityEffect` anidado en la sombra del contenedor; Qt lo pintaba
+desplazado sobre la descripción. La ficha del proyecto sólo deshabilitaba
+«Compilar». El progreso se copiaba bajo el título y el marquee era global. Un
+fallo de `pip` sin internet se registraba como `[WARN]`. La tarjeta crecía hacia
+abajo y la «x» esperaba a que el puntero saliera.
+
+**Cambio.** `lib/notification_card.py`: `_BadgeLabel` pinta el distintivo y
+anima `badge_opacity`; el título reserva `ICON_SIZE - TEXT_SPACING`; la tarjeta
+se ancla por su borde inferior; la «x» fuerza el cierre.
+`lib/projectDetailsDialog.py`: `_set_building()` bloquea ejecutar, instalar,
+borrar, desinstalar y compilar. `packagemaker.py`: el progreso vive sólo en la
+barra de estado y el marquee se resuelve por página.
+`lib/blindcubeEngine/build_sandbox.py`: `is_network_failure()` y `[ERROR]` con
+paso al backend embebido y dependencias locales.
+
+**Pruebas.** `tests/test_notification_icons.py`,
+`tests/test_notification_card_redesign.py`,
+`tests/test_activity_bar_and_subtitle.py`, `tests/test_live_mode.py`,
+`tests/test_project_details_build_lock.py` y
+`tests/test_build_sandbox_network.py`.
+
+**Cierre.** Suite completa (2138 pasan, 1 omitida, 73 subtests), `pyflakes` y
+`py_compile` limpios. Issues #135 y #132 cerrados; #136 queda abierto sólo por
+la petición de actualización automática con reinicio, registrada como Q-046 en
+`CONFIRM.MD`. No se prepara release: siguen abiertos los bugs bloqueados por
+evidencia y los cambios de engine aprobados.
