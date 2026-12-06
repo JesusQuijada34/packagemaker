@@ -3,10 +3,9 @@
 Última revisión: 2026-12-06 (ciclo 172).
 
 La fuente de verdad es GitHub Issues; este archivo mantiene sólo el índice de
-lo pendiente. El historial de lo resuelto vive en `CHANGELOG.md`, en
-`docs/archive/ciclos_mantenimiento.md` y en el issue correspondiente. Aquí no
-se anota nada «Corregido», «Resuelto» ni «En observación»: la observación se
-sigue en `docs/bugs_en_observacion.md` y en el issue.
+lo pendiente. El historial de lo cerrado vive en `CHANGELOG.md`, en
+`docs/archive/ciclos_mantenimiento.md` y en el issue correspondiente. La
+observación posterior se sigue en `docs/bugs_en_observacion.md` y en el issue.
 
 ## Bugs abiertos
 
