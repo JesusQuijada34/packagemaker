@@ -10,7 +10,7 @@ compilación.
   minutos aunque el aviso ya estuviera publicado. El modo en vivo vuelve a
   consultar GitHub en cada tick; cada pasada con parche ejecutaba
   `self_update.plan()` dos veces en el hilo de la GUI (botón «Actualizar
-  ahora» y acción de la notificación), y `plan()` lanza cuatro procesos `git`.
+  ahora» y acción de la notificación), y `plan()` lanza cinco procesos `git`.
 - **Causa.** `_on_patch_checked()` llamaba a `_refresh_self_update_button()` y
   después a `_update_notification_actions()`, y ambos resolvían el estado del
   clon por su cuenta. El corte de avisos repetidos estaba después de la

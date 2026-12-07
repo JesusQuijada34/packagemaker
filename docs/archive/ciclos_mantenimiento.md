@@ -3318,7 +3318,7 @@ reproducible que atacar. Q-046 (aplicación y reinicio automáticos) y Q-047
 
 **Diagnóstico.** El aviso de parche resolvía `self_update.plan()` dos veces en
 el hilo de la GUI: una en `_refresh_self_update_button()` y otra en
-`_update_notification_actions()`. Cada `plan()` lanza cuatro procesos `git`.
+`_update_notification_actions()`. Cada `plan()` lanza cinco procesos `git`.
 Además, el corte de avisos repetidos estaba después de la primera consulta, de
 modo que el modo en vivo volvía a sondear el clon en cada tick de dos minutos
 aunque el commit remoto no cambiara.

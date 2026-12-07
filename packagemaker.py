@@ -1384,7 +1384,7 @@ class PackageTodoGUI(QMainWindow):
         if panel is not None:
             panel.set_patch_status(text)
         # En modo en vivo la consulta se repite cada dos minutos. Sondear el
-        # clon (cuatro procesos git) en cada pasada congelaba la interfaz en
+        # clon (cinco procesos git) en cada pasada congelaba la interfaz en
         # equipos lentos sin cambiar nada visible.
         repeated = (
             status.has_patch
@@ -1514,7 +1514,7 @@ class PackageTodoGUI(QMainWindow):
         """Habilita «Actualizar ahora» sólo con parche pendiente y clon limpio.
 
         ``plan`` permite reutilizar el estado del clon ya consultado por el
-        aviso: repetir la consulta lanzaba ocho procesos git por notificación.
+        aviso: repetir la consulta lanzaba diez procesos git por notificación.
         """
         panel = self.__dict__.get("settings_panel")
         if panel is None:
