@@ -1,3 +1,39 @@
+## 2026-12-07 — El aviso de parche consulta el clon una sola vez (ciclo 183)
+
+Mejora de rendimiento **P-0137** (issue **#136**) sin reporte externo nuevo.
+No cambia el motor, el formato `.iflapp`, la API
+`pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+compilación.
+
+- **Síntoma.** Con un parche pendiente en un clon de git, la interfaz podía
+  dar un tirón al aparecer el aviso y, en modo en vivo, repetirlo cada dos
+  minutos aunque el aviso ya estuviera publicado. El modo en vivo vuelve a
+  consultar GitHub en cada tick; cada pasada con parche ejecutaba
+  `self_update.plan()` dos veces en el hilo de la GUI (botón «Actualizar
+  ahora» y acción de la notificación), y `plan()` lanza cuatro procesos `git`.
+- **Causa.** `_on_patch_checked()` llamaba a `_refresh_self_update_button()` y
+  después a `_update_notification_actions()`, y ambos resolvían el estado del
+  clon por su cuenta. El corte de avisos repetidos estaba después de la
+  primera consulta, así que un tick idéntico volvía a sondear el clon.
+- **Solución.** El aviso resuelve el plan una sola vez
+  (`_self_update_plan_for()`), lo comparte con el botón y con las acciones, y
+  devuelve antes de consultar cuando el commit remoto y el estado no cambiaron.
+  `_refresh_self_update_button()` acepta el plan ya calculado; un `None`
+  explícito significa «no disponible» y no vuelve a lanzar `git`.
+- **Pruebas.** `tests/test_patch_watch_ui.py`: el aviso consulta el clon una
+  sola vez, un tick repetido no lo vuelve a consultar, un commit nuevo sí, y
+  el botón reutiliza el plan recibido. Los 25 tests del módulo pasan.
+- **Archivos.** `packagemaker.py`, `tests/test_patch_watch_ui.py`,
+  `CHANGELOG.md`, `CONFIRM.MD`, `bugs.md`, `docs/bugs_en_observacion.md` y
+  `docs/archive/ciclos_mantenimiento.md`.
+- **Commit.** `b0dee78` (código y pruebas); este documento se publica en el
+  commit siguiente del ciclo.
+- **Verificación.** Suite completa: **2153 pasan, 1 omitida, 73 subtests**;
+  `pyflakes` y `py_compile` limpios.
+- **Sigue pendiente.** P-0130/P-0131/P-0134 (arranque) esperan el perfilado en
+  el equipo del reporte; Q-046 (aplicación y reinicio automáticos) y Q-047
+  (motores y formatos) siguen esperando la decisión del propietario.
+
 ## 2026-12-07 — El aviso de parche por git permite actualizar (ciclo 182)
 
 Mejora de interfaz **P-0136** (issue **#136**) reportada por `JesusQuijada34`.

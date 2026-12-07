@@ -3306,3 +3306,35 @@ el aviso real la recibe en `actions`. Los 22 tests del módulo pasan.
 **Cierre.** Suite completa, `pyflakes` y `py_compile` limpios. Issue #136 sigue
 abierto por Q-046. No se prepara release (siguen cambios de engine aprobados y
 pendientes, y hay reportes de menos de 7 días).
+
+## Ciclo 183 — El aviso de parche consulta el clon una sola vez (2026-12-07)
+
+**Triaje.** Sin evidencia nueva en los bugs bloqueados (#86, #87, #88 y el
+`WIN32: ACCESO DENEGADO` de #133) y sin pull requests abiertos. #130, #131 y
+#134 siguen esperando el perfilado en el equipo del reporte; el arranque
+sintético en este equipo es de milisegundos por fase, así que no hay una causa
+reproducible que atacar. Q-046 (aplicación y reinicio automáticos) y Q-047
+(motores y formatos) siguen pendientes de la decisión del propietario.
+
+**Diagnóstico.** El aviso de parche resolvía `self_update.plan()` dos veces en
+el hilo de la GUI: una en `_refresh_self_update_button()` y otra en
+`_update_notification_actions()`. Cada `plan()` lanza cuatro procesos `git`.
+Además, el corte de avisos repetidos estaba después de la primera consulta, de
+modo que el modo en vivo volvía a sondear el clon en cada tick de dos minutos
+aunque el commit remoto no cambiara.
+
+**Cambio.** `_on_patch_checked()` calcula el plan una sola vez con
+`_self_update_plan_for()`, lo comparte con el botón y con la acción de la
+notificación, y devuelve antes de consultar cuando el estado y el commit remoto
+se repiten. `_refresh_self_update_button()` acepta el plan ya calculado; un
+`None` explícito significa «no disponible» y no vuelve a lanzar `git`. No hay
+cambio de motor, de formato `.iflapp` ni de API.
+
+**Pruebas.** `tests/test_patch_watch_ui.py`: el aviso consulta el clon una sola
+vez, un tick repetido no lo vuelve a consultar, un commit nuevo sí, y el botón
+reutiliza el plan recibido. Los 25 tests del módulo pasan.
+
+**Cierre.** Suite completa: 2153 pasan, 1 omitida, 73 subtests; `pyflakes` y
+`py_compile` limpios. Issue #136 sigue abierto por Q-046. No se prepara release
+(siguen cambios de engine aprobados y pendientes, y hay reportes de menos de
+7 días).
