@@ -421,7 +421,11 @@ def remember_resolved_family(kind: str, family: str) -> None:
     now = time.time()
     current = payload.get(str(kind))
     try:
-        current_checked = float(current.get("checked_at") or 0) if isinstance(current, dict) else 0.0
+        current_checked = (
+            float(current.get("checked_at") or 0)
+            if isinstance(current, dict)
+            else 0.0
+        )
     except (TypeError, ValueError):
         current_checked = 0.0
     if (
