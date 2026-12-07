@@ -1,3 +1,43 @@
+## 2026-12-07 — El arranque recuerda la familia tipográfica entre sesiones (ciclo 180)
+
+Mejora de rendimiento de la interfaz para los reportes **P-0130** (issue
+**#130**), **P-0131** (issue **#131**) y **P-0134** (issue **#134**), todos de
+`JesusQuijada34`. No cambia el motor, el formato `.iflapp`, la ley de nombres ni
+el método de compilación.
+
+- **Síntoma.** En el equipo de 2 núcleos la fase «fuente» del arranque llegó a
+  **7,19 s** (issue #134) y a 1,12–1,21 s en los otros dos reportes. La ventana
+  espera esa resolución antes de construir la primera página.
+- **Causa.** `QFontDatabase.families()` es la llamada más cara de la fase en
+  Windows y se ejecutaba en **cada** arranque, aunque la familia elegida casi
+  nunca cambia entre sesiones. Las cachés existentes (`_system_families`,
+  `_family_availability`, `_scan_signature`) sólo evitaban repetir la
+  enumeración dentro del mismo proceso.
+- **Solución.** `lib/font_manager.py` gana
+  `cached_resolved_family(kind)`/`remember_resolved_family(kind, family)`, que
+  guardan la familia resuelta en `data/fonts/.preferred_families.json`. La
+  entrada incluye la firma de la caché de fuentes descargadas y caduca a los
+  7 días: descargar, reemplazar o borrar una fuente, o cambiar de ruta la
+  instalación, invalida el recuerdo y obliga a resolver de nuevo. Un archivo
+  corrupto o un directorio de solo lectura se ignoran sin romper el arranque.
+  `lib/fluent_theme.py` consulta ese recuerdo antes de enumerar, tanto para la
+  fuente de interfaz como para la monoespaciada.
+- **Medición (dos procesos, offscreen).** Primer arranque: 1 enumeración de
+  familias y se guarda `Roboto`. Segundo arranque: **0 enumeraciones** y la
+  misma familia. El primer arranque se comporta exactamente como antes.
+- **Pruebas.** Cuatro casos nuevos en `tests/test_font_startup_caching.py`: la
+  familia recordada evita la siguiente enumeración, una firma de caché distinta
+  invalida el recuerdo, la entrada caducada se resuelve de nuevo y un archivo
+  corrupto se ignora y se reemplaza. El fixture aísla la preferencia en
+  `tmp_path` para que la suite no dependa del equipo.
+- **Archivos.** `lib/font_manager.py`, `lib/fluent_theme.py`,
+  `tests/test_font_startup_caching.py`, `CHANGELOG.md`, `bugs.md`,
+  `CONFIRM.MD` y `docs/archive/ciclos_mantenimiento.md`.
+- **Verificación.** Suite completa: **2146 pasan, 1 omitida, 73 subtests**;
+  `pyflakes` y `py_compile` limpios.
+- **Sigue abierto.** La fase «página inicial» (10,42 s en el issue #134) no se
+  toca en este ciclo: sigue pendiente de perfilado en el equipo del reporte.
+
 ## 2026-12-07 — Empaquetado: .gitignore, scripts auxiliares y lector del updater (ciclo 179)
 
 Corrección **R-4d9e2a71** (issue **#133**) reportada por `JesusQuijada34`.

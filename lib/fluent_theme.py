@@ -628,19 +628,44 @@ def _family_available(family: str) -> bool:
         }
 
 
+def _remembered_family(kind: str):
+    """Familia resuelta en un arranque anterior, si la caché sigue vigente."""
+    try:
+        from lib.font_manager import cached_resolved_family
+
+        return cached_resolved_family(kind)
+    except Exception:
+        return None
+
+
+def _remember_family(kind: str, family: str) -> None:
+    try:
+        from lib.font_manager import remember_resolved_family
+
+        remember_resolved_family(kind, family)
+    except Exception:
+        pass
+
+
 def _preferred_family():
     """Familia de UI preferida: caché del proyecto primero, luego el sistema."""
+    remembered = _remembered_family("ui")
+    if remembered:
+        return remembered
+
     try:
         from lib.font_manager import UI_PREFERENCE, resolve_family
 
         family = resolve_family(UI_PREFERENCE, kind="ui")
         if family:
+            _remember_family("ui", family)
             return family
     except Exception:
         pass
 
     for candidate in ("Roboto", "Inter Regular", "Inter", "SF Pro Display", "SF Pro", "Segoe UI Variable", "Segoe UI"):
         if _family_available(candidate):
+            _remember_family("ui", candidate)
             return candidate
     return None
 
@@ -652,17 +677,23 @@ def preferred_mono_font(size=10):
     if QGuiApplication.instance() is None:
         return QFont("monospace", int(size))
 
+    remembered = _remembered_family("mono")
+    if remembered:
+        return QFont(remembered, int(size))
+
     try:
         from lib.font_manager import MONO_PREFERENCE, resolve_family
 
         family = resolve_family(MONO_PREFERENCE, kind="mono")
         if family:
+            _remember_family("mono", family)
             return QFont(family, int(size))
     except Exception:
         pass
 
     for candidate in ("JetBrains Mono", "Cascadia Mono", "Consolas", "DejaVu Sans Mono"):
         if _family_available(candidate):
+            _remember_family("mono", candidate)
             return QFont(candidate, int(size))
     return QFont("monospace", int(size))
 

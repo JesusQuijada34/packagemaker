@@ -21,10 +21,12 @@ Garantías:
 from __future__ import annotations
 
 import hashlib
+import json
 import os
 import shutil
 import sys
 import tempfile
+import time
 import urllib.error
 import urllib.request
 from dataclasses import dataclass, field
@@ -152,6 +154,13 @@ _system_families: Optional[frozenset] = None
 # arranque resuelve la tipografía dos veces (``main`` y la ventana) y pregunta
 # por las mismas familias; sin esta caché cada resolución repetía el sondeo.
 _family_availability: Dict[str, bool] = {}
+# Familia resuelta que se conserva entre arranques. En Windows
+# ``QFontDatabase.families()`` es la llamada más cara de la fase «fuente»
+# (7,19 s en el equipo del issue #134); recordar la familia elegida evita
+# enumerar el catálogo del sistema en cada inicio. La entrada caduca y se
+# invalida sola si cambia la caché de fuentes descargadas.
+_PREFERENCE_CACHE_NAME = ".preferred_families.json"
+_PREFERENCE_CACHE_TTL_SECONDS = 7 * 24 * 60 * 60
 
 
 def _cache_root() -> Path:
@@ -357,6 +366,83 @@ def _cache_signature() -> tuple:
         except OSError:
             signature.append((key, None, None, None))
     return tuple(signature)
+
+
+def preference_cache_path() -> Path:
+    """Archivo donde se recuerda la familia resuelta entre arranques."""
+    return font_cache_dir(create=False) / _PREFERENCE_CACHE_NAME
+
+
+def _signature_tokens() -> list:
+    """Firma serializable de la caché de fuentes descargadas."""
+    return [list(item) for item in _cache_signature()]
+
+
+def _read_preference_cache() -> dict:
+    try:
+        payload = json.loads(preference_cache_path().read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return payload if isinstance(payload, dict) else {}
+
+
+def cached_resolved_family(kind: str = "ui") -> Optional[str]:
+    """Familia resuelta en un arranque anterior, si la caché sigue vigente.
+
+    Sólo se devuelve cuando la caché de fuentes descargadas no cambió y la
+    entrada no ha caducado; en cualquier otro caso se vuelve a resolver. Así
+    una fuente nueva (descargada o eliminada) se nota en el siguiente arranque.
+    """
+    if not QT_AVAILABLE or QGuiApplication.instance() is None:
+        return None
+    entry = _read_preference_cache().get(str(kind))
+    if not isinstance(entry, dict):
+        return None
+    if entry.get("signature") != _signature_tokens():
+        return None
+    try:
+        checked_at = float(entry.get("checked_at") or 0)
+    except (TypeError, ValueError):
+        return None
+    if time.time() - checked_at > _PREFERENCE_CACHE_TTL_SECONDS:
+        return None
+    family = str(entry.get("family") or "").strip()
+    return family or None
+
+
+def remember_resolved_family(kind: str, family: str) -> None:
+    """Guarda la familia elegida para no enumerar el catálogo en cada inicio."""
+    family = str(family or "").strip()
+    if not family or not QT_AVAILABLE:
+        return
+    path = preference_cache_path()
+    payload = _read_preference_cache()
+    signature = _signature_tokens()
+    now = time.time()
+    current = payload.get(str(kind))
+    try:
+        current_checked = float(current.get("checked_at") or 0) if isinstance(current, dict) else 0.0
+    except (TypeError, ValueError):
+        current_checked = 0.0
+    if (
+        isinstance(current, dict)
+        and current.get("family") == family
+        and current.get("signature") == signature
+        and now - current_checked <= _PREFERENCE_CACHE_TTL_SECONDS
+    ):
+        return
+    payload[str(kind)] = {
+        "family": family,
+        "signature": signature,
+        "checked_at": now,
+    }
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        temporary = path.with_name(path.name + ".tmp")
+        temporary.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+        os.replace(temporary, path)
+    except OSError:
+        pass
 
 
 def load_cached_fonts(log_callback=None, *, force: bool = False) -> Dict[str, str]:

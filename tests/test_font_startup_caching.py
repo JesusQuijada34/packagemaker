@@ -13,6 +13,7 @@ por familia y re-escaneo sólo si la caché o las fuentes registradas cambian.
 """
 
 import hashlib
+import json
 import sys
 from pathlib import Path
 
@@ -50,7 +51,7 @@ def qt_app():
 
 
 @pytest.fixture()
-def clean_font_caches(monkeypatch):
+def clean_font_caches(monkeypatch, tmp_path):
     """Arranca cada prueba con las cachés de fuentes vacías."""
     monkeypatch.setattr(font_manager, "_scan_signature", None, raising=False)
     monkeypatch.setattr(font_manager, "_system_families", None, raising=False)
@@ -58,6 +59,11 @@ def clean_font_caches(monkeypatch):
     monkeypatch.setattr(font_manager, "_registered_paths", set())
     monkeypatch.setattr(font_manager, "_registered_families", {})
     monkeypatch.setattr(font_manager, "_loaded", {})
+    # La preferencia persistida entre arranques también se aísla: un archivo
+    # real en ``data/fonts`` haría que la prueba dependiera del equipo.
+    monkeypatch.setattr(
+        font_manager, "preference_cache_path", lambda: tmp_path / "preferences.json"
+    )
     return font_manager
 
 
@@ -279,3 +285,72 @@ def test_registering_a_font_invalidates_the_family_memo(
     assert font_manager.family_available("Fake Sans"), (
         "registrar una fuente debe invalidar el memo de familias"
     )
+
+
+def test_a_remembered_family_skips_the_next_enumeration(
+    qt_app, clean_font_caches, monkeypatch
+):
+    """El segundo arranque no debe enumerar el catálogo si la familia sigue igual."""
+    from lib import fluent_theme
+
+    calls = []
+    original = QFontDatabase.families
+
+    def fake_families(*_args, **_kwargs):
+        calls.append(1)
+        return list(original()) + ["Roboto"]
+
+    monkeypatch.setattr(QFontDatabase, "families", staticmethod(fake_families))
+
+    first = fluent_theme.preferred_ui_font()
+    assert first.family() == "Roboto"
+    assert len(calls) == 1
+    assert font_manager.cached_resolved_family("ui") == "Roboto"
+
+    # Simula un proceso nuevo: la memoria se vacía, el archivo no.
+    monkeypatch.setattr(font_manager, "_system_families", None, raising=False)
+    monkeypatch.setattr(font_manager, "_family_availability", {}, raising=False)
+
+    second = fluent_theme.preferred_ui_font()
+    assert second.family() == "Roboto"
+    assert len(calls) == 1, (
+        "la familia recordada evita la enumeración más cara de la fase «fuente»"
+    )
+
+
+def test_a_changed_font_cache_invalidates_the_remembered_family(
+    qt_app, clean_font_caches, monkeypatch
+):
+    font_manager.remember_resolved_family("ui", "Roboto")
+    assert font_manager.cached_resolved_family("ui") == "Roboto"
+
+    monkeypatch.setattr(
+        font_manager,
+        "_cache_signature",
+        lambda: (("roboto", "/otra/ruta", 10, 20),),
+    )
+    assert font_manager.cached_resolved_family("ui") is None, (
+        "descargar o borrar una fuente debe forzar una nueva resolución"
+    )
+
+
+def test_an_expired_preference_is_resolved_again(qt_app, clean_font_caches):
+    font_manager.remember_resolved_family("ui", "Roboto")
+    path = font_manager.preference_cache_path()
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    payload["ui"]["checked_at"] = 0
+    path.write_text(json.dumps(payload), encoding="utf-8")
+
+    assert font_manager.cached_resolved_family("ui") is None
+
+
+def test_a_corrupt_preference_file_is_ignored_and_replaced(
+    qt_app, clean_font_caches
+):
+    path = font_manager.preference_cache_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("{no es json", encoding="utf-8")
+
+    assert font_manager.cached_resolved_family("ui") is None
+    font_manager.remember_resolved_family("ui", "Roboto")
+    assert font_manager.cached_resolved_family("ui") == "Roboto"

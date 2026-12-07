@@ -3228,3 +3228,28 @@ paso al backend embebido y dependencias locales.
 la petición de actualización automática con reinicio, registrada como Q-046 en
 `CONFIRM.MD`. No se prepara release: siguen abiertos los bugs bloqueados por
 evidencia y los cambios de engine aprobados.
+
+## Ciclo 180 — El arranque recuerda la familia tipográfica (2026-12-07)
+
+**Triaje.** Sin bugs nuevos ni evidencia nueva en los bloqueados (#86, #87, #88
+y el `WIN32: ACCESO DENEGADO` de #133). No hay pull requests abiertos. La cola
+accionable son las mejoras de arranque P-0130 (#130), P-0131 (#131) y P-0134
+(#134). Q-046 y Q-047 siguen esperando al propietario.
+
+**Diagnóstico.** La fase «fuente» costó 7,19 s en #134. `QFontDatabase.families()`
+se ejecutaba en cada arranque; las cachés existentes sólo evitaban repetirla
+dentro del mismo proceso. La familia elegida casi nunca cambia entre sesiones.
+
+**Cambio.** `lib/font_manager.py` persiste la familia resuelta en
+`data/fonts/.preferred_families.json` con la firma de la caché de fuentes y una
+caducidad de 7 días; descargar o borrar una fuente invalida el recuerdo.
+`lib/fluent_theme.py` la consulta antes de enumerar (UI y monoespaciada).
+
+**Medición.** Dos procesos offscreen: primer arranque 1 enumeración, segundo 0.
+
+**Pruebas.** Cuatro casos nuevos en `tests/test_font_startup_caching.py` y el
+fixture aislado en `tmp_path`.
+
+**Cierre.** Suite completa (2146 pasan, 1 omitida, 73 subtests), `pyflakes` y
+`py_compile` limpios. Las mejoras siguen abiertas hasta medir «página inicial»
+en el equipo del reporte. No se prepara release.
