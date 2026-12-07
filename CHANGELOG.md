@@ -1,3 +1,46 @@
+## 2026-12-07 — Empaquetado: .gitignore, scripts auxiliares y lector del updater (ciclo 179)
+
+Corrección **R-4d9e2a71** (issue **#133**) reportada por `JesusQuijada34`.
+No cambia el formato `.iflapp`, la API de `pack_iflapp()`/`verify_iflapp()`, la
+ley de nombres ni el método de compilación.
+
+- **Síntoma.** El build «borraba todas las carpetas» y sólo dejaba `dist` en el
+  paquete, compilaba `updater.py`/`iflapp_format.py` como si fueran la
+  aplicación (dejando `updater_pmboot.py`) y el paquete no incluía el lector
+  que importa el updater.
+- **Causa 1 — `.gitignore` anidado.** `_should_exclude()` comparaba los
+  patrones con barra contra el primer o el último componente del nombre, así
+  que `docs/_build/` excluía la carpeta `docs` entera y un patrón como
+  `.github/workflows` vaciaba `.github`.
+- **Causa 2 — scripts auxiliares.** `find_scripts()` compilaba todos los `.py`
+  de la raíz; `updater.py` (que importa PyQt6) recibía la inyección del
+  bootloader y dejaba `updater_pmboot.py`.
+- **Causa 3 — lector ausente.** `iflapp_format.py` quedaba excluido por el
+  patrón `*.py` y no estaba en `mandatory_paths`, así que el `updater.py`
+  empaquetado fallaba al importarlo.
+- **Solución.** `_should_exclude()` acepta la ruta relativa y compara los
+  patrones con barra contra ella (con soporte `**/`); `_copy_package_files()`
+  pasa la ruta relativa al filtro de `copytree`. `find_scripts()` omite
+  `updater.py`, `iflapp_format.py`, `removeme.py` y `packagemaker.py`.
+  `iflapp_format.py` se copia explícitamente al paquete junto a `updater.py`.
+- **Pruebas.** `tests/test_package_gitignore_paths.py` (un patrón anidado
+  conserva su carpeta padre y excluye sólo su subárbol) y
+  `tests/test_build_infra_scripts.py` (los auxiliares no se compilan; el
+  paquete lleva `iflapp_format.py` aunque `*.py` esté excluido). Verificado
+  además con un build zipapp de extremo a extremo: `scripts=['demo']`, paquete
+  con `demo.pyz`, `updater.py` e `iflapp_format.py`, y cero `_pmboot.py`.
+- **Archivos.** `lib/blindcubeEngine/BuildThread.py`,
+  `tests/test_package_gitignore_paths.py`,
+  `tests/test_build_infra_scripts.py`, `CHANGELOG.md`, `bugs.md`, `CONFIRM.MD`,
+  `docs/bugs_en_observacion.md`.
+- **Commit.** `d950f34` (código y pruebas); este documento se publica en el
+  commit siguiente del ciclo.
+- **Verificación.** Suite completa: **2142 pasan, 1 omitida, 73 subtests**;
+  `pyflakes` y `py_compile` limpios.
+- **Reportado por.** `JesusQuijada34`, issue #133. Queda pendiente el
+  `WIN32: ACCESO DENEGADO` de Windows hasta recibir el árbol antes/después, el
+  log del build y el origen del empaquetado.
+
 ## 2026-12-06 — Notificaciones y pestaña Construir (ciclo 178)
 
 Tres correcciones reportadas por `JesusQuijada34`: **R-4c8d2f61** (issue

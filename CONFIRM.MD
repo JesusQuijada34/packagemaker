@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-06 (ciclo 178).
-Último commit procesado: `e0afd3e` (HEAD de `main` al iniciar el ciclo).
+Última revisión: 2026-12-07 (ciclo 179).
+Último commit procesado: `f8057e6` (HEAD de `main` al iniciar el ciclo).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
 irreversibles fuera de `main` que necesitan la respuesta del propietario. Los
@@ -57,6 +57,13 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 179 (2026-12-07).** Sin preguntas nuevas ni autoaprobaciones. R-4d9e2a71
+  (issue #133) corrige tres bugs de empaquetado —coincidencia de `.gitignore`
+  por ruta relativa, scripts auxiliares que no deben compilarse y
+  `iflapp_format.py` en el paquete— sin cambiar el formato `.iflapp`, la API
+  `pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+  compilación. Q-046 y Q-047 siguen pendientes.
 
 - **Ciclo 178 (2026-12-06).** Sin autoaprobaciones. R-4c8d2f61 (issue #136),
   R-7a1e5c93 (issue #135) y R-2f9b6d47 (issue #132) son bugs normales de UI y
