@@ -1,6 +1,6 @@
 # Bugs en observación
 
-Última revisión: 2026-12-07 (ciclo 181).
+Última revisión: 2026-12-07 (ciclo 182).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
@@ -11,7 +11,10 @@ observación antes de darse por cerrado. Los pendientes activos viven en
 - **R-4c8d2f61** (issue #136, `JesusQuijada34`, 2026-12-06, alta). Notificación
   ilegible: distintivo desplazado sobre la descripción y título sin reservar la
   línea del icono. Corregido y probado en `main`; en observación hasta el
-  2026-12-09 para confirmar el renderizado en Windows.
+  2026-12-09 para confirmar el renderizado en Windows. El ciclo 182 añade al
+  aviso automático de un parche por git la acción «Actualizar ahora», que
+  reutiliza el flujo de confirmación ya aprobado; la aplicación y el reinicio
+  automáticos siguen pendientes de Q-046.
 - **R-7a1e5c93** (issue #135, `JesusQuijada34`, 2026-12-06, alta). La ficha del
   proyecto permitía compilar, instalar o borrar durante el build. Corregido y
   probado en `main`; en observación hasta el 2026-12-09.

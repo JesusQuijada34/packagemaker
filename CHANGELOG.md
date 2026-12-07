@@ -1,3 +1,34 @@
+## 2026-12-07 — El aviso de parche por git permite actualizar (ciclo 182)
+
+Mejora de interfaz **P-0136** (issue **#136**) reportada por `JesusQuijada34`.
+No cambia el motor, el formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`,
+la ley de nombres ni el método de compilación.
+
+- **Síntoma.** El aviso automático de un commit nuevo en un clon de git no
+  ofrecía ninguna acción: para actualizar había que abrir Configuración y
+  localizar el botón «Actualizar ahora». El canal de releases sí mostraba
+  «Ver release».
+- **Causa.** `_update_notification_actions()` sólo construía acciones para
+  `CHANNEL_RELEASE`; el canal git devolvía una lista vacía.
+- **Solución.** El aviso del canal git incluye ahora «Actualizar ahora», que
+  reutiliza el flujo existente de confirmación y aplicación (Q-041). La acción
+  sólo se ofrece cuando `self_update.plan().can_apply` es verdadero, así que un
+  árbol sucio, el modo de uso medido o la actualización desactivada no muestran
+  un botón que no puede funcionar.
+- **Pruebas.** `tests/test_patch_watch_ui.py`: la acción existe y su callback
+  llama a `_on_self_update_requested`; no se ofrece cuando `plan()` no puede
+  aplicar; el aviso real recibe la acción en `actions`.
+- **Archivos.** `packagemaker.py`, `tests/test_patch_watch_ui.py`,
+  `CHANGELOG.md`, `CONFIRM.MD`, `bugs.md`, `docs/bugs_en_observacion.md` y
+  `docs/archive/ciclos_mantenimiento.md`.
+- **Commit.** `805965e` (código y pruebas); este documento se publica en el
+  commit siguiente del ciclo.
+- **Verificación.** Suite completa: **2150 pasan, 1 omitida, 73 subtests**;
+  `pyflakes` y `py_compile` limpios.
+- **Sigue pendiente.** Q-046: aplicar la actualización y reiniciar sin
+  intervención sigue esperando la decisión del propietario, porque ejecuta
+  código remoto y puede interrumpir una compilación o perder trabajo.
+
 ## 2026-12-07 — La limpieza del build ya no borra carpetas del usuario (ciclo 181)
 
 Corrección **R-4d9e2a71** (issue **#133**) reportada por `JesusQuijada34`.

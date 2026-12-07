@@ -3278,3 +3278,31 @@ proyecto de plantilla: el fallo de Nuitka ya no borra los archivos del usuario.
 `py_compile` limpios. Issue #133 sigue abierto por el `WIN32: ACCESO DENEGADO`.
 No se prepara release.
 
+
+## Ciclo 182 — El aviso de parche por git permite actualizar (2026-12-07)
+
+**Triaje.** Sin evidencia nueva en los bugs bloqueados (#86, #87, #88 y el
+`WIN32: ACCESO DENEGADO` de #133). No hay pull requests abiertos. El reporte
+#136 pide actualizaciones automáticas; la parte de renderizado ya está
+corregida y en observación. Se revisa la petición y se separa lo seguro de lo
+que necesita decisión del propietario.
+
+**Diagnóstico.** `_update_notification_actions()` sólo devolvía una acción para
+el canal de releases («Ver release»). En un clon de git, el aviso automático de
+un commit nuevo no tenía ninguna acción: el usuario debía abrir Configuración y
+buscar el botón «Actualizar ahora».
+
+**Cambio.** El aviso del canal git ofrece ahora «Actualizar ahora», que llama
+al flujo existente de confirmación y aplicación (Q-041). La acción sólo aparece
+si `self_update.plan().can_apply` es verdadero, así que no se ofrece cuando el
+árbol está sucio o la actualización está desactivada. Aplicar y reiniciar sin
+intervención sigue en Q-046 (requiere decisión del propietario por ejecutar
+código remoto y reiniciar el proceso).
+
+**Pruebas.** `tests/test_patch_watch_ui.py`: la acción existe y su callback
+llama a `_on_self_update_requested`; no se ofrece si `plan()` no puede aplicar;
+el aviso real la recibe en `actions`. Los 22 tests del módulo pasan.
+
+**Cierre.** Suite completa, `pyflakes` y `py_compile` limpios. Issue #136 sigue
+abierto por Q-046. No se prepara release (siguen cambios de engine aprobados y
+pendientes, y hay reportes de menos de 7 días).
