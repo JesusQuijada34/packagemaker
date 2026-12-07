@@ -780,20 +780,10 @@ def find_python_executable():
         return sys.executable
 
 def get_app_version():
-    """Lee la versión desde details.xml en el root del proyecto"""
-    details_path = os.path.join(os.getcwd(), "details.xml")
-    if os.path.exists(details_path):
-        try:
-            import xml.etree.ElementTree as ET
-            tree = ET.parse(details_path)
-            root = tree.getroot()
-            version = root.findtext("version", "").strip()
-            if version.startswith("v"):
-                version = version[1:]  # Remover 'v' del prefijo
-            return version
-        except Exception as e:
-            print(f"Error reading details.xml: {e}")
-    return "Not available"  # Fallback por defecto
+    """Versión de la aplicación, leída de su propio ``details.xml``."""
+    from lib.app_version import read_app_version
+
+    return read_app_version()
 
 
 def _create_project_dialog_defaults(project_source):

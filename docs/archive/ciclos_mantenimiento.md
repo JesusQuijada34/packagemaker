@@ -3338,3 +3338,32 @@ reutiliza el plan recibido. Los 25 tests del módulo pasan.
 `py_compile` limpios. Issue #136 sigue abierto por Q-046. No se prepara release
 (siguen cambios de engine aprobados y pendientes, y hay reportes de menos de
 7 días).
+
+
+## Ciclo 184 — La versión de la app no depende del directorio de trabajo (2026-12-07)
+
+**Triaje.** Sin reportes nuevos ni pull requests abiertos. Los bugs bloqueados
+(#86, #87, #88 y el `WIN32: ACCESO DENEGADO` de #133) siguen esperando evidencia
+del equipo del reporte; #130, #131 y #134 esperan perfilado. En la auditoría
+interna aparece un bug reproducible: al arrancar la GUI desde otra carpeta el
+título muestra «Influent Package Maker vNot available» y la TUI «3.x».
+
+**Diagnóstico.** `get_app_version()` y `tui._get_version()` leían `details.xml`
+desde `os.getcwd()`. La versión de la aplicación depende de su propio
+`details.xml`, no del directorio de lanzamiento; además, arrancar dentro de un
+proyecto mostraba la versión del proyecto. El CLI ya resolvía la ruta con
+`cliHandler._find_details_xml()`.
+
+**Cambio.** `lib/app_version.py` centraliza las raíces candidatas (bundle
+congelado, ejecutable, módulo y CWD como último respaldo) y devuelve la primera
+versión legible, saltando XML corruptos. GUI y TUI delegan en él.
+
+**Pruebas.** `tests/test_app_version_cwd.py` (6 casos): CWD sin efecto, señuelo
+en el CWD, versión de la TUI, respaldo sin archivo, XML corrupto y prioridad
+del bundle congelado. La ventana real construida desde `/tmp` pasa de
+«vNot available» a «v3.2.7-26.05-20.13».
+
+**Cierre.** Suite completa: 2159 pasan, 1 omitida, 73 subtests; `pyflakes` y
+`py_compile` limpios. No se prepara release: siguen cambios de engine aprobados
+y pendientes, la observación de cuatro correcciones termina el 2026-12-09/10 y
+no han pasado 7 días sin reportes.

@@ -1,3 +1,37 @@
+## 2026-12-07 — La versión de la app se lee de su propio `details.xml` (ciclo 184)
+
+Corrección **R-9c4e7b21**, hallada en auditoría interna sin reporte de usuario.
+No cambia el motor, el formato `.iflapp`, la API
+`pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+compilación: cuando la aplicación arranca desde su carpeta, la versión resuelta
+es la misma que antes.
+
+- **Síntoma.** Al abrir la GUI desde otra carpeta, el título quedaba «Influent
+  Package Maker vNot available» y la página Acerca de mostraba la misma cadena;
+  la TUI mostraba «3.x». Al arrancar dentro de un proyecto, el título mostraba
+  la versión del proyecto en vez de la de la aplicación.
+- **Causa.** `get_app_version()` (`packagemaker.py`) y `_get_version()`
+  (`lib/tui.py`) leían `details.xml` desde `os.getcwd()`. La versión de la
+  aplicación no puede depender del directorio desde el que se lanza. El CLI ya
+  lo resolvía bien (`cliHandler._find_details_xml()`).
+- **Solución.** `lib/app_version.py` centraliza la búsqueda: bundle congelado
+  (`sys._MEIPASS/_internal` y `sys._MEIPASS`), carpeta del ejecutable, carpeta
+  del módulo y, como último respaldo, el CWD. La primera raíz con un
+  `details.xml` legible gana; un XML corrupto cae a la siguiente. La GUI y la
+  TUI delegan en ese módulo.
+- **Pruebas.** `tests/test_app_version_cwd.py`: la versión no depende del CWD,
+  un `details.xml` del CWD no la sobrescribe, la TUI usa la misma versión, sin
+  archivo devuelve el respaldo, un XML corrupto cae a la raíz siguiente y el
+  bundle congelado tiene prioridad. Verificado además construyendo la ventana
+  real desde `/tmp`: el título pasa de «vNot available» a
+  «v3.2.7-26.05-20.13».
+- **Archivos.** `packagemaker.py`, `lib/app_version.py`, `lib/tui.py`,
+  `tests/test_app_version_cwd.py`, `CHANGELOG.md`, `bugs.md`, `CONFIRM.MD`,
+  `docs/bugs_en_observacion.md` y `docs/archive/ciclos_mantenimiento.md`.
+- **Verificación.** Suite completa: **2159 pasan, 1 omitida, 73 subtests**;
+  `pyflakes` y `py_compile` limpios.
+- **Reportado por.** Auditoría interna (sin reporte de usuario).
+
 ## 2026-12-07 — El aviso de parche consulta el clon una sola vez (ciclo 183)
 
 Mejora de rendimiento **P-0137** (issue **#136**) sin reporte externo nuevo.

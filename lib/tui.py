@@ -117,16 +117,9 @@ def _banner() -> None:
 
 
 def _get_version() -> str:
-    details = Path(os.getcwd()) / "details.xml"
-    if _safe_exists(details):
-        try:
-            root = ET.parse(details).getroot()
-            v = (root.findtext("version") or "").strip().lstrip("v")
-            if v:
-                return v
-        except Exception:
-            pass
-    return "3.x"
+    from lib.app_version import read_app_version
+
+    return read_app_version(fallback="3.x")
 
 
 def _clear() -> None:

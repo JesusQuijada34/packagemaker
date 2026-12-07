@@ -168,6 +168,12 @@ Repo: `https://github.com/JesusQuijada34/packagemaker.git`, rama de trabajo `mai
   Detecta `PyQt6`/`leviathan_ui` vía `FRAMEWORK_MODULES`; extensible a otros GUI.
   Cableada en `BuildThread._compile_binary` e `iflapp_ide.compile_project`.
 
+- `lib/app_version.py` — resuelve la versión propia leyendo `details.xml` en
+  el bundle congelado, la carpeta del ejecutable, la del módulo y, como último
+  respaldo, el CWD. La GUI (`get_app_version()`) y la TUI (`_get_version()`)
+  delegan aquí; leerlo desde `os.getcwd()` mostraba «Not available»/«3.x» al
+  arrancar desde otra carpeta (R-9c4e7b21).
+
 ## Trampas conocidas
 - **Ventanas translúcidas y sombras** (R-2b9e4c17, ciclo 121): una
   ventana de nivel superior con `WA_TranslucentBackground` se compone en

@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-07 (ciclo 183).
-Último commit procesado: `b61464c` (HEAD de `main` al iniciar el ciclo).
+Última revisión: 2026-12-07 (ciclo 184).
+Último commit procesado: `0836e98` (HEAD de `main` al iniciar el ciclo).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
 irreversibles fuera de `main` que necesitan la respuesta del propietario. Los
@@ -57,6 +57,15 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 184 (2026-12-07).** Sin preguntas nuevas ni autoaprobaciones. La
+  corrección R-9c4e7b21 (versión de la aplicación) es un bug normal:
+  `get_app_version()` deja de leer `details.xml` desde el directorio de trabajo
+  y lo busca junto al módulo/ejecutable, con el CWD como último respaldo. No
+  cambia el motor, el formato `.iflapp`, la API
+  `pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+  compilación. Q-046 (aplicación y reinicio automáticos) y Q-047 (motores y
+  formatos) siguen pendientes de la decisión del propietario.
 
 - **Ciclo 183 (2026-12-07).** Sin preguntas nuevas ni autoaprobaciones. La
   mejora P-0137 (issue #136) evita consultar el estado del clon dos veces por

@@ -15,7 +15,7 @@ from unittest.mock import patch
 
 import pytest
 
-from lib import tui
+from lib import app_version, tui
 
 _UNREADABLE_SKIP = pytest.mark.skipif(
     os.name == "nt" or (hasattr(os, "geteuid") and os.geteuid() == 0),
@@ -52,7 +52,7 @@ def test_safe_exists_treats_permission_error_as_missing(tmp_path):
 def test_get_version_survives_unreadable_cwd(tmp_path):
     locked = _locked_dir(tmp_path)
     try:
-        with patch.object(tui.os, "getcwd", return_value=str(locked)):
+        with patch.object(app_version, "details_xml_roots", return_value=[locked]):
             assert tui._get_version() == "3.x"
     finally:
         _unlock(locked)
