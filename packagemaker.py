@@ -1401,18 +1401,43 @@ class PackageTodoGUI(QMainWindow):
             self.status_bar.showMessage(text, 6000)
 
     def _update_notification_actions(self, status) -> list:
-        """Acción «Ver release» cuando el aviso viene de una release publicada."""
+        """Acciones del aviso de parche según el canal.
+
+        Una release publicada ofrece «Ver release». En un clon de git el aviso
+        ofrece «Actualizar ahora», que reutiliza el flujo ya existente de
+        confirmación y aplicación (Q-041); así el parche detectado no obliga a
+        buscar el botón en Configuración. Aplicar y reiniciar sin intervención
+        sigue pendiente de la decisión del propietario (Q-046).
+        """
         from lib import patch_watch
 
-        if status.channel != patch_watch.CHANNEL_RELEASE or not status.release_url:
-            return []
-        from lib.notificationSystem import NotificationAction
+        if status.channel == patch_watch.CHANNEL_RELEASE:
+            if not status.release_url:
+                return []
+            from lib.notificationSystem import NotificationAction
 
-        url = status.release_url
+            url = status.release_url
+            return [
+                NotificationAction(
+                    tr("updates.view_release"),
+                    lambda: self._open_release_page(url),
+                    "primary",
+                )
+            ]
+        if status.channel != patch_watch.CHANNEL_GIT or not status.has_patch:
+            return []
+        try:
+            from lib import self_update
+            from lib.notificationSystem import NotificationAction
+
+            if not self_update.plan().can_apply:
+                return []
+        except Exception:
+            return []
         return [
             NotificationAction(
-                tr("updates.view_release"),
-                lambda: self._open_release_page(url),
+                tr("updates.self_update"),
+                self._on_self_update_requested,
                 "primary",
             )
         ]

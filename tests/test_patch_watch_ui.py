@@ -395,6 +395,61 @@ def test_release_channel_uses_release_wording_and_disables_git_update(window):
     assert window.settings_panel.widgets["conf_patch_update"].isEnabled() is False
 
 
+def test_git_patch_notification_offers_a_one_click_update(window, monkeypatch):
+    """Issue #136: el aviso de un commit nuevo permite actualizar sin buscar el botón."""
+    from lib import self_update
+
+    i18n.i18n.load_translation("es")
+    monkeypatch.setattr(self_update, "plan", lambda: self_update.Plan(True, ""))
+    called = []
+    monkeypatch.setattr(
+        window, "_on_self_update_requested", lambda: called.append(True)
+    )
+    status = _status(patch_watch.STATUS_AVAILABLE, remote="f" * 40, message="fix")
+
+    actions = window._update_notification_actions(status)
+    assert len(actions) == 1
+    assert actions[0].text == i18n.tr("updates.self_update")
+
+    actions[0].callback()
+    assert called == [True]
+
+
+def test_git_patch_notification_has_no_action_when_update_cannot_apply(
+    window, monkeypatch
+):
+    from lib import self_update
+
+    monkeypatch.setattr(
+        self_update, "plan", lambda: self_update.Plan(False, "árbol de trabajo sucio")
+    )
+    status = _status(patch_watch.STATUS_AVAILABLE, remote="f" * 40, message="fix")
+    assert window._update_notification_actions(status) == []
+
+
+def test_patch_notification_includes_the_update_action(window, monkeypatch):
+    from lib import self_update
+
+    calls = []
+
+    class _Manager:
+        def notify(self, *args, **kwargs):
+            calls.append(kwargs)
+
+    monkeypatch.setattr(
+        "lib.notificationSystem.get_notification_manager", lambda: _Manager()
+    )
+    monkeypatch.setattr(self_update, "plan", lambda: self_update.Plan(True, ""))
+    window._on_patch_checked(
+        _status(patch_watch.STATUS_AVAILABLE, remote="f" * 40, message="fix")
+    )
+
+    assert calls, "el aviso de parche debe mostrarse"
+    actions = calls[0].get("actions") or []
+    assert len(actions) == 1
+    assert actions[0].text == i18n.tr("updates.self_update")
+
+
 def test_release_channel_has_its_own_up_to_date_text(window):
     i18n.i18n.load_translation("es")
     status = _status(
