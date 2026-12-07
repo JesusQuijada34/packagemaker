@@ -450,6 +450,80 @@ def test_patch_notification_includes_the_update_action(window, monkeypatch):
     assert actions[0].text == i18n.tr("updates.self_update")
 
 
+def test_the_notice_inspects_the_clone_only_once(window, monkeypatch):
+    """El aviso reutiliza el estado del clon para el botón y para la acción.
+
+    ``_on_patch_checked`` consultaba el repositorio dos veces (botón y acción);
+    cada consulta son varios procesos git en el hilo de la interfaz.
+    """
+    from lib import self_update
+
+    plans = []
+    monkeypatch.setattr(
+        self_update,
+        "plan",
+        lambda: plans.append(1) or self_update.Plan(True, ""),
+    )
+    monkeypatch.setattr(window, "_notify_user", lambda *args, **kwargs: True)
+
+    window._on_patch_checked(
+        _status(patch_watch.STATUS_AVAILABLE, remote="f" * 40, message="fix")
+    )
+
+    assert len(plans) == 1
+    assert window.settings_panel.widgets["conf_patch_update"].isEnabled() is True
+
+
+def test_a_repeated_patch_does_not_reinspect_the_clone(window, monkeypatch):
+    """El modo en vivo repite la consulta cada dos minutos sin cambios.
+
+    Sin este corte, cada tick lanzaba los procesos git otra vez en el hilo de
+    la interfaz aunque el aviso ya se hubiera publicado.
+    """
+    from lib import self_update
+
+    plans = []
+    monkeypatch.setattr(
+        self_update,
+        "plan",
+        lambda: plans.append(1) or self_update.Plan(True, ""),
+    )
+    monkeypatch.setattr(window, "_notify_user", lambda *args, **kwargs: True)
+
+    status = _status(patch_watch.STATUS_AVAILABLE, remote="f" * 40, message="fix")
+    window._on_patch_checked(status)
+    window._on_patch_checked(status)
+    assert len(plans) == 1
+
+    window._on_patch_checked(
+        _status(patch_watch.STATUS_AVAILABLE, remote="e" * 40, message="otro")
+    )
+    assert len(plans) == 2, "un commit nuevo sí debe volver a consultar el clon"
+
+
+def test_button_refresh_reuses_a_supplied_plan(window, monkeypatch):
+    from lib import self_update
+
+    plans = []
+    monkeypatch.setattr(
+        self_update,
+        "plan",
+        lambda: plans.append(1) or self_update.Plan(False, "sin git"),
+    )
+    window._patch_status = _status(
+        patch_watch.STATUS_AVAILABLE, remote="f" * 40, message="fix"
+    )
+
+    window._refresh_self_update_button(self_update.Plan(True, ""))
+
+    assert plans == [], "un plan ya consultado no debe volver a sondear el clon"
+    assert window.settings_panel.widgets["conf_patch_update"].isEnabled() is True
+
+    window._refresh_self_update_button(None)
+    assert plans == []
+    assert window.settings_panel.widgets["conf_patch_update"].isEnabled() is False
+
+
 def test_release_channel_has_its_own_up_to_date_text(window):
     i18n.i18n.load_translation("es")
     status = _status(

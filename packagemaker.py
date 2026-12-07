@@ -833,6 +833,10 @@ def _create_project_dialog_defaults(project_source):
     }
 
 
+#: Distingue «no se ha consultado el clon» de «la consulta falló» (``None``).
+_PLAN_UNSET = object()
+
+
 class PackageTodoGUI(QMainWindow):
     # La vigilancia de parches corre en un hilo daemon; la señal cruza el
     # resultado al hilo de la interfaz por conexión en cola (Q-013, etapa 1).
@@ -1379,28 +1383,45 @@ class PackageTodoGUI(QMainWindow):
         panel = getattr(self, "settings_panel", None)
         if panel is not None:
             panel.set_patch_status(text)
-        self._refresh_self_update_button()
+        # En modo en vivo la consulta se repite cada dos minutos. Sondear el
+        # clon (cuatro procesos git) en cada pasada congelaba la interfaz en
+        # equipos lentos sin cambiar nada visible.
+        repeated = (
+            status.has_patch
+            and previous is not None
+            and previous.kind == status.kind
+            and previous.remote == status.remote
+        )
+        if repeated:
+            return
+        plan = self._self_update_plan_for(status)
+        self._refresh_self_update_button(plan)
         if status.has_patch:
-            # En modo en vivo la consulta se repite cada dos minutos: el aviso
-            # se publica una sola vez por commit remoto, no en cada pasada.
-            if (
-                previous is not None
-                and previous.kind == status.kind
-                and previous.remote == status.remote
-            ):
-                return
             self.status_bar.showMessage(text, 12000)
             self._notify_user(
                 "info",
                 tr("updates.title"),
                 text,
                 force=True,
-                actions=self._update_notification_actions(status),
+                actions=self._update_notification_actions(status, plan),
             )
         elif status.kind == patch_watch.STATUS_UP_TO_DATE:
             self.status_bar.showMessage(text, 6000)
 
-    def _update_notification_actions(self, status) -> list:
+    def _self_update_plan_for(self, status):
+        """Estado del clon sólo si el aviso puede ofrecer «Actualizar ahora»."""
+        from lib import patch_watch
+
+        if not status.has_patch or status.channel != patch_watch.CHANNEL_GIT:
+            return None
+        try:
+            from lib import self_update
+
+            return self_update.plan()
+        except Exception:
+            return None
+
+    def _update_notification_actions(self, status, plan=_PLAN_UNSET) -> list:
         """Acciones del aviso de parche según el canal.
 
         Una release publicada ofrece «Ver release». En un clon de git el aviso
@@ -1430,7 +1451,9 @@ class PackageTodoGUI(QMainWindow):
             from lib import self_update
             from lib.notificationSystem import NotificationAction
 
-            if not self_update.plan().can_apply:
+            if plan is _PLAN_UNSET:
+                plan = self_update.plan()
+            if plan is None or not plan.can_apply:
                 return []
         except Exception:
             return []
@@ -1487,18 +1510,29 @@ class PackageTodoGUI(QMainWindow):
         self._start_patch_watch(force=True, enabled=True, show_progress=True)
 
     # --- Autoactualización por git (Q-041, vía git) ----------------------
-    def _refresh_self_update_button(self) -> None:
-        """Habilita «Actualizar ahora» sólo con parche pendiente y clon limpio."""
+    def _refresh_self_update_button(self, plan=_PLAN_UNSET) -> None:
+        """Habilita «Actualizar ahora» sólo con parche pendiente y clon limpio.
+
+        ``plan`` permite reutilizar el estado del clon ya consultado por el
+        aviso: repetir la consulta lanzaba ocho procesos git por notificación.
+        """
         panel = self.__dict__.get("settings_panel")
         if panel is None:
             return
         status = getattr(self, "_patch_status", None)
         available = False
         if status is not None and status.has_patch:
-            from lib import patch_watch, self_update
+            from lib import patch_watch
 
             if status.channel == patch_watch.CHANNEL_GIT:
-                available = self_update.plan().can_apply
+                if plan is _PLAN_UNSET:
+                    try:
+                        from lib import self_update
+
+                        plan = self_update.plan()
+                    except Exception:
+                        plan = None
+                available = bool(plan is not None and plan.can_apply)
         panel.set_self_update_available(available)
 
     def _on_self_update_requested(self) -> None:
