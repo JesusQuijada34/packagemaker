@@ -109,6 +109,10 @@ class FlangCompiler:
         # Registro del procedimiento real detrás del ``.iflapp``: cada paso que
         # produce el artefacto final, para volcarlo al terminar la compilación.
         self.procedure: List[str] = []
+        # Instantánea de lo que ya existía antes de compilar: la limpieza sólo
+        # puede borrar los artefactos creados por este build. Un ``build/`` o
+        # ``dist/`` previo puede contener archivos del usuario (issue #133).
+        self._preexisting_artifacts = self._snapshot_build_artifacts()
 
         # La carpeta de salida puede ser inaccesible (ruta bajo un archivo,
         # permisos, unidad inexistente). Se registra el fallo en vez de lanzarlo
@@ -991,52 +995,119 @@ class FlangCompiler:
             if workspace:
                 self._sandbox.cleanup(workspace)
 
+    _NUITKA_ARTIFACT_PATTERNS = (
+        "*.build", "*.onefile-build", "*.dist", "*.build-cache"
+    )
+
+    def _snapshot_build_artifacts(self) -> Dict[str, Optional[set]]:
+        """Fotografía los artefactos que ya existen antes de compilar.
+
+        ``dist``/``build`` valen ``None`` si la carpeta no existía; si existía,
+        guardan los nombres de sus hijos para conservar los del usuario. Los
+        ``*.spec`` y las carpetas de Nuitka se guardan por nombre.
+        """
+        snapshot: Dict[str, Optional[set]] = {
+            "dist": None, "build": None, "spec": set(), "nuitka": set()
+        }
+        for name in ("dist", "build"):
+            folder = self.repo_path / name
+            try:
+                if folder.is_dir():
+                    snapshot[name] = {child.name for child in folder.iterdir()}
+            except OSError:
+                snapshot[name] = None
+        try:
+            snapshot["spec"] = {path.name for path in self.repo_path.glob("*.spec")}
+            snapshot["nuitka"] = {
+                path.name
+                for pattern in self._NUITKA_ARTIFACT_PATTERNS
+                for path in self.repo_path.glob(pattern)
+                if path.is_dir()
+            }
+        except OSError:
+            pass
+        return snapshot
+
+    def _remove_artifact(self, path: Path) -> bool:
+        """Borra un artefacto y devuelve si ya no existe."""
+        try:
+            if path.is_dir():
+                if remove_tree(path):
+                    self.log("[INFO] " + tr("build_log.folder_removed").format(name=path.name))
+                    return True
+                self.log(
+                    "[WARN] "
+                    + tr("build_log.folder_remove_failed").format(
+                        name=path.name, error=tr("build_log.folder_locked")
+                    )
+                )
+                return False
+            path.unlink()
+            self.log("[INFO] " + tr("build_log.file_removed").format(name=path.name))
+            return True
+        except OSError as exc:
+            self.log(
+                "[WARN] "
+                + tr("build_log.file_remove_failed").format(
+                    name=path.name, error=exc
+                )
+            )
+            return False
+
     def _cleanup_build_artifacts(self):
-        """Limpia los artefactos que dejan los compiladores en el proyecto.
+        """Limpia sólo los artefactos que creó esta compilación.
 
         Además de ``dist``/``build``/``*.spec`` de PyInstaller, Nuitka crea
         directorios ``*.build``, ``*.onefile-build`` y ``*.dist`` junto al
-        script; se eliminan para no dejar restos de compilación.
+        script. Antes se borraban las carpetas completas aunque ya existieran:
+        un ``build/`` o ``dist/`` con archivos del usuario desaparecía tras un
+        build fallido (issue #133). Ahora se comparan con la instantánea tomada
+        al construir el compilador y se conserva todo lo que no creó el build.
         """
         self.log("[INFO] " + tr("build_log.cleanup_start"))
-        dist_dir = self.repo_path / "dist"
-        build_dir = self.repo_path / "build"
-        
-        # Eliminar carpetas dist y build si existen
-        for folder in [dist_dir, build_dir]:
-            if folder.exists() and folder.is_dir():
-                if remove_tree(folder):
-                    self.log("[INFO] " + tr("build_log.folder_removed").format(name=folder.name))
-                else:
-                    self.log(
-                        "[WARN] "
-                        + tr("build_log.folder_remove_failed").format(
-                            name=folder.name, error=tr("build_log.folder_locked")
-                        )
-                    )
-        
-        # Eliminar archivos .spec
-        for spec_file in self.repo_path.glob("*.spec"):
-            try:
-                spec_file.unlink()
-                self.log("[INFO] " + tr("build_log.file_removed").format(name=spec_file.name))
-            except Exception as e:
-                self.log("[WARN] " + tr("build_log.file_remove_failed").format(name=spec_file.name, error=e))
+        baseline = getattr(self, "_preexisting_artifacts", None)
+        if baseline is None:
+            baseline = {"dist": None, "build": None, "spec": set(), "nuitka": set()}
 
-        # Artefactos intermedios de Nuitka (carpetas junto al script fuente).
-        for pattern in ("*.build", "*.onefile-build", "*.dist", "*.build-cache"):
-            for leftover in self.repo_path.glob(pattern):
-                if not leftover.is_dir():
+        for name in ("dist", "build"):
+            folder = self.repo_path / name
+            try:
+                if not folder.is_dir():
                     continue
-                if remove_tree(leftover):
-                    self.log("[INFO] " + tr("build_log.folder_removed").format(name=leftover.name))
-                else:
-                    self.log(
-                        "[WARN] "
-                        + tr("build_log.folder_remove_failed").format(
-                            name=leftover.name, error=tr("build_log.folder_locked")
-                        )
+                before = baseline.get(name)
+                if before is None:
+                    # No existía antes: todo su contenido lo creó este build.
+                    self._remove_artifact(folder)
+                    continue
+                for child in list(folder.iterdir()):
+                    if child.name not in before:
+                        self._remove_artifact(child)
+            except OSError as exc:
+                self.log(
+                    "[WARN] "
+                    + tr("build_log.folder_remove_failed").format(
+                        name=name, error=exc
                     )
+                )
+
+        before_specs = baseline.get("spec") or set()
+        try:
+            spec_files = list(self.repo_path.glob("*.spec"))
+        except OSError:
+            spec_files = []
+        for spec_file in spec_files:
+            if spec_file.name not in before_specs:
+                self._remove_artifact(spec_file)
+
+        before_nuitka = baseline.get("nuitka") or set()
+        for pattern in self._NUITKA_ARTIFACT_PATTERNS:
+            try:
+                leftovers = list(self.repo_path.glob(pattern))
+            except OSError:
+                continue
+            for leftover in leftovers:
+                if leftover.is_dir() and leftover.name not in before_nuitka:
+                    self._remove_artifact(leftover)
 
     def _cleanup_package_folder(self, package_path: Path, iflapp_path: Path):
         """Elimina la carpeta temporal del paquete tras crear el `.iflapp`."""

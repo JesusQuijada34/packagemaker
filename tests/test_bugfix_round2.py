@@ -192,7 +192,7 @@ class CreateTabOpaqueTests(unittest.TestCase):
 
 
 class BuildArtifactCleanupTests(unittest.TestCase):
-    def test_cleanup_removes_pyinstaller_and_nuitka_artifacts(self):
+    def test_cleanup_preserves_pre_existing_user_files(self):
         import tempfile
 
         from lib.blindcubeEngine.BuildThread import FlangCompiler
@@ -200,13 +200,53 @@ class BuildArtifactCleanupTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             project = Path(tmp) / "project"
             project.mkdir()
-            for name in ("dist", "build", "foundstore.build", "foundstore.onefile-build"):
+            for name in ("dist", "build"):
                 (project / name).mkdir()
-            (project / "foundstore.spec").write_text("", encoding="utf-8")
+                (project / name / "user_asset.txt").write_text("keep", encoding="utf-8")
+            (project / "custom.spec").write_text("keep", encoding="utf-8")
+            (project / "keep.build").mkdir()
             keep = project / "details.xml"
             keep.write_text("<app />", encoding="utf-8")
 
             compiler = FlangCompiler(project, Path(tmp) / "out")
+
+            # Artefactos que sí crea la compilación.
+            (project / "dist" / "demo").write_text("bin", encoding="utf-8")
+            (project / "build" / "pm-sandbox").mkdir()
+            (project / "foundstore.build").mkdir()
+            (project / "foundstore.onefile-build").mkdir()
+            (project / "foundstore.spec").write_text("", encoding="utf-8")
+
+            compiler._cleanup_build_artifacts()
+
+            self.assertTrue((project / "dist" / "user_asset.txt").exists())
+            self.assertTrue((project / "build" / "user_asset.txt").exists())
+            self.assertTrue((project / "custom.spec").exists())
+            self.assertTrue((project / "keep.build").exists())
+            self.assertFalse((project / "dist" / "demo").exists())
+            self.assertFalse((project / "build" / "pm-sandbox").exists())
+            self.assertFalse((project / "foundstore.build").exists())
+            self.assertFalse((project / "foundstore.onefile-build").exists())
+            self.assertFalse((project / "foundstore.spec").exists())
+            self.assertTrue(keep.exists())
+
+    def test_cleanup_removes_folders_that_did_not_exist_before(self):
+        import tempfile
+
+        from lib.blindcubeEngine.BuildThread import FlangCompiler
+
+        with tempfile.TemporaryDirectory() as tmp:
+            project = Path(tmp) / "project"
+            project.mkdir()
+            keep = project / "details.xml"
+            keep.write_text("<app />", encoding="utf-8")
+
+            compiler = FlangCompiler(project, Path(tmp) / "out")
+
+            for name in ("dist", "build", "foundstore.build", "foundstore.onefile-build"):
+                (project / name).mkdir()
+            (project / "foundstore.spec").write_text("", encoding="utf-8")
+
             compiler._cleanup_build_artifacts()
 
             for name in ("dist", "build", "foundstore.build", "foundstore.onefile-build"):
