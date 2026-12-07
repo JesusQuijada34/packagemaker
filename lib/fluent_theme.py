@@ -610,6 +610,7 @@ def preferred_ui_font(size=11):
     if QGuiApplication.instance() is None:
         return QFont("sans-serif", int(size))
 
+    _ensure_bundled_fonts()
     family = _preferred_family()
     if family:
         return QFont(family, int(size))
@@ -626,6 +627,22 @@ def _family_available(family: str) -> bool:
         return family.casefold() in {
             name.casefold() for name in QFontDatabase.families()
         }
+
+
+def _ensure_bundled_fonts() -> None:
+    """Registra las fuentes de ``data/fonts`` antes de resolver una familia.
+
+    Un recordatorio entre arranques puede apuntar a una fuente descargada; si
+    no se registra primero, Qt no la encuentra y cae a la familia por defecto.
+    ``load_cached_fonts`` es idempotente y no repite el hash tras el primer
+    escaneo.
+    """
+    try:
+        from lib.font_manager import load_cached_fonts
+
+        load_cached_fonts()
+    except Exception:
+        pass
 
 
 def _remembered_family(kind: str):
@@ -677,6 +694,7 @@ def preferred_mono_font(size=10):
     if QGuiApplication.instance() is None:
         return QFont("monospace", int(size))
 
+    _ensure_bundled_fonts()
     remembered = _remembered_family("mono")
     if remembered:
         return QFont(remembered, int(size))

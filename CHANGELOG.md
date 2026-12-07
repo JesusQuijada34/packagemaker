@@ -20,8 +20,9 @@ el método de compilación.
   7 días: descargar, reemplazar o borrar una fuente, o cambiar de ruta la
   instalación, invalida el recuerdo y obliga a resolver de nuevo. Un archivo
   corrupto o un directorio de solo lectura se ignoran sin romper el arranque.
-  `lib/fluent_theme.py` consulta ese recuerdo antes de enumerar, tanto para la
-  fuente de interfaz como para la monoespaciada.
+  `lib/fluent_theme.py` registra las fuentes de `data/fonts` y consulta ese
+  recuerdo antes de enumerar, tanto para la fuente de interfaz como para la
+  monoespaciada.
 - **Medición (dos procesos, offscreen).** Primer arranque: 1 enumeración de
   familias y se guarda `Roboto`. Segundo arranque: **0 enumeraciones** y la
   misma familia. El primer arranque se comporta exactamente como antes.
