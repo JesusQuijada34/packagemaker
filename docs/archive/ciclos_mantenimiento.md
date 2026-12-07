@@ -2552,7 +2552,7 @@ is not available`.
 **Cierre.** Suite completa (1947 pasan, 1 omitida, 64 subtests) y `pyflakes`
 limpios. R-6f2a9d17 se archiva en `docs/bugs_resueltos.md`, queda en
 observación en `docs/bugs_en_observacion.md` hasta la confirmación en Windows,
-y sale de `bugs.md`. No se prepara release: siguen cambios de engine aprobados
+y sale de `bugs.md`. No se prepara release: siguen cambios de engine pendientes de aprobación
 y pendientes, R-7e3a1b95 bloqueado y falta el periodo sin reportes nuevos.
 
 ## Ciclo 155 — AIDE: modelos concretos y sin congelar la interfaz (2026-12-05)
@@ -2589,7 +2589,7 @@ redirección a páginas y control de la interfaz por JSON).
 
 **Cierre.** Suite completa (1956 pasan, 1 omitida, 64 subtests) y `pyflakes`
 limpios. R-7a9c3e51 y R-4b2d8f60 se archivan en `docs/bugs_resueltos.md` y
-salen de `bugs.md`. No se prepara release: siguen cambios de engine aprobados
+salen de `bugs.md`. No se prepara release: siguen cambios de engine pendientes de aprobación
 y pendientes, R-7e3a1b95 bloqueado y falta el periodo sin reportes nuevos.
 
 ## Ciclo 156 — AIDE: reintento del modelo al enviar (2026-12-05)
@@ -3364,6 +3364,6 @@ del bundle congelado. La ventana real construida desde `/tmp` pasa de
 «vNot available» a «v3.2.7-26.05-20.13».
 
 **Cierre.** Suite completa: 2159 pasan, 1 omitida, 73 subtests; `pyflakes` y
-`py_compile` limpios. No se prepara release: siguen cambios de engine aprobados
+`py_compile` limpios. No se prepara release: siguen cambios de engine pendientes de aprobación
 y pendientes, la observación de cuatro correcciones termina el 2026-12-09/10 y
 no han pasado 7 días sin reportes.
