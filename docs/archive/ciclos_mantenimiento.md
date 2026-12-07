@@ -3367,3 +3367,38 @@ del bundle congelado. La ventana real construida desde `/tmp` pasa de
 `py_compile` limpios. No se prepara release: siguen cambios de engine pendientes de aprobación
 y pendientes, la observación de cuatro correcciones termina el 2026-12-09/10 y
 no han pasado 7 días sin reportes.
+
+
+## Ciclo 185 — El build no escribe `app-icon.png` en el proyecto (issue #133)
+
+**Triaje.** Sin reportes nuevos ni pull requests abiertos. Siguen bloqueados
+#86, #87, #88 y el `WIN32: ACCESO DENEGADO` de #133; #130, #131 y #134 esperan
+perfilado. Se reproduce en Linux una parte del reporte de #133 que no estaba
+cubierta: el build inyecta archivos en el proyecto.
+
+**Reproducción.** Se crea un proyecto con el CLI headless (`create --headless`)
+y se compila con zipapp. La carpeta `app/` del proyecto nace con
+`app-icon.ico`; tras el build aparece `app/app-icon.png`, que el usuario no
+creó y que además se copia al paquete. Si el proyecto ya tuviera un PNG propio,
+la conversión lo sobrescribía con una miniatura de 64 px.
+
+**Causa.** `BuildThread._compile_binary()` calculaba
+`png_icon = str(icon_to_use).replace(".ico", ".png")`, es decir, escribía la
+conversión junto al icono original, y nunca la borraba.
+
+**Cambio.** `_prepare_linux_icon()` usa el PNG que ya exista junto al ICO; si no
+hay, convierte en `<build_dir>/pm-icon/`, un directorio temporal que el
+`finally` de `_compile_binary` ya elimina. `create_package()` llama a
+`_ensure_package_icon()`, que genera `app/app-icon.png` sobre la **copia
+empaquetada** cuando falta, de modo que el paquete Linux conserva el icono sin
+mutar la fuente.
+
+**Pruebas.** `tests/test_build_icon_artifact.py` (2 casos): el build no crea el
+PNG en el proyecto y el paquete Linux sí lo lleva; un PNG propio se conserva
+byte a byte. Verificado también con un build real: el proyecto queda con
+`app-icon.ico` y el paquete con `app-icon.ico` + `app-icon.png`.
+
+**Cierre.** Suite completa: 2161 pasan, 1 omitida, 73 subtests; `pyflakes` y
+`py_compile` limpios. No se prepara release: siguen cambios de engine
+pendientes de aprobación, la observación de cuatro correcciones termina el
+2026-12-09/10 y no han pasado 7 días sin reportes.

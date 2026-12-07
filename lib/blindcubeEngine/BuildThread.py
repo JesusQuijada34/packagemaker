@@ -468,6 +468,55 @@ class FlangCompiler:
     def _compile_linux_binary(self, script: Dict) -> bool:
         return self._compile_binary(script, windowed=False)
 
+    def _prepare_linux_icon(self, icon_path, build_dir, script_name: str):
+        """Devuelve el icono a pasar al compilador sin tocar el proyecto.
+
+        Si ya hay un ``.png`` junto al ``.ico`` se usa tal cual (es el que creó
+        la página Crear y puede ser el que subió el usuario). Si no, la
+        conversión se escribe en ``build_dir``, que el compilador borra al
+        terminar. Antes se escribía en ``app/app-icon.png`` del proyecto: un
+        build dejaba un archivo nuevo en la fuente y, si ya existía, lo
+        sustituía por un miniatura de 64 px (issue #133).
+        """
+        icon = Path(icon_path)
+        sibling = icon.with_suffix(".png")
+        if sibling.is_file():
+            return sibling
+        try:
+            from lib.linux_icon_handler import convert_ico_to_png
+
+            icon_dir = Path(build_dir) / "pm-icon"
+            icon_dir.mkdir(parents=True, exist_ok=True)
+            target = icon_dir / f"{script_name}.png"
+            if convert_ico_to_png(str(icon), str(target)):
+                self.log(f"[INFO] Icono convertido a PNG temporal: {target}")
+                return target
+        except Exception as exc:
+            self.log("[WARNING] " + tr("build_log.icon_png_error").format(error=exc))
+        return icon
+
+    def _ensure_package_icon(self, package_path: Path, target_platform: str) -> None:
+        """Genera ``app/app-icon.png`` dentro del paquete Linux si falta.
+
+        El paquete necesita el PNG para el lanzador del escritorio, pero el
+        proyecto no debe recibir archivos que no creó el usuario. La conversión
+        se hace sobre la copia del paquete, no sobre la fuente (issue #133).
+        """
+        if target_platform != "Linux":
+            return
+        app_dir = package_path / "app"
+        ico = app_dir / "app-icon.ico"
+        png = app_dir / "app-icon.png"
+        if png.is_file() or not ico.is_file():
+            return
+        try:
+            from lib.linux_icon_handler import convert_ico_to_png
+
+            if convert_ico_to_png(str(ico), str(png)):
+                self.log(f"[INFO] Icono PNG generado en el paquete: {png}")
+        except Exception as exc:
+            self.log("[WARNING] " + tr("build_log.icon_png_error").format(error=exc))
+
     def _compile_binary(self, script: Dict, windowed: bool) -> bool:
         script_path = script["path"]
         script_name = script["name"]
@@ -533,17 +582,15 @@ class FlangCompiler:
         try:
             self.log(f"[DEBUG] Compilando {script_name} con {backend.display_name}...")
             
-            # Preparar icono: convertir ICO a PNG en Linux si es necesario
+            # Preparar icono: convertir ICO a PNG en Linux si es necesario.
+            # La conversión se hace en ``build_dir`` (que se borra en el
+            # ``finally``), nunca junto al icono original: escribir
+            # ``app/app-icon.png`` en el proyecto mutaba la fuente del usuario y
+            # sustituía un PNG propio por el resultado de la conversión
+            # (issue #133). Si ya existe un PNG junto al ICO, se usa ese.
             icon_to_use = script["icon"]
             if icon_to_use and sys.platform.startswith("linux") and str(icon_to_use).endswith(".ico"):
-                try:
-                    from lib.linux_icon_handler import convert_ico_to_png
-                    png_icon = str(icon_to_use).replace(".ico", ".png")
-                    if convert_ico_to_png(str(icon_to_use), png_icon):
-                        icon_to_use = Path(png_icon)
-                        self.log(f"[INFO] Icono convertido a PNG: {png_icon}")
-                except Exception as e:
-                    self.log("[WARNING] " + tr("build_log.icon_png_error").format(error=e))
+                icon_to_use = self._prepare_linux_icon(icon_to_use, build_dir, script_name)
             
             exe_path = backend.compile(
                 script_path=str(compile_path),
@@ -605,6 +652,7 @@ class FlangCompiler:
         self.log(f"[INFO] Creando paquete en: {package_path}")
         self._copy_package_files(package_path, target_platform)
         self._update_and_copy_details_xml(package_path, platform_suffix)
+        self._ensure_package_icon(package_path, target_platform)
 
         expected_suffix = ".exe" if target_platform == "Windows" else ""
         compiled_names = [item.name for item in list_directory(self.repo_path / "dist")]

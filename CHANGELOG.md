@@ -1,3 +1,37 @@
+## 2026-12-07 — El build no escribe `app-icon.png` en el proyecto (ciclo 185)
+
+Corrección **R-8f3c2a64** (issue **#133**, reporte de `JesusQuijada34`). Es un
+bug reproducible de empaquetado: no cambia el motor, el formato `.iflapp`, la
+API `pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+compilación. El paquete Linux sigue llevando su icono PNG.
+
+- **Síntoma.** Al compilar en Linux, el proyecto ganaba un `app/app-icon.png`
+  que el usuario no había creado. Si ya tenía su propio PNG, el build lo
+  sustituía por una miniatura de 64 px. El archivo inyectado se colaba además
+  en el paquete, que es justo lo que el reporte de #133 pide evitar.
+- **Causa.** `BuildThread._compile_binary()` convertía
+  `app/app-icon.ico` a `app/app-icon.png` junto al icono original
+  (`str(icon).replace(".ico", ".png")`) para pasárselo al compilador y nunca
+  borraba el resultado. La conversión se hacía sobre la fuente, no sobre una
+  copia temporal.
+- **Solución.** La conversión para el compilador se escribe ahora en
+  `<build_dir>/pm-icon/` (directorio temporal que el `finally` ya borra) y, si
+  existe un PNG junto al ICO, se usa ese sin volver a convertirlo.
+  `create_package()` genera `app/app-icon.png` sobre la **copia empaquetada**
+  cuando falta, de modo que el paquete Linux conserva el icono que necesita el
+  lanzador sin tocar el proyecto.
+- **Pruebas.** `tests/test_build_icon_artifact.py`: un build con zipapp no crea
+  `app/app-icon.png` en el proyecto, el paquete Linux sí lo incluye y un PNG
+  propio del usuario se conserva byte a byte. Los tests de empaquetado,
+  `.gitignore`, limpieza y bloqueo siguen verdes.
+- **Archivos.** `lib/blindcubeEngine/BuildThread.py`,
+  `tests/test_build_icon_artifact.py`, `CHANGELOG.md`, `bugs.md`,
+  `docs/bugs_en_observacion.md` y `docs/archive/ciclos_mantenimiento.md`.
+- **Verificación.** Suite completa: **2161 pasan, 1 omitida, 73 subtests**;
+  `pyflakes` y `py_compile` limpios. Build real con zipapp: el proyecto queda
+  con `app-icon.ico` y el paquete con `app-icon.ico` + `app-icon.png`.
+- **Reportado por.** JesusQuijada34 (issue #133).
+
 ## 2026-12-07 — La versión de la app se lee de su propio `details.xml` (ciclo 184)
 
 Corrección **R-9c4e7b21**, hallada en auditoría interna sin reporte de usuario.
