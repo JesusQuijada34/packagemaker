@@ -1,6 +1,6 @@
 # Bugs en observación
 
-Última revisión: 2026-12-07 (ciclo 179).
+Última revisión: 2026-12-07 (ciclo 181).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
@@ -22,9 +22,11 @@ observación antes de darse por cerrado. Los pendientes activos viven en
 - **R-4d9e2a71** (issue #133, `JesusQuijada34`, 2026-12-06, alta). Parte
   reproducible del reporte del motor: un `.gitignore` anidado vaciaba su carpeta
   raíz del paquete, `updater.py`/`iflapp_format.py` se compilaban como apps
-  (dejando `updater_pmboot.py`) y el paquete no llevaba `iflapp_format.py`.
-  Corregido y probado en `main`; en observación hasta el 2026-12-10. El
-  `WIN32: ACCESO DENEGADO` de Windows sigue en `bugs.md` hasta tener evidencia.
+  (dejando `updater_pmboot.py`), el paquete no llevaba `iflapp_format.py` y la
+  limpieza del build borraba `build/`/`dist/` completos aunque tuvieran archivos
+  del usuario. Corregido y probado en `main`; en observación hasta el
+  2026-12-10. El `WIN32: ACCESO DENEGADO` de Windows sigue en `bugs.md` hasta
+  tener evidencia.
 
 **R-7f2c4a91** (issue #129) es una corrección de prioridad media sin reporte
 externo: se publica en `main` con su prueba de regresión y no requiere

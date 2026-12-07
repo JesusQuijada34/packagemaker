@@ -1,3 +1,39 @@
+## 2026-12-07 — La limpieza del build ya no borra carpetas del usuario (ciclo 181)
+
+Corrección **R-4d9e2a71** (issue **#133**) reportada por `JesusQuijada34`.
+No cambia el formato `.iflapp`, la API de `pack_iflapp()`/`verify_iflapp()`, la
+ley de nombres ni el método de compilación.
+
+- **Síntoma.** Un build fallido borraba las carpetas `build/` y `dist/`
+  completas del proyecto, incluidas las carpetas y archivos que ya existían
+  antes de compilar. Reproducido en Linux con un proyecto de plantilla que
+  tenía `build/user_asset.txt` y `dist/user_asset.txt`: tras el fallo de Nuitka
+  ambos archivos desaparecían.
+- **Causa.** `FlangCompiler._cleanup_build_artifacts()` llamaba a
+  `remove_tree()` sobre `dist` y `build` siempre que existieran, sin distinguir
+  si las había creado el build o si ya estaban en el proyecto. El bloque
+  `finally` ejecuta esa limpieza también cuando la compilación falla.
+- **Solución.** `FlangCompiler` toma una instantánea al construirse
+  (`_snapshot_build_artifacts()`) de los hijos de `dist`/`build`, de los
+  `*.spec` y de las carpetas de Nuitka. La limpieza elimina sólo lo que no
+  estaba en esa instantánea: si `dist`/`build` no existían, se borran enteras;
+  si existían, se conservan sus archivos y se eliminan únicamente los
+  artefactos nuevos (`pm-sandbox`, binarios, `*.build`, etc.).
+- **Pruebas.** `tests/test_bugfix_round2.py::BuildArtifactCleanupTests` cubre
+  los dos casos: conservar archivos previos del usuario y borrar los artefactos
+  creados por el build, y eliminar por completo las carpetas que no existían.
+  Verificado además con el build real del proyecto de plantilla: el fallo de
+  Nuitka ya no borra `build/user_asset.txt` ni `dist/user_asset.txt`.
+- **Archivos.** `lib/blindcubeEngine/BuildThread.py`,
+  `tests/test_bugfix_round2.py`, `CHANGELOG.md`, `bugs.md`, `CONFIRM.MD`,
+  `docs/bugs_en_observacion.md` y `docs/archive/ciclos_mantenimiento.md`.
+- **Commit.** `5c46c2c` (código y pruebas); este documento se publica en el
+  commit siguiente del ciclo.
+- **Verificación.** Suite completa: **2147 pasan, 1 omitida, 73 subtests**;
+  `pyflakes` y `py_compile` limpios.
+- **Sigue abierto.** El `WIN32: ACCESO DENEGADO` de Windows sigue pendiente de
+  la evidencia del equipo del reporte.
+
 ## 2026-12-07 — El arranque recuerda la familia tipográfica entre sesiones (ciclo 180)
 
 Mejora de rendimiento de la interfaz para los reportes **P-0130** (issue

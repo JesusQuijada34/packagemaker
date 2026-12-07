@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-07 (ciclo 180).
-Último commit procesado: `099ee8c` (HEAD de `main` al iniciar el ciclo).
+Última revisión: 2026-12-07 (ciclo 181).
+Último commit procesado: `4b8c944` (HEAD de `main` al iniciar el ciclo).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
 irreversibles fuera de `main` que necesitan la respuesta del propietario. Los
@@ -57,6 +57,13 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 181 (2026-12-07).** Sin preguntas nuevas ni autoaprobaciones. La
+  corrección de R-4d9e2a71 (issue #133) hace que la limpieza del build sólo
+  borre los artefactos creados por la compilación y conserve los archivos que ya
+  existían en `build/`/`dist/`. Es un bug destructivo reproducible, no cambia
+  el formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de
+  nombres ni el método de compilación. Q-046 y Q-047 siguen pendientes.
 
 - **Ciclo 180 (2026-12-07).** Sin preguntas nuevas ni autoaprobaciones. La
   mejora de arranque de los issues #130/#131/#134 recuerda la familia

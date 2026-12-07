@@ -3253,3 +3253,28 @@ fixture aislado en `tmp_path`.
 **Cierre.** Suite completa (2146 pasan, 1 omitida, 73 subtests), `pyflakes` y
 `py_compile` limpios. Las mejoras siguen abiertas hasta medir «página inicial»
 en el equipo del reporte. No se prepara release.
+
+## Ciclo 181 — La limpieza del build conserva las carpetas del usuario (2026-12-07)
+
+**Triaje.** Sin evidencia nueva en los bugs bloqueados (#86, #87, #88 y el
+`WIN32: ACCESO DENEGADO` de #133). No hay pull requests abiertos. Se revisa el
+reporte #133 y se reproduce en Linux el borrado destructivo de `build/` y
+`dist/` con un proyecto de plantilla.
+
+**Diagnóstico.** `FlangCompiler._cleanup_build_artifacts()` borraba `dist` y
+`build` completos siempre que existieran, incluso cuando ya estaban en el
+proyecto y el build había fallado. Un proyecto con `build/user_asset.txt` y
+`dist/user_asset.txt` perdía ambos archivos tras el fallo de Nuitka.
+
+**Cambio.** Instantánea en `FlangCompiler.__init__` de los hijos de
+`dist`/`build`, los `*.spec` y las carpetas de Nuitka. La limpieza elimina sólo
+lo que no estaba en la instantánea; si la carpeta no existía, se borra entera.
+
+**Pruebas.** `BuildArtifactCleanupTests` cubre conservar archivos previos y
+borrar artefactos nuevos, y eliminar carpetas que no existían. Build real del
+proyecto de plantilla: el fallo de Nuitka ya no borra los archivos del usuario.
+
+**Cierre.** Suite completa (2147 pasan, 1 omitida, 73 subtests), `pyflakes` y
+`py_compile` limpios. Issue #133 sigue abierto por el `WIN32: ACCESO DENEGADO`.
+No se prepara release.
+
