@@ -42,6 +42,12 @@ from lib.blindcubeEngine.source_io import SourceEncodingError, read_python_sourc
 from lib.mexf_compiler import MexfCompiler
 from lib.project_locator import describe_available, locate_project
 
+# Auxiliares del proyecto que no son el punto de entrada de la aplicación: se
+# empaquetan como fuente, pero no se compilan como binarios propios (issue #133).
+_INFRA_SCRIPTS = frozenset(
+    {"updater.py", "iflapp_format.py", "removeme.py", "packagemaker.py"}
+)
+
 
 def package_identity(
     metadata: Dict[str, str], details_bytes: Optional[bytes]
@@ -382,7 +388,7 @@ class FlangCompiler:
             search_paths.append(app_dir)
         for search_path in search_paths:
             for file in search_path.glob("*.py"):
-                if file.name != main_script and not file.name.startswith("_") and file.name not in ["packagemaker.py"]:
+                if file.name != main_script and not file.name.startswith("_") and file.name not in _INFRA_SCRIPTS:
                     # Avoid duplicates if same file found in both locations
                     if any(s['path'] == file for s in self.scripts):
                         continue
@@ -658,26 +664,51 @@ class FlangCompiler:
                 self.log("[WARN] " + tr("build_log.gitignore_error").format(error=e))
         return patterns
 
-    def _should_exclude(self, name: str, patterns: List[str]) -> bool:
-        """Verifica si un archivo o directorio debe ser excluido."""
+    def _should_exclude(
+        self, name: str, patterns: List[str], relative: Optional[str] = None
+    ) -> bool:
+        """Verifica si un archivo o directorio debe ser excluido.
+
+        Los patrones sin barra se comparan con el nombre, como en ``.gitignore``.
+        Los que llevan barra se comparan con la ruta relativa al proyecto: antes
+        bastaba con que coincidiera el primer o el último componente, así que un
+        patrón anidado como ``docs/_build/`` excluía la carpeta ``docs`` entera
+        del paquete (issue #133).
+        """
+        path = str(relative if relative is not None else name).replace("\\", "/").strip("/")
         for p in patterns:
-            if fnmatch.fnmatch(name, p) or fnmatch.fnmatch(name, f"*/{p}"):
-                return True
-            # Manejar directorios recursivos en gitignore
-            if "/" in p:
-                parts = p.split("/")
-                if name == parts[0] or name == parts[-1]:
+            pattern = p.replace("\\", "/").strip("/")
+            if not pattern:
+                continue
+            if "/" in pattern:
+                if pattern.startswith("**/") and fnmatch.fnmatch(name, pattern[3:]):
                     return True
+                if fnmatch.fnmatch(path, pattern) or path == pattern:
+                    return True
+                if fnmatch.fnmatch(path, f"{pattern}/*"):
+                    return True
+            elif fnmatch.fnmatch(name, pattern):
+                return True
         return False
 
     def _copy_package_files(self, package_path: Path, target_platform: str) -> None:
         exclude_patterns = self._load_gitignore_patterns()
-        
+
         def ignore_func(directory, contents):
-            return [c for c in contents if self._should_exclude(c, exclude_patterns)]
+            try:
+                relative_dir = Path(directory).relative_to(self.repo_path)
+            except ValueError:
+                relative_dir = Path()
+            return [
+                c
+                for c in contents
+                if self._should_exclude(
+                    c, exclude_patterns, relative=relative_dir / c
+                )
+            ]
 
         for item in self.repo_path.iterdir():
-            if self._should_exclude(item.name, exclude_patterns):
+            if self._should_exclude(item.name, exclude_patterns, relative=item.name):
                 continue
                 
             dest = package_path / item.name
@@ -703,7 +734,8 @@ class FlangCompiler:
         # proyecto excluya accidentalmente sus propios metadatos MoonFix.
         mandatory_paths = [
             Path(".storedetail"), Path("version.res"), Path("autorun"),
-            Path("autorun.bat"), Path("updater.py"), Path("config/settings.json"),
+            Path("autorun.bat"), Path("updater.py"), Path("iflapp_format.py"),
+            Path("config/settings.json"),
             Path("app/.app-container"), Path("assets/.assets-container"),
             Path("config/.config-container"), Path("docs/.docs-container"),
             Path("source/.source-container"), Path("lib/.lib-container"),
