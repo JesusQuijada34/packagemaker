@@ -1,12 +1,20 @@
 # Bugs en observación
 
-Última revisión: 2026-12-08 (ciclo 192).
+Última revisión: 2026-12-08 (ciclo 195).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+- **Q-041 vía web** (issue #104, `JesusQuijada34`, 2026-12-08, alta). La
+  actualización por portal web para copias sin git (descarga del archivo del
+  commit, verificación de SHA, `safe_zip`, respaldo reversible y digest
+  SHA-256 en el reporte) queda implementada y probada en `main` (commit
+  `9eaab49`). En observación hasta el 2026-12-11 para confirmar en Windows una
+  actualización real de una copia sin `.git`; si aparece un fallo de bloqueo de
+  archivos o de permisos, se reabre el issue con la traza.
 
 - **R-7a4c9e21** (issue #136, `JesusQuijada34`, 2026-12-08, media). La bandeja
   de notificaciones se colocaba con la geometría total de la pantalla: en
