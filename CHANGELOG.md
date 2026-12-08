@@ -1,3 +1,39 @@
+## 2026-12-08 — La bandeja de notificaciones respeta la barra de tareas (ciclo 192)
+
+Corrección **R-7a4c9e21** (issue **#136** de `JesusQuijada34`). Es un bug de la
+interfaz de notificaciones: no cambia el motor, el formato `.iflapp`, la API
+`pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+compilación.
+
+- **Síntoma.** En Windows la bandeja se colocaba con la geometría total de la
+  pantalla, que incluye la barra de tareas. Con la barra abajo, el contador de
+  avisos caía entero detrás de ella (invisible) y el pie de la tarjeta quedaba
+  tapado; con la barra arriba, la pila podía empezar debajo de la barra.
+- **Causa.** `NotificationManager._calculate_position()` y
+  `_counter_position()` usaban `QApplication.primaryScreen().geometry()` y
+  componían la posición desde `(0, 0)`, ignorando el origen del área útil. El
+  resto de ventanas de la aplicación (splash, marco, modo inmersivo) ya usa
+  `availableGeometry()`.
+- **Solución.** `_work_area()` devuelve `availableGeometry()` (con
+  `geometry()` como respaldo si la pantalla no lo expone) y las dos posiciones
+  se calculan desde su origen: la tarjeta y el contador quedan
+  `MARGIN_BOTTOM` por encima del borde útil, y el margen superior del apilado
+  se mide desde el origen del área. La comprobación de si un aviso cabe usa ese
+  mismo origen.
+- **Pruebas.** `tests/test_notification_work_area.py` (5 casos): la tarjeta
+  termina sobre la barra de tareas, el contador también, la pila entera cabe en
+  el área útil, el origen desplazado (barra arriba) se respeta y hay respaldo
+  cuando la pantalla no ofrece `availableGeometry`. Cuatro fallan con el código
+  anterior; el del respaldo pasa en ambos y fija la compatibilidad.
+- **Archivos.** `lib/notificationSystem.py`,
+  `tests/test_notification_work_area.py`, `CHANGELOG.md`, `bugs.md`,
+  `CONFIRM.MD`, `docs/bugs_en_observacion.md` y
+  `docs/archive/ciclos_mantenimiento.md`.
+- **Verificación.** Suite completa: **2188 pasan, 1 omitida, 73 subtests**;
+  `pyflakes` y `py_compile` limpios.
+- **Sigue en observación.** Falta confirmar en el Windows del reporte que el
+  contador y el pie de la tarjeta ya no quedan bajo la barra de tareas.
+
 ## 2026-12-08 — El contexto de AIDE ya no adjunta bytecode ni recorre el árbol entero (ciclo 191)
 
 Corrección **R-9e4b1d72** (issue **#88** de `JesusQuijada34`; el reporte original

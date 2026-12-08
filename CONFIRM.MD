@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-08 (ciclo 191).
-Último commit procesado: `b57a57c` (HEAD de `main` al iniciar el ciclo).
+Última revisión: 2026-12-08 (ciclo 192).
+Último commit procesado: `61848da` (HEAD de `main` al iniciar el ciclo).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
 irreversibles fuera de `main` que necesitan la respuesta del propietario. Los
@@ -57,6 +57,16 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 192 (2026-12-08).** Sin preguntas nuevas ni autoaprobaciones. La
+  corrección R-7a4c9e21 (issue #136) hace que la bandeja de notificaciones se
+  coloque con `availableGeometry()` y respete el origen del área útil, así que
+  el contador y el pie de la tarjeta dejan de quedar bajo la barra de tareas de
+  Windows. Es un bug de la interfaz de notificaciones: no cambia el motor, el
+  formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de nombres
+  ni el método de compilación. Q-046 (aplicación y reinicio automáticos, código
+  remoto) y Q-047 (motores y formatos) siguen pendientes de la decisión del
+  propietario y no se autoaprueban.
 
 - **Ciclo 191 (2026-12-08).** Sin preguntas nuevas ni autoaprobaciones. La
   corrección R-9e4b1d72 (issue #88) acota el recorrido del contexto de AIDE:

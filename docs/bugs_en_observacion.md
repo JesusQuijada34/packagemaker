@@ -1,12 +1,20 @@
 # Bugs en observación
 
-Última revisión: 2026-12-08 (ciclo 190).
+Última revisión: 2026-12-08 (ciclo 192).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+- **R-7a4c9e21** (issue #136, `JesusQuijada34`, 2026-12-08, media). La bandeja
+  de notificaciones se colocaba con la geometría total de la pantalla: en
+  Windows el contador de avisos quedaba entero detrás de la barra de tareas y el
+  pie de la tarjeta tapado. Ahora usa `availableGeometry()` (con respaldo a
+  `geometry()`) y respeta el origen del área útil. Corregido y probado en
+  `main`; en observación hasta el 2026-12-11 para confirmar en Windows que el
+  contador y el pie de la tarjeta se ven completos.
 
 - **R-3f8a6c21** (issue #136, `JesusQuijada34`, 2026-12-08, media). La
   bandeja de notificaciones apilaba cinco tarjetas sin mirar la altura de la

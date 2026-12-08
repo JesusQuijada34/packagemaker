@@ -1,3 +1,34 @@
+## Ciclo 192 — La bandeja de notificaciones respeta la barra de tareas (issue #136)
+
+**Origen.** R-7a4c9e21 (issue #136 de `JesusQuijada34`): el reporte de
+notificaciones pedía que el icono y el texto quedaran alineados y que la
+descripción empezara en el borde inferior del icono. El renderizado y el
+apilado ya estaban corregidos (R-4c8d2f61, R-3f8a6c21); al revisar la
+colocación apareció otra causa de que la tarjeta se viera mal en Windows.
+
+**Hallazgo.** `NotificationManager._calculate_position()` y
+`_counter_position()` usaban `QApplication.primaryScreen().geometry()`, que
+incluye la barra de tareas, y componían la posición desde `(0, 0)`. En un
+equipo de 1366x768 con la barra abajo (40 px) el contador de avisos se colocaba
+en `y = 728`, justo dentro de la barra: invisible. El pie de la tarjeta también
+quedaba tapado 20 px. El resto de ventanas de la aplicación (splash, marco,
+modo inmersivo) ya usaba `availableGeometry()`.
+
+**Cambio.** `_work_area()` devuelve `availableGeometry()` —con `geometry()` como
+respaldo si la pantalla no lo expone— y las dos posiciones se calculan desde su
+origen; el margen superior del apilado también se mide desde ese origen. Sin
+cambio de motor ni de formato.
+
+**Pruebas.** `tests/test_notification_work_area.py` (5 casos): tarjeta sobre la
+barra, contador sobre la barra, pila completa dentro del área útil, origen
+desplazado (barra arriba) y respaldo sin `availableGeometry`. Cuatro fallan con
+el código anterior.
+
+**Cierre.** Suite completa: 2188 pasan, 1 omitida, 73 subtests; `pyflakes` y
+`py_compile` limpios. No pasa por `CONFIRM.MD`. El issue #136 sigue abierto por
+Q-046 (actualización y reinicio automáticos, pendiente del propietario); la
+parte visual queda en `docs/bugs_en_observacion.md` hasta el 2026-12-11.
+
 ## Ciclo 191 — El contexto de AIDE no adjunta bytecode ni recorre el árbol entero (issue #88)
 
 **Origen.** R-9e4b1d72 (issue #88, reporte original del issue #85 de

@@ -16,6 +16,7 @@ try:
         QObject,
         QPoint,
         QPropertyAnimation,
+        QRect,
         QTimer,
         Qt,
     )
@@ -48,6 +49,10 @@ except ImportError:
             pass
 
     class QPoint:
+        def __init__(self, *args, **kwargs):
+            pass
+
+    class QRect:
         def __init__(self, *args, **kwargs):
             pass
 
@@ -280,7 +285,8 @@ class NotificationManager(QObject):
             preceding=self.notifications,
             bottom_shift=prospective_shift,
         )
-        if self.notifications and pos.y() < self.TOP_MARGIN:
+        top_limit = self._work_area().y() + self.TOP_MARGIN
+        if self.notifications and pos.y() < top_limit:
             notification.deleteLater()
             self.queue.append(data)
             return None
@@ -323,11 +329,27 @@ class NotificationManager(QObject):
         counter = self._ensure_counter()
         return counter.height() + self.COUNTER_SPACING + self.COUNTER_OVERHANG
 
+    def _work_area(self) -> QRect:
+        """Rectángulo útil de la pantalla, sin la barra de tareas.
+
+        Colocar la bandeja con ``geometry()`` la metía bajo la barra de tareas
+        de Windows: el contador quedaba invisible y el pie de la tarjeta
+        tapado (issue #136). El resto de ventanas de la aplicación ya usa
+        ``availableGeometry()``.
+        """
+        screen = QApplication.primaryScreen()
+        if screen is None:
+            return QRect(0, 0, 0, 0)
+        available = getattr(screen, "availableGeometry", None)
+        if callable(available):
+            return available()
+        return screen.geometry()
+
     def _counter_position(self, counter: NotificationCounter) -> QPoint:
-        screen = QApplication.primaryScreen().geometry()
+        area = self._work_area()
         return QPoint(
-            screen.width() - self.MARGIN_RIGHT - counter.width(),
-            screen.height() - self.MARGIN_BOTTOM - counter.height(),
+            area.x() + area.width() - self.MARGIN_RIGHT - counter.width(),
+            area.y() + area.height() - self.MARGIN_BOTTOM - counter.height(),
         )
 
     def _sync_counter(self) -> bool:
@@ -367,13 +389,14 @@ class NotificationManager(QObject):
         sin él conserva la rejilla fija de los avisos cortos. ``bottom_shift``
         sube la bandeja cuando el contador ocupa el borde inferior (issue #83).
         """
-        screen = QApplication.primaryScreen().geometry()
+        area = self._work_area()
 
         # X: alineado a la derecha con margen
         # Se alinea el borde de la tarjeta, no el de la ventana, que reserva
         # un margen para la sombra.
         x = (
-            screen.width()
+            area.x()
+            + area.width()
             - self.MARGIN_RIGHT
             - NotificationWidget.CARD_INSET
             - NotificationWidget.CARD_WIDTH
@@ -386,7 +409,8 @@ class NotificationManager(QObject):
             else int(card_height)
         )
         y = (
-            screen.height()
+            area.y()
+            + area.height()
             - self.MARGIN_BOTTOM
             - NotificationWidget.CARD_INSET
             - height
