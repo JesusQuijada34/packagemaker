@@ -184,6 +184,13 @@ Repo: `https://github.com/JesusQuijada34/packagemaker.git`, rama de trabajo `mai
   `NotificationWidget` guarda su geometría en constantes (`CARD_INSET`,
   `WINDOW_WIDTH`, `WINDOW_HEIGHT`) y `tests/test_notification_window_geometry.py`
   comprueba que la tarjeta y su sombra (base y hover) caben.
+- **Bandeja de notificaciones** (R-3f8a6c21, ciclo 186): `MAX_NOTIFICATIONS = 5`
+  es sólo un tope. `NotificationManager._show_notification()` calcula la
+  posición con el alto real de la tarjeta y el desplazamiento del contador
+  (`_bottom_shift_for()`); si la pila cruzaría `TOP_MARGIN` (8 px) el aviso
+  espera en `queue` y aparece al cerrar otro. No añadas tarjetas a
+  `notifications` sin pasar por esa comprobación: en 1366x768 sólo caben
+  cuatro. `tests/test_notification_stack_fit.py` cubre el caso.
 - **Retraducción de widgets no emparentados** (Q-020, ciclo 114):
   `live_i18n.retranslate_tree()` recorre el árbol de la ventana, así que no
   alcanza un widget construido pero todavía sin padre. `SettingsPanel` crea sus

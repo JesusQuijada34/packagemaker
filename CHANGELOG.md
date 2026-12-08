@@ -27,8 +27,8 @@ compilación.
   una pantalla alta para medir sólo el contador.
 - **Archivos.** `lib/notificationSystem.py`,
   `tests/test_notification_stack_fit.py`, `tests/test_notification_counter.py`,
-  `CHANGELOG.md`, `bugs.md`, `CONFIRM.MD`, `docs/bugs_en_observacion.md` y
-  `docs/archive/ciclos_mantenimiento.md`.
+  `CHANGELOG.md`, `AGENTS.md`, `bugs.md`, `CONFIRM.MD`,
+  `docs/bugs_en_observacion.md` y `docs/archive/ciclos_mantenimiento.md`.
 - **Verificación.** Suite completa: **2167 pasan, 1 omitida, 73 subtests**;
   `pyflakes` y `py_compile` limpios. Reproducción: en 800x800 el quinto aviso
   pasaba a `y = -123`; ahora quedan cuatro visibles y tres en cola.
