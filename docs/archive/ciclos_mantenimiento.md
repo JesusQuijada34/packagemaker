@@ -3436,3 +3436,38 @@ usa una pantalla alta para medir sólo el contador.
 prepara release: siguen cambios de engine pendientes de aprobación, la
 observación de varias correcciones termina el 2026-12-09/10/11 y no han pasado
 7 días sin reportes.
+
+## Ciclo 187 — El empaquetado respeta las negaciones del `.gitignore` (issue #133)
+
+**Triaje.** Sin reportes nuevos ni pull requests abiertos. Siguen bloqueados
+#86, #87, #88 y el `WIN32: ACCESO DENEGADO` de #133; #130, #131 y #134 esperan
+perfilado en el equipo del reporte y Q-046/Q-047 siguen pendientes de
+aprobación. En la parte de `.gitignore` del reporte de #133 queda un bug
+reproducible: las negaciones se ignoraban.
+
+**Reproducción.** Proyecto con `.gitignore` que contiene `*.log` y
+`!importante.log`. Con el compilador real,
+`_should_exclude("importante.log", patrones)` devolvía `True`: el archivo
+desaparecía del paquete aunque el usuario lo había excluido de la exclusión.
+
+**Causa.** `_should_exclude()` salía en la primera coincidencia y comparaba la
+línea `!importante.log` como texto literal, que nunca coincide con un nombre de
+archivo. Como `*.log` ya había coincidido antes, la decisión quedaba en
+«excluir». Además, `_load_gitignore_patterns()` descartaba el `/` inicial, así
+que un patrón anclado a la raíz valía en cualquier subcarpeta.
+
+**Cambio.** Los patrones se evalúan en orden y la última coincidencia manda,
+como en git: cada coincidencia actualiza la decisión y las líneas `!patrón`
+vuelven a incluir. El `/` inicial se conserva al leer el archivo y
+`_matches_gitignore()` lo trata como ancla a la raíz del proyecto. Los patrones
+por defecto (`build`, `dist`, `*.py`, `*.pyc`, ...) siguen actuando mientras el
+usuario no los niegue.
+
+**Pruebas.** `tests/test_package_gitignore_paths.py` añade tres casos: copia
+real con negación, última coincidencia gana (incluida una negación que rescata
+un `.py` del patrón por defecto) y anclaje del `/` inicial.
+
+**Cierre.** Suite completa: 2170 pasan, 1 omitida, 73 subtests; `pyflakes` y
+`py_compile` limpios. No se prepara release: siguen cambios de engine pendientes
+de aprobación, la observación de varias correcciones termina el
+2026-12-09/10/11 y no han pasado 7 días sin reportes.

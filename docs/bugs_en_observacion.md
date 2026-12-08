@@ -1,6 +1,6 @@
 # Bugs en observación
 
-Última revisión: 2026-12-08 (ciclo 186).
+Última revisión: 2026-12-08 (ciclo 187).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
@@ -36,6 +36,13 @@ observación antes de darse por cerrado. Los pendientes activos viven en
   del usuario. Corregido y probado en `main`; en observación hasta el
   2026-12-10. El `WIN32: ACCESO DENEGADO` de Windows sigue en `bugs.md` hasta
   tener evidencia.
+- **R-6b2d4f81** (issue #133, `JesusQuijada34`, 2026-12-08, media). El
+  empaquetado trataba las líneas `!patrón` del `.gitignore` como texto literal,
+  así que un archivo que el usuario pedía conservar se perdía del paquete; el
+  `/` inicial tampoco anclaba el patrón a la raíz. Ahora se evalúan en orden con
+  la última coincidencia y el ancla funciona como en git. Corregido y probado en
+  `main`; en observación hasta el 2026-12-11 para confirmar un proyecto real con
+  negaciones.
 - **R-8f3c2a64** (issue #133, `JesusQuijada34`, 2026-12-07, alta). El build
   escribía `app/app-icon.png` dentro del proyecto y, si ya existía un PNG
   propio, lo sustituía por una miniatura de 64 px. La conversión para el

@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-08 (ciclo 186).
-Último commit procesado: `5131009` (HEAD de `main` al iniciar el ciclo).
+Última revisión: 2026-12-08 (ciclo 187).
+Último commit procesado: `e21903d` (HEAD de `main` al iniciar el ciclo).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
 irreversibles fuera de `main` que necesitan la respuesta del propietario. Los
@@ -57,6 +57,16 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 187 (2026-12-08).** Sin preguntas nuevas ni autoaprobaciones. La
+  corrección R-6b2d4f81 (issue #133) hace que el empaquetado respete las
+  negaciones `!patrón` y el ancla `/patrón` del `.gitignore`. Es un bug de
+  selección de archivos del paquete, no cambia el motor, el formato `.iflapp`,
+  la API `pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+  compilación. El ciclo 186 (R-3f8a6c21, apilado de notificaciones) tampoco
+  introdujo preguntas. Q-046 (aplicación y reinicio automáticos: descarga y
+  ejecución de código remoto) y Q-047 (motores y formatos) siguen pendientes de
+  la decisión del propietario.
 
 - **Ciclo 185 (2026-12-07).** Sin preguntas nuevas ni autoaprobaciones. La
   corrección R-8f3c2a64 (issue #133) deja de escribir `app/app-icon.png` en el

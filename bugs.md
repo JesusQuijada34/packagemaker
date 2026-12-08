@@ -1,6 +1,6 @@
 # Cola de trabajo — PackageMaker
 
-Última revisión: 2026-12-08 (ciclo 186).
+Última revisión: 2026-12-08 (ciclo 187).
 
 La fuente de verdad es GitHub Issues; este archivo mantiene sólo el índice de
 lo pendiente. El historial de lo cerrado vive en `CHANGELOG.md`, en
@@ -14,7 +14,7 @@ observación posterior se sigue en `docs/bugs_en_observacion.md` y en el issue.
 | R-7e3a1b95 | #86 | JesusQuijada34 | 2026-11-28 | Alta | Al arrancar, la ventana se oculta primero y luego «salta» el splash. | Bloqueado: falta una captura o grabación del arranque en Windows; la parte reproducible (landing sobre la cortina) se corrigió como R-2c7d9f41. |
 | R-6d2a8f31 | #87 | JesusQuijada34 | 2026-12-05 | Media | Con la ventana maximizada, arrastrar la titlebar y la pausa al maximizar o restaurar. | Bloqueado: falta una grabación del gesto en Windows; la parte reproducible (Acerca de sin scroll) se corrigió como R-4a8e2c73. |
 | R-9e4b1d72 | #88 | JesusQuijada34 | 2026-12-05 | Alta | AIDE: catálogo de modelos, rechazos repetidos y congelación al enviar. | Parcial: catálogo, omisión de modelos rechazados, cancelación y diagnóstico por categoría ya implementados; falta confirmar la congelación con el envío ya fuera del hilo de la GUI. |
-| R-4d9e2a71 | #133 | JesusQuijada34 | 2026-12-06 | Alta | Build: un `.gitignore` anidado vaciaba carpetas del paquete, `updater.py`/`iflapp_format.py` se compilaban como apps (dejando `updater_pmboot.py`), el paquete no llevaba el lector que importa el updater, la limpieza borraba `build/`/`dist/` completos aunque tuvieran archivos del usuario y el build inyectaba `app/app-icon.png` en el proyecto. | Parcial: las cinco partes reproducibles corregidas y probadas en `main` (la limpieza segura en el ciclo 181 y el icono en el 185); queda el `WIN32: ACCESO DENEGADO` de Windows pendiente de evidencia (árbol antes/después, log y origen del build). |
+| R-4d9e2a71 | #133 | JesusQuijada34 | 2026-12-06 | Alta | Build: un `.gitignore` anidado vaciaba carpetas del paquete, `updater.py`/`iflapp_format.py` se compilaban como apps (dejando `updater_pmboot.py`), el paquete no llevaba el lector que importa el updater, la limpieza borraba `build/`/`dist/` completos aunque tuvieran archivos del usuario y el build inyectaba `app/app-icon.png` en el proyecto. | Parcial: las partes reproducibles corregidas y probadas en `main` (limpieza segura, ciclo 181; icono, ciclo 185; negaciones `!patrón` y anclaje `/patrón` del `.gitignore`, ciclo 187); queda el `WIN32: ACCESO DENEGADO` de Windows pendiente de evidencia (árbol antes/después, log y origen del build). |
 
 ## Mejoras pendientes
 

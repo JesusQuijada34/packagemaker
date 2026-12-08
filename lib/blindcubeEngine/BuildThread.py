@@ -705,16 +705,35 @@ class FlangCompiler:
                     for line in f:
                         line = line.strip()
                         if line and not line.startswith("#"):
-                            # Normalizar patrones para fnmatch
-                            p = line
-                            if p.startswith("/"): p = p[1:]
-                            if p.endswith("/"): p = p[:-1]
-                            if p not in patterns:
+                            # El ``/`` final sólo marca «es un directorio»; el
+                            # inicial ancla el patrón a la raíz y se conserva
+                            # para que ``_should_exclude`` lo distinga.
+                            p = line[:-1] if line.endswith("/") else line
+                            if p and p not in patterns:
                                 patterns.append(p)
                 self.log(f"[INFO] .gitignore cargado ({len(patterns)} patrones)")
             except Exception as e:
                 self.log("[WARN] " + tr("build_log.gitignore_error").format(error=e))
         return patterns
+
+    @staticmethod
+    def _matches_gitignore(
+        name: str, path: str, pattern: str, anchored: bool = False
+    ) -> bool:
+        """¿Coincide un patrón de ``.gitignore`` con el nombre o la ruta?
+
+        ``anchored`` reproduce el ``/`` inicial de ``.gitignore``: el patrón
+        sólo vale en la raíz del proyecto, no en cualquier subcarpeta.
+        """
+        if anchored:
+            return path == pattern or path.startswith(f"{pattern}/")
+        if "/" in pattern:
+            if pattern.startswith("**/") and fnmatch.fnmatch(name, pattern[3:]):
+                return True
+            if fnmatch.fnmatch(path, pattern) or path == pattern:
+                return True
+            return fnmatch.fnmatch(path, f"{pattern}/*")
+        return fnmatch.fnmatch(name, pattern)
 
     def _should_exclude(
         self, name: str, patterns: List[str], relative: Optional[str] = None
@@ -726,22 +745,26 @@ class FlangCompiler:
         bastaba con que coincidiera el primer o el último componente, así que un
         patrón anidado como ``docs/_build/`` excluía la carpeta ``docs`` entera
         del paquete (issue #133).
+
+        Las líneas ``!patrón`` vuelven a incluir lo que un patrón anterior
+        excluyó. Como en git, se evalúan en orden y manda la última coincidencia:
+        un ``!importante.log`` después de ``*.log`` conserva ese archivo en el
+        paquete (antes la negación se comparaba como texto literal y el archivo
+        se perdía).
         """
         path = str(relative if relative is not None else name).replace("\\", "/").strip("/")
+        excluded = False
         for p in patterns:
-            pattern = p.replace("\\", "/").strip("/")
+            text = str(p)
+            negated = text.startswith("!")
+            pattern = (text[1:] if negated else text).replace("\\", "/")
+            anchored = pattern.startswith("/")
+            pattern = pattern.strip("/")
             if not pattern:
                 continue
-            if "/" in pattern:
-                if pattern.startswith("**/") and fnmatch.fnmatch(name, pattern[3:]):
-                    return True
-                if fnmatch.fnmatch(path, pattern) or path == pattern:
-                    return True
-                if fnmatch.fnmatch(path, f"{pattern}/*"):
-                    return True
-            elif fnmatch.fnmatch(name, pattern):
-                return True
-        return False
+            if self._matches_gitignore(name, path, pattern, anchored):
+                excluded = not negated
+        return excluded
 
     def _copy_package_files(self, package_path: Path, target_platform: str) -> None:
         exclude_patterns = self._load_gitignore_patterns()

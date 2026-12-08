@@ -1,10 +1,11 @@
 # -*- coding: utf-8 -*-
-"""Issue #133: un patrón anidado de ``.gitignore`` no debe vaciar su carpeta.
+"""Issue #133: el empaquetado debe ignorar sólo lo que dice el ``.gitignore``.
 
 El motor comparaba los patrones con barra contra el primer o el último
 componente del nombre, así que ``docs/_build/`` excluía la carpeta ``docs``
 entera del paquete. El resultado se veía como «borra todas las carpetas y sólo
-queda ``dist``».
+queda ``dist``». Además, las líneas ``!patrón`` se trataban como texto literal,
+así que un archivo que el usuario pedía conservar se perdía del paquete.
 """
 from pathlib import Path
 
@@ -64,3 +65,69 @@ def test_should_exclude_matches_nested_patterns_by_relative_path(tmp_path):
     # Los artefactos del compilador siguen excluyéndose por nombre.
     assert compiler._should_exclude("build", patterns) is True
     assert compiler._should_exclude("main.py", patterns) is True
+
+
+def test_gitignore_negation_keeps_the_file_the_user_wants(tmp_path):
+    """``!importante.log`` después de ``*.log`` conserva ese archivo."""
+    project = tmp_path / "project"
+    project.mkdir()
+    (project / "debug.log").write_text("ruido", encoding="utf-8")
+    (project / "importante.log").write_text("dato", encoding="utf-8")
+    (project / "notes.txt").write_text("nota", encoding="utf-8")
+    (project / ".gitignore").write_text(
+        "*.log\n!importante.log\n", encoding="utf-8"
+    )
+    compiler = _compiler(project, tmp_path / "out")
+    package = tmp_path / "package"
+    package.mkdir()
+
+    compiler._copy_package_files(package, "Linux")
+
+    assert not (package / "debug.log").exists()
+    assert (package / "importante.log").read_text(encoding="utf-8") == "dato"
+    assert (package / "notes.txt").read_text(encoding="utf-8") == "nota"
+
+
+def test_gitignore_negation_uses_the_last_matching_pattern(tmp_path):
+    """Como en git, manda la última coincidencia y no la primera."""
+    project = tmp_path / "project"
+    project.mkdir()
+    (project / ".gitignore").write_text(
+        "*.tmp\n!keep.tmp\nkeep.tmp\n!main.py\n", encoding="utf-8"
+    )
+    compiler = _compiler(project, tmp_path / "out")
+    patterns = compiler._load_gitignore_patterns()
+
+    # La segunda aparición vuelve a excluirlo: la negación anterior no manda.
+    assert compiler._should_exclude("keep.tmp", patterns) is True
+    assert compiler._should_exclude("other.tmp", patterns) is True
+    # Una negación puede rescatar un ``.py`` del patrón por defecto.
+    assert compiler._should_exclude("main.py", patterns) is False
+    assert compiler._should_exclude("otro.py", patterns) is True
+
+
+def test_gitignore_leading_slash_anchors_the_pattern_to_the_root(tmp_path):
+    """``/docs`` sólo excluye la carpeta de la raíz, no una homónima anidada."""
+    project = tmp_path / "project"
+    project.mkdir()
+    (project / "docs").mkdir()
+    (project / "sub" / "docs").mkdir(parents=True)
+    (project / "sub" / "docs" / "nota.txt").write_text("nota", encoding="utf-8")
+    (project / ".gitignore").write_text("/docs\n", encoding="utf-8")
+    compiler = _compiler(project, tmp_path / "out")
+    patterns = compiler._load_gitignore_patterns()
+
+    assert compiler._should_exclude("docs", patterns, relative="docs") is True
+    assert (
+        compiler._should_exclude("nota.txt", patterns, relative="docs/nota.txt")
+        is True
+    )
+    assert (
+        compiler._should_exclude("docs", patterns, relative="sub/docs") is False
+    )
+    assert (
+        compiler._should_exclude(
+            "nota.txt", patterns, relative="sub/docs/nota.txt"
+        )
+        is False
+    )

@@ -1,3 +1,40 @@
+## 2026-12-08 — El empaquetado respeta las negaciones del `.gitignore` (ciclo 187)
+
+Corrección **R-6b2d4f81** (issue **#133**, reporte de `JesusQuijada34`). Es un
+bug reproducible de empaquetado: no cambia el motor, el formato `.iflapp`, la
+API `pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+compilación.
+
+- **Síntoma.** Un proyecto con `*.log` y `!importante.log` en su `.gitignore`
+  perdía `importante.log` en el paquete, justo el archivo que el usuario había
+  pedido conservar. El reporte de #133 pide que sólo se ignore lo que dice el
+  `.gitignore`; con las negaciones se ignoraba más de la cuenta y en silencio.
+- **Causa.** `FlangCompiler._should_exclude()` comparaba cada línea con
+  `fnmatch` y devolvía `True` en la primera coincidencia. Una línea `!patrón`
+  se probaba como texto literal (nunca coincide) y, como el patrón general ya
+  había coincidido antes, el archivo quedaba excluido. El `/` inicial tampoco
+  anclaba el patrón a la raíz: se descartaba al leer el archivo.
+- **Solución.** Los patrones se evalúan en orden y manda la última coincidencia,
+  como en git: `excluded` se actualiza con cada patrón y las líneas `!patrón`
+  vuelven a incluir. El `/` inicial se conserva en `_load_gitignore_patterns()`
+  y `_matches_gitignore()` lo trata como ancla a la raíz, así que `/docs` ya no
+  excluye también `sub/docs`. Los patrones por defecto (`build`, `dist`,
+  `*.py`, `*.pyc`, ...) siguen actuando si el usuario no los niega.
+- **Pruebas.** `tests/test_package_gitignore_paths.py` añade tres casos: copia
+  real con `*.log` + `!importante.log` (el archivo se conserva y `debug.log` no
+  viaja), última coincidencia gana (`!keep.tmp` seguido de `keep.tmp` vuelve a
+  excluir; `!main.py` rescata el `.py` del patrón por defecto) y `/docs` sólo
+  excluye la carpeta de la raíz. Los dos casos anteriores siguen verdes.
+- **Archivos.** `lib/blindcubeEngine/BuildThread.py`,
+  `tests/test_package_gitignore_paths.py`, `CHANGELOG.md`, `AGENTS.md`,
+  `bugs.md`, `CONFIRM.MD`, `docs/bugs_en_observacion.md` y
+  `docs/archive/ciclos_mantenimiento.md`.
+- **Verificación.** Reproducción antes del cambio: `importante.log` salía
+  excluido (`_should_exclude(...) is True`). Suite completa: **2170 pasan,
+  1 omitida, 73 subtests**; `pyflakes` y `py_compile` limpios.
+- **Reportado por.** `JesusQuijada34` en el issue #133 (parte de `.gitignore`
+  del reporte del motor BlindCube).
+
 ## 2026-12-08 — La bandeja de notificaciones no apila avisos fuera de la pantalla (ciclo 186)
 
 Corrección **R-3f8a6c21** (issue **#136**, reporte de `JesusQuijada34`). Es un

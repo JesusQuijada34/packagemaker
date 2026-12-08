@@ -269,6 +269,12 @@ Repo: `https://github.com/JesusQuijada34/packagemaker.git`, rama de trabajo `mai
   pulsación → doble clic → pulsación: no devuelvas el `toggle_maximize()`
   inmediato ni quites la cancelación, o reaparece el maximizado intermedio
   antes de la pantalla completa.
+- **Selección de archivos del paquete** (R-6b2d4f81): `_should_exclude()` de
+  `BuildThread` evalúa los patrones de `.gitignore` **en orden** y manda la
+  última coincidencia, así que `!patrón` vuelve a incluir. No vuelvas a salir
+  en la primera coincidencia ni compares el `!` como texto literal: se perdían
+  archivos que el usuario pedía conservar. El `/` inicial ancla el patrón a la
+  raíz del proyecto (`/docs` no excluye `sub/docs`).
 
 ## Skills de agente
 
