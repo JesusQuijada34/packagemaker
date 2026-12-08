@@ -24,6 +24,14 @@ def _screen():
     return QApplication.primaryScreen().geometry()
 
 
+class _FakeScreen:
+    def __init__(self, width, height):
+        self._geometry = QRect(0, 0, width, height)
+
+    def geometry(self):
+        return self._geometry
+
+
 class TestCounterVisibility:
     def test_hidden_without_notifications(self, _qt_app):
         manager = _manager()
@@ -56,7 +64,13 @@ class TestCounterVisibility:
 
 
 class TestCounterText:
-    def test_counts_each_visible_notification(self, _qt_app):
+    def test_counts_each_visible_notification(self, _qt_app, monkeypatch):
+        # Pantalla alta para que el ajuste de la bandeja no entre en juego:
+        # este test mide el contador (ver test_notification_stack_fit.py).
+        screen = _FakeScreen(1366, 1080)
+        monkeypatch.setattr(
+            QApplication, "primaryScreen", staticmethod(lambda: screen)
+        )
         manager = _manager()
         for index in range(5):
             _add(manager)

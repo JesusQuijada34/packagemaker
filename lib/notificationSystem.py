@@ -175,6 +175,10 @@ class NotificationManager(QObject):
     NOTIFICATION_SPACING = 10
     MARGIN_RIGHT = 20
     MARGIN_BOTTOM = 20
+    #: Aire mínimo entre la tarjeta más alta y el borde superior de la
+    #: pantalla. Una bandeja que crece por encima de este margen deja avisos
+    #: fuera de la pantalla; el que no cabe espera en la cola.
+    TOP_MARGIN = 8
     COUNTER_SPACING = 8
     # Espacio transparente que la ventana de una tarjeta reserva bajo la
     # tarjeta para su sombra; el contador queda por debajo para no solaparse
@@ -264,13 +268,30 @@ class NotificationManager(QObject):
         notification.closed.connect(lambda: self._on_notification_closed(notification))
         notification.resized.connect(self._reposition_notifications)
 
+        # El límite fijo de avisos no basta: en una pantalla de 768 px cinco
+        # tarjetas apilan la última por encima del borde superior y el usuario
+        # no la ve. Se calcula la posición con el alto real y, si no cabe, el
+        # aviso espera en la cola. El primero siempre se muestra para no dejar
+        # la bandeja vacía en pantallas muy pequeñas.
+        prospective_shift = self._bottom_shift_for(len(self.notifications) + 1)
+        pos = self._calculate_position(
+            len(self.notifications),
+            card_height=notification.card_height(),
+            preceding=self.notifications,
+            bottom_shift=prospective_shift,
+        )
+        if self.notifications and pos.y() < self.TOP_MARGIN:
+            notification.deleteLater()
+            self.queue.append(data)
+            return None
+
         # Agregar a lista, actualizar el contador y reacomodar las que ya
         # estaban visibles si el contador apareció o desapareció.
         self.notifications.append(notification)
         if self._sync_counter():
             self._reposition_notifications()
 
-        # Calcular posicion con el alto real de esta tarjeta y de las previas.
+        # Recalcular con el contador ya visible (su alto desplaza la bandeja).
         pos = self._calculate_position(
             len(self.notifications) - 1,
             card_height=notification.card_height(),
@@ -289,7 +310,15 @@ class NotificationManager(QObject):
 
     def _bottom_shift(self) -> int:
         """Altura que se sube la bandeja para dejar sitio al contador."""
-        if not self._counter_visible:
+        return self._bottom_shift_for(len(self.notifications))
+
+    def _bottom_shift_for(self, count: int) -> int:
+        """Desplazamiento inferior que tendrá la bandeja con *count* avisos.
+
+        El contador aparece a partir de dos avisos, así que el desplazamiento
+        de un aviso que aún no se ha añadido no es el actual.
+        """
+        if count < 2:
             return 0
         counter = self._ensure_counter()
         return counter.height() + self.COUNTER_SPACING + self.COUNTER_OVERHANG

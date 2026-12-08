@@ -3402,3 +3402,37 @@ byte a byte. Verificado también con un build real: el proyecto queda con
 `py_compile` limpios. No se prepara release: siguen cambios de engine
 pendientes de aprobación, la observación de cuatro correcciones termina el
 2026-12-09/10 y no han pasado 7 días sin reportes.
+
+## Ciclo 186 — La bandeja de notificaciones no apila avisos fuera de la pantalla (issue #136)
+
+**Triaje.** Sin reportes nuevos ni pull requests abiertos. Siguen bloqueados
+#86, #87, #88 y el `WIN32: ACCESO DENEGADO` de #133; #130, #131 y #134 esperan
+perfilado y Q-046/Q-047 siguen pendientes de aprobación. En la auditoría
+interna del reporte de notificaciones aparece un bug reproducible de geometría:
+el apilado no mira la altura de la pantalla.
+
+**Reproducción.** Con el manager real y la pantalla de pruebas (800x800) se
+abren cinco avisos persistentes: el quinto queda en `y = -123`, fuera de la
+pantalla. En el equipo del reporte (1366x768) ocurre lo mismo: cinco tarjetas de
+167 px más el contador superan la altura disponible.
+
+**Causa.** `NotificationManager._show_notification()` apilaba desde abajo con
+la altura real de cada tarjeta y el desplazamiento del contador, pero el límite
+era un número fijo (`MAX_NOTIFICATIONS = 5`) sin comprobar si la siguiente
+cabía.
+
+**Cambio.** Antes de mostrar se calcula la posición con el alto real de la
+tarjeta y el desplazamiento que tendrá el contador (`_bottom_shift_for()`, que
+generaliza `_bottom_shift()`). Si la ventana cruzaría `TOP_MARGIN` (8 px) y ya
+hay un aviso visible, el aviso se encola y aparece al cerrar otro. El primero
+siempre se muestra para no dejar la bandeja vacía en pantallas muy pequeñas.
+
+**Pruebas.** `tests/test_notification_stack_fit.py` (6 casos) cubre la cola, el
+margen superior, el caso 1366x768, el drenaje de la cola al cerrar, la pantalla
+diminuta y el límite de cinco en pantalla alta. `test_notification_counter.py`
+usa una pantalla alta para medir sólo el contador.
+
+**Cierre.** Suite completa: 2167 pasan, 1 omitida, 73 subtests; `pyflakes` y `py_compile` limpios. No se
+prepara release: siguen cambios de engine pendientes de aprobación, la
+observación de varias correcciones termina el 2026-12-09/10/11 y no han pasado
+7 días sin reportes.

@@ -1,6 +1,6 @@
 # Bugs en observación
 
-Última revisión: 2026-12-07 (ciclo 185).
+Última revisión: 2026-12-08 (ciclo 186).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
@@ -8,6 +8,12 @@ observación antes de darse por cerrado. Los pendientes activos viven en
 
 ## Entradas
 
+- **R-3f8a6c21** (issue #136, `JesusQuijada34`, 2026-12-08, media). La
+  bandeja de notificaciones apilaba cinco tarjetas sin mirar la altura de la
+  pantalla: en 1366x768 la quinta quedaba por encima del borde superior (y =
+  −123 px) y no se podía leer. Ahora el aviso que no cabe espera en la cola y
+  aparece al cerrar otro. Corregido y probado en `main`; en observación hasta
+  el 2026-12-11 para confirmar el apilado en Windows.
 - **R-4c8d2f61** (issue #136, `JesusQuijada34`, 2026-12-06, alta). Notificación
   ilegible: distintivo desplazado sobre la descripción y título sin reservar la
   línea del icono. Corregido y probado en `main`; en observación hasta el

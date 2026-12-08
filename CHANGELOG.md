@@ -1,3 +1,40 @@
+## 2026-12-08 — La bandeja de notificaciones no apila avisos fuera de la pantalla (ciclo 186)
+
+Corrección **R-3f8a6c21** (issue **#136**, reporte de `JesusQuijada34`). Es un
+bug reproducible de interfaz: no cambia el motor, el formato `.iflapp`, la API
+`pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+compilación.
+
+- **Síntoma.** Con cinco avisos abiertos en una pantalla de 1366x768, el quinto
+  se colocaba por encima del borde superior (ventana en `y = -123`) y no se
+  podía leer. El límite fijo de `MAX_NOTIFICATIONS` no miraba la altura de la
+  pantalla.
+- **Causa.** `NotificationManager._show_notification()` apilaba las tarjetas
+  desde abajo con su altura real y el desplazamiento del contador, pero nunca
+  comprobaba que la siguiente cupiera; al llegar a cinco la pila superaba la
+  altura disponible.
+- **Solución.** Antes de mostrar, el manager calcula la posición con el alto
+  real de la tarjeta nueva y el desplazamiento que tendrá el contador
+  (`_bottom_shift_for()`). Si la ventana quedaría por encima de `TOP_MARGIN`
+  (8 px) y ya hay un aviso visible, el aviso espera en la cola y aparece al
+  cerrar otro; el primero siempre se muestra para no dejar la bandeja vacía en
+  pantallas muy pequeñas.
+- **Pruebas.** `tests/test_notification_stack_fit.py` (6 casos): la cola recibe
+  los que no caben, ninguna tarjeta visible cruza el margen superior, el caso
+  1366x768 deja la tarjeta completa dentro de la pantalla, un aviso encolado
+  aparece al cerrar otro, el primero se muestra en una pantalla de 400x300 y
+  una pantalla alta conserva el límite de cinco. El test del contador usa ahora
+  una pantalla alta para medir sólo el contador.
+- **Archivos.** `lib/notificationSystem.py`,
+  `tests/test_notification_stack_fit.py`, `tests/test_notification_counter.py`,
+  `CHANGELOG.md`, `bugs.md`, `CONFIRM.MD`, `docs/bugs_en_observacion.md` y
+  `docs/archive/ciclos_mantenimiento.md`.
+- **Verificación.** Suite completa: **2167 pasan, 1 omitida, 73 subtests**;
+  `pyflakes` y `py_compile` limpios. Reproducción: en 800x800 el quinto aviso
+  pasaba a `y = -123`; ahora quedan cuatro visibles y tres en cola.
+- **Reportado por.** Auditoría interna a partir del issue #136 de
+  JesusQuijada34.
+
 ## 2026-12-07 — El build no escribe `app-icon.png` en el proyecto (ciclo 185)
 
 Corrección **R-8f3c2a64** (issue **#133**, reporte de `JesusQuijada34`). Es un
