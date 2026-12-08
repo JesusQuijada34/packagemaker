@@ -683,7 +683,16 @@
     "platform_multi": "멀티 플랫폼",
     "required_fields": "발행자, ID 및 이름은 필수입니다.",
     "folder_exists": "폴더가 이미 존재합니다:\n{path}",
-    "create_failed": "프로젝트를 만들 수 없습니다: {error}"
+    "create_failed": "프로젝트를 만들 수 없습니다: {error}",
+    "card_repo_title": "저장소 편집",
+    "card_repo_desc": "복제한 GitHub 저장소를 열어 편집하고 빌드합니다",
+    "card_project_title": "PackageMaker 프로젝트",
+    "card_project_desc": "details.xml, 디버깅, 빌드를 포함한 프로젝트를 엽니다",
+    "card_new_title": "새 프로젝트",
+    "card_new_desc": "최적화된 템플릿으로 프로젝트를 처음부터 만듭니다",
+    "recent_projects": "최근 프로젝트",
+    "pick_repo": "GitHub 저장소 선택",
+    "pick_project": "PackageMaker 프로젝트 선택"
   },
   "mexf_editor": {
     "title": ".mexf 편집기",

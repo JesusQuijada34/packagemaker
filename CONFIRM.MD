@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-08 (ciclo 193).
-Último commit procesado: `99465df` (HEAD de `main` al iniciar el ciclo).
+Última revisión: 2026-12-08 (ciclo 194).
+Último commit procesado: `e857b0f` (HEAD de `main` al iniciar el ciclo).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
 irreversibles fuera de `main` que necesitan la respuesta del propietario. Los

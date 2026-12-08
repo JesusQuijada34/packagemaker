@@ -683,7 +683,16 @@
     "platform_multi": "Çoklu platform",
     "required_fields": "Yayinci, Kimlik ve Ad zorunludur.",
     "folder_exists": "Klasor zaten var:\n{path}",
-    "create_failed": "Proje oluşturulamadı: {error}"
+    "create_failed": "Proje oluşturulamadı: {error}",
+    "card_repo_title": "Depoyu düzenle",
+    "card_repo_desc": "Düzenlemek ve derlemek için klonlanmış bir GitHub deposu açar",
+    "card_project_title": "PackageMaker projesi",
+    "card_project_desc": "details.xml, hata ayıklama ve derleme içeren bir proje açar",
+    "card_new_title": "Yeni proje",
+    "card_new_desc": "Optimize edilmiş şablonlarla sıfırdan proje oluşturur",
+    "recent_projects": "Son projeler",
+    "pick_repo": "GitHub deposu seç",
+    "pick_project": "PackageMaker projesi seç"
   },
   "mexf_editor": {
     "title": ".mexf Düzenleyici",

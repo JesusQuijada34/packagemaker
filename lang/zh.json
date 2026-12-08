@@ -683,7 +683,16 @@
     "platform_multi": "多平台",
     "required_fields": "发布者、ID 和名称为必填项。",
     "folder_exists": "文件夹已存在:\n{path}",
-    "create_failed": "无法创建项目：{error}"
+    "create_failed": "无法创建项目：{error}",
+    "card_repo_title": "编辑仓库",
+    "card_repo_desc": "打开已克隆的 GitHub 仓库进行编辑和构建",
+    "card_project_title": "PackageMaker 项目",
+    "card_project_desc": "打开包含 details.xml、调试和构建的项目",
+    "card_new_title": "新建项目",
+    "card_new_desc": "使用优化模板从零创建项目",
+    "recent_projects": "最近的项目",
+    "pick_repo": "选择 GitHub 仓库",
+    "pick_project": "选择 PackageMaker 项目"
   },
   "mexf_editor": {
     "title": ".mexf 编辑器",

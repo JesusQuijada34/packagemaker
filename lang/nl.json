@@ -683,7 +683,16 @@
     "platform_multi": "Multiplatform",
     "required_fields": "Uitgever, ID en Naam zijn verplicht.",
     "folder_exists": "De map bestaat al:\n{path}",
-    "create_failed": "Kan het project niet aanmaken: {error}"
+    "create_failed": "Kan het project niet aanmaken: {error}",
+    "card_repo_title": "Repository wijzigen",
+    "card_repo_desc": "Opent een gekloonde GitHub-repository om te bewerken en compileren",
+    "card_project_title": "PackageMaker-project",
+    "card_project_desc": "Opent een project met details.xml, foutopsporing en compilatie",
+    "card_new_title": "Nieuw project",
+    "card_new_desc": "Maakt een project vanaf nul met geoptimaliseerde sjablonen",
+    "recent_projects": "Recente projecten",
+    "pick_repo": "GitHub-repository selecteren",
+    "pick_project": "PackageMaker-project selecteren"
   },
   "mexf_editor": {
     "title": ".mexf-editor",

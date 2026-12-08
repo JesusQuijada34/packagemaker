@@ -683,7 +683,16 @@
     "platform_multi": "متعدد المنصات",
     "required_fields": "الناشر والمعرّف والاسم مطلوبة.",
     "folder_exists": "المجلد موجود بالفعل:\n{path}",
-    "create_failed": "تعذر إنشاء المشروع: {error}"
+    "create_failed": "تعذر إنشاء المشروع: {error}",
+    "card_repo_title": "تعديل المستودع",
+    "card_repo_desc": "يفتح مستودع GitHub المنسوخ لتعديله وبنائه",
+    "card_project_title": "مشروع PackageMaker",
+    "card_project_desc": "يفتح مشروعًا يحتوي على details.xml والتصحيح والبناء",
+    "card_new_title": "مشروع جديد",
+    "card_new_desc": "ينشئ مشروعًا من الصفر بقوالب محسّنة",
+    "recent_projects": "المشاريع الأخيرة",
+    "pick_repo": "اختيار مستودع GitHub",
+    "pick_project": "اختيار مشروع PackageMaker"
   },
   "mexf_editor": {
     "title": "محرر .mexf",

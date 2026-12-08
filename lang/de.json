@@ -683,7 +683,16 @@
     "platform_multi": "Plattformübergreifend",
     "required_fields": "Herausgeber, ID und Name sind erforderlich.",
     "folder_exists": "Der Ordner existiert bereits:\n{path}",
-    "create_failed": "Das Projekt konnte nicht erstellt werden: {error}"
+    "create_failed": "Das Projekt konnte nicht erstellt werden: {error}",
+    "card_repo_title": "Repository bearbeiten",
+    "card_repo_desc": "Öffnet ein geklontes GitHub-Repository zum Bearbeiten und Kompilieren",
+    "card_project_title": "PackageMaker-Projekt",
+    "card_project_desc": "Öffnet ein Projekt mit details.xml, Debugging und Kompilierung",
+    "card_new_title": "Neues Projekt",
+    "card_new_desc": "Erstellt ein Projekt von Grund auf mit optimierten Vorlagen",
+    "recent_projects": "Zuletzt verwendete Projekte",
+    "pick_repo": "GitHub-Repository auswählen",
+    "pick_project": "PackageMaker-Projekt auswählen"
   },
   "mexf_editor": {
     "title": ".mexf-Editor",

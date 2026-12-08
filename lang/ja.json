@@ -683,7 +683,16 @@
     "platform_multi": "マルチプラットフォーム",
     "required_fields": "出版者、ID、名前は必須です。",
     "folder_exists": "フォルダはすでに存在します:\n{path}",
-    "create_failed": "プロジェクトを作成できませんでした: {error}"
+    "create_failed": "プロジェクトを作成できませんでした: {error}",
+    "card_repo_title": "リポジトリを編集",
+    "card_repo_desc": "クローンした GitHub リポジトリを開いて編集・ビルドします",
+    "card_project_title": "PackageMaker プロジェクト",
+    "card_project_desc": "details.xml、デバッグ、ビルドを含むプロジェクトを開きます",
+    "card_new_title": "新しいプロジェクト",
+    "card_new_desc": "最適化されたテンプレートからプロジェクトを新規作成します",
+    "recent_projects": "最近のプロジェクト",
+    "pick_repo": "GitHub リポジトリを選択",
+    "pick_project": "PackageMaker プロジェクトを選択"
   },
   "mexf_editor": {
     "title": ".mexf エディタ",

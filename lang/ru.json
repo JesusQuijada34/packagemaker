@@ -683,7 +683,16 @@
     "platform_multi": "Мультиплатформенный",
     "required_fields": "Издатель, ID и Имя обязательны.",
     "folder_exists": "Папка уже существует:\n{path}",
-    "create_failed": "Не удалось создать проект: {error}"
+    "create_failed": "Не удалось создать проект: {error}",
+    "card_repo_title": "Изменить репозиторий",
+    "card_repo_desc": "Открывает клонированный репозиторий GitHub для редактирования и сборки",
+    "card_project_title": "Проект PackageMaker",
+    "card_project_desc": "Открывает проект с details.xml, отладкой и сборкой",
+    "card_new_title": "Новый проект",
+    "card_new_desc": "Создаёт проект с нуля по оптимизированным шаблонам",
+    "recent_projects": "Недавние проекты",
+    "pick_repo": "Выбрать репозиторий GitHub",
+    "pick_project": "Выбрать проект PackageMaker"
   },
   "mexf_editor": {
     "title": "Редактор .mexf",

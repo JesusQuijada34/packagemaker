@@ -1,3 +1,39 @@
+## Ciclo 194 — El dashboard del IDE se traduce como el resto de la interfaz (P-0140, issue #137)
+
+**Origen.** Sin reportes nuevos: los bugs abiertos (#86, #87, #88, #133) siguen
+bloqueados o parciales a la espera de evidencia del equipo del reporte, las
+mejoras de arranque (#131, #134) esperan el perfilado en ese equipo y los
+cambios de engine aprobados son de gran alcance. Se revisaron issues,
+`CONFIRM.MD`, `bugs.md` y el remoto (sin commits nuevos).
+
+**Hallazgo.** El dashboard del IDE (`DashboardWindow` de
+`lib/pm_dashboard.py`) mezclaba `tr()` con literales en español: las tres
+tarjetas, el panel de proyectos recientes y los títulos de los dos selectores
+de carpeta. Con la interfaz en inglés o en cualquiera de los otros doce
+idiomas traducidos, esa ventana seguía en español. El asistente de nuevo
+proyecto del mismo archivo sí usaba claves `dashboard.*`, así que el hueco
+estaba aislado en la ventana del dashboard.
+
+**Cambio.** Nueve claves `dashboard.*` (`card_repo_title`, `card_repo_desc`,
+`card_project_title`, `card_project_desc`, `card_new_title`, `card_new_desc`,
+`recent_projects`, `pick_repo`, `pick_project`) con `tr()`, añadidas a
+`lang/es.json` y `lang/en.json` y curadas para los doce idiomas restantes en
+`tools/translations_curated.py` mediante `_DASHBOARD_WINDOW_LABELS`, el mismo
+patrón que `_LIVE_MODE_LABELS`. Así una regeneración desde cero también produce
+las traducciones, no sólo los JSON ya generados.
+
+**Pruebas.** `tests/test_dashboard_i18n.py` (5 casos): las tarjetas y el panel
+siguen el catálogo en francés; con la interfaz en inglés no queda ningún texto
+en español; los dos selectores reciben el título traducido (diálogo interceptado);
+los catorce catálogos tienen las nueve claves con traducción propia; y un
+guardián impide que vuelvan los literales al código. Cuatro de los cinco casos
+fallan con el código anterior.
+
+**Cierre.** Suite completa: 2199 pasan, 1 omitida, 73 subtests; `pyflakes` y
+`py_compile` limpios; generador de idiomas idempotente. No se prepara release:
+Q-046/Q-047 siguen pendientes y no han pasado 7 días sin reportes.
+
+
 ## Ciclo 193 — El arrastre manual ajusta la ventana a los bordes (Q-011, issue #95)
 
 **Origen.** No había reportes nuevos: los bugs abiertos (#86, #87, #88, #133)

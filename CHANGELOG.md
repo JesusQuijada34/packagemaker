@@ -1,3 +1,40 @@
+## 2026-12-08 — El dashboard del IDE se traduce como el resto de la interfaz (ciclo 194)
+
+Mejora **P-0140** (issue **#137**, creado por el agente con `openhands-created`).
+Es i18n de la interfaz: no cambia el motor, el formato `.iflapp`, la API
+`pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de compilación.
+
+- **Síntoma.** Con la interfaz en inglés, francés, alemán o cualquiera de los
+  otros trece idiomas, el dashboard del IDE (`DashboardWindow`, que abre
+  `pmCodeEditor`) seguía mostrando las tres tarjetas, el panel de proyectos
+  recientes y los títulos de los selectores de carpeta en español.
+- **Causa.** `lib/pm_dashboard.py` usa `tr()` en el asistente de nuevo proyecto,
+  pero la ventana del dashboard escribía sus textos en duro: `DashboardCard`
+  recibía literales («Modificar repositorio», «Proyecto PackageMaker», «Nuevo
+  proyecto» y sus descripciones), `QGroupBox("Proyectos recientes")` y los dos
+  `QFileDialog.getExistingDirectory(...)` con título fijo.
+- **Solución.** Nueve claves `dashboard.*` (`card_repo_title`,
+  `card_repo_desc`, `card_project_title`, `card_project_desc`,
+  `card_new_title`, `card_new_desc`, `recent_projects`, `pick_repo`,
+  `pick_project`) usadas con `tr()`, añadidas a `lang/es.json` y
+  `lang/en.json` y curadas para los doce idiomas restantes en
+  `tools/translations_curated.py` (`_DASHBOARD_WINDOW_LABELS`), de modo que una
+  regeneración desde cero también las produce.
+- **Pruebas.** `tests/test_dashboard_i18n.py` (5 casos): las tarjetas y el panel
+  siguen el catálogo en francés, el inglés no deja restos en español, los dos
+  selectores pasan el título traducido y los catorce catálogos tienen las nueve
+  claves con traducción propia; además un guardián comprueba que los literales
+  antiguos no vuelven al código. Cuatro de los cinco fallan con el código
+  anterior.
+- **Archivos.** `lib/pm_dashboard.py`, `lang/*.json` (14),
+  `tools/translations_curated.py`, `tests/test_dashboard_i18n.py`,
+  `CHANGELOG.md` y `bugs.md`.
+- **Verificación.** Suite completa: **2199 pasan, 1 omitida, 73 subtests**
+  (2194 antes del cambio, +5 nuevas); `pyflakes` y `py_compile` limpios;
+  `python -m tools.generate_lang_files` es idempotente (segunda pasada sin
+  cambios).
+
+
 ## 2026-12-08 — El arrastre manual de la titlebar ajusta la ventana a los bordes (ciclo 193)
 
 Mejora **R-4e9a1c73**, parte del cambio de motor aprobado **Q-011** (issue

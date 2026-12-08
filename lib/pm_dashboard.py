@@ -353,24 +353,24 @@ class DashboardWindow(QMainWindow):
         cards_layout.setSpacing(24)
 
         card_github = DashboardCard(
-            "Modificar repositorio",
-            "Abre un repositorio clonado de GitHub para editarlo y compilarlo",
+            tr("dashboard.card_repo_title"),
+            tr("dashboard.card_repo_desc"),
             "📂",
         )
         card_github.clicked.connect(self.open_github_repo)
         cards_layout.addWidget(card_github)
 
         card_pm = DashboardCard(
-            "Proyecto PackageMaker",
-            "Abre un proyecto con details.xml, depuracion y compilacion",
+            tr("dashboard.card_project_title"),
+            tr("dashboard.card_project_desc"),
             "📦",
         )
         card_pm.clicked.connect(self.open_pm_project)
         cards_layout.addWidget(card_pm)
 
         card_new = DashboardCard(
-            "Nuevo proyecto",
-            "Crea un proyecto desde cero con plantillas optimizadas",
+            tr("dashboard.card_new_title"),
+            tr("dashboard.card_new_desc"),
             "✨",
         )
         card_new.clicked.connect(self.new_project)
@@ -412,7 +412,7 @@ class DashboardWindow(QMainWindow):
         return header
 
     def _create_recent_panel(self) -> QGroupBox:
-        group = QGroupBox("Proyectos recientes")
+        group = QGroupBox(tr("dashboard.recent_projects"))
         box = QVBoxLayout(group)
         self.recent_list = QListWidget()
         self.recent_list.setMaximumHeight(140)
@@ -437,7 +437,7 @@ class DashboardWindow(QMainWindow):
         if not path_exists(default):
             default = Path.home()
         repo_path = QFileDialog.getExistingDirectory(
-            self, "Seleccionar repositorio GitHub", str(default)
+            self, tr("dashboard.pick_repo"), str(default)
         )
         if repo_path:
             self._open_project(repo_path)
@@ -447,7 +447,7 @@ class DashboardWindow(QMainWindow):
         if not path_exists(default):
             default = Path.home()
         project_path = QFileDialog.getExistingDirectory(
-            self, "Seleccionar proyecto PackageMaker", str(default)
+            self, tr("dashboard.pick_project"), str(default)
         )
         if project_path:
             self._open_project(project_path, force_pm=True)

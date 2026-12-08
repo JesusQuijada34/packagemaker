@@ -683,7 +683,16 @@
     "platform_multi": "Wieloplatformowy",
     "required_fields": "Wydawca, ID i Nazwa sa wymagane.",
     "folder_exists": "Folder juz istnieje:\n{path}",
-    "create_failed": "Nie można utworzyć projektu: {error}"
+    "create_failed": "Nie można utworzyć projektu: {error}",
+    "card_repo_title": "Edytuj repozytorium",
+    "card_repo_desc": "Otwiera sklonowane repozytorium GitHub do edycji i kompilacji",
+    "card_project_title": "Projekt PackageMaker",
+    "card_project_desc": "Otwiera projekt z details.xml, debugowaniem i kompilacją",
+    "card_new_title": "Nowy projekt",
+    "card_new_desc": "Tworzy projekt od zera z zoptymalizowanymi szablonami",
+    "recent_projects": "Ostatnie projekty",
+    "pick_repo": "Wybierz repozytorium GitHub",
+    "pick_project": "Wybierz projekt PackageMaker"
   },
   "mexf_editor": {
     "title": "Edytor .mexf",
