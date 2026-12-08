@@ -1258,6 +1258,9 @@
     "self_update_confirm": "main の最新コミットをダウンロードしてローカルコピーに適用します。続行しますか？",
     "self_update_done": "{sha} に更新しました。新しいバージョンを使うには PackageMaker を再起動してください。",
     "self_update_error": "更新できませんでした: {error}",
+    "web_update": "ポータルから更新",
+    "web_update_confirm": "main の最新コミットのアーカイブを GitHub からダウンロードし、元に戻せるバックアップとともにローカルコピーへ適用します。続行しますか？",
+    "web_update_error": "ポータルからの更新に失敗しました: {error}",
     "release_available": "新しいリリースがあります（{version}）: {name}",
     "release_up_to_date": "最新です: 新しいリリースはありません",
     "view_release": "リリースを見る"

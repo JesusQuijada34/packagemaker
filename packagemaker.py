@@ -1137,6 +1137,7 @@ class PackageTodoGUI(QMainWindow):
         self._patch_timer = None
         self._patch_status = None
         self._self_update_thread = None
+        self._web_update_thread = None
         self._session_validation_thread = None
         self.patchChecked.connect(self._on_patch_checked)
         self.selfUpdateFinished.connect(self._on_self_update_finished)
@@ -1518,6 +1519,7 @@ class PackageTodoGUI(QMainWindow):
             return
         status = getattr(self, "_patch_status", None)
         available = False
+        web_available = False
         if status is not None and status.has_patch:
             from lib import patch_watch
 
@@ -1530,7 +1532,14 @@ class PackageTodoGUI(QMainWindow):
                     except Exception:
                         plan = None
                 available = bool(plan is not None and plan.can_apply)
+            try:
+                from lib import self_update
+
+                web_available = self_update.web_plan().can_apply
+            except Exception:
+                web_available = False
         panel.set_self_update_available(available)
+        panel.set_web_update_available(web_available)
 
     def _on_self_update_requested(self) -> None:
         """Aplica el último commit de ``main`` cuando el usuario lo confirma."""
@@ -1572,6 +1581,55 @@ class PackageTodoGUI(QMainWindow):
 
         try:
             result = self_update.apply()
+        except Exception as exc:  # un fallo aquí nunca debe tumbar la interfaz
+            result = self_update.Result(False, detail=str(exc))
+        self.selfUpdateFinished.emit(result)
+
+    def _on_web_update_requested(self) -> None:
+        """Descarga el último commit del portal y lo aplica con respaldo.
+
+        Es la vía de Q-041 para copias sin git: el archivo del commit se extrae
+        con ``safe_zip`` y se aplica por diferencias. Nunca reinicia sola.
+        """
+        from lib import self_update
+
+        status = getattr(self, "_patch_status", None)
+        if status is None or not status.has_patch:
+            return
+        pending = self_update.web_plan()
+        if not pending.can_apply:
+            text = tr("updates.web_update_error").format(error=pending.reason)
+            self.status_bar.showMessage(text, 12000)
+            self._notify_user("warning", tr("updates.title"), text, force=True)
+            self._refresh_self_update_button()
+            return
+        if not self._confirm_web_update():
+            return
+        thread = getattr(self, "_web_update_thread", None)
+        if thread is not None and thread.is_alive():
+            return
+        panel = self.__dict__.get("settings_panel")
+        if panel is not None:
+            panel.set_web_update_available(False)
+        self._web_update_thread = threading.Thread(
+            target=self._web_update_worker,
+            args=(status.remote,),
+            daemon=True,
+            name="pm-web-update",
+        )
+        self._set_page_busy(True, "self-update")
+        self._web_update_thread.start()
+
+    def _confirm_web_update(self) -> bool:
+        return pm_confirm(
+            self, tr("updates.title"), tr("updates.web_update_confirm")
+        )
+
+    def _web_update_worker(self, sha: str) -> None:
+        from lib import self_update
+
+        try:
+            result = self_update.apply_from_web(sha)
         except Exception as exc:  # un fallo aquí nunca debe tumbar la interfaz
             result = self_update.Result(False, detail=str(exc))
         self.selfUpdateFinished.emit(result)
@@ -3495,6 +3553,7 @@ class PackageTodoGUI(QMainWindow):
         self.settings_panel.navigationChanged.connect(self._on_config_navigation)
         self.settings_panel.patchCheckRequested.connect(self._check_patches_now)
         self.settings_panel.selfUpdateRequested.connect(self._on_self_update_requested)
+        self.settings_panel.webUpdateRequested.connect(self._on_web_update_requested)
         self.settings_panel.aideSettingsChanged.connect(self._on_aide_settings_changed)
         self.config_back_btn.clicked.connect(self.settings_panel.go_back)
         outer.addWidget(self.settings_panel, 1)

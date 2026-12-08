@@ -1,3 +1,49 @@
+## Ciclo 195 — La actualización por portal web completa Q-041 (issue #104)
+
+**Origen.** Sin reportes nuevos: los bugs abiertos (#86, #87, #88, #133) siguen
+bloqueados a la espera de evidencia de quien los reportó, las mejoras de
+arranque (#131, #134) esperan el perfilado en ese equipo y los cambios de
+engine abiertos de gran alcance (Q-046, Q-047) siguen pendientes de decisión.
+Se revisaron issues, `CONFIRM.MD`, `bugs.md`, `docs/bugs_en_observacion.md` y
+el remoto (sin commits nuevos).
+
+**Hallazgo.** Q-041 (issue #104, `approved`) pedía dos vías independientes de
+actualización. La vía git estaba desde el ciclo 126, pero la vía «portal web»
+—la única que puede usar una copia descargada como ZIP, sin `.git`— no existía:
+el aviso de parche aparecía, el botón «Actualizar ahora» quedaba apagado y el
+usuario no tenía ninguna acción. La causa era concreta: `lib/self_update.py`
+sólo implementaba `fetch` + `merge --ff-only`.
+
+**Cambio.** `lib/self_update.py` gana la vía web con tres funciones puras y
+probadas: `download_commit_archive()` (GET anónimo a la URL fija del
+repositorio, SHA validado como hexadecimal, límite de tamaño, extracción con
+`lib/safe_zip.safe_extract_zip`, comprobación de que el envoltorio
+`<owner>-<repo>-<sha>` corresponde al commit pedido y SHA-256 del archivo),
+`web_plan()` (apagable con `PM_SELF_UPDATE=0`, se salta en modo «uso medido» y
+se niega sobre una instalación congelada) y `apply_from_web()` (aplica por
+diferencias con el respaldo reversible de `update_supervisor`, conserva
+`data/`, borra el área de trabajo y registra origen y digest en
+`data/update_report.json`). `update_supervisor.write_report()` acepta campos
+extra opcionales. La tarjeta Actualizaciones estrena el botón «Actualizar desde
+el portal» (`webUpdateRequested`), que se enciende sólo cuando el plan lo
+permite, y `packagemaker.py` lo atiende en un hilo con confirmación previa y
+sin reiniciar la aplicación. Tres claves `updates.web_update*` en los catorce
+catálogos vía `tools/translations_updates.py`.
+
+**Pruebas.** `tests/test_self_update_web.py` (20 casos) y
+`tests/test_web_update_ui.py` (8 casos), con los caminos reales: ZIP real
+construido en memoria, árbol real sobre `tmp_path`, `apply_tree` real y el
+botón real de la ventana. Veinticinco de esos casos fallan con el código
+anterior. Suite completa: **2227 pasan, 1 omitida, 73 subtests**; `pyflakes` y
+`py_compile` limpios; `generate_lang_files` idempotente. Build comprobado en
+ambos motores (BlindCube/Nuitka y FlatCube/PyInstaller) sobre un proyecto
+temporal: `.iflapp` válido y árbol fuente limpio.
+
+**Decisión.** Es una parte ya aprobada del motor de actualización (Q-041), no
+un cambio nuevo de comportamiento del paquete ni del formato: no toca
+`pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+compilación. Q-046 y Q-047 siguen en `CONFIRM.MD` sin autoaprobar.
+
 ## Ciclo 194 — El dashboard del IDE se traduce como el resto de la interfaz (P-0140, issue #137)
 
 **Origen.** Sin reportes nuevos: los bugs abiertos (#86, #87, #88, #133) siguen

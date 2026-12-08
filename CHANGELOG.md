@@ -1,3 +1,55 @@
+## 2026-12-08 — La actualización por portal web completa Q-041 (ciclo 195)
+
+Vía **portal web** del cambio de engine aprobado **Q-041** (issue **#104**,
+etiqueta `approved`, nota del propietario «hazlo inteligente»). No cambia el
+formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de nombres
+ni el método de compilación.
+
+- **Síntoma.** La autoactualización sólo existía por git: una copia de
+  PackageMaker descargada como ZIP (sin `.git` ni git instalado) detectaba el
+  parche nuevo en la tarjeta Actualizaciones pero no tenía ninguna forma de
+  aplicarlo. El botón «Actualizar ahora» quedaba apagado y el aviso no ofrecía
+  acción.
+- **Causa.** `lib/self_update.py` implementaba sólo la vía git (`fetch` +
+  `merge --ff-only`); la mitad «portal web» de Q-041 estaba sin escribir y la
+  tarjeta sólo tenía un botón.
+- **Solución.** `lib/self_update.py` gana `download_commit_archive()`,
+  `web_plan()` y `apply_from_web()`: descarga el archivo del commit con un
+  `GET` anónimo a la URL fija del repositorio (el SHA es el único valor
+  variable y se valida como hexadecimal, así que no se puede apuntar a otro
+  servidor), comprueba que el envoltorio de GitHub corresponde al SHA pedido,
+  extrae con `lib/safe_zip.safe_extract_zip` y aplica por diferencias con el
+  respaldo reversible de `update_supervisor`. El SHA-256 del archivo y el
+  origen quedan en `data/update_report.json`. `data/` y los artefactos de
+  compilación nunca se tocan y el reinicio sigue la misma regla que la vía git:
+  sólo si el supervisor está habilitado y el diff cambió algo.
+- **Guardas.** La vía web se apaga con `PM_SELF_UPDATE=0`, se salta en modo red
+  «uso medido» y se niega sobre una instalación congelada (el archivo es código
+  fuente y rompería el ejecutable). La tarjeta Actualizaciones gana el botón
+  «Actualizar desde el portal», que sólo se enciende con un parche pendiente y
+  el plan permitido.
+- **Pruebas.** `tests/test_self_update_web.py` (20 casos): desenvuelve la
+  carpeta de GitHub, construye la URL desde el SHA, rechaza SHA inválidos sin
+  tocar la red, traversal en el ZIP, archivo de otro commit, archivo
+  incompleto, tamaño excesivo y fallos HTTP; aplica sobre un árbol real
+  conservando `data/`, deja el árbol intacto con un ZIP malo y respeta los
+  modos medido, desactivado y congelado. `tests/test_web_update_ui.py` (8
+  casos): el botón existe, nace apagado, emite su señal, se enciende sólo con
+  el plan permitido, el trabajador llama a `apply_from_web` y los catorce
+  catálogos traducen las tres claves nuevas. Veinte de los primeros y cinco de
+  los segundos fallan con el código anterior.
+- **Archivos.** `lib/self_update.py`, `lib/update_supervisor.py` (campo extra
+  opcional en el reporte), `lib/settings_panel.py`, `packagemaker.py`,
+  `tools/translations_updates.py`, `lang/*.json` (14), `tests/` (2 nuevos),
+  `CHANGELOG.md`, `CONFIRM.MD`, `bugs.md` y
+  `docs/archive/ciclos_mantenimiento.md`.
+- **Verificación.** Suite completa: **2227 pasan, 1 omitida, 73 subtests**
+  (2199 antes del cambio, +28 nuevas); `pyflakes` y `py_compile` limpios;
+  `python -m tools.generate_lang_files` es idempotente. Build de release
+  comprobado en ambos motores sobre un proyecto temporal: BlindCube (Nuitka) y
+  FlatCube (PyInstaller) producen un `.iflapp` válido y el proyecto fuente
+  queda sin `dist/`, `build/`, `*.pyc` ni `*_pmboot.py`.
+
 ## 2026-12-08 — El dashboard del IDE se traduce como el resto de la interfaz (ciclo 194)
 
 Mejora **P-0140** (issue **#137**, creado por el agente con `openhands-created`).

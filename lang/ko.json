@@ -1258,6 +1258,9 @@
     "self_update_confirm": "main의 최신 커밋을 내려받아 로컬 복사본에 적용합니다. 계속할까요?",
     "self_update_done": "{sha}(으)로 업데이트했습니다. 새 버전을 사용하려면 PackageMaker를 다시 시작하세요.",
     "self_update_error": "업데이트할 수 없습니다: {error}",
+    "web_update": "포털에서 업데이트",
+    "web_update_confirm": "main의 최신 커밋 아카이브를 GitHub에서 내려받아 되돌릴 수 있는 백업과 함께 로컬 복사본에 적용합니다. 계속할까요?",
+    "web_update_error": "포털에서 업데이트하지 못했습니다: {error}",
     "release_available": "새 릴리스가 있습니다 ({version}): {name}",
     "release_up_to_date": "최신 상태: 새 릴리스 없음",
     "view_release": "릴리스 보기"

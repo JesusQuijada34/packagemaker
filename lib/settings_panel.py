@@ -129,6 +129,7 @@ class SettingsPanel(QWidget):
     fontsRequested = pyqtSignal()
     patchCheckRequested = pyqtSignal()
     selfUpdateRequested = pyqtSignal()
+    webUpdateRequested = pyqtSignal()
     languageChanged = pyqtSignal(str)
     fontChosen = pyqtSignal(str)
     networkModeChanged = pyqtSignal(str)
@@ -647,6 +648,15 @@ class SettingsPanel(QWidget):
         update_btn.setEnabled(False)
         update_btn.clicked.connect(self.selfUpdateRequested.emit)
         patch_row.addWidget(update_btn)
+
+        self.widgets["conf_patch_update_web"] = QPushButton(tr("updates.web_update"))
+        web_btn = self.widgets["conf_patch_update_web"]
+        web_btn.setFixedHeight(36)
+        web_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        web_btn.setStyleSheet(uwp_button_qss())
+        web_btn.setEnabled(False)
+        web_btn.clicked.connect(self.webUpdateRequested.emit)
+        patch_row.addWidget(web_btn)
         patch_row.addStretch()
         page.add_widget(patch_check)
         page.add_widget(self.widgets["conf_patch_hint"])
@@ -1109,6 +1119,7 @@ class SettingsPanel(QWidget):
     _PATCH_CHECK_LOCKED = (
         "conf_patch_check_now",
         "conf_patch_update",
+        "conf_patch_update_web",
         "conf_patch_check",
         "conf_live_mode",
         "conf_patch_check_on_startup",
@@ -1126,7 +1137,7 @@ class SettingsPanel(QWidget):
                 continue
             if checking:
                 widget.setEnabled(False)
-            elif key != "conf_patch_update":
+            elif key not in ("conf_patch_update", "conf_patch_update_web"):
                 widget.setEnabled(True)
         label = self.widgets.get("conf_patch_status")
         if checking and label is not None:
@@ -1135,6 +1146,12 @@ class SettingsPanel(QWidget):
     def set_self_update_available(self, available: bool) -> None:
         """Habilita «Actualizar ahora» sólo si el parche se puede aplicar."""
         button = self.widgets.get("conf_patch_update")
+        if button is not None:
+            button.setEnabled(bool(available))
+
+    def set_web_update_available(self, available: bool) -> None:
+        """Habilita la vía web (copia sin git) sólo si el parche es aplicable."""
+        button = self.widgets.get("conf_patch_update_web")
         if button is not None:
             button.setEnabled(bool(available))
 
@@ -1279,6 +1296,9 @@ class SettingsPanel(QWidget):
         update_btn = self.widgets.get("conf_patch_update")
         if update_btn is not None:
             update_btn.setText(tr("updates.self_update"))
+        web_btn = self.widgets.get("conf_patch_update_web")
+        if web_btn is not None:
+            web_btn.setText(tr("updates.web_update"))
         docs_btn = self.widgets.get("conf_addons_docs")
         if docs_btn is not None:
             docs_btn.setText(tr("config.addons_docs"))

@@ -27,6 +27,9 @@ UPDATES_CURATED["fr"] = {
 "updates.self_update_confirm": "Le dernier commit de main sera téléchargé et appliqué à votre copie locale. Continuer ?",
 "updates.self_update_done": "Mis à jour vers {sha}. Redémarrez PackageMaker pour utiliser la nouvelle version.",
 "updates.self_update_error": "Mise à jour impossible : {error}",
+"updates.web_update": "Mettre à jour depuis le portail",
+"updates.web_update_confirm": "Le fichier du dernier commit de main sera téléchargé depuis GitHub et appliqué à votre copie locale, avec une sauvegarde réversible. Continuer ?",
+"updates.web_update_error": "Mise à jour depuis le portail impossible : {error}",
 }
 
 UPDATES_CURATED["de"] = {
@@ -44,6 +47,9 @@ UPDATES_CURATED["de"] = {
 "updates.self_update_confirm": "Der letzte Commit von main wird heruntergeladen und auf Ihre lokale Kopie angewendet. Fortfahren?",
 "updates.self_update_done": "Aktualisiert auf {sha}. Starten Sie PackageMaker neu, um die neue Version zu verwenden.",
 "updates.self_update_error": "Aktualisierung nicht möglich: {error}",
+"updates.web_update": "Vom Portal aktualisieren",
+"updates.web_update_confirm": "Das Archiv des letzten Commits von main wird von GitHub heruntergeladen und mit einer umkehrbaren Sicherung auf Ihre lokale Kopie angewendet. Fortfahren?",
+"updates.web_update_error": "Aktualisierung vom Portal nicht möglich: {error}",
 }
 
 UPDATES_CURATED["it"] = {
@@ -61,6 +67,9 @@ UPDATES_CURATED["it"] = {
 "updates.self_update_confirm": "L'ultimo commit di main verrà scaricato e applicato alla tua copia locale. Continuare?",
 "updates.self_update_done": "Aggiornato a {sha}. Riavvia PackageMaker per usare la nuova versione.",
 "updates.self_update_error": "Impossibile aggiornare: {error}",
+"updates.web_update": "Aggiorna dal portale",
+"updates.web_update_confirm": "L'archivio dell'ultimo commit di main verrà scaricato da GitHub e applicato alla copia locale, con un backup reversibile. Continuare?",
+"updates.web_update_error": "Aggiornamento dal portale impossibile: {error}",
 }
 
 UPDATES_CURATED["pt"] = {
@@ -78,6 +87,9 @@ UPDATES_CURATED["pt"] = {
 "updates.self_update_confirm": "O último commit de main será baixado e aplicado à sua cópia local. Deseja continuar?",
 "updates.self_update_done": "Atualizado para {sha}. Reinicie o PackageMaker para usar a nova versão.",
 "updates.self_update_error": "Não foi possível atualizar: {error}",
+"updates.web_update": "Atualizar pelo portal",
+"updates.web_update_confirm": "O arquivo do último commit de main será baixado do GitHub e aplicado à sua cópia local, com backup reversível. Continuar?",
+"updates.web_update_error": "Não foi possível atualizar pelo portal: {error}",
 }
 
 UPDATES_CURATED["nl"] = {
@@ -95,6 +107,9 @@ UPDATES_CURATED["nl"] = {
 "updates.self_update_confirm": "De laatste commit van main wordt gedownload en op je lokale kopie toegepast. Doorgaan?",
 "updates.self_update_done": "Bijgewerkt naar {sha}. Herstart PackageMaker om de nieuwe versie te gebruiken.",
 "updates.self_update_error": "Bijwerken mislukt: {error}",
+"updates.web_update": "Bijwerken via portaal",
+"updates.web_update_confirm": "Het archief van de laatste commit van main wordt van GitHub gedownload en met een omkeerbare back-up op uw lokale kopie toegepast. Doorgaan?",
+"updates.web_update_error": "Bijwerken via portaal mislukt: {error}",
 }
 
 UPDATES_CURATED["pl"] = {
@@ -112,6 +127,9 @@ UPDATES_CURATED["pl"] = {
 "updates.self_update_confirm": "Ostatni commit z main zostanie pobrany i zastosowany do lokalnej kopii. Kontynuować?",
 "updates.self_update_done": "Zaktualizowano do {sha}. Uruchom ponownie PackageMaker, aby użyć nowej wersji.",
 "updates.self_update_error": "Nie udało się zaktualizować: {error}",
+"updates.web_update": "Aktualizuj z portalu",
+"updates.web_update_confirm": "Archiwum ostatniego commita z main zostanie pobrane z GitHuba i zastosowane do lokalnej kopii z odwracalną kopią zapasową. Kontynuować?",
+"updates.web_update_error": "Nie udało się zaktualizować z portalu: {error}",
 }
 
 UPDATES_CURATED["tr"] = {
@@ -129,6 +147,9 @@ UPDATES_CURATED["tr"] = {
 "updates.self_update_confirm": "main dalındaki son commit indirilip yerel kopyanıza uygulanacak. Devam edilsin mi?",
 "updates.self_update_done": "{sha} sürümüne güncellendi. Yeni sürümü kullanmak için PackageMaker'ı yeniden başlatın.",
 "updates.self_update_error": "Güncellenemedi: {error}",
+"updates.web_update": "Portaldan güncelle",
+"updates.web_update_confirm": "main dalındaki son commit'in arşivi GitHub'dan indirilip geri alınabilir bir yedekle yerel kopyanıza uygulanacak. Devam edilsin mi?",
+"updates.web_update_error": "Portalden güncelleme yapılamadı: {error}",
 }
 
 UPDATES_CURATED["ru"] = {
@@ -146,6 +167,9 @@ UPDATES_CURATED["ru"] = {
 "updates.self_update_confirm": "Последний коммит main будет загружен и применён к вашей локальной копии. Продолжить?",
 "updates.self_update_done": "Обновлено до {sha}. Перезапустите PackageMaker, чтобы использовать новую версию.",
 "updates.self_update_error": "Не удалось обновить: {error}",
+"updates.web_update": "Обновить с портала",
+"updates.web_update_confirm": "Архив последнего коммита ветки main будет скачан с GitHub и применён к локальной копии с обратимой резервной копией. Продолжить?",
+"updates.web_update_error": "Не удалось обновить с портала: {error}",
 }
 
 UPDATES_CURATED["ja"] = {
@@ -163,6 +187,9 @@ UPDATES_CURATED["ja"] = {
 "updates.self_update_confirm": "main の最新コミットをダウンロードしてローカルコピーに適用します。続行しますか？",
 "updates.self_update_done": "{sha} に更新しました。新しいバージョンを使うには PackageMaker を再起動してください。",
 "updates.self_update_error": "更新できませんでした: {error}",
+"updates.web_update": "ポータルから更新",
+"updates.web_update_confirm": "main の最新コミットのアーカイブを GitHub からダウンロードし、元に戻せるバックアップとともにローカルコピーへ適用します。続行しますか？",
+"updates.web_update_error": "ポータルからの更新に失敗しました: {error}",
 }
 
 UPDATES_CURATED["ko"] = {
@@ -180,6 +207,9 @@ UPDATES_CURATED["ko"] = {
 "updates.self_update_confirm": "main의 최신 커밋을 내려받아 로컬 복사본에 적용합니다. 계속할까요?",
 "updates.self_update_done": "{sha}(으)로 업데이트했습니다. 새 버전을 사용하려면 PackageMaker를 다시 시작하세요.",
 "updates.self_update_error": "업데이트할 수 없습니다: {error}",
+"updates.web_update": "포털에서 업데이트",
+"updates.web_update_confirm": "main의 최신 커밋 아카이브를 GitHub에서 내려받아 되돌릴 수 있는 백업과 함께 로컬 복사본에 적용합니다. 계속할까요?",
+"updates.web_update_error": "포털에서 업데이트하지 못했습니다: {error}",
 }
 
 UPDATES_CURATED["zh"] = {
@@ -197,6 +227,9 @@ UPDATES_CURATED["zh"] = {
 "updates.self_update_confirm": "将下载 main 的最新提交并应用到你的本地副本。是否继续？",
 "updates.self_update_done": "已更新到 {sha}。请重启 PackageMaker 以使用新版本。",
 "updates.self_update_error": "无法更新：{error}",
+"updates.web_update": "从门户更新",
+"updates.web_update_confirm": "将从 GitHub 下载 main 最新提交的归档，并在可回滚备份的保障下应用到本地副本。是否继续？",
+"updates.web_update_error": "无法从门户更新：{error}",
 }
 
 UPDATES_CURATED["ar"] = {
@@ -214,6 +247,9 @@ UPDATES_CURATED["ar"] = {
 "updates.self_update_confirm": "سيتم تنزيل أحدث التزام في main وتطبيقه على نسختك المحلية. هل تريد المتابعة؟",
 "updates.self_update_done": "تم التحديث إلى {sha}. أعد تشغيل PackageMaker لاستخدام الإصدار الجديد.",
 "updates.self_update_error": "تعذّر التحديث: {error}",
+"updates.web_update": "التحديث من البوابة",
+"updates.web_update_confirm": "سيتم تنزيل أرشيف آخر التزام في main من GitHub وتطبيقه على نسختك المحلية مع نسخة احتياطية قابلة للتراجع. هل تريد المتابعة؟",
+"updates.web_update_error": "تعذّر التحديث من البوابة: {error}",
 }
 
 # Aviso por release cuando la instalación no es un clon de git (issue #59).

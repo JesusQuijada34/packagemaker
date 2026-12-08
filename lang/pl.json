@@ -1258,6 +1258,9 @@
     "self_update_confirm": "Ostatni commit z main zostanie pobrany i zastosowany do lokalnej kopii. Kontynuować?",
     "self_update_done": "Zaktualizowano do {sha}. Uruchom ponownie PackageMaker, aby użyć nowej wersji.",
     "self_update_error": "Nie udało się zaktualizować: {error}",
+    "web_update": "Aktualizuj z portalu",
+    "web_update_confirm": "Archiwum ostatniego commita z main zostanie pobrane z GitHuba i zastosowane do lokalnej kopii z odwracalną kopią zapasową. Kontynuować?",
+    "web_update_error": "Nie udało się zaktualizować z portalu: {error}",
     "release_available": "Dostępne jest nowe wydanie ({version}): {name}",
     "release_up_to_date": "Aktualne: brak nowych wydań",
     "view_release": "Zobacz wydanie"

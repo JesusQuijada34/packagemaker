@@ -1258,6 +1258,9 @@
     "self_update_confirm": "main dalındaki son commit indirilip yerel kopyanıza uygulanacak. Devam edilsin mi?",
     "self_update_done": "{sha} sürümüne güncellendi. Yeni sürümü kullanmak için PackageMaker'ı yeniden başlatın.",
     "self_update_error": "Güncellenemedi: {error}",
+    "web_update": "Portaldan güncelle",
+    "web_update_confirm": "main dalındaki son commit'in arşivi GitHub'dan indirilip geri alınabilir bir yedekle yerel kopyanıza uygulanacak. Devam edilsin mi?",
+    "web_update_error": "Portalden güncelleme yapılamadı: {error}",
     "release_available": "Yeni bir sürüm var ({version}): {name}",
     "release_up_to_date": "Güncel: yeni sürüm yok",
     "view_release": "Sürümü görüntüle"

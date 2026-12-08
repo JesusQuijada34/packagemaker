@@ -1258,6 +1258,9 @@
     "self_update_confirm": "The latest commit on main will be downloaded and applied to your local copy. Do you want to continue?",
     "self_update_done": "Updated to {sha}. Restart PackageMaker to use the new version.",
     "self_update_error": "Could not update: {error}",
+    "web_update": "Update from the web",
+    "web_update_confirm": "The archive of the latest commit on main will be downloaded from GitHub and applied to your local copy, with a reversible backup. Do you want to continue?",
+    "web_update_error": "Could not update from the web: {error}",
     "release_available": "A new release is available ({version}): {name}",
     "release_up_to_date": "Up to date: no new releases",
     "view_release": "View release"

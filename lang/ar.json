@@ -1258,6 +1258,9 @@
     "self_update_confirm": "سيتم تنزيل أحدث التزام في main وتطبيقه على نسختك المحلية. هل تريد المتابعة؟",
     "self_update_done": "تم التحديث إلى {sha}. أعد تشغيل PackageMaker لاستخدام الإصدار الجديد.",
     "self_update_error": "تعذّر التحديث: {error}",
+    "web_update": "التحديث من البوابة",
+    "web_update_confirm": "سيتم تنزيل أرشيف آخر التزام في main من GitHub وتطبيقه على نسختك المحلية مع نسخة احتياطية قابلة للتراجع. هل تريد المتابعة؟",
+    "web_update_error": "تعذّر التحديث من البوابة: {error}",
     "release_available": "يتوفر إصدار جديد ({version}): {name}",
     "release_up_to_date": "محدَّث: لا توجد إصدارات جديدة",
     "view_release": "عرض الإصدار"

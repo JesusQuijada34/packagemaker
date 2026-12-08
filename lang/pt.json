@@ -1258,6 +1258,9 @@
     "self_update_confirm": "O último commit de main será baixado e aplicado à sua cópia local. Deseja continuar?",
     "self_update_done": "Atualizado para {sha}. Reinicie o PackageMaker para usar a nova versão.",
     "self_update_error": "Não foi possível atualizar: {error}",
+    "web_update": "Atualizar pelo portal",
+    "web_update_confirm": "O arquivo do último commit de main será baixado do GitHub e aplicado à sua cópia local, com backup reversível. Continuar?",
+    "web_update_error": "Não foi possível atualizar pelo portal: {error}",
     "release_available": "Há uma nova release ({version}): {name}",
     "release_up_to_date": "Atualizado: sem novas releases",
     "view_release": "Ver release"

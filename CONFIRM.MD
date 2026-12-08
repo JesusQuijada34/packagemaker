@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-08 (ciclo 194).
-Último commit procesado: `e857b0f` (HEAD de `main` al iniciar el ciclo).
+Última revisión: 2026-12-08 (ciclo 195).
+Último commit procesado: `3a5b609` (HEAD de `main` al iniciar el ciclo).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
 irreversibles fuera de `main` que necesitan la respuesta del propietario. Los
@@ -57,6 +57,25 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 195 (2026-12-08).** Sin preguntas nuevas ni autoaprobaciones. Se
+  implementa la vía que faltaba de **Q-041** (issue #104, ya aprobado con
+  etiqueta `approved` y la nota «hazlo inteligente»): la actualización por
+  **portal web** para copias sin git. `lib/self_update.py` gana
+  `download_commit_archive()`, `web_plan()` y `apply_from_web()`: descarga el
+  archivo del commit con un `GET` anónimo a la URL fija del repositorio,
+  valida el SHA, rechaza archivos de otro commit, extrae con
+  `lib/safe_zip.safe_extract_zip`, aplica por diferencias con el respaldo
+  reversible de `update_supervisor` y registra el SHA-256 del archivo en
+  `data/update_report.json`. Se apaga con `PM_SELF_UPDATE=0`, se salta en modo
+  red «uso medido», no toca una instalación congelada y nunca reinicia sola.
+  La tarjeta Actualizaciones gana el botón «Actualizar desde el portal» con sus
+  tres claves en los catorce catálogos. Es una parte ya aprobada del motor de
+  actualización, no un cambio nuevo: no toca el formato `.iflapp`, la API
+  `pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+  compilación. Q-046 (aplicación y reinicio automáticos, código remoto) y Q-047
+  (motores y formatos) siguen pendientes de la decisión del propietario y no se
+  autoaprueban.
 
 - **Ciclo 193 (2026-12-08).** Sin preguntas nuevas. Se implementa una parte de
   **Q-011** (issue #95, ya aprobado con etiqueta `approved`): el arrastre manual

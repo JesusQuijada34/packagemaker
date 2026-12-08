@@ -1258,6 +1258,9 @@
     "self_update_confirm": "Le dernier commit de main sera téléchargé et appliqué à votre copie locale. Continuer ?",
     "self_update_done": "Mis à jour vers {sha}. Redémarrez PackageMaker pour utiliser la nouvelle version.",
     "self_update_error": "Mise à jour impossible : {error}",
+    "web_update": "Mettre à jour depuis le portail",
+    "web_update_confirm": "Le fichier du dernier commit de main sera téléchargé depuis GitHub et appliqué à votre copie locale, avec une sauvegarde réversible. Continuer ?",
+    "web_update_error": "Mise à jour depuis le portail impossible : {error}",
     "release_available": "Une nouvelle version est disponible ({version}) : {name}",
     "release_up_to_date": "À jour : aucune nouvelle version",
     "view_release": "Voir la version"

@@ -511,6 +511,7 @@ def write_report(
     previous: str = "",
     current: str = "",
     target: str = "",
+    extra: Optional[Mapping[str, object]] = None,
 ) -> bool:
     """Guarda el diff aplicado para que la interfaz y el supervisor lo consulten."""
     if path is None:
@@ -525,6 +526,8 @@ def write_report(
             {"path": change.path, "kind": change.kind} for change in changes
         ],
     }
+    if extra:
+        payload.update({str(key): value for key, value in extra.items()})
     try:
         destination.parent.mkdir(parents=True, exist_ok=True)
         destination.write_text(

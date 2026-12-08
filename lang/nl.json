@@ -1258,6 +1258,9 @@
     "self_update_confirm": "De laatste commit van main wordt gedownload en op je lokale kopie toegepast. Doorgaan?",
     "self_update_done": "Bijgewerkt naar {sha}. Herstart PackageMaker om de nieuwe versie te gebruiken.",
     "self_update_error": "Bijwerken mislukt: {error}",
+    "web_update": "Bijwerken via portaal",
+    "web_update_confirm": "Het archief van de laatste commit van main wordt van GitHub gedownload en met een omkeerbare back-up op uw lokale kopie toegepast. Doorgaan?",
+    "web_update_error": "Bijwerken via portaal mislukt: {error}",
     "release_available": "Er is een nieuwe release ({version}): {name}",
     "release_up_to_date": "Bijgewerkt: geen nieuwe releases",
     "view_release": "Release bekijken"

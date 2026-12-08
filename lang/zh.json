@@ -1258,6 +1258,9 @@
     "self_update_confirm": "将下载 main 的最新提交并应用到你的本地副本。是否继续？",
     "self_update_done": "已更新到 {sha}。请重启 PackageMaker 以使用新版本。",
     "self_update_error": "无法更新：{error}",
+    "web_update": "从门户更新",
+    "web_update_confirm": "将从 GitHub 下载 main 最新提交的归档，并在可回滚备份的保障下应用到本地副本。是否继续？",
+    "web_update_error": "无法从门户更新：{error}",
     "release_available": "有新的发行版（{version}）：{name}",
     "release_up_to_date": "已是最新：没有新的发行版",
     "view_release": "查看发行版"
