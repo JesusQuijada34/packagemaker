@@ -677,38 +677,96 @@ def _ask_copilot(
     return Answer(True, text=text, provider="copilot", model=model)
 
 
+#: Sufijos que se adjuntan como contexto del proyecto.
+CONTEXT_SUFFIXES = frozenset(
+    {".py", ".json", ".xml", ".yaml", ".yml", ".md", ".txt", ".qss", ".js"}
+)
+
+#: Directorios generados o de terceros que nunca son contexto útil. Antes se
+#: recorrían enteros: ``__pycache__`` copaba las doce plazas y el asistente
+#: recibía bytecode en vez del código del proyecto (issue #88).
+CONTEXT_SKIP_DIRS = frozenset(
+    {
+        "__pycache__",
+        "build",
+        "dist",
+        "node_modules",
+        "site-packages",
+        "pm-sandbox",
+        "venv",
+        "env",
+        "target",
+        "htmlcov",
+        ".mypy_cache",
+        ".pytest_cache",
+        ".ruff_cache",
+        ".tox",
+    }
+)
+
+
 def collect_project_context(
-    root, max_files: int = 12, max_chars: int = 4000
+    root, max_files: int = 12, max_chars: int = 4000, max_entries: int = 5000
 ) -> Dict[str, str]:
     """Lee los ficheros de texto de un proyecto para adjuntarlos.
 
     Sólo se llama cuando el usuario marca la casilla: es una lectura explícita.
-    Se omiten binarios, ficheros ocultos y todo lo que supere los límites.
+    Se omiten binarios, ficheros ocultos, directorios generados y todo lo que
+    supere los límites.
+
+    El recorrido es en anchura y se detiene al reunir ``max_files`` ficheros,
+    así que los del proyecto se adjuntan antes que los de subcarpetas y un
+    árbol enorme no retrasa el envío. ``max_entries`` acota el peor caso
+    (miles de ficheros no válidos en una sola carpeta). Antes se materializaba
+    ``sorted(root.rglob("*"))``: recorría el árbol completo aunque sólo se
+    necesitaran doce ficheros y en Windows con antivirus congelaba el envío
+    (issue #88).
     """
+    from collections import deque
     from pathlib import Path
 
     root = Path(root)
     if not root.is_dir():
         return {}
-    allowed = {".py", ".json", ".xml", ".yaml", ".yml", ".md", ".txt", ".qss", ".js"}
     context: Dict[str, str] = {}
-    for path in sorted(root.rglob("*")):
-        if len(context) >= max_files:
-            break
-        if not path.is_file() or path.suffix.lower() not in allowed:
-            continue
-        if any(part.startswith(".") for part in path.relative_to(root).parts):
-            continue
+    pending = deque([root])
+    scanned = 0
+    while pending and len(context) < max_files and scanned < max_entries:
+        directory = pending.popleft()
         try:
-            # Los ficheros enormes se descartan enteros para no leerlos en
-            # memoria; los medianos se recortan a ``max_chars``.
-            if path.stat().st_size > max(200_000, max_chars * 50):
-                continue
-            context[str(path.relative_to(root))] = path.read_text(
-                encoding="utf-8", errors="replace"
-            )[:max_chars]
-        except Exception:
+            entries = sorted(directory.iterdir(), key=lambda item: item.name)
+        except OSError:
             continue
+        for entry in entries:
+            if len(context) >= max_files or scanned >= max_entries:
+                break
+            scanned += 1
+            name = entry.name
+            if name.startswith("."):
+                continue
+            try:
+                if entry.is_dir():
+                    # No se siguen enlaces simbólicos: un enlace cíclico
+                    # haría que el recorrido no terminase.
+                    if entry.is_symlink():
+                        continue
+                    if name.lower() in CONTEXT_SKIP_DIRS or name.lower().endswith(
+                        ".egg-info"
+                    ):
+                        continue
+                    pending.append(entry)
+                    continue
+                if entry.suffix.lower() not in CONTEXT_SUFFIXES:
+                    continue
+                # Los ficheros enormes se descartan enteros para no leerlos en
+                # memoria; los medianos se recortan a ``max_chars``.
+                if entry.stat().st_size > max(200_000, max_chars * 50):
+                    continue
+                context[str(entry.relative_to(root))] = entry.read_text(
+                    encoding="utf-8", errors="replace"
+                )[:max_chars]
+            except OSError:
+                continue
     return context
 
 

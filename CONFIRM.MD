@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-08 (ciclo 190).
-Último commit procesado: `cdd9ab0` (HEAD de `main` al iniciar el ciclo).
+Última revisión: 2026-12-08 (ciclo 191).
+Último commit procesado: `b57a57c` (HEAD de `main` al iniciar el ciclo).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
 irreversibles fuera de `main` que necesitan la respuesta del propietario. Los
@@ -57,6 +57,18 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 191 (2026-12-08).** Sin preguntas nuevas ni autoaprobaciones. La
+  corrección R-9e4b1d72 (issue #88) acota el recorrido del contexto de AIDE:
+  `collect_project_context()` deja de materializar `sorted(root.rglob("*"))` y
+  pasa a un recorrido en anchura que se detiene al reunir los doce ficheros,
+  poda los directorios generados y no sigue enlaces simbólicos. Antes el
+  asistente recibía `__pycache__` en vez del código y un árbol grande retrasaba
+  el envío. Es un bug de la extensión AIDE: no cambia el motor, el formato
+  `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el
+  método de compilación. Q-046 (aplicación y reinicio automáticos, código
+  remoto) y Q-047 (motores y formatos) siguen pendientes de la decisión del
+  propietario y no se autoaprueban.
 
 - **Ciclo 190 (2026-12-08).** Sin preguntas nuevas ni autoaprobaciones. La
   corrección R-3b7e1c58 (contexto del issue #133) alinea la ayuda de los 14

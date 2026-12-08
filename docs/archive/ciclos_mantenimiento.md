@@ -1,3 +1,42 @@
+## Ciclo 191 — El contexto de AIDE no adjunta bytecode ni recorre el árbol entero (issue #88)
+
+**Origen.** R-9e4b1d72 (issue #88, reporte original del issue #85 de
+`JesusQuijada34`): «la interfaz se congela con el cursor en espera mientras AIDE
+procesa incluso un "hola"». El envío ya corre en el hilo daemon `pm-aide`, así
+que quedaba por revisar el trabajo que ese hilo hace antes de hablar con el
+modelo.
+
+**Hallazgo.** `collect_project_context()` de `lib/aide_backend.py` hacía
+`sorted(root.rglob("*"))` y comprobaba `max_files` dentro del bucle: el límite
+de doce ficheros no acotaba el recorrido, porque el árbol ya estaba
+materializado. Además el orden alfabético metía `__pycache__` primero, de modo
+que el contexto que recibía el asistente eran doce `.py` de la caché y nunca el
+código del proyecto; `build/`, `dist/`, `node_modules/` y `.venv/` también se
+recorrían enteros. Reproducido con un árbol sintético de 20 000 ficheros:
+0,322 s y `__pycache__/f0.py` como primer adjunto.
+
+**Cambio.** Recorrido en anchura con `Path.iterdir()`: se detiene al reunir
+`max_files`, adjunta la raíz antes que las subcarpetas, no sigue enlaces
+simbólicos, poda los directorios generados (`__pycache__`, `build`, `dist`,
+`node_modules`, `site-packages`, `pm-sandbox`, `venv`, `env`, `target`, cachés
+de herramientas y `*.egg-info`) y acota el peor caso con `max_entries=5000`.
+El mismo árbol pasa a 0,000 s con `app.py` como contexto; en el repositorio
+real adjunta `AGENTS.md`, `README.md`, `pmCodeEditor.py`, `details.xml`… en
+0,002 s.
+
+**Pruebas.** `tests/test_aide_backend.py::CollectContextTraversalTest` (5
+casos), todas fallan con el código anterior: directorios generados fuera del
+contexto, raíz antes que subcarpetas, sólo se lista la raíz al alcanzar el
+límite (espía sobre `Path.iterdir`), presupuesto de entradas y enlaces
+simbólicos no seguidos.
+
+**Cierre.** Suite completa: 2183 pasan, 1 omitida, 73 subtests; `pyflakes` y
+`py_compile` limpios. No cambia el motor, el formato `.iflapp`, la ley de
+nombres ni el método de compilación, así que no pasa por `CONFIRM.MD`. El
+issue #88 sigue abierto a la espera de que el equipo del reporte confirme si la
+congelación desaparece; R-9e4b1d72 sigue en `bugs.md` como parcial. Q-046 y
+Q-047 continúan pendientes de la decisión del propietario.
+
 ## Ciclo 147 — El tema no re-pule los controles que ya están iguales (issue #54)
 
 **Origen.** Reporte automático `StartupLag` del issue #54 en el equipo del

@@ -1,3 +1,46 @@
+## 2026-12-08 — El contexto de AIDE ya no adjunta bytecode ni recorre el árbol entero (ciclo 191)
+
+Corrección **R-9e4b1d72** (issue **#88** de `JesusQuijada34`; el reporte original
+está en el issue #85). Es un bug de la extensión AIDE: no cambia el motor, el
+formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni
+el método de compilación.
+
+- **Síntoma.** Con «Adjuntar contexto del proyecto abierto» marcado, AIDE
+  enviaba al modelo archivos de `__pycache__` en vez del código del proyecto y,
+  en un árbol grande, el envío se quedaba congelado incluso con un «hola»
+  (issue #85).
+- **Causa.** `collect_project_context()` hacía `sorted(root.rglob("*"))`:
+  materializaba el árbol completo antes de mirar `max_files`, así que el límite
+  de doce ficheros no acotaba el trabajo. Como el orden era alfabético,
+  `__pycache__` entraba primero y copaba las doce plazas; `build/`, `dist/`,
+  `node_modules/` y `.venv/` se recorrían enteros.
+- **Solución.** El recorrido pasa a ser en anchura con `Path.iterdir()`: se
+  detiene al reunir `max_files`, adjunta los ficheros de la raíz antes que los
+  de subcarpetas, no sigue enlaces simbólicos y poda los directorios generados
+  (`__pycache__`, `build`, `dist`, `node_modules`, `site-packages`,
+  `pm-sandbox`, `venv`, `env`, `target`, cachés de herramientas y
+  `*.egg-info`). Un presupuesto `max_entries` (5000) acota el peor caso de una
+  carpeta plana con miles de ficheros no válidos.
+- **Medición.** Árbol sintético con `app.py` y 20 000 ficheros repartidos entre
+  `.git/objects/`, `build/lib/`, `node_modules/pkg/`, `__pycache__/` y
+  `.venv/lib/`: antes 0,322 s y el contexto era `__pycache__/f0.py`…; ahora
+  0,000 s y el contexto es `app.py`. En este mismo repositorio el contexto pasa
+  de bytecode a `AGENTS.md`, `README.md`, `pmCodeEditor.py`, `details.xml`… en
+  0,002 s.
+- **Pruebas.** `tests/test_aide_backend.py::CollectContextTraversalTest`
+  (5 casos): los directorios generados no se envían, la raíz va antes que las
+  subcarpetas, sólo se lista la raíz cuando el límite se alcanza (espía sobre
+  `Path.iterdir`), el presupuesto de entradas acota una carpeta plana y no se
+  siguen enlaces simbólicos. Fallan con el código anterior.
+- **Archivos.** `lib/aide_backend.py`, `tests/test_aide_backend.py`,
+  `CHANGELOG.md`, `bugs.md`, `CONFIRM.MD` y
+  `docs/archive/ciclos_mantenimiento.md`.
+- **Verificación.** Suite completa: **2183 pasan, 1 omitida, 73 subtests**;
+  `pyflakes` y `py_compile` limpios.
+- **Sigue abierto.** La confirmación de la congelación en el equipo del reporte
+  (Windows) sigue pendiente de evidencia; esta corrección elimina la causa más
+  probable y medible en Linux.
+
 ## 2026-12-08 — La ayuda describe el paquete que el build genera de verdad (ciclo 190)
 
 Corrección **R-3b7e1c58** (documentación e i18n, contexto del issue **#133** de

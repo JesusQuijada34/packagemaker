@@ -137,6 +137,83 @@ class CollectContextTest(unittest.TestCase):
         self.assertEqual(aide_backend.collect_project_context("/no/existe"), {})
 
 
+class CollectContextTraversalTest(unittest.TestCase):
+    """R-9e4b1d72 (issue #88): el contexto del proyecto se recorría entero.
+
+    ``sorted(root.rglob("*"))`` materializaba el árbol completo antes de mirar
+    ``max_files``: en un proyecto con ``__pycache__``/``build`` el asistente
+    recibía bytecode en vez del código y, con miles de ficheros, el envío se
+    quedaba congelado.
+    """
+
+    def test_generated_directories_are_not_sent_as_context(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "app.py").write_text("print('hola')\n", encoding="utf-8")
+            for heavy in ("__pycache__", "build", "dist", "node_modules", "venv"):
+                folder = root / heavy
+                folder.mkdir()
+                (folder / "cache.py").write_text("x = 1\n", encoding="utf-8")
+            (root / "proyecto.egg-info").mkdir()
+            (root / "proyecto.egg-info" / "metadata.txt").write_text(
+                "Name: x\n", encoding="utf-8"
+            )
+            context = aide_backend.collect_project_context(root)
+        self.assertEqual(sorted(context), ["app.py"])
+
+    def test_root_files_come_before_subfolders(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "main.py").write_text("print(1)\n", encoding="utf-8")
+            (root / "docs").mkdir()
+            (root / "docs" / "readme.md").write_text("# doc\n", encoding="utf-8")
+            context = aide_backend.collect_project_context(root, max_files=1)
+        self.assertEqual(sorted(context), ["main.py"])
+
+    def test_stops_walking_when_the_limit_is_reached(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "app.py").write_text("print(1)\n", encoding="utf-8")
+            heavy = root / "build"
+            heavy.mkdir()
+            for index in range(300):
+                (heavy / f"f{index}.py").write_text("x = 1\n", encoding="utf-8")
+
+            visited = []
+            real_iterdir = Path.iterdir
+
+            def spy(self):
+                visited.append(self)
+                return real_iterdir(self)
+
+            with mock.patch.object(Path, "iterdir", spy):
+                context = aide_backend.collect_project_context(root)
+
+        self.assertEqual(sorted(context), ["app.py"])
+        # Sólo se lista la raíz: no se recorre el árbol completo.
+        self.assertEqual([str(path) for path in visited], [str(root)])
+
+    def test_entry_budget_bounds_a_flat_directory(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for index in range(50):
+                (root / f"foto{index}.png").write_bytes(b"\x89PNG\r\n")
+            context = aide_backend.collect_project_context(
+                root, max_files=10, max_entries=5
+            )
+        self.assertEqual(context, {})
+
+    def test_symlinked_directories_are_not_followed(self):
+        with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as out:
+            root = Path(tmp)
+            outside = Path(out)
+            (root / "app.py").write_text("print(1)\n", encoding="utf-8")
+            (outside / "secreto.py").write_text("x = 1\n", encoding="utf-8")
+            (root / "enlace").symlink_to(outside, target_is_directory=True)
+            context = aide_backend.collect_project_context(root)
+        self.assertEqual(sorted(context), ["app.py"])
+
+
 class CopilotClientCompatibilityTest(unittest.TestCase):
     """R-6b8d4a21 (issue #48) y #69: el SDK exige un ``mode`` válido."""
 
