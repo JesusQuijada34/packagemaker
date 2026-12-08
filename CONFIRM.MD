@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-08 (ciclo 188).
-Último commit procesado: `90b2713` (HEAD de `main` al iniciar el ciclo).
+Última revisión: 2026-12-08 (ciclo 189).
+Último commit procesado: `326d9ae` (HEAD de `main` al iniciar el ciclo).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
 irreversibles fuera de `main` que necesitan la respuesta del propietario. Los
@@ -57,6 +57,15 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 189 (2026-12-08).** Sin preguntas nuevas ni autoaprobaciones. La
+  corrección R-5c8e2a91 (issue #133) hace que el backend PyInstaller convierta
+  el icono dentro del directorio de compilación en vez de escribir
+  `app/app-icon.png` en el proyecto. Es un bug de empaquetado reproducible, no
+  cambia el motor, el formato `.iflapp`, la API
+  `pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+  compilación. Q-046 (aplicación y reinicio automáticos) y Q-047 (motores y
+  formatos) siguen pendientes de la decisión del propietario.
 
 - **Ciclo 187 (2026-12-08).** Sin preguntas nuevas ni autoaprobaciones. La
   corrección R-6b2d4f81 (issue #133) hace que el empaquetado respete las

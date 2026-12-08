@@ -57,6 +57,32 @@ class EmbeddedPyInstaller:
         os.makedirs(os.path.join(build_dir, "work"), exist_ok=True)
         return build_dir
 
+    @staticmethod
+    def _linux_icon(icon_path: str, build_path: str) -> str:
+        """Devuelve el icono para PyInstaller sin tocar la carpeta del proyecto.
+
+        PyInstaller no acepta un ``.ico`` en Linux, así que se convierte a PNG
+        dentro de ``build_path`` (que se borra con el entorno de compilación).
+        La conversión anterior se escribía junto al ``.ico`` original, de modo
+        que compilar dejaba ``app/app-icon.png`` en la fuente del usuario y, si
+        ya existía, lo sobrescribía (issue #133).
+        """
+        if not (
+            sys.platform.startswith("linux")
+            and str(icon_path).lower().endswith(".ico")
+        ):
+            return icon_path
+        try:
+            from lib.linux_icon_handler import convert_ico_to_png
+
+            target = os.path.join(build_path, "pm-icon", "app-icon.png")
+            os.makedirs(os.path.dirname(target), exist_ok=True)
+            if convert_ico_to_png(icon_path, target):
+                return target
+        except Exception:
+            pass
+        return icon_path
+
     def compile_to_exe(
         self,
         script_path: str,
@@ -108,15 +134,7 @@ class EmbeddedPyInstaller:
                     "--copy-metadata=PyInstaller",
                 ])
         if icon_path and os.path.isfile(icon_path):
-            # Convertir ICO a PNG en Linux si es necesario
-            if sys.platform.startswith("linux") and icon_path.endswith(".ico"):
-                try:
-                    from lib.linux_icon_handler import convert_ico_to_png
-                    png_path = icon_path.replace(".ico", ".png")
-                    if convert_ico_to_png(icon_path, png_path):
-                        icon_path = png_path
-                except Exception:
-                    pass
+            icon_path = self._linux_icon(icon_path, build_path)
             args.extend(["--icon", os.path.abspath(icon_path)])
         if add_data:
             for src, dst in add_data:

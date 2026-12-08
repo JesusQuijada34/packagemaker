@@ -1,3 +1,40 @@
+## 2026-12-08 — El backend PyInstaller ya no escribe el icono en el proyecto (ciclo 189)
+
+Corrección **R-5c8e2a91** (issue **#133**, reporte de `JesusQuijada34`). Es un
+bug reproducible de empaquetado: no cambia el motor, el formato `.iflapp`, la
+API `pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+compilación.
+
+- **Síntoma.** Compilar un proyecto en Linux con el backend PyInstaller dejaba
+  un `app/app-icon.png` que el usuario no había creado. Si el proyecto ya tenía
+  su propio PNG, se sobrescribía con una miniatura. Es la misma inyección que
+  se corrigió para `BuildThread` en el ciclo 185 (R-8f3c2a64), pero por otra
+  ruta: `iflapp_ide.compile_project()` y cualquier llamada directa a
+  `EmbeddedPyInstaller.compile_to_exe()`.
+- **Causa.** `compile_to_exe()` convertía el `.ico` a `.png` con
+  `icon_path.replace(".ico", ".png")`, es decir, junto al icono original dentro
+  del proyecto, y nunca borraba el resultado.
+- **Solución.** La conversión pasa a `_linux_icon()` y se escribe en
+  `<build>/pm-icon/app-icon.png`. Ese directorio es el entorno de compilación
+  (temporal en `iflapp_ide`, el que ya borra `BuildThread`), así que el PNG
+  desaparece con él y la fuente del usuario queda intacta. Si la conversión
+  falla se conserva el icono original, como antes.
+- **Pruebas.** `tests/test_pyinstaller_icon_temp.py`: la conversión cae dentro
+  del build y no crea `app-icon.png` en el proyecto; un PNG se usa tal cual; un
+  fallo de conversión conserva el icono; y con `PyInstaller.__main__.run`
+  aislado el argumento `--icon` apunta fuera de la fuente. Reproducción real
+  antes del cambio: tras compilar, `app/` contenía `app-icon.ico` **y**
+  `app-icon.png`; después, sólo `app-icon.ico`.
+- **Archivos.** `lib/flatcubeEngine/pyinstaller_embedded.py`,
+  `tests/test_pyinstaller_icon_temp.py`, `CHANGELOG.md`, `bugs.md`,
+  `CONFIRM.MD`, `docs/bugs_en_observacion.md` y
+  `docs/archive/ciclos_mantenimiento.md`.
+- **Verificación.** Suite completa: **2176 pasan, 1 omitida, 73 subtests**;
+  `pyflakes` y `py_compile` limpios.
+- **Sigue abierto.** El `WIN32: ACCESO DENEGADO` de Windows sigue pendiente de
+  la evidencia del equipo del reporte (árbol antes/después, log completo y
+  origen del build).
+
 ## 2026-12-08 — El reporte de tirones ya no culpa a lo que el splash ocultó (ciclo 188)
 
 Corrección **R-1f6c8a42** (issue **#130**, reporte de `JesusQuijada34`) y mejora

@@ -3511,3 +3511,38 @@ verifica que `page_build` no añade tramos.
 `py_compile` limpios. No se prepara release: siguen cambios de engine pendientes
 de aprobación, la observación de varias correcciones termina el
 2026-12-09/10/11 y no han pasado 7 días sin reportes.
+
+## Ciclo 189 — El backend PyInstaller no escribe el icono en el proyecto (issue #133)
+
+**Triaje.** Sin reportes nuevos ni pull requests abiertos. Siguen bloqueados
+#86, #87, #88 y el `WIN32: ACCESO DENEGADO` de #133 (falta evidencia del equipo
+del reporte); #131 y #134 esperan perfilado en ese mismo equipo; Q-046 y Q-047
+siguen pendientes de aprobación. El ciclo 185 corrigió la inyección de
+`app/app-icon.png` en `BuildThread`, pero al revisar las demás rutas de
+compilación aparece la misma escritura en el backend PyInstaller.
+
+**Reproducción.** Proyecto temporal con `app/app-icon.ico` y `demo.py`;
+`EmbeddedPyInstaller.compile_to_exe()` con el backend real (PyInstaller 6.22.3)
+dejaba `app/app-icon.png` junto al `.ico`. Tras el cambio, la carpeta sólo
+conserva `app-icon.ico`.
+
+**Causa.** `compile_to_exe()` convertía el `.ico` con
+`icon_path.replace(".ico", ".png")`, es decir, en la carpeta del proyecto, y no
+borraba el resultado. La ruta se usa desde `iflapp_ide.compile_project()` y desde
+cualquier llamada directa al backend; `BuildThread` ya pasaba un PNG temporal,
+así que el bug quedaba oculto en el flujo principal.
+
+**Cambio.** `_linux_icon()` escribe la conversión en
+`<build>/pm-icon/app-icon.png` y devuelve esa ruta; si falla, conserva el icono
+original. El directorio de compilación es temporal en `iflapp_ide` y lo borra
+`BuildThread`, de modo que el PNG no queda en la fuente del usuario.
+
+**Pruebas.** `tests/test_pyinstaller_icon_temp.py` cubre la ruta de la
+conversión, el PNG que se usa tal cual, el fallo de conversión y el argumento
+`--icon` con `PyInstaller.__main__.run` aislado.
+
+**Cierre.** Suite completa: 2176 pasan, 1 omitida, 73 subtests; `pyflakes` y
+`py_compile` limpios. R-5c8e2a91 queda en observación hasta el 2026-12-11. No se
+prepara release: siguen cambios de engine pendientes de aprobación, la
+observación de varias correcciones termina el 2026-12-09/10/11 y no han pasado 7
+días sin reportes.
