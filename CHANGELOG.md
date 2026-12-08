@@ -30,8 +30,8 @@ compilación.
   comprueba la nota de `--list-engines`. Ambas fallan con el texto anterior.
 - **Archivos.** `tools/translations_help.py`, `tools/translations_cli.py`,
   `lang/*.json` (14), `lib/cliHandler.py`, `tests/test_help_page.py`,
-  `tests/test_cli_i18n.py`, `CHANGELOG.md`, `CONFIRM.MD`, `bugs.md` y
-  `docs/archive/ciclos_mantenimiento.md`.
+  `tests/test_cli_i18n.py`, `CHANGELOG.md`, `CONFIRM.MD`, `bugs.md`,
+  `docs/bugs_en_observacion.md` y `docs/archive/ciclos_mantenimiento.md`.
 - **Verificación.** Suite completa: **2178 pasan, 1 omitida, 73 subtests**;
   `pyflakes` y `py_compile` limpios.
 - **Sigue abierto.** `.blindkpkg`/`.flatkpkg` como salida real siguen en Q-047,
