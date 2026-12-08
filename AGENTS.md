@@ -85,12 +85,15 @@ Repo: `https://github.com/JesusQuijada34/packagemaker.git`, rama de trabajo `mai
   traversal.
 
 ## Arquitectura relevante
-- `lib/compilers.py` — backends de compilación: `nuitka` (por defecto, traduce
+- Los motores viven en dos paquetes: `lib/flatcubeEngine/` (contenedor y
+  PyInstaller embebido) y `lib/blindcubeEngine/` (Nuitka, blindaje, formato
+  `.iflapp`, dropper, sandbox y `BuildThread`).
+- `lib/blindcubeEngine/compilers.py` — backends de compilación: `nuitka` (por defecto, traduce
   a C/C++), `pyinstaller` (bytecode), `zipapp` (stdlib, siempre disponible),
   `cxfreeze` y `pyoxidizer` (herramientas externas). `available_backends()`
   reporta estado real. `resolve_backend()` cae a Nuitka → PyInstaller → zipapp,
   así que siempre hay un backend operativo.
-- `lib/nuitka_embedded.py` — backend Nuitka embebido (`build_arguments()`
+- `lib/blindcubeEngine/nuitka_embedded.py` — backend Nuitka embebido (`build_arguments()`
   construye la línea de comandos sin lanzar procesos).
 - `lib/blindcubeEngine/build_sandbox.py` — entorno de compilación aislado por
   proyecto (Q-019): `plan_sandbox()` describe
@@ -112,9 +115,9 @@ Repo: `https://github.com/JesusQuijada34/packagemaker.git`, rama de trabajo `mai
   página instala la suya; no reutilices nombres de atributo entre páginas
   (p. ej. `btn_build` es del sidebar, el botón de la página es
   `btn_build_action`).
-- `lib/iflapp_format.py` — contenedor `.iflapp` v2 (cabecera en claro con icono
+- `lib/blindcubeEngine/iflapp_format.py` — contenedor `.iflapp` v2 (cabecera en claro con icono
   y `details.xml`, firma HMAC-SHA256). `verify_iflapp()` devuelve clave `"valid"`.
-- `lib/iflapp_reader.py` — `IflappReader` lee cabecera sin descompilar.
+- `lib/blindcubeEngine/iflapp_reader.py` — `IflappReader` lee cabecera sin descompilar.
 - `lib/project_locator.py` — localiza el proyecto que se compila comparando
   primero los campos de `details.xml` (publisher, app, plataforma y versión, con
   alias y `1.0` == `1.0.0`) y dejando el nombre de la carpeta como respaldo para
@@ -145,21 +148,21 @@ Repo: `https://github.com/JesusQuijada34/packagemaker.git`, rama de trabajo `mai
   comandos del CLI (deben correr con la ventana abierta). `PM_SINGLE_INSTANCE=0`
   lo desactiva (`tests/conftest.py` lo apaga en la suite) y
   `PM_SINGLE_INSTANCE_DIR` cambia la carpeta del cerrojo.
-- `lib/hardware_sandbox.py` — aislamiento jerárquico
+- `lib/blindcubeEngine/hardware_sandbox.py` — aislamiento jerárquico
   (qemu-kvm → systemd-nspawn → docker/podman → bwrap/firejail → unshare → local).
   `qemu-kvm` sólo se anuncia con kernel/initrd (`IFLAPP_QEMU_KERNEL`/`_INITRD`).
-- `lib/hardening.py` — blindaje: `strip/upx/checksum/anti-debug/obfuscate/resource`
+- `lib/blindcubeEngine/hardening.py` — blindaje: `strip/upx/checksum/anti-debug/obfuscate/resource`
   más `sign` (sello HMAC-SHA256 + Authenticode opcional), `integrity` (manifiesto
   con raíz Merkle), `compile-only` (`.pyc` O2) y `rename-symbols`.
-- `lib/dropper.py` — dropper `.run` con el `.iflapp` embebido. El stub resuelve
+- `lib/blindcubeEngine/dropper.py` — dropper `.run` con el `.iflapp` embebido. El stub resuelve
   el punto de entrada probando `app`/`main`/`app`/`run`/`__main__`/`start` en
   raíz y `bin/`; sin esto sólo extraía e imprimía la ruta.
-- `lib/BuildThread.py` — orquesta build + `verify_in_sandbox()`.
-- `lib/splash_bootloader.py` — bootloader de splash **autocontenido** (sólo
+- `lib/blindcubeEngine/BuildThread.py` — orquesta build + `verify_in_sandbox()`.
+- `lib/blindcubeEngine/splash_bootloader.py` — bootloader de splash **autocontenido** (sólo
   stdlib + PyQt6 opcional; nunca importa módulos de PackageMaker). `arm()` lee
   el acento del SO y resuelve el icono del proyecto; `start()`/`finish()` crean
   y desvanecen la ventana. Se **copia** a la `lib/` de los proyectos compilados.
-- `lib/bootloader_injection.py` — inyección AST (Fase 3 del splash, issue #94):
+- `lib/blindcubeEngine/bootloader_injection.py` — inyección AST (Fase 3 del splash, issue #94):
   `inject_source()` inserta la cabecera post-imports y el cierre post-UI-init
   (antes de `app.exec()`/`exec_()` o tras el primer `.show()`), respetando la
   indentación e idempotente por la sentinela `_pm_splash`.
