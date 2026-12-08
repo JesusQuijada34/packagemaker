@@ -1041,6 +1041,8 @@
     "phase": {
       "ventana": "pencere",
       "ventana_armazon": "pencere: iskelet",
+      "ventana_pagina_barra": "pencere: sayfa çubuğu",
+      "ventana_pagina_formulario": "pencere: sayfa formu",
       "ventana_pagina_inicial": "pencere: ilk sayfa",
       "ventana_paginas": "pencere: sayfalar",
       "ventana_estado": "pencere: durum çubuğu",

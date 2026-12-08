@@ -3471,3 +3471,43 @@ un `.py` del patrón por defecto) y anclaje del `/` inicial.
 `py_compile` limpios. No se prepara release: siguen cambios de engine pendientes
 de aprobación, la observación de varias correcciones termina el
 2026-12-09/10/11 y no han pasado 7 días sin reportes.
+
+## Ciclo 188 — El reporte de tirones ya no culpa a lo que el splash ocultó (issue #130)
+
+**Triaje.** Sin reportes nuevos ni pull requests abiertos. Siguen bloqueados
+#86, #87, #88 y el `WIN32: ACCESO DENEGADO` de #133 (falta evidencia del equipo
+del reporte); #131 y #134 esperan perfilado en ese mismo equipo; Q-046 y Q-047
+siguen pendientes de aprobación. Al revisar #130 se ve que su propio reporte se
+contradice: «Espera mínima del splash: 5,00 s» e «Interfaz lista en: 5,02 s», con
+un tirón de 2,9 s que el usuario no pudo ver.
+
+**Reproducción.** `startup_lag_report()` con `minimum=5.0`, `ready=5.02` y las
+fases del reporte real (`fuente` 1,12 s, `ventana` 2,86 s, página inicial
+1,97 s) devolvía «[auto] Arranque con tirones (2.9 s en ventana)». La cortina
+cubrió todo el arranque; el issue era ruido.
+
+**Causa.** El enmascarado de las fases previas a `compuerta` sólo se aplicaba
+con `measured < expected` (estrictamente menor). Con 5,02 s sobre 5,00 s la
+comparación era falsa y se reportaban todas las fases lentas, aunque el exceso
+(0,02 s) estuviera muy por debajo de la tolerancia de jitter de 0,5 s que el
+mismo módulo usa para decidir si la interfaz llegó tarde.
+
+**Cambio.** La cobertura del splash usa `OVERDUE_TOLERANCE_SECONDS`: mientras
+`measured - expected < 0,5 s` sólo se reportan los tramos posteriores a la
+compuerta (`espera_extra`, desvanecido, notificaciones). A partir de medio
+segundo de exceso se reporta como antes, así que #131 y #134 siguen generando su
+issue. Además, `init_create_tab()` cierra dos tramos propios
+(`ventana_pagina_barra` y `ventana_pagina_formulario`) para que el siguiente
+reporte diga en qué parte de la página inicial se va el tiempo, y
+`_startup_mark()` deja de anotar cuando la ventana ya está construida para que
+abrir una página diferida no alargue el desglose.
+
+**Pruebas.** `tests/test_startup_timing.py` añade el caso de #130 (en rojo antes
+del cambio) y comprueba el límite de 0,5 s. `tests/test_startup_phase_labels.py`
+fija el nuevo desglose, exige las dos etiquetas nuevas en los 14 catálogos y
+verifica que `page_build` no añade tramos.
+
+**Cierre.** Suite completa: 2172 pasan, 1 omitida, 73 subtests; `pyflakes` y
+`py_compile` limpios. No se prepara release: siguen cambios de engine pendientes
+de aprobación, la observación de varias correcciones termina el
+2026-12-09/10/11 y no han pasado 7 días sin reportes.

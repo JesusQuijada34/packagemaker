@@ -1041,6 +1041,8 @@
     "phase": {
       "ventana": "okno",
       "ventana_armazon": "okno: szkielet",
+      "ventana_pagina_barra": "okno: pasek strony",
+      "ventana_pagina_formulario": "okno: formularz strony",
       "ventana_pagina_inicial": "okno: strona początkowa",
       "ventana_paginas": "okno: strony",
       "ventana_estado": "okno: pasek stanu",

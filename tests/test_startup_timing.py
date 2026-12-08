@@ -248,6 +248,27 @@ class TestStartupLagReport:
         timeline = self._timeline([("ventana", 0.2)])
         assert startup_lag_report(timeline, minimum=5.0, ready=5.16) is None
 
+    def test_slow_phases_under_a_splash_overshoot_are_still_hidden(self):
+        """Issue #130: 5,02 s sobre un mínimo de 5,00 s no es un tirón visible.
+
+        La cortina seguía cubriendo el arranque, así que las fases lentas de
+        la ventana no se vieron; el reporte sólo debe salir si el exceso supera
+        la tolerancia de jitter (como en #131 y #134).
+        """
+        timeline = self._timeline(
+            [
+                ("fuente", 1.12),
+                ("ventana", 2.86),
+                ("ventana_pagina_formulario", 1.97),
+                ("compuerta", 0.2),
+            ]
+        )
+        assert startup_lag_report(timeline, minimum=5.0, ready=5.02) is None
+        # El mismo arranque, medio segundo más tarde, ya se percibe y se reporta.
+        entry = startup_lag_report(timeline, minimum=5.0, ready=5.5)
+        assert entry is not None
+        assert "ventana" in entry["title"]
+
     def test_clear_splash_overshoot_is_still_reported(self):
         timeline = self._timeline([("ventana", 0.2)])
         entry = startup_lag_report(timeline, minimum=5.0, ready=5.5)

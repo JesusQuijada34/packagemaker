@@ -848,6 +848,10 @@ class PackageTodoGUI(QMainWindow):
         # total lo sigue midiendo ``main``; estos tramos dicen en qué se fue.
         self._startup_subphases = []
         self._startup_subphase_clock = time.perf_counter()
+        # Sólo se mide lo que se construye al arrancar: las páginas se crean
+        # bajo demanda, y abrir una más tarde no debe añadir tramos al
+        # desglose que ``main`` ya leyó (ni mover su reloj).
+        self._startup_measuring = True
         # Trabajo en curso que enciende el marquee de la barra de acciones
         # (Q-012). La barra se resuelve por fuente: el progreso de una
         # compilación no debe animar las demás páginas (issue #132).
@@ -1094,8 +1098,10 @@ class PackageTodoGUI(QMainWindow):
                 self._build_page(addon.id)
                 # La primera página es el único trabajo caro del arranque: se
                 # mide aparte para que el reporte `StartupLag` diga si el tiempo
-                # se va en construirla o en los huecos (issue #37).
-                self._startup_mark("ventana_pagina_inicial")
+                # se va en construirla o en los huecos (issue #37). Dentro de la
+                # página, `init_create_tab` cierra sus propios tramos (barra y
+                # formulario) para señalar la parte culpable en equipos lentos
+                # (issues #130, #131 y #134).
                 continue
             placeholder = QWidget()
             placeholder.setObjectName(f"PagePlaceholder_{addon.id}")
@@ -1191,6 +1197,7 @@ class PackageTodoGUI(QMainWindow):
         )
         self._install_patch_timer()
         self._startup_mark("ventana_cierre")
+        self._startup_measuring = False
 
     def __getattr__(self, name):
         """Construye la página diferida ``page_<id>`` la primera vez que se pide.
@@ -2316,8 +2323,10 @@ class PackageTodoGUI(QMainWindow):
         """Cierra un tramo interno de la construcción de la ventana."""
         now = time.perf_counter()
         seconds = max(0.0, now - self._startup_subphase_clock)
-        self._startup_subphases.append((str(name), seconds))
         self._startup_subphase_clock = now
+        if not self.__dict__.get("_startup_measuring", False):
+            return seconds
+        self._startup_subphases.append((str(name), seconds))
         return seconds
 
     def startup_subphases(self):
@@ -2440,6 +2449,7 @@ class PackageTodoGUI(QMainWindow):
             tr("create.page_title"),
             [self.btn_create_action],
         )
+        self._startup_mark("ventana_pagina_barra")
 
         # Don't set individual background - let it inherit from parent
         form_group = QGroupBox()
@@ -2560,6 +2570,7 @@ class PackageTodoGUI(QMainWindow):
         form_layout.addWidget(platform_sandbox_row, 6, 0, 1, 2)
 
         layout.addWidget(form_group)
+        self._startup_mark("ventana_pagina_formulario")
 
         # La retroalimentación de estado vive ahora en el diálogo iOS y en la
         # consola; se retiró el área de estado que ocupaba el antiguo botón.

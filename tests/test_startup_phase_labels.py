@@ -40,7 +40,8 @@ def _emitted_phases():
 
 def test_every_startup_phase_has_a_label_in_every_catalog():
     names = _emitted_phases()
-    assert "ventana_pagina_inicial" in names
+    assert "ventana_pagina_barra" in names
+    assert "ventana_pagina_formulario" in names
     assert "espera_extra" in names
     assert "splash_fade" in names
     for code in LANGS:
@@ -99,7 +100,8 @@ def test_window_measures_its_inner_phases_in_order(_qt_app):
             "ventana_titlebar",
             "ventana_sidebar",
             "ventana_armazon",
-            "ventana_pagina_inicial",
+            "ventana_pagina_barra",
+            "ventana_pagina_formulario",
             "ventana_paginas",
             "ventana_estado",
             "ventana_tema",
@@ -108,5 +110,21 @@ def test_window_measures_its_inner_phases_in_order(_qt_app):
             "ventana_cierre",
         ]
         assert all(seconds >= 0 for _name, seconds in phases)
+    finally:
+        window.deleteLater()
+
+
+def test_pages_built_after_startup_do_not_add_subphases(_qt_app):
+    """El desglose es del arranque: abrir una página luego no lo alarga."""
+    import lib.i18n as i18n
+    import packagemaker as pm
+
+    i18n.i18n.initialize(_qt_app, "es")
+    window = pm.PackageTodoGUI()
+    try:
+        before = window.startup_subphases()
+        page = window.page_build
+        assert page is not None
+        assert window.startup_subphases() == before
     finally:
         window.deleteLater()

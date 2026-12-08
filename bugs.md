@@ -1,6 +1,6 @@
 # Cola de trabajo — PackageMaker
 
-Última revisión: 2026-12-08 (ciclo 187).
+Última revisión: 2026-12-08 (ciclo 188).
 
 La fuente de verdad es GitHub Issues; este archivo mantiene sólo el índice de
 lo pendiente. El historial de lo cerrado vive en `CHANGELOG.md`, en
@@ -20,9 +20,8 @@ observación posterior se sigue en `docs/bugs_en_observacion.md` y en el issue.
 
 | ID | Issue | Usuario | Fecha | Prioridad | Descripción | Estado |
 |----|-------|---------|-------|-----------|-------------|--------|
-| P-0130 | #130 | JesusQuijada34 | 2026-12-06 | Media | Arranque con tirones (2.9 s): «ventana» 2.86 s, «página inicial» 1.97 s, «fuente» 1.12 s. | Parcial: la familia tipográfica se recuerda entre arranques (ciclo 180), así que «fuente» ya no enumera el catálogo en cada inicio. Pendiente de perfilado en el equipo del reporte. |
-| P-0131 | #131 | JesusQuijada34 | 2026-12-06 | Media | Arranque con tirones (4.1 s): «ventana» 4.12 s, «página inicial» 1.32 s, «fuente» 1.21 s, «titlebar» 1.15 s. | Parcial: mismo recuerdo de la familia tipográfica que P-0130 (ciclo 180). Pendiente de perfilado junto con #130/#134; mismo patrón de «ventana». |
-| P-0134 | #134 | JesusQuijada34 | 2026-12-06 | Alta | Arranque con tirones (17.5 s): «ventana» 17.51 s, «página inicial» 10.42 s, «fuente» 7.19 s. | Parcial: «fuente» ya no enumera el catálogo en arranques sucesivos (ciclo 180). Queda «página inicial» y el perfilado en el equipo del reporte. |
+| P-0131 | #131 | JesusQuijada34 | 2026-12-06 | Media | Arranque con tirones (4.1 s): «ventana» 4.12 s, «página inicial» 1.32 s, «fuente» 1.21 s, «titlebar» 1.15 s. | Parcial: la familia tipográfica se recuerda entre arranques (ciclo 180) y la página inicial ya se mide por partes, barra y formulario (ciclo 188). Pendiente el perfilado en el equipo del reporte. |
+| P-0134 | #134 | JesusQuijada34 | 2026-12-06 | Alta | Arranque con tirones (17.5 s): «ventana» 17.51 s, «página inicial» 10.42 s, «fuente» 7.19 s. | Parcial: «fuente» ya no enumera el catálogo (ciclo 180) y la página inicial se mide por partes (ciclo 188); el siguiente reporte dirá si el tiempo está en la barra o en el formulario. Pendiente el perfilado en el equipo del reporte. |
 
 ## Cambios de engine pendientes
 

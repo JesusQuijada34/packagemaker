@@ -1041,6 +1041,8 @@
     "phase": {
       "ventana": "ventana",
       "ventana_armazon": "ventana: armazón",
+      "ventana_pagina_barra": "ventana: barra de la página",
+      "ventana_pagina_formulario": "ventana: formulario de la página",
       "ventana_pagina_inicial": "ventana: página inicial",
       "ventana_paginas": "ventana: páginas",
       "ventana_estado": "ventana: barra de estado",

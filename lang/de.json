@@ -1041,6 +1041,8 @@
     "phase": {
       "ventana": "Fenster",
       "ventana_armazon": "Fenster: Rahmen",
+      "ventana_pagina_barra": "Fenster: Aktionsleiste",
+      "ventana_pagina_formulario": "Fenster: Formular",
       "ventana_pagina_inicial": "Fenster: erste Seite",
       "ventana_paginas": "Fenster: Seiten",
       "ventana_estado": "Fenster: Statusleiste",

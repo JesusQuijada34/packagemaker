@@ -1041,6 +1041,8 @@
     "phase": {
       "ventana": "النافذة",
       "ventana_armazon": "النافذة: الإطار",
+      "ventana_pagina_barra": "النافذة: شريط الصفحة",
+      "ventana_pagina_formulario": "النافذة: نموذج الصفحة",
       "ventana_pagina_inicial": "النافذة: الصفحة الأولى",
       "ventana_paginas": "النافذة: الصفحات",
       "ventana_estado": "النافذة: شريط الحالة",

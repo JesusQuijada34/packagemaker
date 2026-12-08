@@ -1041,6 +1041,8 @@
     "phase": {
       "ventana": "fenêtre",
       "ventana_armazon": "fenêtre : châssis",
+      "ventana_pagina_barra": "fenêtre : barre de la page",
+      "ventana_pagina_formulario": "fenêtre : formulaire de la page",
       "ventana_pagina_inicial": "fenêtre : page initiale",
       "ventana_paginas": "fenêtre : pages",
       "ventana_estado": "fenêtre : barre d'état",

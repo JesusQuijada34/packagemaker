@@ -1041,6 +1041,8 @@
     "phase": {
       "ventana": "窗口",
       "ventana_armazon": "窗口：框架",
+      "ventana_pagina_barra": "窗口：页面栏",
+      "ventana_pagina_formulario": "窗口：页面表单",
       "ventana_pagina_inicial": "窗口：首页",
       "ventana_paginas": "窗口：页面",
       "ventana_estado": "窗口：状态栏",

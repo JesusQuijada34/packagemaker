@@ -1041,6 +1041,8 @@
     "phase": {
       "ventana": "janela",
       "ventana_armazon": "janela: estrutura",
+      "ventana_pagina_barra": "janela: barra da página",
+      "ventana_pagina_formulario": "janela: formulário da página",
       "ventana_pagina_inicial": "janela: página inicial",
       "ventana_paginas": "janela: páginas",
       "ventana_estado": "janela: barra de status",

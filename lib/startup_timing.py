@@ -278,7 +278,12 @@ def startup_lag_report(
     # como «tirón» genera falsos positivos (issues #72, #74 y #75): el usuario
     # no vio esa fase. Se conservan la compuerta, el desvanecido y la espera
     # extra, que sí pueden retrasar u ocultar la interfaz.
-    if measured < expected:
+    #
+    # El margen es la tolerancia de jitter, no cero: con 5,02 s sobre un mínimo
+    # de 5,00 s la cortina siguió cubriendo el arranque y el usuario no vio
+    # nada, pero ``measured < expected`` era falso y el reporte culpaba a fases
+    # que nadie llegó a ver (issue #130).
+    if measured - expected < OVERDUE_TOLERANCE_SECONDS:
         phase_names = [phase.name for phase in timeline.phases]
         try:
             visible_from = phase_names.index("compuerta") + 1

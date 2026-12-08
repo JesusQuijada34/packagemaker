@@ -1041,6 +1041,8 @@
     "phase": {
       "ventana": "ウィンドウ",
       "ventana_armazon": "ウィンドウ: 枠組み",
+      "ventana_pagina_barra": "ウィンドウ: ページバー",
+      "ventana_pagina_formulario": "ウィンドウ: ページフォーム",
       "ventana_pagina_inicial": "ウィンドウ: 最初のページ",
       "ventana_paginas": "ウィンドウ: ページ",
       "ventana_estado": "ウィンドウ: ステータスバー",

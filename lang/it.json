@@ -1041,6 +1041,8 @@
     "phase": {
       "ventana": "finestra",
       "ventana_armazon": "finestra: struttura",
+      "ventana_pagina_barra": "finestra: barra della pagina",
+      "ventana_pagina_formulario": "finestra: modulo della pagina",
       "ventana_pagina_inicial": "finestra: pagina iniziale",
       "ventana_paginas": "finestra: pagine",
       "ventana_estado": "finestra: barra di stato",

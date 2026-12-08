@@ -1041,6 +1041,8 @@
     "phase": {
       "ventana": "venster",
       "ventana_armazon": "venster: raamwerk",
+      "ventana_pagina_barra": "venster: paginabalk",
+      "ventana_pagina_formulario": "venster: paginaformulier",
       "ventana_pagina_inicial": "venster: eerste pagina",
       "ventana_paginas": "venster: pagina's",
       "ventana_estado": "venster: statusbalk",

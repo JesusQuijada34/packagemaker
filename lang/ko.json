@@ -1041,6 +1041,8 @@
     "phase": {
       "ventana": "창",
       "ventana_armazon": "창: 프레임",
+      "ventana_pagina_barra": "창: 페이지 표시줄",
+      "ventana_pagina_formulario": "창: 페이지 양식",
       "ventana_pagina_inicial": "창: 첫 페이지",
       "ventana_paginas": "창: 페이지",
       "ventana_estado": "창: 상태 표시줄",

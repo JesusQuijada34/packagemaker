@@ -1041,6 +1041,8 @@
     "phase": {
       "ventana": "window",
       "ventana_armazon": "window: chrome",
+      "ventana_pagina_barra": "window: page bar",
+      "ventana_pagina_formulario": "window: page form",
       "ventana_pagina_inicial": "window: first page",
       "ventana_paginas": "window: pages",
       "ventana_estado": "window: status bar",

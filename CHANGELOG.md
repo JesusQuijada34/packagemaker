@@ -1,3 +1,49 @@
+## 2026-12-08 — El reporte de tirones ya no culpa a lo que el splash ocultó (ciclo 188)
+
+Corrección **R-1f6c8a42** (issue **#130**, reporte de `JesusQuijada34`) y mejora
+de diagnóstico para **#131** y **#134**. Es un bug de telemetría de la interfaz:
+no cambia el motor, el formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`,
+la ley de nombres ni el método de compilación.
+
+- **Síntoma.** El equipo del reporte (Celeron N2805, 1.9 GB, Windows 10) recibió
+  un issue automático por un arranque de 2,9 s «con tirones» cuando la propia
+  cabecera decía «Espera mínima del splash: 5,00 s» e «Interfaz lista en:
+  5,02 s»: el usuario nunca vio ninguna fase lenta, la cortina las cubrió todas.
+- **Causa.** `startup_lag_report()` sólo enmascaraba las fases previas a
+  `compuerta` cuando `measured < expected` (estrictamente menor). Con 5,02 s
+  sobre 5,00 s la comparación era falsa, así que el reporte se construía con
+  todas las fases lentas del arranque, incluida «ventana: 2,86 s». El mismo
+  margen de jitter (`OVERDUE_TOLERANCE_SECONDS`, 0,5 s) que ya se usaba para
+  decidir si la interfaz llegó tarde no se aplicaba a la cobertura del splash.
+- **Solución.** La cobertura usa la tolerancia: mientras
+  `measured - expected < 0,5 s` el arranque sigue cubierto por la cortina y sólo
+  se reportan los tramos posteriores a la compuerta (`espera_extra`,
+  desvanecido y notificaciones). A partir de medio segundo de exceso se
+  reporta como antes, así que #131 (4,14 s de exceso) y #134 (24,90 s) siguen
+  generando su issue.
+- **Diagnóstico de lo que queda.** La «página inicial» era el mayor tramo sin
+  desglose (1,32–10,42 s en esos equipos). `init_create_tab()` cierra ahora dos
+  tramos propios —`ventana_pagina_barra` (barra de acciones) y
+  `ventana_pagina_formulario` (formulario)—, de modo que el siguiente reporte
+  automático dice en cuál se va el tiempo en vez de repetir un único número.
+  `_startup_mark()` deja de anotar cuando la ventana ya terminó de construirse:
+  abrir una página más tarde no alarga el desglose.
+- **Pruebas.** `tests/test_startup_timing.py::test_slow_phases_under_a_splash_overshoot_are_still_hidden`
+  reproduce el caso de #130 (antes del cambio devolvía «[auto] Arranque con
+  tirones (2.9 s en ventana)»; ahora `None`) y comprueba que a partir de 0,5 s
+  de exceso se sigue reportando. `tests/test_startup_phase_labels.py` fija el
+  nuevo desglose, que las dos fases tienen etiqueta en los 14 catálogos y que
+  construir una página diferida no añade tramos.
+- **Archivos.** `lib/startup_timing.py`, `packagemaker.py`,
+  `tests/test_startup_timing.py`, `tests/test_startup_phase_labels.py`,
+  `tools/translations_issue.py`, `lang/*.json`, `CHANGELOG.md`, `bugs.md`,
+  `CONFIRM.MD` y `docs/archive/ciclos_mantenimiento.md`.
+- **Verificación.** Reproducción antes del cambio (test nuevo en rojo). Suite
+  completa: **2172 pasan, 1 omitida, 73 subtests**; `pyflakes` y `py_compile`
+  limpios.
+- **Reportado por.** `JesusQuijada34` en el issue #130 (arranque con tirones en
+  un equipo de 2 núcleos).
+
 ## 2026-12-08 — El empaquetado respeta las negaciones del `.gitignore` (ciclo 187)
 
 Corrección **R-6b2d4f81** (issue **#133**, reporte de `JesusQuijada34`). Es un

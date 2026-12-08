@@ -1041,6 +1041,8 @@
     "phase": {
       "ventana": "окно",
       "ventana_armazon": "окно: каркас",
+      "ventana_pagina_barra": "окно: панель страницы",
+      "ventana_pagina_formulario": "окно: форма страницы",
       "ventana_pagina_inicial": "окно: первая страница",
       "ventana_paginas": "окно: страницы",
       "ventana_estado": "окно: строка состояния",
