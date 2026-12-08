@@ -240,7 +240,8 @@
     "no": "否",
     "select_folder": "选择文件夹",
     "version": "版本",
-    "close": "关闭"
+    "close": "关闭",
+    "unknown": "未知"
   },
   "about": {
     "version": "版本 {version}",
@@ -826,7 +827,11 @@
     "no_executable_msg": "未找到可用于启动的可执行文件。",
     "app_not_found_title": "未找到应用",
     "app_not_found_msg": "安装文件夹不存在。",
-    "install_action": "Install"
+    "install_action": "Install",
+    "title_app": "应用：{name}",
+    "title_project": "项目：{name}",
+    "scripts": "可执行脚本：",
+    "installed": "已安装"
   },
   "notifications": {
     "copy_error": "📋 复制错误",

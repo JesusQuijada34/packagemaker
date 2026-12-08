@@ -240,7 +240,8 @@
     "no": "No",
     "select_folder": "Select Folder",
     "version": "Version",
-    "close": "Close"
+    "close": "Close",
+    "unknown": "Unknown"
   },
   "about": {
     "version": "Version {version}",
@@ -826,7 +827,11 @@
     "no_executable_msg": "No executable file was found to launch.",
     "app_not_found_title": "Application not found",
     "app_not_found_msg": "The installation folder does not exist.",
-    "install_action": "Install"
+    "install_action": "Install",
+    "title_app": "App: {name}",
+    "title_project": "Project: {name}",
+    "scripts": "Executable scripts:",
+    "installed": "Installed"
   },
   "notifications": {
     "copy_error": "📋 Copy error",

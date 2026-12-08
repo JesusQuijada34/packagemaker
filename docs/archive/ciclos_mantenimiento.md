@@ -3777,3 +3777,39 @@ comprueba la nota del CLI. Ambas fallan con el texto anterior.
 `py_compile` limpios. No se prepara release: Q-046/Q-047 siguen pendientes y no
 han pasado 7 días sin reportes. La observación de R-4c8d2f61, R-7a1e5c93 y
 R-2f9b6d47 termina el 2026-12-09.
+
+## Ciclo 196 — La ficha del proyecto sigue el idioma de la interfaz (P-0141, issue #138)
+
+**Triaje.** Sin bugs nuevos reproducibles ni pull requests abiertos. Siguen
+bloqueados #86, #87, #88 y el `WIN32: ACCESO DENEGADO` de #133; #131/#134
+esperan perfilado en el equipo del reporte. Q-046 y Q-047 siguen pendientes de
+la decisión del propietario porque no cumplen las restricciones duras de la
+sección 21. El único trabajo nuevo es la mejora **P-0141** (issue #138), i18n de
+la ficha del proyecto.
+
+**Reproducción.** Con la interfaz en francés, `ProjectDetailsDialog` mostraba
+«Proyecto: Mi App», «Scripts ejecutables:» e «Instalado» en español y los
+valores de reserva «Unknown» en inglés, mientras el resto del diálogo ya salía
+traducido.
+
+**Causa.** Cuatro textos visibles se construían con literales en `init_ui()` y
+no tenían clave en los catálogos; los avisos de error de desinstalar/borrar
+usaban además el literal «Error».
+
+**Cambio.** El título usa `manager.title_app`/`manager.title_project` con
+`{name}`, la cabecera `manager.scripts`, la insignia `manager.installed` y los
+valores de reserva `common.unknown`; los avisos de error pasan a
+`common.error`. Las cinco claves se añaden a `lang/es.json`/`lang/en.json` y a
+los doce idiomas restantes en `tools/translations_curated.py`; los catálogos se
+regeneran con `python -m tools.generate_lang_files` (nueve líneas por archivo).
+
+**Pruebas.** `tests/test_project_details_i18n.py` (5 casos): título, cabecera,
+categoría e insignia en francés y japonés, vuelta al inglés, cobertura de las
+cinco claves en los catorce catálogos con `{name}` conservado y guardia contra
+los literales antiguos. Los cuatro primeros fallan con el código anterior.
+
+**Cierre.** Suite completa: 2232 pasan, 1 omitida, 73 subtests; `pyflakes` y
+`py_compile` limpios. No requiere observación ni release: es una mejora de
+traducción sin cambios de comportamiento del engine, y Q-046/Q-047 siguen
+pendientes.
+

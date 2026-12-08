@@ -1,3 +1,43 @@
+## 2026-12-08 — La ficha del proyecto sigue el idioma de la interfaz (ciclo 196)
+
+Mejora **P-0141** (issue **#138**, `JesusQuijada34`, creado por el agente con
+`openhands-created`). Es i18n de la interfaz: no cambia el motor, el formato
+`.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el
+método de compilación.
+
+- **Síntoma.** Con la interfaz en inglés, francés, alemán, japonés o cualquiera
+  de los otros trece idiomas, la ficha del proyecto
+  (`ProjectDetailsDialog`) seguía mostrando en español el título
+  «Proyecto: …» / «App: …», la cabecera «Scripts ejecutables:» y la insignia
+  «Instalado», y en inglés suelto los valores de reserva «Unknown» de publisher
+  y categoría, aunque el resto del diálogo ya usaba `tr()`.
+- **Causa.** Cuatro textos visibles se construían con literales dentro de
+  `init_ui()` y no tenían clave en los catálogos. Los dos avisos de error de
+  desinstalar/borrar usaban además el literal «Error».
+- **Solución.** El título sale de `manager.title_app`/`manager.title_project`
+  con `{name}`; la cabecera de scripts, de `manager.scripts`; la insignia de una
+  app instalada, de `manager.installed`; y los valores de reserva de publisher,
+  categoría y nombre, de `common.unknown`. Los avisos de error pasan a
+  `common.error`. Las cinco claves se añaden a `lang/es.json`/`lang/en.json` y a
+  los doce idiomas restantes en `tools/translations_curated.py`; el resto de
+  catálogos se regenera con `python -m tools.generate_lang_files` (nueve líneas
+  por archivo).
+- **Pruebas.** `tests/test_project_details_i18n.py` (5 casos): la ficha en
+  francés muestra «Projet : Mi App», la cabecera y la categoría traducidas; la
+  variante de app en japonés muestra «アプリ: Mi App» y la insignia «Instalado»
+  traducida; al volver al inglés desaparece el español; los catorce catálogos
+  tienen las cinco claves, ninguna coincide con el inglés y los títulos
+  conservan `{name}`; y el fuente no vuelve a contener los literales antiguos.
+  Los cuatro primeros fallan con el código anterior.
+- **Archivos.** `lib/projectDetailsDialog.py`, `tools/translations_curated.py`,
+  `lang/*.json` (14), `tests/test_project_details_i18n.py`, `CHANGELOG.md`,
+  `bugs.md`, `CONFIRM.MD`, `docs/bugs_en_observacion.md` y
+  `docs/archive/ciclos_mantenimiento.md`.
+- **Verificación.** Suite completa: **2232 pasan, 1 omitida, 73 subtests**
+  (2227 antes del cambio, +5 nuevas); `pyflakes` y `py_compile` limpios;
+  `python -m tools.generate_lang_files` es idempotente. No requiere observación:
+  es una mejora de traducción sin cambios de comportamiento del engine.
+
 ## 2026-12-08 — La actualización por portal web completa Q-041 (ciclo 195)
 
 Vía **portal web** del cambio de engine aprobado **Q-041** (issue **#104**,

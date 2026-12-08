@@ -240,7 +240,8 @@
     "no": "Nein",
     "select_folder": "Ordner auswählen",
     "version": "Version",
-    "close": "Schließen"
+    "close": "Schließen",
+    "unknown": "Unbekannt"
   },
   "about": {
     "version": "Version {version}",
@@ -826,7 +827,11 @@
     "no_executable_msg": "Es wurde keine ausführbare Datei zum Starten gefunden.",
     "app_not_found_title": "Anwendung nicht gefunden",
     "app_not_found_msg": "Der Installationsordner existiert nicht.",
-    "install_action": "Install"
+    "install_action": "Install",
+    "title_app": "Anwendung: {name}",
+    "title_project": "Projekt: {name}",
+    "scripts": "Ausführbare Skripte:",
+    "installed": "Installiert"
   },
   "notifications": {
     "copy_error": "📋 Fehler kopieren",

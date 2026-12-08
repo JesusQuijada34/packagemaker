@@ -240,7 +240,8 @@
     "no": "No",
     "select_folder": "Seleziona cartella",
     "version": "Versione",
-    "close": "Chiudi"
+    "close": "Chiudi",
+    "unknown": "Sconosciuto"
   },
   "about": {
     "version": "Versione {version}",
@@ -826,7 +827,11 @@
     "no_executable_msg": "Non è stato trovato alcun file eseguibile da avviare.",
     "app_not_found_title": "Applicazione non trovata",
     "app_not_found_msg": "La cartella di installazione non esiste.",
-    "install_action": "Install"
+    "install_action": "Install",
+    "title_app": "Applicazione: {name}",
+    "title_project": "Progetto: {name}",
+    "scripts": "Script eseguibili:",
+    "installed": "Installato"
   },
   "notifications": {
     "copy_error": "📋 Copia errore",

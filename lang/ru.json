@@ -240,7 +240,8 @@
     "no": "Нет",
     "select_folder": "Выбрать папку",
     "version": "Версия",
-    "close": "Закрыть"
+    "close": "Закрыть",
+    "unknown": "Неизвестно"
   },
   "about": {
     "version": "Версия {version}",
@@ -826,7 +827,11 @@
     "no_executable_msg": "Не найден исполняемый файл для запуска.",
     "app_not_found_title": "Приложение не найдено",
     "app_not_found_msg": "Папка установки не существует.",
-    "install_action": "Install"
+    "install_action": "Install",
+    "title_app": "Приложение: {name}",
+    "title_project": "Проект: {name}",
+    "scripts": "Исполняемые скрипты:",
+    "installed": "Установлено"
   },
   "notifications": {
     "copy_error": "📋 Скопировать ошибку",

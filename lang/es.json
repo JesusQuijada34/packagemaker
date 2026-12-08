@@ -240,7 +240,8 @@
     "no": "No",
     "select_folder": "Seleccionar carpeta",
     "version": "Versión",
-    "close": "Cerrar"
+    "close": "Cerrar",
+    "unknown": "Desconocido"
   },
   "about": {
     "version": "Versión {version}",
@@ -826,7 +827,11 @@
     "no_executable_msg": "No se encontró un archivo ejecutable para iniciar.",
     "app_not_found_title": "Aplicación no encontrada",
     "app_not_found_msg": "La carpeta de instalación no existe.",
-    "install_action": "Instalar"
+    "install_action": "Instalar",
+    "title_app": "Aplicación: {name}",
+    "title_project": "Proyecto: {name}",
+    "scripts": "Scripts ejecutables:",
+    "installed": "Instalado"
   },
   "notifications": {
     "copy_error": "📋 Copiar error",

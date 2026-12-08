@@ -9014,3 +9014,102 @@ for _code, _values in _DASHBOARD_WINDOW_LABELS.items():
     CURATED[_code].update(
         {f"dashboard.{key}": value for key, value in zip(_DASHBOARD_WINDOW_KEYS, _values)}
     )
+
+# Ficha del proyecto (issue #138): títulos, cabecera de scripts e insignias que
+# el diálogo escribía a mano en español.
+_PROJECT_DETAILS_KEYS = (
+    "manager.title_app",
+    "manager.title_project",
+    "manager.scripts",
+    "manager.installed",
+    "common.unknown",
+)
+
+_PROJECT_DETAILS_LABELS = {
+    "fr": (
+        "App : {name}",
+        "Projet : {name}",
+        "Scripts exécutables :",
+        "Installé",
+        "Inconnu",
+    ),
+    "de": (
+        "Anwendung: {name}",
+        "Projekt: {name}",
+        "Ausführbare Skripte:",
+        "Installiert",
+        "Unbekannt",
+    ),
+    "it": (
+        "Applicazione: {name}",
+        "Progetto: {name}",
+        "Script eseguibili:",
+        "Installato",
+        "Sconosciuto",
+    ),
+    "pt": (
+        "Aplicativo: {name}",
+        "Projeto: {name}",
+        "Scripts executáveis:",
+        "Instalado",
+        "Desconhecido",
+    ),
+    "nl": (
+        "Toepassing: {name}",
+        "Projectnaam: {name}",
+        "Uitvoerbare scripts:",
+        "Geïnstalleerd",
+        "Onbekend",
+    ),
+    "pl": (
+        "Aplikacja: {name}",
+        "Projekt: {name}",
+        "Skrypty wykonywalne:",
+        "Zainstalowano",
+        "Nieznany",
+    ),
+    "tr": (
+        "Uygulama: {name}",
+        "Proje: {name}",
+        "Çalıştırılabilir betikler:",
+        "Yüklü",
+        "Bilinmiyor",
+    ),
+    "ru": (
+        "Приложение: {name}",
+        "Проект: {name}",
+        "Исполняемые скрипты:",
+        "Установлено",
+        "Неизвестно",
+    ),
+    "ja": (
+        "アプリ: {name}",
+        "プロジェクト: {name}",
+        "実行可能なスクリプト:",
+        "インストール済み",
+        "不明",
+    ),
+    "ko": (
+        "앱: {name}",
+        "프로젝트: {name}",
+        "실행 가능한 스크립트:",
+        "설치됨",
+        "알 수 없음",
+    ),
+    "zh": (
+        "应用：{name}",
+        "项目：{name}",
+        "可执行脚本：",
+        "已安装",
+        "未知",
+    ),
+    "ar": (
+        "التطبيق: {name}",
+        "المشروع: {name}",
+        "النصوص القابلة للتنفيذ:",
+        "مثبت",
+        "غير معروف",
+    ),
+}
+for _code, _values in _PROJECT_DETAILS_LABELS.items():
+    CURATED[_code].update(dict(zip(_PROJECT_DETAILS_KEYS, _values)))

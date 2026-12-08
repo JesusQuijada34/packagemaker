@@ -240,7 +240,8 @@
     "no": "لا",
     "select_folder": "اختيار مجلد",
     "version": "الإصدار",
-    "close": "إغلاق"
+    "close": "إغلاق",
+    "unknown": "غير معروف"
   },
   "about": {
     "version": "الإصدار {version}",
@@ -826,7 +827,11 @@
     "no_executable_msg": "لم يتم العثور على ملف تنفيذي للتشغيل.",
     "app_not_found_title": "لم يتم العثور على التطبيق",
     "app_not_found_msg": "مجلد التثبيت غير موجود.",
-    "install_action": "Install"
+    "install_action": "Install",
+    "title_app": "التطبيق: {name}",
+    "title_project": "المشروع: {name}",
+    "scripts": "النصوص القابلة للتنفيذ:",
+    "installed": "مثبت"
   },
   "notifications": {
     "copy_error": "📋 نسخ الخطأ",

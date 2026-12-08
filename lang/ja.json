@@ -240,7 +240,8 @@
     "no": "いいえ",
     "select_folder": "フォルダーを選択",
     "version": "バージョン",
-    "close": "閉じる"
+    "close": "閉じる",
+    "unknown": "不明"
   },
   "about": {
     "version": "バージョン {version}",
@@ -826,7 +827,11 @@
     "no_executable_msg": "起動する実行ファイルが見つかりませんでした。",
     "app_not_found_title": "アプリケーションが見つかりません",
     "app_not_found_msg": "インストールフォルダが存在しません。",
-    "install_action": "Install"
+    "install_action": "Install",
+    "title_app": "アプリ: {name}",
+    "title_project": "プロジェクト: {name}",
+    "scripts": "実行可能なスクリプト:",
+    "installed": "インストール済み"
   },
   "notifications": {
     "copy_error": "📋 エラーをコピー",

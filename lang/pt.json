@@ -240,7 +240,8 @@
     "no": "Não",
     "select_folder": "Selecionar pasta",
     "version": "Versao",
-    "close": "Fechar"
+    "close": "Fechar",
+    "unknown": "Desconhecido"
   },
   "about": {
     "version": "Versao {version}",
@@ -826,7 +827,11 @@
     "no_executable_msg": "Nao foi encontrado nenhum ficheiro executavel para iniciar.",
     "app_not_found_title": "Aplicacao nao encontrada",
     "app_not_found_msg": "A pasta de instalacao nao existe.",
-    "install_action": "Install"
+    "install_action": "Install",
+    "title_app": "Aplicativo: {name}",
+    "title_project": "Projeto: {name}",
+    "scripts": "Scripts executáveis:",
+    "installed": "Instalado"
   },
   "notifications": {
     "copy_error": "📋 Copiar erro",

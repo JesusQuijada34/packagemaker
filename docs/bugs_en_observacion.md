@@ -1,6 +1,6 @@
 # Bugs en observación
 
-Última revisión: 2026-12-08 (ciclo 195).
+Última revisión: 2026-12-08 (ciclo 196).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
@@ -72,6 +72,9 @@ observación antes de darse por cerrado. Los pendientes activos viven en
   conversión se mueve al directorio de compilación y desaparece con él.
   Corregido y probado en `main`; en observación hasta el 2026-12-11 para
   confirmar que el icono del binario sigue correcto en Linux.
+
+**P-0141** (issue #138) es una mejora de traducción de la ficha del proyecto:
+se publica en `main` con su prueba de regresión y no requiere observación.
 
 **R-7f2c4a91** (issue #129) es una corrección de prioridad media sin reporte
 externo: se publica en `main` con su prueba de regresión y no requiere

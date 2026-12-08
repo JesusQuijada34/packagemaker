@@ -221,7 +221,9 @@ class ProjectDetailsDialog(QDialog):
         layout.setSpacing(0)
 
         # Title Bar
-        title = f"App: {self.pkg.get('titulo', 'Unknown')}" if self.is_app else f"Proyecto: {self.pkg.get('titulo', 'Unknown')}"
+        project_name = self.pkg.get('titulo') or tr("common.unknown")
+        title_key = "manager.title_app" if self.is_app else "manager.title_project"
+        title = tr(title_key).format(name=project_name)
         icon_path = self.pkg.get("icon")
         self.titlebar = CustomTitleBar(self, title=title, icon=icon_path or "")
         # Usamos el estilo nativo de LeviathanUI
@@ -253,8 +255,8 @@ class ProjectDetailsDialog(QDialog):
 
         ver = self.pkg.get('version', '0.0')
         # El publisher conserva la capitalización declarada en los metadatos.
-        pub = self.pkg.get('empresa', 'Unknown')
-        categ = self.pkg.get('rating', 'Unknown') if not self.is_app else "Instalado"
+        pub = self.pkg.get('empresa') or tr("common.unknown")
+        categ = (self.pkg.get('rating') or tr("common.unknown")) if not self.is_app else tr("manager.installed")
 
         # Determine colors for meta text - siempre modo oscuro
         color_pub = "#58a6ff"
@@ -283,7 +285,7 @@ class ProjectDetailsDialog(QDialog):
         header_layout.addStretch() # Push everything to left
         content_layout.addLayout(header_layout)
 
-        content_layout.addWidget(QLabel("<b>Scripts ejecutables:</b>"))
+        content_layout.addWidget(QLabel(f"<b>{tr('manager.scripts')}</b>"))
 
         self.scripts_list = QListWidget()
         self.scripts_list.setIconSize(QtCore.QSize(20,20))
@@ -473,7 +475,7 @@ class ProjectDetailsDialog(QDialog):
             # Notificacion de exito Windows 11
             success(
                 tr("manager.install_success_title"),
-                tr("manager.install_success_msg").format(name=self.pkg.get("name", "Unknown")),
+                tr("manager.install_success_msg").format(name=self.pkg.get("name") or tr("common.unknown")),
                 duration=6000,
                 actions=[
                     NotificationAction(tr("manager.run"), self._run_installed_app),
@@ -503,7 +505,7 @@ class ProjectDetailsDialog(QDialog):
                      self.accept()
                      if hasattr(self.manager, "load_manager_lists"): self.manager.load_manager_lists()
                  except Exception as e:
-                     LeviathanDialog.launch(self, "Error", str(e), mode="error")
+                     LeviathanDialog.launch(self, tr("common.error"), str(e), mode="error")
 
          LeviathanDialog.launch(self, tr("manager.uninstall"), tr("manager.uninstall_confirm"), mode="warning", buttons=["SI", "NO"], callback=do_uninstall)
 
@@ -515,7 +517,7 @@ class ProjectDetailsDialog(QDialog):
                      self.accept()
                      if hasattr(self.manager, "load_manager_lists"): self.manager.load_manager_lists()
                  except Exception as e:
-                     LeviathanDialog.launch(self, "Error", str(e), mode="error")
+                     LeviathanDialog.launch(self, tr("common.error"), str(e), mode="error")
 
          LeviathanDialog.launch(self, tr("manager.delete"), tr("manager.delete_confirm"), mode="error", buttons=["SI", "NO"], callback=do_delete)
 
@@ -578,7 +580,7 @@ class ProjectDetailsDialog(QDialog):
         # Mostrar notificacion Windows 11
         success(
             tr("manager.compile_success_title"),
-            tr("manager.compile_success_msg").format(name=self.pkg.get("name", "Unknown")),
+            tr("manager.compile_success_msg").format(name=self.pkg.get("name") or tr("common.unknown")),
             duration=5000,
             actions=[
                 NotificationAction(tr("manager.open_folder"), self._open_project_folder)

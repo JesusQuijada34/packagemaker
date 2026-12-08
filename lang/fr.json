@@ -240,7 +240,8 @@
     "no": "Non",
     "select_folder": "Selectionner un dossier",
     "version": "Version",
-    "close": "Fermer"
+    "close": "Fermer",
+    "unknown": "Inconnu"
   },
   "about": {
     "version": "Version {version}",
@@ -826,7 +827,11 @@
     "no_executable_msg": "Aucun fichier executable n'a ete trouve pour le lancement.",
     "app_not_found_title": "Application introuvable",
     "app_not_found_msg": "Le dossier d'installation n'existe pas.",
-    "install_action": "Install"
+    "install_action": "Install",
+    "title_app": "App : {name}",
+    "title_project": "Projet : {name}",
+    "scripts": "Scripts exécutables :",
+    "installed": "Installé"
   },
   "notifications": {
     "copy_error": "📋 Copier l'erreur",

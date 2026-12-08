@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-08 (ciclo 195).
-Último commit procesado: `3a5b609` (HEAD de `main` al iniciar el ciclo).
+Última revisión: 2026-12-08 (ciclo 196).
+Último commit procesado: `f5b6a72` (HEAD de `main` al iniciar el ciclo).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
 irreversibles fuera de `main` que necesitan la respuesta del propietario. Los
@@ -57,6 +57,18 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 196 (2026-12-08).** Sin preguntas nuevas ni autoaprobaciones. Se
+  implementa la mejora **P-0141** (issue #138): la ficha del proyecto traduce
+  su título, la cabecera de scripts, la insignia de app instalada y los valores
+  de reserva de publisher/categoría con cinco claves nuevas
+  (`manager.title_app`, `manager.title_project`, `manager.scripts`,
+  `manager.installed`, `common.unknown`) curadas en los doce idiomas no
+  ingleses. No es un cambio de engine: no toca el formato `.iflapp`, la API
+  `pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+  compilación. Q-046 (aplicación y reinicio automáticos, código remoto) y Q-047
+  (motores y formatos) siguen pendientes de la decisión del propietario y no se
+  autoaprueban.
 
 - **Ciclo 195 (2026-12-08).** Sin preguntas nuevas ni autoaprobaciones. Se
   implementa la vía que faltaba de **Q-041** (issue #104, ya aprobado con

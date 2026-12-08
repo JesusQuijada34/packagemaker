@@ -240,7 +240,8 @@
     "no": "아니오",
     "select_folder": "폴더 선택",
     "version": "버전",
-    "close": "닫기"
+    "close": "닫기",
+    "unknown": "알 수 없음"
   },
   "about": {
     "version": "버전 {version}",
@@ -826,7 +827,11 @@
     "no_executable_msg": "실행할 실행 파일을 찾을 수 없습니다.",
     "app_not_found_title": "앱을 찾을 수 없습니다",
     "app_not_found_msg": "설치 폴더가 존재하지 않습니다.",
-    "install_action": "Install"
+    "install_action": "Install",
+    "title_app": "앱: {name}",
+    "title_project": "프로젝트: {name}",
+    "scripts": "실행 가능한 스크립트:",
+    "installed": "설치됨"
   },
   "notifications": {
     "copy_error": "📋 오류 복사",

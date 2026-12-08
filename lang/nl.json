@@ -240,7 +240,8 @@
     "no": "Nee",
     "select_folder": "Map selecteren",
     "version": "Versie",
-    "close": "Sluiten"
+    "close": "Sluiten",
+    "unknown": "Onbekend"
   },
   "about": {
     "version": "Versie {version}",
@@ -826,7 +827,11 @@
     "no_executable_msg": "Er is geen uitvoerbaar bestand gevonden om te starten.",
     "app_not_found_title": "Toepassing niet gevonden",
     "app_not_found_msg": "De installatiemap bestaat niet.",
-    "install_action": "Install"
+    "install_action": "Install",
+    "title_app": "Toepassing: {name}",
+    "title_project": "Projectnaam: {name}",
+    "scripts": "Uitvoerbare scripts:",
+    "installed": "Geïnstalleerd"
   },
   "notifications": {
     "copy_error": "📋 Fout kopieren",

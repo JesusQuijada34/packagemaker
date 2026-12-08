@@ -240,7 +240,8 @@
     "no": "Nie",
     "select_folder": "Wybierz folder",
     "version": "Wersja",
-    "close": "Zamknij"
+    "close": "Zamknij",
+    "unknown": "Nieznany"
   },
   "about": {
     "version": "Wersja {version}",
@@ -826,7 +827,11 @@
     "no_executable_msg": "Nie znaleziono pliku wykonywalnego do uruchomienia.",
     "app_not_found_title": "Nie znaleziono aplikacji",
     "app_not_found_msg": "Folder instalacji nie istnieje.",
-    "install_action": "Install"
+    "install_action": "Install",
+    "title_app": "Aplikacja: {name}",
+    "title_project": "Projekt: {name}",
+    "scripts": "Skrypty wykonywalne:",
+    "installed": "Zainstalowano"
   },
   "notifications": {
     "copy_error": "📋 Kopiuj blad",

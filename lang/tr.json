@@ -240,7 +240,8 @@
     "no": "Hayır",
     "select_folder": "Klasör seç",
     "version": "Surum",
-    "close": "Kapat"
+    "close": "Kapat",
+    "unknown": "Bilinmiyor"
   },
   "about": {
     "version": "Surum {version}",
@@ -826,7 +827,11 @@
     "no_executable_msg": "Baslatmak icin calistirilabilir dosya bulunamadi.",
     "app_not_found_title": "Uygulama bulunamadi",
     "app_not_found_msg": "Yukleme klasoru mevcut degil.",
-    "install_action": "Install"
+    "install_action": "Install",
+    "title_app": "Uygulama: {name}",
+    "title_project": "Proje: {name}",
+    "scripts": "Çalıştırılabilir betikler:",
+    "installed": "Yüklü"
   },
   "notifications": {
     "copy_error": "📋 Hatayi kopyala",
