@@ -1135,7 +1135,7 @@
       },
       "artifacts": {
         "title": "ماذا يحتوي المشروع",
-        "body": "يبدأ كل مشروع بملف details.xml (الناشر والتطبيق والإصدار والمؤلف)، وversion.res (رقم الإصدار)، وautorun وautorun.bat (المشغّلات)، و.storedetail (حالة المحرر)، وupdater.py (محدّث المشروع)، وconfig/settings.json (خيارات التشغيل)، وعلامة .container في كل مجلد فرعي. ويضيف البناء حزمة .iflapp والملف الثنائي المحصّن .blindkpkg، وعند الطلب مثبّت .run."
+        "body": "يبدأ كل مشروع بملف details.xml (الناشر والتطبيق والإصدار والمؤلف)، وversion.res (رقم الإصدار)، وautorun وautorun.bat (المشغّلات)، و.storedetail (حالة المحرر)، وupdater.py (محدّث المشروع)، وconfig/settings.json (خيارات التشغيل)، وعلامة .container في كل مجلد فرعي. ويضيف البناء حزمة .iflapp التي تتضمن الملف الثنائي المحصّن، وعند الطلب مثبّت .run."
       },
       "naming": {
         "title": "الأسماء المعتمدة والمنصات",
@@ -1523,6 +1523,7 @@
     "reports_no_session": "[ERROR] لا توجد جلسة GitHub؛ تبقى قائمة التقارير كما هي.",
     "reports_empty": "[INFO] لا توجد تقارير معلّقة.",
     "reports_result": "[OK] التقارير المرسلة: {sent}؛ الفاشلة: {failed}",
-    "help_flush_reports": "Retry pending reports from the queue without opening the UI"
+    "help_flush_reports": "Retry pending reports from the queue without opening the UI",
+    "engines_output_note": "ملاحظة: البناء الحالي يحزم النتيجة في .iflapp؛ ولا تزال حاويات .blindkpkg/.flatkpkg غير مُنشأة."
   }
 }

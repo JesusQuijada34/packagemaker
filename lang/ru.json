@@ -1135,7 +1135,7 @@
       },
       "artifacts": {
         "title": "Что содержит проект",
-        "body": "Каждый проект создаётся с details.xml (издатель, приложение, версия и автор), version.res (номер версии), autorun и autorun.bat (запускатели), .storedetail (состояние редактора), updater.py (обновление проекта), config/settings.json (параметры запуска) и маркером .container в каждой подпапке. Сборка добавляет пакет .iflapp, защищённый двоичный файл .blindkpkg и, по запросу, установщик .run."
+        "body": "Каждый проект создаётся с details.xml (издатель, приложение, версия и автор), version.res (номер версии), autorun и autorun.bat (запускатели), .storedetail (состояние редактора), updater.py (обновление проекта), config/settings.json (параметры запуска) и маркером .container в каждой подпапке. Сборка добавляет пакет .iflapp с защищённым двоичным файлом внутри и, по запросу, установщик .run."
       },
       "naming": {
         "title": "Канонические имена и платформы",
@@ -1523,6 +1523,7 @@
     "reports_no_session": "[ERROR] Нет сеанса GitHub; очередь отчётов остаётся без изменений.",
     "reports_empty": "[INFO] Нет ожидающих отчётов.",
     "reports_result": "[OK] Отправлено отчётов: {sent}; не удалось: {failed}",
-    "help_flush_reports": "Retry pending reports from the queue without opening the UI"
+    "help_flush_reports": "Retry pending reports from the queue without opening the UI",
+    "engines_output_note": "Примечание: текущая сборка упаковывает результат в .iflapp; контейнеры .blindkpkg/.flatkpkg пока не создаются."
   }
 }

@@ -3546,3 +3546,44 @@ conversión, el PNG que se usa tal cual, el fallo de conversión y el argumento
 prepara release: siguen cambios de engine pendientes de aprobación, la
 observación de varias correcciones termina el 2026-12-09/10/11 y no han pasado 7
 días sin reportes.
+
+## Ciclo 190 — La ayuda describe el paquete que el build genera de verdad (issue #133)
+
+**Triaje.** Sin reportes nuevos ni pull requests abiertos. Siguen bloqueados
+#86, #87, #88 y el `WIN32: ACCESO DENEGADO` de #133; #131/#134 esperan perfilado
+en el equipo del reporte. Q-046 (actualización y reinicio automáticos) y Q-047
+(motores y formatos) no cumplen las restricciones duras de la sección 21 y
+siguen pendientes del propietario. Al revisar la documentación visible para el
+issue #133 aparece una contradicción con el producto.
+
+**Reproducción.** Compilación real con `--compiler zipapp` y con
+`--engine flatcube` sobre un proyecto temporal: en ambos casos el único
+artefacto es `Acme.demo-uno.v1.0-26.12-08.08-Danenone.iflapp`. El manifiesto
+lleva el binario compilado, `iflapp_format.py`, `updater.py` y los marcadores
+`.container`; no incluye `dist/`, `__pycache__`, `.pyc`, `.spec` ni el `.py`
+fuente. La ayuda, en cambio, decía que el build generaba también un
+`.blindkpkg`.
+
+**Causa.** `help.topics.artifacts.body` se redactó para los contenedores nuevos
+de los motores (`.blindkpkg`/`.flatkpkg`), que existen en `container.py` pero
+que `BuildThread` todavía no usa: el empaquetado sigue en `pack_iflapp()`. El
+README ya describía el `.iflapp`, así que la ayuda era la única superficie
+desactualizada.
+
+**Cambio.** Se actualizan los 12 catálogos curados de
+`tools/translations_help.py` y los textos base `lang/es.json`/`lang/en.json`; el
+resto se regenera con `python -m tools.generate_lang_files` (dos líneas por
+archivo). La ayuda dice ahora que el `.iflapp` lleva el binario blindado dentro
+y que el `.run` es opcional. `--list-engines` añade una nota traducida que
+aclara que el build empaqueta `.iflapp` y que los contenedores
+`.blindkpkg`/`.flatkpkg` aún no se generan.
+
+**Pruebas.** `tests/test_help_page.py::test_artifacts_topic_describes_the_real_build_output`
+recorre los 14 catálogos: falla si aparece `.blindkpkg`/`.flatkpkg` o si falta
+`.iflapp`. `tests/test_cli_i18n.py::test_engine_report_explains_the_real_build_output`
+comprueba la nota del CLI. Ambas fallan con el texto anterior.
+
+**Cierre.** Suite completa: 2178 pasan, 1 omitida, 73 subtests; `pyflakes` y
+`py_compile` limpios. No se prepara release: Q-046/Q-047 siguen pendientes y no
+han pasado 7 días sin reportes. La observación de R-4c8d2f61, R-7a1e5c93 y
+R-2f9b6d47 termina el 2026-12-09.

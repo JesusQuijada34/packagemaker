@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-08 (ciclo 189).
-Último commit procesado: `326d9ae` (HEAD de `main` al iniciar el ciclo).
+Última revisión: 2026-12-08 (ciclo 190).
+Último commit procesado: `cdd9ab0` (HEAD de `main` al iniciar el ciclo).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
 irreversibles fuera de `main` que necesitan la respuesta del propietario. Los
@@ -57,6 +57,16 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 190 (2026-12-08).** Sin preguntas nuevas ni autoaprobaciones. La
+  corrección R-3b7e1c58 (contexto del issue #133) alinea la ayuda de los 14
+  catálogos y la nota de `--list-engines` con el artefacto real del build:
+  `.iflapp` con el binario blindado dentro y `.run` opcional. Es un bug de
+  documentación e i18n; los contenedores
+  `.blindkpkg`/`.flatkpkg` siguen siendo el formato declarado de los motores y
+  no se tocan. Q-046 (aplicación y reinicio automáticos, código remoto) y Q-047
+  (motores y formatos) siguen pendientes de la decisión del propietario y no se
+  autoaprueban.
 
 - **Ciclo 189 (2026-12-08).** Sin preguntas nuevas ni autoaprobaciones. La
   corrección R-5c8e2a91 (issue #133) hace que el backend PyInstaller convierta

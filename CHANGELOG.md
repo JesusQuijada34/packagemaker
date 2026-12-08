@@ -1,3 +1,43 @@
+## 2026-12-08 — La ayuda describe el paquete que el build genera de verdad (ciclo 190)
+
+Corrección **R-3b7e1c58** (documentación e i18n, contexto del issue **#133** de
+`JesusQuijada34`). No cambia el motor, el formato `.iflapp`, la API
+`pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+compilación.
+
+- **Síntoma.** La ayuda integrada decía, en los 14 catálogos, que «al compilar
+  se generan el paquete `.iflapp`, el binario blindado `.blindkpkg` y, si lo
+  pides, el instalador `.run`». El build no produce ningún `.blindkpkg`: genera
+  un `.iflapp` con el binario blindado dentro y, opcionalmente, el dropper
+  `.run`. El README ya lo describía bien, así que la ayuda contradecía al
+  producto y alimentaba la confusión del issue #133 entre el formato del motor
+  y el artefacto real.
+- **Causa.** El texto se redactó cuando los contenedores nuevos
+  (`.blindkpkg`/`.flatkpkg`) se daban por inminentes, pero `BuildThread` sigue
+  empaquetando con `pack_iflapp()`. Los descriptores de motor conservan su
+  `format_extension` propia; lo que faltaba era no presentarla como salida del
+  build.
+- **Solución.** Los 12 catálogos curados de `tools/translations_help.py` y los
+  textos base `lang/es.json`/`lang/en.json` describen ahora el `.iflapp` con el
+  binario dentro y el `.run` opcional. Se regeneraron los idiomas con
+  `python -m tools.generate_lang_files` (dos líneas por archivo). Además,
+  `--list-engines` termina con una nota traducida a los 14 idiomas que aclara
+  que el build actual empaqueta `.iflapp` y que los contenedores
+  `.blindkpkg`/`.flatkpkg` todavía no se generan.
+- **Pruebas.** `tests/test_help_page.py::test_artifacts_topic_describes_the_real_build_output`
+  recorre los 14 catálogos y falla si la ayuda promete `.blindkpkg`/`.flatkpkg`
+  o deja de nombrar `.iflapp`. `tests/test_cli_i18n.py::test_engine_report_explains_the_real_build_output`
+  comprueba la nota de `--list-engines`. Ambas fallan con el texto anterior.
+- **Archivos.** `tools/translations_help.py`, `tools/translations_cli.py`,
+  `lang/*.json` (14), `lib/cliHandler.py`, `tests/test_help_page.py`,
+  `tests/test_cli_i18n.py`, `CHANGELOG.md`, `CONFIRM.MD`, `bugs.md` y
+  `docs/archive/ciclos_mantenimiento.md`.
+- **Verificación.** Suite completa: **2178 pasan, 1 omitida, 73 subtests**;
+  `pyflakes` y `py_compile` limpios.
+- **Sigue abierto.** `.blindkpkg`/`.flatkpkg` como salida real siguen en Q-047,
+  pendiente de aprobación del propietario. La actualización automática con
+  reinicio (Q-046) tampoco se implementa sin su `[x] SÍ`.
+
 ## 2026-12-08 — El backend PyInstaller ya no escribe el icono en el proyecto (ciclo 189)
 
 Corrección **R-5c8e2a91** (issue **#133**, reporte de `JesusQuijada34`). Es un

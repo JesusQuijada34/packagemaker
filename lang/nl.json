@@ -1135,7 +1135,7 @@
       },
       "artifacts": {
         "title": "Wat een project bevat",
-        "body": "Elk project begint met details.xml (uitgever, toepassing, versie en auteur), version.res (versienummer), autorun en autorun.bat (starters), .storedetail (toestand van de editor), updater.py (bijwerken van het project), config/settings.json (uitvoeropties) en een .container-markering in elke submap. Bij het compileren komen het pakket .iflapp, het geharde binaire bestand .blindkpkg en, op verzoek, de installer .run."
+        "body": "Elk project begint met details.xml (uitgever, toepassing, versie en auteur), version.res (versienummer), autorun en autorun.bat (starters), .storedetail (toestand van de editor), updater.py (bijwerken van het project), config/settings.json (uitvoeropties) en een .container-markering in elke submap. Bij het compileren komt het pakket .iflapp met het geharde binaire bestand erin en, op verzoek, de installer .run."
       },
       "naming": {
         "title": "Canonieke namen en platformen",
@@ -1523,6 +1523,7 @@
     "reports_no_session": "[ERROR] Geen GitHub-sessie; de rapportenwachtrij blijft ongewijzigd.",
     "reports_empty": "[INFO] Geen openstaande rapporten.",
     "reports_result": "[OK] Verzonden rapporten: {sent}; mislukt: {failed}",
-    "help_flush_reports": "Retry pending reports from the queue without opening the UI"
+    "help_flush_reports": "Retry pending reports from the queue without opening the UI",
+    "engines_output_note": "Let op: de huidige build verpakt het resultaat als .iflapp; de containers .blindkpkg/.flatkpkg worden nog niet gemaakt."
   }
 }

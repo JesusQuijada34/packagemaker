@@ -1135,7 +1135,7 @@
       },
       "artifacts": {
         "title": "What a project contains",
-        "body": "Every project starts with details.xml (publisher, application, version and author), version.res (version number), autorun and autorun.bat (launchers), .storedetail (editor state), updater.py (project updater), config/settings.json (run options) and a .container marker in every subfolder. Building adds the .iflapp package, the hardened .blindkpkg binary and, if you ask for it, the .run installer."
+        "body": "Every project starts with details.xml (publisher, application, version and author), version.res (version number), autorun and autorun.bat (launchers), .storedetail (editor state), updater.py (project updater), config/settings.json (run options) and a .container marker in every subfolder. Building adds the .iflapp package with the hardened binary inside and, if you ask for it, the .run installer."
       },
       "naming": {
         "title": "Canonical names and platforms",
@@ -1523,6 +1523,7 @@
     "reports_no_session": "[ERROR] No GitHub session; the report queue is left untouched.",
     "reports_empty": "[INFO] No pending reports.",
     "reports_result": "[OK] Reports sent: {sent}; failed: {failed}",
-    "help_flush_reports": "Retry pending reports from the queue without opening the UI"
+    "help_flush_reports": "Retry pending reports from the queue without opening the UI",
+    "engines_output_note": "Note: the current build packages the result as .iflapp; the .blindkpkg/.flatkpkg containers are not produced yet."
   }
 }

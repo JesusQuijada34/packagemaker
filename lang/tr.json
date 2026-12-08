@@ -1135,7 +1135,7 @@
       },
       "artifacts": {
         "title": "Bir proje neler içerir",
-        "body": "Her proje details.xml (yayıncı, uygulama, sürüm ve yazar), version.res (sürüm numarası), autorun ve autorun.bat (başlatıcılar), .storedetail (düzenleyici durumu), updater.py (proje güncelleyici), config/settings.json (çalışma seçenekleri) ve her alt klasörde bir .container işaretiyle doğar. Derleme; .iflapp paketini, sağlamlaştırılmış .blindkpkg ikili dosyasını ve isterseniz .run kurucusunu ekler."
+        "body": "Her proje details.xml (yayıncı, uygulama, sürüm ve yazar), version.res (sürüm numarası), autorun ve autorun.bat (başlatıcılar), .storedetail (düzenleyici durumu), updater.py (proje güncelleyici), config/settings.json (çalışma seçenekleri) ve her alt klasörde bir .container işaretiyle doğar. Derleme; sağlamlaştırılmış ikili dosyayı içeren .iflapp paketini ve isterseniz .run kurucusunu ekler."
       },
       "naming": {
         "title": "Kurallı adlar ve platformlar",
@@ -1523,6 +1523,7 @@
     "reports_no_session": "[ERROR] GitHub oturumu yok; rapor kuyruğu olduğu gibi kalır.",
     "reports_empty": "[INFO] Bekleyen rapor yok.",
     "reports_result": "[OK] Gönderilen raporlar: {sent}; başarısız: {failed}",
-    "help_flush_reports": "Retry pending reports from the queue without opening the UI"
+    "help_flush_reports": "Retry pending reports from the queue without opening the UI",
+    "engines_output_note": "Not: Geçerli derleme sonucu .iflapp olarak paketler; .blindkpkg/.flatkpkg kapsayıcıları henüz üretilmiyor."
   }
 }

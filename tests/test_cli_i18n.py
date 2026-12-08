@@ -384,3 +384,19 @@ def test_compiler_and_engine_reports_translate_library_texts(cli_language, capsy
     assert "no instalado" not in out
     assert "nativo, embebido" not in out
     assert "Legacy / sin soporte" not in out
+
+
+def test_engine_report_explains_the_real_build_output(cli_language, capsys):
+    """El listado no debe hacer creer que compilar produce un ``.blindkpkg``.
+
+    ``describe_engines()`` informa el contenedor declarado por cada motor, pero
+    ``BuildThread`` sigue empaquetando con ``pack_iflapp()``. La nota final
+    aclara cuál es el artefacto real (issue #133).
+    """
+    from lib.cliHandler import EngineReportHelper
+
+    cli_language("en")
+    EngineReportHelper.report()
+    out = capsys.readouterr().out
+    assert ".iflapp" in out
+    assert "not produced yet" in out

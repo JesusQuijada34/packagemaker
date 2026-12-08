@@ -146,6 +146,26 @@ def test_reference_topics_explain_artifacts_and_commands(page):
     page.search_input.clear()
 
 
+def test_artifacts_topic_describes_the_real_build_output():
+    """La ayuda anuncia el artefacto que el build produce de verdad.
+
+    ``BuildThread`` empaqueta siempre un ``.iflapp`` con el binario blindado
+    dentro. ``.blindkpkg``/``.flatkpkg`` son el contenedor declarado por los
+    motores y siguen pendientes (Q-047); la ayuda no debe prometerlos como
+    salida del build, igual que ya hace el README (issue #133).
+    """
+    catalogs = {
+        path.stem: _flat(json.loads(path.read_text(encoding="utf-8")))
+        for path in sorted((ROOT / "lang").glob("*.json"))
+    }
+    problems = {}
+    for name, flat in catalogs.items():
+        body = flat.get("help.topics.artifacts.body", "")
+        if ".iflapp" not in body or ".blindkpkg" in body or ".flatkpkg" in body:
+            problems[name] = body
+    assert not problems, problems
+
+
 def test_index_lists_every_topic_and_jumps(page):
     from lib.help_page import TOPIC_IDS
 

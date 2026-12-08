@@ -965,6 +965,10 @@ class EngineReportHelper:
                 f"{tr('cli.label_format')}{row['format']}"
             )
             print(f"      {tr(row['notes'])}")
+        # Los descriptores declaran el contenedor del motor, pero el build
+        # todavía empaqueta con ``pack_iflapp()``: sin esta nota el listado
+        # hacía creer que compilar produce un ``.blindkpkg`` (issue #133).
+        print(tr("cli.engines_output_note"))
         return True
 
 

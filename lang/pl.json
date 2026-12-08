@@ -1135,7 +1135,7 @@
       },
       "artifacts": {
         "title": "Co zawiera projekt",
-        "body": "Każdy projekt powstaje z details.xml (wydawca, aplikacja, wersja i autor), version.res (numer wersji), autorun i autorun.bat (programy startowe), .storedetail (stan edytora), updater.py (aktualizator projektu), config/settings.json (opcje uruchomienia) i znacznikiem .container w każdym podfolderze. Kompilacja dodaje pakiet .iflapp, utwardzony plik binarny .blindkpkg i, na żądanie, instalator .run."
+        "body": "Każdy projekt powstaje z details.xml (wydawca, aplikacja, wersja i autor), version.res (numer wersji), autorun i autorun.bat (programy startowe), .storedetail (stan edytora), updater.py (aktualizator projektu), config/settings.json (opcje uruchomienia) i znacznikiem .container w każdym podfolderze. Kompilacja dodaje pakiet .iflapp z utwardzonym plikiem binarnym w środku i, na żądanie, instalator .run."
       },
       "naming": {
         "title": "Nazwy kanoniczne i platformy",
@@ -1523,6 +1523,7 @@
     "reports_no_session": "[ERROR] Brak sesji GitHub; kolejka raportów pozostaje nietknięta.",
     "reports_empty": "[INFO] Brak oczekujących raportów.",
     "reports_result": "[OK] Wysłane raporty: {sent}; nieudane: {failed}",
-    "help_flush_reports": "Retry pending reports from the queue without opening the UI"
+    "help_flush_reports": "Retry pending reports from the queue without opening the UI",
+    "engines_output_note": "Uwaga: bieżąca kompilacja tworzy pakiet .iflapp; kontenery .blindkpkg/.flatkpkg nie są jeszcze generowane."
   }
 }

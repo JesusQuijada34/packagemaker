@@ -1135,7 +1135,7 @@
       },
       "artifacts": {
         "title": "Ce que contient un projet",
-        "body": "Chaque projet démarre avec details.xml (éditeur, application, version et auteur), version.res (numéro de version), autorun et autorun.bat (lanceurs), .storedetail (état de l'éditeur), updater.py (mise à jour du projet), config/settings.json (options d'exécution) et un marqueur .container dans chaque sous-dossier. La compilation ajoute le paquet .iflapp, le binaire blindé .blindkpkg et, si vous le demandez, l'installeur .run."
+        "body": "Chaque projet démarre avec details.xml (éditeur, application, version et auteur), version.res (numéro de version), autorun et autorun.bat (lanceurs), .storedetail (état de l'éditeur), updater.py (mise à jour du projet), config/settings.json (options d'exécution) et un marqueur .container dans chaque sous-dossier. La compilation ajoute le paquet .iflapp, avec le binaire blindé à l'intérieur, et, si vous le demandez, l'installeur .run."
       },
       "naming": {
         "title": "Noms canoniques et plateformes",
@@ -1523,6 +1523,7 @@
     "reports_no_session": "[ERROR] Aucune session GitHub ; la file de rapports reste intacte.",
     "reports_empty": "[INFO] Aucun rapport en attente.",
     "reports_result": "[OK] Rapports envoyés : {sent} ; échoués : {failed}",
-    "help_flush_reports": "Retry pending reports from the queue without opening the UI"
+    "help_flush_reports": "Retry pending reports from the queue without opening the UI",
+    "engines_output_note": "Remarque : la compilation actuelle produit un paquet .iflapp ; les conteneurs .blindkpkg/.flatkpkg ne sont pas encore générés."
   }
 }

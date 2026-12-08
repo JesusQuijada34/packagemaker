@@ -1135,7 +1135,7 @@
       },
       "artifacts": {
         "title": "プロジェクトの中身",
-        "body": "プロジェクトには details.xml（発行元、アプリ名、バージョン、作者）、version.res（バージョン番号）、autorun と autorun.bat（起動用）、.storedetail（エディターの状態）、updater.py（プロジェクトの更新）、config/settings.json（実行オプション）があり、各サブフォルダーに .container の目印が付きます。ビルドすると .iflapp パッケージ、保護された .blindkpkg バイナリ、希望すれば .run インストーラーが加わります。"
+        "body": "プロジェクトには details.xml（発行元、アプリ名、バージョン、作者）、version.res（バージョン番号）、autorun と autorun.bat（起動用）、.storedetail（エディターの状態）、updater.py（プロジェクトの更新）、config/settings.json（実行オプション）があり、各サブフォルダーに .container の目印が付きます。ビルドすると、保護されたバイナリを内包した .iflapp パッケージと、希望すれば .run インストーラーが加わります。"
       },
       "naming": {
         "title": "正式な名前とプラットフォーム",
@@ -1523,6 +1523,7 @@
     "reports_no_session": "[ERROR] GitHub セッションがありません。レポートキューはそのまま残ります。",
     "reports_empty": "[INFO] 保留中のレポートはありません。",
     "reports_result": "[OK] 送信したレポート: {sent}; 失敗: {failed}",
-    "help_flush_reports": "Retry pending reports from the queue without opening the UI"
+    "help_flush_reports": "Retry pending reports from the queue without opening the UI",
+    "engines_output_note": "注: 現在のビルドは結果を .iflapp としてパッケージします。.blindkpkg/.flatkpkg コンテナーはまだ生成されません。"
   }
 }

@@ -1135,7 +1135,7 @@
       },
       "artifacts": {
         "title": "프로젝트에 들어 있는 것",
-        "body": "프로젝트에는 details.xml(게시자, 앱 이름, 버전, 작성자), version.res(버전 번호), autorun과 autorun.bat(실행 파일), .storedetail(편집기 상태), updater.py(프로젝트 업데이터), config/settings.json(실행 옵션)이 있고 각 하위 폴더에 .container 표시가 있습니다. 빌드하면 .iflapp 패키지, 보호된 .blindkpkg 바이너리, 원하면 .run 설치 파일이 추가됩니다."
+        "body": "프로젝트에는 details.xml(게시자, 앱 이름, 버전, 작성자), version.res(버전 번호), autorun과 autorun.bat(실행 파일), .storedetail(편집기 상태), updater.py(프로젝트 업데이터), config/settings.json(실행 옵션)이 있고 각 하위 폴더에 .container 표시가 있습니다. 빌드하면 보호된 바이너리가 포함된 .iflapp 패키지와 원하면 .run 설치 파일이 추가됩니다."
       },
       "naming": {
         "title": "정식 이름과 플랫폼",
@@ -1523,6 +1523,7 @@
     "reports_no_session": "[ERROR] GitHub 세션이 없습니다. 보고서 대기열은 그대로 유지됩니다.",
     "reports_empty": "[INFO] 대기 중인 보고서가 없습니다.",
     "reports_result": "[OK] 보낸 보고서: {sent}; 실패: {failed}",
-    "help_flush_reports": "Retry pending reports from the queue without opening the UI"
+    "help_flush_reports": "Retry pending reports from the queue without opening the UI",
+    "engines_output_note": "참고: 현재 빌드는 결과를 .iflapp으로 패키징합니다. .blindkpkg/.flatkpkg 컨테이너는 아직 생성되지 않습니다."
   }
 }
