@@ -1,6 +1,6 @@
 # Cola de trabajo — PackageMaker
 
-Última revisión: 2026-12-08 (ciclo 192).
+Última revisión: 2026-12-08 (ciclo 193).
 
 La fuente de verdad es GitHub Issues; este archivo mantiene sólo el índice de
 lo pendiente. El historial de lo cerrado vive en `CHANGELOG.md`, en
@@ -29,7 +29,7 @@ observación posterior se sigue en `docs/bugs_en_observacion.md` y en el issue.
 |----|-------|--------|
 | Q-007 | #93 | Aprobado; pendiente de implementación. |
 | Q-008 | #94 | Aprobado; pendiente de implementación. |
-| Q-011 | #95 | Aprobado; pendiente de implementación. |
+| Q-011 | #95 | Parcial: el arrastre manual de la titlebar ya aplica el snap (maximizar arriba, media pantalla a los lados) en `main` (ciclo 193, R-4e9a1c73); falta validar el gesto nativo en Windows. |
 | Q-013 | #96 | Aprobado; pendiente de implementación. |
 | Q-014 | #97 | Aprobado; pendiente de implementación. |
 | Q-023 | #98 | Aprobado; pendiente de implementación. |

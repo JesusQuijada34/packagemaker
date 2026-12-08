@@ -85,6 +85,79 @@ class SnapTests(unittest.TestCase):
         self.assertIsNone(snap_geometry(QPoint(900, 400), self.available, 10))
 
 
+@unittest.skipUnless(QT_AVAILABLE, "Qt no disponible en este entorno")
+class ManualDragSnapTests(unittest.TestCase):
+    """El arrastre manual aplica el snap; un clic suelto no lo aplica."""
+
+    class _SnapWindow:
+        def __init__(self):
+            self.geometry_calls = []
+            self.maximize_calls = 0
+            self._pm_maximized = False
+
+        def screen(self):
+            return None
+
+        def isMaximized(self):
+            return False
+
+        def windowHandle(self):
+            return None
+
+        def setGeometry(self, geo):
+            self.geometry_calls.append(QRect(geo))
+
+        def toggle_frameless_maximize(self):
+            self.maximize_calls += 1
+
+    def setUp(self):
+        self.available = QRect(0, 0, 1920, 1080)
+        self.window = self._SnapWindow()
+        self.bridge = WindowManagerBridge(self.window, None)
+
+    def test_left_edge_snaps_to_left_half(self):
+        applied = self.bridge._apply_snap(QPoint(2, 400), available=self.available)
+        self.assertEqual(applied, QRect(0, 0, 960, 1080))
+        self.assertEqual(self.window.geometry_calls, [QRect(0, 0, 960, 1080)])
+        self.assertEqual(self.window.maximize_calls, 0)
+
+    def test_right_edge_snaps_to_right_half(self):
+        applied = self.bridge._apply_snap(QPoint(1918, 400), available=self.available)
+        self.assertEqual(applied, QRect(960, 0, 960, 1080))
+        self.assertEqual(self.window.geometry_calls, [QRect(960, 0, 960, 1080)])
+
+    def test_top_edge_maximizes(self):
+        applied = self.bridge._apply_snap(QPoint(500, 2), available=self.available)
+        self.assertEqual(applied, QRect(self.available))
+        self.assertEqual(self.window.maximize_calls, 1)
+        self.assertEqual(self.window.geometry_calls, [])
+
+    def test_center_does_nothing(self):
+        self.assertIsNone(
+            self.bridge._apply_snap(QPoint(900, 400), available=self.available)
+        )
+        self.assertEqual(self.window.geometry_calls, [])
+        self.assertEqual(self.window.maximize_calls, 0)
+
+    def test_release_without_movement_does_not_snap(self):
+        self.bridge._manual_drag_origin = QPoint(500, 2)
+        self.assertIsNone(
+            self.bridge._finish_manual_drag(
+                QPoint(501, 3), available=self.available
+            )
+        )
+        self.assertEqual(self.window.geometry_calls, [])
+        self.assertEqual(self.window.maximize_calls, 0)
+
+    def test_release_after_movement_snaps_and_clears_origin(self):
+        self.bridge._manual_drag_origin = QPoint(900, 400)
+        applied = self.bridge._finish_manual_drag(
+            QPoint(2, 400), available=self.available
+        )
+        self.assertEqual(applied, QRect(0, 0, 960, 1080))
+        self.assertIsNone(self.bridge._manual_drag_origin)
+
+
 class BridgeToggleTests(unittest.TestCase):
     class _FakeWindow:
         def __init__(self):

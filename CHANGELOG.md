@@ -1,3 +1,35 @@
+## 2026-12-08 — El arrastre manual de la titlebar ajusta la ventana a los bordes (ciclo 193)
+
+Mejora **R-4e9a1c73**, parte del cambio de motor aprobado **Q-011** (issue
+**#95**, etiqueta `approved`). No cambia el formato `.iflapp`, la API
+`pack_iflapp()`/`verify_iflapp()` ni la ley de nombres.
+
+- **Síntoma.** `snap_geometry()` calculaba la geometría de Aero Snap (maximizar
+  al soltar en el borde superior, media pantalla en los laterales) y tenía
+  pruebas unitarias, pero **ningún código la llamaba**: el arrastre manual de la
+  titlebar nunca ajustaba la ventana.
+- **Causa.** `WindowManagerBridge` sólo envolvía `mousePressEvent` y
+  `mouseDoubleClickEvent`; el final del arrastre manual no pasaba por el puente,
+  así que la geometría de snap calculada se descartaba.
+- **Solución.** `_wire_titlebar()` envuelve también `mouseReleaseEvent`. Si el
+  arrastre fue manual (`startSystemMove` no disponible), `_finish_manual_drag()`
+  aplica `snap_geometry()` con el área útil de la pantalla: arriba maximiza y
+  los laterales ajustan a media pantalla. Un clic suelto sin movimiento no
+  dispara el snap (`DRAG_START_DISTANCE`); el gesto nativo sigue delegando en el
+  gestor de ventanas.
+- **Pruebas.** `tests/test_window_manager_bridge.py::ManualDragSnapTests`
+  (6 casos): media pantalla izquierda y derecha, maximizar arriba, centro sin
+  efecto, clic sin movimiento sin snap y soltar tras mover aplica el snap.
+- **Archivos.** `lib/window_manager_bridge.py`,
+  `tests/test_window_manager_bridge.py`, `CHANGELOG.md`, `CONFIRM.MD`,
+  `bugs.md` y `docs/archive/ciclos_mantenimiento.md`.
+- **Verificación.** Suite completa: **2194 pasan, 1 omitida, 73 subtests**;
+  `pyflakes` y `py_compile` limpios. Build de release comprobado en ambos
+  motores sobre un proyecto temporal: BlindCube (Nuitka) y FlatCube
+  (PyInstaller) producen un `.iflapp` válido, verificado en sandbox, sin
+  `dist/`, `build/`, `*.pyc` ni `*_pmboot.py` en el proyecto fuente.
+
+
 ## 2026-12-08 — La bandeja de notificaciones respeta la barra de tareas (ciclo 192)
 
 Corrección **R-7a4c9e21** (issue **#136** de `JesusQuijada34`). Es un bug de la

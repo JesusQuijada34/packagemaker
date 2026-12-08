@@ -130,6 +130,7 @@ class WindowManagerBridge(QObject):
         self._hover_edges = None
         self._pending_drag: Optional[QPoint] = None
         self._pending_maximize = None
+        self._manual_drag_origin: Optional[QPoint] = None
         self._enabled = PYQT6_AVAILABLE
 
     def _position_over_titlebar(self, pos: QPoint) -> bool:
@@ -173,6 +174,7 @@ class WindowManagerBridge(QObject):
     def _wire_titlebar(self) -> None:
         titlebar = self.titlebar
         original_press = getattr(titlebar, "mousePressEvent", None)
+        original_release = getattr(titlebar, "mouseReleaseEvent", None)
 
         def on_press(event):
             if event.button() == Qt.MouseButton.LeftButton:
@@ -202,8 +204,22 @@ class WindowManagerBridge(QObject):
                     return
                 self.schedule_maximize()
 
+        def on_release(event):
+            # Sólo el arrastre manual (``startSystemMove`` no disponible) puede
+            # terminar aquí; el gesto nativo lo resuelve el propio WM. Se lee el
+            # estado antes de que el manejador original lo reinicie.
+            was_manual_drag = bool(getattr(titlebar, "_drag_active", False))
+            if callable(original_release):
+                original_release(event)
+            if (
+                event.button() == Qt.MouseButton.LeftButton
+                and was_manual_drag
+            ):
+                self._finish_manual_drag(event.globalPosition().toPoint())
+
         titlebar.mousePressEvent = on_press
         titlebar.mouseDoubleClickEvent = on_double
+        titlebar.mouseReleaseEvent = on_release
 
     def schedule_maximize(self) -> None:
         """Maximiza por doble clic tras la ventana de confirmación de Q-038 B."""
@@ -284,6 +300,7 @@ class WindowManagerBridge(QObject):
     def _begin_drag(self, anchor: QPoint) -> None:
         """Restaura si hace falta e inicia el arrastre de la ventana."""
         self._pending_drag = None
+        self._manual_drag_origin = None
         self.restore_for_drag(anchor)
         if not self.start_system_move():
             self._begin_manual_drag(anchor)
@@ -305,8 +322,72 @@ class WindowManagerBridge(QObject):
         try:
             titlebar._drag_active = True
             titlebar._drag_offset = global_pos - self.window.frameGeometry().topLeft()
+            self._manual_drag_origin = QPoint(global_pos)
         except (RuntimeError, AttributeError):
             pass
+
+    def _available_geometry(self):
+        """Área útil de la pantalla de la ventana, o ``None`` si no hay pantalla."""
+        screen = None
+        try:
+            screen = self.window.screen()
+        except (AttributeError, RuntimeError):
+            screen = None
+        if screen is None:
+            try:
+                from PyQt6.QtWidgets import QApplication
+
+                screen = QApplication.primaryScreen()
+            except (ImportError, RuntimeError):
+                screen = None
+        if screen is None:
+            return None
+        try:
+            return screen.availableGeometry()
+        except (AttributeError, RuntimeError):
+            return None
+
+    def _apply_snap(self, global_pos: QPoint, available=None):
+        """Ajusta la ventana al borde soltado (Aero Snap) y devuelve la geometría.
+
+        Sólo aplica en el arrastre manual: con ``startSystemMove`` el gestor de
+        ventanas nativo ya resuelve el snap. ``available`` permite inyectar el
+        área útil en las pruebas sin depender de la pantalla real.
+        """
+        if not PYQT6_AVAILABLE:
+            return None
+        if available is None:
+            available = self._available_geometry()
+        if available is None:
+            return None
+        geo = snap_geometry(global_pos, available, TITLEBAR_GRAB_HEIGHT)
+        if geo is None:
+            return None
+        if geo == QRect(available):
+            if not self.is_maximized():
+                self.toggle_maximize()
+            return geo
+        if hasattr(self.window, "_pm_maximized"):
+            self.window._pm_maximized = False
+        try:
+            self.window.setGeometry(geo)
+        except (AttributeError, RuntimeError):
+            return None
+        return geo
+
+    def _finish_manual_drag(self, global_pos: QPoint, available=None):
+        """Cierra un arrastre manual y aplica el snap sólo si hubo movimiento.
+
+        Un clic suelto sobre la titlebar (sin arrastre) no debe maximizar ni
+        ajustar la ventana aunque el puntero esté cerca de un borde.
+        """
+        origin = self._manual_drag_origin
+        self._manual_drag_origin = None
+        if origin is None:
+            return None
+        if (global_pos - origin).manhattanLength() < DRAG_START_DISTANCE:
+            return None
+        return self._apply_snap(global_pos, available=available)
 
     def start_system_move(self) -> bool:
         handle = self.window.windowHandle()

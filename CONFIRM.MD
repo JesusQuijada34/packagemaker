@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-08 (ciclo 192).
-Último commit procesado: `61848da` (HEAD de `main` al iniciar el ciclo).
+Última revisión: 2026-12-08 (ciclo 193).
+Último commit procesado: `99465df` (HEAD de `main` al iniciar el ciclo).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
 irreversibles fuera de `main` que necesitan la respuesta del propietario. Los
@@ -57,6 +57,17 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 193 (2026-12-08).** Sin preguntas nuevas. Se implementa una parte de
+  **Q-011** (issue #95, ya aprobado con etiqueta `approved`): el arrastre manual
+  de la titlebar aplica por fin `snap_geometry()` —maximizar al soltar arriba y
+  media pantalla en los laterales—, que estaba calculado y probado pero no
+  cableado (R-4e9a1c73). Es comportamiento de ventana ya aprobado, no un cambio
+  nuevo de motor: no toca el formato `.iflapp`, la API
+  `pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+  compilación. Q-046 (aplicación y reinicio automáticos, código remoto) y Q-047
+  (motores y formatos) siguen pendientes de la decisión del propietario y no se
+  autoaprueban.
 
 - **Ciclo 192 (2026-12-08).** Sin preguntas nuevas ni autoaprobaciones. La
   corrección R-7a4c9e21 (issue #136) hace que la bandeja de notificaciones se

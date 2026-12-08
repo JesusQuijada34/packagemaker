@@ -1,3 +1,41 @@
+## Ciclo 193 — El arrastre manual ajusta la ventana a los bordes (Q-011, issue #95)
+
+**Origen.** No había reportes nuevos: los bugs abiertos (#86, #87, #88, #133)
+siguen bloqueados o parciales a la espera de evidencia del equipo del reporte, y
+las mejoras de arranque (#131, #134) esperan el perfilado en ese mismo equipo.
+Se revisaron issues, `CONFIRM.MD`, `bugs.md` y el remoto (sin commits nuevos).
+
+**Hallazgo.** `snap_geometry()` calculaba la geometría de Aero Snap y tenía
+pruebas unitarias, pero **ningún código la llamaba**: era código muerto. El
+arrastre manual de la titlebar (cuando `startSystemMove()` no está disponible)
+terminaba sin ajustar la ventana, así que la parte de Q-011 que pide maximizar
+al soltar arriba y media pantalla a los lados no se cumplía en ese camino.
+
+**Cambio.** `WindowManagerBridge._wire_titlebar()` envuelve también
+`mouseReleaseEvent`; si el gesto fue un arrastre manual, `_finish_manual_drag()`
+aplica `snap_geometry()` con el área útil de la pantalla. El snap se descarta
+cuando el puntero no se movió (`DRAG_START_DISTANCE`), para que un clic suelto
+sobre la titlebar no maximice la ventana. El gesto nativo sigue delegando en el
+gestor de ventanas.
+
+**Pruebas.** `tests/test_window_manager_bridge.py::ManualDragSnapTests` (6
+casos): media pantalla izquierda y derecha, maximizar arriba, centro sin efecto,
+clic sin movimiento sin snap y soltar tras mover aplica el snap. Las pruebas
+existentes de arrastre maximizado y de doble clic siguen pasando.
+
+**Release.** Se comprobó la reproducibilidad del build en ambos motores sobre
+un proyecto temporal `Influent.demo-check.v1.0-26.12-14.14-Danenone`:
+BlindCube (Nuitka, requiere `patchelf` en Linux) y FlatCube (PyInstaller)
+generan un `.iflapp` válido, verificado en sandbox `local`, con el icono en la
+cabecera y sin `dist/`, `build/`, `*.pyc` ni `*_pmboot.py` en el proyecto
+fuente. No se prepara release: Q-046/Q-047 siguen pendientes y no han pasado 7
+días sin reportes.
+
+**Cierre.** Suite completa: 2194 pasan, 1 omitida, 73 subtests; `pyflakes` y
+`py_compile` limpios. La observación de R-4c8d2f61, R-7a1e5c93 y R-2f9b6d47
+termina el 2026-12-09.
+
+
 ## Ciclo 192 — La bandeja de notificaciones respeta la barra de tareas (issue #136)
 
 **Origen.** R-7a4c9e21 (issue #136 de `JesusQuijada34`): el reporte de
