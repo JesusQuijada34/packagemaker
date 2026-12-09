@@ -1,3 +1,40 @@
+## 2026-12-09 — Los patrones de carpeta del `.gitignore` ya no excluyen archivos homónimos (R-8d5b2e47, ciclo 200)
+
+Corrección **R-8d5b2e47** (issue **#133**, `JesusQuijada34`, reporte del
+2026-12-06). Otra parte reproducible del empaquetado del reporte: no cambia el
+formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de nombres
+ni el método de compilación.
+
+- **Síntoma.** Con `logs/` en el `.gitignore`, el paquete excluía también un
+  **archivo** llamado `logs` (por ejemplo `sub/logs`), que git conserva. El
+  usuario perdía un archivo que no había pedido excluir.
+- **Causa.** `_read_gitignore_lines()` quitaba el `/` final antes de guardar el
+  patrón, así que `logs/` se convertía en `logs` y `_matches_gitignore()` lo
+  comparaba con el nombre de cualquier entrada, fuera carpeta o archivo. En git
+  el `/` final significa «sólo directorios».
+- **Solución.** El `/` final se conserva y `_excluded_in_scopes()` marca el
+  patrón como «sólo directorios»; `_copy_package_files()` pasa `is_dir` desde
+  el disco (en `ignore_func` y en el recorrido de la raíz), de modo que el
+  patrón sólo se aplica a carpetas. Si se desconoce el tipo (`is_dir=None`, por
+  ejemplo en una llamada directa del CLI) el patrón se aplica como antes.
+- **Pruebas.** `tests/test_package_gitignore_paths.py` (13 casos; 2 nuevos):
+  un `logs/` excluye la carpeta y sus trazas pero conserva `sub/logs`, y la
+  consulta directa distingue `is_dir=True` de `is_dir=False`. Los dos nuevos
+  fallan con el código anterior. La semántica se contrastó con
+  `git check-ignore`.
+- **Archivos.** `lib/blindcubeEngine/BuildThread.py`,
+  `tests/test_package_gitignore_paths.py`, `CHANGELOG.md`, `bugs.md`,
+  `CONFIRM.MD`, `docs/bugs_en_observacion.md` y
+  `docs/archive/ciclos_mantenimiento.md`.
+- **Verificación.** Suite completa: **2246 pasan, 1 omitida, 73 subtests**
+  (2244 antes, +2 nuevas); `pyflakes` y `py_compile` limpios. Build real con
+  `--compiler zipapp` sobre un proyecto de plantilla: el manifiesto del
+  `.iflapp` incluye `sub/logs` y no incluye `logs/trace.txt`; el contenedor
+  verifica con `valid: True`.
+- **Observación.** En `docs/bugs_en_observacion.md` hasta el 2026-12-12 para
+  confirmar en un proyecto real de Windows que un patrón de carpeta no se lleva
+  por delante archivos homónimos.
+
 ## 2026-12-09 — Los comodines del `.gitignore` no cruzan carpetas (R-6f4a9c12, ciclo 199)
 
 Corrección **R-6f4a9c12** (issue **#133**, `JesusQuijada34`, reporte del

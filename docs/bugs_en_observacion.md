@@ -1,12 +1,20 @@
 # Bugs en observación
 
-Última revisión: 2026-12-09 (ciclo 199).
+Última revisión: 2026-12-09 (ciclo 200).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+- **R-8d5b2e47** (issue #133, `JesusQuijada34`, 2026-12-09, media). Un patrón
+  de carpeta del `.gitignore` como `logs/` excluía también un **archivo** con
+  ese nombre (`sub/logs`), que git conserva, porque el `/` final se descartaba
+  antes de comparar. Ahora el `/` final se conserva y el patrón sólo se aplica
+  a directorios. Corregido y probado en `main`; en observación hasta el
+  2026-12-12 para confirmar en un proyecto real de Windows que no se pierde
+  ningún archivo homónimo de una carpeta ignorada.
 
 - **R-6f4a9c12** (issue #133, `JesusQuijada34`, 2026-12-09, media). El
   empaquetador comparaba los comodines del `.gitignore` con la ruta completa,

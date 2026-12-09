@@ -695,8 +695,9 @@ class FlangCompiler:
     def _read_gitignore_lines(self, path: Path) -> List[str]:
         """Lee los patrones de un ``.gitignore`` concreto, sin los por defecto.
 
-        El ``/`` final sólo marca «es un directorio»; el inicial ancla el patrón
-        a su carpeta y se conserva para que ``_matches_gitignore`` lo distinga.
+        El ``/`` final se conserva porque en git marca «sólo directorios»: un
+        ``logs/`` excluye la carpeta pero no un archivo llamado ``logs``. El
+        ``/`` inicial ancla el patrón a su carpeta.
         """
         try:
             text = path.read_text(encoding="utf-8")
@@ -707,9 +708,7 @@ class FlangCompiler:
         for line in text.splitlines():
             line = line.strip()
             if line and not line.startswith("#"):
-                p = line[:-1] if line.endswith("/") else line
-                if p:
-                    patterns.append(p)
+                patterns.append(line)
         return patterns
 
     def _load_gitignore_patterns(self) -> List[str]:
@@ -782,6 +781,7 @@ class FlangCompiler:
         name: str,
         relative: Path,
         scopes: "Sequence[tuple[Path, List[str]]]",
+        is_dir: Optional[bool] = None,
     ) -> bool:
         """¿Excluye alguno de los ``.gitignore`` aplicables a esta ruta?
 
@@ -789,6 +789,11 @@ class FlangCompiler:
         relativa a *su* carpeta. Los ámbitos se evalúan de la raíz hacia dentro
         y manda la última coincidencia, así que un ``.gitignore`` anidado puede
         excluir o volver a incluir lo que decidió el de la raíz, como en git.
+
+        ``is_dir`` distingue los patrones con ``/`` final: en git ``logs/``
+        excluye la carpeta pero no un archivo llamado ``logs``. Si se desconoce
+        (``None``) el patrón se aplica, que es lo que espera el CLI al juzgar
+        una ruta sin mirar el disco.
         """
         excluded = False
         for base, patterns in scopes:
@@ -800,16 +805,23 @@ class FlangCompiler:
                 text = str(p)
                 negated = text.startswith("!")
                 pattern = (text[1:] if negated else text).replace("\\", "/")
+                directory_only = pattern.endswith("/")
                 anchored = pattern.startswith("/")
                 pattern = pattern.strip("/")
                 if not pattern:
+                    continue
+                if directory_only and is_dir is False:
                     continue
                 if self._matches_gitignore(name, path, pattern, anchored):
                     excluded = not negated
         return excluded
 
     def _should_exclude(
-        self, name: str, patterns: List[str], relative: Optional[str] = None
+        self,
+        name: str,
+        patterns: List[str],
+        relative: Optional[str] = None,
+        is_dir: Optional[bool] = None,
     ) -> bool:
         """Verifica si un archivo o directorio debe ser excluido.
 
@@ -829,7 +841,7 @@ class FlangCompiler:
             str(relative if relative is not None else name).replace("\\", "/")
         )
         return self._excluded_in_scopes(
-            name, relative_path, [(Path(), patterns)]
+            name, relative_path, [(Path(), patterns)], is_dir=is_dir
         )
 
     def _ignore_scopes_for(
@@ -867,13 +879,23 @@ class FlangCompiler:
             return [
                 c
                 for c in contents
-                if self._excluded_in_scopes(c, relative_dir / c, scopes)
+                if self._excluded_in_scopes(
+                    c,
+                    relative_dir / c,
+                    scopes,
+                    is_dir=os.path.isdir(os.path.join(directory, c)),
+                )
             ]
 
         for item in self.repo_path.iterdir():
-            if self._should_exclude(item.name, exclude_patterns, relative=item.name):
+            if self._should_exclude(
+                item.name,
+                exclude_patterns,
+                relative=item.name,
+                is_dir=item.is_dir(),
+            ):
                 continue
-                
+
             dest = package_path / item.name
             if item.is_dir():
                 if dest.exists() and not remove_tree(dest):

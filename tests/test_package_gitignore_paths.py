@@ -233,3 +233,30 @@ def test_gitignore_double_star_matches_zero_or_more_folders(tmp_path):
     assert not (package / "foo" / "b.txt").exists()
     assert not (package / "foo" / "deep" / "b.txt").exists()
     assert (package / "foo" / "deep" / "keep.txt").read_text(encoding="utf-8") == "keep"
+
+
+def test_directory_only_pattern_keeps_a_file_with_that_name(tmp_path):
+    """``logs/`` excluye la carpeta pero no un archivo llamado ``logs`` (issue #133)."""
+    project = tmp_path / "project"
+    project.mkdir()
+    (project / "logs").mkdir()
+    (project / "logs" / "a.txt").write_text("traza", encoding="utf-8")
+    (project / "sub").mkdir()
+    (project / "sub" / "logs").write_text("archivo", encoding="utf-8")
+    (project / ".gitignore").write_text("logs/\n", encoding="utf-8")
+
+    package = _package(project, tmp_path)
+
+    assert not (package / "logs").exists()
+    assert (package / "sub" / "logs").read_text(encoding="utf-8") == "archivo"
+
+
+def test_should_exclude_respects_directory_only_patterns(tmp_path):
+    project = tmp_path / "project"
+    project.mkdir()
+    (project / ".gitignore").write_text("logs/\n", encoding="utf-8")
+    compiler = _compiler(project, tmp_path / "out")
+    patterns = compiler._load_gitignore_patterns()
+
+    assert compiler._should_exclude("logs", patterns, relative="logs", is_dir=True) is True
+    assert compiler._should_exclude("logs", patterns, relative="sub/logs", is_dir=False) is False

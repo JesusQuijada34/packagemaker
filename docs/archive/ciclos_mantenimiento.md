@@ -1,3 +1,40 @@
+## Ciclo 200 — Los patrones de carpeta del `.gitignore` no excluyen archivos homónimos (R-8d5b2e47, issue #133)
+
+**Origen.** Sin reportes nuevos ni comentarios humanos desde el ciclo 199. #86,
+#87, #88 y el `WIN32: ACCESO DENEGADO` de #133 siguen bloqueados a la espera de
+evidencia del equipo del reporte; #131/#134 esperan el perfilado en ese equipo.
+Q-046/Q-047 siguen pendientes de la decisión del propietario. Al comparar la
+selección de archivos con `git check-ignore` apareció otra desviación
+reproducible: los patrones con `/` final.
+
+**Reproducción.** Repositorio temporal con `.gitignore` que contiene `logs/` y
+un archivo `sub/logs`. `git check-ignore sub/logs` no lo ignora (el patrón es
+sólo de directorios), pero `_should_exclude()` devolvía `True` y el archivo no
+llegaba al paquete.
+
+**Causa.** `_read_gitignore_lines()` quitaba el `/` final antes de guardar el
+patrón, así que `logs/` se convertía en `logs` y se comparaba contra el nombre
+de cualquier entrada. `_excluded_in_scopes()` no sabía si la entrada era una
+carpeta o un archivo.
+
+**Cambio.** El `/` final se conserva; `_excluded_in_scopes()` marca el patrón
+como «sólo directorios» y recibe `is_dir`; `_copy_package_files()` lo calcula
+con `os.path.isdir` en `ignore_func` y con `item.is_dir()` en la raíz. Si el
+tipo se desconoce (`is_dir=None`, llamadas directas del CLI) el patrón se
+aplica como antes para no romper la API interna.
+
+**Pruebas.** `tests/test_package_gitignore_paths.py` pasa de 11 a 13 casos:
+`logs/` excluye la carpeta y sus trazas pero conserva `sub/logs`, y la consulta
+directa distingue `is_dir=True` de `is_dir=False`. Los dos nuevos fallan con el
+código anterior. Semántica contrastada con `git check-ignore`.
+
+**Cierre.** Suite completa: 2246 pasan, 1 omitida, 73 subtests; `pyflakes` y
+`py_compile` limpios. Build real con zipapp sobre un proyecto de plantilla: el
+manifiesto del `.iflapp` incluye `sub/logs` y no incluye `logs/trace.txt`; el
+contenedor verifica con `valid: True`. En observación hasta el 2026-12-12. No
+cambia el motor, el formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`,
+la ley de nombres ni el método de compilación.
+
 ## Ciclo 199 — Los comodines del `.gitignore` respetan las carpetas (R-6f4a9c12, issue #133)
 
 **Origen.** Sin reportes nuevos ni comentarios humanos desde el ciclo 198. #86,
