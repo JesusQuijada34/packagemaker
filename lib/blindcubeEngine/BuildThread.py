@@ -809,7 +809,11 @@ class FlangCompiler:
         parts = [part for part in path.split("/") if part not in ("", ".")]
         if "/" not in pattern and not anchored:
             if not directory_only:
-                return fnmatch.fnmatch(name, pattern)
+                if fnmatch.fnmatch(name, pattern):
+                    return True
+                # Un patrón sin barra que casa con una carpeta antecesora
+                # excluye también su contenido, como en git.
+                return any(fnmatch.fnmatch(part, pattern) for part in parts[:-1])
             candidates = parts if is_dir is not False else parts[:-1]
             return any(fnmatch.fnmatch(part, pattern) for part in candidates)
         segments = [part for part in pattern.split("/") if part not in ("", ".")]

@@ -300,6 +300,82 @@ def test_should_exclude_covers_files_inside_a_directory_only_pattern(tmp_path):
     )
 
 
+def test_should_exclude_covers_files_inside_a_slashless_ignored_folder(tmp_path):
+    """Un patrón sin barra que casa con una carpeta excluye todo su contenido.
+
+    En git ``build`` excluye la carpeta y lo que hay dentro. La consulta directa
+    sólo miraba el nombre de la entrada, así que decía que ``build/out.txt`` no
+    estaba excluido aunque el empaquetado nunca lo copia.
+    """
+    project = tmp_path / "project"
+    project.mkdir()
+    (project / ".gitignore").write_text("tmpcache*\n", encoding="utf-8")
+    compiler = _compiler(project, tmp_path / "out")
+    patterns = compiler._load_gitignore_patterns()
+
+    assert (
+        compiler._should_exclude(
+            "out.txt", patterns, relative="tmpcache/out.txt", is_dir=False
+        )
+        is True
+    )
+    assert (
+        compiler._should_exclude(
+            "a.txt", patterns, relative="sub/tmpcache1/a.txt", is_dir=False
+        )
+        is True
+    )
+    # Un archivo fuera de la carpeta ignorada se conserva.
+    assert (
+        compiler._should_exclude(
+            "notas.txt", patterns, relative="notas.txt", is_dir=False
+        )
+        is False
+    )
+
+
+def test_should_exclude_agrees_with_git_for_slashless_directory_patterns(tmp_path):
+    """La consulta directa y ``git check-ignore`` coinciden también sin ``/``."""
+    if shutil.which("git") is None:
+        pytest.skip("git no disponible")
+
+    project = tmp_path / "project"
+    (project / "tmpcache").mkdir(parents=True)
+    (project / "sub" / "tmpcache1").mkdir(parents=True)
+    (project / "tmpcache" / "out.txt").write_text("salida", encoding="utf-8")
+    (project / "sub" / "tmpcache1" / "a.txt").write_text("a", encoding="utf-8")
+    (project / "keep.txt").write_text("keep", encoding="utf-8")
+    (project / ".gitignore").write_text("tmpcache*\n", encoding="utf-8")
+    subprocess.run(["git", "init", "-q"], cwd=project, check=True)
+
+    compiler = _compiler(project, tmp_path / "out")
+    patterns = compiler._load_gitignore_patterns()
+    for rel in (
+        "tmpcache",
+        "tmpcache/out.txt",
+        "sub/tmpcache1",
+        "sub/tmpcache1/a.txt",
+        "keep.txt",
+    ):
+        ignored = (
+            subprocess.run(
+                ["git", "check-ignore", "--no-index", "-q", rel],
+                cwd=project,
+                check=False,
+            ).returncode
+            == 0
+        )
+        assert (
+            compiler._should_exclude(
+                Path(rel).name,
+                patterns,
+                relative=rel,
+                is_dir=(project / rel).is_dir(),
+            )
+            is ignored
+        ), rel
+
+
 def test_should_exclude_agrees_with_git_for_directory_only_patterns(tmp_path):
     """La consulta directa y ``git check-ignore`` dan la misma respuesta."""
     if shutil.which("git") is None:

@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-09 (ciclo 202).
-Último commit procesado: `d97a3c3` (HEAD de `main` al iniciar el ciclo).
+Última revisión: 2026-12-09 (ciclo 203).
+Último commit procesado: `250f28a` (HEAD de `main` al iniciar el ciclo).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
 irreversibles fuera de `main` que necesitan la respuesta del propietario. Los
@@ -57,6 +57,19 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 203 (2026-12-09).** Sin preguntas nuevas pendientes ni
+  autoaprobaciones. Se corrige **R-4e8b1d63**, hallado en la auditoría
+  diferencial del empaquetado contra `git check-ignore` (sin reporte externo):
+  un patrón sin barra que casa con una carpeta (`build`, `docs`, `tmpcache*`)
+  excluía la carpeta al empaquetar, pero la consulta directa de exclusiones
+  decía que su contenido no estaba excluido. Ahora el patrón casa también con
+  las carpetas antecesoras y la consulta coincide con git y con el paquete. Es
+  un bug reproducible del empaquetador: no cambia el motor, el formato
+  `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el
+  método de compilación. Q-046 (aplicación y reinicio automáticos, código
+  remoto) y Q-047 (motores y formatos) siguen pendientes de la decisión del
+  propietario y no se autoaprueban.
 
 - **Ciclo 202 (2026-12-09).** Sin preguntas nuevas pendientes ni
   autoaprobaciones. Se corrige **R-2f7d4a16**, hallado en una auditoría

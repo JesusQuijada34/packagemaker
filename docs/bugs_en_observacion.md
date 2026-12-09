@@ -1,12 +1,23 @@
 # Bugs en observación
 
-Última revisión: 2026-12-09 (ciclo 202).
+Última revisión: 2026-12-09 (ciclo 203).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+- **R-4e8b1d63** (auditoría interna, 2026-12-09, media). Un patrón sin barra del
+  `.gitignore` que casa con una carpeta (`build`, `docs`, `tmpcache*`) excluía la
+  carpeta y su contenido al empaquetar, pero la consulta directa de exclusiones
+  decía que un archivo de dentro no estaba excluido
+  (`_should_exclude("x.txt", patrones, relative="build/x.txt")` devolvía
+  `False`). Ahora el patrón casa también con las carpetas antecesoras, como git,
+  y el archivo homónimo de un patrón de carpeta (`logs/` frente a `sub/logs`)
+  se sigue conservando. Corregido y probado en `main`; en observación hasta el
+  2026-12-12 para confirmar en un proyecto real que la consulta directa y el
+  paquete coinciden.
 
 - **R-2f7d4a16** (auditoría interna, 2026-12-09, media). Con un patrón de carpeta
   del `.gitignore` (`logs/`, `docs/_build/`), la consulta directa de exclusiones

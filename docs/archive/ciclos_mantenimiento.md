@@ -1,3 +1,40 @@
+## Ciclo 203 — La consulta directa de exclusiones cubre el contenido de una carpeta ignorada (R-4e8b1d63)
+
+**Origen.** Sin reportes nuevos ni comentarios humanos desde el ciclo 202. #86,
+#87, #88 y el `WIN32: ACCESO DENEGADO` de #133 siguen bloqueados a la espera de
+evidencia del equipo del reporte; #131/#134 esperan el perfilado en ese equipo.
+Q-046/Q-047 siguen pendientes de la decisión del propietario. Se repitió la
+auditoría diferencial de la selección de archivos contra `git check-ignore`,
+esta vez con patrones sin barra, y apareció una desviación reproducible.
+
+**Reproducción.** Proyecto temporal con `tmpcache/out.txt` y un `.gitignore` que
+contiene `tmpcache*`: `git check-ignore tmpcache/out.txt` lo ignora y
+`_copy_package_files()` no lo copia, pero
+`_should_exclude("out.txt", patrones, relative="tmpcache/out.txt",
+is_dir=False)` devolvía `False`. Lo mismo con `build/x.txt` y `docs/guia.txt`
+con los patrones `build` y `docs`.
+
+**Causa.** En `_matches_gitignore()` la rama de patrones sin barra comparaba
+sólo el nombre de la entrada y no miraba las carpetas antecesoras; el contenido
+de una carpeta ignorada no se reconocía al juzgar un archivo suelto.
+
+**Cambio.** Un patrón sin barra que casa con una carpeta antecesora excluye
+también su contenido, como en git. El patrón sigue casando con el nombre de la
+entrada y el archivo homónimo de un patrón de carpeta se sigue conservando.
+
+**Pruebas.** `tests/test_package_gitignore_paths.py` pasa de 18 a 20 casos:
+contenido de una carpeta ignorada con patrón sin barra y comparación ruta a ruta
+con `git check-ignore --no-index` para `tmpcache*`. Los dos nuevos fallan con el
+código anterior.
+
+**Cierre.** Suite completa: 2253 pasan, 1 omitida, 73 subtests; `pyflakes` y
+`py_compile` limpios. La matriz diferencial de la auditoría queda en 0
+diferencias; siguen fuera los casos conocidos que no se tocan a propósito
+(espacios al principio o al final de la línea, corchete sin cerrar y prefijo
+`./`). En observación hasta el 2026-12-12. No cambia el motor, el formato
+`.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el
+método de compilación.
+
 ## Ciclo 202 — La consulta directa de exclusiones respeta las carpetas ignoradas (R-2f7d4a16)
 
 **Origen.** Sin reportes nuevos ni comentarios humanos desde el ciclo 201. #86,

@@ -1,3 +1,41 @@
+## 2026-12-09 — La consulta directa de exclusiones cubre el contenido de una carpeta ignorada (R-4e8b1d63, ciclo 203)
+
+Corrección **R-4e8b1d63** (auditoría diferencial del empaquetado contra
+`git check-ignore`, sin reporte externo). No cambia el formato `.iflapp`, la API
+`pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+compilación.
+
+- **Síntoma.** Con `tmpcache*` en el `.gitignore`,
+  `_should_exclude("out.txt", patrones, relative="tmpcache/out.txt",
+  is_dir=False)` devolvía `False`, aunque git ignora ese archivo y el
+  empaquetado nunca lo copia al recorrer la carpeta. Lo mismo ocurría con
+  `build/x.txt` o `docs/guia.txt` cuando el patrón es `build` o `docs` (sin
+  `/` final): la consulta directa y el paquete daban respuestas distintas.
+- **Causa.** En `_matches_gitignore()` la rama de patrones sin barra comparaba
+  sólo el nombre de la entrada (`fnmatch(name, pattern)`) y no miraba las
+  carpetas antecesoras. `_excluded_in_scopes()` recorría la ruta completa, pero
+  la comprobación por nombre se quedaba corta: el contenido de una carpeta
+  ignorada no se reconocía al juzgar un archivo suelto.
+- **Solución.** Un patrón sin barra que casa con una carpeta antecesora excluye
+  también su contenido, como en git. El patrón sigue casando con el nombre de la
+  entrada (`tmpcache.txt` se excluye con `tmpcache*`) y el archivo homónimo de un
+  patrón de carpeta (`logs/` frente a `sub/logs`) se sigue conservando.
+- **Pruebas.** `tests/test_package_gitignore_paths.py` pasa de 18 a 20 casos:
+  contenido de una carpeta ignorada con patrón sin barra y comparación ruta a
+  ruta con `git check-ignore --no-index` para `tmpcache*`. Los dos nuevos fallan
+  con el código anterior. La matriz diferencial contra `git check-ignore` de la
+  auditoría queda en 0 diferencias; siguen fuera los casos conocidos que no se
+  tocan a propósito (espacios al principio o al final de la línea, corchete sin
+  cerrar y prefijo `./`).
+- **Archivos.** `lib/blindcubeEngine/BuildThread.py`,
+  `tests/test_package_gitignore_paths.py`, `CHANGELOG.md`, `CONFIRM.MD`,
+  `docs/bugs_en_observacion.md`, `bugs.md` y
+  `docs/archive/ciclos_mantenimiento.md`.
+- **Verificación.** Suite completa: 2253 pasan, 1 omitida, 73 subtests (2251
+  antes, +2 nuevas); `pyflakes` y `py_compile` limpios.
+- **Observación.** En `docs/bugs_en_observacion.md` hasta el 2026-12-12 para
+  confirmar que la consulta directa y el paquete coinciden en un proyecto real.
+
 ## 2026-12-09 — La consulta directa de exclusiones respeta las carpetas ignoradas (R-2f7d4a16, ciclo 202)
 
 Corrección **R-2f7d4a16** (auditoría diferencial del empaquetado contra
