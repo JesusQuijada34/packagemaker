@@ -1,12 +1,22 @@
 # Bugs en observación
 
-Última revisión: 2026-12-09 (ciclo 206).
+Última revisión: 2026-12-09 (ciclo 207).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+- **R-6c1f9a52** (auditoría interna, 2026-12-09, media). Expandir un aviso con
+  un mensaje muy largo (un traceback de 50 líneas) estiraba la tarjeta sin
+  límite: en 1366x768 la ventana quedaba en `y = -2182` y sus botones
+  desaparecían por encima del borde superior. Ahora el mensaje se recorta a la
+  altura del área útil (a líneas completas) y la tarjeta entera cabe en pantalla;
+  la bandeja detiene también el grupo de la animación de entrada para que la
+  tarjeta no vuelva a la altura corta si se expande recién aparecida. Corregido y
+  probado en `main`; en observación hasta el 2026-12-12 para confirmar en un
+  equipo real que un aviso con un traceback largo se puede leer y cerrar.
 
 - **R-3b7c1d94** (auditoría interna, 2026-12-09, media). Con la preferencia
   «PushBox» y la bandeja de notificaciones llena, el aviso de progreso de una

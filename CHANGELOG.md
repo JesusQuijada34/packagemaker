@@ -1,3 +1,38 @@
+## 2026-12-09 — La tarjeta ampliada de una notificación ya no se sale por arriba de la pantalla (R-6c1f9a52, ciclo 207)
+
+Corrección **R-6c1f9a52** (auditoría de la tarjeta de notificaciones, sin
+reporte externo; contexto del issue #136). No cambia el formato `.iflapp`, la
+API `pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+compilación.
+
+- **Síntoma.** Con un mensaje largo (por ejemplo el traceback de 50 líneas de un
+  build fallido), pulsar «expandir» estiraba la tarjeta a la altura completa del
+  texto sin mirar la pantalla: en 1366x768 la ventana quedaba en `y = -2182` y
+  desaparecían por arriba el texto y los botones de cerrar y contraer, así que el
+  aviso no se podía leer ni cerrar desde la tarjeta.
+- **Causa.** `NotificationWidget._resize_to_content()` fijaba el alto del
+  mensaje al texto completo y el de la ventana a la tarjeta más la sombra, sin
+  límite. La bandeja coloca las tarjetas desde abajo, de modo que al crecer
+  empujaba la ventana fuera del área útil.
+- **Solución.** `NotificationWidget` gana `_work_area()` (lee la pantalla igual
+  que la bandeja: `availableGeometry()` y respaldo a `geometry()`),
+  `_max_card_height()` y las reservas `SCREEN_TOP_MARGIN`,
+  `SCREEN_BOTTOM_MARGIN` y `COUNTER_RESERVE`; el mensaje se recorta a líneas
+  completas para que la tarjeta entera quepa y los botones sigan a la vista.
+  Además, `NotificationManager._reposition_notifications()` detiene el **grupo**
+  de la animación de entrada y fija la opacidad final: parar sólo `anim_pos`
+  dejaba vivo el grupo, que volvía a aplicar su posición final y devolvía la
+  tarjeta expandida a la altura de la corta cuando se expandía recién aparecida.
+- **Pruebas.** `tests/test_notification_card_redesign.py::TestExpandedCardFitsScreen`
+  (4 casos con pantalla simulada de 1366x768): la tarjeta ampliada queda dentro
+  del área útil, la bandeja la mantiene bajo `TOP_MARGIN`, contraer restaura la
+  tarjeta corta y un mensaje corto no se recorta. El caso de la bandeja falla con
+  el código previo (la tarjeta se quedaba en `y = 618` con 712 px de alto).
+- **Cierre.** En observación hasta el 2026-12-12 para confirmar en un equipo real
+  que un aviso con un traceback largo se puede leer y cerrar. No se prepara
+  release: hay reportes de los últimos 7 días y Q-046/Q-047 siguen pendientes de
+  la decisión del propietario.
+
 ## 2026-12-09 — El progreso encolado de PushBox no reaparece ya terminado (R-3b7c1d94, ciclo 206)
 
 Corrección **R-3b7c1d94** (auditoría de la bandeja de notificaciones, sin

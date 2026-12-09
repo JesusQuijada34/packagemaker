@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-09 (ciclo 206).
-Último commit procesado: `0bcbdf9` (HEAD de `main` al iniciar el ciclo).
+Última revisión: 2026-12-09 (ciclo 207).
+Último commit procesado: `7304f9a` (HEAD de `main` al iniciar el ciclo).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
 irreversibles fuera de `main` que necesitan la respuesta del propietario. Los
@@ -57,6 +57,19 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 207 (2026-12-09).** Sin preguntas nuevas pendientes ni
+  autoaprobaciones. Se corrige **R-6c1f9a52**, hallado en una auditoría de la
+  tarjeta de notificaciones (sin reporte externo; contexto del issue #136):
+  expandir un aviso con un mensaje muy largo estiraba la tarjeta sin límite y la
+  sacaba por arriba de la pantalla, con el texto y los botones inalcanzables;
+  además, la animación de entrada devolvía la tarjeta a la altura corta si se
+  expandía recién aparecida. Es un bug reproducible de la UI de notificaciones:
+  no cambia el motor, el formato `.iflapp`, la API
+  `pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+  compilación. Q-046 (aplicación y reinicio automáticos, código remoto) y Q-047
+  (motores y formatos) siguen pendientes de la decisión del propietario y no se
+  autoaprueban.
 
 - **Ciclo 206 (2026-12-09).** Sin preguntas nuevas pendientes ni
   autoaprobaciones. Se corrige **R-3b7c1d94**, hallado en una auditoría de la

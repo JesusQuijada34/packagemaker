@@ -12,6 +12,7 @@ from lib.notification_types import NotificationAction, NotificationData
 
 try:
     from PyQt6.QtCore import (
+        QAbstractAnimation,
         QEasingCurve,
         QObject,
         QPoint,
@@ -82,6 +83,11 @@ except ImportError:
         class Type:
             OutCubic = 0
             InCubic = 0
+
+    class QAbstractAnimation:
+        class State:
+            Stopped = 0
+            Running = 1
 
     class Qt:
         class WindowType:
@@ -476,10 +482,22 @@ class NotificationManager(QObject):
             )
             # La animación de entrada y la de reacomodo escriben la misma
             # propiedad ``pos``; si la entrada sigue viva, su valor final gana
-            # y la tarjeta salta sobre la anterior (issue #83).
+            # y la tarjeta salta sobre la anterior (issue #83). Parar sólo
+            # ``anim_pos`` no basta: el grupo de entrada sigue corriendo y
+            # vuelve a aplicar su posición final, así que se para el grupo y
+            # se fija la opacidad final. Con la tarjeta cerrándose no se toca
+            # la opacidad, que pertenece al fundido de salida.
             entrance = getattr(notification, "anim_pos", None)
             if entrance is not None:
                 entrance.stop()
+            entrance_group = getattr(notification, "anim_group", None)
+            if (
+                entrance_group is not None
+                and entrance_group.state() != QAbstractAnimation.State.Stopped
+            ):
+                entrance_group.stop()
+                if not getattr(notification, "_closing", False):
+                    notification.setWindowOpacity(1.0)
             previous = getattr(notification, "_reposition_anim", None)
             if previous is not None:
                 previous.stop()

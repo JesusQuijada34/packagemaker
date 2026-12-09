@@ -204,3 +204,108 @@ class TestManagerStacking:
             first.deleteLater()
             second.deleteLater()
             manager.deleteLater()
+
+
+class _FakeScreen:
+    def __init__(self, width, height):
+        from PyQt6.QtCore import QRect
+
+        self._geometry = QRect(0, 0, width, height)
+
+    def geometry(self):
+        return self._geometry
+
+    def availableGeometry(self):  # noqa: N802 (API Qt)
+        return self._geometry
+
+
+def _use_screen(monkeypatch, width, height):
+    from PyQt6.QtWidgets import QApplication
+
+    monkeypatch.setattr(
+        QApplication, "primaryScreen", staticmethod(lambda: _FakeScreen(width, height))
+    )
+
+
+def _traceback_message(lines=50):
+    frames = "\n".join(
+        f'  File "C:/PackageMaker/lib/modulo_{index}.py", line {index * 7}, '
+        "in funcion_larga"
+        for index in range(lines)
+    )
+    return (
+        "Traceback (most recent call last):\n"
+        + frames
+        + "\nRuntimeError: el compilador no pudo generar el binario"
+    )
+
+
+class TestExpandedCardFitsScreen:
+    """Issue #136: expandir un mensaje largo no puede sacar la tarjeta de pantalla."""
+
+    def test_expanded_card_is_clamped_to_the_work_area(self, app, monkeypatch):
+        _use_screen(monkeypatch, 1366, 768)
+        widget = _widget(_traceback_message(), duration=0)
+        try:
+            collapsed = widget.card_height()
+            widget._toggle_expanded()
+            assert widget._expanded
+            assert widget._message_clamped
+            assert widget.message_label.height() > widget._collapsed_height
+            assert widget.card_height() > collapsed
+            assert widget.card_height() <= widget._max_card_height()
+            assert widget.height() <= 768
+        finally:
+            widget.deleteLater()
+
+    def test_expanded_card_stays_below_the_top_margin_in_the_tray(self, app, monkeypatch):
+        from PyQt6.QtTest import QTest
+
+        from lib.notificationSystem import NotificationManager
+
+        _use_screen(monkeypatch, 1366, 768)
+        manager = NotificationManager()
+        notification = manager.notify(
+            "Build fallido", _traceback_message(), "error", duration=0
+        )
+        try:
+            notification._toggle_expanded()
+            QTest.qWait(400)
+            assert notification._message_clamped
+            assert notification.pos().y() >= manager.TOP_MARGIN
+            assert (
+                notification.pos().y()
+                + notification.CARD_INSET
+                + notification.card_height()
+                <= 768
+            )
+        finally:
+            notification.deleteLater()
+            manager.deleteLater()
+
+    def test_collapsing_after_a_clamped_expansion_restores_the_short_card(
+        self, app, monkeypatch
+    ):
+        _use_screen(monkeypatch, 1366, 768)
+        widget = _widget(_traceback_message(), duration=0)
+        try:
+            collapsed_card = widget.card_height()
+            collapsed_text = widget.message_label.height()
+            widget._toggle_expanded()
+            assert widget.message_label.height() > collapsed_text
+            widget._toggle_expanded()
+            assert not widget._expanded
+            assert widget.message_label.height() == collapsed_text
+            assert widget.card_height() == collapsed_card
+        finally:
+            widget.deleteLater()
+
+    def test_short_message_is_not_clamped(self, app, monkeypatch):
+        _use_screen(monkeypatch, 1366, 768)
+        widget = _widget("Proyecto creado")
+        try:
+            assert not widget._message_clamped
+            assert widget.message_label.height() < widget._max_card_height()
+        finally:
+            widget.deleteLater()
+

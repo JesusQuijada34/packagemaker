@@ -307,6 +307,14 @@ class NotificationWidget(QWidget):
     TITLE_HEIGHT = ICON_SIZE - TEXT_SPACING
     CONTROL_SIZE = 20
     MAX_LINES = 3
+    #: Reserva para que la tarjeta ampliada siga dentro de la pantalla: los
+    #: márgenes que usa la bandeja (``NotificationManager``), su sombra y el
+    #: hueco del contador de avisos. Sin este límite, expandir un mensaje muy
+    #: largo empujaba la tarjeta y sus botones por encima del borde superior
+    #: (issue #136).
+    SCREEN_TOP_MARGIN = 8
+    SCREEN_BOTTOM_MARGIN = 20
+    COUNTER_RESERVE = 65
     TEXT_WIDTH = (
         CARD_WIDTH
         - 2 * CARD_MARGIN_H
@@ -325,6 +333,7 @@ class NotificationWidget(QWidget):
         self._card_height = self.CARD_HEIGHT
         self._message_full_height = 0
         self._collapsed_height = 0
+        self._message_clamped = False
 
         self._setup_window()
         self._setup_ui()
@@ -605,6 +614,33 @@ class NotificationWidget(QWidget):
         collapsed = min(full, line * self.MAX_LINES)
         return int(full), int(collapsed)
 
+    @staticmethod
+    def _work_area():
+        """Área útil de la pantalla, sin la barra de tareas.
+
+        Se lee igual que en la bandeja: ``availableGeometry()`` cuando la
+        pantalla lo ofrece y ``geometry()`` en las pantallas simuladas de las
+        pruebas.
+        """
+        screen = QApplication.primaryScreen()
+        if screen is None:
+            return None
+        available = getattr(screen, "availableGeometry", None)
+        return available() if callable(available) else screen.geometry()
+
+    def _max_card_height(self) -> int:
+        """Alto máximo de la tarjeta para que quepa en el área útil."""
+        area = self._work_area()
+        if area is None or area.height() <= 0:
+            return 0
+        return int(
+            area.height()
+            - self.SCREEN_TOP_MARGIN
+            - self.SCREEN_BOTTOM_MARGIN
+            - self.CARD_INSET
+            - self.COUNTER_RESERVE
+        )
+
     def _resize_to_content(self) -> None:
         self._message_full_height, self._collapsed_height = self._measure_message()
         overflow = self._message_full_height > self._collapsed_height + 1
@@ -617,18 +653,26 @@ class NotificationWidget(QWidget):
             if self._expanded or not overflow
             else self._collapsed_height
         )
-        self.message_label.setFixedHeight(message_height)
 
         title_height = self.title_label.height()
         actions_height = self.TEXT_SPACING + 24 if self.data.actions else 0
         progress_height = self.TEXT_SPACING + 4 if self.data.show_progress else 0
-        content_height = (
-            title_height
-            + self.TEXT_SPACING
-            + message_height
-            + actions_height
-            + progress_height
+        inner_height = (
+            title_height + self.TEXT_SPACING + actions_height + progress_height
         )
+        max_card = self._max_card_height()
+        if max_card > 0:
+            line = max(1, QFontMetrics(self.message_label.font()).lineSpacing())
+            allowed = max(line, max_card - (2 * self.CARD_MARGIN_V + 2) - inner_height)
+            # Se recorta a líneas completas para no dejar media línea visible.
+            allowed = max(line, (allowed // line) * line)
+            self._message_clamped = message_height > allowed
+            message_height = min(message_height, allowed)
+        else:
+            self._message_clamped = False
+        self.message_label.setFixedHeight(message_height)
+
+        content_height = inner_height + message_height
         controls_height = self.CONTROL_SIZE
         if overflow:
             controls_height += 2 + self.CONTROL_SIZE
