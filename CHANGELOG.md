@@ -1,3 +1,40 @@
+## 2026-12-09 — Los comodines del `.gitignore` no cruzan carpetas (R-6f4a9c12, ciclo 199)
+
+Corrección **R-6f4a9c12** (issue **#133**, `JesusQuijada34`, reporte del
+2026-12-06). Otra parte reproducible del empaquetado del reporte: no cambia el
+formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de nombres
+ni el método de compilación.
+
+- **Síntoma.** Con `assets/img/*.png` en el `.gitignore`, el paquete excluía
+  también `assets/img/icons/b.png`, que git conserva; con `foo/**/b.txt`, el
+  paquete incluía `foo/b.txt`, que git ignora. El usuario perdía archivos que
+  quería empaquetar y arrastraba otros que había excluido.
+- **Causa.** `_matches_gitignore()` comparaba el patrón completo con
+  `fnmatch.fnmatch(path, pattern)`, donde un `*` cruza `/`; `**` se trataba como
+  un `*` normal. Git compara por segmentos: un `*` no sale de su carpeta y `**`
+  casa cero o más carpetas.
+- **Solución.** `_glob_matches_segments()` compara segmento a segmento (`**`
+  casa cero o más; como último segmento exige al menos uno, para que `logs/**`
+  no excluya `logs`). `_matches_gitignore()` la aplica a cada prefijo de la
+  ruta, de modo que un patrón que casa con una carpeta excluye su contenido. Los
+  patrones sin barra siguen comparándose por nombre en cualquier nivel.
+- **Pruebas.** `tests/test_package_gitignore_paths.py` (11 casos; 2 nuevos):
+  `assets/img/*.png` conserva `assets/img/icons/b.png` y `foo/**/b.txt` excluye
+  `foo/b.txt` y `foo/deep/b.txt`. Los dos nuevos fallan con el código anterior.
+  La semántica se contrastó con `git check-ignore`.
+- **Archivos.** `lib/blindcubeEngine/BuildThread.py`,
+  `tests/test_package_gitignore_paths.py`, `CHANGELOG.md`, `bugs.md`,
+  `CONFIRM.MD`, `docs/bugs_en_observacion.md` y
+  `docs/archive/ciclos_mantenimiento.md`.
+- **Verificación.** Suite completa: **2244 pasan, 1 omitida, 73 subtests**
+  (2242 antes, +2 nuevas); `pyflakes` y `py_compile` limpios. Build real con
+  `--compiler zipapp`: el payload incluye `assets/img/icons/b.png` y
+  `foo/deep/keep.txt`, y no incluye `assets/img/a.png`, `foo/b.txt` ni
+  `foo/deep/b.txt`.
+- **Observación.** En `docs/bugs_en_observacion.md` hasta el 2026-12-12 para
+  confirmar en un proyecto real de Windows que los comodines conservan lo que
+  git conserva.
+
 ## 2026-12-09 — El paquete respeta los `.gitignore` anidados (R-3c9d7f20, ciclo 198)
 
 Corrección **R-3c9d7f20** (issue **#133**, `JesusQuijada34`, reporte del

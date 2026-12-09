@@ -727,23 +727,55 @@ class FlangCompiler:
         return patterns
 
     @staticmethod
+    def _glob_matches_segments(
+        segments: "Sequence[str]", parts: "Sequence[str]"
+    ) -> bool:
+        """¿Casa el patrón segmento a segmento contra la ruta?
+
+        En ``.gitignore`` un ``*`` no cruza ``/``: ``docs/*.md`` no excluye
+        ``docs/sub/a.md``. ``**`` sí cruza y casa cero o más carpetas; como
+        último segmento exige al menos una, porque ``logs/**`` excluye lo que
+        hay dentro de ``logs`` pero no la carpeta en sí.
+        """
+        if not segments:
+            return not parts
+        head, rest = segments[0], segments[1:]
+        if head == "**":
+            if not rest:
+                return bool(parts)
+            return any(
+                FlangCompiler._glob_matches_segments(rest, parts[index:])
+                for index in range(len(parts) + 1)
+            )
+        if not parts:
+            return False
+        if not fnmatch.fnmatch(parts[0], head):
+            return False
+        return FlangCompiler._glob_matches_segments(rest, parts[1:])
+
+    @staticmethod
     def _matches_gitignore(
         name: str, path: str, pattern: str, anchored: bool = False
     ) -> bool:
         """¿Coincide un patrón de ``.gitignore`` con el nombre o la ruta?
 
-        ``anchored`` reproduce el ``/`` inicial de ``.gitignore``: el patrón
-        sólo vale en la raíz del proyecto, no en cualquier subcarpeta.
+        Los patrones sin barra se comparan con el nombre en cualquier nivel.
+        Los que llevan barra (o el ``/`` inicial, que llega como ``anchored``)
+        son relativos a la carpeta del ``.gitignore`` y se comparan por
+        segmentos, como git: un ``*`` no cruza ``/`` y ``**`` casa cero o más
+        carpetas. Si el patrón casa con una carpeta, todo lo que contiene queda
+        excluido.
         """
-        if anchored:
-            return path == pattern or path.startswith(f"{pattern}/")
-        if "/" in pattern:
-            if pattern.startswith("**/") and fnmatch.fnmatch(name, pattern[3:]):
-                return True
-            if fnmatch.fnmatch(path, pattern) or path == pattern:
-                return True
-            return fnmatch.fnmatch(path, f"{pattern}/*")
-        return fnmatch.fnmatch(name, pattern)
+        if "/" not in pattern and not anchored:
+            return fnmatch.fnmatch(name, pattern)
+        segments = [part for part in pattern.split("/") if part not in ("", ".")]
+        if not segments:
+            return False
+        parts = [part for part in path.split("/") if part not in ("", ".")]
+        return any(
+            FlangCompiler._glob_matches_segments(segments, parts[:end])
+            for end in range(1, len(parts) + 1)
+        )
 
     def _excluded_in_scopes(
         self,

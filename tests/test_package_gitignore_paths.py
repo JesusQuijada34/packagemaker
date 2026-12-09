@@ -203,3 +203,33 @@ def test_nested_gitignore_anchored_pattern_stays_in_its_folder(tmp_path):
 
     assert not (package / "sub" / "data").exists()
     assert (package / "sub" / "deep" / "data" / "dos.txt").is_file()
+
+
+def test_gitignore_wildcard_does_not_cross_directories(tmp_path):
+    """``assets/img/*.png`` no excluye ``assets/img/icons/b.png``, como git."""
+    project = tmp_path / "project"
+    (project / "assets" / "img" / "icons").mkdir(parents=True)
+    (project / "assets" / "img" / "a.png").write_bytes(b"a")
+    (project / "assets" / "img" / "icons" / "b.png").write_bytes(b"b")
+    (project / ".gitignore").write_text("assets/img/*.png\n", encoding="utf-8")
+
+    package = _package(project, tmp_path)
+
+    assert not (package / "assets" / "img" / "a.png").exists()
+    assert (package / "assets" / "img" / "icons" / "b.png").read_bytes() == b"b"
+
+
+def test_gitignore_double_star_matches_zero_or_more_folders(tmp_path):
+    """``foo/**/b.txt`` excluye ``foo/b.txt`` y ``foo/deep/b.txt``."""
+    project = tmp_path / "project"
+    (project / "foo" / "deep").mkdir(parents=True)
+    (project / "foo" / "b.txt").write_text("cero", encoding="utf-8")
+    (project / "foo" / "deep" / "b.txt").write_text("uno", encoding="utf-8")
+    (project / "foo" / "deep" / "keep.txt").write_text("keep", encoding="utf-8")
+    (project / ".gitignore").write_text("foo/**/b.txt\n", encoding="utf-8")
+
+    package = _package(project, tmp_path)
+
+    assert not (package / "foo" / "b.txt").exists()
+    assert not (package / "foo" / "deep" / "b.txt").exists()
+    assert (package / "foo" / "deep" / "keep.txt").read_text(encoding="utf-8") == "keep"

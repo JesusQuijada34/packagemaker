@@ -1,12 +1,21 @@
 # Bugs en observación
 
-Última revisión: 2026-12-09 (ciclo 198).
+Última revisión: 2026-12-09 (ciclo 199).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+- **R-6f4a9c12** (issue #133, `JesusQuijada34`, 2026-12-09, media). El
+  empaquetador comparaba los comodines del `.gitignore` con la ruta completa,
+  así que `assets/img/*.png` excluía también `assets/img/icons/b.png` (git lo
+  conserva) y `foo/**/b.txt` no excluía `foo/b.txt` (git lo ignora). Ahora la
+  comparación es por segmentos como en git: `*` no cruza `/` y `**` casa cero o
+  más carpetas. Corregido y probado en `main`; en observación hasta el
+  2026-12-12 para confirmar en un proyecto real de Windows que se conserva lo
+  que git conserva.
 
 - **R-3c9d7f20** (issue #133, `JesusQuijada34`, 2026-12-09, media). El
   empaquetador sólo leía el `.gitignore` de la raíz: un `sub/.gitignore` con

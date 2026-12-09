@@ -1,3 +1,38 @@
+## Ciclo 199 — Los comodines del `.gitignore` respetan las carpetas (R-6f4a9c12, issue #133)
+
+**Origen.** Sin reportes nuevos ni comentarios humanos desde el ciclo 198. #86,
+#87, #88 y el `WIN32: ACCESO DENEGADO` de #133 siguen bloqueados a la espera de
+evidencia del equipo del reporte; #131/#134 esperan el perfilado en ese equipo.
+Q-046/Q-047 siguen pendientes de la decisión del propietario. Al revisar la
+selección de archivos del empaquetado apareció otra parte reproducible: los
+comodines del `.gitignore` no seguían la semántica de git.
+
+**Reproducción.** Comparado con `git check-ignore` en un repositorio temporal:
+con `assets/img/*.png`, git ignora `assets/img/a.png` pero no
+`assets/img/icons/b.png`; el empaquetador excluía ambos. Con `foo/**/b.txt`, git
+ignora `foo/b.txt` y `foo/deep/b.txt`; el empaquetador no excluía el primero.
+
+**Causa.** `_matches_gitignore()` usaba `fnmatch.fnmatch(path, pattern)`, donde
+`*` cruza `/`; `**` se trataba como un `*` normal y no casaba cero carpetas.
+
+**Cambio.** `_glob_matches_segments()` compara segmento a segmento: `*` y `?`
+quedan dentro de su segmento, `**` casa cero o más carpetas y, como último
+segmento, exige al menos una (`logs/**` no excluye `logs`). `_matches_gitignore()`
+aplica la comparación a cada prefijo de la ruta, así que un patrón que casa con
+una carpeta excluye todo su contenido. Los patrones sin barra siguen
+comparándose por nombre en cualquier nivel.
+
+**Pruebas.** `tests/test_package_gitignore_paths.py` pasa de 9 a 11 casos:
+`assets/img/*.png` conserva `assets/img/icons/b.png` y `foo/**/b.txt` excluye
+`foo/b.txt` y `foo/deep/b.txt`. Los dos nuevos fallan con el código anterior.
+
+**Cierre.** Suite completa: 2244 pasan, 1 omitida, 73 subtests; `pyflakes` y
+`py_compile` limpios. Build real con zipapp verificado: el payload incluye
+`assets/img/icons/b.png` y `foo/deep/keep.txt`, y no incluye `assets/img/a.png`,
+`foo/b.txt` ni `foo/deep/b.txt`. En observación en
+`docs/bugs_en_observacion.md` hasta el 2026-12-12. No se prepara release:
+Q-046/Q-047 siguen pendientes y no han pasado 7 días sin reportes.
+
 ## Ciclo 198 — Los `.gitignore` anidados acotan el paquete (R-3c9d7f20, issue #133)
 
 **Origen.** Sin reportes nuevos ni comentarios humanos desde el ciclo 197. #86,

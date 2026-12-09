@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-09 (ciclo 198).
-Último commit procesado: `8784a99` (HEAD de `main` al iniciar el ciclo).
+Última revisión: 2026-12-09 (ciclo 199).
+Último commit procesado: `e5337f0` (HEAD de `main` al iniciar el ciclo).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
 irreversibles fuera de `main` que necesitan la respuesta del propietario. Los
@@ -57,6 +57,17 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 199 (2026-12-09).** Sin preguntas nuevas pendientes ni
+  autoaprobaciones. Se corrige **R-6f4a9c12** (issue #133): los comodines del
+  `.gitignore` se comparan por segmentos como en git (`*` no cruza `/` y `**`
+  casa cero o más carpetas), así que el paquete conserva
+  `assets/img/icons/b.png` con `assets/img/*.png` y excluye `foo/b.txt` con
+  `foo/**/b.txt`. Es un bug reproducible del empaquetador: no cambia el motor,
+  el formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de
+  nombres ni el método de compilación. Q-046 (aplicación y reinicio
+  automáticos, código remoto) y Q-047 (motores y formatos) siguen pendientes de
+  la decisión del propietario y no se autoaprueban.
 
 - **Ciclo 198 (2026-12-09).** Sin preguntas nuevas pendientes ni
   autoaprobaciones. Se corrige **R-3c9d7f20** (issue #133): el empaquetado
