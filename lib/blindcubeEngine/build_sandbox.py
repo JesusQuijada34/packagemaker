@@ -124,6 +124,50 @@ def is_network_failure(detail: object) -> bool:
     return any(marker in text for marker in _NETWORK_FAILURE_MARKERS)
 
 
+#: Marcadores que demuestran que no hay conexión. Son más estrictos que los de
+#: ``is_network_failure``: «Could not find a version» también aparece cuando el
+#: paquete no existe con internet disponible y no debe cambiar la preferencia.
+_OFFLINE_MARKERS = (
+    "errno 11001",
+    "errno 101",
+    "getaddrinfo",
+    "name resolution",
+    "network is unreachable",
+    "no route to host",
+    "urlopen error",
+    "connection refused",
+    "sin conexión",
+    "sin conexion",
+)
+
+
+def is_offline_failure(detail: object) -> bool:
+    """Indica si el fallo prueba que el equipo no tiene conexión a internet."""
+    text = str(detail or "").lower()
+    return any(marker in text for marker in _OFFLINE_MARKERS)
+
+
+def switch_to_metered_mode() -> bool:
+    """Pasa la preferencia de red a «uso medido» tras quedarse sin conexión.
+
+    El reporte del issue #132 pide que, al no haber internet, el build corte la
+    descarga y cambie al modo de uso medido para usar las dependencias locales.
+    Guardarlo evita que cada compilación vuelva a esperar el fallo de ``pip``.
+    Devuelve si la preferencia cambió; se revierte en Configuración → Red.
+    """
+    try:
+        from lib.pm_data import get_pm_data
+
+        store = get_pm_data()
+        current = store.get_user("network_mode", NETWORK_UNRESTRICTED)
+        if resolve_network_mode(current) == NETWORK_METERED:
+            return False
+        store.set_user("network_mode", NETWORK_METERED)
+        return bool(store.save())
+    except Exception:
+        return False
+
+
 @dataclass(frozen=True)
 class SandboxPlan:
     """Descripción inspeccionable del entorno aislado de un proyecto."""
@@ -434,6 +478,7 @@ class IsolatedBackend:
         network_mode: object = NETWORK_UNRESTRICTED,
         log_callback: Optional[Callable[[str], None]] = None,
         sandbox_factory: Optional[Callable[[SandboxPlan], BuildSandbox]] = None,
+        switch_mode: Optional[Callable[[], bool]] = None,
     ):
         self.inner = inner
         self.name = inner.name
@@ -444,6 +489,7 @@ class IsolatedBackend:
         self._network_mode = resolve_network_mode(network_mode)
         self._log = log_callback or (lambda _message: None)
         self._sandbox_factory = sandbox_factory or (lambda plan: BuildSandbox(plan, log=log_callback))
+        self._switch_mode = switch_mode or switch_to_metered_mode
         self._sandbox: Optional[BuildSandbox] = None
         self._sandbox_failed = False
         self._last_error = ""
@@ -476,10 +522,18 @@ class IsolatedBackend:
         if not sandbox.prepare():
             self._sandbox_failed = True
             if getattr(sandbox, "network_error", False):
+                switched = is_offline_failure(sandbox.last_error) and self._switch_mode()
                 self._log(
                     f"[ERROR] {sandbox.last_error}. Se corta la instalación "
                     "remota y se compila con el backend embebido y las "
                     "dependencias locales (modo de red de uso medido)."
+                    + (
+                        " La preferencia de red queda en «uso medido» para no "
+                        "reintentar la descarga; puedes volver a «sin "
+                        "restricción» en Configuración → Red."
+                        if switched
+                        else ""
+                    )
                 )
             else:
                 self._log(
@@ -513,6 +567,7 @@ def wrap_backend(
     network_mode: object = None,
     log_callback: Optional[Callable[[str], None]] = None,
     sandbox_factory: Optional[Callable[[SandboxPlan], BuildSandbox]] = None,
+    switch_mode: Optional[Callable[[], bool]] = None,
 ):
     """Envuelve el backend con el entorno aislado cuando el modo de red lo permite."""
     name = getattr(backend, "name", "")
@@ -533,6 +588,7 @@ def wrap_backend(
         network_mode=mode,
         log_callback=log_callback,
         sandbox_factory=sandbox_factory,
+        switch_mode=switch_mode,
     )
 
 
@@ -544,10 +600,13 @@ __all__ = [
     "NETWORK_MODES",
     "NETWORK_UNRESTRICTED",
     "SandboxPlan",
+    "is_network_failure",
+    "is_offline_failure",
     "isolation_enabled",
     "network_mode_from_preferences",
     "plan_sandbox",
     "project_requirements",
     "resolve_network_mode",
+    "switch_to_metered_mode",
     "wrap_backend",
 ]
