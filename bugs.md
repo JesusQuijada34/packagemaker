@@ -38,7 +38,7 @@ observación posterior se sigue en `docs/bugs_en_observacion.md` y en el issue.
 | Q-028 | #101 | Aprobado; pendiente de implementación. |
 | Q-031 | #102 | Aprobado; pendiente de implementación. |
 | Q-037 | #103 | Aprobado; pendiente de implementación. |
-| Q-041 | #104 | Implementado en `main`: vía git (ciclo 126) y vía portal web para copias sin `.git` (ciclo 195); en observación hasta el 2026-12-11. |
+| Q-041 | #104 | Implementado en `main`: vía git (ciclo 126) y vía portal web para copias sin `.git` (ciclo 195); la observación se sigue en `docs/bugs_en_observacion.md`. |
 | Q-042 | #105 | Requiere aprobación explícita del propietario en el issue. |
 | Q-043 | #106 | Requiere aprobación explícita del propietario en el issue. |
 | Q-044 | #107 | Requiere aprobación explícita del propietario en el issue. |
