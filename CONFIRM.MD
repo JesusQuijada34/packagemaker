@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-09 (ciclo 204).
-Último commit procesado: `2f1f56a` (HEAD de `main` al iniciar el ciclo).
+Última revisión: 2026-12-09 (ciclo 205).
+Último commit procesado: `fd495da` (HEAD de `main` al iniciar el ciclo).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
 irreversibles fuera de `main` que necesitan la respuesta del propietario. Los
@@ -57,6 +57,18 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 205 (2026-12-09).** Sin preguntas nuevas pendientes ni
+  autoaprobaciones. Se corrige **R-1e6b4c92**, hallado en una auditoría del
+  arranque diferido (sin reporte externo): `scripts/capture_screenshots.py`
+  generaba las capturas 2–5 en blanco porque cambiaba el índice del stack sin
+  construir la página, y `switch_page()` no movía la selección del sidebar en
+  los cambios hechos por código (CLI/IPC). Es un bug reproducible de la
+  herramienta de documentación y de la sincronización del sidebar: no cambia el
+  motor, el formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley
+  de nombres ni el método de compilación. Q-046 (aplicación y reinicio
+  automáticos, código remoto) y Q-047 (motores y formatos) siguen pendientes de
+  la decisión del propietario y no se autoaprueban.
 
 - **Ciclo 204 (2026-12-09).** Sin preguntas nuevas pendientes ni
   autoaprobaciones. Se corrige **R-9a3c5e71**, hallado en la auditoría

@@ -1,3 +1,39 @@
+## 2026-12-09 — Las capturas del README construyen sus páginas y el sidebar sigue el cambio de página (R-1e6b4c92, ciclo 205)
+
+Corrección **R-1e6b4c92** (auditoría del arranque diferido, sin reporte
+externo). No cambia el formato `.iflapp`, la API
+`pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+compilación.
+
+- **Síntoma.** Al regenerar las capturas con
+  `QT_QPA_PLATFORM=offscreen python scripts/capture_screenshots.py`, las
+  imágenes `gui-2.png` a `gui-5.png` salían con el **contenido en blanco**: sólo
+  se veían la titlebar y el sidebar. Además, al abrir los índices 1–4 el sidebar
+  seguía resaltando «Crear Proyecto».
+- **Causa.** El script movía el stack con
+  `window.stack.setCurrentIndex(index)` sin construir la página. Desde que las
+  páginas se construyen bajo demanda (R-6d1e4a83) ese índice apunta a un
+  `PagePlaceholder_<id>` vacío. La lista `PAGES` también asumía que el índice 4
+  era «Acerca de», pero hoy es «Reportes» (el About es `about`). Por otro lado,
+  `switch_page()` actualizaba la página y su descripción pero **no** la
+  selección del sidebar, así que cualquier cambio hecho por código (CLI/IPC,
+  gestos, capturas) dejaba resaltado el ítem anterior.
+- **Solución.** `capture()` resuelve cada página por su id de addon con
+  `_addon_index`, la construye con `_build_page()` y la muestra con
+  `switch_page()`; retira el fundido con `_clear_page_fade()` antes de capturar
+  y acepta `output_dir` para poder probarlo. `switch_page()` marca el ítem del
+  sidebar con el nuevo `_select_sidebar_item()` (`setChecked`, que no emite
+  `idClicked` y por tanto no vuelve a entrar en el cambio de página). Las
+  capturas de `assets/screenshots/` se regeneran con el script corregido.
+- **Pruebas.** `tests/test_capture_screenshots.py` (2 casos): un cambio de
+  página por código marca el botón correcto y desmarca el anterior, y
+  `capture()` construye las cinco páginas documentadas (con el script anterior
+  no se construía ninguna) y escribe `gui-1.png`…`gui-5.png`. Ambas fallan con
+  el código previo.
+- **Cierre.** No requiere observación: la prueba es determinista y no depende
+  de Windows. No se prepara release: hay reportes de los últimos 7 días y
+  Q-046/Q-047 siguen pendientes de la decisión del propietario.
+
 ## 2026-12-09 — La selección de archivos coincide con git en negaciones, espacios y comodines (R-9a3c5e71, ciclo 204)
 
 Corrección **R-9a3c5e71** (auditoría diferencial del empaquetado contra

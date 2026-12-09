@@ -2274,6 +2274,19 @@ class PackageTodoGUI(QMainWindow):
         )
         LeviathanDialog.launch(self, tr("github.profile"), details, mode="info")
 
+    def _select_sidebar_item(self, index: int) -> None:
+        """Marca en el sidebar el ítem de la página *index*.
+
+        ``setChecked`` no emite ``idClicked``, así que no vuelve a entrar en
+        ``switch_page`` cuando el cambio viene de un clic del propio sidebar.
+        """
+        group = self.__dict__.get("sidebar_group")
+        if group is None:
+            return
+        button = group.button(index)
+        if button is not None and not button.isChecked():
+            button.setChecked(True)
+
     def switch_page(self, index):
         """Cambia de página con un fundido real de opacidad.
 
@@ -2288,6 +2301,10 @@ class PackageTodoGUI(QMainWindow):
             # La página se construye aquí, antes de mostrarla: el stack sólo
             # guarda un hueco hasta la primera visita (R-6d1e4a83).
             self._build_page(items[index][0].id)
+            # Un cambio hecho por código (CLI/IPC, capturas, gestos) también
+            # mueve la selección del sidebar; si no, el ítem resaltado seguiría
+            # siendo el de la página anterior (R-1e6b4c92).
+            self._select_sidebar_item(index)
         self.update_sidebar_description(index)
         current_widget = self.stack.currentWidget()
         next_widget = self.stack.widget(index)

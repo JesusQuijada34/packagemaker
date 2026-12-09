@@ -1,3 +1,38 @@
+## Ciclo 205 — Las capturas del README construyen sus páginas y el sidebar sigue el cambio de página (R-1e6b4c92)
+
+**Triaje.** Sin reportes nuevos ni pull requests abiertos. Siguen bloqueados
+#86, #87, #88 y el `WIN32: ACCESO DENEGADO` de #133; #131/#134 esperan
+perfilado en el equipo del reporte. Q-046 y Q-047 siguen pendientes de la
+decisión del propietario porque no cumplen las restricciones duras de la
+sección 21.
+
+**Reproducción.** Con la suite en verde (2261 pasan, 1 omitida) se regeneraron
+las capturas y las imágenes `gui-2.png` a `gui-5.png` salieron con el contenido
+en blanco: el widget del stack era `PagePlaceholder_build`,
+`PagePlaceholder_config`, `PagePlaceholder_moonfix` y `PagePlaceholder_report`.
+
+**Causa.** `scripts/capture_screenshots.py` cambiaba de página con
+`stack.setCurrentIndex()` y no construía la página, algo que funcionaba antes
+del arranque diferido (R-6d1e4a83). Su lista `PAGES` además suponía que el
+índice 4 era About, pero hoy es Reportes. `switch_page()` tampoco marcaba el
+ítem del sidebar, así que un cambio por código (CLI/IPC, gestos, capturas)
+dejaba resaltado el ítem anterior.
+
+**Cambio.** El script resuelve las páginas por id (`_addon_index`), las
+construye (`_build_page`), las muestra con `switch_page()` y retira el fundido
+con `_clear_page_fade()`; acepta `output_dir` para las pruebas. `switch_page()`
+marca el ítem con `_select_sidebar_item()`. Se regeneran las cinco capturas de
+`assets/screenshots/`.
+
+**Pruebas.** `tests/test_capture_screenshots.py`: cambio de página por código
+marca el botón correcto y desmarca el anterior; `capture()` construye las cinco
+páginas documentadas y escribe las cinco imágenes. Ambas fallan con el código
+anterior.
+
+**Cierre.** Suite completa: 2263 pasan, 1 omitida, 73 subtests; `pyflakes` y
+`py_compile` limpios. No requiere observación ni release: Q-046/Q-047 siguen
+pendientes y no han pasado 7 días sin reportes.
+
 ## Ciclo 204 — La selección de archivos coincide con git en negaciones, espacios y comodines (R-9a3c5e71)
 
 **Origen.** Sin reportes nuevos ni comentarios humanos desde el ciclo 203. #86,

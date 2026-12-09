@@ -23,29 +23,45 @@ sys.path.insert(0, str(ROOT))
 
 OUTPUT_DIR = ROOT / "assets" / "screenshots"
 
-# Orden de las páginas en el ``QStackedWidget`` de la ventana principal.
+# Páginas que se documentan, por id de addon. El índice en el stack y en el
+# sidebar se resuelve con ``window._addon_index``: escribir índices fijos
+# dejaba las capturas 2–5 en blanco desde que las páginas se construyen bajo
+# demanda (R-1e6b4c92).
 PAGES = ("create", "build", "config", "moonfix", "about")
 
 
-def capture(window_width: int = 1280, window_height: int = 860) -> list[Path]:
+def capture(
+    window_width: int = 1280,
+    window_height: int = 860,
+    output_dir: Path | None = None,
+) -> list[Path]:
     """Captura cada página y devuelve las rutas escritas."""
     from PyQt6.QtWidgets import QApplication
 
     import packagemaker as pm
 
+    destination = Path(output_dir) if output_dir is not None else OUTPUT_DIR
     app = QApplication.instance() or QApplication(sys.argv[:1])
     window = pm.PackageTodoGUI()
     window.resize(window_width, window_height)
     window.show()
     app.processEvents()
 
-    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    destination.mkdir(parents=True, exist_ok=True)
     written: list[Path] = []
-    for index in range(min(len(PAGES), window.stack.count())):
-        window.stack.setCurrentIndex(index)
-        for _ in range(3):
+    for index, page_id in enumerate(PAGES, start=1):
+        addon_index = window._addon_index.get(page_id)
+        if addon_index is None:
+            continue
+        page = window._build_page(page_id)
+        if page is None:
+            continue
+        window.switch_page(addon_index)
+        # La captura no debe salir a mitad del fundido de entrada.
+        window._clear_page_fade()
+        for _ in range(4):
             app.processEvents()
-        path = OUTPUT_DIR / f"gui-{index + 1}.png"
+        path = destination / f"gui-{index}.png"
         window.grab().save(str(path))
         written.append(path)
     window.close()
