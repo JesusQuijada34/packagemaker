@@ -155,3 +155,88 @@ class TestHostWiring:
         assert "show_progress(" not in text
         assert "set_action_bar_progress(" in text
         assert '"notification_style": self.conf_notification_style.currentData()' in text
+
+
+class _FakeScreen:
+    def __init__(self, width, height):
+        from PyQt6.QtCore import QRect
+
+        self._rect = QRect(0, 0, width, height)
+
+    def geometry(self):
+        return self._rect
+
+    def availableGeometry(self):
+        return self._rect
+
+
+def _use_tall_screen(monkeypatch):
+    """Pantalla donde caben las cinco tarjetas: la sexta espera en la cola."""
+    from PyQt6.QtWidgets import QApplication
+
+    screen = _FakeScreen(1920, 1080)
+    monkeypatch.setattr(QApplication, "primaryScreen", staticmethod(lambda: screen))
+
+
+class TestQueuedProgress:
+    """Un progreso encolado no debe aparecer ya terminado (ciclo 206)."""
+
+    def test_a_queued_progress_is_discarded_when_the_task_ends(
+        self, qt_app, monkeypatch
+    ):
+        from PyQt6.QtTest import QTest
+
+        from lib import notificationSystem, pushbox
+
+        _use_tall_screen(monkeypatch)
+        manager = notificationSystem.get_notification_manager()
+        for index in range(manager.MAX_NOTIFICATIONS):
+            assert manager.notify(f"Aviso {index}", "mensaje", duration=0) is not None
+
+        progress = pushbox.PushBoxProgress(None, "Compilando", "trabajo")
+        assert progress._widget is None, "la bandeja llena debía encolarlo"
+        assert [data.tag for data in manager.queue] == [progress._tag]
+
+        progress.finish()
+        assert manager.queue == []
+
+        manager._on_notification_closed(manager.notifications[0])
+        QTest.qWait(300)
+        titles = [notification.data.title for notification in manager.notifications]
+        assert "Compilando" not in titles
+
+    def test_a_visible_progress_still_closes_normally(self, qt_app, monkeypatch):
+        from PyQt6.QtTest import QTest
+
+        from lib import notificationSystem, pushbox
+
+        _use_tall_screen(monkeypatch)
+        manager = notificationSystem.get_notification_manager()
+        progress = pushbox.PushBoxProgress(None, "Compilando", "trabajo")
+        assert progress._widget is not None
+        assert progress._widget in manager.notifications
+
+        progress.finish()
+        QTest.qWait(400)
+        titles = [notification.data.title for notification in manager.notifications]
+        assert "Compilando" not in titles
+
+    def test_dismiss_tag_closes_the_visible_notification(self, qt_app):
+        from PyQt6.QtTest import QTest
+
+        from lib import notificationSystem
+
+        manager = notificationSystem.get_notification_manager()
+        widget = manager.notify("Tarea", "mensaje", duration=0, tag="tarea-1")
+        assert widget is not None
+        assert manager.dismiss_tag("tarea-1") == 1
+        QTest.qWait(400)
+        assert widget not in manager.notifications
+
+    def test_dismiss_tag_without_a_tag_does_nothing(self, qt_app):
+        from lib import notificationSystem
+
+        manager = notificationSystem.get_notification_manager()
+        manager.notify("Tarea", "mensaje", duration=0)
+        assert manager.dismiss_tag("") == 0
+        assert manager.dismiss_tag(None) == 0

@@ -1,3 +1,38 @@
+## 2026-12-09 — El progreso encolado de PushBox no reaparece ya terminado (R-3b7c1d94, ciclo 206)
+
+Corrección **R-3b7c1d94** (auditoría de la bandeja de notificaciones, sin
+reporte externo). No cambia el formato `.iflapp`, la API
+`pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+compilación.
+
+- **Síntoma.** Con la preferencia «PushBox» activa y la bandeja llena, una
+  tarea larga (build, actualización) no mostraba su progreso —correcto, no
+  había hueco—, pero al terminar y liberarse un hueco aparecía **el aviso del
+  progreso ya terminado**: marquesina animada, sin botón de cierre y sin
+  duración, así que se quedaba en pantalla para siempre y ocupaba un hueco que
+  necesitaban los avisos reales.
+- **Causa.** `NotificationManager._show_notification()` encola el aviso cuando
+  la bandeja está llena y devuelve `None`; `PushBoxProgress` toleraba el `None`
+  (sus métodos no hacían nada) pero `finish()` sólo cerraba el widget, así que
+  la entrada seguía en `queue` y `_on_notification_closed()` la mostraba más
+  tarde. Un aviso de progreso no tiene caducidad propia: `duration=0` y
+  `show_close=False`.
+- **Solución.** `NotificationData` gana `tag`; `NotificationManager.notify()`
+  lo acepta y el nuevo `NotificationManager.dismiss_tag()` retira los avisos de
+  esa etiqueta, cerrando los visibles con `force=True` y descartando los
+  encolados. `PushBoxProgress` usa una etiqueta propia (`pushbox-<id>`) y
+  `finish()` llama a `dismiss_tag()` cuando nunca llegó a mostrarse, de modo
+  que también desaparece el caso en que el aviso salió de la cola justo antes
+  de terminar la tarea.
+- **Pruebas.** `tests/test_pushbox_notifications.py::TestQueuedProgress`
+  (4 casos, pantalla simulada de 1920x1080): el progreso encolado se descarta
+  al terminar y no reaparece al cerrar otro aviso, el progreso visible sigue
+  cerrándose con normalidad, `dismiss_tag()` cierra el aviso visible y las
+  etiquetas vacías no hacen nada. El primero falla con el código previo.
+- **Cierre.** No requiere observación: la prueba es determinista y no depende
+  de Windows. No se prepara release: hay reportes de los últimos 7 días y
+  Q-046/Q-047 siguen pendientes de la decisión del propietario.
+
 ## 2026-12-09 — Las capturas del README construyen sus páginas y el sidebar sigue el cambio de página (R-1e6b4c92, ciclo 205)
 
 Corrección **R-1e6b4c92** (auditoría del arranque diferido, sin reporte

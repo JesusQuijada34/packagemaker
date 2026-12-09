@@ -47,6 +47,9 @@ class PushBoxProgress:
     def __init__(self, parent=None, title: str = "", message: str = ""):
         from lib.notificationSystem import notify
 
+        # La etiqueta permite retirar el aviso de la cola si la tarea termina
+        # antes de que la bandeja tenga hueco para mostrarlo.
+        self._tag = f"pushbox-{id(self):x}"
         self._widget = notify(
             title,
             message,
@@ -55,6 +58,7 @@ class PushBoxProgress:
             show_close=False,
             show_progress=True,
             progress_value=-1,
+            tag=self._tag,
         )
 
     def set_title(self, text: str) -> None:
@@ -78,6 +82,11 @@ class PushBoxProgress:
         widget = self._widget
         self._widget = None
         if widget is None:
+            # Nunca llegó a mostrarse: seguía en la cola. Se descarta para que
+            # no aparezca terminado cuando otro aviso libere el hueco.
+            from lib.notificationSystem import get_notification_manager
+
+            get_notification_manager().dismiss_tag(self._tag)
             return
         if delay_ms > 0:
             from PyQt6.QtCore import QTimer

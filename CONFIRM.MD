@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-09 (ciclo 205).
-Último commit procesado: `fd495da` (HEAD de `main` al iniciar el ciclo).
+Última revisión: 2026-12-09 (ciclo 206).
+Último commit procesado: `0bcbdf9` (HEAD de `main` al iniciar el ciclo).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
 irreversibles fuera de `main` que necesitan la respuesta del propietario. Los
@@ -57,6 +57,17 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 206 (2026-12-09).** Sin preguntas nuevas pendientes ni
+  autoaprobaciones. Se corrige **R-3b7c1d94**, hallado en una auditoría de la
+  bandeja de notificaciones (sin reporte externo): un aviso de progreso de
+  PushBox que quedaba encolado por falta de hueco reaparecía ya terminado, con
+  marquesina y sin botón de cierre, y se quedaba en pantalla para siempre. Es
+  un bug reproducible de la UI de notificaciones: no cambia el motor, el
+  formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de nombres
+  ni el método de compilación. Q-046 (aplicación y reinicio automáticos, código
+  remoto) y Q-047 (motores y formatos) siguen pendientes de la decisión del
+  propietario y no se autoaprueban.
 
 - **Ciclo 205 (2026-12-09).** Sin preguntas nuevas pendientes ni
   autoaprobaciones. Se corrige **R-1e6b4c92**, hallado en una auditoría del

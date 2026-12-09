@@ -1,12 +1,22 @@
 # Bugs en observación
 
-Última revisión: 2026-12-09 (ciclo 205).
+Última revisión: 2026-12-09 (ciclo 206).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+- **R-3b7c1d94** (auditoría interna, 2026-12-09, media). Con la preferencia
+  «PushBox» y la bandeja de notificaciones llena, el aviso de progreso de una
+  tarea larga quedaba en la cola; al terminar la tarea no se retiraba y, en
+  cuanto se liberaba un hueco, aparecía ya terminado con marquesina, sin botón
+  de cierre y sin duración, así que se quedaba para siempre. Ahora
+  `PushBoxProgress.finish()` descarta el aviso encolado mediante
+  `NotificationManager.dismiss_tag()`. Corregido y probado en `main`; en
+  observación hasta el 2026-12-12 para confirmar con la preferencia PushBox en
+  un equipo real que la bandeja no deja avisos de progreso colgados.
 
 - **R-9a3c5e71** (auditoría interna, 2026-12-09, media). La selección de
   archivos se separaba de git en cinco casos: `logs/` + `!logs/keep.txt` (la

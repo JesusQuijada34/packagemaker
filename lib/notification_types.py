@@ -31,3 +31,5 @@ class NotificationData:
     on_click: Optional[Callable[[], None]] = None
     show_progress: bool = False  # Mostrar barra de progreso/marquee
     progress_value: int = -1  # -1 = marquee/indeterminado, 0-100 = valor fijo
+    #: Identificador opcional para retirar el aviso después (``dismiss_tag``).
+    tag: Optional[str] = None

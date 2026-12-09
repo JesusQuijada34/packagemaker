@@ -211,7 +211,8 @@ class NotificationManager(QObject):
         on_click: Optional[Callable[[], None]] = None,
         clickable: bool = False,
         show_progress: bool = False,
-        progress_value: int = -1
+        progress_value: int = -1,
+        tag: Optional[str] = None,
     ) -> NotificationWidget:
         """
         Mostrar una notificacion.
@@ -228,6 +229,7 @@ class NotificationManager(QObject):
             clickable: Si es clickable
             show_progress: Mostrar barra de progreso/marquee
             progress_value: Valor del progreso (-1 = marquee)
+            tag: Identificador para retirarlo después con ``dismiss_tag``
         """
         data = NotificationData(
             title=title,
@@ -240,7 +242,8 @@ class NotificationManager(QObject):
             on_click=on_click,
             clickable=clickable,
             show_progress=show_progress,
-            progress_value=progress_value
+            progress_value=progress_value,
+            tag=tag,
         )
         
         return self._show_notification(data)
@@ -437,6 +440,27 @@ class NotificationManager(QObject):
         if self.queue:
             next_data = self.queue.pop(0)
             QTimer.singleShot(100, lambda: self._show_notification(next_data))
+
+    def dismiss_tag(self, tag: Optional[str]) -> int:
+        """Retira los avisos con *tag*: cierra los visibles y descarta los encolados.
+
+        Un aviso de progreso (PushBox) puede quedar en la cola cuando la
+        bandeja está llena y la tarea termina antes de que haya hueco. Sin esto
+        reaparecía ya terminado, con marquesina, sin botón de cierre y sin
+        duración, así que se quedaba en pantalla para siempre.
+
+        Devuelve cuántos avisos se retiraron.
+        """
+        if not tag:
+            return 0
+        queued_before = len(self.queue)
+        self.queue = [data for data in self.queue if data.tag != tag]
+        removed = queued_before - len(self.queue)
+        for notification in list(self.notifications):
+            if getattr(notification.data, "tag", None) == tag:
+                notification.close_notification(force=True)
+                removed += 1
+        return removed
             
     def _reposition_notifications(self):
         """Animar reposicionamiento de notificaciones con alturas reales."""
