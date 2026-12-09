@@ -241,7 +241,8 @@
     "select_folder": "اختيار مجلد",
     "version": "الإصدار",
     "close": "إغلاق",
-    "unknown": "غير معروف"
+    "unknown": "غير معروف",
+    "slow_environment": "البيئة بطيئة؛ يتم قياس التقدم الفعلي..."
   },
   "about": {
     "version": "الإصدار {version}",

@@ -1,3 +1,33 @@
+## 2026-12-09 — El selector de carpeta y el aviso de entorno lento siguen el idioma (R-2f4b8c61, ciclo 208)
+
+Corrección **R-2f4b8c61** (auditoría de textos fijos, sin reporte externo). No
+cambia el formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de
+nombres ni el método de compilación.
+
+- **Síntoma.** Con la interfaz en inglés, francés o cualquier otro idioma, dos
+  avisos seguían en español: el título del selector de carpeta del asistente de
+  proyecto (`QFileDialog.getExistingDirectory`) y el mensaje del diálogo de
+  progreso cuando el equipo tarda más de 2,5 s en reportar avance («El entorno
+  es lento; midiendo el progreso real...»).
+- **Causa.** Ambos textos eran literales sin pasar por `tr()`.
+  `NewProjectWizard.browse_location()` escribía el título directamente y
+  `IOSProgressDialog._on_slow_environment()` fijaba el mensaje en español. La
+  clave `common.select_folder` ya existía traducida en los catorce catálogos;
+  el mensaje del progreso no tenía clave.
+- **Solución.** El selector usa `tr("common.select_folder")`. Se añade
+  `common.slow_environment` a `lang/es.json` y `lang/en.json` y las doce
+  traducciones restantes a `tools/translations_curated.py`; los catálogos se
+  regeneran con `python -m tools.generate_lang_files` (tres líneas de diferencia
+  por archivo).
+- **Pruebas.** `tests/test_progress_and_browse_i18n.py` (4 casos): la clave
+  existe y está traducida en los catorce idiomas, el diálogo muestra el texto
+  francés, el selector recibe el título francés y el código ya no contiene los
+  literales antiguos. Los casos del diálogo y del selector fallan con el código
+  previo.
+- **Cierre.** Sin observación ni release: es una mejora de i18n sin cambio de
+  motor y siguen abiertos reportes de los últimos 7 días (Q-046/Q-047
+  pendientes de la decisión del propietario).
+
 ## 2026-12-09 — La tarjeta ampliada de una notificación ya no se sale por arriba de la pantalla (R-6c1f9a52, ciclo 207)
 
 Corrección **R-6c1f9a52** (auditoría de la tarjeta de notificaciones, sin

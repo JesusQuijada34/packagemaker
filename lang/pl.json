@@ -241,7 +241,8 @@
     "select_folder": "Wybierz folder",
     "version": "Wersja",
     "close": "Zamknij",
-    "unknown": "Nieznany"
+    "unknown": "Nieznany",
+    "slow_environment": "Środowisko jest wolne; mierzenie rzeczywistego postępu..."
   },
   "about": {
     "version": "Wersja {version}",

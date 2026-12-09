@@ -241,7 +241,8 @@
     "select_folder": "Ordner auswählen",
     "version": "Version",
     "close": "Schließen",
-    "unknown": "Unbekannt"
+    "unknown": "Unbekannt",
+    "slow_environment": "Die Umgebung ist langsam; der tatsächliche Fortschritt wird gemessen..."
   },
   "about": {
     "version": "Version {version}",

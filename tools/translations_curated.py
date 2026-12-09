@@ -9113,3 +9113,21 @@ _PROJECT_DETAILS_LABELS = {
 }
 for _code, _values in _PROJECT_DETAILS_LABELS.items():
     CURATED[_code].update(dict(zip(_PROJECT_DETAILS_KEYS, _values)))
+
+# Mensaje del diálogo de progreso cuando el equipo tarda en reportar avance.
+_SLOW_ENVIRONMENT = {
+    "fr": "L'environnement est lent ; mesure de la progression réelle...",
+    "de": "Die Umgebung ist langsam; der tatsächliche Fortschritt wird gemessen...",
+    "it": "L'ambiente è lento; misurazione del progresso reale...",
+    "pt": "O ambiente está lento; medindo o progresso real...",
+    "nl": "De omgeving is traag; werkelijke voortgang wordt gemeten...",
+    "pl": "Środowisko jest wolne; mierzenie rzeczywistego postępu...",
+    "tr": "Ortam yavaş; gerçek ilerleme ölçülüyor...",
+    "ru": "Среда работает медленно; измеряется реальный прогресс...",
+    "ja": "環境が遅いため、実際の進捗を測定しています...",
+    "ko": "환경이 느려 실제 진행 상황을 측정하는 중...",
+    "zh": "环境运行缓慢，正在测量实际进度...",
+    "ar": "البيئة بطيئة؛ يتم قياس التقدم الفعلي...",
+}
+for _code, _text in _SLOW_ENVIRONMENT.items():
+    CURATED.setdefault(_code, {})["common.slow_environment"] = _text

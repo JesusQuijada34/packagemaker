@@ -241,7 +241,8 @@
     "select_folder": "フォルダーを選択",
     "version": "バージョン",
     "close": "閉じる",
-    "unknown": "不明"
+    "unknown": "不明",
+    "slow_environment": "環境が遅いため、実際の進捗を測定しています..."
   },
   "about": {
     "version": "バージョン {version}",

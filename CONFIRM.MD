@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-09 (ciclo 207).
-Último commit procesado: `7304f9a` (HEAD de `main` al iniciar el ciclo).
+Última revisión: 2026-12-09 (ciclo 208).
+Último commit procesado: `7ffa14a` (HEAD de `main` al iniciar el ciclo).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
 irreversibles fuera de `main` que necesitan la respuesta del propietario. Los
@@ -57,6 +57,17 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 208 (2026-12-09).** Sin preguntas nuevas pendientes ni
+  autoaprobaciones. Se corrige **R-2f4b8c61**, hallado en una auditoría de
+  textos fijos (sin reporte externo): el título del selector de carpeta del
+  asistente de proyecto y el mensaje de «entorno lento» del diálogo de progreso
+  se escribían en español aunque la interfaz estuviera en otro idioma. Es un bug
+  reproducible de i18n: no cambia el motor, el formato `.iflapp`, la API
+  `pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+  compilación. Q-046 (aplicación y reinicio automáticos, código remoto) y Q-047
+  (motores y formatos) siguen pendientes de la decisión del propietario y no se
+  autoaprueban.
 
 - **Ciclo 207 (2026-12-09).** Sin preguntas nuevas pendientes ni
   autoaprobaciones. Se corrige **R-6c1f9a52**, hallado en una auditoría de la

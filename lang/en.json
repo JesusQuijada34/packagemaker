@@ -241,7 +241,8 @@
     "select_folder": "Select Folder",
     "version": "Version",
     "close": "Close",
-    "unknown": "Unknown"
+    "unknown": "Unknown",
+    "slow_environment": "The environment is slow; measuring real progress..."
   },
   "about": {
     "version": "Version {version}",

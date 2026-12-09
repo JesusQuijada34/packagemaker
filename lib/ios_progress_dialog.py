@@ -16,6 +16,7 @@ from __future__ import annotations
 from typing import Optional
 
 from lib.dialog_effect import install_partial_effect
+from lib.i18n import tr
 from lib import leviathan_bridge
 
 try:
@@ -165,7 +166,7 @@ class IOSProgressDialog(QDialog):
         """Entorno lento: marquee tanteado con progreso en vivo."""
         if not self._indeterminate:
             return
-        self.set_message("El entorno es lento; midiendo el progreso real...")
+        self.set_message(tr("common.slow_environment"))
         self.progress.setRange(0, 0)
         self.progress.setProperty("slow", True)
 

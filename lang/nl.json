@@ -241,7 +241,8 @@
     "select_folder": "Map selecteren",
     "version": "Versie",
     "close": "Sluiten",
-    "unknown": "Onbekend"
+    "unknown": "Onbekend",
+    "slow_environment": "De omgeving is traag; werkelijke voortgang wordt gemeten..."
   },
   "about": {
     "version": "Versie {version}",

@@ -241,7 +241,8 @@
     "select_folder": "Selecionar pasta",
     "version": "Versao",
     "close": "Fechar",
-    "unknown": "Desconhecido"
+    "unknown": "Desconhecido",
+    "slow_environment": "O ambiente está lento; medindo o progresso real..."
   },
   "about": {
     "version": "Versao {version}",

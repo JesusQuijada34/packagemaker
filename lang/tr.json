@@ -241,7 +241,8 @@
     "select_folder": "Klasör seç",
     "version": "Surum",
     "close": "Kapat",
-    "unknown": "Bilinmiyor"
+    "unknown": "Bilinmiyor",
+    "slow_environment": "Ortam yavaş; gerçek ilerleme ölçülüyor..."
   },
   "about": {
     "version": "Surum {version}",

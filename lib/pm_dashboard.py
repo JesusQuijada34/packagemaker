@@ -229,7 +229,7 @@ class NewProjectWizard(QDialog):
         layout.addLayout(btn_row)
 
     def browse_location(self):
-        folder = QFileDialog.getExistingDirectory(self, "Seleccionar ubicacion")
+        folder = QFileDialog.getExistingDirectory(self, tr("common.select_folder"))
         if folder:
             self.input_location.setText(folder)
 
