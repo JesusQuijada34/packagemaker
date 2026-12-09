@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-08 (ciclo 196).
-Último commit procesado: `f5b6a72` (HEAD de `main` al iniciar el ciclo).
+Última revisión: 2026-12-09 (ciclo 197).
+Último commit procesado: `c4715b0` (HEAD de `main` al iniciar el ciclo).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
 irreversibles fuera de `main` que necesitan la respuesta del propietario. Los
@@ -57,6 +57,21 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 197 (2026-12-09).** Sin preguntas nuevas pendientes. Se implementa la
+  parte que faltaba de **R-8c2f5a17** (issue #132, `[auto-owner-proxy]`): cuando
+  el build detecta que no hay conexión (`getaddrinfo`, `errno 11001`/`101`, red
+  inalcanzable…), guarda `network_mode = metered` para que las compilaciones
+  siguientes usen las dependencias locales sin reintentar `pip`, y lo explica en
+  el registro del build. El propietario lo pidió literalmente en el reporte
+  («que en cambio, cambie al modo de red de uso medido para usar las
+  dependencias locales»). Se autoaprueba porque no toca credenciales, CI,
+  permisos, datos de usuarios ni secretos; no es destructivo; es reversible en
+  Configuración → Red; y pasa la suite y `pyflakes` (commit `4284237`). No toca
+  el formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de
+  nombres ni el método de compilación. Q-046 (aplicación y reinicio automáticos,
+  código remoto) y Q-047 (motores y formatos) siguen pendientes de la decisión
+  del propietario y no se autoaprueban.
 
 - **Ciclo 196 (2026-12-08).** Sin preguntas nuevas ni autoaprobaciones. Se
   implementa la mejora **P-0141** (issue #138): la ficha del proyecto traduce

@@ -103,7 +103,11 @@ Repo: `https://github.com/JesusQuijada34/packagemaker.git`, rama de trabajo `mai
   en `iflapp_ide.compile_project()`, y si el entorno falla se compila con el
   backend embebido. La tarjeta Configuración → Red (`network_mode` en
   `data/pm.data`) elige «sin restricción» (aislado) o «uso medido» (embebido,
-  sin descargas). `PM_BUILD_ISOLATION=0` lo desactiva (`tests/conftest.py`).
+  sin descargas). Si `pip` falla con un error que demuestra que no hay conexión
+  (`is_offline_failure`: `getaddrinfo`, `errno 11001`/`101`, red inalcanzable…),
+  `switch_to_metered_mode()` guarda «uso medido» para que los builds siguientes
+  no repitan la descarga; un paquete inexistente no cambia la preferencia.
+  `PM_BUILD_ISOLATION=0` lo desactiva (`tests/conftest.py`).
 - `packagemaker.py` — las páginas se construyen **bajo demanda**: al arrancar
   sólo se crea la primera y el resto ocupa un hueco `PagePlaceholder_<id>` en el
   `QStackedWidget`; `switch_page()` o el acceso a `page_<id>` la construyen y la

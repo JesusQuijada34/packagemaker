@@ -1,3 +1,41 @@
+## Ciclo 197 — Sin conexión, el build pasa la red a «uso medido» (R-8c2f5a17, issue #132)
+
+**Origen.** Sin reportes nuevos desde el 2026-12-06. Siguen bloqueados a la
+espera de evidencia de quien los reportó #86 (captura del arranque), #87
+(grabación del arrastre), #88 (confirmar la congelación de AIDE) y el
+`WIN32: ACCESO DENEGADO` de #133; #131/#134 esperan el perfilado en ese equipo.
+Q-046 y Q-047 siguen pendientes de la decisión del propietario. Al revisar el
+reporte de #132 se encontró una parte sin implementar: la petición de «cambiar
+al modo de red de uso medido» cuando no hay internet.
+
+**Reproducción.** Con `BuildSandbox.prepare()` fallando por `[Errno 11001]`,
+`IsolatedBackend._open_sandbox()` registraba `[ERROR]` y compilaba con el
+backend embebido, pero `network_mode_from_preferences()` seguía devolviendo
+`unrestricted`: el siguiente `wrap_backend()` volvía a crear el venv y a lanzar
+`pip install` contra la red ausente, con su espera completa en cada build.
+
+**Causa.** El ciclo 178 implementó el corte y el registro como error, pero no
+la segunda mitad del pedido: guardar el cambio de modo. El backend no distinguía
+un fallo de conexión de un paquete inexistente, y nada escribía la preferencia.
+
+**Cambio.** `build_sandbox.py` gana `is_offline_failure()` —marcadores que
+demuestran que no hay conexión y que dejan fuera «Could not find a version»— y
+`switch_to_metered_mode()`, que guarda `network_mode = metered` y devuelve si lo
+cambió. `IsolatedBackend` lo llama al detectar el fallo y añade al registro la
+forma de revertirlo en Configuración → Red. El cambio es inyectable
+(`switch_mode`) para las pruebas y `wrap_backend()` lo reenvía.
+
+**Pruebas.** `tests/test_build_sandbox_network.py` pasa de 10 a 16 casos: los
+marcadores estrictos, el guardado idempotente, el almacén no disponible, el
+cambio sólo si el fallo es de conexión, el cableado por defecto y que el build
+siguiente se salta el entorno aislado. Los seis nuevos fallan con el código
+anterior.
+
+**Cierre.** Suite completa: 2238 pasan, 1 omitida, 73 subtests; `pyflakes` y
+`py_compile` limpios. En observación en `docs/bugs_en_observacion.md` hasta el
+2026-12-12 para confirmar en Windows. No se prepara release: Q-046/Q-047 siguen
+pendientes y no han pasado 7 días sin reportes.
+
 ## Ciclo 195 — La actualización por portal web completa Q-041 (issue #104)
 
 **Origen.** Sin reportes nuevos: los bugs abiertos (#86, #87, #88, #133) siguen

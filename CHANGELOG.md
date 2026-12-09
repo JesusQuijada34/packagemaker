@@ -1,3 +1,44 @@
+## 2026-12-09 — Sin conexión, el build pasa la red a «uso medido» (R-8c2f5a17, ciclo 197)
+
+Corrección **R-8c2f5a17** (issue **#132**, `JesusQuijada34`, reporte del
+2026-12-06). Completa la parte del reporte que quedó a medias en el ciclo 178:
+no cambia el formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley
+de nombres ni el método de compilación.
+
+- **Síntoma.** En un equipo sin internet, cada compilación volvía a esperar el
+  fallo de `pip` (`[Errno 11001]`) antes de caer al backend embebido. El
+  reporte pedía «que en cambio, cambie al modo de red de uso medido para usar
+  las dependencias locales»; el ciclo 178 cortaba la descarga y lo registraba
+  como `[ERROR]`, pero la preferencia seguía en «sin restricción».
+- **Causa.** `IsolatedBackend._open_sandbox()` sólo registraba el error y
+  compilaba con el backend embebido para ese build. El modo de red guardado en
+  `data/pm.data` no cambiaba, así que el siguiente `wrap_backend()` volvía a
+  crear el entorno aislado y a lanzar `pip install` contra la red ausente.
+- **Solución.** `lib/blindcubeEngine/build_sandbox.py` gana
+  `is_offline_failure()` —marcadores que demuestran que no hay conexión
+  (`getaddrinfo`, `errno 11001`/`101`, red inalcanzable, `urlopen error`…) y que
+  excluyen «Could not find a version», que también aparece cuando el paquete no
+  existe con internet— y `switch_to_metered_mode()`, que guarda
+  `network_mode = metered`. Al detectar el fallo, `IsolatedBackend` cambia la
+  preferencia y el registro del build explica cómo revertirla en
+  Configuración → Red. Los builds siguientes leen el modo guardado, no crean
+  venv y no reintentan la descarga.
+- **Pruebas.** `tests/test_build_sandbox_network.py` (16 casos; 6 nuevos): los
+  marcadores de «sin conexión» frente a los de red, el guardado de la
+  preferencia (y su idempotencia), el fallo con el almacén no disponible, el
+  cambio sólo cuando el fallo es de conexión, el cableado por defecto del
+  backend y que el build siguiente se salta el entorno aislado. Los nuevos
+  fallan con el código anterior.
+- **Archivos.** `lib/blindcubeEngine/build_sandbox.py`,
+  `tests/test_build_sandbox_network.py`, `AGENTS.md`, `CHANGELOG.md`, `bugs.md`,
+  `CONFIRM.MD`, `docs/bugs_en_observacion.md` y
+  `docs/archive/ciclos_mantenimiento.md`.
+- **Verificación.** Suite completa: **2238 pasan, 1 omitida, 73 subtests**
+  (2232 antes del cambio, +6 nuevas); `pyflakes` y `py_compile` limpios.
+- **Observación.** En `docs/bugs_en_observacion.md` hasta el 2026-12-12 para
+  confirmar en Windows que el aviso aparece y que el segundo build ya no espera
+  la descarga.
+
 ## 2026-12-08 — La ficha del proyecto sigue el idioma de la interfaz (ciclo 196)
 
 Mejora **P-0141** (issue **#138**, `JesusQuijada34`, creado por el agente con

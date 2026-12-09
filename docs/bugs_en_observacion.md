@@ -1,12 +1,20 @@
 # Bugs en observación
 
-Última revisión: 2026-12-08 (ciclo 196).
+Última revisión: 2026-12-09 (ciclo 197).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+- **R-8c2f5a17** (issue #132, `JesusQuijada34`, 2026-12-09, media). Sin
+  internet, el build cortaba la descarga pero no cambiaba la preferencia de
+  red: cada compilación volvía a esperar el fallo de `pip`. Ahora un fallo que
+  demuestra que no hay conexión guarda `network_mode = metered` y el build
+  siguiente usa las dependencias locales sin reintentar la descarga. Corregido
+  y probado en `main` (commit `4284237`); en observación hasta el 2026-12-12
+  para confirmar en Windows el aviso y que el segundo build ya no espera.
 
 - **Q-041 vía web** (issue #104, `JesusQuijada34`, 2026-12-08, alta). La
   actualización por portal web para copias sin git (descarga del archivo del
