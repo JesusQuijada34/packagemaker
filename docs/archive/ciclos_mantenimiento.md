@@ -1,3 +1,39 @@
+## Ciclo 201 — Los escapes del `.gitignore` se respetan (R-5a1c7e93)
+
+**Origen.** Sin reportes nuevos ni comentarios humanos desde el ciclo 200. #86,
+#87, #88 y el `WIN32: ACCESO DENEGADO` de #133 siguen bloqueados a la espera de
+evidencia del equipo del reporte; #131/#134 esperan el perfilado en ese equipo.
+Q-046/Q-047 siguen pendientes de la decisión del propietario. Se repitió la
+auditoría diferencial de la selección de archivos contra `git check-ignore`
+sobre una matriz de patrones y apareció una desviación reproducible con los
+escapes.
+
+**Reproducción.** Repositorio temporal con `a b.txt` y un `.gitignore` que
+contiene `a\ b.txt`: `git check-ignore "a b.txt"` lo ignora, pero
+`_should_exclude()` devolvía `False`. Lo mismo con `foo[1].txt` y el patrón
+`foo\[1\].txt`.
+
+**Causa.** `_excluded_in_scopes()` hacía `pattern.replace("\\", "/")`, que
+convertía el escape en un separador; `_matches_gitignore()` pasaba el patrón a
+`fnmatch`, que no interpreta los escapes del `.gitignore`.
+
+**Cambio.** `_unescape_gitignore_pattern()` resuelve `\x` antes de comparar y
+convierte `\*`, `\?`, `\[`, `\]` en clases de un carácter (`[*]`, `[?]`,
+`[[]`, `[]]`) para que `fnmatch` los trate como texto. Se elimina la
+reescritura de `\` como `/`.
+
+**Pruebas.** `tests/test_package_gitignore_paths.py` pasa de 13 a 16 casos:
+espacio escapado, corchetes escapados y comparación del árbol copiado con
+`git ls-files -o --exclude-standard` (omitida sin git). Los dos primeros fallan
+con el código anterior. La matriz de más de 30 patrones y 26 rutas coincide con
+git; la única diferencia son los archivos de `.git/`, que el empaquetador
+excluye por sus patrones por defecto.
+
+**Cierre.** Suite completa: 2249 pasan, 1 omitida, 73 subtests; `pyflakes` y
+`py_compile` limpios. En observación hasta el 2026-12-12. No cambia el motor, el
+formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni
+el método de compilación.
+
 ## Ciclo 200 — Los patrones de carpeta del `.gitignore` no excluyen archivos homónimos (R-8d5b2e47, issue #133)
 
 **Origen.** Sin reportes nuevos ni comentarios humanos desde el ciclo 199. #86,

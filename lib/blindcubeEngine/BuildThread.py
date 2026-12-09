@@ -752,6 +752,34 @@ class FlangCompiler:
             return False
         return FlangCompiler._glob_matches_segments(rest, parts[1:])
 
+    #: Comodín escapado -> clase de un carácter para que ``fnmatch`` lo trate
+    #: como texto literal.
+    _GLOB_LITERAL = {"*": "[*]", "?": "[?]", "[": "[[]", "]": "[]]"}
+
+    @staticmethod
+    def _unescape_gitignore_pattern(pattern: str) -> str:
+        """Resuelve los escapes ``\\x`` de un patrón de ``.gitignore``.
+
+        La barra invertida escapa el siguiente carácter, así que ``a\\ b.txt``
+        casa con un archivo cuyo nombre lleva un espacio y ``foo\\[1\\].txt``
+        con los corchetes literales. Los comodines escapados se convierten en
+        clases de un solo carácter para que ``fnmatch`` no los expanda.
+        """
+        if "\\" not in pattern:
+            return pattern
+        out = []
+        index = 0
+        while index < len(pattern):
+            char = pattern[index]
+            if char == "\\" and index + 1 < len(pattern):
+                escaped = pattern[index + 1]
+                out.append(FlangCompiler._GLOB_LITERAL.get(escaped, escaped))
+                index += 2
+                continue
+            out.append(char)
+            index += 1
+        return "".join(out)
+
     @staticmethod
     def _matches_gitignore(
         name: str, path: str, pattern: str, anchored: bool = False
@@ -765,6 +793,7 @@ class FlangCompiler:
         carpetas. Si el patrón casa con una carpeta, todo lo que contiene queda
         excluido.
         """
+        pattern = FlangCompiler._unescape_gitignore_pattern(pattern)
         if "/" not in pattern and not anchored:
             return fnmatch.fnmatch(name, pattern)
         segments = [part for part in pattern.split("/") if part not in ("", ".")]
@@ -804,7 +833,7 @@ class FlangCompiler:
             for p in patterns:
                 text = str(p)
                 negated = text.startswith("!")
-                pattern = (text[1:] if negated else text).replace("\\", "/")
+                pattern = text[1:] if negated else text
                 directory_only = pattern.endswith("/")
                 anchored = pattern.startswith("/")
                 pattern = pattern.strip("/")

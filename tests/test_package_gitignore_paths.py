@@ -8,6 +8,10 @@ queda ``dist``». Además, las líneas ``!patrón`` se trataban como texto liter
 así que un archivo que el usuario pedía conservar se perdía del paquete.
 """
 from pathlib import Path
+import shutil
+import subprocess
+
+import pytest
 
 from lib.blindcubeEngine.BuildThread import FlangCompiler
 
@@ -260,3 +264,65 @@ def test_should_exclude_respects_directory_only_patterns(tmp_path):
 
     assert compiler._should_exclude("logs", patterns, relative="logs", is_dir=True) is True
     assert compiler._should_exclude("logs", patterns, relative="sub/logs", is_dir=False) is False
+
+
+def test_gitignore_escaped_space_matches_the_literal_file(tmp_path):
+    """``a\\ b.txt`` casa con el archivo que lleva un espacio, no con un comodín."""
+    project = tmp_path / "project"
+    project.mkdir()
+    (project / "a b.txt").write_text("espacio", encoding="utf-8")
+    (project / "keep.txt").write_text("keep", encoding="utf-8")
+    (project / ".gitignore").write_text("a\\ b.txt\n", encoding="utf-8")
+
+    package = _package(project, tmp_path)
+
+    assert not (package / "a b.txt").exists()
+    assert (package / "keep.txt").read_text(encoding="utf-8") == "keep"
+
+
+def test_gitignore_escaped_brackets_match_the_literal_file(tmp_path):
+    """``foo\\[1\\].txt`` excluye ``foo[1].txt`` pero no ``foo1.txt``."""
+    project = tmp_path / "project"
+    project.mkdir()
+    (project / "foo[1].txt").write_text("literal", encoding="utf-8")
+    (project / "foo1.txt").write_text("clase", encoding="utf-8")
+    (project / ".gitignore").write_text("foo\\[1\\].txt\n", encoding="utf-8")
+
+    package = _package(project, tmp_path)
+
+    assert not (package / "foo[1].txt").exists()
+    assert (package / "foo1.txt").read_text(encoding="utf-8") == "clase"
+
+
+def test_package_selection_matches_git_for_escaped_patterns(tmp_path):
+    """El paquete conserva exactamente los archivos que ``git`` no ignora."""
+    if shutil.which("git") is None:
+        pytest.skip("git no disponible")
+
+    project = tmp_path / "project"
+    project.mkdir()
+    for name in ("a b.txt", "foo[1].txt", "keep.txt", "other.log"):
+        (project / name).write_text(name, encoding="utf-8")
+    (project / ".gitignore").write_text(
+        "a\\ b.txt\nfoo\\[1\\].txt\n*.log\n", encoding="utf-8"
+    )
+    subprocess.run(["git", "init", "-q"], cwd=project, check=True)
+
+    raw = subprocess.run(
+        ["git", "ls-files", "-o", "--exclude-standard", "-z"],
+        cwd=project,
+        capture_output=True,
+        check=True,
+    ).stdout
+    expected = {path for path in raw.decode().split("\0") if path}
+
+    package = _package(project, tmp_path)
+    copied = {
+        path.relative_to(package).as_posix()
+        for path in package.rglob("*")
+        if path.is_file()
+    }
+
+    # ``.gitignore`` se excluye siempre por los patrones del empaquetador.
+    expected.discard(".gitignore")
+    assert copied == expected

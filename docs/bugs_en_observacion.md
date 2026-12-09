@@ -1,12 +1,21 @@
 # Bugs en observación
 
-Última revisión: 2026-12-09 (ciclo 200).
+Última revisión: 2026-12-09 (ciclo 201).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+- **R-5a1c7e93** (auditoría interna, 2026-12-09, media). Los patrones del
+  `.gitignore` con un carácter escapado no excluían el archivo que el usuario
+  había marcado: `a\ b.txt` seguía empaquetando `a b.txt` y `foo\[1\].txt`
+  seguía empaquetando `foo[1].txt`, mientras git sí los ignora. Ahora
+  `_unescape_gitignore_pattern()` resuelve `\x` y los comodines escapados se
+  tratan como texto. Corregido y probado en `main`; en observación hasta el
+  2026-12-12 para confirmar en un proyecto real que un patrón escapado conserva
+  o excluye lo mismo que git.
 
 - **R-8d5b2e47** (issue #133, `JesusQuijada34`, 2026-12-09, media). Un patrón
   de carpeta del `.gitignore` como `logs/` excluía también un **archivo** con
@@ -63,20 +72,6 @@ observación antes de darse por cerrado. Los pendientes activos viven en
   −123 px) y no se podía leer. Ahora el aviso que no cabe espera en la cola y
   aparece al cerrar otro. Corregido y probado en `main`; en observación hasta
   el 2026-12-11 para confirmar el apilado en Windows.
-- **R-4c8d2f61** (issue #136, `JesusQuijada34`, 2026-12-06, alta). Notificación
-  ilegible: distintivo desplazado sobre la descripción y título sin reservar la
-  línea del icono. Corregido y probado en `main`; en observación hasta el
-  2026-12-09 para confirmar el renderizado en Windows. El ciclo 182 añade al
-  aviso automático de un parche por git la acción «Actualizar ahora», que
-  reutiliza el flujo de confirmación ya aprobado; la aplicación y el reinicio
-  automáticos siguen pendientes de Q-046.
-- **R-7a1e5c93** (issue #135, `JesusQuijada34`, 2026-12-06, alta). La ficha del
-  proyecto permitía compilar, instalar o borrar durante el build. Corregido y
-  probado en `main`; en observación hasta el 2026-12-09.
-- **R-2f9b6d47** (issue #132, `JesusQuijada34`, 2026-12-06, alta). Cabecera de
-  Construir comprimida por el progreso, marquee global y fallo de red tratado
-  como aviso. Corregido y probado en `main`; en observación hasta el
-  2026-12-09.
 - **R-4d9e2a71** (issue #133, `JesusQuijada34`, 2026-12-06, alta). Parte
   reproducible del reporte del motor: un `.gitignore` anidado vaciaba su carpeta
   raíz del paquete, `updater.py`/`iflapp_format.py` se compilaban como apps
@@ -114,3 +109,17 @@ externo: se publica en `main` con su prueba de regresión y no requiere
 observación. El punto abierto de **R-9e4b1d72** (issue #88, confirmar si la
 congelación de AIDE persiste con el envío fuera del hilo de la GUI) sigue como
 bug parcial en `bugs.md` hasta que llegue la evidencia del equipo del reporte.
+
+## Observación cumplida
+
+Cerradas el 2026-12-09 (ciclo 201) tras cumplir su periodo sin reaparición en la
+suite ni reportes nuevos. El detalle se conserva en `CHANGELOG.md` y en el
+issue correspondiente.
+
+- **R-4c8d2f61** (issue #136, commit `e0afd3e`). Notificación ilegible:
+  distintivo desplazado y título sin reservar la línea del icono. Sin
+  reaparición.
+- **R-7a1e5c93** (issue #135, ciclo 178). La ficha del proyecto permitía
+  compilar, instalar o borrar durante el build. Sin reaparición.
+- **R-2f9b6d47** (issue #132, ciclo 178). Cabecera de Construir comprimida,
+  marquee global y fallo de red tratado como aviso. Sin reaparición.

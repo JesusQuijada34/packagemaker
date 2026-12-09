@@ -1,3 +1,35 @@
+## 2026-12-09 — Los escapes del `.gitignore` se respetan (R-5a1c7e93, ciclo 201)
+
+Corrección **R-5a1c7e93** (auditoría diferencial del empaquetado contra
+`git check-ignore`, sin reporte externo). No cambia el formato `.iflapp`, la API
+`pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+compilación.
+
+- **Síntoma.** Un patrón con un carácter escapado no excluía el archivo que el
+  usuario había marcado: con `a\ b.txt` en el `.gitignore`, el paquete seguía
+  incluyendo `a b.txt`; con `foo\[1\].txt`, seguía incluyendo `foo[1].txt`.
+  Git sí ignora ambos.
+- **Causa.** `_excluded_in_scopes()` convertía toda barra invertida en `/`
+  (`pattern.replace("\\", "/")`), así que el escape se perdía, y
+  `_matches_gitignore()` entregaba el patrón tal cual a `fnmatch`, que no
+  entiende los escapes del `.gitignore`.
+- **Solución.** `_unescape_gitignore_pattern()` resuelve `\x` antes de comparar
+  y convierte los comodines escapados (`\*`, `\?`, `\[`, `\]`) en clases de un
+  carácter para que `fnmatch` los trate como texto. La barra invertida deja de
+  reescribirse como `/`, como en git.
+- **Pruebas.** `tests/test_package_gitignore_paths.py` (16 casos; 3 nuevos):
+  espacio escapado, corchetes escapados y una comparación con
+  `git ls-files -o --exclude-standard` (se omite si git no está disponible).
+  Los dos primeros fallan con el código anterior.
+- **Archivos.** `lib/blindcubeEngine/BuildThread.py`,
+  `tests/test_package_gitignore_paths.py`, `CHANGELOG.md`, `CONFIRM.MD`,
+  `docs/bugs_en_observacion.md` y `docs/archive/ciclos_mantenimiento.md`.
+- **Verificación.** Suite completa: 2249 pasan, 1 omitida, 73 subtests;
+  `pyflakes` y `py_compile` limpios.
+- **Observación.** En `docs/bugs_en_observacion.md` hasta el 2026-12-12 para
+  confirmar en un proyecto real que un patrón escapado conserva o excluye el
+  archivo que git decide.
+
 ## 2026-12-09 — Los patrones de carpeta del `.gitignore` ya no excluyen archivos homónimos (R-8d5b2e47, ciclo 200)
 
 Corrección **R-8d5b2e47** (issue **#133**, `JesusQuijada34`, reporte del
