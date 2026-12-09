@@ -266,6 +266,85 @@ def test_should_exclude_respects_directory_only_patterns(tmp_path):
     assert compiler._should_exclude("logs", patterns, relative="sub/logs", is_dir=False) is False
 
 
+def test_should_exclude_covers_files_inside_a_directory_only_pattern(tmp_path):
+    """``logs/`` excluye lo que vive dentro aunque se juzgue un archivo suelto."""
+    project = tmp_path / "project"
+    project.mkdir()
+    (project / ".gitignore").write_text("logs/\ndocs/_build/\n", encoding="utf-8")
+    compiler = _compiler(project, tmp_path / "out")
+    patterns = compiler._load_gitignore_patterns()
+
+    assert (
+        compiler._should_exclude(
+            "trace.txt", patterns, relative="logs/trace.txt", is_dir=False
+        )
+        is True
+    )
+    assert (
+        compiler._should_exclude(
+            "out.html", patterns, relative="docs/_build/out.html", is_dir=False
+        )
+        is True
+    )
+    # Un patrón sin barra alcanza la carpeta homónima a cualquier nivel.
+    assert (
+        compiler._should_exclude(
+            "trace.txt", patterns, relative="sub/logs/trace.txt", is_dir=False
+        )
+        is True
+    )
+    # El archivo homónimo sigue conservándose.
+    assert (
+        compiler._should_exclude("logs", patterns, relative="sub/logs", is_dir=False)
+        is False
+    )
+
+
+def test_should_exclude_agrees_with_git_for_directory_only_patterns(tmp_path):
+    """La consulta directa y ``git check-ignore`` dan la misma respuesta."""
+    if shutil.which("git") is None:
+        pytest.skip("git no disponible")
+
+    project = tmp_path / "project"
+    (project / "logs").mkdir(parents=True)
+    (project / "docs" / "_build").mkdir(parents=True)
+    (project / "sub").mkdir()
+    (project / "logs" / "trace.txt").write_text("traza", encoding="utf-8")
+    (project / "docs" / "_build" / "out.html").write_text("salida", encoding="utf-8")
+    (project / "sub" / "logs").write_text("archivo", encoding="utf-8")
+    (project / "keep.txt").write_text("keep", encoding="utf-8")
+    (project / ".gitignore").write_text("logs/\ndocs/_build/\n", encoding="utf-8")
+    subprocess.run(["git", "init", "-q"], cwd=project, check=True)
+
+    compiler = _compiler(project, tmp_path / "out")
+    patterns = compiler._load_gitignore_patterns()
+    for rel in (
+        "logs",
+        "logs/trace.txt",
+        "docs/_build",
+        "docs/_build/out.html",
+        "sub/logs",
+        "keep.txt",
+    ):
+        ignored = (
+            subprocess.run(
+                ["git", "check-ignore", "--no-index", "-q", rel],
+                cwd=project,
+                check=False,
+            ).returncode
+            == 0
+        )
+        assert (
+            compiler._should_exclude(
+                Path(rel).name,
+                patterns,
+                relative=rel,
+                is_dir=(project / rel).is_dir(),
+            )
+            is ignored
+        ), rel
+
+
 def test_gitignore_escaped_space_matches_the_literal_file(tmp_path):
     """``a\\ b.txt`` casa con el archivo que lleva un espacio, no con un comodín."""
     project = tmp_path / "project"

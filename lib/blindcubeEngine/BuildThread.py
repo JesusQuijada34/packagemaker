@@ -782,7 +782,13 @@ class FlangCompiler:
 
     @staticmethod
     def _matches_gitignore(
-        name: str, path: str, pattern: str, anchored: bool = False
+        name: str,
+        path: str,
+        pattern: str,
+        anchored: bool = False,
+        *,
+        directory_only: bool = False,
+        is_dir: Optional[bool] = None,
     ) -> bool:
         """¿Coincide un patrón de ``.gitignore`` con el nombre o la ruta?
 
@@ -792,17 +798,29 @@ class FlangCompiler:
         segmentos, como git: un ``*`` no cruza ``/`` y ``**`` casa cero o más
         carpetas. Si el patrón casa con una carpeta, todo lo que contiene queda
         excluido.
+
+        ``directory_only`` (patrón con ``/`` final) sólo casa con carpetas: la
+        propia entrada cuando es un directorio y, siempre, cualquiera de sus
+        carpetas antecesoras, porque git ignora todo lo que hay dentro de una
+        carpeta ignorada. Si el tipo se desconoce (``is_dir=None``) la entrada
+        también es candidata.
         """
         pattern = FlangCompiler._unescape_gitignore_pattern(pattern)
+        parts = [part for part in path.split("/") if part not in ("", ".")]
         if "/" not in pattern and not anchored:
-            return fnmatch.fnmatch(name, pattern)
+            if not directory_only:
+                return fnmatch.fnmatch(name, pattern)
+            candidates = parts if is_dir is not False else parts[:-1]
+            return any(fnmatch.fnmatch(part, pattern) for part in candidates)
         segments = [part for part in pattern.split("/") if part not in ("", ".")]
         if not segments:
             return False
-        parts = [part for part in path.split("/") if part not in ("", ".")]
+        limit = len(parts)
+        if directory_only and is_dir is False:
+            limit -= 1
         return any(
             FlangCompiler._glob_matches_segments(segments, parts[:end])
-            for end in range(1, len(parts) + 1)
+            for end in range(1, limit + 1)
         )
 
     def _excluded_in_scopes(
@@ -820,9 +838,9 @@ class FlangCompiler:
         excluir o volver a incluir lo que decidió el de la raíz, como en git.
 
         ``is_dir`` distingue los patrones con ``/`` final: en git ``logs/``
-        excluye la carpeta pero no un archivo llamado ``logs``. Si se desconoce
-        (``None``) el patrón se aplica, que es lo que espera el CLI al juzgar
-        una ruta sin mirar el disco.
+        excluye la carpeta y todo lo que contiene, pero no un archivo llamado
+        ``logs``. Si se desconoce (``None``) el patrón se aplica, que es lo que
+        espera el CLI al juzgar una ruta sin mirar el disco.
         """
         excluded = False
         for base, patterns in scopes:
@@ -839,9 +857,14 @@ class FlangCompiler:
                 pattern = pattern.strip("/")
                 if not pattern:
                     continue
-                if directory_only and is_dir is False:
-                    continue
-                if self._matches_gitignore(name, path, pattern, anchored):
+                if self._matches_gitignore(
+                    name,
+                    path,
+                    pattern,
+                    anchored,
+                    directory_only=directory_only,
+                    is_dir=is_dir,
+                ):
                     excluded = not negated
         return excluded
 

@@ -1,3 +1,42 @@
+## Ciclo 202 — La consulta directa de exclusiones respeta las carpetas ignoradas (R-2f7d4a16)
+
+**Origen.** Sin reportes nuevos ni comentarios humanos desde el ciclo 201. #86,
+#87, #88 y el `WIN32: ACCESO DENEGADO` de #133 siguen bloqueados a la espera de
+evidencia del equipo del reporte; #131/#134 esperan el perfilado en ese equipo.
+Q-046/Q-047 siguen pendientes de la decisión del propietario. Se repitió la
+auditoría diferencial de la selección de archivos contra `git check-ignore`, esta
+vez sobre la consulta directa (`_should_exclude`) además del árbol copiado, y
+apareció una desviación reproducible con los patrones de carpeta.
+
+**Reproducción.** Proyecto temporal con `logs/trace.txt` y un `.gitignore` que
+contiene `logs/`: `git check-ignore logs/trace.txt` lo ignora y
+`_copy_package_files()` lo excluye, pero
+`_should_exclude("trace.txt", patrones, relative="logs/trace.txt",
+is_dir=False)` devolvía `False`. Lo mismo con `docs/_build/out.html` y con
+`sub/logs/trace.txt`.
+
+**Causa.** `_excluded_in_scopes()` descartaba el patrón entero cuando
+`is_dir is False`. El descarte protege al archivo homónimo (`sub/logs` frente a
+`logs/`), pero también ocultaba que una carpeta antecesora estaba ignorada;
+`_matches_gitignore()` no distinguía qué prefijo de la ruta había casado.
+
+**Cambio.** `_matches_gitignore()` recibe `directory_only` e `is_dir`: un patrón
+con `/` final casa con la propia entrada cuando es un directorio y, siempre, con
+cualquiera de sus carpetas antecesoras. El archivo homónimo se sigue
+conservando. `_excluded_in_scopes()` ya no descarta el patrón.
+
+**Pruebas.** `tests/test_package_gitignore_paths.py` pasa de 16 a 18 casos:
+archivos dentro de `logs/` y `docs/_build/` excluidos con `is_dir=False`,
+archivo homónimo conservado, y comparación ruta a ruta con
+`git check-ignore --no-index`. Los dos nuevos fallan con el código anterior.
+
+**Cierre.** Suite completa: 2251 pasan, 1 omitida, 73 subtests; `pyflakes` y
+`py_compile` limpios. La matriz diferencial baja de 15 a 5 diferencias; las que
+quedan son los casos conocidos que no se tocan a propósito (espacios al
+principio o al final de la línea, corchete sin cerrar y prefijo `./`). En
+observación hasta el 2026-12-12. No cambia el motor, el formato `.iflapp`, la API
+`pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de compilación.
+
 ## Ciclo 201 — Los escapes del `.gitignore` se respetan (R-5a1c7e93)
 
 **Origen.** Sin reportes nuevos ni comentarios humanos desde el ciclo 200. #86,

@@ -1,3 +1,44 @@
+## 2026-12-09 — La consulta directa de exclusiones respeta las carpetas ignoradas (R-2f7d4a16, ciclo 202)
+
+Corrección **R-2f7d4a16** (auditoría diferencial del empaquetado contra
+`git check-ignore`, sin reporte externo). No cambia el formato `.iflapp`, la API
+`pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+compilación.
+
+- **Síntoma.** Con `logs/` en el `.gitignore`,
+  `_should_exclude("trace.txt", patrones, relative="logs/trace.txt",
+  is_dir=False)` devolvía `False`, aunque git ignora ese archivo y el propio
+  empaquetado lo excluye al recorrer la carpeta. Lo mismo pasaba con
+  `docs/_build/` y con una carpeta homónima anidada (`sub/logs/trace.txt`). La
+  consulta directa y el empaquetado daban respuestas distintas para la misma
+  ruta.
+- **Causa.** `_excluded_in_scopes()` descartaba el patrón entero en cuanto veía
+  `is_dir is False`. Ese descarte protege al archivo homónimo (`sub/logs` frente
+  a `logs/`), pero también impedía ver que una **carpeta antecesora** estaba
+  ignorada; `_matches_gitignore()` sólo comparaba el patrón con la ruta y nunca
+  distinguía qué prefijo había casado.
+- **Solución.** `_matches_gitignore()` recibe `directory_only` e `is_dir`: un
+  patrón con `/` final casa con la propia entrada cuando es un directorio y,
+  siempre, con cualquiera de sus carpetas antecesoras; el archivo homónimo
+  (`sub/logs` con `logs/`) sigue conservándose. `_excluded_in_scopes()` deja de
+  descartar el patrón y le pasa ambos datos.
+- **Pruebas.** `tests/test_package_gitignore_paths.py` (16 casos; 2 nuevos):
+  archivos dentro de `logs/` y `docs/_build/` excluidos con `is_dir=False`,
+  archivo homónimo conservado, y una comparación ruta a ruta con
+  `git check-ignore --no-index`. Los dos nuevos fallan con el código anterior.
+- **Archivos.** `lib/blindcubeEngine/BuildThread.py`,
+  `tests/test_package_gitignore_paths.py`, `CHANGELOG.md`, `CONFIRM.MD`,
+  `docs/bugs_en_observacion.md`, `bugs.md` y
+  `docs/archive/ciclos_mantenimiento.md`.
+- **Verificación.** Suite completa: 2251 pasan, 1 omitida, 73 subtests
+  (2249 antes, +2 nuevas); `pyflakes` y `py_compile` limpios. La matriz
+  diferencial contra `git check-ignore` baja de 15 a 5 diferencias; las que
+  quedan son los casos conocidos que **no** se tocan a propósito (espacios al
+  principio o al final de la línea, corchete sin cerrar y prefijo `./`), porque
+  cambiarlos alteraría lo que el usuario espera que se empaquete.
+- **Observación.** En `docs/bugs_en_observacion.md` hasta el 2026-12-12 para
+  confirmar que la consulta directa y el paquete coinciden en un proyecto real.
+
 ## 2026-12-09 — Los escapes del `.gitignore` se respetan (R-5a1c7e93, ciclo 201)
 
 Corrección **R-5a1c7e93** (auditoría diferencial del empaquetado contra

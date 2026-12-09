@@ -1,12 +1,21 @@
 # Bugs en observación
 
-Última revisión: 2026-12-09 (ciclo 201).
+Última revisión: 2026-12-09 (ciclo 202).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+- **R-2f7d4a16** (auditoría interna, 2026-12-09, media). Con un patrón de carpeta
+  del `.gitignore` (`logs/`, `docs/_build/`), la consulta directa de exclusiones
+  decía que un archivo de dentro no estaba excluido (`is_dir=False`) aunque git
+  lo ignora y el empaquetado sí lo excluye. Ahora el patrón casa también con las
+  carpetas antecesoras y la consulta coincide con git; el archivo homónimo
+  (`sub/logs` frente a `logs/`) se sigue conservando. Corregido y probado en
+  `main`; en observación hasta el 2026-12-12 para confirmar en un proyecto real
+  que la consulta directa y el paquete coinciden.
 
 - **R-5a1c7e93** (auditoría interna, 2026-12-09, media). Los patrones del
   `.gitignore` con un carácter escapado no excluían el archivo que el usuario
