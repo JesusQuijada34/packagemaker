@@ -131,3 +131,75 @@ def test_gitignore_leading_slash_anchors_the_pattern_to_the_root(tmp_path):
         )
         is False
     )
+
+
+def _package(project: Path, tmp_path: Path) -> Path:
+    compiler = _compiler(project, tmp_path / "out")
+    package = tmp_path / "package"
+    package.mkdir()
+    compiler._copy_package_files(package, "Linux")
+    return package
+
+
+def test_nested_gitignore_excludes_files_in_its_own_folder(tmp_path):
+    """Un ``.gitignore`` anidado debe aplicarse dentro de su carpeta (issue #133)."""
+    project = tmp_path / "project"
+    (project / "sub").mkdir(parents=True)
+    (project / "sub" / ".gitignore").write_text("secret.txt\n", encoding="utf-8")
+    (project / "sub" / "secret.txt").write_text("clave", encoding="utf-8")
+    (project / "sub" / "ok.txt").write_text("dato", encoding="utf-8")
+    (project / "root.txt").write_text("raiz", encoding="utf-8")
+
+    package = _package(project, tmp_path)
+
+    assert not (package / "sub" / "secret.txt").exists()
+    assert (package / "sub" / "ok.txt").read_text(encoding="utf-8") == "dato"
+    assert (package / "root.txt").read_text(encoding="utf-8") == "raiz"
+    # El propio .gitignore no viaja en el paquete.
+    assert not (package / "sub" / ".gitignore").exists()
+
+
+def test_nested_gitignore_does_not_leak_into_sibling_folders(tmp_path):
+    """El ámbito de un ``.gitignore`` anidado termina en su carpeta."""
+    project = tmp_path / "project"
+    for name in ("uno", "dos"):
+        (project / name).mkdir(parents=True)
+        (project / name / "nota.txt").write_text(name, encoding="utf-8")
+    (project / "uno" / ".gitignore").write_text("nota.txt\n", encoding="utf-8")
+
+    package = _package(project, tmp_path)
+
+    assert not (package / "uno" / "nota.txt").exists()
+    assert (package / "dos" / "nota.txt").read_text(encoding="utf-8") == "dos"
+
+
+def test_nested_gitignore_can_reinclude_a_root_ignored_file(tmp_path):
+    """Como en git, el ``.gitignore`` más profundo tiene la última palabra."""
+    project = tmp_path / "project"
+    (project / "sub").mkdir(parents=True)
+    (project / ".gitignore").write_text("*.log\n", encoding="utf-8")
+    (project / "sub" / ".gitignore").write_text("!keep.log\n", encoding="utf-8")
+    (project / "sub" / "keep.log").write_text("dato", encoding="utf-8")
+    (project / "sub" / "ruido.log").write_text("ruido", encoding="utf-8")
+    (project / "raiz.log").write_text("raiz", encoding="utf-8")
+
+    package = _package(project, tmp_path)
+
+    assert (package / "sub" / "keep.log").read_text(encoding="utf-8") == "dato"
+    assert not (package / "sub" / "ruido.log").exists()
+    assert not (package / "raiz.log").exists()
+
+
+def test_nested_gitignore_anchored_pattern_stays_in_its_folder(tmp_path):
+    """``/data`` dentro de ``sub/`` no excluye ``sub/deep/data``."""
+    project = tmp_path / "project"
+    (project / "sub" / "data").mkdir(parents=True)
+    (project / "sub" / "deep" / "data").mkdir(parents=True)
+    (project / "sub" / ".gitignore").write_text("/data\n", encoding="utf-8")
+    (project / "sub" / "data" / "uno.txt").write_text("uno", encoding="utf-8")
+    (project / "sub" / "deep" / "data" / "dos.txt").write_text("dos", encoding="utf-8")
+
+    package = _package(project, tmp_path)
+
+    assert not (package / "sub" / "data").exists()
+    assert (package / "sub" / "deep" / "data" / "dos.txt").is_file()

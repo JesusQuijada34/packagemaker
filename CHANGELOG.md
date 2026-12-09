@@ -1,3 +1,44 @@
+## 2026-12-09 — El paquete respeta los `.gitignore` anidados (R-3c9d7f20, ciclo 198)
+
+Corrección **R-3c9d7f20** (issue **#133**, `JesusQuijada34`, reporte del
+2026-12-06). Completa otra parte reproducible del reporte del motor BlindCube:
+no cambia el formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley
+de nombres ni el método de compilación.
+
+- **Síntoma.** Un `.gitignore` dentro de una subcarpeta no se aplicaba. Con
+  `sub/.gitignore` que contiene `secret.txt`, el paquete seguía incluyendo
+  `sub/secret.txt`: el archivo que el usuario había excluido viajaba dentro del
+  `.iflapp`. Reproducido compilando el proyecto real con `--compiler zipapp` y
+  leyendo el manifiesto del contenedor.
+- **Causa.** `_load_gitignore_patterns()` sólo leía el `.gitignore` de la raíz y
+  `_copy_package_files()` aplicaba esa única lista a todo el árbol. Ningún
+  código abría los `.gitignore` de las subcarpetas, así que sus patrones no
+  existían para el empaquetador.
+- **Solución.** `_read_gitignore_lines()` lee un archivo concreto sin los
+  patrones por defecto; `_ignore_scopes_for()` reúne los ámbitos que afectan a
+  cada carpeta (raíz más cada `.gitignore` intermedio) y `_excluded_in_scopes()`
+  valúa cada patrón contra la ruta relativa a *su* carpeta. Los ámbitos se
+  aplican de la raíz hacia dentro y manda la última coincidencia, como en git:
+  un `!keep.log` anidado recupera lo que el `*.log` de la raíz excluyó, y un
+  ancla `/data` de `sub/.gitignore` no toca `sub/deep/data`.
+  `_should_exclude()` conserva su firma y delega en el nuevo evaluador.
+- **Pruebas.** `tests/test_package_gitignore_paths.py` (9 casos; 4 nuevos): el
+  `.gitignore` anidado excluye sus archivos y no viaja en el paquete, no se
+  filtra a carpetas hermanas, puede volver a incluir un archivo ignorado por la
+  raíz y su ancla no sale de su carpeta. Los cuatro fallan con el código
+  anterior.
+- **Archivos.** `lib/blindcubeEngine/BuildThread.py`,
+  `tests/test_package_gitignore_paths.py`, `CHANGELOG.md`, `bugs.md`,
+  `CONFIRM.MD`, `docs/bugs_en_observacion.md` y
+  `docs/archive/ciclos_mantenimiento.md`.
+- **Verificación.** Suite completa: **2242 pasan, 1 omitida, 73 subtests**
+  (2238 antes, +4 nuevas); `pyflakes` y `py_compile` limpios. Build real con
+  `--compiler zipapp`: el manifiesto ya no contiene `sub/secret.txt` ni
+  `__pycache__`, `.pyc`, `dist/` o `build/`.
+- **Observación.** En `docs/bugs_en_observacion.md` hasta el 2026-12-12 para
+  confirmar en un proyecto grande de Windows que los `.gitignore` anidados se
+  respetan y que no se pierde ningún archivo que el usuario quiera conservar.
+
 ## 2026-12-09 — Sin conexión, el build pasa la red a «uso medido» (R-8c2f5a17, ciclo 197)
 
 Corrección **R-8c2f5a17** (issue **#132**, `JesusQuijada34`, reporte del

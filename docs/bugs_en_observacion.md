@@ -1,12 +1,20 @@
 # Bugs en observación
 
-Última revisión: 2026-12-09 (ciclo 197).
+Última revisión: 2026-12-09 (ciclo 198).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+- **R-3c9d7f20** (issue #133, `JesusQuijada34`, 2026-12-09, media). El
+  empaquetador sólo leía el `.gitignore` de la raíz: un `sub/.gitignore` con
+  `secret.txt` no impedía que `sub/secret.txt` viajara dentro del `.iflapp`.
+  Ahora los `.gitignore` anidados se aplican con ámbito por carpeta y la última
+  coincidencia manda, como en git. Corregido y probado en `main`; en observación
+  hasta el 2026-12-12 para confirmar en un proyecto grande de Windows que no se
+  pierde ningún archivo que el usuario quiera conservar.
 
 - **R-8c2f5a17** (issue #132, `JesusQuijada34`, 2026-12-09, media). Sin
   internet, el build cortaba la descarga pero no cambiaba la preferencia de

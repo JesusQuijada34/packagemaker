@@ -1,3 +1,41 @@
+## Ciclo 198 — Los `.gitignore` anidados acotan el paquete (R-3c9d7f20, issue #133)
+
+**Origen.** Sin reportes nuevos ni comentarios humanos desde el ciclo 197. #86,
+#87, #88 y el `WIN32: ACCESO DENEGADO` de #133 siguen bloqueados a la espera de
+evidencia del equipo del reporte; #131/#134 esperan el perfilado en ese equipo.
+Los cambios de engine aprobados (Q-007…Q-045) siguen su curso y Q-046/
+Q-047 esperan decisión. Al revisar el empaquetado real del reporte de #133 se
+encontró una parte reproducible sin cubrir: los `.gitignore` de subcarpetas.
+
+**Reproducción.** Proyecto temporal con `sub/.gitignore` que contiene
+`secret.txt` y `sub/secret.txt`; compilado con `--compiler zipapp` el manifiesto
+del `.iflapp` incluía `sub/secret.txt`, el archivo que el usuario había
+excluido. En el mismo build se confirmó que sí funcionan el `!patrón` de la
+raíz, el ancla `/docs` y que `build/`/`dist/`/`__pycache__`/`.pyc` no viajan.
+
+**Causa.** `_load_gitignore_patterns()` sólo abría el `.gitignore` de la raíz y
+`_copy_package_files()` usaba esa lista única para todo el árbol; los archivos
+`.gitignore` anidados nunca se leían.
+
+**Cambio.** `_read_gitignore_lines()` lee un archivo concreto;
+`_ignore_scopes_for()` construye los ámbitos que afectan a cada carpeta (raíz
+más cada `.gitignore` intermedio) y `_excluded_in_scopes()` valúa cada patrón
+contra la ruta relativa a su carpeta, con la última coincidencia mandando como
+en git. `_should_exclude()` mantiene su firma y delega. Un `!keep.log` anidado
+recupera lo que `*.log` excluyó en la raíz y `/data` dentro de `sub/` no toca
+`sub/deep/data`.
+
+**Pruebas.** `tests/test_package_gitignore_paths.py` pasa de 5 a 9 casos: el
+`.gitignore` anidado excluye sus archivos y no viaja, no se filtra a una carpeta
+hermana, puede reincorporar un archivo ignorado por la raíz y su ancla queda en
+su carpeta. Los cuatro nuevos fallan con el código anterior.
+
+**Cierre.** Suite completa: 2242 pasan, 1 omitida, 73 subtests; `pyflakes` y
+`py_compile` limpios. Build real con zipapp verificado: sin `sub/secret.txt` ni
+`__pycache__`, `.pyc`, `dist/` o `build/`. En observación en
+`docs/bugs_en_observacion.md` hasta el 2026-12-12. No se prepara release:
+Q-046/Q-047 siguen pendientes y no han pasado 7 días sin reportes.
+
 ## Ciclo 197 — Sin conexión, el build pasa la red a «uso medido» (R-8c2f5a17, issue #132)
 
 **Origen.** Sin reportes nuevos desde el 2026-12-06. Siguen bloqueados a la

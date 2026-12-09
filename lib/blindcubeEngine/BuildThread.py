@@ -6,7 +6,7 @@ import fnmatch
 import tempfile
 import xml.etree.ElementTree as ET
 from pathlib import Path
-from typing import Dict, Optional, List
+from typing import Dict, Optional, List, Sequence
 
 from lib.projectNameFormatter import ProjectNameFormatter
 from lib.i18n import tr
@@ -692,6 +692,26 @@ class FlangCompiler:
         self.log("[INFO] " + tr("build_log.optimize_pending"))
         return True
 
+    def _read_gitignore_lines(self, path: Path) -> List[str]:
+        """Lee los patrones de un ``.gitignore`` concreto, sin los por defecto.
+
+        El ``/`` final sólo marca «es un directorio»; el inicial ancla el patrón
+        a su carpeta y se conserva para que ``_matches_gitignore`` lo distinga.
+        """
+        try:
+            text = path.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError) as error:
+            self.log("[WARN] " + tr("build_log.gitignore_error").format(error=error))
+            return []
+        patterns = []
+        for line in text.splitlines():
+            line = line.strip()
+            if line and not line.startswith("#"):
+                p = line[:-1] if line.endswith("/") else line
+                if p:
+                    patterns.append(p)
+        return patterns
+
     def _load_gitignore_patterns(self) -> List[str]:
         """Carga los patrones de .gitignore si existe."""
         patterns = [
@@ -700,20 +720,10 @@ class FlangCompiler:
         ]
         gitignore_path = self.repo_path / ".gitignore"
         if gitignore_path.exists():
-            try:
-                with open(gitignore_path, "r", encoding="utf-8") as f:
-                    for line in f:
-                        line = line.strip()
-                        if line and not line.startswith("#"):
-                            # El ``/`` final sólo marca «es un directorio»; el
-                            # inicial ancla el patrón a la raíz y se conserva
-                            # para que ``_should_exclude`` lo distinga.
-                            p = line[:-1] if line.endswith("/") else line
-                            if p and p not in patterns:
-                                patterns.append(p)
-                self.log(f"[INFO] .gitignore cargado ({len(patterns)} patrones)")
-            except Exception as e:
-                self.log("[WARN] " + tr("build_log.gitignore_error").format(error=e))
+            for p in self._read_gitignore_lines(gitignore_path):
+                if p not in patterns:
+                    patterns.append(p)
+            self.log(f"[INFO] .gitignore cargado ({len(patterns)} patrones)")
         return patterns
 
     @staticmethod
@@ -735,6 +745,37 @@ class FlangCompiler:
             return fnmatch.fnmatch(path, f"{pattern}/*")
         return fnmatch.fnmatch(name, pattern)
 
+    def _excluded_in_scopes(
+        self,
+        name: str,
+        relative: Path,
+        scopes: "Sequence[tuple[Path, List[str]]]",
+    ) -> bool:
+        """¿Excluye alguno de los ``.gitignore`` aplicables a esta ruta?
+
+        Cada ámbito ``(carpeta, patrones)`` valúa sus patrones contra la ruta
+        relativa a *su* carpeta. Los ámbitos se evalúan de la raíz hacia dentro
+        y manda la última coincidencia, así que un ``.gitignore`` anidado puede
+        excluir o volver a incluir lo que decidió el de la raíz, como en git.
+        """
+        excluded = False
+        for base, patterns in scopes:
+            try:
+                path = relative.relative_to(base).as_posix()
+            except ValueError:
+                continue
+            for p in patterns:
+                text = str(p)
+                negated = text.startswith("!")
+                pattern = (text[1:] if negated else text).replace("\\", "/")
+                anchored = pattern.startswith("/")
+                pattern = pattern.strip("/")
+                if not pattern:
+                    continue
+                if self._matches_gitignore(name, path, pattern, anchored):
+                    excluded = not negated
+        return excluded
+
     def _should_exclude(
         self, name: str, patterns: List[str], relative: Optional[str] = None
     ) -> bool:
@@ -752,34 +793,49 @@ class FlangCompiler:
         paquete (antes la negación se comparaba como texto literal y el archivo
         se perdía).
         """
-        path = str(relative if relative is not None else name).replace("\\", "/").strip("/")
-        excluded = False
-        for p in patterns:
-            text = str(p)
-            negated = text.startswith("!")
-            pattern = (text[1:] if negated else text).replace("\\", "/")
-            anchored = pattern.startswith("/")
-            pattern = pattern.strip("/")
-            if not pattern:
-                continue
-            if self._matches_gitignore(name, path, pattern, anchored):
-                excluded = not negated
-        return excluded
+        relative_path = Path(
+            str(relative if relative is not None else name).replace("\\", "/")
+        )
+        return self._excluded_in_scopes(
+            name, relative_path, [(Path(), patterns)]
+        )
+
+    def _ignore_scopes_for(
+        self,
+        relative_dir: Path,
+        root_patterns: List[str],
+        cache: Dict[Path, List[str]],
+    ) -> "List[tuple[Path, List[str]]]":
+        """Ámbitos ``.gitignore`` que afectan a una carpeta del proyecto."""
+        scopes = [(Path(), root_patterns)]
+        current = Path()
+        for part in relative_dir.parts:
+            current = current / part
+            if current not in cache:
+                local = self.repo_path / current / ".gitignore"
+                cache[current] = (
+                    self._read_gitignore_lines(local) if local.is_file() else []
+                )
+            if cache[current]:
+                scopes.append((current, cache[current]))
+        return scopes
 
     def _copy_package_files(self, package_path: Path, target_platform: str) -> None:
         exclude_patterns = self._load_gitignore_patterns()
+        nested_gitignore: Dict[Path, List[str]] = {}
 
         def ignore_func(directory, contents):
             try:
                 relative_dir = Path(directory).relative_to(self.repo_path)
             except ValueError:
                 relative_dir = Path()
+            scopes = self._ignore_scopes_for(
+                relative_dir, exclude_patterns, nested_gitignore
+            )
             return [
                 c
                 for c in contents
-                if self._should_exclude(
-                    c, exclude_patterns, relative=relative_dir / c
-                )
+                if self._excluded_in_scopes(c, relative_dir / c, scopes)
             ]
 
         for item in self.repo_path.iterdir():
