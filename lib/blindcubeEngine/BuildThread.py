@@ -692,6 +692,34 @@ class FlangCompiler:
         self.log("[INFO] " + tr("build_log.optimize_pending"))
         return True
 
+    @staticmethod
+    def _trim_trailing_spaces(line: str) -> str:
+        """Quita los espacios finales sin escapar, como git.
+
+        En ``.gitignore`` los espacios del final se ignoran salvo que vayan
+        escapados con ``\\``; los del principio y los tabuladores forman parte
+        del patrón. ``line.strip()`` borraba ambos extremos, así que un
+        `` foo`` (que en git casa con un archivo llamado « foo») excluía
+        ``foo`` y todo su contenido, y un ``foo\\ `` dejaba de casar con
+        ``foo ``.
+        """
+        last_space = None
+        index = 0
+        while index < len(line):
+            char = line[index]
+            if char == " ":
+                if last_space is None:
+                    last_space = index
+            elif char == "\\":
+                index += 1
+                if index >= len(line):
+                    break
+                last_space = None
+            else:
+                last_space = None
+            index += 1
+        return line[:last_space] if last_space is not None else line
+
     def _read_gitignore_lines(self, path: Path) -> List[str]:
         """Lee los patrones de un ``.gitignore`` concreto, sin los por defecto.
 
@@ -706,7 +734,7 @@ class FlangCompiler:
             return []
         patterns = []
         for line in text.splitlines():
-            line = line.strip()
+            line = FlangCompiler._trim_trailing_spaces(line)
             if line and not line.startswith("#"):
                 patterns.append(line)
         return patterns
@@ -734,12 +762,14 @@ class FlangCompiler:
         En ``.gitignore`` un ``*`` no cruza ``/``: ``docs/*.md`` no excluye
         ``docs/sub/a.md``. ``**`` sí cruza y casa cero o más carpetas; como
         último segmento exige al menos una, porque ``logs/**`` excluye lo que
-        hay dentro de ``logs`` pero no la carpeta en sí.
+        hay dentro de ``logs`` pero no la carpeta en sí. Un segmento formado
+        sólo por tres o más asteriscos se comporta igual que ``**``, como en
+        git: ``foo/***/bar.txt`` excluye ``foo/bar.txt``.
         """
         if not segments:
             return not parts
         head, rest = segments[0], segments[1:]
-        if head == "**":
+        if len(head) >= 2 and not head.strip("*"):
             if not rest:
                 return bool(parts)
             return any(
@@ -806,6 +836,9 @@ class FlangCompiler:
         también es candidata.
         """
         pattern = FlangCompiler._unescape_gitignore_pattern(pattern)
+        # git acepta ``[^x]`` como clase negada, igual que ``[!x]``; fnmatch
+        # sólo entiende la segunda forma.
+        pattern = pattern.replace("[^", "[!")
         parts = [part for part in path.split("/") if part not in ("", ".")]
         if "/" not in pattern and not anchored:
             if not directory_only:
@@ -816,8 +849,8 @@ class FlangCompiler:
                 return any(fnmatch.fnmatch(part, pattern) for part in parts[:-1])
             candidates = parts if is_dir is not False else parts[:-1]
             return any(fnmatch.fnmatch(part, pattern) for part in candidates)
-        segments = [part for part in pattern.split("/") if part not in ("", ".")]
-        if not segments:
+        segments = pattern.split("/")
+        if not segments or any(part in ("", ".") for part in segments):
             return False
         limit = len(parts)
         if directory_only and is_dir is False:
@@ -826,6 +859,45 @@ class FlangCompiler:
             FlangCompiler._glob_matches_segments(segments, parts[:end])
             for end in range(1, limit + 1)
         )
+
+    def _scope_excluded(
+        self,
+        name: str,
+        relative: Path,
+        scopes: "Sequence[tuple[Path, List[str]]]",
+        is_dir: Optional[bool] = None,
+    ) -> bool:
+        """Evalúa los patrones de cada ámbito contra una ruta, en orden."""
+        excluded = False
+        for base, patterns in scopes:
+            try:
+                path = relative.relative_to(base).as_posix()
+            except ValueError:
+                continue
+            if path in ("", "."):
+                continue
+            for p in patterns:
+                text = str(p)
+                negated = text.startswith("!")
+                pattern = text[1:] if negated else text
+                directory_only = pattern.endswith("/")
+                anchored = pattern.startswith("/")
+                if anchored:
+                    pattern = pattern[1:]
+                if directory_only and pattern.endswith("/"):
+                    pattern = pattern[:-1]
+                if not pattern:
+                    continue
+                if self._matches_gitignore(
+                    name,
+                    path,
+                    pattern,
+                    anchored,
+                    directory_only=directory_only,
+                    is_dir=is_dir,
+                ):
+                    excluded = not negated
+        return excluded
 
     def _excluded_in_scopes(
         self,
@@ -845,31 +917,30 @@ class FlangCompiler:
         excluye la carpeta y todo lo que contiene, pero no un archivo llamado
         ``logs``. Si se desconoce (``None``) el patrón se aplica, que es lo que
         espera el CLI al juzgar una ruta sin mirar el disco.
+
+        Una negación no puede rescatar un archivo cuyo directorio está
+        ignorado: git no desciende en esa carpeta, así que ``logs/`` seguido de
+        ``!logs/keep.txt`` deja ``keep.txt`` fuera. Por eso, si la ruta sale
+        incluida y hay negaciones, se comprueba cada carpeta antecesora; si
+        alguna está excluida, la entrada también lo está.
         """
-        excluded = False
-        for base, patterns in scopes:
-            try:
-                path = relative.relative_to(base).as_posix()
-            except ValueError:
-                continue
-            for p in patterns:
-                text = str(p)
-                negated = text.startswith("!")
-                pattern = text[1:] if negated else text
-                directory_only = pattern.endswith("/")
-                anchored = pattern.startswith("/")
-                pattern = pattern.strip("/")
-                if not pattern:
-                    continue
-                if self._matches_gitignore(
-                    name,
-                    path,
-                    pattern,
-                    anchored,
-                    directory_only=directory_only,
-                    is_dir=is_dir,
-                ):
-                    excluded = not negated
+        excluded = self._scope_excluded(name, relative, scopes, is_dir=is_dir)
+        if excluded or not any(
+            str(pattern).startswith("!")
+            for _base, patterns in scopes
+            for pattern in patterns
+        ):
+            return excluded
+        parts = [
+            part for part in relative.as_posix().split("/")
+            if part not in ("", ".")
+        ]
+        for end in range(1, len(parts)):
+            prefix = Path(*parts[:end])
+            if self._scope_excluded(
+                parts[end - 1], prefix, scopes, is_dir=True
+            ):
+                return True
         return excluded
 
     def _should_exclude(

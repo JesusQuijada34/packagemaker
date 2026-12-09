@@ -481,3 +481,224 @@ def test_package_selection_matches_git_for_escaped_patterns(tmp_path):
     # ``.gitignore`` se excluye siempre por los patrones del empaquetador.
     expected.discard(".gitignore")
     assert copied == expected
+
+
+def _git_ignores(project: Path, rel: str) -> bool:
+    return (
+        subprocess.run(
+            ["git", "check-ignore", "--no-index", "-q", "--", rel],
+            cwd=project,
+            check=False,
+        ).returncode
+        == 0
+    )
+
+
+def test_gitignore_negation_cannot_reinclude_inside_an_ignored_folder(tmp_path):
+    """``logs/`` + ``!logs/keep.txt``: git no desciende y el archivo sigue fuera."""
+    project = tmp_path / "project"
+    (project / "logs").mkdir(parents=True)
+    (project / "logs" / "keep.txt").write_text("keep", encoding="utf-8")
+    (project / "logs" / "trace.txt").write_text("traza", encoding="utf-8")
+    (project / "root.txt").write_text("raiz", encoding="utf-8")
+    (project / ".gitignore").write_text(
+        "logs/\n!logs/keep.txt\n", encoding="utf-8"
+    )
+    compiler = _compiler(project, tmp_path / "out")
+    patterns = compiler._load_gitignore_patterns()
+
+    assert (
+        compiler._should_exclude(
+            "keep.txt", patterns, relative="logs/keep.txt", is_dir=False
+        )
+        is True
+    )
+    package = _package(project, tmp_path)
+    assert not (package / "logs").exists()
+    assert (package / "root.txt").is_file()
+
+
+def test_gitignore_reincluded_folder_allows_reincluded_content(tmp_path):
+    """``!logs/`` re-incluye la carpeta y con ella su contenido."""
+    project = tmp_path / "project"
+    (project / "logs").mkdir(parents=True)
+    (project / "logs" / "keep.txt").write_text("keep", encoding="utf-8")
+    (project / "logs" / "trace.txt").write_text("traza", encoding="utf-8")
+    (project / ".gitignore").write_text(
+        "logs/\n!logs/\n!logs/keep.txt\n", encoding="utf-8"
+    )
+    compiler = _compiler(project, tmp_path / "out")
+    patterns = compiler._load_gitignore_patterns()
+
+    assert (
+        compiler._should_exclude(
+            "trace.txt", patterns, relative="logs/trace.txt", is_dir=False
+        )
+        is False
+    )
+    package = _package(project, tmp_path)
+    assert (package / "logs" / "keep.txt").read_text(encoding="utf-8") == "keep"
+    assert (package / "logs" / "trace.txt").read_text(encoding="utf-8") == "traza"
+
+
+def test_gitignore_leading_space_is_literal(tmp_path):
+    """`` foo`` casa con un archivo llamado « foo», no con ``foo``."""
+    project = tmp_path / "project"
+    (project / "foo").mkdir(parents=True)
+    (project / "foo" / "x.txt").write_text("dato", encoding="utf-8")
+    (project / " foo").write_text("espacio", encoding="utf-8")
+    (project / ".gitignore").write_text(" foo\n", encoding="utf-8")
+    compiler = _compiler(project, tmp_path / "out")
+    patterns = compiler._load_gitignore_patterns()
+
+    assert (
+        compiler._should_exclude("foo", patterns, relative="foo", is_dir=True)
+        is False
+    )
+    assert (
+        compiler._should_exclude(" foo", patterns, relative=" foo", is_dir=False)
+        is True
+    )
+    package = _package(project, tmp_path)
+    assert (package / "foo" / "x.txt").read_text(encoding="utf-8") == "dato"
+    assert not (package / " foo").exists()
+
+
+def test_gitignore_trailing_spaces_follow_git(tmp_path):
+    """Los espacios finales se ignoran salvo escapados; los tabuladores cuentan."""
+    project = tmp_path / "project"
+    project.mkdir()
+    (project / "baz").write_text("baz", encoding="utf-8")
+    (project / "foo ").write_text("espacio", encoding="utf-8")
+    (project / "foo").write_text("sin espacio", encoding="utf-8")
+    (project / "tab\t").write_text("tabulador", encoding="utf-8")
+    (project / "tab").write_text("sin tabulador", encoding="utf-8")
+    (project / ".gitignore").write_text(
+        "baz  \nfoo\\ \ntab\t\n", encoding="utf-8"
+    )
+    compiler = _compiler(project, tmp_path / "out")
+    patterns = compiler._load_gitignore_patterns()
+
+    assert compiler._should_exclude("baz", patterns, relative="baz", is_dir=False)
+    assert compiler._should_exclude("foo ", patterns, relative="foo ", is_dir=False)
+    assert not compiler._should_exclude("foo", patterns, relative="foo", is_dir=False)
+    assert compiler._should_exclude("tab\t", patterns, relative="tab\t", is_dir=False)
+    assert not compiler._should_exclude("tab", patterns, relative="tab", is_dir=False)
+
+
+def test_gitignore_triple_star_behaves_like_double_star(tmp_path):
+    """``foo/***/bar.txt`` cruza carpetas como ``**``."""
+    project = tmp_path / "project"
+    (project / "foo" / "deep" / "sub").mkdir(parents=True)
+    (project / "foo" / "bar.txt").write_text("cero", encoding="utf-8")
+    (project / "foo" / "deep" / "sub" / "bar.txt").write_text("dos", encoding="utf-8")
+    (project / "foo" / "deep" / "keep.txt").write_text("keep", encoding="utf-8")
+    (project / ".gitignore").write_text("foo/***/bar.txt\n", encoding="utf-8")
+
+    package = _package(project, tmp_path)
+
+    assert not (package / "foo" / "bar.txt").exists()
+    assert not (package / "foo" / "deep" / "sub" / "bar.txt").exists()
+    assert (package / "foo" / "deep" / "keep.txt").read_text(encoding="utf-8") == "keep"
+
+
+def test_gitignore_caret_negated_class_matches_like_git(tmp_path):
+    """``f[^x]o`` excluye ``foo`` pero no ``fxo``, como git."""
+    project = tmp_path / "project"
+    project.mkdir()
+    (project / "foo").write_text("foo", encoding="utf-8")
+    (project / "fxo").write_text("fxo", encoding="utf-8")
+    (project / ".gitignore").write_text("f[^x]o\n", encoding="utf-8")
+    compiler = _compiler(project, tmp_path / "out")
+    patterns = compiler._load_gitignore_patterns()
+
+    assert compiler._should_exclude("foo", patterns, relative="foo", is_dir=False)
+    assert not compiler._should_exclude("fxo", patterns, relative="fxo", is_dir=False)
+
+
+def test_gitignore_dot_prefix_and_double_slash_match_nothing(tmp_path):
+    """``./foo``, ``x//y`` y ``x/./y`` no casan con nada, como en git."""
+    project = tmp_path / "project"
+    (project / "foo").mkdir(parents=True)
+    (project / "x" / "y").mkdir(parents=True)
+    (project / "foo" / "a.txt").write_text("a", encoding="utf-8")
+    (project / "x" / "y" / "b.txt").write_text("b", encoding="utf-8")
+    compiler = _compiler(project, tmp_path / "out")
+
+    for pattern, relative in (
+        ("./foo", "foo"),
+        ("x//y", "x/y"),
+        ("x/./y", "x/y"),
+    ):
+        (project / ".gitignore").write_text(pattern + "\n", encoding="utf-8")
+        patterns = compiler._load_gitignore_patterns()
+        assert (
+            compiler._should_exclude(
+                Path(relative).name, patterns, relative=relative, is_dir=True
+            )
+            is False
+        ), pattern
+
+
+def test_should_exclude_agrees_with_git_for_edge_patterns(tmp_path):
+    """Matriz diferencial: la consulta directa coincide con ``git check-ignore``."""
+    if shutil.which("git") is None:
+        pytest.skip("git no disponible")
+
+    project = tmp_path / "project"
+    (project / "foo" / "deep" / "sub").mkdir(parents=True)
+    (project / "logs").mkdir()
+    (project / "sub" / "logs").mkdir(parents=True)
+    for rel in (
+        "foo/bar.txt",
+        "foo/deep/bar.txt",
+        "foo/deep/sub/bar.txt",
+        "foo/deep/keep.txt",
+        "logs/keep.txt",
+        "logs/trace.txt",
+        "sub/logs/keep.txt",
+        "root.txt",
+        " foo",
+        "baz",
+        "foo ",
+        "foo",
+    ):
+        path = project / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        if not path.exists():
+            path.write_text(rel, encoding="utf-8")
+    subprocess.run(["git", "init", "-q"], cwd=project, check=True)
+
+    compiler = _compiler(project, tmp_path / "out")
+    patterns_to_check = (
+        "logs/\n!logs/keep.txt\n",
+        "logs/\n!logs/\n!logs/keep.txt\n",
+        "foo/***/bar.txt\n",
+        " foo\n",
+        "baz  \nfoo\\ \n",
+        "f[^x]o\n",
+        "./foo\n",
+        "x//y\n",
+    )
+    rels = [rel for rel, _is_dir in _walk(project)]
+    for text in patterns_to_check:
+        (project / ".gitignore").write_text(text, encoding="utf-8")
+        patterns = compiler._load_gitignore_patterns()
+        for rel in rels:
+            assert (
+                compiler._should_exclude(
+                    Path(rel).name,
+                    patterns,
+                    relative=rel,
+                    is_dir=(project / rel).is_dir(),
+                )
+                is _git_ignores(project, rel)
+            ), (text, rel)
+
+
+def _walk(project: Path):
+    for path in sorted(project.rglob("*")):
+        rel = path.relative_to(project).as_posix()
+        if rel == ".git" or rel.startswith(".git/") or rel == ".gitignore":
+            continue
+        yield rel, path.is_dir()

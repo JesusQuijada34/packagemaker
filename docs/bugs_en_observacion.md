@@ -1,12 +1,22 @@
 # Bugs en observación
 
-Última revisión: 2026-12-09 (ciclo 203).
+Última revisión: 2026-12-09 (ciclo 204).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+- **R-9a3c5e71** (auditoría interna, 2026-12-09, media). La selección de
+  archivos se separaba de git en cinco casos: `logs/` + `!logs/keep.txt` (la
+  consulta decía que el archivo estaba incluido y el paquete lo excluía),
+  espacios iniciales y finales del `.gitignore` (`line.strip()` borraba los
+  significativos), segmentos `***` (no cruzaban carpetas), clases `[^…]` y
+  componentes `.`/vacíos (`./foo`, `x//y`). Ahora la consulta directa y el
+  paquete coinciden con `git check-ignore`. Corregido y probado en `main`; en
+  observación hasta el 2026-12-12 para confirmar en un proyecto real que se
+  conserva y excluye lo mismo que git.
 
 - **R-4e8b1d63** (auditoría interna, 2026-12-09, media). Un patrón sin barra del
   `.gitignore` que casa con una carpeta (`build`, `docs`, `tmpcache*`) excluía la

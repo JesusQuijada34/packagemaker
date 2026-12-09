@@ -1,3 +1,48 @@
+## Ciclo 204 — La selección de archivos coincide con git en negaciones, espacios y comodines (R-9a3c5e71)
+
+**Origen.** Sin reportes nuevos ni comentarios humanos desde el ciclo 203. #86,
+#87, #88 y el `WIN32: ACCESO DENEGADO` de #133 siguen bloqueados a la espera de
+evidencia del equipo del reporte; #131/#134 esperan el perfilado en ese equipo.
+Q-046/Q-047 siguen pendientes de la decisión del propietario. Se amplió la
+auditoría diferencial de la selección de archivos contra `git check-ignore` con
+negaciones, espacios y comodines, y aparecieron cinco desviaciones
+reproducibles.
+
+**Reproducción.** Proyecto temporal con `logs/keep.txt` y un `.gitignore` que
+contiene `logs/` y `!logs/keep.txt`: `git check-ignore` y
+`_copy_package_files()` dejan fuera el archivo, pero
+`_should_exclude("keep.txt", patrones, relative="logs/keep.txt",
+is_dir=False)` devolvía `False`. Con un patrón ` foo`, el empaquetador excluía
+`foo` y su contenido aunque git no ignora nada. Con `foo/***/bar.txt` no se
+excluía `foo/bar.txt`; con `f[^x]o` no se excluía `foo`; y `./foo` o `x//y`
+excluían `foo` y `x/y` cuando git no casa con nada.
+
+**Causa.** `_read_gitignore_lines()` hacía `line.strip()` y borraba los
+espacios iniciales y finales significativos; `_glob_matches_segments()` sólo
+reconocía el segmento exacto `**`; no se traducía `[^` a `[!` para `fnmatch`;
+`pattern.strip("/")` y el filtro de segmentos normalizaban componentes `.` o
+vacíos; y `_excluded_in_scopes()` aplicaba las negaciones al archivo sin mirar
+si una carpeta antecesora seguía ignorada.
+
+**Cambio.** `_trim_trailing_spaces()` replica el recorte de git; un segmento de
+dos o más asteriscos cuenta como `**`; `[^` se traduce a `[!`; se quita un solo
+`/` inicial y otro final y los componentes `.` o vacíos hacen que el patrón no
+case; y las negaciones comprueban las carpetas antecesoras, así que
+`!logs/keep.txt` no rescata nada dentro de `logs/` pero `!logs/` sí vuelve a
+incluir la carpeta y su contenido.
+
+**Pruebas.** `tests/test_package_gitignore_paths.py` pasa de 20 a 28 casos:
+negación dentro de una carpeta ignorada (consulta y paquete), carpeta
+re-incluida, espacio inicial, espacios finales y tabuladores, `***`, clase
+`[^…]`, prefijo `./` y doble barra, y una matriz diferencial contra
+`git check-ignore --no-index`. Los ocho nuevos fallan con el código anterior.
+
+**Cierre.** Suite completa: 2261 pasan, 1 omitida, 73 subtests; `pyflakes` y
+`py_compile` limpios. La matriz ampliada de la auditoría queda en 0
+diferencias. En observación hasta el 2026-12-12. No cambia el motor, el formato
+`.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el
+método de compilación.
+
 ## Ciclo 203 — La consulta directa de exclusiones cubre el contenido de una carpeta ignorada (R-4e8b1d63)
 
 **Origen.** Sin reportes nuevos ni comentarios humanos desde el ciclo 202. #86,

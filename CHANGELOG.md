@@ -1,3 +1,54 @@
+## 2026-12-09 — La selección de archivos coincide con git en negaciones, espacios y comodines (R-9a3c5e71, ciclo 204)
+
+Corrección **R-9a3c5e71** (auditoría diferencial del empaquetado contra
+`git check-ignore`, sin reporte externo). No cambia el formato `.iflapp`, la API
+`pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+compilación.
+
+- **Síntoma.** La consulta directa de exclusiones y el paquete se separaban de
+  git en cinco casos reproducibles:
+  1. `logs/` seguido de `!logs/keep.txt` excluía el archivo en el paquete, pero
+     `_should_exclude("keep.txt", patrones, relative="logs/keep.txt",
+     is_dir=False)` decía que estaba incluido: git no desciende en una carpeta
+     ignorada y la negación no puede rescatarlo.
+  2. `_read_gitignore_lines()` hacía `line.strip()`, así que un patrón ` foo`
+     (que en git casa con un archivo llamado « foo») excluía `foo` y todo su
+     contenido, y `foo\ ` (espacio final escapado) dejaba de casar con `foo `.
+  3. Un segmento de tres o más asteriscos (`foo/***/bar.txt`) no cruzaba
+     carpetas, aunque git lo trata como `**`.
+  4. `f[^x]o` no excluía `foo`: git acepta `[^…]` como clase negada y
+     `fnmatch` sólo entiende `[!…]`.
+  5. Los componentes `.` y vacíos se descartaban (`./foo`, `x//y`, `x/./y`),
+     así que el patrón excluía `foo` o `x/y` cuando en git no casa con nada.
+- **Causa.** El recorte de la línea borraba los espacios significativos;
+  `_glob_matches_segments()` sólo reconocía el segmento exacto `**`; no había
+  traducción de `[^` a `[!`; `pattern.strip("/")` y el filtro de segmentos
+  normalizaban patrones que git considera literales; y
+  `_excluded_in_scopes()` aplicaba las negaciones al archivo sin comprobar si
+  alguna carpeta antecesora seguía ignorada.
+- **Solución.** `_trim_trailing_spaces()` replica el recorte de git (sólo
+  espacios finales sin escapar); un segmento de dos o más asteriscos cuenta
+  como `**`; `[^` se traduce a `[!`; se quita un solo `/` inicial y otro final
+  y los componentes `.` o vacíos hacen que el patrón no case; y
+  `_excluded_in_scopes()` comprueba las carpetas antecesoras cuando hay
+  negaciones, de modo que `!logs/keep.txt` no rescata nada dentro de `logs/`,
+  pero `!logs/` sí vuelve a incluir la carpeta y su contenido.
+- **Pruebas.** `tests/test_package_gitignore_paths.py` pasa de 20 a 28 casos:
+  negación dentro de una carpeta ignorada (consulta y paquete), carpeta
+  re-incluida, espacio inicial, espacios finales y tabuladores, `***`, clase
+  `[^…]`, prefijo `./` y doble barra, y una matriz diferencial contra
+  `git check-ignore --no-index`. Los ocho nuevos fallan con el código anterior.
+  La auditoría ampliada (más de 80 patrones) queda en 0 diferencias.
+- **Archivos.** `lib/blindcubeEngine/BuildThread.py`,
+  `tests/test_package_gitignore_paths.py`, `CHANGELOG.md`, `CONFIRM.MD`,
+  `docs/bugs_en_observacion.md`, `bugs.md` y
+  `docs/archive/ciclos_mantenimiento.md`.
+- **Verificación.** Suite completa: 2261 pasan, 1 omitida, 73 subtests (2253
+  antes, +8 nuevas); `pyflakes` y `py_compile` limpios.
+- **Observación.** En `docs/bugs_en_observacion.md` hasta el 2026-12-12 para
+  confirmar en un proyecto real que el paquete conserva y excluye lo mismo que
+  git.
+
 ## 2026-12-09 — La consulta directa de exclusiones cubre el contenido de una carpeta ignorada (R-4e8b1d63, ciclo 203)
 
 Corrección **R-4e8b1d63** (auditoría diferencial del empaquetado contra

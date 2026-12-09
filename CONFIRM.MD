@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-09 (ciclo 203).
-Último commit procesado: `250f28a` (HEAD de `main` al iniciar el ciclo).
+Última revisión: 2026-12-09 (ciclo 204).
+Último commit procesado: `2f1f56a` (HEAD de `main` al iniciar el ciclo).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
 irreversibles fuera de `main` que necesitan la respuesta del propietario. Los
@@ -57,6 +57,18 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 204 (2026-12-09).** Sin preguntas nuevas pendientes ni
+  autoaprobaciones. Se corrige **R-9a3c5e71**, hallado en la auditoría
+  diferencial del empaquetado contra `git check-ignore` (sin reporte externo):
+  la consulta directa y el paquete se separaban de git en las negaciones dentro
+  de una carpeta ignorada, los espacios iniciales y finales del `.gitignore`,
+  los segmentos `***`, las clases `[^…]` y los componentes `.` o vacíos. Es un
+  bug reproducible del empaquetador: no cambia el motor, el formato `.iflapp`,
+  la API `pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+  compilación. Q-046 (aplicación y reinicio automáticos, código remoto) y Q-047
+  (motores y formatos) siguen pendientes de la decisión del propietario y no se
+  autoaprueban.
 
 - **Ciclo 203 (2026-12-09).** Sin preguntas nuevas pendientes ni
   autoaprobaciones. Se corrige **R-4e8b1d63**, hallado en la auditoría
