@@ -169,6 +169,72 @@ def test_thumbnail_main_writes_requested_output(tmp_path):
     assert destination.read_bytes().startswith(b"\x89PNG")
 
 
+def test_thumbnail_main_leaves_only_the_requested_file(tmp_path):
+    from lib.native_shell import _thumbnail_main
+
+    staging = _make_staging(tmp_path)
+    png = b"\x89PNG\r\n\x1a\n" + b"1" * 8
+    artifact = pack_asksome(staging, tmp_path / "a.asksome", metadata={"app": "x"}, icon=png)
+    out_dir = tmp_path / "thumbs"
+    destination = out_dir / "thumb.png"
+    assert _thumbnail_main([str(artifact), str(destination), "128"]) == 0
+    # Antes quedaba también <paquete>-<tamaño>.png en la caché de miniaturas.
+    assert sorted(p.name for p in out_dir.iterdir()) == ["thumb.png"]
+
+
+def test_export_preview_honours_explicit_destination(tmp_path):
+    from lib.native_shell import export_icon_preview
+
+    staging = _make_staging(tmp_path)
+    png = b"\x89PNG\r\n\x1a\n" + b"0" * 16
+    artifact = pack_asksome(staging, tmp_path / "a.asksome", metadata={"app": "x"}, icon=png)
+    destination = tmp_path / "custom" / "vista.png"
+    out = export_icon_preview(
+        artifact, tmp_path / "previews", size=32, destination=destination
+    )
+    assert out == destination
+    assert destination.read_bytes().startswith(b"\x89PNG")
+    assert not (tmp_path / "previews").exists()
+
+
+def test_detect_kind_reads_only_the_header(tmp_path):
+    """Mirar la firma no puede cargar el paquete entero en memoria."""
+    from lib import native_shell
+
+    target = tmp_path / "grande.iflapp"
+    target.write_bytes(b"IFLAPP2\x00" + b"\x00" * 4096)
+    data = target.read_bytes()
+    reads = []
+
+    class _Handle:
+        def read(self, size=-1):
+            reads.append(size)
+            return data if size < 0 else data[:size]
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc_info):
+            return False
+
+    with patch.object(Path, "open", return_value=_Handle()):
+        assert native_shell.detect_kind(target) == "iflapp"
+    assert reads == [16]
+
+
+def test_detect_kind_recognises_iflapp(tmp_path):
+    from lib.blindcubeEngine.iflapp_format import pack_iflapp
+    from lib.native_shell import detect_kind
+
+    staging = _make_staging(tmp_path)
+    artifact = pack_iflapp(
+        staging,
+        tmp_path / "a.iflapp",
+        details=b"<details><publisher>Acme</publisher><app>demo</app></details>",
+    )
+    assert detect_kind(artifact) == "iflapp"
+
+
 def test_shell_info_cli_helper(tmp_path, capsys):
     from lib.cliHandler import NativeShellHelper
 
@@ -231,7 +297,7 @@ def test_shell_info_reports_unreadable_package_without_traceback(tmp_path, capsy
     target = tmp_path / "sin-permiso.iflapp"
     target.write_bytes(b"IFLAPP" + b"\x00" * 32)
     with patch.object(
-        Path, "read_bytes", side_effect=PermissionError(13, "denegado", str(target))
+        Path, "open", side_effect=PermissionError(13, "denegado", str(target))
     ):
         ok = NativeShellHelper.info({"path": str(target)})
     captured = capsys.readouterr()
@@ -246,7 +312,7 @@ def test_shell_info_json_keeps_stdout_clean_when_package_unreadable(tmp_path, ca
     target = tmp_path / "sin-permiso.iflapp"
     target.write_bytes(b"IFLAPP" + b"\x00" * 32)
     with patch.object(
-        Path, "read_bytes", side_effect=PermissionError(13, "denegado", str(target))
+        Path, "open", side_effect=PermissionError(13, "denegado", str(target))
     ):
         ok = NativeShellHelper.info({"path": str(target), "json": True})
     captured = capsys.readouterr()
@@ -279,7 +345,7 @@ def test_thumbnail_main_handles_unreadable_source(tmp_path):
     target = tmp_path / "sin-permiso.iflapp"
     target.write_bytes(b"IFLAPP" + b"\x00" * 32)
     with patch.object(
-        Path, "read_bytes", side_effect=PermissionError(13, "denegado", str(target))
+        Path, "open", side_effect=PermissionError(13, "denegado", str(target))
     ):
         code = native_shell._thumbnail_main([str(target), str(tmp_path / "out.png"), "64"])
     assert code == 1

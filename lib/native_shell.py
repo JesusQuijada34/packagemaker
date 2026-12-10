@@ -25,12 +25,23 @@ ASKSOME_MIME = "application/x-asksome"
 MIME_TYPES = (IFLAPP_MIME, ASKSOME_MIME)
 
 
+def _read_head(path: Path, size: int = 16) -> bytes:
+    """Lee sólo el principio del archivo.
+
+    ``Path.read_bytes()[:16]`` cargaba el paquete entero en memoria: con un
+    ``.iflapp`` de cientos de MB el *hover* del escritorio y el generador de
+    miniaturas reservaban ese tamaño sólo para mirar la firma.
+    """
+    with path.open("rb") as handle:
+        return handle.read(size)
+
+
 def detect_kind(path: Path | str) -> str:
     """Devuelve ``"iflapp"``, ``"asksome"`` o ``"unknown"`` según la cabecera."""
     target = Path(path)
     if not target.is_file():
         return "unknown"
-    data = target.read_bytes()[:16]
+    data = _read_head(target)
     if data.startswith(b"ASKSOME1\x00"):
         return "asksome"
     if data.startswith(b"IFLAPP"):
@@ -126,8 +137,13 @@ def export_icon_preview(
     out_dir: Path | str,
     *,
     size: int = 256,
+    destination: Optional[Path | str] = None,
 ) -> Optional[Path]:
     """Vuelca el icono a PNG en ``out_dir`` para el generador de miniaturas.
+
+    Con ``destination`` escribe exactamente en esa ruta (el protocolo de
+    thumbnailers de freedesktop impone el archivo de salida); sin ella usa
+    ``<paquete>-<tamaño>.png`` dentro de ``out_dir``.
 
     Requiere Pillow para redimensionar; sin él, si el icono ya es PNG se copia
     tal cual y en cualquier otro caso se devuelve ``None``.
@@ -135,9 +151,13 @@ def export_icon_preview(
     data = icon_bytes(path)
     if not data:
         return None
-    target = Path(out_dir)
-    target.mkdir(parents=True, exist_ok=True)
-    destination = target / f"{Path(path).stem}-{size}.png"
+    if destination is None:
+        target = Path(out_dir)
+        target.mkdir(parents=True, exist_ok=True)
+        destination = target / f"{Path(path).stem}-{size}.png"
+    else:
+        destination = Path(destination)
+        destination.parent.mkdir(parents=True, exist_ok=True)
     is_png = data[:8] == b"\x89PNG\r\n\x1a\n"
     try:
         from io import BytesIO
@@ -272,17 +292,18 @@ def _thumbnail_main(argv: List[str]) -> int:
     if len(argv) < 3:
         print("uso: -m lib.native_shell --thumbnail IN OUT SIZE", file=sys.stderr)
         return 2
-    source, destination = argv[0], argv[1]
+    source = argv[0]
     try:
         size = int(argv[2])
     except (IndexError, ValueError):
         size = 256
+    destination = Path(argv[1])
     try:
-        png = export_icon_preview(source, Path(destination).parent, size=size)
+        png = export_icon_preview(
+            source, destination.parent, size=size, destination=destination
+        )
         if not png:
             return 1
-        if png != Path(destination):
-            Path(destination).write_bytes(png.read_bytes())
     except (ValueError, OSError):
         return 1
     return 0
