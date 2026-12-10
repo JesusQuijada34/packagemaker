@@ -191,3 +191,99 @@ def test_editor_has_no_hardcoded_python_setup_text():
         'f"Error instalando Python {version}"',
     ):
         assert literal not in source, f"queda texto sin traducir: {literal!r}"
+
+
+def test_interpreter_config_dialog_follows_the_language_offline(offline_english, monkeypatch):
+    """El diálogo de intérpretes y sus avisos también siguen el idioma.
+
+    ``lib/interpreter_config_dialog.py`` escribía en español los avisos de
+    ``QMessageBox``, los nombres de intérprete y el estado de la descarga, así
+    que con la interfaz en inglés el diálogo seguía en español.
+    """
+    _app()
+    from PyQt6.QtCore import Qt
+    from PyQt6.QtWidgets import QListWidgetItem, QMessageBox
+
+    from lib.interpreter_config_dialog import InterpreterConfigDialog
+
+    captured = {}
+
+    def _capture(kind, answer):
+        def handler(parent, title, text, *args, **kwargs):
+            captured[kind] = (title, text)
+            return answer
+
+        return staticmethod(handler)
+
+    monkeypatch.setattr(QMessageBox, "information", _capture("info", QMessageBox.StandardButton.Ok))
+    monkeypatch.setattr(QMessageBox, "warning", _capture("warning", QMessageBox.StandardButton.Ok))
+    monkeypatch.setattr(QMessageBox, "question", _capture("question", QMessageBox.StandardButton.No))
+
+    dialog = InterpreterConfigDialog()
+    try:
+        assert dialog.windowTitle() == "Python interpreters configuration"
+        labels = [name for name, _path, _version, _portable in dialog._get_all_interpreters()]
+        assert all("del sistema" not in label for label in labels), labels
+        assert all("del editor" not in label for label in labels), labels
+
+        def add_interpreter(name, path, portable, version):
+            item = QListWidgetItem(name)
+            dialog.interpreters_list.addItem(item)
+            item.setData(
+                Qt.ItemDataRole.UserRole,
+                {"name": name, "path": path, "portable": portable, "version": version},
+            )
+            dialog.interpreters_list.setCurrentItem(item)
+
+        add_interpreter("System Python", "/usr/bin/python3", False, None)
+        dialog.set_as_default()
+        assert captured["info"] == (
+            "Default",
+            "Active interpreter:\nSystem Python\n/usr/bin/python3",
+        )
+
+        add_interpreter("System Python", "/usr/bin/python3", False, None)
+        dialog.uninstall_interpreter()
+        assert captured["warning"] == (
+            "Cannot uninstall",
+            "Only downloaded portable interpreters can be uninstalled.",
+        )
+
+        add_interpreter("Portable Python 3.12", "/tmp/py", True, "3.12")
+        dialog.uninstall_interpreter()
+        assert captured["question"] == (
+            "Confirm uninstall",
+            "Uninstall Portable Python 3.12?\n\n/tmp/py",
+        )
+
+        dialog._download_version = "3.12"
+        monkeypatch.setattr(dialog.manager, "get_python_exe", lambda _version: None)
+        monkeypatch.setattr(dialog, "load_interpreters", lambda: None)
+        monkeypatch.setattr(dialog, "_load_available_versions", lambda: None)
+        dialog._on_download_finished("3.12", True)
+        assert dialog.download_status.text() == "Python 3.12 installed successfully"
+    finally:
+        dialog.deleteLater()
+
+
+def test_interpreter_config_dialog_has_no_hardcoded_spanish_text():
+    source = (ROOT / "lib" / "interpreter_config_dialog.py").read_text(encoding="utf-8")
+    for literal in (
+        "Predeterminado",
+        "Intérprete activo",
+        "No se puede desinstalar",
+        "Solo se pueden desinstalar",
+        "Confirmar desinstalación",
+        "¿Desinstalar",
+        "Desinstalado",
+        "No se pudo desinstalar",
+        "sigue en disco",
+        "Ya instalado",
+        "ya está instalado",
+        "instalado correctamente",
+        " (instalado)",
+        "Python del sistema",
+        "Python3 del sistema",
+        "Python del editor",
+    ):
+        assert literal not in source, f"queda texto en español: {literal!r}"

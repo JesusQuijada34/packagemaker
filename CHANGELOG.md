@@ -1,3 +1,35 @@
+## 2026-12-10 — El diálogo de intérpretes y sus avisos siguen el idioma (R-4c7e2a91, ciclo 209)
+
+Corrección **R-4c7e2a91** (auditoría de textos fijos, sin reporte externo). No
+cambia el formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de
+nombres ni el método de compilación.
+
+- **Síntoma.** Con la interfaz en inglés (o en cualquier otro idioma), el
+  diálogo «Configuración de intérpretes Python» seguía mostrando en español los
+  avisos de `QMessageBox` («Predeterminado», «Intérprete activo:», «No se puede
+  desinstalar», «¿Desinstalar …?», «Desinstalado», «No se pudo desinstalar»,
+  «Ya instalado»), los nombres de intérprete («Python del sistema», «Python3
+  del sistema», «Python del editor (3.13)»), el sufijo «(instalado)» del
+  selector de versiones y el estado «Python X instalado correctamente».
+- **Causa.** `lib/interpreter_config_dialog.py` escribía esos textos como
+  literales; sólo los rótulos de los widgets pasaban por `tr()`. La guarda de
+  literales de `tests/test_editor_dialogs_i18n.py` sólo revisaba
+  `pmCodeEditor.py`, así que este diálogo quedó fuera de la auditoría de Q-020.
+- **Solución.** Diecisiete claves `interpreter.*` nuevas en `lang/es.json` y
+  `lang/en.json`, traducidas a los doce idiomas restantes en
+  `tools/translations_curated.py` (`_INTERPRETER_DIALOG_LABELS`) y catálogos
+  regenerados con `python -m tools.generate_lang_files`. El diálogo pide sus
+  textos a `tr()` y los rellena con `.format(...)` conservando `{name}`,
+  `{path}`, `{version}`, `{ver}`, `{major}` y `{minor}`.
+- **Pruebas.** `tests/test_editor_dialogs_i18n.py`: con la interfaz en inglés,
+  el diálogo devuelve los avisos, los nombres y el estado en inglés, y una
+  guarda comprueba que el archivo no vuelve a contener los literales españoles.
+  La auditoría de `tests/test_i18n_curated.py` cubre las claves en los catorce
+  catálogos y que ninguna traducción pierda los marcadores.
+- **Cierre.** Sin observación ni release: es una mejora de i18n sin cambio de
+  motor y siguen abiertos reportes de los últimos 7 días (Q-046/Q-047
+  pendientes de la decisión del propietario).
+
 ## 2026-12-09 — El selector de carpeta y el aviso de entorno lento siguen el idioma (R-2f4b8c61, ciclo 208)
 
 Corrección **R-2f4b8c61** (auditoría de textos fijos, sin reporte externo). No

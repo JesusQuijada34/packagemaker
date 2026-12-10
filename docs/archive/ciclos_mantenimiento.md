@@ -1,3 +1,35 @@
+## Ciclo 209 — El diálogo de intérpretes y sus avisos siguen el idioma (R-4c7e2a91)
+
+**Triaje.** Sin reportes nuevos ni pull requests abiertos. Siguen bloqueados
+#86, #87, #88 y el `WIN32: ACCESO DENEGADO` de #133; #131/#134 esperan
+perfilado en el equipo del reporte. Q-046 y Q-047 siguen pendientes de la
+decisión del propietario porque no cumplen las restricciones duras de la
+sección 21. La suite de partida estaba en verde (2275 pasan, 1 omitida, 73
+subtests).
+
+**Reproducción.** Con la interfaz en inglés, el diálogo de intérpretes mostraba
+«Predeterminado» e «Intérprete activo:» en `QMessageBox`, y su lista de
+intérpretes seguía diciendo «Python del sistema», «Python3 del sistema» y
+«Python del editor (3.13)».
+
+**Causa.** `lib/interpreter_config_dialog.py` sólo pasaba por `tr()` los
+rótulos de los widgets. Los avisos, los nombres de intérprete, el sufijo
+«(instalado)» y el estado de la descarga eran literales en español; la guarda
+de literales de `tests/test_editor_dialogs_i18n.py` sólo revisaba
+`pmCodeEditor.py`.
+
+**Cambio.** Diecisiete claves `interpreter.*` en `lang/es.json` y
+`lang/en.json`, traducidas en `tools/translations_curated.py`
+(`_INTERPRETER_DIALOG_LABELS`) y catálogos regenerados con
+`python -m tools.generate_lang_files`. El diálogo usa `tr()` y conserva los
+marcadores `{name}`, `{path}`, `{version}`, `{ver}`, `{major}` y `{minor}`.
+
+**Pruebas.** `tests/test_editor_dialogs_i18n.py`: el diálogo en inglés devuelve
+avisos, nombres y estado en inglés, y la guarda de literales cubre el archivo.
+`tests/test_i18n_curated.py` audita las claves y los marcadores en los catorce
+catálogos. Suite completa: 2277 pasan, 1 omitida, 73 subtests; `pyflakes` y
+`py_compile` limpios.
+
 ## Ciclo 205 — Las capturas del README construyen sus páginas y el sidebar sigue el cambio de página (R-1e6b4c92)
 
 **Triaje.** Sin reportes nuevos ni pull requests abiertos. Siguen bloqueados

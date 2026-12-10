@@ -222,7 +222,7 @@ class InterpreterConfigDialog(QDialog):
         self.version_combo.clear()
         for ver in self.manager.get_available_versions():
             info = self.manager.get_all_versions_info().get(ver, {})
-            suffix = " (instalado)" if info.get("installed") else ""
+            suffix = tr("interpreter.installed_suffix") if info.get("installed") else ""
             self.version_combo.addItem(f"Python {ver}{suffix}", ver)
 
     def load_interpreters(self):
@@ -255,7 +255,10 @@ class InterpreterConfigDialog(QDialog):
                     rows.append((f"Python {version} (Portable)", path, version, True))
                     seen.add(path)
 
-        for label, finder in (("Python del sistema", "python"), ("Python3 del sistema", "python3")):
+        for label, finder in (
+            (tr("interpreter.system_python"), "python"),
+            (tr("interpreter.system_python3"), "python3"),
+        ):
             found = shutil.which(finder)
             if found and found not in seen:
                 rows.append((label, found, None, False))
@@ -264,7 +267,10 @@ class InterpreterConfigDialog(QDialog):
         if sys.executable not in seen:
             rows.append(
                 (
-                    f"Python del editor ({sys.version_info.major}.{sys.version_info.minor})",
+                    tr("interpreter.editor_python").format(
+                        major=sys.version_info.major,
+                        minor=sys.version_info.minor,
+                    ),
                     sys.executable,
                     None,
                     False,
@@ -290,7 +296,11 @@ class InterpreterConfigDialog(QDialog):
         self.current_interpreter = path
         self.interpreter_changed.emit(path)
         self.load_interpreters()
-        QMessageBox.information(self, "Predeterminado", f"Intérprete activo:\n{data['name']}\n{path}")
+        QMessageBox.information(
+            self,
+            tr("interpreter.default_title"),
+            tr("interpreter.active_message").format(name=data["name"], path=path),
+        )
 
     def uninstall_interpreter(self):
         item = self.interpreters_list.currentItem()
@@ -300,15 +310,17 @@ class InterpreterConfigDialog(QDialog):
         if not data.get("portable") or not data.get("version"):
             QMessageBox.warning(
                 self,
-                "No se puede desinstalar",
-                "Solo se pueden desinstalar intérpretes portables descargados.",
+                tr("interpreter.cannot_uninstall_title"),
+                tr("interpreter.cannot_uninstall_message"),
             )
             return
 
         reply = QMessageBox.question(
             self,
-            "Confirmar desinstalación",
-            f"¿Desinstalar {data['name']}?\n\n{data['path']}",
+            tr("interpreter.confirm_uninstall_title"),
+            tr("interpreter.confirm_uninstall_message").format(
+                name=data["name"], path=data["path"]
+            ),
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
         )
         if reply == QMessageBox.StandardButton.Yes:
@@ -317,13 +329,18 @@ class InterpreterConfigDialog(QDialog):
                     self.current_interpreter = None
                 self.load_interpreters()
                 self._load_available_versions()
-                QMessageBox.information(self, "Desinstalado", f"{data['name']} eliminado.")
+                QMessageBox.information(
+                    self,
+                    tr("interpreter.uninstalled_title"),
+                    tr("interpreter.uninstalled_message").format(name=data["name"]),
+                )
             else:
                 QMessageBox.warning(
                     self,
-                    "No se pudo desinstalar",
-                    f"{data['name']} sigue en disco.\n\n{data['path']}\n\n"
-                    "Cierra los procesos que lo estén usando e inténtalo de nuevo.",
+                    tr("interpreter.uninstall_failed_title"),
+                    tr("interpreter.uninstall_failed_message").format(
+                        name=data["name"], path=data["path"]
+                    ),
                 )
 
     def download_interpreter(self):
@@ -331,7 +348,11 @@ class InterpreterConfigDialog(QDialog):
         if not version:
             return
         if self.manager.get_installation_status(version):
-            QMessageBox.information(self, "Ya instalado", f"Python {version} ya está instalado.")
+            QMessageBox.information(
+                self,
+                tr("interpreter.already_installed_title"),
+                tr("interpreter.already_installed_message").format(version=version),
+            )
             return
 
         self._download_version = version
@@ -354,7 +375,9 @@ class InterpreterConfigDialog(QDialog):
         self.download_progress.setVisible(False)
         self.btn_download.setEnabled(True)
         if success:
-            self.download_status.setText(f"Python {ver} instalado correctamente")
+            self.download_status.setText(
+                tr("interpreter.installed_ok").format(ver=ver)
+            )
             exe = self.manager.get_python_exe(ver)
             if exe:
                 self.current_interpreter = str(exe)
