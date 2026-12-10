@@ -334,6 +334,7 @@ class NotificationWidget(QWidget):
         self._message_full_height = 0
         self._collapsed_height = 0
         self._message_clamped = False
+        self._closing = False
 
         self._setup_window()
         self._setup_ui()
@@ -789,7 +790,10 @@ class NotificationWidget(QWidget):
             action.callback()
         except Exception as e:
             print(tr("notifications.action_error").format(error=e))
-        self.close_notification()
+        # Pulsar una acción es una orden explícita, igual que la «x»: si no se
+        # fuerza, el cierre espera a que el puntero salga de la tarjeta y el
+        # aviso se queda en pantalla con el ratón encima (issue #136).
+        self.close_notification(force=True)
 
     def _setup_shadow(self):
         shadow = QGraphicsDropShadowEffect(self.container)

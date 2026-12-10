@@ -185,6 +185,54 @@ class TestCloseButton:
             widget.deleteLater()
 
 
+class TestActionButtons:
+    """Pulsar una acción del aviso es una orden explícita, como la «x» (#136)."""
+
+    def _action_button(self, widget, text):
+        return next(
+            button
+            for button in widget.container.findChildren(type(widget.expand_btn))
+            if button.text() == text
+        )
+
+    def test_action_closes_even_with_the_pointer_over_the_card(self, app):
+        calls = []
+        widget = _widget(
+            "El build falló",
+            actions=[
+                NotificationAction("Ver logs", lambda: calls.append(True), "primary")
+            ],
+        )
+        try:
+            widget.show()
+            app.processEvents()
+            widget.is_hovered = True
+            widget._handle_action(widget.data.actions[0])
+            assert calls == [True]
+            assert widget._closing
+        finally:
+            widget.close()
+            widget.deleteLater()
+
+    def test_clicking_the_action_button_closes_the_card(self, app):
+        calls = []
+        widget = _widget(
+            "Error copiado",
+            actions=[NotificationAction("Copiar error", lambda: calls.append(True))],
+        )
+        try:
+            widget.show()
+            app.processEvents()
+            widget.is_hovered = True
+            self._action_button(widget, "Copiar error").click()
+            app.processEvents()
+            assert calls == [True]
+            assert widget._closing
+        finally:
+            widget.close()
+            widget.deleteLater()
+
+
 class TestManagerStacking:
     def test_stacking_uses_each_window_height(self, app):
         from lib.notificationSystem import NotificationManager
