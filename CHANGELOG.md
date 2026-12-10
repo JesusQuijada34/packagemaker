@@ -27,8 +27,9 @@ reparación destruya metadatos del autor.
   `packagemaker.py moonfix` sobre un proyecto con descripción propia la deja
   intacta. Suite completa: 2294 pasan, 1 omitida, 73 subtests; `pyflakes` y
   `py_compile` limpios.
-- **Cierre.** Sin cambio de motor ni release; en observación hasta el
-  2026-12-13 en `docs/bugs_en_observacion.md`. Siguen abiertos #86, #87, #88 y
+- **Cierre.** Publicado en `main` con el commit `16ea533`. Sin cambio de motor
+  ni release; en observación hasta el 2026-12-13 en
+  `docs/bugs_en_observacion.md`. Siguen abiertos #86, #87, #88 y
   el acceso denegado de Windows de #133, y Q-046/Q-047 pendientes de la
   decisión del propietario.
 
