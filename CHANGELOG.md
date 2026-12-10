@@ -1,3 +1,38 @@
+## 2026-12-10 — MoonFix ya no borra la descripción del proyecto (R-4b8d2f61, ciclo 214)
+
+Corrección **R-4b8d2f61** (auditoría interna). No cambia el formato `.iflapp`,
+la API pública, la ley de nombres ni el método de compilación: sólo evita que la
+reparación destruya metadatos del autor.
+
+- **Síntoma.** Reparar un proyecto con MoonFix sustituía su `<description>` por
+  un texto fijo en español. Reproducido en Linux: un proyecto con
+  `<description>Mi descripcion personalizada</description>` pasaba a
+  `<description>Proyecto reparado por MoonFix</description>` tras
+  `packagemaker.py moonfix`; el asistente hacía lo mismo con «MoonFix Suite».
+- **Causa.** `repair_project_from_templates()` regenera `details.xml` desde la
+  plantilla y, si no recibía descripción, usaba `"Reparado por MoonFix"`; el CLI
+  (`repair_project`), la TUI (que delega en el CLI) y `MoonFixWizard` le pasaban
+  además un literal fijo, así que la descripción del proyecto se perdía
+  siempre. El año (`<year>`) también se reescribía con el año en curso.
+- **Solución.** `repair_project_from_templates()` lee los campos de
+  `details.xml` antes de regenerarlo (`_existing_details_fields()`) y conserva
+  `description` y `year`; sólo se reemplaza la descripción si el llamador la
+  pasa explícitamente. El CLI lee la descripción del propio `details.xml` y el
+  asistente deja de inyectar su literal, de modo que las cuatro rutas de
+  reparación se comportan igual.
+- **Pruebas.** `tests/test_project_template_metadata.py` (4 casos nuevos):
+  la descripción se conserva, una descripción explícita sigue mandando, el año
+  sobrevive y el CLI `repair_project` de extremo a extremo mantiene el texto
+  del autor. Sin la corrección fallan tres de los cuatro. Verificación real:
+  `packagemaker.py moonfix` sobre un proyecto con descripción propia la deja
+  intacta. Suite completa: 2294 pasan, 1 omitida, 73 subtests; `pyflakes` y
+  `py_compile` limpios.
+- **Cierre.** Sin cambio de motor ni release; en observación hasta el
+  2026-12-13 en `docs/bugs_en_observacion.md`. Siguen abiertos #86, #87, #88 y
+  el acceso denegado de Windows de #133, y Q-046/Q-047 pendientes de la
+  decisión del propietario.
+
+
 ## 2026-12-10 — El IDE/CLI ya no compila los auxiliares del proyecto como apps (R-7b2e4c95, ciclo 213)
 
 Corrección **R-7b2e4c95** (parte reproducible del issue #133, reportado por

@@ -388,6 +388,23 @@ def _existing_timestamp(project_path: Path) -> Optional[str]:
         return None
 
 
+def _existing_details_fields(project_path: Path) -> Dict[str, str]:
+    """Lee los campos de ``details.xml`` antes de que la reparación lo reescriba.
+
+    La reparación regenera el archivo desde plantilla; los datos que escribió
+    el usuario (``description``) y los que datan el proyecto (``year``) deben
+    sobrevivir en lugar de perderse.
+    """
+    details_path = Path(project_path) / "details.xml"
+    if not details_path.is_file():
+        return {}
+    try:
+        root = ET.parse(details_path).getroot()
+    except (ET.ParseError, OSError):
+        return {}
+    return {child.tag: (child.text or "").strip() for child in root if child.tag}
+
+
 def repair_project_from_templates(
     project_path: Path,
     publisher: str,
@@ -396,7 +413,7 @@ def repair_project_from_templates(
     author: str,
     platform: str,
     version_base: str = "1.0.0",
-    description: str = "",
+    description: Optional[str] = None,
     timestamp: Optional[str] = None,
 ) -> Dict[str, Any]:
     """
@@ -405,10 +422,14 @@ def repair_project_from_templates(
 
     ``timestamp`` permite fijar la marca temporal; sin él se conserva la del
     proyecto para que ``details.xml`` siga coincidiendo con el nombre de carpeta.
+    ``description`` sólo se reemplaza si se pasa explícitamente: sin él se
+    conserva la del proyecto, porque reparar no debe borrar metadatos del autor.
     """
     project_path = Path(project_path)
     plat = normalize_platform(platform)
+    existing = _existing_details_fields(project_path)
     timestamp = timestamp or _existing_timestamp(project_path)
+    description = (description or existing.get("description") or "").strip()
     variables = build_variables(
         publisher,
         app_id,
@@ -416,7 +437,8 @@ def repair_project_from_templates(
         author,
         plat,
         version_base,
-        description or "Reparado por MoonFix",
+        description,
+        license_year=existing.get("year") or None,
         timestamp=timestamp,
     )
     repaired: List[str] = []

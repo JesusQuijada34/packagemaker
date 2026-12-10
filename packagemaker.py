@@ -5185,7 +5185,7 @@ class PackageTodoGUI(QMainWindow):
                 author,
                 target_platform,
                 version_base=version_raw,
-                description=xml_data.get("description", "Proyecto reparado por MoonFix"),
+                description=xml_data.get("description", ""),
             )
             problemasReparados = len(result.get("files", []))
             for rel in result.get("files", []):

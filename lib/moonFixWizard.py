@@ -837,7 +837,6 @@ class MoonFixWizard(QDialog):
             author,
             normalize_platform(platform_sel),
             version_base=version_base,
-            description="Proyecto reparado por MoonFix Suite",
         )
 
         # Asset Restoration

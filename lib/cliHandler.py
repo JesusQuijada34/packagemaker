@@ -2050,6 +2050,9 @@ def handle_cli_action(action, data, gui_class, compact=False, shell_mode=False, 
         name = project_source.get('name') or project_path.name
         author = project_source.get('author') or 'Unknown'
         platform_value = None
+        # Reparar no debe borrar lo que escribió el autor: sin ``description``
+        # explícita, la reparación conserva la del propio ``details.xml``.
+        description = ''
 
         if path_exists(details_path):
             try:
@@ -2059,6 +2062,7 @@ def handle_cli_action(action, data, gui_class, compact=False, shell_mode=False, 
                 app_id = root.findtext('app') or root.findtext('name') or app_id
                 name = root.findtext('name') or name
                 author = root.findtext('author') or root.findtext('autor') or author
+                description = (root.findtext('description') or '').strip()
                 version_raw = (root.findtext('version') or version_raw_input).strip()
                 try:
                     version_base, _ = ProjectNameFormatter.version_components(version_raw)
@@ -2095,7 +2099,6 @@ def handle_cli_action(action, data, gui_class, compact=False, shell_mode=False, 
             else:
                 platform_value = 'AlphaCube'
 
-        description = 'Proyecto reparado por MoonFix'
         print(tr("cli.moonfix_start").format(path=project_path))
         print(tr("cli.moonfix_target").format(platform=platform_value))
 

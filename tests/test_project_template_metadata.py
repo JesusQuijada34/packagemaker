@@ -196,5 +196,85 @@ class AutorunTests(unittest.TestCase):
             self.assertTrue(autorun.stat().st_mode & stat.S_IXUSR)
 
 
+class RepairKeepsAuthorMetadataTests(unittest.TestCase):
+    """MoonFix no debe borrar los metadatos que escribió el autor (R-4b8d2f61).
+
+    La reparación regenera ``details.xml`` desde la plantilla; antes
+    ``repair_project_from_templates`` sustituía siempre la descripción por un
+    texto fijo en español, así que el CLI, la TUI y el asistente perdían la
+    descripción del proyecto al repararlo.
+    """
+
+    def _set_description(self, project: Path, text: str) -> None:
+        details = project / "details.xml"
+        tree = ET.parse(details)
+        tree.getroot().find("description").text = text
+        tree.write(details, encoding="utf-8", xml_declaration=True)
+
+    def _description(self, project: Path) -> str:
+        return (ET.parse(project / "details.xml").getroot().findtext("description") or "").strip()
+
+    def test_repair_preserves_the_existing_description(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            project = _create(Path(tmp))
+            self._set_description(project, "Mi descripción personalizada")
+
+            repair_project_from_templates(
+                project, "Influent", "demo", "Demo App", "Jesus", "Danenone",
+                version_base="2.4.1",
+            )
+
+            self.assertEqual(self._description(project), "Mi descripción personalizada")
+
+    def test_repair_applies_an_explicit_description(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            project = _create(Path(tmp))
+            self._set_description(project, "Vieja")
+
+            repair_project_from_templates(
+                project, "Influent", "demo", "Demo App", "Jesus", "Danenone",
+                version_base="2.4.1", description="Nueva",
+            )
+
+            self.assertEqual(self._description(project), "Nueva")
+
+    def test_repair_preserves_the_project_year(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            project = _create(Path(tmp))
+            details = project / "details.xml"
+            tree = ET.parse(details)
+            tree.getroot().find("year").text = "2024"
+            tree.write(details, encoding="utf-8", xml_declaration=True)
+
+            repair_project_from_templates(
+                project, "Influent", "demo", "Demo App", "Jesus", "Danenone",
+                version_base="2.4.1",
+            )
+
+            root = ET.parse(project / "details.xml").getroot()
+            self.assertEqual(root.findtext("year"), "2024")
+
+    def test_cli_repair_preserves_the_description(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            project = _create(base)
+            self._set_description(project, "Descripción del autor")
+
+            handle_cli_action(
+                "repair_project",
+                {
+                    "path": str(base),
+                    "publisher": "Influent",
+                    "shortname": "demo",
+                    "name": "Demo App",
+                    "version": "2.4.1",
+                },
+                None,
+                headless=True,
+            )
+
+            self.assertEqual(self._description(project), "Descripción del autor")
+
+
 if __name__ == "__main__":
     unittest.main()

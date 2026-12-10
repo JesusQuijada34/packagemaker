@@ -1,12 +1,21 @@
 # Bugs en observación
 
-Última revisión: 2026-12-10 (ciclo 213).
+Última revisión: 2026-12-10 (ciclo 214).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+- **R-4b8d2f61** (auditoría interna, 2026-12-10, media). Reparar un proyecto
+  con MoonFix sustituía su `<description>` por un texto fijo en español y
+  reescribía `<year>` con el año en curso: `repair_project_from_templates()`
+  regenera `details.xml` y el CLI, la TUI y el asistente le pasaban ese literal.
+  Ahora la reparación conserva la descripción y el año del proyecto y sólo los
+  cambia si el llamador lo pide. Corregido y probado en `main`; en observación
+  hasta el 2026-12-13 para confirmar en un equipo real que reparar un proyecto
+  antiguo mantiene su descripción y que el asistente no la pisa.
 
 - **R-7b2e4c95** (issue #133, `JesusQuijada34`, 2026-12-10, media). El IDE y el
   CLI compilaban los auxiliares del proyecto como aplicaciones: un proyecto de
