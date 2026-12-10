@@ -107,6 +107,82 @@ def test_prepare_for_build_copies_splash_library(tmp_path: Path):
     assert (tmp_path / "lib" / "__init__.py").is_file()
 
 
+def test_cleanup_removes_generated_splash_library(tmp_path: Path):
+    """Compilar no debe dejar la librería de splash en la fuente (issue #133)."""
+    script = tmp_path / "app.py"
+    script.write_text(_SAMPLE, encoding="utf-8")
+    bootloader_injection.prepare_for_build(script, tmp_path)
+    bootloader_injection.cleanup_injected_copy(script, tmp_path)
+    assert not (tmp_path / "lib").exists()
+    assert not (tmp_path / "app_pmboot.py").exists()
+    # El guion del usuario sigue intacto.
+    assert script.read_text(encoding="utf-8") == _SAMPLE
+
+
+def test_cleanup_keeps_user_splash_module(tmp_path: Path):
+    """Un módulo propio con el mismo nombre no se sobrescribe ni se borra."""
+    lib = tmp_path / "lib"
+    lib.mkdir()
+    custom = "# módulo propio\nVALUE = 1\n"
+    (lib / "splash_bootloader.py").write_text(custom, encoding="utf-8")
+    (lib / "__init__.py").write_text("# paquete propio\n", encoding="utf-8")
+    script = tmp_path / "app.py"
+    script.write_text(_SAMPLE, encoding="utf-8")
+    bootloader_injection.prepare_for_build(script, tmp_path)
+    assert (lib / "splash_bootloader.py").read_text(encoding="utf-8") == custom
+    bootloader_injection.cleanup_injected_copy(script, tmp_path)
+    assert (lib / "splash_bootloader.py").read_text(encoding="utf-8") == custom
+    assert (lib / "__init__.py").read_text(encoding="utf-8") == "# paquete propio\n"
+
+
+def test_stale_own_copy_is_refreshed_and_removed(tmp_path: Path):
+    """Una copia vieja nuestra se actualiza y se retira; no se confunde con la del usuario."""
+    lib = tmp_path / "lib"
+    lib.mkdir()
+    stale = (
+        "# -*- coding: utf-8 -*-\n"
+        f'"""{bootloader_injection._OWN_MARKER} (versión vieja)."""\n'
+        "OLD = True\n"
+    )
+    target = lib / "splash_bootloader.py"
+    target.write_text(stale, encoding="utf-8")
+    script = tmp_path / "app.py"
+    script.write_text(_SAMPLE, encoding="utf-8")
+    bootloader_injection.prepare_for_build(script, tmp_path)
+    assert target.read_text(encoding="utf-8") != stale
+    assert "OLD = True" not in target.read_text(encoding="utf-8")
+    bootloader_injection.cleanup_injected_copy(script, tmp_path)
+    assert not target.exists()
+
+
+def test_cleanup_keeps_other_user_files_in_lib(tmp_path: Path):
+    lib = tmp_path / "lib"
+    lib.mkdir()
+    (lib / "utils.py").write_text("X = 1\n", encoding="utf-8")
+    script = tmp_path / "app.py"
+    script.write_text(_SAMPLE, encoding="utf-8")
+    bootloader_injection.prepare_for_build(script, tmp_path)
+    bootloader_injection.cleanup_injected_copy(script, tmp_path)
+    assert not (lib / "splash_bootloader.py").exists()
+    assert not (lib / "__init__.py").exists()
+    assert (lib / "utils.py").is_file()
+
+
+def test_compile_project_leaves_no_splash_files_in_source(tmp_path: Path):
+    """El flujo real de compilación no ensucia el árbol del proyecto."""
+    from lib.iflapp_ide import compile_project
+
+    script = tmp_path / "main.py"
+    script.write_text(_SAMPLE, encoding="utf-8")
+    outcome = compile_project(
+        tmp_path, backend="zipapp", output_dir=str(tmp_path / "dist")
+    )
+    assert not outcome.failures
+    assert outcome.outputs
+    assert not (tmp_path / "lib").exists()
+    assert not (tmp_path / "main_pmboot.py").exists()
+
+
 def test_splash_module_is_self_contained():
     """La librería copiada no puede depender de módulos de PackageMaker."""
     source = (Path(splash_bootloader.__file__)).read_text(encoding="utf-8")

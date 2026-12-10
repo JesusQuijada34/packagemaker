@@ -556,7 +556,7 @@ class FlangCompiler:
 
         backend = self._ensure_compiler()
         if backend is None:
-            bootloader_injection.cleanup_injected_copy(script_path)
+            bootloader_injection.cleanup_injected_copy(script_path, self.repo_path)
             return False
 
         dist_dir = self.repo_path / "dist"
@@ -576,7 +576,7 @@ class FlangCompiler:
             self.log(f"[ERROR] {self.last_error}")
             if build_dir:
                 remove_tree(build_dir)
-            bootloader_injection.cleanup_injected_copy(script_path)
+            bootloader_injection.cleanup_injected_copy(script_path, self.repo_path)
             return False
 
         try:
@@ -625,7 +625,7 @@ class FlangCompiler:
             backend.cleanup()
             remove_tree(build_dir)
             if injected is not None:
-                bootloader_injection.cleanup_injected_copy(script_path)
+                bootloader_injection.cleanup_injected_copy(script_path, self.repo_path)
 
     def create_package(self, target_platform: str) -> bool:
         if not self.should_compile_for_platform(target_platform):

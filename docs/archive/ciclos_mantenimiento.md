@@ -1,3 +1,45 @@
+## Ciclo 212 — Compilar ya no deja la librería de splash en el proyecto (R-5e9c2a84, issue #133)
+
+**Triaje.** Sin reportes nuevos ni pull requests abiertos. Siguen bloqueados
+#86, #87, #88 y el `WIN32: ACCESO DENEGADO` de #133; #131/#134 esperan
+perfilado en el equipo del reporte. Q-046 y Q-047 siguen pendientes de la
+decisión del propietario porque no cumplen las restricciones duras de la
+sección 21. La suite de partida estaba en verde (2283 pasan, 1 omitida, 73
+subtests).
+
+**Reproducción.** Proyecto temporal con un solo `main.py` que importa PyQt6,
+compilado con `compile_project(backend="zipapp")`. Antes del arreglo, tras el
+build el árbol contenía `dist/`, `lib/__init__.py` y
+`lib/splash_bootloader.py`; sólo debía aparecer `dist/`. Además, si el
+proyecto ya tenía su propio `lib/splash_bootloader.py`, el build lo
+sobrescribía con el módulo de PackageMaker.
+
+**Causa.** `bootloader_injection.prepare_for_build()` copia la librería de
+splash a `<proyecto>/lib/` para que el backend la resuelva al compilar, pero
+`cleanup_injected_copy()` sólo borraba `<guion>_pmboot.py`.
+`copy_splash_library()` escribía siempre el destino, sin mirar si ya existía un
+módulo del usuario.
+
+**Cambio.** `cleanup_injected_copy()` acepta la raíz del proyecto y llama a
+`cleanup_splash_library()`, que retira la copia del módulo y el `__init__.py`
+generado, y la carpeta `lib/` si queda vacía. La copia propia se reconoce por
+la frase del docstring del módulo, así que una copia vieja se actualiza y se
+retira, mientras un módulo homónimo del usuario se conserva. `BuildThread` y
+`iflapp_ide.compile_project` pasan la raíz del proyecto a la limpieza. El
+artefacto compilado (`.pyz` o binario) sigue llevando `lib/splash_bootloader.py`
+dentro, verificado leyendo el ZIP del `.pyz`.
+
+**Pruebas.** `tests/test_splash_bootloader_injection.py` (19 casos; 5 nuevos):
+limpieza total de lo generado, módulo propio conservado, copia vieja actualizada
+y retirada, otros archivos de `lib/` intactos y el flujo real de
+`compile_project(backend="zipapp")` sin residuos. Suite completa: 2288 pasan, 1 omitida, 73 subtests;
+`pyflakes` y `py_compile` limpios.
+
+**Cierre.** Sin observación ni release: es un bug del empaquetado sin cambio de
+motor, y Q-046/Q-047 siguen pendientes. El issue #133 continúa abierto por el
+`WIN32: ACCESO DENEGADO` de Windows, pendiente de evidencia del equipo del
+reporte.
+
 ## Ciclo 211 — Los botones por defecto del diálogo de alerta siguen el idioma (R-2d7c4b91)
 
 **Triaje.** Sin reportes nuevos ni pull requests abiertos. Siguen bloqueados

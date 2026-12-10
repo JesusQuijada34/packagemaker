@@ -236,10 +236,33 @@ def inject_file(path: Path | str) -> bool:
     return changed
 
 
+_INIT_STUB = '# -*- coding: utf-8 -*-\n"""Paquete del proyecto (generado)."""\n'
+# Frase del docstring del módulo propio: distingue nuestra copia de un módulo
+# homónimo del proyecto sin depender de que los bytes coincidan (una versión
+# anterior de PackageMaker puede haber dejado una copia más vieja).
+_OWN_MARKER = "Bootloader de splash compartido para proyectos compilados con PackageMaker"
+
+
+def _splash_source() -> Path:
+    return Path(__file__).resolve().parent / _SPLASH_FILENAME
+
+
+def _is_own_splash_copy(path: Path) -> bool:
+    try:
+        return _OWN_MARKER in path.read_text(encoding="utf-8", errors="ignore")
+    except OSError:
+        return False
+
+
 def copy_splash_library(project_root: Path | str) -> List[Path]:
     """Copia el módulo de splash a ``<proyecto>/lib`` y garantiza el paquete.
 
-    Devuelve las rutas escritas (``__init__.py`` incluido si faltaba).
+    No sobrescribe un ``splash_bootloader.py`` que ya exista con otro contenido:
+    puede ser un módulo propio del proyecto y el build no debe destruirlo. La
+    cabecera inyectada envuelve la importación en ``try/except``, así que sin
+    nuestro módulo el splash simplemente no se arma. Una copia anterior nuestra
+    sí se actualiza. Devuelve las rutas escritas (``__init__.py`` incluido si
+    faltaba).
     """
     project_root = Path(project_root)
     lib_dir = project_root / "lib"
@@ -248,18 +271,48 @@ def copy_splash_library(project_root: Path | str) -> List[Path]:
 
     init = lib_dir / "__init__.py"
     if not init.exists():
-        init.write_text(
-            '# -*- coding: utf-8 -*-\n"""Paquete del proyecto (generado)."""\n',
-            encoding="utf-8",
-        )
+        init.write_text(_INIT_STUB, encoding="utf-8")
         written.append(init)
 
     target = lib_dir / _SPLASH_FILENAME
-    source = Path(__file__).resolve().parent / _SPLASH_FILENAME
-    if source.is_file():
+    source = _splash_source()
+    if source.is_file() and (not target.exists() or _is_own_splash_copy(target)):
         shutil.copy2(source, target)
         written.append(target)
     return written
+
+
+def cleanup_splash_library(project_root: Path | str) -> None:
+    """Retira la copia del módulo de splash y el ``__init__.py`` que generamos.
+
+    Sólo borra lo que escribió :func:`copy_splash_library`: si el proyecto tenía
+    su propio ``splash_bootloader.py`` o su propio ``__init__.py``, se conserva.
+    El build no debe dejar archivos en la fuente del usuario (issue #133).
+    """
+    project_root = Path(project_root)
+    lib_dir = project_root / "lib"
+    if not lib_dir.is_dir():
+        return
+
+    target = lib_dir / _SPLASH_FILENAME
+    try:
+        if target.is_file() and _is_own_splash_copy(target):
+            target.unlink()
+    except OSError:
+        pass
+
+    init = lib_dir / "__init__.py"
+    try:
+        if init.is_file() and init.read_text(encoding="utf-8") == _INIT_STUB:
+            init.unlink()
+    except (OSError, UnicodeDecodeError):
+        pass
+
+    try:
+        if not any(lib_dir.iterdir()):
+            lib_dir.rmdir()
+    except OSError:
+        pass
 
 
 def write_injected_copy(script_path: Path | str) -> Optional[Path]:
@@ -299,8 +352,15 @@ def prepare_for_build(
     return injected
 
 
-def cleanup_injected_copy(script_path: Path | str) -> None:
-    """Elimina la copia ``_pmboot`` si existe (no toca el original)."""
+def cleanup_injected_copy(
+    script_path: Path | str, project_root: Path | str | None = None
+) -> None:
+    """Elimina la copia ``_pmboot`` y, si se indica, la librería de splash.
+
+    No toca el guion original. Con *project_root* retira además los archivos que
+    :func:`prepare_for_build` dejó en el proyecto, para que compilar no ensucie
+    la fuente del usuario (issue #133).
+    """
     script_path = Path(script_path)
     target = script_path.with_name(f"{script_path.stem}{_SUFFIX}")
     try:
@@ -308,3 +368,5 @@ def cleanup_injected_copy(script_path: Path | str) -> None:
             target.unlink()
     except OSError:
         pass
+    if project_root is not None:
+        cleanup_splash_library(project_root)

@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-10 (ciclo 211).
-Último commit procesado: `bb702c5` (HEAD de `main` al iniciar el ciclo 211).
+Última revisión: 2026-12-10 (ciclo 212).
+Último commit procesado: `a39f8f8` (HEAD de `main` al iniciar el ciclo 212).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
 irreversibles fuera de `main` que necesitan la respuesta del propietario. Los
@@ -57,6 +57,18 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 212 (2026-12-10).** Sin preguntas nuevas pendientes ni
+  autoaprobaciones. Se corrige **R-5e9c2a84**, parte reproducible del issue
+  #133 (JesusQuijada34): compilar dejaba `lib/splash_bootloader.py` y
+  `lib/__init__.py` en la fuente del proyecto y podía sobrescribir un módulo
+  homónimo del usuario. Ahora la limpieza retira sólo la copia propia y
+  conserva la del usuario; el artefacto compilado sigue llevando el módulo
+  dentro. Es un bug del empaquetado sin cambio de motor, formato `.iflapp`,
+  API `pack_iflapp()`/`verify_iflapp()`, ley de nombres ni método de
+  compilación. Q-046 (aplicación y reinicio automáticos, código remoto) y Q-047
+  (motores y formatos) siguen pendientes de la decisión del propietario y no se
+  autoaprueban.
 
 - **Ciclo 211 (2026-12-10).** Sin preguntas nuevas pendientes ni
   autoaprobaciones. Se corrige **R-2d7c4b91**, hallado en una auditoría de

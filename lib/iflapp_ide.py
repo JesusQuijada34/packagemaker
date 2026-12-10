@@ -258,7 +258,7 @@ def compile_project(
             _log(f"[ERROR] {script_name}: {exc}")
         finally:
             if injected is not None:
-                bootloader_injection.cleanup_injected_copy(script_path)
+                bootloader_injection.cleanup_injected_copy(script_path, project.root)
         if produced:
             outcome.outputs.append(str(produced))
             _log(f"[OK] {produced}")

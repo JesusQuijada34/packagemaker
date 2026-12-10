@@ -1,3 +1,37 @@
+## 2026-12-10 — Compilar ya no deja la librería de splash en el proyecto (R-5e9c2a84, ciclo 212)
+
+Corrección **R-5e9c2a84** (parte reproducible del issue #133, reportado por
+JesusQuijada34). No cambia el formato `.iflapp`, la API
+`pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+compilación: sólo limpia artefactos del build en la fuente del usuario.
+
+- **Síntoma.** Al compilar un proyecto, `lib/splash_bootloader.py` y
+  `lib/__init__.py` quedaban para siempre en el proyecto. El issue #133 lo
+  describe como «archivos que se meten dentro del proyecto»; reproducido en
+  Linux compilando con `--compiler zipapp`, donde sólo debía aparecer `dist/`.
+- **Causa.** `bootloader_injection.prepare_for_build()` copiaba la librería de
+  splash a `<proyecto>/lib/` para que el backend la resolviera al compilar,
+  pero `cleanup_injected_copy()` sólo borraba `<guion>_pmboot.py`. Además,
+  `copy_splash_library()` sobrescribía un `lib/splash_bootloader.py` propio del
+  proyecto, destruyendo código del usuario.
+- **Solución.** `cleanup_injected_copy()` acepta la raíz del proyecto y llama a
+  `cleanup_splash_library()`, que retira la copia del módulo y el
+  `__init__.py` generado (y la carpeta `lib/` si queda vacía). Sólo borra
+  contenido propio: reconoce su módulo por la frase del docstring, actualiza
+  una copia vieja de PackageMaker y conserva un módulo homónimo del usuario.
+  `BuildThread` e `iflapp_ide.compile_project` le pasan la raíz del proyecto.
+  El artefacto compilado (`.pyz` o binario) sigue llevando el módulo dentro.
+- **Pruebas.** `tests/test_splash_bootloader_injection.py` (19 casos; 5
+  nuevos): la limpieza deja el proyecto como estaba, conserva un módulo propio,
+  actualiza y retira una copia vieja, respeta otros archivos de `lib/` y el
+  flujo real `compile_project(backend="zipapp")` no deja `lib/` ni
+  `_pmboot.py`. Suite completa: 2288 pasan, 1 omitida, 73 subtests; `pyflakes` y `py_compile` limpios.
+- **Cierre.** Sin observación ni release: es un bug del empaquetado sin cambio
+  de motor; siguen abiertos #86, #87, #88, el acceso denegado de Windows de
+  #133 y las mejoras #131/#134, y Q-046/Q-047 siguen pendientes de la decisión
+  del propietario.
+
+
 ## 2026-12-10 — Los botones por defecto del diálogo de alerta siguen el idioma (R-2d7c4b91, ciclo 211)
 
 Corrección **R-2d7c4b91** (auditoría de textos fijos del diálogo de alerta, sin
