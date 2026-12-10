@@ -1,3 +1,33 @@
+## 2026-12-10 — Un parche aplicado desde el portal deja de anunciarse otra vez (R-8a4f2c61, ciclo 210)
+
+Corrección **R-8a4f2c61** (auditoría del aviso de parches, sin reporte externo).
+No cambia el formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley
+de nombres ni el método de compilación.
+
+- **Síntoma.** En un clon con el árbol de trabajo sucio la vía git no puede
+  aplicarse (`self_update.plan()` responde `dirty`), así que el aviso de parche
+  sólo deja «Actualizar desde el portal». Tras aplicarlo, la consulta
+  siguiente —cada dos minutos en modo vivo, o al reiniciar— volvía a anunciar
+  el mismo parche, y el usuario podía reaplicarlo sin fin.
+- **Causa.** `patch_watch._check_commit()` comparaba únicamente `HEAD` con el
+  último commit de `main`. La vía web copia los archivos pero no mueve `HEAD`,
+  así que la comparación seguía diciendo «hay parche» aunque el marcador
+  `applied_commit`, que `self_update.apply_from_web()` ya escribía, coincidiera
+  con el commit remoto.
+- **Solución.** `_check_commit()` consulta también ese marcador: si `HEAD` no
+  coincide pero el parche aplicado sí, el estado es «al día», el aviso se
+  cierra y el estado muestra el commit realmente instalado. `same_commit()`
+  compara SHAs completos o abreviados; un commit más reciente sigue
+  anunciándose.
+- **Pruebas.** `tests/test_patch_watch.py::PortalAppliedTests` (4 casos): el
+  parche aplicado por portal en un clon deja de anunciarse, un marcador
+  abreviado también casa, un commit nuevo sí se anuncia y la vía git sigue
+  cerrando el aviso. Los dos primeros fallan con el código previo.
+- **Cierre.** En observación hasta el 2026-12-13 para confirmar en un equipo
+  real que, tras actualizar desde el portal, el aviso no reaparece. Sin release:
+  siguen abiertos reportes de los últimos 7 días y Q-046/Q-047 siguen pendientes
+  de la decisión del propietario.
+
 ## 2026-12-10 — El diálogo de intérpretes y sus avisos siguen el idioma (R-4c7e2a91, ciclo 209)
 
 Corrección **R-4c7e2a91** (auditoría de textos fijos, sin reporte externo). No

@@ -284,6 +284,17 @@ def is_git_checkout(root: Optional[os.PathLike] = None) -> bool:
     return _git_dir(Path(root) if root is not None else _app_root()) is not None
 
 
+def same_commit(left: Any, right: Any) -> bool:
+    """Compara SHAs completos o abreviados (``HEAD`` y el marcador del portal)."""
+    first = str(left or "").strip().lower()
+    second = str(right or "").strip().lower()
+    if not first or not second:
+        return False
+    if len(first) < 7 or len(second) < 7:
+        return first == second
+    return first.startswith(second) or second.startswith(first)
+
+
 def app_version() -> str:
     """Versión de la aplicación según ``details.xml`` (``0.0.0`` si no se lee)."""
     try:
@@ -392,6 +403,7 @@ def _check_commit(
         return PatchStatus(STATUS_OFFLINE, detail=str(exc), checked_at=moment)
 
     local = local_commit(root, path)
+    applied = str(read_state(path).get("applied_commit") or "").strip()
     write_state({"last_check": moment, "last_remote": latest.sha}, path)
     if not local:
         return PatchStatus(
@@ -402,10 +414,20 @@ def _check_commit(
             checked_at=moment,
             channel=CHANNEL_GIT,
         )
-    kind = STATUS_UP_TO_DATE if local == latest.sha else STATUS_AVAILABLE
+    # La actualización por portal copia los archivos pero no mueve ``HEAD``:
+    # sin mirar el marcador, la consulta siguiente volvía a ofrecer el mismo
+    # parche en cada tick y el aviso no se podía cerrar nunca.
+    reference = local
+    if not same_commit(local, latest.sha) and same_commit(applied, latest.sha):
+        reference = applied
+    kind = (
+        STATUS_UP_TO_DATE
+        if same_commit(reference, latest.sha)
+        else STATUS_AVAILABLE
+    )
     return PatchStatus(
         kind,
-        local=local,
+        local=reference,
         remote=latest.sha,
         message=latest.message,
         checked_at=moment,

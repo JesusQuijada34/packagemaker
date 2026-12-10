@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-10 (ciclo 209).
-Último commit procesado: `f33a27d` (HEAD de `main` al iniciar el ciclo 209).
+Última revisión: 2026-12-10 (ciclo 210).
+Último commit procesado: `bd8c5db` (HEAD de `main` al iniciar el ciclo 210).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
 irreversibles fuera de `main` que necesitan la respuesta del propietario. Los
@@ -57,6 +57,19 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 210 (2026-12-10).** Sin preguntas nuevas pendientes ni
+  autoaprobaciones. Se corrige **R-8a4f2c61**, hallado en una auditoría del
+  aviso de parches (sin reporte externo): después de aplicar un parche con
+  «Actualizar desde el portal» en un clon, la consulta siguiente volvía a
+  anunciar el mismo parche porque `patch_watch._check_commit()` comparaba sólo
+  `HEAD` y la vía web no lo mueve. Ahora también mira el marcador
+  `applied_commit`. Es un bug reproducible del aviso de actualizaciones: no
+  cambia el motor, el formato `.iflapp`, la API
+  `pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+  compilación. Q-046 (aplicación y reinicio automáticos, código remoto) y Q-047
+  (motores y formatos) siguen pendientes de la decisión del propietario y no se
+  autoaprueban.
 
 - **Ciclo 208 (2026-12-09).** Sin preguntas nuevas pendientes ni
   autoaprobaciones. Se corrige **R-2f4b8c61**, hallado en una auditoría de

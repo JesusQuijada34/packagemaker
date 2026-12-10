@@ -1,3 +1,36 @@
+## Ciclo 210 — Un parche aplicado desde el portal deja de anunciarse otra vez (R-8a4f2c61)
+
+**Triaje.** Sin reportes nuevos ni pull requests abiertos. Siguen bloqueados
+#86, #87, #88 y el `WIN32: ACCESO DENEGADO` de #133; #131/#134 esperan
+perfilado en el equipo del reporte. Q-046 y Q-047 siguen pendientes de la
+decisión del propietario porque no cumplen las restricciones duras de la
+sección 21.
+
+**Reproducción.** En un clon con `.git` cuyo `HEAD` es `1…1`, se marca el
+parche `2…2` como aplicado (lo que hace `apply_from_web()`), el remoto sigue en
+`2…2` y `check_for_patch()` devuelve `available`: el aviso reaparece aunque el
+parche ya está instalado.
+
+**Causa.** `patch_watch._check_commit()` comparaba sólo `local_commit()` (que
+prefiere `HEAD`) con el último commit de `main`. La vía web copia los archivos
+pero no mueve `HEAD`, así que el marcador `applied_commit` que sí escribía
+`self_update.apply_from_web()` nunca se consultaba en un clon. El aviso se
+repetía en cada tick del modo vivo y tras cada reinicio.
+
+**Cambio.** `_check_commit()` lee también `applied_commit`; si `HEAD` no
+coincide pero el parche aplicado sí, el estado es `up_to_date`, el aviso se
+cierra y `status.local` muestra el commit realmente instalado. `same_commit()`
+compara SHAs completos o abreviados (mínimo siete caracteres) y un commit más
+reciente sigue anunciándose.
+
+**Pruebas.** `tests/test_patch_watch.py::PortalAppliedTests` (4 casos). Los dos
+que reproducen el fallo fallan con el código previo. `tests/test_patch_watch.py`
+y `tests/test_self_update.py`: 36 pasan.
+
+**Cierre.** En observación hasta el 2026-12-13. Sin release: siguen abiertos
+reportes de los últimos 7 días y Q-046/Q-047 esperan la decisión del
+propietario.
+
 ## Ciclo 209 — El diálogo de intérpretes y sus avisos siguen el idioma (R-4c7e2a91)
 
 **Triaje.** Sin reportes nuevos ni pull requests abiertos. Siguen bloqueados

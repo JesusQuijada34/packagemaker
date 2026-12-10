@@ -216,6 +216,62 @@ class CheckTests(_NoEnvDisable):
             self.assertEqual(opener.calls, [])
 
 
+class PortalAppliedTests(_NoEnvDisable):
+    """Un parche aplicado desde el portal no se vuelve a anunciar (R-8a4f2c61).
+
+    En un clon con el árbol sucio la vía git no puede aplicarse, así que el
+    usuario actualiza con «Actualizar desde el portal». Ese camino copia los
+    archivos pero no mueve ``HEAD``: la consulta siguiente comparaba ``HEAD``
+    con el remoto y volvía a ofrecer el mismo parche, una y otra vez.
+    """
+
+    def _clone(self, root, head):
+        git = Path(root) / ".git"
+        (git / "refs" / "heads").mkdir(parents=True)
+        (git / "HEAD").write_text("ref: refs/heads/main\n", encoding="utf-8")
+        (git / "refs" / "heads" / "main").write_text(head + "\n", encoding="utf-8")
+
+    def _check(self, tmp, remote):
+        state = Path(tmp) / "patch_state.json"
+        return (
+            patch_watch.check_for_patch(
+                tmp, path=state, opener=_opener(_payload(remote)), now=1000.0
+            ),
+            state,
+        )
+
+    def test_portal_update_in_a_clone_stops_the_notice(self):
+        with TemporaryDirectory() as tmp:
+            self._clone(tmp, "1" * 40)
+            patch_watch.mark_applied("2" * 40, Path(tmp) / "patch_state.json")
+            status, _ = self._check(tmp, "2" * 40)
+            self.assertEqual(status.kind, patch_watch.STATUS_UP_TO_DATE)
+            self.assertFalse(status.has_patch)
+            self.assertEqual(status.local, "2" * 40)
+
+    def test_abbreviated_marker_still_matches(self):
+        with TemporaryDirectory() as tmp:
+            self._clone(tmp, "1" * 40)
+            patch_watch.mark_applied("2" * 7, Path(tmp) / "patch_state.json")
+            status, _ = self._check(tmp, "2" * 40)
+            self.assertEqual(status.kind, patch_watch.STATUS_UP_TO_DATE)
+
+    def test_a_newer_commit_is_still_announced(self):
+        with TemporaryDirectory() as tmp:
+            self._clone(tmp, "1" * 40)
+            patch_watch.mark_applied("2" * 40, Path(tmp) / "patch_state.json")
+            status, _ = self._check(tmp, "3" * 40)
+            self.assertEqual(status.kind, patch_watch.STATUS_AVAILABLE)
+            self.assertEqual(status.local, "1" * 40)
+            self.assertEqual(status.remote, "3" * 40)
+
+    def test_git_update_still_clears_the_notice(self):
+        with TemporaryDirectory() as tmp:
+            self._clone(tmp, "5" * 40)
+            status, _ = self._check(tmp, "5" * 40)
+            self.assertEqual(status.kind, patch_watch.STATUS_UP_TO_DATE)
+
+
 class StateTests(unittest.TestCase):
     def test_should_check_respects_the_interval(self):
         with TemporaryDirectory() as tmp:

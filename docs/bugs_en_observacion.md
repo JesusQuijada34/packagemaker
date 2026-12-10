@@ -1,12 +1,21 @@
 # Bugs en observación
 
-Última revisión: 2026-12-09 (ciclo 207).
+Última revisión: 2026-12-10 (ciclo 210).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+- **R-8a4f2c61** (auditoría interna, 2026-12-10, media). En un clon con el
+  árbol sucio la vía git no puede aplicarse, así que el aviso de parche sólo
+  deja «Actualizar desde el portal»; tras aplicarlo, la consulta siguiente
+  volvía a anunciar el mismo parche porque `_check_commit()` comparaba sólo
+  `HEAD` y la vía web no mueve `HEAD`. Ahora también mira el marcador
+  `applied_commit`, compara SHAs abreviados y cierra el aviso. Corregido y
+  probado en `main`; en observación hasta el 2026-12-13 para confirmar en un
+  equipo real que el aviso no reaparece después de actualizar desde el portal.
 
 - **R-6c1f9a52** (auditoría interna, 2026-12-09, media). Expandir un aviso con
   un mensaje muy largo (un traceback de 50 líneas) estiraba la tarjeta sin
