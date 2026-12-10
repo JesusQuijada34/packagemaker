@@ -1,3 +1,36 @@
+## 2026-12-10 — Los botones por defecto del diálogo de alerta siguen el idioma (R-2d7c4b91, ciclo 211)
+
+Corrección **R-2d7c4b91** (auditoría de textos fijos del diálogo de alerta, sin
+reporte externo). No cambia el formato `.iflapp`, la API
+`pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+compilación.
+
+- **Síntoma.** Con la interfaz en inglés, francés o cualquier otro idioma, toda
+  confirmación que no pasaba botones explícitos —por ejemplo la de
+  «Actualizar ahora»— seguía mostrando «Cancelar», y el botón de aceptar era
+  siempre «OK», sin traducir.
+- **Causa.** `AlertDialog._default_buttons()` devolvía `["Cancelar", "OK"]` como
+  literales. Además, `launch()` decidía la aceptación con
+  `_is_accept_text(texto)`, que sólo reconoce palabras en español e inglés; al
+  traducir los botones, un «Accepter» o un «Принять» habría devuelto `0`
+  aunque el usuario aceptara.
+- **Solución.** Los botones por defecto salen de `tr("common.cancel")` y
+  `tr("common.ok")`. La aceptación se decide por el **índice** del botón
+  pulsado frente al botón principal, no por su texto, así que `pm_confirm()`
+  sigue funcionando en los catorce idiomas. `clicked_index()` y
+  `default_button_index()` exponen esa decisión; `_is_accept_text()` se
+  conserva para las listas de botones personalizadas.
+- **Pruebas.** `tests/test_alert_dialog.py` (16 casos; 2 nuevos): los botones
+  salen en inglés («Cancel», «OK») y en francés («Annuler», «Accepter»), y
+  pulsar el botón principal en francés cuenta como aceptación aunque
+  «Accepter» no esté en `ACCEPT_WORDS`. `tests/test_reported_bugs.py` fija el
+  idioma español antes de comprobar el botón único. Suite completa: 2283
+  pasan, 1 omitida, 73 subtests; `pyflakes` y `py_compile` limpios.
+- **Cierre.** Sin observación ni release: es una mejora de i18n sin cambio de
+  motor y siguen abiertos reportes de los últimos 7 días (Q-046/Q-047
+  pendientes de la decisión del propietario).
+
+
 ## 2026-12-10 — Un parche aplicado desde el portal deja de anunciarse otra vez (R-8a4f2c61, ciclo 210)
 
 Corrección **R-8a4f2c61** (auditoría del aviso de parches, sin reporte externo).

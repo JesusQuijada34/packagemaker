@@ -210,13 +210,16 @@ class ReporterTests(unittest.TestCase):
         from PyQt6.QtWidgets import QApplication, QPushButton
 
         app = QApplication.instance() or QApplication([])
+        from lib.i18n import i18n
+
+        i18n.initialize_headless("es")
         from lib.alert_dialog import AlertDialog
 
         dialog = AlertDialog(None, "Titulo", "Mensaje", mode="info")
         dialog.show()
         app.processEvents()
         labels = [b.text() for b in dialog.findChildren(QPushButton)]
-        self.assertEqual(labels, ["OK"])
+        self.assertEqual(labels, ["Aceptar"])
         dialog.accept()
 
 

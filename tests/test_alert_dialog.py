@@ -69,6 +69,9 @@ class AlertDialogQtTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.app = QApplication.instance() or QApplication([])
+        from lib.i18n import i18n
+
+        i18n.initialize_headless("es")
 
     def _dialog(self, mode="question"):
         from lib.alert_dialog import AlertDialog
@@ -81,7 +84,7 @@ class AlertDialogQtTests(unittest.TestCase):
     def test_buttons_are_pills_that_do_not_fill_the_width(self):
         dialog = self._dialog()
         buttons = dialog.findChildren(QPushButton)
-        self.assertEqual([b.text() for b in buttons], ["Cancelar", "OK"])
+        self.assertEqual([b.text() for b in buttons], ["Cancelar", "Aceptar"])
         for button in buttons:
             self.assertLess(button.width(), dialog.width())
         dialog.accept()
@@ -128,12 +131,57 @@ class AlertDialogQtTests(unittest.TestCase):
         dialog.show()
         self.app.processEvents()
         buttons = dialog.findChildren(QPushButton)
-        self.assertEqual([b.text() for b in buttons], ["OK"])
+        self.assertEqual([b.text() for b in buttons], ["Aceptar"])
         # Centrado: el margen izquierdo y el derecho del botón coinciden.
         left = buttons[0].mapTo(dialog, buttons[0].rect().topLeft()).x()
         right = dialog.width() - (left + buttons[0].width())
         self.assertLessEqual(abs(left - right), 2)
         dialog.accept()
+
+    def test_default_buttons_follow_the_ui_language(self):
+        """Los botones por defecto no se quedan en español (R-2d7c4b91)."""
+        from lib.i18n import i18n
+
+        try:
+            i18n.initialize_headless("en")
+            dialog = self._dialog()
+            self.assertEqual(
+                [b.text() for b in dialog.findChildren(QPushButton)],
+                ["Cancel", "OK"],
+            )
+            dialog.accept()
+
+            i18n.initialize_headless("fr")
+            dialog = self._dialog()
+            self.assertEqual(
+                [b.text() for b in dialog.findChildren(QPushButton)],
+                ["Annuler", "Accepter"],
+            )
+            dialog.accept()
+        finally:
+            i18n.initialize_headless("es")
+
+    def test_acceptance_is_tracked_by_index_not_by_text(self):
+        """«Accepter» no está en ACCEPT_WORDS: la aceptación va por índice."""
+        from lib.i18n import i18n
+
+        try:
+            i18n.initialize_headless("fr")
+            dialog = self._dialog()
+            buttons = dialog.findChildren(QPushButton)
+            self.assertEqual([b.text() for b in buttons], ["Annuler", "Accepter"])
+            buttons[-1].click()
+            self.assertEqual(dialog.clicked_index(), dialog.default_button_index())
+            self.assertEqual(dialog.clicked_text(), "Accepter")
+
+            dialog = self._dialog()
+            buttons = dialog.findChildren(QPushButton)
+            buttons[0].click()
+            self.assertNotEqual(
+                dialog.clicked_index(), dialog.default_button_index()
+            )
+        finally:
+            i18n.initialize_headless("es")
 
 
 class SelfUpdateConfirmTests(unittest.TestCase):

@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-10 (ciclo 210).
-Último commit procesado: `bd8c5db` (HEAD de `main` al iniciar el ciclo 210).
+Última revisión: 2026-12-10 (ciclo 211).
+Último commit procesado: `bb702c5` (HEAD de `main` al iniciar el ciclo 211).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
 irreversibles fuera de `main` que necesitan la respuesta del propietario. Los
@@ -57,6 +57,20 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 211 (2026-12-10).** Sin preguntas nuevas pendientes ni
+  autoaprobaciones. Se corrige **R-2d7c4b91**, hallado en una auditoría de
+  textos fijos del diálogo de alerta (sin reporte externo): los botones por
+  defecto se escribían como `["Cancelar", "OK"]`, así que toda confirmación sin
+  botones explícitos seguía en español aunque la interfaz estuviera en otro
+  idioma. Ahora salen de `tr("common.cancel")`/`tr("common.ok")` y la
+  aceptación se decide por índice de botón, no por texto, para que
+  `pm_confirm()` siga funcionando en los catorce idiomas. Es un bug
+  reproducible de i18n: no cambia el motor, el formato `.iflapp`, la API
+  `pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+  compilación. Q-046 (aplicación y reinicio automáticos, código remoto) y Q-047
+  (motores y formatos) siguen pendientes de la decisión del propietario y no se
+  autoaprueban.
 
 - **Ciclo 210 (2026-12-10).** Sin preguntas nuevas pendientes ni
   autoaprobaciones. Se corrige **R-8a4f2c61**, hallado en una auditoría del

@@ -1,3 +1,34 @@
+## Ciclo 211 — Los botones por defecto del diálogo de alerta siguen el idioma (R-2d7c4b91)
+
+**Triaje.** Sin reportes nuevos ni pull requests abiertos. Siguen bloqueados
+#86, #87, #88 y el `WIN32: ACCESO DENEGADO` de #133; #131/#134 esperan
+perfilado en el equipo del reporte. Q-046 y Q-047 siguen pendientes de la
+decisión del propietario porque no cumplen las restricciones duras de la
+sección 21. La suite de partida estaba en verde (2281 pasan, 1 omitida, 73
+subtests).
+
+**Reproducción.** Con la interfaz en inglés o francés, `AlertDialog` en modo
+`question` seguía mostrando `["Cancelar", "OK"]`: el texto no cambiaba con el
+idioma.
+
+**Causa.** `_default_buttons()` devolvía literales españoles y `launch()`
+decidía la aceptación por texto con `_is_accept_text()`, que sólo conoce
+palabras en español e inglés. Traducir los botones sin cambiar esa decisión
+habría roto `pm_confirm()` en el resto de idiomas.
+
+**Cambio.** Botones por defecto desde `tr("common.cancel")`/`tr("common.ok")`;
+aceptación por índice (`clicked_index()` frente a
+`default_button_index()`). `_is_accept_text()` se conserva para botones
+personalizados.
+
+**Pruebas.** `tests/test_alert_dialog.py` (16 casos; 2 nuevos) y
+`tests/test_reported_bugs.py`. Suite completa: 2283 pasan, 1 omitida, 73
+subtests; `pyflakes` y `py_compile` limpios.
+
+**Cierre.** Sin observación ni release: es una mejora de i18n sin cambio de
+motor y siguen abiertos reportes de los últimos 7 días.
+
+
 ## Ciclo 210 — Un parche aplicado desde el portal deja de anunciarse otra vez (R-8a4f2c61)
 
 **Triaje.** Sin reportes nuevos ni pull requests abiertos. Siguen bloqueados

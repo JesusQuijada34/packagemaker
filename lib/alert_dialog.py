@@ -17,6 +17,7 @@ from __future__ import annotations
 from typing import Callable, List, Optional, Sequence
 
 from lib.dialog_effect import install_partial_effect
+from lib.i18n import tr
 
 try:
     from PyQt6.QtCore import Qt
@@ -154,6 +155,8 @@ class AlertDialog(QDialog):
         self._accent = ACCENT_FOR_MODE[self._mode]
         self._buttons = list(buttons) if buttons else self._default_buttons(self._mode)
         self._clicked: Optional[str] = None
+        self._clicked_index: Optional[int] = None
+        self._default_button_index = self._default_index()
 
         self.setWindowTitle(title)
         self.setWindowFlags(
@@ -170,8 +173,8 @@ class AlertDialog(QDialog):
     @staticmethod
     def _default_buttons(mode: str) -> List[str]:
         if mode in ("question", "confirm"):
-            return ["Cancelar", "OK"]
-        return ["OK"]
+            return [tr("common.cancel"), tr("common.ok")]
+        return [tr("common.ok")]
 
     # -- construcción -------------------------------------------------
     def _build_ui(self, title: str, message: str) -> None:
@@ -235,8 +238,9 @@ class AlertDialog(QDialog):
         card_layout.addSpacing(22)
 
         # Botones: flotan, sin separadores ni líneas duras.
-        default_index = self._default_index()
-        card_layout.addLayout(self._make_button_row(pal, default_index))
+        card_layout.addLayout(
+            self._make_button_row(pal, self._default_button_index)
+        )
 
     def _default_index(self) -> int:
         """Índice del botón principal (el que acepta)."""
@@ -253,15 +257,19 @@ class AlertDialog(QDialog):
         # Margen inferior del diálogo: el botón no toca el borde de la tarjeta.
         if len(self._buttons) == 1:
             row.addStretch()
-            row.addWidget(self._make_button(self._buttons[0], 0 == default_index, pal))
+            row.addWidget(self._make_button(0, self._buttons[0], True, pal))
             row.addStretch()
         else:
             row.addStretch()
             for index, text in enumerate(self._buttons):
-                row.addWidget(self._make_button(text, index == default_index, pal))
+                row.addWidget(
+                    self._make_button(index, text, index == default_index, pal)
+                )
         return row
 
-    def _make_button(self, text: str, is_default: bool, pal: dict) -> QPushButton:
+    def _make_button(
+        self, index: int, text: str, is_default: bool, pal: dict
+    ) -> QPushButton:
         btn = QPushButton(text)
         btn.setCursor(Qt.CursorShape.PointingHandCursor)
         btn.setMinimumHeight(40)
@@ -298,16 +306,25 @@ class AlertDialog(QDialog):
             QPushButton:disabled {{ color: {pal['btn_disabled']}; }}
             """
         )
-        btn.clicked.connect(lambda _=False, t=text: self._on_clicked(t))
+        btn.clicked.connect(
+            lambda _=False, i=index, t=text: self._on_clicked(i, t)
+        )
         return btn
 
     # -- comportamiento ----------------------------------------------
-    def _on_clicked(self, text: str) -> None:
+    def _on_clicked(self, index: int, text: str) -> None:
         self._clicked = text
+        self._clicked_index = index
         self.accept()
 
     def clicked_text(self) -> Optional[str]:
         return self._clicked
+
+    def clicked_index(self) -> Optional[int]:
+        return self._clicked_index
+
+    def default_button_index(self) -> int:
+        return self._default_button_index
 
     def _center_on_parent(self) -> None:
         parent = self.parent()
@@ -375,8 +392,10 @@ class AlertDialog(QDialog):
                 callback(text if text is not None else "")
             except Exception:
                 pass
-        # Sólo el botón principal (Aceptar/SI) cuenta como aceptación.
-        if text is not None and _is_accept_text(text):
+        # Sólo el botón principal (el resaltado) cuenta como aceptación. Se
+        # compara por índice y no por texto: con los botones traducidos, un
+        # «Accepter» o un «Принять» no figura en las palabras de aceptación.
+        if dialog.clicked_index() == dialog.default_button_index():
             return 1
         return 0
 
