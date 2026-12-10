@@ -1,12 +1,21 @@
 # Bugs en observación
 
-Última revisión: 2026-12-10 (ciclo 214).
+Última revisión: 2026-12-10 (ciclo 215).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+- **R-7c2a4e93** (auditoría interna, 2026-12-10, media). Pulsar el botón de
+  acción de un aviso («Ver logs», «Copiar error», «Abrir») ejecutaba la acción
+  pero dejaba la tarjeta en pantalla hasta apartar el ratón, porque
+  `_handle_action()` cerraba con el camino del cierre automático, que espera a
+  que el puntero salga y reintenta cada 500 ms. Ahora la acción fuerza el
+  cierre, igual que la «x». Corregido y probado en `main`; en observación hasta
+  el 2026-12-13 para confirmar en un equipo real que un aviso de error se cierra
+  al pulsar su acción sin mover el ratón.
 
 - **R-4b8d2f61** (auditoría interna, 2026-12-10, media). Reparar un proyecto
   con MoonFix sustituía su `<description>` por un texto fijo en español y

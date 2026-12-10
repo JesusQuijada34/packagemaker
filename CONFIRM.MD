@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-10 (ciclo 213).
-Último commit procesado: `e40aec7` (HEAD de `main` al iniciar el ciclo 213).
+Última revisión: 2026-12-10 (ciclo 215).
+Último commit procesado: `4c1b382` (HEAD de `main` al iniciar el ciclo 215).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
 irreversibles fuera de `main` que necesitan la respuesta del propietario. Los
@@ -57,6 +57,20 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 215 (2026-12-10).** Sin preguntas nuevas pendientes ni
+  autoaprobaciones. Se corrige **R-7c2a4e93**, hallado en una auditoría de la
+  tarjeta de notificaciones (sin reporte externo; contexto del issue #136):
+  pulsar el botón de acción de un aviso ejecutaba la acción pero dejaba la
+  tarjeta en pantalla hasta apartar el ratón, porque `_handle_action()` cerraba
+  con el camino del cierre automático, que espera a que el puntero salga y
+  reintenta cada 500 ms. Ahora la acción fuerza el cierre, igual que la «x». Es
+  un bug reproducible de la UI de notificaciones: no cambia el motor, el
+  formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de nombres
+  ni el método de compilación (commit `28c025b`).
+  Q-046 (aplicación y reinicio automáticos, código remoto) y Q-047 (motores y
+  formatos) siguen pendientes de la decisión del propietario y no se
+  autoaprueban.
 
 - **Ciclo 213 (2026-12-10).** Sin preguntas nuevas pendientes ni
   autoaprobaciones. Se corrige **R-7b2e4c95**, parte reproducible del issue

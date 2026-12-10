@@ -1,3 +1,36 @@
+## 2026-12-10 — Las acciones del aviso cierran la tarjeta al instante (R-7c2a4e93, ciclo 215)
+
+Corrección **R-7c2a4e93** (auditoría interna de la tarjeta de notificaciones,
+contexto del issue #136). No cambia el motor, el formato `.iflapp`, la API
+`pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+compilación: sólo arregla el cierre de la tarjeta al pulsar sus botones.
+
+- **Síntoma.** Con un aviso de error en pantalla, pulsar su botón de acción
+  («Ver logs», «Copiar error», «Abrir») ejecutaba la acción pero la tarjeta
+  seguía visible; sólo desaparecía al apartar el ratón. Es el mismo síntoma que
+  el reporte del issue #132 describía para la «x», pero en los botones de
+  acción, que quedaron fuera de aquella corrección.
+- **Causa.** `NotificationWidget._handle_action()` cerraba con
+  `close_notification()` sin `force`. Ese camino es el del cierre automático
+  por duración: si la tarjeta está bajo el puntero, espera 500 ms y reintenta.
+  Al pulsar un botón el puntero está siempre encima, así que el aviso se
+  reprogramaba cada 500 ms y no se cerraba mientras el ratón no se moviera.
+- **Solución.** La acción fuerza el cierre, igual que la «x»: pulsarla es una
+  orden explícita. Además `_closing` se inicializa en el constructor para que
+  la bandeja pueda consultarlo sin `getattr`.
+- **Pruebas.** `tests/test_notification_card_redesign.py::TestActionButtons`
+  (2 casos): la acción se ejecuta y la tarjeta empieza a cerrarse con el
+  puntero encima, tanto llamando al manejador como pulsando el botón real.
+  Ambos fallan con el código anterior. Suite completa: 2296 pasan, 1 omitida,
+  73 subtests; `pyflakes` y `py_compile` limpios.
+- **Cierre.** Publicado en `main` con el commit `28c025b`. Sin cambio de motor
+  ni release; en observación hasta el 2026-12-13 en
+  `docs/bugs_en_observacion.md`. Siguen abiertos #86, #87, #88, #131, #134 y
+  el acceso denegado de Windows de #133; Q-046/Q-047 pendientes de la decisión
+  del propietario.
+
+
+
 ## 2026-12-10 — MoonFix ya no borra la descripción del proyecto (R-4b8d2f61, ciclo 214)
 
 Corrección **R-4b8d2f61** (auditoría interna). No cambia el formato `.iflapp`,
