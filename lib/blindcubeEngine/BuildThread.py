@@ -40,13 +40,8 @@ from lib.file_ops import copy_file, copy_tree, list_directory, remove_tree
 from lib.blindcubeEngine.hardware_sandbox import HardwareSandbox
 from lib.blindcubeEngine.source_io import SourceEncodingError, read_python_source
 from lib.mexf_compiler import MexfCompiler
+from lib.package_scripts import INFRA_SCRIPTS
 from lib.project_locator import describe_available, locate_project
-
-# Auxiliares del proyecto que no son el punto de entrada de la aplicación: se
-# empaquetan como fuente, pero no se compilan como binarios propios (issue #133).
-_INFRA_SCRIPTS = frozenset(
-    {"updater.py", "iflapp_format.py", "removeme.py", "packagemaker.py"}
-)
 
 
 def package_identity(
@@ -392,7 +387,7 @@ class FlangCompiler:
             search_paths.append(app_dir)
         for search_path in search_paths:
             for file in search_path.glob("*.py"):
-                if file.name != main_script and not file.name.startswith("_") and file.name not in _INFRA_SCRIPTS:
+                if file.name != main_script and not file.name.startswith("_") and file.name not in INFRA_SCRIPTS:
                     # Avoid duplicates if same file found in both locations
                     if any(s['path'] == file for s in self.scripts):
                         continue

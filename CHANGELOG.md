@@ -1,3 +1,37 @@
+## 2026-12-10 — El IDE/CLI ya no compila los auxiliares del proyecto como apps (R-7b2e4c95, ciclo 213)
+
+Corrección **R-7b2e4c95** (parte reproducible del issue #133, reportado por
+JesusQuijada34). No cambia el formato `.iflapp`, la API
+`pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+compilación: sólo deja de producir binarios sueltos de los guiones auxiliares.
+
+- **Síntoma.** Al compilar un proyecto de plantilla desde el IDE o el CLI,
+  `dist/` contenía `iflapp_format.pyz` además del `.pyz` de la aplicación.
+  Reproducido en Linux con `create_project_from_templates()` y
+  `compile_project(backend="zipapp")`: la plantilla incluye `iflapp_format.py`
+  junto a `demo.py` y el IDE devolvía dos artefactos.
+- **Causa.** `iflapp_ide.find_scripts()` sólo descartaba `updater.py` y
+  `removeme.py`. El empaquetado de la GUI ya tenía el conjunto completo en
+  `BuildThread._INFRA_SCRIPTS` (con `iflapp_format.py` y `packagemaker.py`),
+  pero la ruta del IDE/CLI mantenía su propia lista corta y se había separado.
+- **Solución.** El conjunto canónico vive en `lib/package_scripts.py`
+  (`INFRA_SCRIPTS`/`is_infra_script()`) y lo usan las dos rutas. `find_scripts()`
+  filtra los auxiliares tanto en los guiones declarados en
+  `config/settings.json` como en el recorrido de la raíz. Los auxiliares se
+  siguen empaquetando como fuente dentro del contenedor.
+- **Pruebas.** `tests/test_iflapp_ide.py` (2 casos nuevos y el de respaldo
+  ampliado a los cuatro auxiliares): un proyecto con `demo.py`,
+  `iflapp_format.py` y `updater.py` produce sólo `demo.pyz`, y un
+  `build.scripts` que declare `iflapp_format.py` lo descarta. Verificación real:
+  la compilación de la plantilla completa deja `dist/` con un único artefacto y
+  el árbol del proyecto no cambia. Suite completa: 2290 pasan, 1 omitida, 73
+  subtests; `pyflakes` y `py_compile` limpios.
+- **Cierre.** En observación hasta el 2026-12-13 en
+  `docs/bugs_en_observacion.md`; el `WIN32: ACCESO DENEGADO` de #133 sigue
+  pendiente de evidencia y Q-046/Q-047 de la decisión del propietario.
+
+
+
 ## 2026-12-10 — Compilar ya no deja la librería de splash en el proyecto (R-5e9c2a84, ciclo 212)
 
 Corrección **R-5e9c2a84** (parte reproducible del issue #133, reportado por

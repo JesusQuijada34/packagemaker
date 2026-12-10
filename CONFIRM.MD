@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-10 (ciclo 212).
-Último commit procesado: `a39f8f8` (HEAD de `main` al iniciar el ciclo 212).
+Última revisión: 2026-12-10 (ciclo 213).
+Último commit procesado: `e40aec7` (HEAD de `main` al iniciar el ciclo 213).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
 irreversibles fuera de `main` que necesitan la respuesta del propietario. Los
@@ -57,6 +57,18 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 213 (2026-12-10).** Sin preguntas nuevas pendientes ni
+  autoaprobaciones. Se corrige **R-7b2e4c95**, parte reproducible del issue
+  #133 (JesusQuijada34): el IDE y el CLI compilaban `iflapp_format.py` y los
+  demás auxiliares del proyecto como aplicaciones, dejando
+  `dist/iflapp_format.pyz`. Ahora las dos rutas comparten el conjunto canónico
+  `lib/package_scripts.INFRA_SCRIPTS` y los auxiliares sólo viajan como fuente.
+  Es un bug del empaquetado sin cambio de motor, formato `.iflapp`, API
+  `pack_iflapp()`/`verify_iflapp()`, ley de nombres ni método de compilación.
+  Q-046 (aplicación y reinicio automáticos, código remoto) y Q-047 (motores y
+  formatos) siguen pendientes de la decisión del propietario y no se
+  autoaprueban.
 
 - **Ciclo 212 (2026-12-10).** Sin preguntas nuevas pendientes ni
   autoaprobaciones. Se corrige **R-5e9c2a84**, parte reproducible del issue

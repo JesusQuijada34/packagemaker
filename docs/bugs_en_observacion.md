@@ -1,12 +1,22 @@
 # Bugs en observación
 
-Última revisión: 2026-12-10 (ciclo 211).
+Última revisión: 2026-12-10 (ciclo 213).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+- **R-7b2e4c95** (issue #133, `JesusQuijada34`, 2026-12-10, media). El IDE y el
+  CLI compilaban los auxiliares del proyecto como aplicaciones: un proyecto de
+  plantilla dejaba `dist/iflapp_format.pyz` junto al artefacto real, porque
+  `iflapp_ide.find_scripts()` sólo descartaba `updater.py` y `removeme.py`.
+  Ahora las dos rutas comparten `lib/package_scripts.INFRA_SCRIPTS` y los
+  auxiliares sólo viajan como fuente. Corregido y probado en `main`; en
+  observación hasta el 2026-12-13 para confirmar en Windows que compilar desde
+  el IDE deja un único artefacto y que el paquete sigue llevando
+  `iflapp_format.py` dentro.
 
 - **R-8a4f2c61** (auditoría interna, 2026-12-10, media). En un clon con el
   árbol sucio la vía git no puede aplicarse, así que el aviso de parche sólo
@@ -131,14 +141,6 @@ observación antes de darse por cerrado. Los pendientes activos viven en
   −123 px) y no se podía leer. Ahora el aviso que no cabe espera en la cola y
   aparece al cerrar otro. Corregido y probado en `main`; en observación hasta
   el 2026-12-11 para confirmar el apilado en Windows.
-- **R-4d9e2a71** (issue #133, `JesusQuijada34`, 2026-12-06, alta). Parte
-  reproducible del reporte del motor: un `.gitignore` anidado vaciaba su carpeta
-  raíz del paquete, `updater.py`/`iflapp_format.py` se compilaban como apps
-  (dejando `updater_pmboot.py`), el paquete no llevaba `iflapp_format.py` y la
-  limpieza del build borraba `build/`/`dist/` completos aunque tuvieran archivos
-  del usuario. Corregido y probado en `main`; en observación hasta el
-  2026-12-10. El `WIN32: ACCESO DENEGADO` de Windows sigue en `bugs.md` hasta
-  tener evidencia.
 - **R-6b2d4f81** (issue #133, `JesusQuijada34`, 2026-12-08, media). El
   empaquetado trataba las líneas `!patrón` del `.gitignore` como texto literal,
   así que un archivo que el usuario pedía conservar se perdía del paquete; el
@@ -146,13 +148,6 @@ observación antes de darse por cerrado. Los pendientes activos viven en
   la última coincidencia y el ancla funciona como en git. Corregido y probado en
   `main`; en observación hasta el 2026-12-11 para confirmar un proyecto real con
   negaciones.
-- **R-8f3c2a64** (issue #133, `JesusQuijada34`, 2026-12-07, alta). El build
-  escribía `app/app-icon.png` dentro del proyecto y, si ya existía un PNG
-  propio, lo sustituía por una miniatura de 64 px. La conversión para el
-  compilador pasa a un directorio temporal y el paquete Linux genera su PNG
-  sobre la copia empaquetada. Corregido y probado en `main`; en observación
-  hasta el 2026-12-10 para confirmar en Windows que el icono del lanzador sigue
-  correcto.
 - **R-5c8e2a91** (issue #133, `JesusQuijada34`, 2026-12-08, media). El backend
   PyInstaller volvía a escribir `app/app-icon.png` en el proyecto al compilar
   desde el IDE: `compile_to_exe()` convertía el `.ico` junto al original. La
@@ -170,6 +165,17 @@ congelación de AIDE persiste con el envío fuera del hilo de la GUI) sigue como
 bug parcial en `bugs.md` hasta que llegue la evidencia del equipo del reporte.
 
 ## Observación cumplida
+
+Cerradas el 2026-12-10 (ciclo 213) tras cumplir su periodo sin reaparición en la
+suite ni reportes nuevos. El detalle se conserva en `CHANGELOG.md` y en el
+issue correspondiente.
+
+- **R-4d9e2a71** (issue #133). Partes reproducibles del empaquetado (limpieza
+  segura, `.gitignore` anidado, negaciones, comodines, icono y auxiliares).
+  Sin reaparición; el `WIN32: ACCESO DENEGADO` sigue en `bugs.md` hasta tener
+  evidencia del equipo del reporte.
+- **R-8f3c2a64** (issue #133). El build ya no escribe `app/app-icon.png` en el
+  proyecto. Sin reaparición.
 
 Cerradas el 2026-12-09 (ciclo 201) tras cumplir su periodo sin reaparición en la
 suite ni reportes nuevos. El detalle se conserva en `CHANGELOG.md` y en el

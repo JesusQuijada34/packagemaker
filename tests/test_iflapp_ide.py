@@ -82,11 +82,20 @@ class IdeProjectTests(unittest.TestCase):
     def test_find_scripts_falls_back_to_root_files(self):
         (self.root / "config" / "settings.json").unlink()
         (self.root / "otro.py").write_text("print(1)\n", encoding="utf-8")
-        (self.root / "updater.py").write_text("print(1)\n", encoding="utf-8")
+        for name in ("updater.py", "iflapp_format.py", "packagemaker.py", "removeme.py"):
+            (self.root / name).write_text("print(1)\n", encoding="utf-8")
         scripts = find_scripts(self.root)
         self.assertIn("demo.py", scripts)
         self.assertIn("otro.py", scripts)
-        self.assertNotIn("updater.py", scripts)
+        for name in ("updater.py", "iflapp_format.py", "packagemaker.py", "removeme.py"):
+            self.assertNotIn(name, scripts)
+
+    def test_declared_scripts_never_include_infra_helpers(self):
+        (self.root / "config" / "settings.json").write_text(
+            json.dumps({"build": {"scripts": ["demo.py", "iflapp_format.py"]}}),
+            encoding="utf-8",
+        )
+        self.assertEqual(find_scripts(self.root), ["demo.py"])
 
     def test_find_scripts_tolerates_non_object_build_settings(self):
         for build in ([], "texto", None, 5):
@@ -124,6 +133,16 @@ class IdeCompileTests(unittest.TestCase):
         self.assertEqual(outcome.backend, "zipapp")
         self.assertTrue(outcome.ok, outcome.failures)
         self.assertTrue(Path(outcome.outputs[0]).is_file())
+
+    def test_compile_skips_project_infra_scripts(self):
+        """``iflapp_format.py`` viaja como fuente, no como aplicación (issue #133)."""
+        (self.root / "iflapp_format.py").write_text("print('infra')\n", encoding="utf-8")
+        (self.root / "updater.py").write_text("print('infra')\n", encoding="utf-8")
+        outcome = compile_project(self.root, backend="zipapp", output_dir=self.root / "dist")
+        self.assertTrue(outcome.ok, outcome.failures)
+        produced = {Path(item).name for item in outcome.outputs}
+        self.assertEqual(produced, {"demo.pyz"})
+        self.assertFalse((self.root / "dist" / "iflapp_format.pyz").exists())
 
     def test_compile_missing_script_fails(self):
         (self.root / "demo.py").unlink()

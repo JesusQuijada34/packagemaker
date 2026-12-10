@@ -25,9 +25,9 @@ from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
 from lib.file_ops import path_exists, path_is_dir, path_is_file
+from lib.package_scripts import is_infra_script
 
 STRUCTURE_REQUIRED = ("details.xml", "config/settings.json")
-SKIP_SCRIPTS = {"updater.py", "removeme.py"}
 
 
 @dataclass
@@ -97,14 +97,21 @@ def _declared_scripts(root: Path) -> List[str]:
 
 
 def find_scripts(root: Path) -> List[str]:
-    """Guiones a compilar: los declarados o todos los ``.py`` de la raíz."""
-    declared = _declared_scripts(root)
+    """Guiones a compilar: los declarados o todos los ``.py`` de la raíz.
+
+    Los auxiliares reservados del proyecto (``updater.py``, ``iflapp_format.py``,
+    ...) se empaquetan como fuente, pero nunca como aplicaciones: compilarlos
+    dejaba ``iflapp_format.pyz`` en ``dist/`` (issue #133).
+    """
+    declared = [
+        name for name in _declared_scripts(root) if not is_infra_script(name)
+    ]
     if declared:
         return declared
     root = Path(root)
     found = []
     for candidate in sorted(root.glob("*.py")):
-        if candidate.name in SKIP_SCRIPTS or candidate.name.startswith("_"):
+        if is_infra_script(candidate.name) or candidate.name.startswith("_"):
             continue
         found.append(candidate.name)
     return found
