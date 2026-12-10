@@ -26,10 +26,10 @@ compilación: sólo deja de producir binarios sueltos de los guiones auxiliares.
   la compilación de la plantilla completa deja `dist/` con un único artefacto y
   el árbol del proyecto no cambia. Suite completa: 2290 pasan, 1 omitida, 73
   subtests; `pyflakes` y `py_compile` limpios.
-- **Cierre.** En observación hasta el 2026-12-13 en
-  `docs/bugs_en_observacion.md`; el `WIN32: ACCESO DENEGADO` de #133 sigue
-  pendiente de evidencia y Q-046/Q-047 de la decisión del propietario.
-
+- **Cierre.** Publicado en `main` con el commit `c0c51e8`. En observación hasta
+  el 2026-12-13 en `docs/bugs_en_observacion.md`; el `WIN32: ACCESO DENEGADO`
+  de #133 sigue pendiente de evidencia y Q-046/Q-047 de la decisión del
+  propietario.
 
 
 ## 2026-12-10 — Compilar ya no deja la librería de splash en el proyecto (R-5e9c2a84, ciclo 212)

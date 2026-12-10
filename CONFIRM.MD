@@ -65,7 +65,8 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   `dist/iflapp_format.pyz`. Ahora las dos rutas comparten el conjunto canónico
   `lib/package_scripts.INFRA_SCRIPTS` y los auxiliares sólo viajan como fuente.
   Es un bug del empaquetado sin cambio de motor, formato `.iflapp`, API
-  `pack_iflapp()`/`verify_iflapp()`, ley de nombres ni método de compilación.
+  `pack_iflapp()`/`verify_iflapp()`, ley de nombres ni método de compilación
+  (commit `c0c51e8`).
   Q-046 (aplicación y reinicio automáticos, código remoto) y Q-047 (motores y
   formatos) siguen pendientes de la decisión del propietario y no se
   autoaprueban.
