@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-10 (ciclo 215).
-Último commit procesado: `4c1b382` (HEAD de `main` al iniciar el ciclo 215).
+Última revisión: 2026-12-10 (ciclo 216).
+Último commit procesado: `9a03a1c` (HEAD de `main` al iniciar el ciclo 216).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
 irreversibles fuera de `main` que necesitan la respuesta del propietario. Los
@@ -57,6 +57,21 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 216 (2026-12-10).** Sin preguntas nuevas pendientes ni
+  autoaprobaciones. Se corrige **R-4c9e1d72**, hallado en una auditoría de la
+  integración con el shell (sin reporte externo): `native_shell.detect_kind()`
+  leía el paquete entero con `Path.read_bytes()[:16]` sólo para mirar la firma
+  (400 MB de RSS y 0,32 s con un `.iflapp` de 400 MB) y el generador de
+  miniaturas dejaba un `<paquete>-<tamaño>.png` extra en la caché porque
+  `_thumbnail_main()` copiaba el archivo derivado al destino sin retirarlo.
+  Ahora se leen 16 bytes y la miniatura se escribe directamente en la ruta que
+  pide el protocolo. Es un bug reproducible de la vista previa: no cambia el
+  motor, el formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley
+  de nombres ni el método de compilación (commit `080bbee`).
+  Q-046 (aplicación y reinicio automáticos, código remoto) y Q-047 (motores y
+  formatos) siguen pendientes de la decisión del propietario y no se
+  autoaprueban.
 
 - **Ciclo 215 (2026-12-10).** Sin preguntas nuevas pendientes ni
   autoaprobaciones. Se corrige **R-7c2a4e93**, hallado en una auditoría de la

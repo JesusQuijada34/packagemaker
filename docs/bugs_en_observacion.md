@@ -1,12 +1,22 @@
 # Bugs en observación
 
-Última revisión: 2026-12-10 (ciclo 215).
+Última revisión: 2026-12-10 (ciclo 216).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+- **R-4c9e1d72** (auditoría interna, 2026-12-10, media). La vista previa del
+  shell cargaba el paquete entero para mirar la firma y dejaba un PNG extra en
+  la caché de miniaturas: `detect_kind()` usaba `Path.read_bytes()[:16]` (400 MB
+  de RSS y 0,32 s con un `.iflapp` de 400 MB) y `_thumbnail_main()` copiaba el
+  archivo derivado al destino sin borrarlo. Ahora sólo se leen 16 bytes y la
+  miniatura se escribe directamente en la ruta que pide el escritorio.
+  Corregido y probado en `main`; en observación hasta el 2026-12-13 para
+  confirmar en un escritorio real que el *hover* de un paquete grande no dispara
+  la memoria y que la caché de miniaturas no acumula copias.
 
 - **R-7c2a4e93** (auditoría interna, 2026-12-10, media). Pulsar el botón de
   acción de un aviso («Ver logs», «Copiar error», «Abrir») ejecutaba la acción

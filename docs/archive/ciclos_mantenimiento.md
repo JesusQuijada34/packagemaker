@@ -1,3 +1,40 @@
+## Ciclo 216 — La vista previa del shell no carga el paquete ni deja copias (R-4c9e1d72)
+
+**Triaje.** Sin reportes nuevos ni pull requests abiertos. Siguen bloqueados
+#86, #87, #88 y el `WIN32: ACCESO DENEGADO` de #133; #131/#134 esperan perfilado
+en el equipo del reporte. Q-046 y Q-047 siguen pendientes de la decisión del
+propietario porque no cumplen las restricciones duras de la sección 21. La suite
+de partida estaba en verde (2296 pasan, 1 omitida, 73 subtests).
+
+**Reproducción.** Un `.iflapp` disperso de 400 MB elevaba el RSS del proceso
+400 MB y tardaba 0,32 s en `detect_kind()`, que sólo necesita 16 bytes. Con
+`python -m lib.native_shell --thumbnail demo.iflapp thumb.png 256`, la carpeta
+de salida acababa con `demo-256.png` y `thumb.png`.
+
+**Causa.** `native_shell.detect_kind()` usaba `Path.read_bytes()[:16]`, que lee
+el contenedor completo antes de recortar. `_thumbnail_main()` pedía a
+`export_icon_preview()` el nombre derivado `<paquete>-<tamaño>.png` y después
+copiaba los bytes al archivo que impone el protocolo de thumbnailers, dejando el
+intermedio en la caché.
+
+**Cambio.** `_read_head()` lee 16 bytes con `path.open("rb")`, como
+`iflapp_format.sniff_format()`. `export_icon_preview()` acepta `destination` y
+escribe directamente ahí; `_thumbnail_main()` se lo pasa y ya no copia. Sin
+`destination` se conserva el nombre derivado que usa el CLI
+(`--shell-info --preview`).
+
+**Pruebas.** `tests/test_native_shell.py` (4 casos nuevos;
+`test_detect_kind_reads_only_the_header`,
+`test_thumbnail_main_leaves_only_the_requested_file` y
+`test_export_preview_honours_explicit_destination` fallan con el código
+anterior). Suite completa: 2300 pasan, 1 omitida, 73 subtests; `pyflakes` y
+`py_compile` limpios. Verificación real: 0,000 s y 0 MB de RSS con el paquete de
+400 MB, y la miniatura deja un único archivo.
+
+**Cierre.** Publicado en `main` con el commit `080bbee`. No requiere release:
+Q-046/Q-047 siguen pendientes y no han pasado 7 días sin reportes. La
+observación de R-4c9e1d72 termina el 2026-12-13.
+
 ## Ciclo 212 — Compilar ya no deja la librería de splash en el proyecto (R-5e9c2a84, issue #133)
 
 **Triaje.** Sin reportes nuevos ni pull requests abiertos. Siguen bloqueados

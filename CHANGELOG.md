@@ -1,3 +1,45 @@
+## 2026-12-10 — La vista previa del shell no carga el paquete ni deja copias (R-4c9e1d72, ciclo 216)
+
+Corrección **R-4c9e1d72** (auditoría interna de la integración con el shell del
+sistema). No cambia el motor, el formato `.iflapp`, la API
+`pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+compilación: sólo arregla la información y la miniatura que el escritorio pide
+al pasar el cursor sobre un paquete.
+
+- **Síntoma.** Dos defectos en la misma ruta. (1) Reconocer el paquete cargaba
+  el archivo **entero** en memoria: un `.iflapp` disperso de 400 MB subía el RSS
+  del proceso 400 MB y tardaba 0,32 s sólo para leer la firma de 16 bytes; el
+  *hover* del escritorio y el generador de miniaturas pagan ese coste con cada
+  paquete grande y el thumbnailer puede morir por límite de memoria. (2) Cada
+  miniatura dejaba **dos** PNG en la caché: el solicitado y un
+  `<paquete>-<tamaño>.png` extra. Reproducido con
+  `python -m lib.native_shell --thumbnail demo.iflapp thumb.png 256`: la carpeta
+  acababa con `demo-256.png` y `thumb.png`.
+- **Causa.** `native_shell.detect_kind()` hacía `Path.read_bytes()[:16]`, así
+  que leía el contenedor completo antes de recortar. `_thumbnail_main()` pedía a
+  `export_icon_preview()` el nombre derivado y luego copiaba los bytes al
+  destino que impone el protocolo de thumbnailers, sin retirar el intermedio.
+- **Solución.** `_read_head()` abre el archivo y lee 16 bytes, como ya hacía
+  `iflapp_format.sniff_format()`. `export_icon_preview()` acepta `destination`
+  y escribe directamente ahí; `_thumbnail_main()` le pasa el archivo de salida y
+  deja de copiar. Sin `destination` se conserva el nombre derivado que usa el
+  CLI (`--shell-info --preview`).
+- **Pruebas.** `tests/test_native_shell.py` (4 casos nuevos):
+  `test_detect_kind_reads_only_the_header` (registra que sólo se piden 16
+  bytes), `test_thumbnail_main_leaves_only_the_requested_file`,
+  `test_export_preview_honours_explicit_destination` y
+  `test_detect_kind_recognises_iflapp`; los tres primeros fallan con el código
+  anterior. Verificación real: el paquete de 400 MB se reconoce en 0,000 s con
+  0 MB de RSS adicional y la miniatura deja un único archivo. Suite completa:
+  2300 pasan, 1 omitida, 73 subtests; `pyflakes` y `py_compile` limpios.
+- **Cierre.** Publicado en `main` con el commit `080bbee`. Sin cambio de motor
+  ni release; en observación hasta el 2026-12-13 en
+  `docs/bugs_en_observacion.md`. Siguen abiertos #86, #87, #88, #131, #134 y el
+  acceso denegado de Windows de #133; Q-046/Q-047 pendientes de la decisión del
+  propietario.
+
+
+
 ## 2026-12-10 — Las acciones del aviso cierran la tarjeta al instante (R-7c2a4e93, ciclo 215)
 
 Corrección **R-7c2a4e93** (auditoría interna de la tarjeta de notificaciones,
