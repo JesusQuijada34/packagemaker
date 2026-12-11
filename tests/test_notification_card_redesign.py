@@ -158,6 +158,62 @@ class TestLayout:
             widget.deleteLater()
 
 
+class TestLongTitle:
+    """Un título que no cabe se recorta con puntos suspensivos (#136)."""
+
+    def _long_title_widget(self):
+        from lib.notification_card import NotificationWidget
+        from lib.notification_types import NotificationData
+
+        return NotificationWidget(
+            NotificationData(
+                title="Error al compilar el proyecto MiAplicacion",
+                message="Fallo al compilar: falta el compilador.",
+                notification_type="error",
+            )
+        )
+
+    def test_long_title_is_elided_without_cutting_a_word(self, app):
+        from PyQt6.QtGui import QFontMetrics
+
+        widget = self._long_title_widget()
+        try:
+            widget.show()
+            app.processEvents()
+            shown = widget.title_label.text()
+            assert shown != widget.data.title
+            assert shown.endswith("…")
+            metrics = QFontMetrics(widget.title_label.font())
+            assert metrics.horizontalAdvance(shown) <= widget.TEXT_WIDTH
+            assert widget.title_label.toolTip() == widget.data.title
+        finally:
+            widget.close()
+            widget.deleteLater()
+
+    def test_short_title_is_kept_whole_and_has_no_tooltip(self, app):
+        widget = _widget("Mensaje")
+        try:
+            widget.show()
+            app.processEvents()
+            assert widget.title_label.text() == "Aviso"
+            assert widget.title_label.toolTip() == ""
+        finally:
+            widget.close()
+            widget.deleteLater()
+
+    def test_set_title_elides_the_new_text(self, app):
+        widget = _widget("Mensaje")
+        try:
+            widget.show()
+            app.processEvents()
+            widget.set_title("Un título nuevo mucho más largo que el anterior")
+            assert widget.title_label.text().endswith("…")
+            assert widget.title_label.toolTip() == widget.data.title
+        finally:
+            widget.close()
+            widget.deleteLater()
+
+
 class TestCloseButton:
     def test_close_button_closes_even_with_the_pointer_over_the_card(self, app):
         """La «x» obedece al instante; antes esperaba a que saliera el ratón."""

@@ -158,6 +158,9 @@ except ImportError:  # pragma: no cover - entorno sin interfaz
         class TextFlag:
             TextWordWrap = 0
 
+        class TextElideMode:
+            ElideRight = 0
+
         class PenStyle:
             NoPen = 0
 
@@ -446,6 +449,7 @@ class NotificationWidget(QWidget):
         )
         content_layout.addWidget(title_label)
         self.title_label = title_label
+        self._elide_title()
 
         msg_label = QLabel(self.data.message)
         msg_label.setFont(self._ui_font(12))
@@ -713,9 +717,25 @@ class NotificationWidget(QWidget):
         self._resize_to_content()
         self.resized.emit()
 
+    def _elide_title(self) -> None:
+        """Recorta el título con «…» en vez de cortarlo a media palabra.
+
+        El título ocupa una sola línea y no se ensancha: sin elisión, un texto
+        más largo que ``TEXT_WIDTH`` desaparecía por el borde derecho sin
+        ninguna pista de que faltaba información (issue #136).
+        """
+        metrics = QFontMetrics(self.title_label.font())
+        full = self.data.title or ""
+        elided = metrics.elidedText(
+            full, Qt.TextElideMode.ElideRight, self.TEXT_WIDTH
+        )
+        if self.title_label.text() != elided:
+            self.title_label.setText(elided)
+        self.title_label.setToolTip(full if elided != full else "")
+
     def set_title(self, text: str) -> None:
         self.data.title = text
-        self.title_label.setText(text)
+        self._elide_title()
 
     def set_message(self, text: str) -> None:
         self.data.message = text
