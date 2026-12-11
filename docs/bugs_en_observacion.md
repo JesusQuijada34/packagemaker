@@ -1,6 +1,6 @@
 # Bugs en observación
 
-Última revisión: 2026-12-11 (ciclo 220).
+Última revisión: 2026-12-11 (ciclo 221).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
@@ -168,6 +168,12 @@ observación antes de darse por cerrado. Los pendientes activos viven en
 
 **P-0141** (issue #138) es una mejora de traducción de la ficha del proyecto:
 se publica en `main` con su prueba de regresión y no requiere observación.
+
+**R-8a3f6c21** (auditoría interna, ciclo 221) corrige el recorte del título en
+la tarjeta de notificaciones: un título más largo que `TEXT_WIDTH` se cortaba a
+media palabra sin puntos suspensivos. Ahora se abrevia con «…» y el tooltip
+conserva el texto completo. Se publica en `main` con su prueba de regresión y
+no requiere observación: el resultado es determinista.
 
 **R-7d4a9e12** (auditoría interna, ciclo 220) corrige el color del log en vivo
 de la TUI: las subcadenas de un carácter (`X`) y las palabras sin distinguir

@@ -1,3 +1,34 @@
+## 2026-12-11 — El título de un aviso se recorta con puntos suspensivos (R-8a3f6c21, ciclo 221)
+
+Corrección **R-8a3f6c21** (auditoría interna de la tarjeta de notificaciones,
+sin reporte externo; relacionada con el issue #136). No cambia el motor, el
+formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de nombres
+ni el método de compilación.
+
+- **Síntoma.** Un aviso con un título más largo que la tarjeta (por ejemplo
+  «Error al compilar el proyecto MiAplicacion») se cortaba a media palabra
+  contra el borde derecho: el texto terminaba en «proyecto» sin puntos
+  suspensivos y sin ninguna forma de leer el resto desde la tarjeta.
+- **Causa.** `NotificationWidget` fija el título en una sola línea
+  (`setWordWrap(False)`) con el ancho de `TEXT_WIDTH` (224 px) y un alto fijo;
+  `QLabel` recorta lo que no cabe. Ni el constructor ni `set_title()`
+  calculaban una versión abreviada del texto.
+- **Solución.** `_elide_title()` aplica
+  `QFontMetrics.elidedText(..., ElideRight, TEXT_WIDTH)` y guarda el título
+  completo en el tooltip; sólo aparece cuando de verdad se recorta. Se ejecuta
+  al construir la tarjeta y en `set_title()`, así que los avisos de progreso
+  que cambian de título también quedan abreviados.
+- **Pruebas.** `tests/test_notification_card_redesign.py::TestLongTitle`
+  (3 casos): el título largo termina en «…» y cabe en `TEXT_WIDTH`, el tooltip
+  conserva el texto completo, un título corto se mantiene entero y sin tooltip,
+  y `set_title()` vuelve a abreviar. Los dos casos del título largo fallan con
+  el código anterior. Suite completa: 2324 pasan, 1 omitida, 73 subtests;
+  `pyflakes` y `py_compile` limpios.
+- **Cierre.** Publicado en `main` con el commit `e1100c7`. Sin observación: es
+  determinista y está cubierto por la prueba. Sin release: siguen abiertos
+  #86, #87, #88, #131, #134 y el acceso denegado de #133, y Q-046/Q-047 esperan
+  la decisión del propietario.
+
 ## 2026-12-11 — El log de la TUI se colorea por tipo de línea (R-7d4a9e12, ciclo 220)
 
 Corrección **R-7d4a9e12** (auditoría interna del runner de log de la TUI, sin

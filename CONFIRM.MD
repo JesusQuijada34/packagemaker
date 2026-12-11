@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-11 (ciclo 220).
-Último commit procesado: `d49d1eb` (HEAD de `main` al iniciar el ciclo 220).
+Última revisión: 2026-12-11 (ciclo 221).
+Último commit procesado: `436cb25` (HEAD de `main` al iniciar el ciclo 221).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
 irreversibles fuera de `main` que necesitan la respuesta del propietario. Los
@@ -57,6 +57,19 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 221 (2026-12-11).** Sin preguntas nuevas pendientes ni
+  autoaprobaciones. Se corrige **R-8a3f6c21**, hallado en una auditoría de la
+  tarjeta de notificaciones (sin reporte externo; relacionado con el issue
+  #136): un título más largo que `TEXT_WIDTH` se cortaba a media palabra contra
+  el borde derecho, sin puntos suspensivos ni forma de leer el resto. Ahora
+  `_elide_title()` abrevia con «…» mediante `QFontMetrics.elidedText()` y
+  guarda el texto completo en el tooltip; se aplica al construir la tarjeta y
+  en `set_title()` (commit `e1100c7`). No cambia el motor, el formato
+  `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el
+  método de compilación. Q-046 (aplicación y reinicio automáticos, código
+  remoto) y Q-047 (motores y formatos) siguen pendientes de la decisión del
+  propietario y no se autoaprueban.
 
 - **Ciclo 220 (2026-12-11).** Sin preguntas nuevas pendientes ni
   autoaprobaciones. Se corrige **R-7d4a9e12**, hallado en una auditoría del
