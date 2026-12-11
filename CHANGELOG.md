@@ -26,11 +26,11 @@ método de compilación.
   `test_gitignore_directory_negation_does_not_rescue_files_inside`,
   `test_gitignore_negation_of_an_ancestor_keeps_its_files` y
   `test_should_exclude_agrees_with_git_for_negations` (matriz diferencial
-  contra `git check-ignore`). Los dos primeros fallan con el código anterior.
-  Además se contrastó el empaquetado real contra `git ls-files -o
-  --exclude-standard` en 180 árboles aleatorios con `.gitignore` anidados, sin
-  diferencias. Suite completa: 2328 pasan, 1 omitida, 73 subtests; `pyflakes` y
-  `py_compile` limpios.
+  contra `git check-ignore`). El primero falla con el código anterior; el
+  segundo es la guarda del caso que no debía perderse. Además se contrastó el
+  empaquetado real contra `git ls-files -o --exclude-standard` en 180 árboles
+  aleatorios con `.gitignore` anidados, sin diferencias. Suite completa: 2328
+  pasan, 1 omitida, 73 subtests; `pyflakes` y `py_compile` limpios.
 - **Cierre.** Publicado en `main`. Sin observación: es determinista y está
   cubierto por la matriz diferencial. Sin release: siguen abiertos #86, #87,
   #88, #131, #134 y el acceso denegado de #133, y Q-046/Q-047 esperan la
