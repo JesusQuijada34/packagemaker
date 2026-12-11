@@ -541,6 +541,147 @@ def test_gitignore_reincluded_folder_allows_reincluded_content(tmp_path):
     assert (package / "logs" / "trace.txt").read_text(encoding="utf-8") == "traza"
 
 
+def test_gitignore_directory_negation_does_not_rescue_files_inside(tmp_path):
+    """``!deep/`` re-incluye la carpeta, no los archivos que otro patrón excluye.
+
+    En git una negación con ``/`` final sólo casa con la carpeta: un archivo de
+    dentro sigue sujeto a los demás patrones (``*.log``, ``*.tmp``). El
+    empaquetador hacía casar la negación con las carpetas antecesoras, así que
+    ``!deep/`` rescataba ``logs/sub/deep/keep.log`` y el paquete conservaba
+    ruido que git ignora.
+    """
+    project = tmp_path / "project"
+    (project / "logs" / "sub" / "deep").mkdir(parents=True)
+    (project / "deep" / "cachekeep").mkdir(parents=True)
+    (project / "logs" / "sub" / "deep" / "keep.log").write_text(
+        "ruido", encoding="utf-8"
+    )
+    (project / "deep" / "cachekeep" / "important.tmp").write_text(
+        "ruido", encoding="utf-8"
+    )
+    (project / "keep.txt").write_text("keep", encoding="utf-8")
+    (project / ".gitignore").write_text(
+        "*.log\n*.tmp\n!deep/\n", encoding="utf-8"
+    )
+    compiler = _compiler(project, tmp_path / "out")
+    patterns = compiler._load_gitignore_patterns()
+
+    assert (
+        compiler._should_exclude(
+            "keep.log", patterns, relative="logs/sub/deep/keep.log", is_dir=False
+        )
+        is True
+    )
+    assert (
+        compiler._should_exclude(
+            "important.tmp",
+            patterns,
+            relative="deep/cachekeep/important.tmp",
+            is_dir=False,
+        )
+        is True
+    )
+    assert (
+        compiler._should_exclude(
+            "keep.txt", patterns, relative="keep.txt", is_dir=False
+        )
+        is False
+    )
+
+    package = _package(project, tmp_path)
+    assert not (package / "logs" / "sub" / "deep" / "keep.log").exists()
+    assert not (package / "deep" / "cachekeep" / "important.tmp").exists()
+    assert (package / "keep.txt").read_text(encoding="utf-8") == "keep"
+
+
+def test_gitignore_negation_of_an_ancestor_keeps_its_files(tmp_path):
+    """Una negación que re-incluye la carpeta sí conserva su contenido.
+
+    ``deep/*`` excluye ``deep/cachekeep``; ``!deep/cachekeep`` la vuelve a
+    incluir y, como el patrón positivo no casa con el archivo de dentro, éste
+    se conserva. La corrección anterior no debe perder este caso.
+    """
+    project = tmp_path / "project"
+    (project / "deep" / "cachekeep").mkdir(parents=True)
+    (project / "deep" / "other").mkdir(parents=True)
+    (project / "deep" / "cachekeep" / "important.tmp").write_text(
+        "dato", encoding="utf-8"
+    )
+    (project / "deep" / "other" / "ruido.tmp").write_text(
+        "ruido", encoding="utf-8"
+    )
+    (project / ".gitignore").write_text(
+        "deep/*\n!deep/cachekeep\n", encoding="utf-8"
+    )
+    compiler = _compiler(project, tmp_path / "out")
+    patterns = compiler._load_gitignore_patterns()
+
+    assert (
+        compiler._should_exclude(
+            "important.tmp",
+            patterns,
+            relative="deep/cachekeep/important.tmp",
+            is_dir=False,
+        )
+        is False
+    )
+    assert (
+        compiler._should_exclude(
+            "ruido.tmp", patterns, relative="deep/other/ruido.tmp", is_dir=False
+        )
+        is True
+    )
+
+    package = _package(project, tmp_path)
+    assert (package / "deep" / "cachekeep" / "important.tmp").is_file()
+    assert not (package / "deep" / "other" / "ruido.tmp").exists()
+
+
+def test_should_exclude_agrees_with_git_for_negations(tmp_path):
+    """Matriz diferencial de negaciones contra ``git check-ignore``."""
+    if shutil.which("git") is None:
+        pytest.skip("git no disponible")
+
+    project = tmp_path / "project"
+    (project / "deep" / "cachekeep").mkdir(parents=True)
+    (project / "deep" / "other").mkdir(parents=True)
+    (project / "logs" / "sub" / "deep").mkdir(parents=True)
+    (project / "cachekeep" / "keep.log").mkdir(parents=True)
+    for rel in (
+        "deep/cachekeep/important.tmp",
+        "deep/other/ruido.tmp",
+        "logs/sub/deep/keep.log",
+        "cachekeep/keep.log/b.txt",
+        "keep.txt",
+    ):
+        (project / rel).write_text(rel, encoding="utf-8")
+    subprocess.run(["git", "init", "-q"], cwd=project, check=True)
+
+    compiler = _compiler(project, tmp_path / "out")
+    patterns_to_check = (
+        "*.log\n!deep/\n",
+        "*.tmp\n!deep/\n",
+        "deep/*\n!deep/cachekeep\n",
+        "deep/*\n!deep/\n",
+        "*.log\n!**/keep*\n",
+        "logs/\n!logs/\n",
+    )
+    rels = [rel for rel, _is_dir in _walk(project)]
+    for text in patterns_to_check:
+        (project / ".gitignore").write_text(text, encoding="utf-8")
+        patterns = compiler._load_gitignore_patterns()
+        for rel in rels:
+            assert (
+                compiler._should_exclude(
+                    Path(rel).name,
+                    patterns,
+                    relative=rel,
+                    is_dir=(project / rel).is_dir(),
+                )
+                is _git_ignores(project, rel)
+            ), (text, rel)
+
+
 def test_gitignore_leading_space_is_literal(tmp_path):
     """`` foo`` casa con un archivo llamado « foo», no con ``foo``."""
     project = tmp_path / "project"

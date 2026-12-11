@@ -815,45 +815,36 @@ class FlangCompiler:
         directory_only: bool = False,
         is_dir: Optional[bool] = None,
     ) -> bool:
-        """¿Coincide un patrón de ``.gitignore`` con el nombre o la ruta?
+        """¿Coincide un patrón de ``.gitignore`` con esta entrada concreta?
 
         Los patrones sin barra se comparan con el nombre en cualquier nivel.
         Los que llevan barra (o el ``/`` inicial, que llega como ``anchored``)
         son relativos a la carpeta del ``.gitignore`` y se comparan por
         segmentos, como git: un ``*`` no cruza ``/`` y ``**`` casa cero o más
-        carpetas. Si el patrón casa con una carpeta, todo lo que contiene queda
-        excluido.
+        carpetas.
 
-        ``directory_only`` (patrón con ``/`` final) sólo casa con carpetas: la
-        propia entrada cuando es un directorio y, siempre, cualquiera de sus
-        carpetas antecesoras, porque git ignora todo lo que hay dentro de una
-        carpeta ignorada. Si el tipo se desconoce (``is_dir=None``) la entrada
-        también es candidata.
+        Sólo se juzga la entrada recibida, nunca sus carpetas antecesoras: que
+        un patrón case con una carpeta ignora todo su contenido, pero una
+        negación que casa con una carpeta que no estaba ignorada no puede
+        rescatar los archivos de dentro. ``_excluded_in_scopes`` recorre las
+        carpetas antecesoras por separado.
+
+        ``directory_only`` (patrón con ``/`` final) sólo casa con carpetas. Si
+        el tipo se desconoce (``is_dir=None``) la entrada también es candidata.
         """
         pattern = FlangCompiler._unescape_gitignore_pattern(pattern)
         # git acepta ``[^x]`` como clase negada, igual que ``[!x]``; fnmatch
         # sólo entiende la segunda forma.
         pattern = pattern.replace("[^", "[!")
         parts = [part for part in path.split("/") if part not in ("", ".")]
+        if directory_only and is_dir is False:
+            return False
         if "/" not in pattern and not anchored:
-            if not directory_only:
-                if fnmatch.fnmatch(name, pattern):
-                    return True
-                # Un patrón sin barra que casa con una carpeta antecesora
-                # excluye también su contenido, como en git.
-                return any(fnmatch.fnmatch(part, pattern) for part in parts[:-1])
-            candidates = parts if is_dir is not False else parts[:-1]
-            return any(fnmatch.fnmatch(part, pattern) for part in candidates)
+            return fnmatch.fnmatch(name, pattern)
         segments = pattern.split("/")
         if not segments or any(part in ("", ".") for part in segments):
             return False
-        limit = len(parts)
-        if directory_only and is_dir is False:
-            limit -= 1
-        return any(
-            FlangCompiler._glob_matches_segments(segments, parts[:end])
-            for end in range(1, limit + 1)
-        )
+        return FlangCompiler._glob_matches_segments(segments, parts)
 
     def _scope_excluded(
         self,
@@ -914,18 +905,16 @@ class FlangCompiler:
         espera el CLI al juzgar una ruta sin mirar el disco.
 
         Una negación no puede rescatar un archivo cuyo directorio está
-        ignorado: git no desciende en esa carpeta, así que ``logs/`` seguido de
-        ``!logs/keep.txt`` deja ``keep.txt`` fuera. Por eso, si la ruta sale
-        incluida y hay negaciones, se comprueba cada carpeta antecesora; si
-        alguna está excluida, la entrada también lo está.
+        ignorado: git no desciende en esa carpeta. Por eso, si la entrada no
+        está excluida por sí misma, se evalúa cada carpeta antecesora; si
+        alguna queda excluida, la entrada también. Antes se hacía casar el
+        patrón con los antecesores dentro de ``_matches_gitignore``, así que
+        una negación como ``!deep/`` volvía a incluir archivos de ``deep`` que
+        otro patrón (``*.log``) sí excluía, y el paquete conservaba ruido que
+        git ignora.
         """
-        excluded = self._scope_excluded(name, relative, scopes, is_dir=is_dir)
-        if excluded or not any(
-            str(pattern).startswith("!")
-            for _base, patterns in scopes
-            for pattern in patterns
-        ):
-            return excluded
+        if self._scope_excluded(name, relative, scopes, is_dir=is_dir):
+            return True
         parts = [
             part for part in relative.as_posix().split("/")
             if part not in ("", ".")
@@ -936,7 +925,7 @@ class FlangCompiler:
                 parts[end - 1], prefix, scopes, is_dir=True
             ):
                 return True
-        return excluded
+        return False
 
     def _should_exclude(
         self,

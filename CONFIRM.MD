@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-11 (ciclo 222).
-Último commit procesado: `6698a7a` (HEAD de `main` al iniciar el ciclo 222).
+Última revisión: 2026-12-11 (ciclo 223).
+Último commit procesado: `320c52a` (HEAD de `main` al iniciar el ciclo 223).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
 irreversibles fuera de `main` que necesitan la respuesta del propietario. Los
@@ -57,6 +57,22 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 223 (2026-12-11).** Sin preguntas nuevas pendientes ni
+  autoaprobaciones. Se corrige **R-2e7c9a41**, hallado en una auditoría
+  diferencial del empaquetado contra `git check-ignore` (sin reporte externo;
+  relacionado con el issue #133): una negación del `.gitignore` que casaba con
+  una carpeta no ignorada (`!deep/`) re-incluía sus archivos aunque otro patrón
+  (`*.log`, `*.tmp`) los excluyera, así que el paquete llevaba ruido que git
+  ignora. Ahora `_matches_gitignore()` juzga sólo la entrada y
+  `_excluded_in_scopes()` recorre los antecesores por separado. Se añaden tres
+  pruebas en `tests/test_package_gitignore_paths.py`, incluida una matriz
+  diferencial contra `git check-ignore`, y se contrastó el empaquetado real con
+  `git ls-files` en 180 árboles aleatorios. No cambia el motor, el formato
+  `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el
+  método de compilación. Q-046 (aplicación y reinicio automáticos, código
+  remoto) y Q-047 (motores y formatos) siguen pendientes de la decisión del
+  propietario y no se autoaprueban.
 
 - **Ciclo 222 (2026-12-11).** Sin preguntas nuevas pendientes ni
   autoaprobaciones. Se corrige **R-5a7c2e94**, hallado en una auditoría del

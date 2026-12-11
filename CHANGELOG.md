@@ -1,3 +1,41 @@
+## 2026-12-11 — Las negaciones del `.gitignore` ya no rescatan archivos de una carpeta que no estaba ignorada (R-2e7c9a41, ciclo 223)
+
+Corrección **R-2e7c9a41** (auditoría interna del empaquetado, sin reporte
+externo; relacionada con el issue #133). No cambia el motor, el formato
+`.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el
+método de compilación.
+
+- **Síntoma.** Con un `.gitignore` como `*.log` seguido de `!deep/`, el paquete
+  conservaba `logs/sub/deep/keep.log` aunque git lo ignora. Lo mismo pasaba con
+  `*.tmp` + `!deep/` y con `deep/*` + `!deep/`: la negación de una carpeta
+  rescataba archivos de dentro que otro patrón sí excluía.
+- **Causa.** `_matches_gitignore()` hacía casar cada patrón, incluidas las
+  negaciones, con las carpetas antecesoras de la entrada. Eso es correcto para
+  un patrón positivo (una carpeta ignorada ignora su contenido), pero una
+  negación que casa con una carpeta que nunca estuvo ignorada no puede
+  re-incluir los archivos de dentro: git evalúa esos archivos contra el resto
+  de patrones.
+- **Solución.** `_matches_gitignore()` juzga sólo la entrada recibida.
+  `_excluded_in_scopes()` evalúa primero la entrada y, si no está excluida,
+  recorre cada carpeta antecesora por separado; si alguna queda excluida, la
+  entrada también. Así se conserva la regla de git «no se puede re-incluir un
+  archivo cuyo directorio está ignorado» y se respeta una negación que sí
+  re-incluye la carpeta (`deep/*` + `!deep/cachekeep` sigue conservando
+  `deep/cachekeep/important.tmp`).
+- **Pruebas.** `tests/test_package_gitignore_paths.py`:
+  `test_gitignore_directory_negation_does_not_rescue_files_inside`,
+  `test_gitignore_negation_of_an_ancestor_keeps_its_files` y
+  `test_should_exclude_agrees_with_git_for_negations` (matriz diferencial
+  contra `git check-ignore`). Los dos primeros fallan con el código anterior.
+  Además se contrastó el empaquetado real contra `git ls-files -o
+  --exclude-standard` en 180 árboles aleatorios con `.gitignore` anidados, sin
+  diferencias. Suite completa: 2328 pasan, 1 omitida, 73 subtests; `pyflakes` y
+  `py_compile` limpios.
+- **Cierre.** Publicado en `main`. Sin observación: es determinista y está
+  cubierto por la matriz diferencial. Sin release: siguen abiertos #86, #87,
+  #88, #131, #134 y el acceso denegado de #133, y Q-046/Q-047 esperan la
+  decisión del propietario.
+
 ## 2026-12-11 — Localizar un proyecto por la plataforma de su carpeta canónica (R-5a7c2e94, ciclo 222)
 
 Corrección **R-5a7c2e94** (auditoría interna del localizador de proyectos, sin
