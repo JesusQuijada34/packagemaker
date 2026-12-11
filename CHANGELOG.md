@@ -1,3 +1,63 @@
+## 2026-12-11 — `data/pm.data` se sustituye de forma atómica (R-6c3b1e48, ciclo 226)
+
+Corrección **R-6c3b1e48** (auditoría interna de la persistencia, sin reporte
+externo). No cambia el motor, el formato `.iflapp`, la API
+`pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de compilación.
+
+- **Síntoma.** Un `pm.data` truncado dejaba la aplicación con los valores por
+  defecto: sin preferencias, sin carpeta de proyectos y sin sesión de GitHub.
+  `PMDataStore.load()` ya contemplaba «un pm.data truncado por un corte de
+  energía», así que el fallo estaba previsto pero se aceptaba como inevitable.
+- **Causa.** `save()` abría el destino con `"w"` —que lo trunca— y serializaba
+  dentro: entre el truncado y el final de `json.dump()` cualquier corte deja
+  JSON incompleto. Un valor que `json` no puede serializar (un `set` en una
+  preferencia, por ejemplo) también truncaba el archivo, porque `dump()`
+  escribe sobre el destino a medida que recorre los datos.
+- **Solución.** `save()` crea un temporal único con `tempfile.mkstemp()` en la
+  misma carpeta, hace `flush()` y `fsync()`, y sustituye el destino con
+  `file_ops.replace_file()` (que reintenta si Windows mantiene el archivo
+  bloqueado). Si algo falla, el temporal se borra y el `pm.data` anterior queda
+  intacto; `save()` sigue devolviendo `False` ante un error del sistema.
+- **Pruebas.** `tests/test_pm_data_atomic_save.py` (4 casos): ida y vuelta sin
+  temporales, valor no serializable que deja el archivo anterior intacto,
+  reemplazo fallido que devuelve `False` sin tocar el archivo y el temporal
+  creado junto al destino. El caso del valor no serializable falla con el
+  código anterior y deja el archivo en `"imposible": ` sin cerrar. Además, con
+  un bucle de guardado continuo interrumpido con `SIGKILL` en un punto
+  aleatorio, el código anterior dejó 11 de 12 archivos corruptos y el nuevo 12
+  de 12 válidos. Suite completa: 2341 pasan, 1 omitida, 73 subtests;
+  `pyflakes` y `py_compile` limpios.
+- **Cierre.** Publicado en `main`. Sin observación: es determinista y está
+  cubierto por las pruebas. Sin release: siguen abiertos #86, #87, #88, #131,
+  #134 y el acceso denegado de #133, y Q-046/Q-047 esperan la decisión del
+  propietario.
+
+## 2026-12-11 — La cola de reportes pendientes también se guarda de forma atómica (R-7d4e2a61, ciclo 226)
+
+Corrección **R-7d4e2a61** (auditoría interna de la cola de reportes, sin
+reporte externo). No cambia el motor, el formato `.iflapp`, la API
+`pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de compilación.
+
+- **Síntoma.** Un `report_queue.json` truncado se leía como cola vacía
+  (`_read()` devuelve `[]` ante un `ValueError`), así que los reportes de fallo
+  pendientes de enviar desaparecían sin aviso.
+- **Causa.** `_write()` volcaba la lista con `Path.write_text()` sobre el
+  destino: el archivo se trunca antes de escribir y un cierre forzado a mitad
+  deja JSON incompleto.
+- **Solución.** Mismo patrón que `pm.data`: temporal único con
+  `tempfile.mkstemp()` en la misma carpeta, `flush()` + `fsync()` y
+  `file_ops.replace_file()`. `enqueue()` sigue devolviendo `False` si no se
+  pudo persistir.
+- **Pruebas.** `tests/test_report_flush.py` gana tres casos: no quedan
+  temporales, un valor no serializable deja la cola anterior intacta y un
+  reemplazo fallido devuelve `False` sin tocar el archivo (con el código
+  anterior se escribía directo y devolvía `True`). Suite completa: 2341
+  pasan, 1 omitida, 73 subtests; `pyflakes` y `py_compile` limpios.
+- **Cierre.** Publicado en `main`. Sin observación: es determinista y está
+  cubierto por las pruebas. Sin release: siguen abiertos #86, #87, #88, #131,
+  #134 y el acceso denegado de #133, y Q-046/Q-047 esperan la decisión del
+  propietario.
+
 ## 2026-12-11 — El proyecto más reciente se elige por sus metadatos, no por la fecha de la carpeta (R-3a9f6c25, ciclo 225)
 
 Corrección **R-3a9f6c25** (auditoría interna del localizador de proyectos, sin

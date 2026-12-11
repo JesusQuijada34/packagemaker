@@ -9,10 +9,14 @@ la ventana. En esos casos el reporte no se pierde: se guarda en
 from __future__ import annotations
 
 import json
+import os
+import tempfile
 import threading
 import time
 from pathlib import Path
 from typing import Any, Dict, List
+
+from lib.file_ops import replace_file
 
 _MAX_ENTRIES = 50
 _QUEUE_NAME = "report_queue.json"
@@ -40,16 +44,39 @@ def _read() -> List[Dict[str, Any]]:
 
 
 def _write(entries: List[Dict[str, Any]]) -> bool:
+    """Guarda la cola de forma atómica.
+
+    Escribir directo sobre el archivo dejaba un JSON truncado si el proceso
+    moría a mitad; ``_read()`` lo interpretaba como cola vacía y los reportes
+    pendientes desaparecían sin aviso. Se escribe en un temporal de la misma
+    carpeta y se sustituye con ``os.replace``.
+    """
     path = _queue_path()
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(
-            json.dumps(entries[-_MAX_ENTRIES:], ensure_ascii=False, indent=2),
-            encoding="utf-8",
+        fd, temp_name = tempfile.mkstemp(
+            dir=str(path.parent), prefix=f"{path.name}.", suffix=".tmp"
         )
+    except OSError:
+        return False
+    temp_path = Path(temp_name)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            json.dump(entries[-_MAX_ENTRIES:], handle, ensure_ascii=False, indent=2)
+            handle.flush()
+            try:
+                os.fsync(handle.fileno())
+            except OSError:
+                pass
+        replace_file(temp_path, path)
         return True
     except OSError:
         return False
+    finally:
+        try:
+            temp_path.unlink()
+        except OSError:
+            pass
 
 
 def enqueue(entry: Dict[str, Any]) -> bool:

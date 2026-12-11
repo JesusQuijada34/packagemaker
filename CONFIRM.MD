@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-11 (ciclo 225).
-Último commit procesado: `c6d4d5e` (HEAD de `main` al iniciar el ciclo 225).
+Última revisión: 2026-12-11 (ciclo 226).
+Último commit procesado: `8c0aee1` (HEAD de `main` al iniciar el ciclo 226).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
 irreversibles fuera de `main` que necesitan la respuesta del propietario. Los
@@ -57,6 +57,23 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 226 (2026-12-11).** Sin preguntas nuevas pendientes ni
+  autoaprobaciones. Se corrigen dos defectos de persistencia hallados en una
+  auditoría interna (sin reporte externo): **R-6c3b1e48**, `PMDataStore.save()`
+  truncaba `data/pm.data` si el proceso moría a mitad o si un valor no era
+  serializable, y la sesión siguiente arrancaba sin preferencias ni sesión de
+  GitHub; y **R-7d4e2a61**, `report_queue._write()` truncaba
+  `report_queue.json` en las mismas condiciones y los reportes pendientes se
+  perdían en silencio. Ambos pasan a escribir en un temporal único de la misma
+  carpeta (`tempfile.mkstemp`) con `flush()` + `fsync()` y a sustituir el
+  destino con `file_ops.replace_file()`. Se añaden
+  `tests/test_pm_data_atomic_save.py` (4 casos) y tres casos en
+  `tests/test_report_flush.py`. No cambia el motor, el formato `.iflapp`, la
+  API `pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+  compilación. Q-046 (aplicación y reinicio automáticos, código remoto) y Q-047
+  (motores y formatos) siguen pendientes de la decisión del propietario y no se
+  autoaprueban.
 
 - **Ciclo 225 (2026-12-11).** Sin preguntas nuevas pendientes ni
   autoaprobaciones. Se corrige **R-3a9f6c25**, hallado en una auditoría interna

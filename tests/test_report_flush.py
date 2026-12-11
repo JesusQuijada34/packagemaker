@@ -318,3 +318,46 @@ def test_startup_flush_runs_in_a_daemon_thread(monkeypatch):
     assert created[0].name == "pm-report-flush"
     assert created[0].daemon is True
     assert created[0].started is True
+
+
+# --- Escritura atómica de la cola (R-7d4e2a61) ---------------------------
+#
+# ``_write()`` escribía directo sobre ``report_queue.json``: un proceso que
+# muere a mitad (corte de energía, cierre forzado) deja un JSON truncado que
+# ``_read()`` interpreta como cola vacía y los reportes pendientes desaparecen
+# sin aviso. Ahora se escribe en un temporal y se sustituye con ``os.replace``.
+
+
+def test_queue_write_leaves_no_temp_file(queue_file):
+    assert report_queue.enqueue({"title": "t", "fingerprint": "f"}) is True
+
+    leftovers = [p.name for p in queue_file.parent.iterdir() if p.name != queue_file.name]
+    assert leftovers == [], f"quedaron temporales: {leftovers}"
+
+
+def test_unserializable_entry_keeps_the_previous_queue(queue_file):
+    import json
+
+    assert report_queue.enqueue({"title": "primero", "fingerprint": "a"}) is True
+    before = queue_file.read_text(encoding="utf-8")
+
+    with pytest.raises(TypeError):
+        report_queue.enqueue({"title": "roto", "fingerprint": "b", "extra": {"x"}})
+
+    assert queue_file.read_text(encoding="utf-8") == before
+    assert [item["fingerprint"] for item in json.loads(before)] == ["a"]
+    assert [p.name for p in queue_file.parent.iterdir() if p.name != queue_file.name] == []
+
+
+def test_replace_failure_keeps_the_previous_queue(queue_file, monkeypatch):
+    assert report_queue.enqueue({"title": "primero", "fingerprint": "a"}) is True
+    before = queue_file.read_text(encoding="utf-8")
+
+    def _boom(*_args, **_kwargs):
+        raise OSError("destino bloqueado")
+
+    monkeypatch.setattr(report_queue, "replace_file", _boom)
+    assert report_queue.enqueue({"title": "segundo", "fingerprint": "b"}) is False
+
+    assert queue_file.read_text(encoding="utf-8") == before
+    assert [p.name for p in queue_file.parent.iterdir() if p.name != queue_file.name] == []

@@ -8,14 +8,16 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import sys
+import tempfile
 import uuid
 from copy import deepcopy
 from pathlib import Path
 from typing import Any, Dict, Optional
 
 from lib.design_tokens import ACCENT as _DEFAULT_ACCENT
-from lib.file_ops import path_is_file
+from lib.file_ops import path_is_file, replace_file
 
 # Personalización visual bloqueada en ejecutable compilado (definir antes del build)
 COMPILED_LOCKED_USER_KEYS = frozenset({
@@ -219,14 +221,41 @@ class PMDataStore:
         return "0.0.0"
 
     def save(self) -> bool:
+        """Guarda ``data/pm.data`` de forma atómica.
+
+        Escribir directo sobre el archivo dejaba un JSON truncado si el proceso
+        moría a mitad (corte de energía, cierre forzado o un valor que ``json``
+        no puede serializar); la sesión siguiente arrancaba con los valores por
+        defecto, sin preferencias ni sesión de GitHub. Se escribe en un
+        temporal de la misma carpeta y se sustituye con ``os.replace``, que es
+        atómico dentro del mismo sistema de archivos.
+        """
         try:
             self.path.parent.mkdir(parents=True, exist_ok=True)
             self._refresh_readonly()
-            with open(self.path, "w", encoding="utf-8") as f:
+            fd, temp_name = tempfile.mkstemp(
+                dir=str(self.path.parent), prefix=f"{self.path.name}.", suffix=".tmp"
+            )
+        except OSError:
+            return False
+        temp_path = Path(temp_name)
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8") as f:
                 json.dump(self._data, f, indent=2, ensure_ascii=False)
+                f.flush()
+                try:
+                    os.fsync(f.fileno())
+                except OSError:
+                    pass
+            replace_file(temp_path, self.path)
             return True
         except OSError:
             return False
+        finally:
+            try:
+                temp_path.unlink()
+            except OSError:
+                pass
 
     def get_user(self, key: str, default: Any = None) -> Any:
         user = self._data.get("user")
