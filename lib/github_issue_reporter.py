@@ -35,11 +35,30 @@ API_ROOT = "https://api.github.com"
 _USER_AGENT = "PackageMaker-BugReport"
 _TIMEOUT_SECONDS = 12.0
 
-# Etiqueta que agrupa los reportes enviados desde la aplicación. Debe existir en
-# el repositorio: GitHub crea la etiqueta al vuelo si el token puede, y si no,
-# el issue se abre igual sin ella.
+# Etiqueta que agrupa los reportes enviados desde la aplicación.
 LABEL_APP = "app-report"
 LABEL_AUTO = "auto-report"
+# Etiquetas que existen en el repositorio de reportes y que la aplicación puede
+# enviar. GitHub rechaza el issue **entero** (422) si una etiqueta no existe, y
+# el tipo de una excepción (``ZeroDivisionError``) nunca es una etiqueta: sin
+# este filtro los reportes automáticos de fallos no llegaban a publicarse.
+REPO_LABELS = frozenset({
+    LABEL_APP,
+    LABEL_AUTO,
+    "bug",
+    "crash",
+    "documentation",
+    "enhancement",
+    "installation",
+    "performance",
+    "propuesta",
+    "question",
+    "StartupLag",
+    "suggestion",
+    "ui",
+    "QtMessage",
+})
+FALLBACK_LABEL = "bug"
 
 MAX_ATTACHMENT_BYTES = 2 * 1024 * 1024
 MAX_ATTACHMENTS = 5
@@ -86,6 +105,14 @@ def has_session() -> bool:
     return bool(_token())
 
 
+class GitHubAPIError(RuntimeError):
+    """Error HTTP de la API de GitHub; ``code`` conserva el estado recibido."""
+
+    def __init__(self, message: str, code: int = 0) -> None:
+        super().__init__(message)
+        self.code = int(code or 0)
+
+
 def _request(
     method: str,
     url: str,
@@ -116,23 +143,30 @@ def _request(
         except Exception:
             pass
         if exc.code == 401:
-            raise RuntimeError("El token de GitHub no es válido o caducó") from exc
+            raise GitHubAPIError(
+                "El token de GitHub no es válido o caducó", exc.code
+            ) from exc
         if exc.code == 403:
-            raise RuntimeError(
+            raise GitHubAPIError(
                 "GitHub rechazó el token (403): sin permiso para crear issues "
-                "o límite de peticiones alcanzado"
+                "o límite de peticiones alcanzado",
+                exc.code,
             ) from exc
         if exc.code == 404:
-            raise RuntimeError("No se encontró el repositorio de reportes") from exc
-        raise RuntimeError(f"GitHub respondió {exc.code}: {detail}".strip()) from exc
+            raise GitHubAPIError(
+                "No se encontró el repositorio de reportes", exc.code
+            ) from exc
+        raise GitHubAPIError(
+            f"GitHub respondió {exc.code}: {detail}".strip(), exc.code
+        ) from exc
     except (urllib.error.URLError, TimeoutError, OSError) as exc:
-        raise RuntimeError("Sin conexión con GitHub") from exc
+        raise GitHubAPIError("Sin conexión con GitHub") from exc
     if not raw:
         return {}
     try:
         return json.loads(raw.decode("utf-8"))
     except ValueError as exc:
-        raise RuntimeError("GitHub devolvió una respuesta que no es JSON") from exc
+        raise GitHubAPIError("GitHub devolvió una respuesta que no es JSON") from exc
 
 
 def _label(key: str, fallback: str) -> str:
@@ -199,12 +233,26 @@ def build_issue_body(report: Report) -> str:
 
 
 def _labels_for(report: Report) -> List[str]:
+    """Etiquetas del issue, limitadas a las que existen en el repositorio.
+
+    El ``kind`` de un reporte automático es el nombre de la excepción
+    (``ZeroDivisionError``, ``QtMessage``...). GitHub responde 422 si alguna
+    etiqueta no existe y descarta el issue completo, así que un tipo
+    desconocido cae a ``bug`` en lugar de viajar como etiqueta.
+    """
     labels = [LABEL_APP]
-    if report.kind and report.kind not in labels:
-        labels.append(report.kind)
+    kind = str(report.kind or "").strip()
+    if kind in REPO_LABELS:
+        labels.append(kind)
+    elif kind and FALLBACK_LABEL not in labels:
+        labels.append(FALLBACK_LABEL)
     if report.fingerprint:
         labels.append(LABEL_AUTO)
-    labels += [label for label in report.labels if label not in labels]
+    labels += [
+        label
+        for label in report.labels
+        if label in REPO_LABELS and label not in labels
+    ]
     return labels
 
 
@@ -266,7 +314,16 @@ def create_issue(report: Report, *, token: str = "") -> Result:
     try:
         created = _request("POST", f"{API_ROOT}/repos/{REPO}/issues", token, payload)
     except RuntimeError as exc:
-        return Result(ok=False, error=str(exc))
+        if getattr(exc, "code", 0) != 422 or not payload.get("labels"):
+            return Result(ok=False, error=str(exc))
+        # GitHub valida las etiquetas al crear y rechaza el issue entero si una
+        # no existe. El reporte importa más que su clasificación: se reintenta
+        # sin etiquetas para no perderlo ni dejarlo en la cola para siempre.
+        retry = {key: value for key, value in payload.items() if key != "labels"}
+        try:
+            created = _request("POST", f"{API_ROOT}/repos/{REPO}/issues", token, retry)
+        except RuntimeError as retry_exc:
+            return Result(ok=False, error=str(retry_exc))
     return Result(
         ok=True,
         issue_number=int(created.get("number", 0) or 0),
