@@ -1,12 +1,22 @@
 # Bugs en observación
 
-Última revisión: 2026-12-11 (ciclo 217).
+Última revisión: 2026-12-11 (ciclo 218).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+- **R-2f9d4b17** (auditoría interna, 2026-12-11, alta). Los reportes automáticos
+  de excepción no llegaban al repositorio: `_labels_for()` enviaba el nombre de
+  la excepción como etiqueta (`ZeroDivisionError`) y GitHub rechaza el issue
+  entero con 422 si una etiqueta no existe, así que el reporte volvía a la cola
+  y se reintentaba en cada arranque. Ahora sólo viajan etiquetas existentes (el
+  tipo desconocido cae a `bug`) y un 422 se reintenta una vez sin etiquetas.
+  Corregido y probado en `main`; en observación hasta el 2026-12-14 para
+  confirmar en un equipo real que un fallo capturado abre su issue con
+  `app-report`, `bug` y `auto-report`, sin etiqueta de excepción.
 
 - **R-4c9e1d72** (auditoría interna, 2026-12-10, media). La vista previa del
   shell cargaba el paquete entero para mirar la firma y dejaba un PNG extra en

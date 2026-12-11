@@ -1,3 +1,42 @@
+## 2026-12-11 — Los reportes de fallo llegan al repositorio (R-2f9d4b17, ciclo 218)
+
+Corrección **R-2f9d4b17** (auditoría interna del canal de reportes). No cambia
+el motor, el formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley
+de nombres ni el método de compilación: sólo hace que un reporte automático de
+excepción se publique en vez de quedarse en la cola para siempre.
+
+- **Síntoma.** Cualquier excepción no controlada generaba un issue con la
+  etiqueta del tipo de excepción (`ZeroDivisionError`, `AttributeError`,
+  `KeyError`…). GitHub valida `labels` al crear el issue y responde **422**
+  cuando una no existe, descartando el issue completo. El reporte quedaba
+  `ok=False`, volvía a `data/report_queue.json` y se reintentaba en cada
+  arranque con el mismo resultado: los fallos automáticos nunca llegaban al
+  repositorio. El docstring del módulo prometía que «el issue se abre igual sin
+  ella», pero esa reserva no estaba implementada.
+- **Causa.** `_labels_for()` copiaba `report.kind` tal cual y aceptaba cualquier
+  etiqueta de `report.labels` sin comprobar que existiera en el repositorio.
+  `crash_capture` usa el nombre de la excepción como `kind`, que no es una
+  etiqueta del repositorio.
+- **Solución.** `_labels_for()` sólo envía etiquetas del conjunto
+  `REPO_LABELS`; un `kind` desconocido cae a `bug` y las etiquetas explícitas
+  inexistentes se descartan. Como segunda barrera, si la creación responde 422
+  con etiquetas, `create_issue()` reintenta una vez sin ellas: el reporte
+  importa más que su clasificación. Los demás códigos HTTP no se reintentan.
+  `_request()` lanza `GitHubAPIError`, que conserva el código de estado y sigue
+  siendo un `RuntimeError` para los llamadores existentes.
+- **Pruebas.** `tests/test_report_labels.py` (8 casos): el tipo de excepción no
+  viaja como etiqueta, los tipos del repositorio se conservan, las etiquetas
+  explícitas desconocidas se descartan, el 422 se reintenta sin etiquetas, un
+  500 no se reintenta y un `report_exception()` real se publica en el primer
+  POST con `app-report` + `bug` + `auto-report`. El caso del tipo de excepción y
+  el del POST único fallan con el código anterior.
+- **Cierre.** Publicado en `main` con el commit `1704fd0`. Suite completa:
+  2313 pasan, 1 omitida, 73 subtests; `pyflakes` y `py_compile` limpios. En observación hasta el
+  2026-12-14 para confirmar en un equipo real que un fallo capturado abre su
+  issue sin etiqueta de excepción. Sin release: siguen abiertos #86, #87, #88,
+  #131, #134 y el acceso denegado de #133, y Q-046/Q-047 esperan la decisión
+  del propietario.
+
 ## 2026-12-11 — Las extensiones declaran dependencias y el cargador las respeta (R-6f2a9c41, ciclo 217)
 
 Corrección **R-6f2a9c41** (auditoría interna del motor de extensiones). No

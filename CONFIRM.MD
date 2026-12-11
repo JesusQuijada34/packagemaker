@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-11 (ciclo 217).
-Último commit procesado: `4742a43` (HEAD de `main` al iniciar el ciclo 217).
+Última revisión: 2026-12-11 (ciclo 218).
+Último commit procesado: `222b411` (HEAD de `main` al iniciar el ciclo 218).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
 irreversibles fuera de `main` que necesitan la respuesta del propietario. Los
@@ -57,6 +57,21 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 218 (2026-12-11).** Sin preguntas nuevas pendientes ni
+  autoaprobaciones. Se corrige **R-2f9d4b17**, hallado en una auditoría del
+  canal de reportes (sin reporte externo): el issue de una excepción no
+  controlada llevaba el nombre de la excepción como etiqueta
+  (`ZeroDivisionError`), GitHub responde 422 cuando una etiqueta no existe y
+  descarta el issue completo, así que el reporte volvía a la cola y se
+  reintentaba en cada arranque sin llegar nunca al repositorio. Ahora sólo
+  viajan etiquetas del conjunto `REPO_LABELS` (un tipo desconocido cae a `bug`)
+  y, como segunda barrera, un 422 con etiquetas se reintenta una vez sin ellas
+  (commit `1704fd0`). No cambia el motor, el formato
+  `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el
+  método de compilación. Q-046 (aplicación y reinicio automáticos, código
+  remoto) y Q-047 (motores y formatos) siguen pendientes de la decisión del
+  propietario y no se autoaprueban.
 
 - **Ciclo 217 (2026-12-11).** Sin preguntas nuevas pendientes ni
   autoaprobaciones. Se corrige **R-6f2a9c41**, hallado en una auditoría del

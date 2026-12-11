@@ -1,3 +1,42 @@
+## Ciclo 218 — Los reportes de fallo llegan al repositorio (R-2f9d4b17)
+
+**Triaje.** Sin reportes nuevos ni pull requests abiertos. Siguen bloqueados
+#86, #87, #88 y el `WIN32: ACCESO DENEGADO` de #133; #131/#134 esperan perfilado
+en el equipo del reporte. Q-046 y Q-047 siguen pendientes de la decisión del
+propietario porque no cumplen las restricciones duras de la sección 21. La suite
+de partida estaba en verde (2305 pasan, 1 omitida, 73 subtests).
+
+**Reproducción.** Un `Report(kind="ZeroDivisionError", fingerprint=...)`
+producía las etiquetas `app-report`, `ZeroDivisionError` y `auto-report`. La API
+de GitHub valida `labels` al crear el issue y responde 422 si alguna no existe,
+descartando el issue completo; el reporte quedaba `ok=False`, volvía a la cola y
+se reintentaba en cada arranque con el mismo resultado. Reproducido con un doble
+de `_request` que imita ese contrato: el POST con etiquetas fallaba y el
+reporte no llegaba.
+
+**Causa.** `_labels_for()` copiaba `report.kind` tal cual y aceptaba cualquier
+etiqueta explícita sin comprobar que existiera. `crash_capture` usa el nombre
+de la excepción como `kind`, que no es una etiqueta del repositorio, y el
+docstring prometía una reserva («el issue se abre igual sin ella») que no estaba
+implementada.
+
+**Cambio.** `_labels_for()` limita las etiquetas al conjunto `REPO_LABELS` y
+manda un `kind` desconocido a `bug`; las etiquetas explícitas inexistentes se
+descartan. `create_issue()` reintenta una vez sin etiquetas si el POST responde
+422, y no reintenta otros códigos. `_request()` lanza `GitHubAPIError` (sigue
+siendo `RuntimeError`) para conservar el código de estado.
+
+**Pruebas.** `tests/test_report_labels.py` (8 casos), incluido un
+`report_exception()` real que se publica en el primer POST con `app-report` +
+`bug` + `auto-report`. El caso del tipo de excepción y el del POST único fallan
+con el código anterior.
+
+**Cierre.** Publicado en `main` con el commit `1704fd0`. Suite completa:
+2313 pasan, 1 omitida, 73 subtests; `pyflakes` y
+`py_compile` limpios. R-2f9d4b17 queda en observación hasta el 2026-12-14. No se
+prepara release: siguen abiertos #86, #87, #88, #131, #134 y el acceso denegado
+de #133, y Q-046/Q-047 esperan la decisión del propietario.
+
 ## Ciclo 217 — El cargador de addons respeta requires (R-6f2a9c41)
 
 **Triaje.** Sin reportes nuevos ni pull requests abiertos. Siguen bloqueados
