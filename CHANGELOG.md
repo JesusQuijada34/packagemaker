@@ -1,3 +1,36 @@
+## 2026-12-11 — Un aviso retirado ya no reaparece terminado (R-4e8b1d27, ciclo 219)
+
+Corrección **R-4e8b1d27** (auditoría interna de la bandeja de notificaciones,
+sin reporte externo). No cambia el motor, el formato `.iflapp`, la API
+`pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+compilación.
+
+- **Síntoma.** Con la bandeja llena, el aviso de progreso de una tarea larga
+  esperaba en la cola. Si el usuario cerraba otro aviso y la tarea terminaba
+  en los 100 ms siguientes, el aviso de progreso aparecía **ya terminado** y
+  se quedaba en pantalla para siempre: sin duración y sin botón de cierre, así
+  que sólo se iba al salir de la aplicación.
+- **Causa.** `NotificationManager._on_notification_closed()` sacaba la entrada
+  de `queue` al cerrar la tarjeta y la capturaba en un `QTimer.singleShot`.
+  `PushBoxProgress.finish()` sólo puede retirar un aviso encolado con
+  `dismiss_tag()`, que busca en `queue`; como la entrada ya no estaba allí, el
+  temporizador la mostraba igualmente y el adaptador había perdido su widget.
+- **Solución.** El temporizador llama a `_drain_queue()`, que toma la entrada
+  al vencer: si `dismiss_tag()` la retiró mientras tanto, no se muestra nada.
+  El orden de la cola no cambia, porque el aviso que no cabe se vuelve a
+  encolar al final igual que antes.
+- **Pruebas.** `tests/test_pushbox_notifications.py::TestQueuedProgress`
+  (nuevo caso `test_a_task_that_ends_after_the_slot_is_scheduled_is_not_shown`):
+  llena la bandeja, encola el progreso, cierra una tarjeta, termina la tarea
+  antes de los 100 ms y comprueba que el progreso no aparece. Falla con el
+  código anterior. Suite completa: 2314 pasan, 1 omitida, 73 subtests;
+  `pyflakes` y `py_compile` limpios.
+- **Cierre.** Publicado en `main` con el commit `a235f7b`. En observación hasta
+  el 2026-12-14 para confirmar en un equipo real que un progreso PushBox que
+  termina justo al liberarse un hueco no deja una tarjeta huérfana. Sin
+  release: siguen abiertos #86, #87, #88, #131, #134 y el acceso denegado de
+  #133, y Q-046/Q-047 esperan la decisión del propietario.
+
 ## 2026-12-11 — Los reportes de fallo llegan al repositorio (R-2f9d4b17, ciclo 218)
 
 Corrección **R-2f9d4b17** (auditoría interna del canal de reportes). No cambia

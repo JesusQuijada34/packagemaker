@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-11 (ciclo 218).
-Último commit procesado: `222b411` (HEAD de `main` al iniciar el ciclo 218).
+Última revisión: 2026-12-11 (ciclo 219).
+Último commit procesado: `14d6c23` (HEAD de `main` al iniciar el ciclo 219).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
 irreversibles fuera de `main` que necesitan la respuesta del propietario. Los
@@ -57,6 +57,19 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 219 (2026-12-11).** Sin preguntas nuevas pendientes ni
+  autoaprobaciones. Se corrige **R-4e8b1d27**, hallado en una auditoría de la
+  bandeja de notificaciones (sin reporte externo): al cerrar una tarjeta el
+  manager sacaba la entrada de la cola y la capturaba en el temporizador de
+  100 ms, así que si la tarea terminaba en ese intervalo `dismiss_tag()` ya no
+  podía retirarla y el aviso de progreso aparecía terminado, sin duración ni
+  botón de cierre, para siempre. Ahora `_drain_queue()` toma la entrada al
+  vencer el temporizador y respeta la retirada (commit `a235f7b`). No cambia el
+  motor, el formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley
+  de nombres ni el método de compilación. Q-046 (aplicación y reinicio
+  automáticos, código remoto) y Q-047 (motores y formatos) siguen pendientes de
+  la decisión del propietario y no se autoaprueban.
 
 - **Ciclo 218 (2026-12-11).** Sin preguntas nuevas pendientes ni
   autoaprobaciones. Se corrige **R-2f9d4b17**, hallado en una auditoría del

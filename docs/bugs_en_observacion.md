@@ -1,12 +1,21 @@
 # Bugs en observación
 
-Última revisión: 2026-12-11 (ciclo 218).
+Última revisión: 2026-12-11 (ciclo 219).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+- **R-4e8b1d27** (auditoría interna, 2026-12-11, media). Un aviso de progreso
+  encolado que la tarea terminaba justo después de liberarse un hueco aparecía
+  terminado y sin botón de cierre: `_on_notification_closed()` sacaba la
+  entrada de la cola al programar el temporizador de 100 ms y `dismiss_tag()`
+  ya no podía retirarla. Ahora `_drain_queue()` toma la entrada al vencer el
+  temporizador. Corregido y probado en `main` (`a235f7b`); en observación hasta
+  el 2026-12-14 para confirmar en un equipo real que no queda una tarjeta
+  huérfana.
 
 - **R-2f9d4b17** (auditoría interna, 2026-12-11, alta). Los reportes automáticos
   de excepción no llegaban al repositorio: `_labels_for()` enviaba el nombre de

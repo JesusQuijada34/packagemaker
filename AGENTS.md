@@ -197,7 +197,11 @@ Repo: `https://github.com/JesusQuijada34/packagemaker.git`, rama de trabajo `mai
   (`_bottom_shift_for()`); si la pila cruzaría `TOP_MARGIN` (8 px) el aviso
   espera en `queue` y aparece al cerrar otro. No añadas tarjetas a
   `notifications` sin pasar por esa comprobación: en 1366x768 sólo caben
-  cuatro. `tests/test_notification_stack_fit.py` cubre el caso.
+  cuatro. `tests/test_notification_stack_fit.py` cubre el caso. La entrada de
+  la cola se toma en `_drain_queue()` **al vencer** el temporizador, no al
+  programarlo: capturarla antes impedía que `dismiss_tag()` retirara un
+  progreso que terminaba en esos 100 ms y la tarjeta reaparecía terminada y sin
+  cierre (R-4e8b1d27).
 - **Retraducción de widgets no emparentados** (Q-020, ciclo 114):
   `live_i18n.retranslate_tree()` recorre el árbol de la ventana, así que no
   alcanza un widget construido pero todavía sin padre. `SettingsPanel` crea sus
