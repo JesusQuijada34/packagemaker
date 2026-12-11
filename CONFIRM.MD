@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-10 (ciclo 216).
-Último commit procesado: `9a03a1c` (HEAD de `main` al iniciar el ciclo 216).
+Última revisión: 2026-12-11 (ciclo 217).
+Último commit procesado: `4742a43` (HEAD de `main` al iniciar el ciclo 217).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
 irreversibles fuera de `main` que necesitan la respuesta del propietario. Los
@@ -57,6 +57,20 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 217 (2026-12-11).** Sin preguntas nuevas pendientes ni
+  autoaprobaciones. Se corrige **R-6f2a9c41**, hallado en una auditoría del
+  motor de extensiones (sin reporte externo): un manifiesto con
+  `requires: [modulo_que_falta]` se cargaba igualmente y su página fallaba al
+  construirse, e `install_addon()` lo copiaba y decía «instalado»; ahora el
+  cargador omite el addon y anota el motivo (o lanza `AddonError` en modo
+  estricto) y la instalación rechaza el manifiesto antes de escribir (commit
+  `d51fce8`). No cambia el motor, el formato `.iflapp`, la API
+  `pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+  compilación. Se cierra la observación de Q-041 (vía web), R-7a4c9e21,
+  R-3f8a6c21, R-6b2d4f81 y R-5c8e2a91. Q-046 (aplicación y reinicio
+  automáticos, código remoto) y Q-047 (motores y formatos) siguen pendientes de
+  la decisión del propietario y no se autoaprueban.
 
 - **Ciclo 216 (2026-12-10).** Sin preguntas nuevas pendientes ni
   autoaprobaciones. Se corrige **R-4c9e1d72**, hallado en una auditoría de la

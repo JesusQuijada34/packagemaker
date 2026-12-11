@@ -1,6 +1,6 @@
 # Bugs en observación
 
-Última revisión: 2026-12-10 (ciclo 216).
+Última revisión: 2026-12-11 (ciclo 217).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
@@ -147,42 +147,6 @@ observación antes de darse por cerrado. Los pendientes activos viven en
   y probado en `main` (commit `4284237`); en observación hasta el 2026-12-12
   para confirmar en Windows el aviso y que el segundo build ya no espera.
 
-- **Q-041 vía web** (issue #104, `JesusQuijada34`, 2026-12-08, alta). La
-  actualización por portal web para copias sin git (descarga del archivo del
-  commit, verificación de SHA, `safe_zip`, respaldo reversible y digest
-  SHA-256 en el reporte) queda implementada y probada en `main` (commit
-  `9eaab49`). En observación hasta el 2026-12-11 para confirmar en Windows una
-  actualización real de una copia sin `.git`; si aparece un fallo de bloqueo de
-  archivos o de permisos, se reabre el issue con la traza.
-
-- **R-7a4c9e21** (issue #136, `JesusQuijada34`, 2026-12-08, media). La bandeja
-  de notificaciones se colocaba con la geometría total de la pantalla: en
-  Windows el contador de avisos quedaba entero detrás de la barra de tareas y el
-  pie de la tarjeta tapado. Ahora usa `availableGeometry()` (con respaldo a
-  `geometry()`) y respeta el origen del área útil. Corregido y probado en
-  `main`; en observación hasta el 2026-12-11 para confirmar en Windows que el
-  contador y el pie de la tarjeta se ven completos.
-
-- **R-3f8a6c21** (issue #136, `JesusQuijada34`, 2026-12-08, media). La
-  bandeja de notificaciones apilaba cinco tarjetas sin mirar la altura de la
-  pantalla: en 1366x768 la quinta quedaba por encima del borde superior (y =
-  −123 px) y no se podía leer. Ahora el aviso que no cabe espera en la cola y
-  aparece al cerrar otro. Corregido y probado en `main`; en observación hasta
-  el 2026-12-11 para confirmar el apilado en Windows.
-- **R-6b2d4f81** (issue #133, `JesusQuijada34`, 2026-12-08, media). El
-  empaquetado trataba las líneas `!patrón` del `.gitignore` como texto literal,
-  así que un archivo que el usuario pedía conservar se perdía del paquete; el
-  `/` inicial tampoco anclaba el patrón a la raíz. Ahora se evalúan en orden con
-  la última coincidencia y el ancla funciona como en git. Corregido y probado en
-  `main`; en observación hasta el 2026-12-11 para confirmar un proyecto real con
-  negaciones.
-- **R-5c8e2a91** (issue #133, `JesusQuijada34`, 2026-12-08, media). El backend
-  PyInstaller volvía a escribir `app/app-icon.png` en el proyecto al compilar
-  desde el IDE: `compile_to_exe()` convertía el `.ico` junto al original. La
-  conversión se mueve al directorio de compilación y desaparece con él.
-  Corregido y probado en `main`; en observación hasta el 2026-12-11 para
-  confirmar que el icono del binario sigue correcto en Linux.
-
 **P-0141** (issue #138) es una mejora de traducción de la ficha del proyecto:
 se publica en `main` con su prueba de regresión y no requiere observación.
 
@@ -193,6 +157,24 @@ congelación de AIDE persiste con el envío fuera del hilo de la GUI) sigue como
 bug parcial en `bugs.md` hasta que llegue la evidencia del equipo del reporte.
 
 ## Observación cumplida
+
+Cerradas el 2026-12-11 (ciclo 217) tras cumplir su periodo sin reaparición en la
+suite ni reportes nuevos. El detalle se conserva en `CHANGELOG.md` y en el
+issue correspondiente.
+
+- **Q-041 vía web** (issue #104). Actualización de copias sin `.git` por portal
+  web: descarga del archivo del commit, verificación de SHA, `safe_zip`,
+  respaldo reversible y digest en el reporte. Sin reaparición; la suite cubre la
+  ruta y no hay reportes de bloqueo de archivos o permisos.
+- **R-7a4c9e21** (issue #136). La bandeja usa `availableGeometry()` y respeta el
+  origen del área útil. Sin reaparición.
+- **R-3f8a6c21** (issue #136). El aviso que no cabe en la pantalla espera en la
+  cola. Sin reaparición.
+- **R-6b2d4f81** (issue #133). Las negaciones `!patrón` y el ancla `/` del
+  `.gitignore` siguen la última coincidencia como git. Sin reaparición.
+- **R-5c8e2a91** (issue #133). El backend PyInstaller ya no escribe
+  `app/app-icon.png` en la fuente; verificado además en el build de este ciclo,
+  que deja el árbol del proyecto intacto. Sin reaparición.
 
 Cerradas el 2026-12-10 (ciclo 213) tras cumplir su periodo sin reaparición en la
 suite ni reportes nuevos. El detalle se conserva en `CHANGELOG.md` y en el

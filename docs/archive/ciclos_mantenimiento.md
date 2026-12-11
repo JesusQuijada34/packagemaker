@@ -1,3 +1,34 @@
+## Ciclo 217 — El cargador de addons respeta requires (R-6f2a9c41)
+
+**Triaje.** Sin reportes nuevos ni pull requests abiertos. Siguen bloqueados
+#86, #87, #88 y el `WIN32: ACCESO DENEGADO` de #133; #131/#134 esperan perfilado
+en el equipo del reporte. Q-046 y Q-047 siguen pendientes de la decisión del
+propietario porque no cumplen las restricciones duras de la sección 21. La suite
+de partida estaba en verde (2300 pasan, 1 omitida, 73 subtests).
+
+**Reproducción.** Un manifiesto `con_dep.yaml` con
+`requires: [pm_dependencia_inexistente]` seguía en la lista de `load_addons()`
+(no en `Addon.skipped`) e `install_addon()` lo copiaba a la carpeta del usuario
+y devolvía la ruta como instalado. `missing_requirements()` no tenía llamadores.
+
+**Causa.** `_read_directory()` sólo validaba el manifiesto y nunca evaluaba
+`addon.requires`; `install_addon()` tampoco lo comprobaba antes de copiar.
+
+**Cambio.** `_read_directory()` consulta `missing_requirements()`: en modo
+normal omite el addon y anota el motivo en `Addon.skipped`; en modo estricto
+lanza `AddonError`. `install_addon()` rechaza el manifiesto antes de escribir y
+nombra el módulo que falta. Ningún addon incluido declara `requires`, así que el
+sidebar de fábrica no cambia.
+
+**Pruebas.** Tres casos en `tests/test_addons_engine.py` y dos en
+`tests/test_addons_install.py`; los de dependencia ausente fallan con el código
+anterior.
+
+**Cierre.** Suite completa: 2305 pasan, 1 omitida, 73 subtests; `pyflakes` y
+`py_compile` limpios. Se cierra la observación de Q-041, R-7a4c9e21,
+R-3f8a6c21, R-6b2d4f81 y R-5c8e2a91. No se prepara release: siguen abiertos
+#86, #87, #88, #131, #134 y el acceso denegado de #133.
+
 ## Ciclo 216 — La vista previa del shell no carga el paquete ni deja copias (R-4c9e1d72)
 
 **Triaje.** Sin reportes nuevos ni pull requests abiertos. Siguen bloqueados

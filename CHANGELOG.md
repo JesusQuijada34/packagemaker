@@ -1,3 +1,35 @@
+## 2026-12-11 — Las extensiones declaran dependencias y el cargador las respeta (R-6f2a9c41, ciclo 217)
+
+Corrección **R-6f2a9c41** (auditoría interna del motor de extensiones). No
+cambia el motor, el formato `.iflapp`, la API
+`pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+compilación: sólo hace que se cumpla el contrato `requires` del manifiesto.
+
+- **Síntoma.** Un manifiesto con `requires: [modulo_que_falta]` se cargaba
+  igualmente: el addon aparecía en el sidebar y su página fallaba al
+  construirse con `ImportError` en vez de omitirse con un motivo. Instalarlo
+  desde Configuración decía «instalado» y la extensión nunca llegaba a verse.
+  `missing_requirements()` existía, pero no se llamaba desde ninguna ruta.
+- **Causa.** `_read_directory()` validaba el manifiesto y nunca evaluaba
+  `addon.requires`; `install_addon()` tampoco lo comprobaba antes de copiar.
+- **Solución.** `_read_directory()` llama a `missing_requirements()`: en modo
+  normal omite el addon y anota el motivo en `Addon.skipped` (que ya imprimen
+  `--list-addons` y el arranque); en modo estricto lanza `AddonError`.
+  `install_addon()` rechaza el manifiesto antes de escribir nada y nombra el
+  módulo que falta.
+- **Pruebas.** `tests/test_addons_engine.py` (3 casos) y
+  `tests/test_addons_install.py` (2 casos): dependencia ausente omitida y
+  reportada, dependencia presente cargada, modo estricto con excepción e
+  instalación rechazada sin dejar el `.yaml` en el directorio del usuario. Los
+  casos de dependencia ausente fallan con el código anterior. Ningún addon
+  incluido declara `requires`, así que el sidebar de fábrica no cambia.
+- **Cierre.** Publicado en `main` con el commit `d51fce8`. Suite completa:
+  2305 pasan, 1 omitida, 73 subtests; `pyflakes` y `py_compile` limpios. Se
+  cierra la observación de Q-041 (vía web), R-7a4c9e21, R-3f8a6c21,
+  R-6b2d4f81 y R-5c8e2a91 al cumplir su periodo sin reaparición. Sin release:
+  siguen abiertos #86, #87, #88, #131, #134 y el acceso denegado de Windows de
+  #133, y Q-046/Q-047 esperan la decisión del propietario.
+
 ## 2026-12-10 — La vista previa del shell no carga el paquete ni deja copias (R-4c9e1d72, ciclo 216)
 
 Corrección **R-4c9e1d72** (auditoría interna de la integración con el shell del
