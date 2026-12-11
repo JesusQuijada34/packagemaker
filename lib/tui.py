@@ -8,6 +8,7 @@ No requiere dependencias externas más allá de la stdlib.
 from __future__ import annotations
 
 import os
+import re
 import sys
 import shutil
 import subprocess
@@ -270,6 +271,42 @@ def _find_python() -> str:
 
 # ─── Live log runner ──────────────────────────────────────────────────────────
 
+#: Etiquetas que marcan el tipo de una línea del log. Se comparan tal cual,
+#: ya en mayúsculas; las palabras sueltas se buscan como palabra completa.
+_ERROR_TAGS = ("[ERROR]", "[FAIL]", "[FAILED]")
+_WARNING_TAGS = ("[WARN]", "[WARNING]")
+_INFO_TAGS = ("[OK]", "[INFO]", "[DONE]")
+_ERROR_WORDS = ("error", "errors", "failed", "failure", "fatal", "traceback")
+_WARNING_WORDS = ("warning", "warnings", "warn")
+_INFO_WORDS = ("ok", "success", "done", "info")
+
+
+def _has_word(text: str, words) -> bool:
+    """¿*text* contiene alguna de *words* como palabra completa?"""
+    return any(
+        re.search(rf"(?<![0-9a-z_]){re.escape(word)}(?![0-9a-z_])", text)
+        for word in words
+    )
+
+
+def _classify_log_line(line: str) -> str:
+    """Tipo de una línea del log: ``error``, ``warning``, ``info`` o ``""``.
+
+    Antes se buscaban subcadenas como ``"X"`` u ``"OK"``, así que ``XML`` salía
+    en rojo, ``BROKEN`` en verde y ``build failed`` sin resaltar. El error gana
+    al aviso y el aviso a la información.
+    """
+    upper = line.upper()
+    lowered = line.lower()
+    if any(tag in upper for tag in _ERROR_TAGS) or _has_word(lowered, _ERROR_WORDS):
+        return "error"
+    if any(tag in upper for tag in _WARNING_TAGS) or _has_word(lowered, _WARNING_WORDS):
+        return "warning"
+    if any(tag in upper for tag in _INFO_TAGS) or _has_word(lowered, _INFO_WORDS):
+        return "info"
+    return ""
+
+
 def _run_live(cmd: List[str], cwd: Optional[Path] = None) -> int:
     """
     Ejecuta un comando mostrando output en tiempo real con colores.
@@ -291,12 +328,13 @@ def _run_live(cmd: List[str], cwd: Optional[Path] = None) -> int:
         )
         for line in proc.stdout:  # type: ignore[union-attr]
             line = line.rstrip()
-            if any(tag in line for tag in ("[ERROR]", "Error", "FAILED", "X", "XX")):
+            kind = _classify_log_line(line)
+            if kind == "error":
                 print(f"  {red(line)}")
-            elif any(tag in line for tag in ("[OK]", "[INFO]", "OK", "OK", "INFO")):
-                print(f"  {green(line)}")
-            elif any(tag in line for tag in ("[WARN]", "Warning", "WARN")):
+            elif kind == "warning":
                 print(f"  {yellow(line)}")
+            elif kind == "info":
+                print(f"  {green(line)}")
             else:
                 print(f"  {line}")
         proc.wait()
