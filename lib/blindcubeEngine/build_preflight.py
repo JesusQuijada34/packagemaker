@@ -65,7 +65,8 @@ def discover_scripts(project_path: Path) -> List[Path]:
         if not directory.is_dir():
             continue
         for candidate in sorted(directory.rglob("*.py")):
-            if any(part in _SKIP_DIRS for part in candidate.parts):
+            relative = candidate.relative_to(directory)
+            if any(part in _SKIP_DIRS for part in relative.parts):
                 continue
             if candidate not in scripts:
                 scripts.append(candidate)
@@ -163,6 +164,48 @@ def find_env_file(project_path: Path) -> Optional[Path]:
     return None
 
 
+_ESCAPES = {"n": "\n", "r": "\r", "t": "\t", "\\": "\\", '"': '"'}
+
+
+def _parse_env_value(text: str) -> str:
+    """Interpreta el valor con la semántica de un ``.env``.
+
+    Un comentario en línea empieza en el primer ``#`` precedido por espacio:
+    ``A=1 # nota`` vale ``1`` y ``B="dos" # nota`` vale ``dos``. Un ``#`` sin
+    espacio delante forma parte del valor (``a#b``). Las comillas protegen el
+    contenido y, en las dobles, se interpretan ``\\n``, ``\\r``, ``\\t``, ``\\\\``
+    y ``\\"``.
+    """
+    value = text.strip()
+    if not value:
+        return ""
+    quote = value[0]
+    if quote not in ("'", '"'):
+        for index, char in enumerate(value):
+            if char == "#" and index > 0 and value[index - 1].isspace():
+                return value[:index].rstrip()
+        return value
+    chars: List[str] = []
+    index = 1
+    while index < len(value):
+        char = value[index]
+        if char == "\\" and index + 1 < len(value):
+            escaped = value[index + 1]
+            if quote == '"' and escaped in _ESCAPES:
+                chars.append(_ESCAPES[escaped])
+                index += 2
+                continue
+            if escaped == quote:
+                chars.append(quote)
+                index += 2
+                continue
+        if char == quote:
+            break
+        chars.append(char)
+        index += 1
+    return "".join(chars)
+
+
 def parse_env_file(path: Path) -> Dict[str, str]:
     """Lee ``CLAVE=valor`` ignorando comentarios y líneas vacías."""
     values: Dict[str, str] = {}
@@ -176,11 +219,10 @@ def parse_env_file(path: Path) -> Dict[str, str]:
             continue
         key, _, value = line.partition("=")
         key = key.strip()
-        if key.startswith("export "):
-            key = key[len("export ") :].strip()
-        value = value.strip().strip('"').strip("'")
+        if key.startswith("export") and key[len("export") :][:1].isspace():
+            key = key[len("export") :].strip()
         if key:
-            values[key] = value
+            values[key] = _parse_env_value(value)
     return values
 
 

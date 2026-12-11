@@ -24,6 +24,20 @@ def test_discover_scripts_finds_root_and_source(tmp_path):
     assert names == ["app.py", "helper.py"]
 
 
+def test_discover_scripts_ignores_ancestor_names(tmp_path):
+    """Un proyecto bajo ``build/`` o ``dist/`` no se queda sin guiones."""
+    from lib.blindcubeEngine.build_preflight import discover_scripts
+
+    project = tmp_path / "build" / "dist" / "proyecto"
+    project.mkdir(parents=True)
+    (project / "app.py").write_text("print(1)\n", encoding="utf-8")
+    (project / "build").mkdir()
+    (project / "build" / "generated.py").write_text("x = 1\n", encoding="utf-8")
+
+    names = [p.name for p in discover_scripts(project)]
+    assert names == ["app.py"]
+
+
 def test_syntax_check_passes_on_valid_scripts(tmp_path):
     from lib.blindcubeEngine.build_preflight import check_syntax
 
@@ -96,6 +110,55 @@ def test_parse_env_ignores_comments_and_quotes(tmp_path):
         encoding="utf-8",
     )
     assert parse_env_file(env) == {"A": "1", "B": "dos", "C": "tres"}
+
+
+def test_parse_env_strips_inline_comments(tmp_path):
+    """Un comentario en línea no debe viajar dentro del valor (R-3b8e5c72)."""
+    from lib.blindcubeEngine.build_preflight import parse_env_file
+
+    env = tmp_path / ".env"
+    env.write_text(
+        "A=1 # nota\n"
+        'B="dos" # nota\n'
+        "C='tres'  # nota\n"
+        "D=a#b\n"
+        'E="a # b"\n'
+        "F='valor # literal'\n"
+        "G=#solo\n"
+        "export H=8 # nota\n",
+        encoding="utf-8",
+    )
+    assert parse_env_file(env) == {
+        "A": "1",
+        "B": "dos",
+        "C": "tres",
+        "D": "a#b",
+        "E": "a # b",
+        "F": "valor # literal",
+        "G": "#solo",
+        "H": "8",
+    }
+
+
+def test_parse_env_handles_quotes_and_escapes(tmp_path):
+    from lib.blindcubeEngine.build_preflight import parse_env_file
+
+    env = tmp_path / ".env"
+    env.write_text(
+        'A="line\\nbreak"\n'
+        'B="tab\\there"\n'
+        "C='sin\\nescape'\n"
+        "D='a\\'b'\n"
+        'E="comillas \\"dobles\\""\n',
+        encoding="utf-8",
+    )
+    assert parse_env_file(env) == {
+        "A": "line\nbreak",
+        "B": "tab\there",
+        "C": "sin\\nescape",
+        "D": "a'b",
+        "E": 'comillas "dobles"',
+    }
 
 
 def test_global_payload_carries_every_variable():
