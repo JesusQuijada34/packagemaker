@@ -83,6 +83,18 @@ class InstallAddonTest(unittest.TestCase):
         leftovers = [p.name for p in self.user_dir.iterdir() if p.suffix != ".yaml"]
         self.assertEqual(leftovers, [])
 
+    def test_install_rejects_manifest_with_missing_requirement(self):
+        body = VALID + "requires: [pm_dependencia_inexistente]\n"
+        with self.assertRaises(AddonError) as ctx:
+            install_addon(self._source(body=body), host=FakeHost())
+        self.assertIn("pm_dependencia_inexistente", str(ctx.exception))
+        self.assertFalse((self.user_dir / "extra.yaml").exists())
+
+    def test_install_accepts_available_requirement(self):
+        body = VALID + "requires: [json]\n"
+        destination = install_addon(self._source(body=body), host=FakeHost())
+        self.assertTrue(destination.is_file())
+
     def test_installed_addons_ignores_the_shipped_fallback(self):
         self.assertEqual(installed_addons(), [])
         install_addon(self._source(), host=FakeHost())

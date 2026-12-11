@@ -210,6 +210,53 @@ class LoadOrderTest(unittest.TestCase):
         with self.assertRaises(AddonError):
             load_addons(self.dir, strict=True)
 
+    def test_manifest_with_missing_requirement_is_skipped(self):
+        _write(
+            self.dir,
+            "con_dep.yaml",
+            """
+            id: con_dep
+            label: sidebar.con_dep
+            builder: build_con_dep_page
+            requires: [pm_dependencia_inexistente]
+            """,
+        )
+        self._manifest("bueno", "main", 10)
+        addons = load_addons(self.dir)
+        self.assertEqual([a.id for a in addons], ["bueno"])
+        self.assertTrue(
+            any("pm_dependencia_inexistente" in error for error in Addon.skipped),
+            Addon.skipped,
+        )
+
+    def test_manifest_with_available_requirement_loads(self):
+        _write(
+            self.dir,
+            "con_dep.yaml",
+            """
+            id: con_dep
+            label: sidebar.con_dep
+            builder: build_con_dep_page
+            requires: [json]
+            """,
+        )
+        self.assertEqual([a.id for a in load_addons(self.dir, strict=True)], ["con_dep"])
+
+    def test_strict_mode_raises_on_missing_requirement(self):
+        _write(
+            self.dir,
+            "con_dep.yaml",
+            """
+            id: con_dep
+            label: sidebar.con_dep
+            builder: build_con_dep_page
+            requires: [pm_dependencia_inexistente]
+            """,
+        )
+        with self.assertRaises(AddonError) as ctx:
+            load_addons(self.dir, strict=True)
+        self.assertIn("pm_dependencia_inexistente", str(ctx.exception))
+
     def test_missing_directory_falls_back_to_builtin_addons(self):
         # Un bundle sin addons/ no debe abrir la ventana con el sidebar vacío.
         addons = load_addons(self.dir / "no_existe")

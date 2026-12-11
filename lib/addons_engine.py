@@ -233,8 +233,16 @@ def _read_directory(directory: Path, *, strict: bool, errors: List[str]) -> List
                 raise AddonError(f"{path.name}: {exc}") from exc
             errors.append(f"{path.name}: {exc}")
             continue
-        if addon is not None:
-            addons.append(addon)
+        if addon is None:
+            continue
+        missing = missing_requirements(addon)
+        if missing:
+            message = f"{path.name}: faltan dependencias: {', '.join(missing)}"
+            if strict:
+                raise AddonError(message)
+            errors.append(message)
+            continue
+        addons.append(addon)
     return addons
 
 
@@ -423,6 +431,9 @@ def install_addon(
     if addon.kind == "builder" and host is not None:
         if not callable(getattr(host, addon.builder, None)):
             raise AddonError(f"{source.name}: el anfitrión no tiene {addon.builder}()")
+    missing = missing_requirements(addon)
+    if missing:
+        raise AddonError(f"{source.name}: faltan dependencias: {', '.join(missing)}")
 
     directory = Path(target_dir) if target_dir is not None else user_addons_dir()
     destination = directory / f"{addon.id}.yaml"
