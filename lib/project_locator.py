@@ -169,6 +169,23 @@ def _matches_folder(
     return True
 
 
+def project_recency(path) -> float:
+    """Momento en que se guardó el proyecto, no en que se creó su carpeta.
+
+    ``details.xml`` cambia cuando el usuario guarda el proyecto; el mtime de la
+    carpeta cambia al crear o borrar cualquier archivo (``build/``, ``dist/``,
+    una captura…). Ordenar por la carpeta elegía un hermano distinto del último
+    guardado.
+    """
+    candidate = Path(path)
+    for file in (candidate / "details.xml", candidate):
+        try:
+            return file.stat().st_mtime
+        except OSError:
+            continue
+    return 0.0
+
+
 def locate_project(
     base_dir,
     publisher: Optional[str] = None,
@@ -203,12 +220,8 @@ def locate_project(
 
     def rank(item: Tuple[Path, Dict[str, str]]):
         path, meta = item
-        try:
-            mtime = path.stat().st_mtime
-        except OSError:
-            mtime = 0
         version_hit = bool(wanted_version) and _version_key(meta.get("version")) == wanted_version
-        return (version_hit, mtime)
+        return (version_hit, project_recency(path))
 
     candidates.sort(key=rank, reverse=True)
     return candidates[0][0]

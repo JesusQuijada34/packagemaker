@@ -20,7 +20,7 @@ from typing import Optional, List, Dict
 from lib.projectNameFormatter import ProjectNameFormatter
 from lib.i18n import tr
 from lib.platform_detect import detect_platform_info
-from lib.project_locator import list_projects
+from lib.project_locator import list_projects, project_recency
 
 # ─── ANSI helpers ────────────────────────────────────────────────────────────
 
@@ -244,7 +244,7 @@ def _base_dir() -> Path:
 
 
 def _list_projects(base: Path) -> List[Path]:
-    """Proyectos fuente ordenados por fecha, sin artefactos de compilación."""
+    """Proyectos fuente por fecha de guardado, sin artefactos de compilación."""
     try:
         projects = list_projects(base)
     except OSError:
@@ -252,8 +252,8 @@ def _list_projects(base: Path) -> List[Path]:
     stamped = []
     for project in projects:
         try:
-            stamped.append((project.stat().st_mtime, project))
-        except OSError:
+            stamped.append((project_recency(project), project))
+        except (OSError, TypeError):
             continue
     stamped.sort(key=lambda item: item[0], reverse=True)
     return [project for _, project in stamped]

@@ -193,6 +193,53 @@ class VersionTrackingTests(unittest.TestCase):
             )
 
 
+class RecencyTests(unittest.TestCase):
+    def _saved_last_but_created_first(self, base):
+        """El proyecto guardado después se creó antes: la carpeta miente."""
+        saved_last = _write_project(
+            base, "Influent.demo.v2.0-26.01-10.00-AlphaCube",
+            publisher="Influent", app="demo", version="v2.0-26.01-10.00",
+            platform="AlphaCube", mtime=1_800_000_000,
+        )
+        created_last = _write_project(
+            base, "Influent.demo.v1.0-26.05-20.13-AlphaCube",
+            publisher="Influent", app="demo", version="v1.0-26.05-20.13",
+            platform="AlphaCube", mtime=1_700_000_000,
+        )
+        os.utime(saved_last, (1_700_000_000, 1_700_000_000))
+        os.utime(created_last, (1_800_000_000, 1_800_000_000))
+        return saved_last, created_last
+
+    def test_newest_uses_the_saved_metadata_not_the_folder_creation_time(self):
+        """La carpeta se crea una vez; ``details.xml`` cambia al guardar el proyecto."""
+        from lib.project_locator import locate_project
+
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            saved_last, _created_last = self._saved_last_but_created_first(base)
+            found = locate_project(base, publisher="Influent", app_id="demo")
+            self.assertEqual(found, saved_last)
+
+    def test_unknown_version_falls_back_to_the_saved_metadata(self):
+        from lib.project_locator import locate_project
+
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            saved_last, _created_last = self._saved_last_but_created_first(base)
+            found = locate_project(
+                base, publisher="Influent", app_id="demo", version="9.9"
+            )
+            self.assertEqual(found, saved_last)
+
+    def test_tui_lists_projects_in_saved_order(self):
+        from lib import tui
+
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            saved_last, created_last = self._saved_last_but_created_first(base)
+            self.assertEqual(tui._list_projects(base), [saved_last, created_last])
+
+
 class BuildThreadVersionWiringTests(unittest.TestCase):
     def test_build_thread_tracks_the_requested_version(self):
         from lib.blindcubeEngine.BuildThread import BuildThread

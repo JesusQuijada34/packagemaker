@@ -1,3 +1,35 @@
+## 2026-12-11 — El proyecto más reciente se elige por sus metadatos, no por la fecha de la carpeta (R-3a9f6c25, ciclo 225)
+
+Corrección **R-3a9f6c25** (auditoría interna del localizador de proyectos, sin
+reporte externo). No cambia el motor, el formato `.iflapp`, la API
+`pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de compilación.
+
+- **Síntoma.** Con dos proyectos hermanos del mismo publisher y app (dos
+  versiones de `Influent.demo`), `locate_project()` devolvía el proyecto cuya
+  **carpeta** se había tocado más tarde, no el que se guardó más recientemente.
+  Un proyecto guardado ayer pero cuya carpeta recibió un archivo nuevo hoy
+  ganaba a otro guardado hace una hora; con fechas parecidas decidía el orden
+  alfabético del sistema de archivos. El build y el CLI podían compilar la
+  versión equivocada al no encontrar la pedida.
+- **Causa.** `rank()` ordenaba por `path.stat().st_mtime`, el mtime del
+  directorio. Ese valor cambia al crear o borrar archivos dentro (incluidos
+  `build/` y `dist/`), no al guardar el proyecto. La prueba existente
+  `test_without_version_the_newest_wins` ajustaba el mtime de `details.xml` y
+  pasaba por casualidad, porque creaba las carpetas en el mismo orden.
+- **Solución.** `project_recency()` toma el mtime de `details.xml` (el archivo
+  que se reescribe al guardar) y sólo cae al de la carpeta si no se puede leer.
+  `locate_project()` lo usa para el desempate y `tui._list_projects()` para el
+  mismo orden en la lista de proyectos.
+- **Pruebas.** `tests/test_project_locator_fields.py::RecencyTests` con tres
+  casos que fallan con el código anterior: el orden sin versión, el respaldo de
+  una versión desconocida y el listado de la TUI, todos con la carpeta y el
+  `details.xml` en fechas contradictorias. Suite completa: 2334 pasan, 1
+  omitida, 73 subtests; `pyflakes` y `py_compile` limpios.
+- **Cierre.** Publicado en `main`. Sin observación: es determinista y está
+  cubierto por las pruebas. Sin release: siguen abiertos #86, #87, #88, #131,
+  #134 y el acceso denegado de #133, y Q-046/Q-047 esperan la decisión del
+  propietario.
+
 ## 2026-12-11 — Las pruebas previas encuentran los guiones aunque la ruta contenga `build/` (R-5f2a7c94, ciclo 224)
 
 Corrección **R-5f2a7c94** (auditoría interna de las pruebas previas del build, sin

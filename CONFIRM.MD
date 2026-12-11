@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-11 (ciclo 224).
-Último commit procesado: `82f5429` (HEAD de `main` al iniciar el ciclo 224).
+Última revisión: 2026-12-11 (ciclo 225).
+Último commit procesado: `c6d4d5e` (HEAD de `main` al iniciar el ciclo 225).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
 irreversibles fuera de `main` que necesitan la respuesta del propietario. Los
@@ -57,6 +57,22 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 225 (2026-12-11).** Sin preguntas nuevas pendientes ni
+  autoaprobaciones. Se corrige **R-3a9f6c25**, hallado en una auditoría interna
+  del localizador de proyectos (sin reporte externo): el proyecto «más
+  reciente» se elegía por el mtime de la carpeta, que cambia al crear o borrar
+  archivos dentro (incluidos `build/` y `dist/`), no al guardar el proyecto, así
+  que el build y el CLI podían quedarse con la versión equivocada de un
+  publisher/app con varios proyectos hermanos. Ahora `project_recency()` usa el
+  mtime de `details.xml` con la carpeta como respaldo, y la TUI ordena con el
+  mismo criterio. Se añaden tres pruebas en
+  `tests/test_project_locator_fields.py::RecencyTests` que fallan con el código
+  anterior. No cambia el motor, el formato `.iflapp`, la API
+  `pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+  compilación. Q-046 (aplicación y reinicio automáticos, código remoto) y Q-047
+  (motores y formatos) siguen pendientes de la decisión del propietario y no se
+  autoaprueban.
 
 - **Ciclo 224 (2026-12-11).** Sin preguntas nuevas pendientes ni
   autoaprobaciones. Se corrigen dos defectos hallados en una auditoría interna
