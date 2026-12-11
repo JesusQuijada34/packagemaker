@@ -1,3 +1,39 @@
+## 2026-12-11 — El log de la TUI se colorea por tipo de línea (R-7d4a9e12, ciclo 220)
+
+Corrección **R-7d4a9e12** (auditoría interna del runner de log de la TUI, sin
+reporte externo). No cambia el motor, el formato `.iflapp`, la API
+`pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+compilación.
+
+- **Síntoma.** En la interfaz de texto, la compilación guiada pintaba mal el
+  log: una línea con `XML` o `EXE` salía en rojo, `BROKEN` en verde y
+  `build failed` en minúsculas sin resaltar. El color no decía el tipo de
+  mensaje, así que un fallo real podía pasar desapercibido y un texto normal
+  parecía un error.
+- **Causa.** `_run_live()` elegía el color con `any(tag in line ...)` sobre
+  subcadenas de un solo carácter (`"X"`, `"XX"`) y palabras sensibles a
+  mayúsculas (`"Error"`, `"FAILED"`, `"OK"`). `"OK"` casaba dentro de
+  `BROKEN` y `"X"` dentro de `XML`; `failed` o `error` en minúsculas no
+  casaban.
+- **Solución.** `_classify_log_line()` devuelve `error`, `warning` o `info`
+  con prioridad error > aviso > información. Las etiquetas (`[ERROR]`,
+  `[WARN]`, `[OK]`, `[INFO]`, ...) se comparan tal cual y las palabras
+  (`error`, `failed`, `warning`, `ok`, `success`, ...) como palabra completa y
+  sin distinguir mayúsculas; `_run_live()` sólo aplica el color que devuelve el
+  clasificador.
+- **Pruebas.** `tests/test_tui_log_classification.py` (7 casos): texto normal
+  con `XML`/`Token` no se clasifica, `BROKEN` no es un éxito, `build failed`
+  es error, etiquetas entre corchetes, palabras completas (`okapi`,
+  `warnings_are_off` no casan), prioridad del error y una ejecución real de
+  `_run_live()` con un subproceso que comprueba qué color recibe cada línea.
+  Los casos de `XML`/`BROKEN`/`build failed` fallan con el código anterior.
+  Suite completa: 2321 pasan, 1 omitida, 73 subtests; `pyflakes` y
+  `py_compile` limpios.
+- **Cierre.** Publicado en `main` con el commit `8193f10`. Sin observación: es
+  determinista y está cubierto por la prueba. Sin release: siguen abiertos
+  #86, #87, #88, #131, #134 y el acceso denegado de #133, y Q-046/Q-047 esperan
+  la decisión del propietario.
+
 ## 2026-12-11 — Un aviso retirado ya no reaparece terminado (R-4e8b1d27, ciclo 219)
 
 Corrección **R-4e8b1d27** (auditoría interna de la bandeja de notificaciones,

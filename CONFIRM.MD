@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-11 (ciclo 219).
-Último commit procesado: `14d6c23` (HEAD de `main` al iniciar el ciclo 219).
+Última revisión: 2026-12-11 (ciclo 220).
+Último commit procesado: `d49d1eb` (HEAD de `main` al iniciar el ciclo 220).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
 irreversibles fuera de `main` que necesitan la respuesta del propietario. Los
@@ -57,6 +57,19 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 220 (2026-12-11).** Sin preguntas nuevas pendientes ni
+  autoaprobaciones. Se corrige **R-7d4a9e12**, hallado en una auditoría del
+  runner de log de la TUI (sin reporte externo): el color de cada línea salía
+  de subcadenas de un carácter (`X`) y de palabras sensibles a mayúsculas
+  (`OK`), así que `XML` se pintaba en rojo, `BROKEN` en verde y `build failed`
+  quedaba sin resaltar. Ahora `_classify_log_line()` clasifica por etiqueta
+  `[TIPO]` y palabra completa con prioridad error > aviso > información (commit
+  `8193f10`). No cambia el motor, el formato `.iflapp`, la API
+  `pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+  compilación. Q-046 (aplicación y reinicio automáticos, código remoto) y
+  Q-047 (motores y formatos) siguen pendientes de la decisión del propietario y
+  no se autoaprueban.
 
 - **Ciclo 219 (2026-12-11).** Sin preguntas nuevas pendientes ni
   autoaprobaciones. Se corrige **R-4e8b1d27**, hallado en una auditoría de la
