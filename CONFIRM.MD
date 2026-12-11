@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-11 (ciclo 223).
-Último commit procesado: `320c52a` (HEAD de `main` al iniciar el ciclo 223).
+Última revisión: 2026-12-11 (ciclo 224).
+Último commit procesado: `82f5429` (HEAD de `main` al iniciar el ciclo 224).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
 irreversibles fuera de `main` que necesitan la respuesta del propietario. Los
@@ -57,6 +57,20 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 224 (2026-12-11).** Sin preguntas nuevas pendientes ni
+  autoaprobaciones. Se corrigen dos defectos hallados en una auditoría interna
+  de las pruebas previas del build (sin reporte externo): **R-3b8e5c72**,
+  `parse_env_file()` inyectaba los comentarios en línea y una comilla suelta en
+  los valores del `.env` (`B="dos" # nota` llegaba como `dos" # nota`); y
+  **R-5f2a7c94**, un proyecto guardado bajo una carpeta `build/`, `dist/` o
+  `venv/` se quedaba sin pruebas previas porque los nombres prohibidos se
+  buscaban también en las carpetas antecesoras. Ambos son correcciones de
+  funciones puras con pruebas de regresión y no cambian el motor, el formato
+  `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el
+  método de compilación. Q-046 (aplicación y reinicio automáticos, código
+  remoto) y Q-047 (motores y formatos) siguen pendientes de la decisión del
+  propietario y no se autoaprueban.
 
 - **Ciclo 223 (2026-12-11).** Sin preguntas nuevas pendientes ni
   autoaprobaciones. Se corrige **R-2e7c9a41**, hallado en una auditoría

@@ -1,3 +1,62 @@
+## 2026-12-11 — Las pruebas previas encuentran los guiones aunque la ruta contenga `build/` (R-5f2a7c94, ciclo 224)
+
+Corrección **R-5f2a7c94** (auditoría interna de las pruebas previas del build, sin
+reporte externo). No cambia el motor, el formato `.iflapp`, la API
+`pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de compilación.
+
+- **Síntoma.** Un proyecto guardado en una carpeta cuyo camino incluye `build/`,
+  `dist/`, `venv/` o `node_modules/` (por ejemplo `C:\build\MiApp`) se quedaba
+  sin pruebas previas: `discover_scripts()` devolvía una lista vacía y
+  `check_syntax`/`check_offscreen` respondían «no hay guiones» como si todo
+  estuviera bien.
+- **Causa.** `_SKIP_DIRS` se comparaba contra `candidate.parts`, que incluye
+  todos los componentes de la ruta absoluta, no sólo los que cuelgan del
+  proyecto. Un nombre prohibido en cualquier carpeta antecesora descartaba todos
+  los guiones.
+- **Solución.** La comparación usa la ruta relativa a la carpeta recorrida
+  (`root` o `root/source`), así que sigue ignorando `build/`, `dist/` y
+  `__pycache__` dentro del proyecto sin mirar sus antecesores.
+- **Pruebas.** `tests/test_build_preflight.py::test_discover_scripts_ignores_ancestor_names`
+  crea el proyecto en `<tmp>/build/dist/proyecto` con un `build/` interno y
+  comprueba que sólo ve `app.py`. Falla con el código anterior (lista vacía).
+  Suite completa: 2331 pasan, 1 omitida, 73 subtests; `pyflakes` y `py_compile`
+  limpios.
+- **Cierre.** Publicado en `main`. Sin observación: es determinista y está
+  cubierto por la prueba. Sin release: siguen abiertos #86, #87, #88, #131,
+  #134 y el acceso denegado de #133, y Q-046/Q-047 esperan la decisión del
+  propietario.
+
+## 2026-12-11 — El `.env` del proyecto no inyecta comentarios ni comillas en las variables (R-3b8e5c72, ciclo 224)
+
+Corrección **R-3b8e5c72** (auditoría interna de las pruebas previas del build, sin
+reporte externo). No cambia el motor, el formato `.iflapp`, la API
+`pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de compilación.
+
+- **Síntoma.** Un `.env` con un comentario en línea (`A=1 # nota`) mostraba e
+  inyectaba `1 # nota` en la aplicación compilada. Con un valor entrecomillado
+  (`B="dos" # nota`) el valor llegaba peor: `dos" # nota`, con la comilla de
+  cierre y el comentario dentro. El diálogo de inyección enseñaba ese texto y
+  `config/settings.json` lo guardaba tal cual.
+- **Causa.** `parse_env_file()` hacía `value.strip().strip('"').strip("'")`:
+  quitaba comillas de los extremos pero no separaba el comentario, así que en un
+  valor entrecomillado la comilla final quedaba en medio y el `strip` ya no la
+  alcanzaba.
+- **Solución.** `_parse_env_value()` interpreta el valor con la semántica de un
+  `.env`: un `#` precedido por espacio inicia un comentario (`a#b` lo conserva),
+  las comillas protegen su contenido, en las dobles se interpretan `\n`, `\r`,
+  `\t`, `\\` y `\"`, y `export` admite cualquier espacio en blanco detrás.
+- **Pruebas.** `tests/test_build_preflight.py`:
+  `test_parse_env_strips_inline_comments` y
+  `test_parse_env_handles_quotes_and_escapes`. El primero falla con el código
+  anterior (`dos" # nota`). Se contrastó la salida con `python-dotenv` sobre 20
+  casos: coinciden salvo las líneas mal formadas, que dotenv descarta y este
+  parser conserva de forma tolerante. Suite completa: 2331 pasan, 1 omitida, 73
+  subtests; `pyflakes` y `py_compile` limpios.
+- **Cierre.** Publicado en `main`. Sin observación: es determinista y está
+  cubierto por las pruebas. Sin release: siguen abiertos #86, #87, #88, #131,
+  #134 y el acceso denegado de #133, y Q-046/Q-047 esperan la decisión del
+  propietario.
+
 ## 2026-12-11 — Las negaciones del `.gitignore` ya no rescatan archivos de una carpeta que no estaba ignorada (R-2e7c9a41, ciclo 223)
 
 Corrección **R-2e7c9a41** (auditoría interna del empaquetado, sin reporte
