@@ -10,7 +10,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Optional, Callable
 
-from lib.file_ops import path_exists
+from lib.file_ops import path_exists, write_json_atomic
 
 try:
     from PyQt6.QtWidgets import (
@@ -568,10 +568,8 @@ class DashboardWindow(QMainWindow):
     def save_config(self):
         self.config["default_interpreter"] = self.python_path
         try:
-            EDITOR_CONFIG_PATH.parent.mkdir(parents=True, exist_ok=True)
-            with open(EDITOR_CONFIG_PATH, "w", encoding="utf-8") as f:
-                json.dump(self.config, f, indent=2)
-        except OSError as error:
+            write_json_atomic(EDITOR_CONFIG_PATH, self.config)
+        except (OSError, TypeError) as error:
             print(f"[WARN] No se pudo guardar {EDITOR_CONFIG_PATH}: {error}")
             return False
         return True

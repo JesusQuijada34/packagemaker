@@ -1,3 +1,45 @@
+## 2026-12-11 — Los archivos de estado local se sustituyen de forma atómica (R-8e4c1a72, ciclo 227)
+
+Corrección **R-8e4c1a72** (auditoría interna de la persistencia local, sin
+reporte externo). No cambia el motor, el formato `.iflapp`, la API
+`pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de compilación.
+
+- **Síntoma.** Los cinco archivos de estado que aún se escribían directo sobre
+  su destino podían quedar truncados tras un corte de energía, un cierre
+  forzado o un valor que `json` no sabe serializar. Cada uno perdía algo
+  distinto: `editor_config.json` olvidaba los proyectos recientes y el
+  intérprete elegido (el arranque siguiente cargaba los valores por defecto),
+  `report_sent.json` repetía reportes ya enviados, `patch_state.json` volvía a
+  anunciar un parche ya aplicado y perdía la marca de `applied_commit`,
+  `session.cache` obligaba a pasar otra vez por el formulario de GitHub y
+  `aide_history.json` borraba la conversación guardada de AIDE.
+- **Causa.** `open(..., "w")` y `Path.write_text()`/`write_bytes()` truncan el
+  destino antes de escribir; entre el truncado y el final de la escritura el
+  archivo está incompleto. Es el mismo defecto que ya se corrigió en
+  `data/pm.data` (R-6c3b1e48) y en la cola de reportes (R-7d4e2a61), pero
+  estos cinco consumidores seguían escribiendo directo.
+- **Solución.** `lib/file_ops.py` gana `write_bytes_atomic()` y
+  `write_json_atomic()`: crean un temporal único con `tempfile.mkstemp()` en la
+  misma carpeta, hacen `flush()` y `fsync()` y sustituyen el destino con
+  `replace_file()` (que reintenta si Windows mantiene el archivo bloqueado). Si
+  algo falla, el temporal se borra y el archivo anterior queda intacto.
+  `write_json_atomic()` serializa antes de tocar el disco, así que un valor no
+  serializable ya no trunca el destino. `replace_file()` acepta `attempts` y
+  `delay` opcionales. Lo usan `pm_dashboard.save_config()`,
+  `report_queue.record_sent()`, `patch_watch.write_state()`,
+  `session_cache.save_session()` y `aide_history._write_all()` (que además deja
+  de compartir un `.tmp` de nombre fijo).
+- **Pruebas.** `tests/test_atomic_local_state.py` (15 casos): contrato de los
+  dos ayudantes (ida y vuelta, carpeta padre, sin temporales, valor no
+  serializable y reemplazo fallido que conservan el archivo anterior) y el
+  mismo contrato en cada consumidor. Diez de los quince fallan con el código
+  anterior; los cinco restantes cubren el camino correcto. Suite completa y
+  `pyflakes` limpios.
+- **Cierre.** Publicado en `main`. Sin observación: es determinista y está
+  cubierto por las pruebas. Sin release: siguen abiertos #86, #87, #88, #131,
+  #134 y el acceso denegado de #133, y Q-046/Q-047 esperan la decisión del
+  propietario.
+
 ## 2026-12-11 — `data/pm.data` se sustituye de forma atómica (R-6c3b1e48, ciclo 226)
 
 Corrección **R-6c3b1e48** (auditoría interna de la persistencia, sin reporte

@@ -11,13 +11,15 @@ desaparece, en lugar de fallar o silenciar el error con ``ignore_errors``.
 from __future__ import annotations
 
 import errno
+import json
 import os
 import shutil
 import stat
 import sys
+import tempfile
 import time
 from pathlib import Path
-from typing import Optional, Union
+from typing import Any, Optional, Union
 
 PathLike = Union[str, os.PathLike]
 
@@ -220,11 +222,79 @@ def move_path(source: PathLike, destination: PathLike) -> Path:
     return dst
 
 
-def replace_file(source: PathLike, destination: PathLike) -> Path:
+def replace_file(
+    source: PathLike,
+    destination: PathLike,
+    *,
+    attempts: int = 8,
+    delay: float = 0.15,
+) -> Path:
     """Sustituye ``destination`` por ``source`` de forma atómica y tolerante."""
     src, dst = Path(source), Path(destination)
-    _retry(os.replace, src, dst)
+    _retry(os.replace, src, dst, attempts=attempts, delay=delay)
     return dst
+
+
+def write_bytes_atomic(
+    destination: PathLike,
+    data: bytes,
+    *,
+    attempts: int = 8,
+    delay: float = 0.15,
+) -> Path:
+    """Escribe ``data`` sustituyendo el destino sin dejarlo a medias.
+
+    Escribir directo sobre el destino lo trunca antes de escribir: un corte de
+    energía, un cierre forzado o un fallo del sistema deja el archivo
+    incompleto y el siguiente arranque pierde la configuración o la sesión. El
+    temporal se crea en la misma carpeta (el reemplazo atómico no cruza
+    sistemas de archivos) y se sustituye con ``replace_file``.
+
+    Lanza ``OSError`` si no se pudo escribir; el destino anterior queda intacto
+    y no se deja ningún temporal.
+    """
+    dst = Path(destination)
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    fd, temp_name = tempfile.mkstemp(
+        dir=str(dst.parent), prefix=f"{dst.name}.", suffix=".tmp"
+    )
+    temp_path = Path(temp_name)
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            try:
+                os.fsync(handle.fileno())
+            except OSError:
+                pass
+        replace_file(temp_path, dst, attempts=attempts, delay=delay)
+    finally:
+        try:
+            temp_path.unlink()
+        except OSError:
+            pass
+    return dst
+
+
+def write_json_atomic(
+    destination: PathLike,
+    payload: Any,
+    *,
+    indent: Optional[int] = 2,
+    ensure_ascii: bool = False,
+    attempts: int = 8,
+    delay: float = 0.15,
+) -> Path:
+    """Serializa ``payload`` y lo escribe con ``write_bytes_atomic``.
+
+    La serialización ocurre antes de tocar el disco, así que un valor que
+    ``json`` no sabe representar deja el destino anterior intacto en lugar de
+    truncarlo a medias.
+    """
+    text = json.dumps(payload, indent=indent, ensure_ascii=ensure_ascii)
+    return write_bytes_atomic(
+        destination, text.encode("utf-8"), attempts=attempts, delay=delay
+    )
 
 
 __all__ = [
@@ -238,4 +308,6 @@ __all__ = [
     "path_is_file",
     "remove_tree",
     "replace_file",
+    "write_bytes_atomic",
+    "write_json_atomic",
 ]

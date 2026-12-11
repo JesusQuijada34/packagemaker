@@ -16,7 +16,7 @@ import time
 from pathlib import Path
 from typing import Any, Dict, List
 
-from lib.file_ops import replace_file
+from lib.file_ops import replace_file, write_json_atomic
 
 _MAX_ENTRIES = 50
 _QUEUE_NAME = "report_queue.json"
@@ -178,8 +178,7 @@ def record_sent(fingerprint: str) -> None:
         data[fingerprint] = time.time()
         # Conserva sólo las 200 huellas más recientes.
         ordered = sorted(data.items(), key=lambda kv: kv[1], reverse=True)[:200]
-        store.parent.mkdir(parents=True, exist_ok=True)
-        store.write_text(json.dumps(dict(ordered), indent=2), encoding="utf-8")
+        write_json_atomic(store, dict(ordered))
     except (OSError, ValueError):
         pass
 

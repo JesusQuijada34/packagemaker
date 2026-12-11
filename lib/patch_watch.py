@@ -30,6 +30,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable, Dict, Optional
 
+from lib.file_ops import write_json_atomic
+
 REPO = "JesusQuijada34/packagemaker"
 BRANCH = "main"
 API_URL = f"https://api.github.com/repos/{REPO}/commits/{BRANCH}"
@@ -184,12 +186,11 @@ def write_state(values: Dict[str, Any], path: Optional[os.PathLike] = None) -> b
     """Escribe el estado tolerando una instalación de sólo lectura."""
     target = Path(path) if path is not None else state_path()
     try:
-        target.parent.mkdir(parents=True, exist_ok=True)
         merged = read_state(target)
         merged.update(values)
-        target.write_text(json.dumps(merged, indent=2, ensure_ascii=False), encoding="utf-8")
+        write_json_atomic(target, merged)
         return True
-    except OSError:
+    except (OSError, TypeError):
         return False
 
 

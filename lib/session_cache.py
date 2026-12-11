@@ -27,6 +27,7 @@ import uuid
 from pathlib import Path
 from typing import Any, Dict, Optional, Tuple
 
+from lib.file_ops import write_bytes_atomic
 from lib.pm_data import _data_dir
 
 _MAGIC = b"PMSESS1\x00"
@@ -118,8 +119,7 @@ def save_session(token: str, profile: Dict[str, Any]) -> bool:
     ).encode("utf-8")
     try:
         path = _cache_path()
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(_encrypt(payload))
+        write_bytes_atomic(path, _encrypt(payload))
         _forget_session()
         return True
     except OSError:

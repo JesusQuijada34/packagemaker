@@ -13,9 +13,10 @@ No se guardan estados que el proveedor no confirma: AIDE sólo conoce
 from __future__ import annotations
 
 import json
-import os
 from pathlib import Path
 from typing import Dict, List, Sequence, Tuple
+
+from lib.file_ops import write_json_atomic
 
 MAX_TURNS = 50
 MAX_CHARS = 8000
@@ -52,13 +53,7 @@ def _read_all() -> Dict[str, object]:
 
 
 def _write_all(data: Dict[str, object]) -> None:
-    path = history_path()
-    path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(".tmp")
-    tmp.write_text(
-        json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-    )
-    os.replace(tmp, path)
+    write_json_atomic(history_path(), data, indent=2)
 
 
 def _clean(turns: Sequence[Tuple[str, str]]) -> List[List[str]]:
