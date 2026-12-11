@@ -91,6 +91,20 @@ def _identity(path: Path, meta: Dict[str, str]) -> Tuple[str, str]:
     return meta.get("publisher", ""), meta.get("app", "")
 
 
+def _folder_platform(path: Path, meta: Dict[str, str]) -> str:
+    """Plataforma de la carpeta canónica, con los metadatos como respaldo.
+
+    El nombre canónico lleva el sufijo de plataforma; un ``details.xml``
+    antiguo puede no declararlo. Si se compara sólo contra los metadatos, el
+    proyecto no se encuentra al pedir la plataforma aunque la carpeta la
+    identifique (misma razón por la que publisher y app salen del nombre).
+    """
+    parsed = ProjectNameFormatter.parse_project_folder(path.name)
+    if parsed and parsed.get("platform"):
+        return parsed["platform"]
+    return meta.get("platform", "")
+
+
 def _norm_publisher(value) -> str:
     try:
         return ProjectNameFormatter.normalize_publisher(str(value or "")).lower()
@@ -148,7 +162,9 @@ def _matches_folder(
         return False
     if publisher and _norm_publisher(project_publisher) != _norm_publisher(publisher):
         return False
-    if platform and _norm_platform(meta.get("platform")) != _norm_platform(platform):
+    if platform and _norm_platform(_folder_platform(path, meta)) != _norm_platform(
+        platform
+    ):
         return False
     return True
 

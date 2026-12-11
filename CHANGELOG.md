@@ -1,3 +1,34 @@
+## 2026-12-11 — Localizar un proyecto por la plataforma de su carpeta canónica (R-5a7c2e94, ciclo 222)
+
+Corrección **R-5a7c2e94** (auditoría interna del localizador de proyectos, sin
+reporte externo). No cambia el motor, el formato `.iflapp`, la API
+`pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+compilación.
+
+- **Síntoma.** Un proyecto con carpeta canónica (por ejemplo
+  `Influent.demo.v1.0-26.05-20.13-AlphaCube`) cuyo `details.xml` antiguo no
+  declara `<platform>` se encontraba al buscar por publisher y app, pero
+  `locate_project(..., platform="AlphaCube")` devolvía `None`. El build y el CLI,
+  que sí pasan la plataforma, no localizaban el proyecto aunque su nombre la
+  identificara.
+- **Causa.** `_matches_folder()` tomaba publisher y app del nombre canónico de la
+  carpeta (respaldo para reparar metadatos antiguos) pero comparaba la
+  plataforma contra `details.xml`. Con el campo ausente, la comparación fallaba
+  y se descartaba el único candidato.
+- **Solución.** `_folder_platform()` lee la plataforma del nombre canónico y sólo
+  cae a los metadatos si la carpeta no es canónica; `_matches_folder()` usa ese
+  valor. Se mantiene la prioridad de los campos cuando están presentes y los
+  alias (`Linux`/`Windows`/`multi`) siguen normalizándose.
+- **Pruebas.** `tests/test_project_locator_fields.py::FieldTrackingTests::
+  test_folder_platform_repairs_missing_field`: localiza por `AlphaCube` la
+  carpeta canónica sin `<platform>` y no la confunde con `Danenone`. Falla con el
+  código anterior. Suite completa: 2325 pasan, 1 omitida, 73 subtests;
+  `pyflakes` y `py_compile` limpios.
+- **Cierre.** Publicado en `main`. Sin observación: es determinista y está
+  cubierto por la prueba. Sin release: siguen abiertos #86, #87, #88, #131,
+  #134 y el acceso denegado de #133, y Q-046/Q-047 esperan la decisión del
+  propietario.
+
 ## 2026-12-11 — El título de un aviso se recorta con puntos suspensivos (R-8a3f6c21, ciclo 221)
 
 Corrección **R-8a3f6c21** (auditoría interna de la tarjeta de notificaciones,

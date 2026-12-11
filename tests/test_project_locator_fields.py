@@ -73,6 +73,33 @@ class FieldTrackingTests(unittest.TestCase):
             found = locate_project(base, publisher="Influent", app_id="demo")
             self.assertEqual(found, project)
 
+    def test_folder_platform_repairs_missing_field(self):
+        """La carpeta canónica suple la plataforma que falta en ``details.xml``."""
+        from lib.project_locator import locate_project
+
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            project = base / "Influent.demo.v1.0-26.05-20.13-AlphaCube"
+            project.mkdir()
+            (project / "details.xml").write_text(
+                "<?xml version='1.0' encoding='utf-8'?><app>"
+                "<publisher>Influent</publisher><app>demo</app>"
+                "<version>v1.0-26.05-20.13</version></app>",
+                encoding="utf-8",
+            )
+            self.assertEqual(
+                locate_project(
+                    base, publisher="Influent", app_id="demo", platform="AlphaCube"
+                ),
+                project,
+            )
+            self.assertEqual(
+                locate_project(
+                    base, publisher="Influent", app_id="demo", platform="Danenone"
+                ),
+                None,
+            )
+
     def test_platform_aliases_match_the_fields(self):
         from lib.project_locator import locate_project
 

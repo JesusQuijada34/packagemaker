@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-11 (ciclo 221).
-Último commit procesado: `436cb25` (HEAD de `main` al iniciar el ciclo 221).
+Última revisión: 2026-12-11 (ciclo 222).
+Último commit procesado: `6698a7a` (HEAD de `main` al iniciar el ciclo 222).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
 irreversibles fuera de `main` que necesitan la respuesta del propietario. Los
@@ -57,6 +57,20 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 222 (2026-12-11).** Sin preguntas nuevas pendientes ni
+  autoaprobaciones. Se corrige **R-5a7c2e94**, hallado en una auditoría del
+  localizador de proyectos (sin reporte externo): una carpeta canónica cuyo
+  `details.xml` antiguo no declara `<platform>` no se encontraba al pedir la
+  plataforma, así que el build y el CLI no localizaban el proyecto. Ahora
+  `_folder_platform()` toma la plataforma del nombre canónico (con los metadatos
+  como respaldo) y `_matches_folder()` la usa; se añade
+  `tests/test_project_locator_fields.py::FieldTrackingTests::
+  test_folder_platform_repairs_missing_field`. No cambia el motor, el formato
+  `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el
+  método de compilación. Q-046 (aplicación y reinicio automáticos, código
+  remoto) y Q-047 (motores y formatos) siguen pendientes de la decisión del
+  propietario y no se autoaprueban.
 
 - **Ciclo 221 (2026-12-11).** Sin preguntas nuevas pendientes ni
   autoaprobaciones. Se corrige **R-8a3f6c21**, hallado en una auditoría de la
