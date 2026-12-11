@@ -444,8 +444,20 @@ class NotificationManager(QObject):
         
         # Procesar cola
         if self.queue:
-            next_data = self.queue.pop(0)
-            QTimer.singleShot(100, lambda: self._show_notification(next_data))
+            QTimer.singleShot(100, self._drain_queue)
+
+    def _drain_queue(self) -> None:
+        """Muestra el siguiente aviso encolado, si sigue en la cola.
+
+        La entrada se toma al vencer el temporizador, no al programarlo: entre
+        el cierre de una tarjeta y los 100 ms de espera la tarea puede terminar
+        y ``dismiss_tag()`` retirar su aviso. Con la entrada ya capturada, el
+        aviso retirado reaparecía terminado y se quedaba en pantalla para
+        siempre (sin botón de cierre ni duración).
+        """
+        if not self.queue:
+            return
+        self._show_notification(self.queue.pop(0))
 
     def dismiss_tag(self, tag: Optional[str]) -> int:
         """Retira los avisos con *tag*: cierra los visibles y descarta los encolados.

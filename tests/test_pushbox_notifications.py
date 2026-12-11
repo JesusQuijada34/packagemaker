@@ -205,6 +205,33 @@ class TestQueuedProgress:
         titles = [notification.data.title for notification in manager.notifications]
         assert "Compilando" not in titles
 
+    def test_a_task_that_ends_after_the_slot_is_scheduled_is_not_shown(
+        self, qt_app, monkeypatch
+    ):
+        """El cierre ya sacó el aviso de la cola; retirarlo debe impedir mostrarlo."""
+        from PyQt6.QtTest import QTest
+
+        from lib import notificationSystem, pushbox
+
+        _use_tall_screen(monkeypatch)
+        manager = notificationSystem.get_notification_manager()
+        for index in range(manager.MAX_NOTIFICATIONS):
+            assert manager.notify(f"Aviso {index}", "mensaje", duration=0) is not None
+
+        progress = pushbox.PushBoxProgress(None, "Compilando", "trabajo")
+        assert progress._widget is None, "la bandeja llena debía encolarlo"
+
+        # El cierre programa el siguiente aviso para dentro de 100 ms; la
+        # entrada sigue en la cola hasta que vence el temporizador.
+        manager._on_notification_closed(manager.notifications[0])
+        assert [data.tag for data in manager.queue] == [progress._tag]
+
+        # La tarea termina antes de que venza ese temporizador.
+        progress.finish()
+        QTest.qWait(300)
+        titles = [notification.data.title for notification in manager.notifications]
+        assert "Compilando" not in titles
+
     def test_a_visible_progress_still_closes_normally(self, qt_app, monkeypatch):
         from PyQt6.QtTest import QTest
 
