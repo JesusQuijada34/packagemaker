@@ -1,6 +1,6 @@
 # Bugs en observación
 
-Última revisión: 2026-12-12 (ciclo 231).
+Última revisión: 2026-12-12 (ciclo 232).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en

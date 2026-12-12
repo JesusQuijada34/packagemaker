@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-12 (ciclo 231).
-Último commit procesado: `4a9b3cb` (HEAD de `main` al iniciar el ciclo 231).
+Última revisión: 2026-12-12 (ciclo 232).
+Último commit procesado: `a8c7472` (HEAD de `main` al iniciar el ciclo 232).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
 irreversibles fuera de `main` que necesitan la respuesta del propietario. Los
@@ -57,6 +57,24 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 232 (2026-12-12).** Sin preguntas nuevas pendientes ni
+  autoaprobaciones. Se corrigen dos defectos hallados en auditorías internas
+  (sin reporte externo). **R-3e8b5c72**: `report_queue.drain()` publicaba los
+  reportes encolados pero no registraba su huella en `report_sent.json`, así
+  que el siguiente arranque volvía a encolar el mismo tirón o la misma
+  excepción y el issue recibía un comentario nuevo cada vez; ahora cada envío
+  correcto con huella llama a `record_sent()`. **R-7a5d2c91**: abrir un `.py`
+  con la comprobación automática de dependencias reescribía `requirements.txt`
+  con la lista generada y borraba pines, comentarios y dependencias manuales;
+  `merge_requirements()` conserva el archivo y añade sólo lo que falta, con
+  escritura atómica. Se añaden `tests/test_requirements_merge.py` (11 casos) y
+  tres casos en `tests/test_report_flush.py`; el caso de la huella y los de
+  conservación fallan con el código anterior. No cambia el motor, el formato
+  `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el
+  método de compilación. Q-046 (aplicación y reinicio automáticos, código
+  remoto) y Q-047 (motores y formatos) siguen pendientes de la decisión del
+  propietario y no se autoaprueban.
 
 - **Ciclo 231 (2026-12-12).** Sin preguntas nuevas pendientes ni
   autoaprobaciones. Se corrige **R-3a7d9c52**, hallado en una auditoría interna

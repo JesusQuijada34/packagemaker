@@ -1,3 +1,63 @@
+## 2026-12-12 — El editor ya no borra el `requirements.txt` del usuario (R-7a5d2c91, ciclo 232)
+
+Corrección **R-7a5d2c91** (auditoría interna del editor, sin reporte externo).
+No cambia el motor, el formato `.iflapp`, la API
+`pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+compilación.
+
+- **Síntoma.** Abrir un `.py` en el editor con la comprobación automática de
+  dependencias activa reescribía `requirements.txt` con la lista generada.
+  Desaparecían los pines de versión, los comentarios y las dependencias
+  escritas a mano; una dependencia como `requests==2.31.0` se sustituía por
+  `requests`.
+- **Causa.** `DependencyChecker._write_requirements_txt()` comparaba el cuerpo
+  generado como subcadena del archivo y, si no estaba, escribía
+  `header + body` sobre el destino completo. La comparación por texto hacía
+  que un pin nunca coincidiera con el nombre pelado.
+- **Solución.** `merge_requirements()` conserva el archivo y añade sólo los
+  paquetes que aún no están declarados, comparando por nombre de paquete
+  (`requests[security]>=2` cuenta como `requests`). La escritura pasa por
+  `file_ops.write_text_atomic()` y un archivo antiguo en otra codificación se
+  conserva con reemplazos en lugar de perderse. Si el archivo no se puede leer,
+  no se toca.
+- **Pruebas.** `tests/test_requirements_merge.py` (11 casos): pines,
+  comentarios y dependencias manuales se conservan, no se duplican paquetes,
+  se aceptan extras y especificadores, se respeta la ausencia de salto final,
+  el encabezado sólo aparece en archivos nuevos y un fallo de escritura deja el
+  archivo anterior intacto. Los casos de conservación fallan con el código
+  anterior. `tests/test_non_utf8_sources.py` sigue cubriendo la normalización
+  de un archivo no UTF-8.
+- **Cierre.** Publicado en `main`. Sin observación: es determinista y está
+  cubierto por pruebas. Sin release: siguen abiertos #86, #87, #88, #131,
+  #134 y el acceso denegado de #133; Q-046 y Q-047 esperan la decisión del
+  propietario.
+
+## 2026-12-12 — Un reporte encolado ya no se reenvía en cada arranque (R-3e8b5c72, ciclo 232)
+
+Corrección **R-3e8b5c72** (auditoría interna de la cola de reportes, sin
+reporte externo). No cambia el motor, el formato `.iflapp`, la API
+`pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+compilación.
+
+- **Síntoma.** Un tirón de arranque o una excepción que se encolaba sin sesión
+  y se publicaba después con «Reintentar» volvía a encolarse en el siguiente
+  inicio. El issue recibía un comentario nuevo en cada arranque y la cola
+  gastaba una petición de la API cada vez.
+- **Causa.** `crash_capture` registra la huella en `report_sent.json` cuando
+  envía en directo, pero el camino de la cola (`report_queue.drain()`) no la
+  registraba: `already_sent()` seguía devolviendo `False` después de publicar
+  el issue.
+- **Solución.** `drain()` llama a `record_sent()` por cada entrada enviada con
+  huella. Un envío fallido no la marca y la entrada sigue pendiente.
+- **Pruebas.** `tests/test_report_flush.py` gana tres casos: una huella
+  enviada queda registrada y ya no se vuelve a encolar, una fallida sigue
+  pendiente y los reportes manuales sin huella se envían igual. El primero
+  falla con el código anterior.
+- **Cierre.** Publicado en `main`. Sin observación: es determinista y está
+  cubierto por pruebas. Sin release: siguen abiertos #86, #87, #88, #131,
+  #134 y el acceso denegado de #133; Q-046 y Q-047 esperan la decisión del
+  propietario.
+
 ## 2026-12-12 — El guardado atómico conserva los permisos de los archivos (R-3a7d9c52, ciclo 231)
 
 Corrección **R-3a7d9c52** (auditoría interna de la persistencia local, sin

@@ -145,7 +145,10 @@ def drain(sender) -> Dict[str, int]:
     """Reintenta cada pendiente con ``sender(entry) -> bool``.
 
     Los que fallan se vuelven a encolar, así que un corte de red a mitad no
-    pierde nada. Devuelve el recuento de enviados y fallidos.
+    pierde nada. Una entrada enviada con huella se marca como reportada:
+    sin eso el siguiente arranque volvía a encolar el mismo tirón o la misma
+    excepción y el issue recibía un comentario nuevo cada vez. Devuelve el
+    recuento de enviados y fallidos.
     """
     entries = take_all()
     sent = failed = 0
@@ -157,6 +160,9 @@ def drain(sender) -> Dict[str, int]:
             ok = False
         if ok:
             sent += 1
+            fingerprint = str(entry.get("fingerprint", "") or "")
+            if fingerprint:
+                record_sent(fingerprint)
         else:
             failed += 1
             remaining.append(entry)

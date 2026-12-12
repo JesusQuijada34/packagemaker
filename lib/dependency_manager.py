@@ -7,7 +7,9 @@ import re
 import subprocess
 import sys
 from pathlib import Path
-from typing import Callable, List, Optional, Set
+from typing import Callable, Iterable, List, Optional, Set
+
+from lib.file_ops import write_text_atomic
 
 try:
     from PyQt6.QtCore import QThread, pyqtSignal
@@ -139,6 +141,52 @@ def pip_package_name(import_name: str) -> str:
     return IMPORT_TO_PIP.get(import_name, import_name)
 
 
+_REQUIREMENT_LINE = re.compile(r"^\s*([A-Za-z0-9][A-Za-z0-9._-]*)")
+
+
+def requirement_name(line: str) -> str:
+    """Nombre del paquete declarado en una línea de ``requirements.txt``.
+
+    Devuelve ``""`` para líneas vacías, comentarios y opciones (``-r``,
+    ``--index-url``). ``requests[security]==2.31`` y ``requests>=2`` cuentan
+    como ``requests``, que es lo que importa para no duplicar la dependencia.
+    """
+    stripped = str(line or "").strip()
+    if not stripped or stripped.startswith(("#", "-")):
+        return ""
+    match = _REQUIREMENT_LINE.match(stripped)
+    return match.group(1).lower() if match else ""
+
+
+def merge_requirements(existing: str, packages: Iterable[str]) -> str:
+    """Añade a *existing* sólo los paquetes que aún no estén declarados.
+
+    Antes, ``_write_requirements_txt()`` reemplazaba el archivo completo por la
+    lista generada: abrir un script en el editor podía borrar los pines de
+    versión, los comentarios y las dependencias escritas a mano. La comparación
+    es por nombre de paquete, así que ``requests==2.31.0`` ya cubre
+    ``requests`` y no se añade una segunda línea.
+    """
+    original = str(existing or "")
+    seen = {requirement_name(line) for line in original.splitlines()}
+    seen.discard("")
+    missing: List[str] = []
+    for package in sorted(
+        {str(item).strip() for item in packages if str(item).strip()}
+    ):
+        name = requirement_name(package)
+        if not name or name in seen:
+            continue
+        seen.add(name)
+        missing.append(package)
+    if not missing:
+        return original
+    if not original.strip():
+        return "# Generado automáticamente por pmCodeEditor\n" + "\n".join(missing) + "\n"
+    separator = "" if original.endswith(("\n", "\r")) else "\n"
+    return original + separator + "\n".join(missing) + "\n"
+
+
 class DependencyChecker(QThread):
     progress = pyqtSignal(str, int)
     status = pyqtSignal(str)
@@ -215,18 +263,33 @@ class DependencyChecker(QThread):
 
     def _write_requirements_txt(self):
         req_path = self.project_dir / "requirements.txt"
-        lines = sorted(pip_package_name(m) for m in self.detected_imports)
-        header = "# Generado automáticamente por pmCodeEditor\n"
-        body = "\n".join(lines) + ("\n" if lines else "")
-        existing = ""
+        packages = sorted(pip_package_name(m) for m in self.detected_imports)
+        if not packages:
+            return
         try:
             if req_path.exists():
-                existing = req_path.read_text(encoding="utf-8")
-        except (OSError, UnicodeDecodeError):
-            existing = ""
-        if body.strip() and body not in existing:
-            req_path.write_text(header + body, encoding="utf-8")
-            self.status.emit(f"Actualizado {req_path.name}")
+                try:
+                    existing = req_path.read_text(encoding="utf-8")
+                except UnicodeDecodeError:
+                    # Un archivo antiguo en otra codificación se conserva con
+                    # reemplazos y se reescribe en UTF-8: reemplazarlo entero
+                    # borraba las dependencias y los pines del usuario.
+                    existing = req_path.read_text(encoding="utf-8", errors="replace")
+            else:
+                existing = ""
+        except OSError:
+            # Sin poder leer lo que había no se toca.
+            self.status.emit(f"No se pudo leer {req_path.name}; no se modifica")
+            return
+        merged = merge_requirements(existing, packages)
+        if merged == existing:
+            return
+        try:
+            write_text_atomic(req_path, merged, mode=0o666)
+        except OSError as error:
+            self.status.emit(f"No se pudo actualizar {req_path.name}: {error}")
+            return
+        self.status.emit(f"Actualizado {req_path.name}")
 
     def _is_installed(self, import_name: str) -> bool:
         try:

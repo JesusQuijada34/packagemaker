@@ -78,6 +78,41 @@ def test_concurrent_drains_do_not_send_the_same_entry_twice(queue_file):
     assert report_queue.count() == 0
 
 
+def test_drain_records_successful_fingerprints(queue_file):
+    """Un reporte encolado y enviado no debe volver a encolarse al arrancar.
+
+    ``crash_capture`` registra la huella cuando envía en directo, pero el
+    camino de la cola (``drain``) la descartaba: tras publicar el issue, el
+    siguiente arranque veía ``already_sent`` en falso y volvía a encolar el
+    mismo tirón de arranque o la misma excepción. El issue recibía un comentario
+    nuevo en cada inicio.
+    """
+    report_queue.enqueue({"title": "t", "fingerprint": "f"})
+
+    assert report_queue.drain(lambda entry: True) == {"sent": 1, "failed": 0}
+
+    assert report_queue.already_sent("f") is True
+    assert report_queue.enqueue({"title": "t", "fingerprint": "f"}) is False
+
+
+def test_drain_keeps_failed_fingerprints_pending(queue_file):
+    """Si el envío falla, la huella no puede quedar marcada como enviada."""
+    report_queue.enqueue({"title": "t", "fingerprint": "f"})
+
+    assert report_queue.drain(lambda entry: False) == {"sent": 0, "failed": 1}
+
+    assert report_queue.already_sent("f") is False
+    assert report_queue.count() == 1
+
+
+def test_drain_without_fingerprint_still_sends(queue_file):
+    """Los reportes manuales no llevan huella y no deben tocarse."""
+    report_queue.enqueue({"title": "manual", "description": "d"})
+
+    assert report_queue.drain(lambda entry: True) == {"sent": 1, "failed": 0}
+    assert report_queue.count() == 0
+
+
 def test_report_from_entry_keeps_every_field():
     entry = {
         "title": "t",
