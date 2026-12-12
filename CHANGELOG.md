@@ -1,3 +1,33 @@
+## 2026-12-12 — El icono del proyecto en MoonFix ya no depende del directorio actual (R-8c4e2a17, ciclo 238)
+
+Corrección **R-8c4e2a17** (auditoría interna del asistente MoonFix, sin reporte
+externo). No cambia el motor, el formato `.iflapp`, la API
+`pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+compilación.
+
+- **Síntoma.** La cabecera de cada proyecto del asistente MoonFix se quedaba sin
+  el icono del proyecto: pasaba con un proyecto Linux (sólo `app/app-icon.png`)
+  y también al abrir MoonFix desde otra carpeta, donde el respaldo tampoco
+  existía.
+- **Causa.** `create_project_page()` buscaba únicamente `app/app-icon.ico`
+  dentro del proyecto y, si faltaba, `os.getcwd()/app/app-icon.ico`. Es el mismo
+  defecto de familia que R-2f6a9c41 (icono de la aplicación) y R-4f2a8c73
+  (entrada del TUI): una ruta resuelta desde el CWD en vez de desde el proyecto
+  o la instalación.
+- **Solución.** `project_icon_path()` prueba `app/app-icon.ico` y
+  `app/app-icon.png` del proyecto y, si no hay, devuelve el icono absoluto de la
+  instalación (`platform_detect.detect_platform_info().icon_path`). El módulo ya
+  no usa `os.getcwd()`.
+- **Pruebas.** `tests/test_moonfix_wizard.py` (4 casos nuevos): un proyecto con
+  sólo PNG muestra la cabecera con imagen, preferencia del ICO, respaldo al
+  icono de la instalación desde otra carpeta y guarda contra `os.getcwd()` en el
+  módulo. Los dos casos de cabecera fallan con el código anterior (pixmap nulo).
+  Suite completa: 2426 pasan, 1 omitida, 73 subtests; `pyflakes` y `py_compile`
+  limpios.
+- **Cierre.** Publicado en `main`. Sin observación: es determinista y está
+  cubierto por pruebas. Sin release: siguen abiertos #86, #87, #88, #131, #134 y
+  el acceso denegado de #133; Q-046 y Q-047 esperan la decisión del propietario.
+
 ## 2026-12-12 — El TUI ya no depende del directorio actual para relanzar el CLI (R-4f2a8c73, ciclo 237)
 
 Corrección **R-4f2a8c73** (auditoría interna del TUI, sin reporte externo).

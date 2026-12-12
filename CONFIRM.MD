@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-12 (ciclo 237).
-Último commit procesado: `3f14447` (HEAD de `main` al iniciar el ciclo 237; sin
+Última revisión: 2026-12-12 (ciclo 238).
+Último commit procesado: `4381683` (HEAD de `main` al iniciar el ciclo 238; sin
 respuestas nuevas, Q-046 y Q-047 siguen pendientes).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
@@ -58,6 +58,21 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 238 (2026-12-12).** Sin preguntas nuevas pendientes ni
+  autoaprobaciones. Se corrige **R-8c4e2a17**, hallado en una auditoría interna
+  del asistente MoonFix (sin reporte externo): `create_project_page()` buscaba
+  sólo `app/app-icon.ico` en el proyecto y, si faltaba, el icono en
+  `os.getcwd()`, así que un proyecto Linux con `app/app-icon.png` y cualquier
+  MoonFix abierto desde otra carpeta mostraban la cabecera sin icono. Ahora
+  `project_icon_path()` prueba ICO y PNG del proyecto y recurre al icono
+  absoluto de la instalación. Se añaden 4 casos a
+  `tests/test_moonfix_wizard.py`; los dos de cabecera fallan con el código
+  anterior (pixmap nulo). No cambia el motor, el formato `.iflapp`, la API
+  `pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+  compilación. Q-046 (aplicación y reinicio automáticos, código remoto) y Q-047
+  (motores y formatos) siguen pendientes de la decisión del propietario y no se
+  autoaprueban.
 
 - **Ciclo 237 (2026-12-12).** Sin preguntas nuevas pendientes ni
   autoaprobaciones. Se corrige **R-4f2a8c73**, hallado en una auditoría interna

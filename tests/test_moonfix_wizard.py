@@ -11,6 +11,7 @@ Dos fallos del asistente:
 """
 
 import os
+import shutil
 import sys
 from pathlib import Path
 
@@ -222,3 +223,85 @@ def test_required_field_warning_uses_the_translated_label():
     assert label != "version"
     # Una clave desconocida no debe romper ni perder información.
     assert field_label("campo_raro") == "campo_raro"
+
+
+# --- Icono de la cabecera del proyecto (R-8c4e2a17) -------------------------
+
+REPO_ICON_PNG = ROOT / "app" / "app-icon.png"
+REPO_ICON_ICO = ROOT / "app" / "app-icon.ico"
+
+
+def _project_with_icon(tmp_path, name):
+    project = tmp_path / "demo"
+    (project / "app").mkdir(parents=True)
+    shutil.copy(REPO_ICON_PNG if name.endswith(".png") else REPO_ICON_ICO,
+                project / "app" / name)
+    return project
+
+
+def _header_icon_label(wizard):
+    labels = [lbl for lbl in wizard.findChildren(QLabel)
+              if lbl.width() == 60 and lbl.height() == 60]
+    assert len(labels) == 1, labels
+    return labels[0]
+
+
+def test_project_header_uses_the_png_icon_of_the_project(tmp_path, monkeypatch):
+    """Un proyecto Linux (sólo ``app-icon.png``) mostraba la cabecera vacía."""
+    project = _project_with_icon(tmp_path, "app-icon.png")
+    elsewhere = tmp_path / "otra-carpeta"
+    elsewhere.mkdir()
+    monkeypatch.chdir(elsewhere)
+
+    from lib.moonFixWizard import project_icon_path
+
+    assert project_icon_path(project) == str(project / "app" / "app-icon.png")
+
+    wizard = _wizard(project)
+    try:
+        pixmap = _header_icon_label(wizard).pixmap()
+        assert pixmap is not None and not pixmap.isNull()
+    finally:
+        wizard.deleteLater()
+
+
+def test_project_header_prefers_the_ico_icon(tmp_path, monkeypatch):
+    project = tmp_path / "demo"
+    (project / "app").mkdir(parents=True)
+    shutil.copy(REPO_ICON_ICO, project / "app" / "app-icon.ico")
+    shutil.copy(REPO_ICON_PNG, project / "app" / "app-icon.png")
+    monkeypatch.chdir(tmp_path)
+
+    from lib.moonFixWizard import project_icon_path
+
+    assert project_icon_path(project) == str(project / "app" / "app-icon.ico")
+
+
+def test_project_header_falls_back_to_the_installation_icon(tmp_path, monkeypatch):
+    """Sin icono propio, el respaldo salía de ``os.getcwd()``."""
+    project = tmp_path / "demo"
+    project.mkdir()
+    elsewhere = tmp_path / "otra-carpeta"
+    elsewhere.mkdir()
+    monkeypatch.chdir(elsewhere)
+
+    from lib.moonFixWizard import project_icon_path
+    from lib.platform_detect import detect_platform_info
+
+    resolved = project_icon_path(project)
+    assert Path(resolved).is_absolute()
+    assert resolved == detect_platform_info().icon_path
+    assert Path(resolved).is_file()
+
+    wizard = _wizard(project)
+    try:
+        pixmap = _header_icon_label(wizard).pixmap()
+        assert pixmap is not None and not pixmap.isNull()
+    finally:
+        wizard.deleteLater()
+
+
+def test_wizard_does_not_resolve_assets_from_the_working_directory():
+    """Guarda contra la familia de rutas resueltas desde ``os.getcwd()``."""
+    source = (ROOT / "lib" / "moonFixWizard.py").read_text(encoding="utf-8")
+    assert "os.getcwd()" not in source

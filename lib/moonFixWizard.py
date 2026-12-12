@@ -7,8 +7,10 @@ MoonFix Wizard - Asistente de reparación para proyectos PackageMaker
 import os
 import shutil
 import zipfile
+from pathlib import Path
 from lib.safe_zip import safe_extract_zip
 from lib.i18n import tr
+from lib.platform_detect import detect_platform_info
 import tempfile
 import json
 import re
@@ -83,6 +85,30 @@ from lib.design_tokens import (
 
 ACCENT_COLOR = active_accent()
 _, ACCENT_HOVER, _ACCENT_PRESSED = accent_states(ACCENT_COLOR)
+
+#: Iconos que un proyecto puede traer en ``app/`` (ICO en Windows, PNG en Linux).
+PROJECT_ICON_NAMES = ("app-icon.ico", "app-icon.png")
+
+
+def project_icon_path(project_path) -> str:
+    """Icono de la cabecera del proyecto, nunca resuelto desde el CWD.
+
+    Antes se miraba sólo ``app/app-icon.ico`` y el respaldo era
+    ``<directorio-de-trabajo>/app/app-icon.ico``: un proyecto Linux con
+    ``app/app-icon.png`` se quedaba sin icono y, abierto MoonFix desde otra
+    carpeta, el respaldo tampoco existía (R-8c4e2a17). Se prueba el icono del
+    proyecto (ICO y luego PNG) y, si no hay, el de la instalación.
+    """
+    root = Path(project_path)
+    for name in PROJECT_ICON_NAMES:
+        candidate = root / "app" / name
+        try:
+            if candidate.is_file():
+                return str(candidate)
+        except OSError:
+            continue
+    return detect_platform_info().icon_path
+
 
 class FixedProxy:
     def __init__(self, v): self.v = v
@@ -460,10 +486,7 @@ class MoonFixWizard(QDialog):
         icon_lbl = QLabel()
         icon_lbl.setFixedSize(60, 60)
         
-        icon_path = os.path.join(path, "app", "app-icon.ico")
-        if not os.path.exists(icon_path):
-            icon_path = os.path.join(os.getcwd(), "app", "app-icon.ico")
-            
+        icon_path = project_icon_path(path)
         if os.path.exists(icon_path):
             icon_lbl.setPixmap(QPixmap(icon_path).scaled(60, 60, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation))
         else:
@@ -826,7 +849,6 @@ class MoonFixWizard(QDialog):
         platform_sel = inputs.get("platform").text().strip() or "Knosthalij"
         version_base = self.clean_version_str(version_raw)
 
-        from pathlib import Path
         from lib.makeselfEngine.template_engine import normalize_platform, repair_project_from_templates
 
         repair_project_from_templates(
