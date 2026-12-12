@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-12 (ciclo 230).
-Último commit procesado: `1e4510e` (HEAD de `main` al iniciar el ciclo 230).
+Última revisión: 2026-12-12 (ciclo 231).
+Último commit procesado: `4a9b3cb` (HEAD de `main` al iniciar el ciclo 231).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
 irreversibles fuera de `main` que necesitan la respuesta del propietario. Los
@@ -57,6 +57,21 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 231 (2026-12-12).** Sin preguntas nuevas pendientes ni
+  autoaprobaciones. Se corrige **R-3a7d9c52**, hallado en una auditoría interna
+  de la persistencia local (sin reporte externo): el guardado atómico de
+  R-5c8d1e74 sustituía el destino por un temporal de `mkstemp` con modo
+  `0600`, así que guardar un script ejecutable desde el editor le quitaba el
+  permiso de ejecución y cualquier archivo existente cambiaba de permisos.
+  Ahora el temporal conserva el modo del destino y los archivos nuevos aceptan
+  un `mode` explícito (`0o666` en el editor, `0o600` por defecto para secretos
+  y configuración). Se añaden seis casos en
+  `tests/test_editor_atomic_save.py`. No cambia el motor, el formato `.iflapp`,
+  la API `pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+  compilación. Q-046 (aplicación y reinicio automáticos, código remoto) y Q-047
+  (motores y formatos) siguen pendientes de la decisión del propietario y no se
+  autoaprueban.
 
 - **Ciclo 229 (2026-12-12).** Sin preguntas nuevas pendientes ni
   autoaprobaciones. Se corrige **R-9d3f5a18**, hallado en una auditoría interna

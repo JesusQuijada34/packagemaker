@@ -13,10 +13,10 @@ from __future__ import annotations
 import errno
 import json
 import os
+import secrets
 import shutil
 import stat
 import sys
-import tempfile
 import time
 from pathlib import Path
 from typing import Any, Optional, Union
@@ -235,10 +235,48 @@ def replace_file(
     return dst
 
 
+def _create_temp_file(
+    destination: Path, default_mode: Optional[int] = None
+) -> tuple[int, Path]:
+    """Crea un temporal junto al destino con los permisos que tendrá el destino.
+
+    ``tempfile.mkstemp`` crea el archivo con ``0600``. Al sustituir el destino,
+    guardar desde el editor le quitaba el permiso de ejecución a un script y
+    cualquier archivo existente cambiaba de permisos. Se abre con ``O_EXCL`` y
+    el modo del destino anterior, o ``default_mode`` (``0o600``) si es nuevo,
+    para que el reemplazo no altere los permisos.
+    """
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        mode = stat.S_IMODE(destination.stat().st_mode)
+        existing = True
+    except OSError:
+        mode = 0o600 if default_mode is None else default_mode
+        existing = False
+    for _ in range(100):
+        temp_path = destination.parent / (
+            f"{destination.name}.{secrets.token_hex(8)}.tmp"
+        )
+        try:
+            fd = os.open(temp_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, mode)
+        except FileExistsError:
+            continue
+        if existing:
+            # ``os.open`` filtra el modo con el umask; el archivo existente ya
+            # tiene el suyo y el reemplazo debe conservarlo tal cual.
+            try:
+                os.chmod(temp_path, mode)
+            except OSError:
+                pass
+        return fd, temp_path
+    raise FileExistsError(f"no se pudo crear un temporal para {destination}")
+
+
 def write_bytes_atomic(
     destination: PathLike,
     data: bytes,
     *,
+    mode: Optional[int] = None,
     attempts: int = 8,
     delay: float = 0.15,
 ) -> Path:
@@ -248,17 +286,15 @@ def write_bytes_atomic(
     energía, un cierre forzado o un fallo del sistema deja el archivo
     incompleto y el siguiente arranque pierde la configuración o la sesión. El
     temporal se crea en la misma carpeta (el reemplazo atómico no cruza
-    sistemas de archivos) y se sustituye con ``replace_file``.
+    sistemas de archivos) y se sustituye con ``replace_file``. El destino
+    conserva sus permisos; *mode* sólo se aplica a un archivo nuevo (por
+    defecto ``0o600``).
 
     Lanza ``OSError`` si no se pudo escribir; el destino anterior queda intacto
     y no se deja ningún temporal.
     """
     dst = Path(destination)
-    dst.parent.mkdir(parents=True, exist_ok=True)
-    fd, temp_name = tempfile.mkstemp(
-        dir=str(dst.parent), prefix=f"{dst.name}.", suffix=".tmp"
-    )
-    temp_path = Path(temp_name)
+    fd, temp_path = _create_temp_file(dst, mode)
     try:
         with os.fdopen(fd, "wb") as handle:
             handle.write(data)
@@ -281,6 +317,7 @@ def write_text_atomic(
     text: str,
     *,
     encoding: str = "utf-8",
+    mode: Optional[int] = None,
     attempts: int = 8,
     delay: float = 0.15,
 ) -> Path:
@@ -290,14 +327,11 @@ def write_text_atomic(
     traducción de fin de línea del sistema que hacía ``open(..., 'w')``. Se usa
     al guardar archivos del usuario (por ejemplo el editor de código): un fallo
     a mitad de escritura dejaba el archivo truncado y se perdía el contenido
-    anterior.
+    anterior. El destino conserva sus permisos; *mode* sólo se aplica a un
+    archivo nuevo (por defecto ``0o600``).
     """
     dst = Path(destination)
-    dst.parent.mkdir(parents=True, exist_ok=True)
-    fd, temp_name = tempfile.mkstemp(
-        dir=str(dst.parent), prefix=f"{dst.name}.", suffix=".tmp"
-    )
-    temp_path = Path(temp_name)
+    fd, temp_path = _create_temp_file(dst, mode)
     try:
         with os.fdopen(fd, "w", encoding=encoding) as handle:
             handle.write(text)
@@ -321,6 +355,7 @@ def write_json_atomic(
     *,
     indent: Optional[int] = 2,
     ensure_ascii: bool = False,
+    mode: Optional[int] = None,
     attempts: int = 8,
     delay: float = 0.15,
 ) -> Path:
@@ -332,7 +367,11 @@ def write_json_atomic(
     """
     text = json.dumps(payload, indent=indent, ensure_ascii=ensure_ascii)
     return write_bytes_atomic(
-        destination, text.encode("utf-8"), attempts=attempts, delay=delay
+        destination,
+        text.encode("utf-8"),
+        mode=mode,
+        attempts=attempts,
+        delay=delay,
     )
 
 

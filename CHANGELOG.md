@@ -1,3 +1,37 @@
+## 2026-12-12 — El guardado atómico conserva los permisos de los archivos (R-3a7d9c52, ciclo 231)
+
+Corrección **R-3a7d9c52** (auditoría interna de la persistencia local, sin
+reporte externo). No cambia el motor, el formato `.iflapp`, la API
+`pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+compilación.
+
+- **Síntoma.** Guardar un script ejecutable desde el editor le quitaba el
+  permiso de ejecución (`0755` → `0600`) y lo dejaba sólo legible por su dueño.
+  Cualquier archivo existente que pasara por `write_*_atomic` cambiaba de
+  permisos, y todo archivo nuevo quedaba en `0600`.
+- **Causa.** `write_bytes_atomic()` y `write_text_atomic()` creaban el temporal
+  con `tempfile.mkstemp`, que fuerza `0600`, y lo sustituían por el destino con
+  `os.replace`: el reemplazo hereda el modo del temporal y se pierden los
+  permisos del archivo anterior. Lo introdujo la corrección de escritura
+  atómica R-5c8d1e74. Reproducido: un `run.sh` en `0755` quedaba en `0600` tras
+  `write_text_atomic`.
+- **Solución.** `_create_temp_file()` abre el temporal con `O_EXCL` y el modo
+  del destino existente (con `chmod` explícito para que el umask no lo filtre)
+  o `0o600` si es nuevo; `write_*_atomic` aceptan `mode` para los archivos
+  nuevos. El editor pasa `mode=0o666` para que un archivo nuevo respete el
+  umask, como hacía `open(..., 'w')`. La caché de sesión y las configuraciones
+  conservan el `0600` seguro.
+- **Pruebas.** `tests/test_editor_atomic_save.py` gana
+  `TestAtomicWritePermissions` (5 casos) y un caso de editor: conserva `0755`
+  en texto, `0640` en bytes y `0600` en JSON, respeta el umask con
+  `mode=0o666`, deja `0600` por defecto y crea el archivo nuevo del editor con
+  `0644`. Los casos de conservación fallan con el código anterior.
+- **Cierre.** Publicado en `main`. Sin observación: es determinista y está
+  cubierto por pruebas. Sin release: siguen abiertos #86, #87, #88, #131,
+  #134 y el acceso denegado de #133; Q-046 y Q-047 esperan la decisión del
+  propietario.
+
+
 ## 2026-12-12 — El editor guarda los archivos de código de forma atómica (R-5c8d1e74, ciclo 230)
 
 Corrección **R-5c8d1e74** (auditoría interna de la persistencia local, sin

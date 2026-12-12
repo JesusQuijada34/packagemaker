@@ -11,6 +11,8 @@ un temporal en la misma carpeta y lo sustituye de forma atómica.
 
 from __future__ import annotations
 
+import os
+import stat
 import sys
 from pathlib import Path
 
@@ -92,6 +94,65 @@ class TestWriteTextAtomic:
         assert _leftovers(tmp_path, "script.py") == []
 
 
+class TestAtomicWritePermissions:
+    """El reemplazo atómico no debe cambiar los permisos del archivo.
+
+    ``mkstemp`` crea el temporal con ``0600``, así que al sustituir el destino
+    un script perdía el permiso de ejecución y los archivos nuevos quedaban
+    sólo legibles por su dueño.
+    """
+
+    @pytest.mark.skipif(os.name == "nt", reason="POSIX file modes")
+    def test_text_save_preserves_the_executable_bit(self, tmp_path):
+        target = tmp_path / "run.sh"
+        target.write_text("#!/bin/sh\n", encoding="utf-8")
+        os.chmod(target, 0o755)
+
+        file_ops.write_text_atomic(target, "#!/bin/sh\necho hola\n")
+
+        assert stat.S_IMODE(target.stat().st_mode) == 0o755
+        assert target.read_text(encoding="utf-8") == "#!/bin/sh\necho hola\n"
+
+    @pytest.mark.skipif(os.name == "nt", reason="POSIX file modes")
+    def test_bytes_save_preserves_a_restricted_mode(self, tmp_path):
+        target = tmp_path / "token.bin"
+        target.write_bytes(b"old")
+        os.chmod(target, 0o640)
+
+        file_ops.write_bytes_atomic(target, b"new")
+
+        assert stat.S_IMODE(target.stat().st_mode) == 0o640
+
+    @pytest.mark.skipif(os.name == "nt", reason="POSIX file modes")
+    def test_json_save_preserves_the_mode(self, tmp_path):
+        target = tmp_path / "state.json"
+        target.write_text("{}", encoding="utf-8")
+        os.chmod(target, 0o600)
+
+        file_ops.write_json_atomic(target, {"a": 1})
+
+        assert stat.S_IMODE(target.stat().st_mode) == 0o600
+
+    @pytest.mark.skipif(os.name == "nt", reason="POSIX file modes")
+    def test_new_file_respects_the_umask_when_asked(self, tmp_path):
+        target = tmp_path / "nuevo.py"
+        previous = os.umask(0o022)
+        try:
+            file_ops.write_text_atomic(target, "print(1)\n", mode=0o666)
+        finally:
+            os.umask(previous)
+
+        assert stat.S_IMODE(target.stat().st_mode) == 0o644
+
+    @pytest.mark.skipif(os.name == "nt", reason="POSIX file modes")
+    def test_new_file_defaults_to_owner_only(self, tmp_path):
+        target = tmp_path / "secreto.json"
+
+        file_ops.write_json_atomic(target, {"token": "x"})
+
+        assert stat.S_IMODE(target.stat().st_mode) == 0o600
+
+
 class TestEditorSave:
     def test_saves_the_editor_text(self, tmp_path):
         target = tmp_path / "app.py"
@@ -103,6 +164,17 @@ class TestEditorSave:
         assert _leftovers(tmp_path, "app.py") == []
         assert editor.status_bar.messages
         assert editor.console_panel.lines
+
+    @pytest.mark.skipif(os.name == "nt", reason="POSIX file modes")
+    def test_new_editor_file_respects_the_umask(self, tmp_path):
+        target = tmp_path / "nuevo.py"
+        previous = os.umask(0o022)
+        try:
+            _editor("print('nuevo')\n")._write_file(str(target))
+        finally:
+            os.umask(previous)
+
+        assert stat.S_IMODE(target.stat().st_mode) == 0o644
 
     def test_failed_save_keeps_the_previous_content(self, tmp_path, monkeypatch):
         target = tmp_path / "app.py"

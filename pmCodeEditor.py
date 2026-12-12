@@ -2533,7 +2533,7 @@ class EditorWindow(QMainWindow):
     
     def _write_file(self, path):
         try:
-            write_text_atomic(path, self.editor.toPlainText())
+            write_text_atomic(path, self.editor.toPlainText(), mode=0o666)
             self.status_bar.showMessage(
                 tr("editor.status_saved").format(name=os.path.basename(path)), 3000
             )
