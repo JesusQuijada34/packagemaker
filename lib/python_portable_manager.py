@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable, Dict, List, Optional
 
-from lib.file_ops import remove_tree
+from lib.file_ops import remove_tree, write_json_atomic
 from lib.safe_zip import safe_extract_zip
 
 # requests con fallback a urllib
@@ -182,10 +182,8 @@ class PythonPortableManager(QObject):
                 "size_mb": install.size_mb,
             }
         try:
-            self.config_file.parent.mkdir(parents=True, exist_ok=True)
-            with open(self.config_file, "w", encoding="utf-8") as f:
-                json.dump(config, f, indent=2)
-        except OSError as error:
+            write_json_atomic(self.config_file, config)
+        except (OSError, TypeError, ValueError) as error:
             print(f"[WARN] No se pudo guardar {self.config_file}: {error}")
             return False
         return True

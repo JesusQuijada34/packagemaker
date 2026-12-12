@@ -8,6 +8,8 @@ import json
 from pathlib import Path
 from typing import Optional, Dict, Any
 
+from lib.file_ops import write_json_atomic
+
 
 class ProjectConfig:
     """Gestiona la configuración de proyectos en formato JSON."""
@@ -50,10 +52,16 @@ class ProjectConfig:
             return {}
     
     def save_config(self, config: Dict[str, Any]):
-        """Guarda la configuración en el archivo JSON."""
+        """Guarda la configuración sin truncar el archivo anterior.
+
+        ``open(..., 'w')`` trunca el destino antes de escribir: un corte de
+        energía o un valor que ``json`` no sabe serializar dejaba
+        ``project_config.json`` a medias y la carga siguiente devolvía ``{}``,
+        perdiendo el editor elegido para todos los proyectos. Se escribe en un
+        temporal y se sustituye con ``write_json_atomic``.
+        """
         try:
-            with open(self.config_file, 'w', encoding='utf-8') as f:
-                json.dump(config, f, indent=4, ensure_ascii=False)
+            write_json_atomic(self.config_file, config, indent=4)
         except Exception as e:
             print(f"[ERROR] Error guardando configuración: {e}")
     

@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-11 (ciclo 227).
-Último commit procesado: `3c6a7c7` (HEAD de `main` al iniciar el ciclo 227).
+Última revisión: 2026-12-12 (ciclo 228).
+Último commit procesado: `cc7e1d7` (HEAD de `main` al iniciar el ciclo 228).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
 irreversibles fuera de `main` que necesitan la respuesta del propietario. Los
@@ -57,6 +57,23 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 228 (2026-12-12).** Sin preguntas nuevas pendientes ni
+  autoaprobaciones. Se corrige **R-4c8e2a75**, hallado en una auditoría interna
+  de la persistencia local (sin reporte externo): `ProjectConfig.save_config()`
+  truncaba `config/project_config.json` si el proceso moría a mitad o si un
+  valor no era serializable, y la carga siguiente devolvía `{}`, perdiendo el
+  editor elegido para todos los proyectos; `PythonPortableManager._save_config()`
+  tenía el mismo defecto con su `config.json` y el gestor arrancaba sin
+  instalaciones registradas. Ambos pasan a usar
+  `file_ops.write_json_atomic()` (serialización previa, temporal en la misma
+  carpeta, `fsync` y `replace_file()`). Se añaden cinco casos en
+  `tests/test_atomic_local_state.py` (`TestProjectConfig` y
+  `TestPortableManagerConfig`); tres fallan con el código anterior. No cambia el
+  motor, el formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley
+  de nombres ni el método de compilación. Q-046 (aplicación y reinicio
+  automáticos, código remoto) y Q-047 (motores y formatos) siguen pendientes de
+  la decisión del propietario y no se autoaprueban.
 
 - **Ciclo 226 (2026-12-11).** Sin preguntas nuevas pendientes ni
   autoaprobaciones. Se corrigen dos defectos de persistencia hallados en una

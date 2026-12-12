@@ -2,12 +2,13 @@
 """Los archivos de estado local se sustituyen de forma atómica (R-8e4c1a72).
 
 ``editor_config.json``, ``report_sent.json``, ``patch_state.json``,
-``session.cache`` y ``aide_history.json`` se escribían directo sobre el
-destino, que se trunca antes de escribir. Un corte de energía, un cierre
-forzado o un valor que ``json`` no puede serializar dejaba el archivo
-incompleto: el arranque siguiente perdía los proyectos recientes y el
-intérprete elegido, repetía reportes ya enviados, volvía a anunciar el mismo
-parche o pedía la sesión de GitHub otra vez.
+``session.cache``, ``aide_history.json``, ``project_config.json`` y el
+``config.json`` de los Python portables se escribían directo sobre el destino,
+que se trunca antes de escribir. Un corte de energía, un cierre forzado o un
+valor que ``json`` no puede serializar dejaba el archivo incompleto: el
+arranque siguiente perdía los proyectos recientes, el intérprete elegido, el
+editor de cada proyecto o los Python instalados, repetía reportes ya enviados,
+volvía a anunciar el mismo parche o pedía la sesión de GitHub otra vez.
 
 Todas las escrituras pasan por ``file_ops.write_json_atomic`` /
 ``write_bytes_atomic``: temporal en la misma carpeta, ``fsync`` y reemplazo
@@ -221,3 +222,75 @@ class TestEditorConfig:
 
         assert path.read_text(encoding="utf-8") == before
         assert _leftovers(path.parent, "editor_config.json") == []
+
+
+class TestProjectConfig:
+    def _config(self, tmp_path):
+        from lib.projectConfig import ProjectConfig
+
+        config = ProjectConfig(str(tmp_path))
+        return config, config.config_file
+
+    def test_save_replaces_atomically(self, tmp_path):
+        config, path = self._config(tmp_path)
+
+        config.save_config({"projects": {"/uno": "code"}})
+
+        assert json.loads(path.read_text(encoding="utf-8")) == {
+            "projects": {"/uno": "code"}
+        }
+        assert _leftovers(path.parent, "project_config.json") == []
+
+    def test_unserializable_value_keeps_the_previous_config(self, tmp_path):
+        config, path = self._config(tmp_path)
+        config.save_config({"projects": {"/uno": "code"}})
+        before = path.read_text(encoding="utf-8")
+
+        config.save_config({"projects": {"/dos": "vim"}, "imposible": {1, 2}})
+
+        assert path.read_text(encoding="utf-8") == before
+        assert config.get_project_editor("/uno") == "code"
+        assert _leftovers(path.parent, "project_config.json") == []
+
+    def test_replace_failure_keeps_the_previous_config(self, tmp_path, monkeypatch):
+        config, path = self._config(tmp_path)
+        config.save_config({"projects": {"/uno": "code"}})
+        before = path.read_text(encoding="utf-8")
+
+        _fail_replace(monkeypatch)
+        config.save_config({"projects": {"/dos": "vim"}})
+
+        assert path.read_text(encoding="utf-8") == before
+        assert _leftovers(path.parent, "project_config.json") == []
+
+
+class TestPortableManagerConfig:
+    def _manager(self, tmp_path):
+        pytest.importorskip("PyQt6.QtWidgets")
+        from lib.python_portable_manager import PythonPortableManager
+
+        return PythonPortableManager(base_dir=tmp_path)
+
+    @staticmethod
+    def _temps(directory: Path) -> list:
+        return sorted(p.name for p in directory.iterdir() if p.name.endswith(".tmp"))
+
+    def test_save_replaces_atomically(self, tmp_path):
+        manager = self._manager(tmp_path)
+
+        assert manager._save_config() is True
+
+        payload = json.loads(manager.config_file.read_text(encoding="utf-8"))
+        assert payload["installations"] == {}
+        assert self._temps(tmp_path) == []
+
+    def test_replace_failure_keeps_the_previous_config(self, tmp_path, monkeypatch):
+        manager = self._manager(tmp_path)
+        assert manager._save_config() is True
+        before = manager.config_file.read_text(encoding="utf-8")
+
+        _fail_replace(monkeypatch)
+        assert manager._save_config() is False
+
+        assert manager.config_file.read_text(encoding="utf-8") == before
+        assert self._temps(tmp_path) == []

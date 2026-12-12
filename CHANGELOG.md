@@ -1,3 +1,40 @@
+## 2026-12-12 — La configuración de editores y de Python portables se guarda de forma atómica (R-4c8e2a75, ciclo 228)
+
+Corrección **R-4c8e2a75** (auditoría interna de la persistencia local, sin
+reporte externo). No cambia el motor, el formato `.iflapp`, la API
+`pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+compilación.
+
+- **Síntoma.** Un valor no serializable o un cierre a mitad de escritura
+  dejaba `config/project_config.json` truncado. `ProjectConfig.get_config()`
+  devolvía `{}` y se perdía el editor elegido para **todos** los proyectos;
+  `set_project_editor()` volvía a escribir sólo la última entrada. El
+  `config.json` de los Python portables (`lib/python_portable_manager.py`)
+  tenía el mismo defecto: un archivo truncado hacía que el gestor arrancara sin
+  instalaciones registradas y volviera a ofrecer descargas ya hechas.
+- **Causa.** Ambos consumidores abrían el destino con `open(..., "w")` y
+  serializaban con `json.dump()` directamente sobre él. El truncado ocurre
+  antes de la primera escritura y `json.dump()` escribe a medida que recorre los
+  datos, así que cualquier fallo deja JSON incompleto. Reproducido con
+  `save_config({"projects": {"/p": "code"}, "bad": {1, 2}})`: el archivo
+  conservaba `"bad":` a medias y la carga siguiente devolvía `{}`.
+- **Solución.** `ProjectConfig.save_config()` y
+  `PythonPortableManager._save_config()` pasan por
+  `file_ops.write_json_atomic()`: serializa antes de tocar el disco y sustituye
+  el destino con un temporal de la misma carpeta, `fsync` y
+  `replace_file()`. Si la serialización o el reemplazo fallan, el archivo
+  anterior queda intacto y no se deja ningún temporal. Se mantiene el contrato
+  existente: `save_config()` no lanza y `_save_config()` devuelve `False`.
+- **Pruebas.** `tests/test_atomic_local_state.py` gana `TestProjectConfig` (3
+  casos) y `TestPortableManagerConfig` (2 casos): escritura atómica sin
+  temporales, valor no serializable que conserva el archivo anterior y fallo de
+  reemplazo que conserva el archivo anterior. Tres de los cinco fallan con el
+  código anterior. Suite completa y `pyflakes` limpios.
+- **Cierre.** Publicado en `main`. Sin observación: es determinista y está
+  cubierto por las pruebas. Sin release: siguen abiertos #86, #87, #88, #131,
+  #134 y el acceso denegado de #133, y Q-046/Q-047 esperan la decisión del
+  propietario.
+
 ## 2026-12-11 — Los archivos de estado local se sustituyen de forma atómica (R-8e4c1a72, ciclo 227)
 
 Corrección **R-8e4c1a72** (auditoría interna de la persistencia local, sin
