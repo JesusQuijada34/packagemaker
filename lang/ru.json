@@ -1286,7 +1286,8 @@
     "web_update_error": "Не удалось обновить с портала: {error}",
     "release_available": "Доступен новый выпуск ({version}): {name}",
     "release_up_to_date": "Актуально: новых выпусков нет",
-    "view_release": "Открыть выпуск"
+    "view_release": "Открыть выпуск",
+    "restart_after_build": "Обновление применено. Перезапустите PackageMaker после завершения сборки, чтобы использовать новую версию."
   },
   "issue": {
     "description": "Описание",

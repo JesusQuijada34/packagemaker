@@ -1286,7 +1286,8 @@
     "web_update_error": "Could not update from the web: {error}",
     "release_available": "A new release is available ({version}): {name}",
     "release_up_to_date": "Up to date: no new releases",
-    "view_release": "View release"
+    "view_release": "View release",
+    "restart_after_build": "Update applied. Restart PackageMaker when the build finishes to use the new version."
   },
   "issue": {
     "description": "Description",

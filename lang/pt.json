@@ -1286,7 +1286,8 @@
     "web_update_error": "Não foi possível atualizar pelo portal: {error}",
     "release_available": "Há uma nova release ({version}): {name}",
     "release_up_to_date": "Atualizado: sem novas releases",
-    "view_release": "Ver release"
+    "view_release": "Ver release",
+    "restart_after_build": "Atualização aplicada. Reinicie o PackageMaker quando a compilação terminar para usar a nova versão."
   },
   "issue": {
     "description": "Descrição",

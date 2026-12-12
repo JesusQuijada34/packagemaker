@@ -264,8 +264,38 @@ def test_restart_after_update_spawns_the_supervisor(window, monkeypatch):
         pm, "QApplication", type("FakeApp", (), {"instance": staticmethod(lambda: None)})
     )
 
-    assert window._restart_after_update() is True
+    assert window._restart_after_update() == "started"
     assert calls["wait_pid"] == os.getpid()
+
+
+def test_restart_after_update_does_not_interrupt_a_running_build(window, monkeypatch):
+    """Un reinicio durante el empaquetado tiraría el build en curso."""
+    from lib import update_supervisor
+
+    calls = []
+    monkeypatch.setattr(update_supervisor, "restart_enabled", lambda: True)
+    monkeypatch.setattr(
+        update_supervisor, "spawn_restart", lambda **kwargs: calls.append(kwargs)
+    )
+    fake_thread = type("FakeThread", (), {"isRunning": lambda self: True})()
+    monkeypatch.setattr(window, "build_thread", fake_thread, raising=False)
+
+    assert window._restart_after_update() == "build"
+    assert calls == []
+
+
+def test_restart_after_update_reports_when_it_cannot_restart(window, monkeypatch):
+    """Sin reinicio automático, el aviso ya pide reiniciar a mano."""
+    from lib import update_supervisor
+
+    calls = []
+    monkeypatch.setattr(update_supervisor, "restart_enabled", lambda: False)
+    monkeypatch.setattr(
+        update_supervisor, "spawn_restart", lambda **kwargs: calls.append(kwargs)
+    )
+
+    assert window._restart_after_update() == "manual"
+    assert calls == []
 
 
 def test_finished_self_update_restarts_only_when_the_commit_changed(window, monkeypatch):
@@ -273,7 +303,7 @@ def test_finished_self_update_restarts_only_when_the_commit_changed(window, monk
 
     calls = []
     monkeypatch.setattr(
-        window, "_restart_after_update", lambda: calls.append(True) or True
+        window, "_restart_after_update", lambda: calls.append(True) or "started"
     )
 
     window._on_self_update_finished(
@@ -286,6 +316,25 @@ def test_finished_self_update_restarts_only_when_the_commit_changed(window, monk
         self_update.Result(True, previous="b" * 40, current="b" * 40)
     )
     assert calls == []
+
+
+def test_finished_self_update_asks_to_restart_after_the_build(window, monkeypatch):
+    """El aviso no puede decir que la app se reinició si el build lo impidió."""
+    from lib import self_update
+
+    monkeypatch.setattr(window, "_restart_after_update", lambda: "build")
+
+    window._on_self_update_finished(
+        self_update.Result(True, previous="a" * 40, current="b" * 40)
+    )
+
+    from lib.i18n import tr
+
+    expected = tr("updates.restart_after_build")
+    message = window.status_bar.currentMessage()
+    assert expected != "updates.restart_after_build"
+    assert message == expected
+    assert "bbbbbbb" not in message
 
 
 def test_patch_available_notifies_with_generic_notifications_off(

@@ -1286,7 +1286,8 @@
     "web_update_error": "포털에서 업데이트하지 못했습니다: {error}",
     "release_available": "새 릴리스가 있습니다 ({version}): {name}",
     "release_up_to_date": "최신 상태: 새 릴리스 없음",
-    "view_release": "릴리스 보기"
+    "view_release": "릴리스 보기",
+    "restart_after_build": "업데이트가 적용되었습니다. 새 버전을 사용하려면 컴파일이 끝난 후 PackageMaker를 다시 시작하세요."
   },
   "issue": {
     "description": "설명",

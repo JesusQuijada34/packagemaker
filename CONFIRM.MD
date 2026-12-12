@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-12 (ciclo 238).
-Último commit procesado: `4381683` (HEAD de `main` al iniciar el ciclo 238; sin
+Última revisión: 2026-12-12 (ciclo 239).
+Último commit procesado: `1f6d7a0` (HEAD de `main` al iniciar el ciclo 239; sin
 respuestas nuevas, Q-046 y Q-047 siguen pendientes).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
@@ -30,6 +30,10 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   interrumpir una compilación o perder trabajo sin guardar. Requiere decidir
   si la descarga y el reinicio son silenciosos o con aviso, y cómo se comporta
   en modo de red «uso medido».
+- **Mitigación parcial publicada:** R-9f2b7c41 (ciclo 239) evita que el
+  reinicio posterior a un parche interrumpa una compilación y pide reiniciar al
+  terminar. No decide esta pregunta: la aplicación automática de commits sigue
+  exigiendo aprobación.
 - **Respuesta:** `[ ] SÍ`  `[ ] NO`  `[ ] AUTO (owner-proxy)`
 - **Justificación de la autoaprobación:** no aplica: toca ejecución de código
   remoto y reinicio del proceso, así que no cumple las restricciones duras de
@@ -58,6 +62,15 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 239 (2026-12-12).** Sin respuestas nuevas en `CONFIRM.MD`; Q-046 y
+  Q-047 siguen pendientes y no se autoaprueban (código remoto y cambio de
+  formato/API). Se publica **R-9f2b7c41**: el reinicio posterior a un parche
+  espera a que termine el build y el aviso pide reiniciar cuando corresponde;
+  no aplica commits sin confirmación ni cambia el motor. Verificado además en
+  `main` que la tarjeta de notificación ya coloca icono y título en la misma
+  línea (issue #136) y que el build headless deja el árbol intacto y un paquete
+  sin `dist/`, `.pyc` ni `_pmboot.py` (issue #133).
 
 - **Ciclo 238 (2026-12-12).** Sin preguntas nuevas pendientes ni
   autoaprobaciones. Se corrige **R-8c4e2a17**, hallado en una auditoría interna

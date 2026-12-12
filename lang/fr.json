@@ -1286,7 +1286,8 @@
     "web_update_error": "Mise à jour depuis le portail impossible : {error}",
     "release_available": "Une nouvelle version est disponible ({version}) : {name}",
     "release_up_to_date": "À jour : aucune nouvelle version",
-    "view_release": "Voir la version"
+    "view_release": "Voir la version",
+    "restart_after_build": "Mise à jour appliquée. Redémarrez PackageMaker à la fin de la compilation pour utiliser la nouvelle version."
   },
   "issue": {
     "description": "Description du problème",

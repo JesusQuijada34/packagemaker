@@ -1286,7 +1286,8 @@
     "web_update_error": "تعذّر التحديث من البوابة: {error}",
     "release_available": "يتوفر إصدار جديد ({version}): {name}",
     "release_up_to_date": "محدَّث: لا توجد إصدارات جديدة",
-    "view_release": "عرض الإصدار"
+    "view_release": "عرض الإصدار",
+    "restart_after_build": "تم تطبيق التحديث. أعد تشغيل PackageMaker بعد انتهاء الترجمة لاستخدام الإصدار الجديد."
   },
   "issue": {
     "description": "الوصف",

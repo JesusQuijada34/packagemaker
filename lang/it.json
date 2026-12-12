@@ -1286,7 +1286,8 @@
     "web_update_error": "Aggiornamento dal portale impossibile: {error}",
     "release_available": "È disponibile una nuova release ({version}): {name}",
     "release_up_to_date": "Aggiornato: nessuna nuova release",
-    "view_release": "Vedi release"
+    "view_release": "Vedi release",
+    "restart_after_build": "Aggiornamento applicato. Riavvia PackageMaker al termine della compilazione per usare la nuova versione."
   },
   "issue": {
     "description": "Descrizione",

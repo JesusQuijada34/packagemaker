@@ -1656,7 +1656,11 @@ class PackageTodoGUI(QMainWindow):
             text = tr("updates.self_update_done").format(sha=result.short_current)
             mode = "success"
             if getattr(result, "changed", False):
-                self._restart_after_update()
+                # Un reinicio durante un empaquetado tiraba el build: el aviso
+                # pide reiniciar cuando la compilación termine.
+                if self._restart_after_update() == "build":
+                    text = tr("updates.restart_after_build")
+                    mode = "warning"
         else:
             text = tr("updates.self_update_error").format(error=result.detail or "")
             mode = "warning"
@@ -1664,19 +1668,32 @@ class PackageTodoGUI(QMainWindow):
         self._notify_user(mode, tr("updates.title"), text, force=True)
         self._refresh_self_update_button()
 
-    def _restart_after_update(self) -> bool:
-        """Arranca el supervisor que relanza la app cuando este proceso termine."""
+    def _build_in_progress(self) -> bool:
+        """¿Hay un empaquetado en marcha? Reiniciar ahora lo interrumpiría."""
+        thread = getattr(self, "build_thread", None)
+        return bool(thread is not None and thread.isRunning())
+
+    def _restart_after_update(self) -> str:
+        """Relanza la app tras aplicar un parche, nunca durante una compilación.
+
+        Devuelve ``"started"`` si el supervisor quedó lanzado, ``"build"`` si
+        había un empaquetado en curso (se reinicia cuando termine) y
+        ``"manual"`` cuando el reinicio automático está desactivado o el
+        supervisor no pudo arrancar; en esos casos el aviso pide reiniciar.
+        """
         from lib import update_supervisor
 
+        if self._build_in_progress():
+            return "build"
         if not update_supervisor.restart_enabled():
-            return False
+            return "manual"
         process = update_supervisor.spawn_restart(wait_pid=os.getpid())
         if process is None:
-            return False
+            return "manual"
         app = QApplication.instance()
         if app is not None:
             QTimer.singleShot(update_supervisor.RESTART_GRACE_MS, app.quit)
-        return True
+        return "started"
 
     def _on_aide_settings_changed(self) -> None:
         """La tarjeta Configuración → AIDE y la página AIDE comparten ajustes."""

@@ -1286,7 +1286,8 @@
     "web_update_error": "Bijwerken via portaal mislukt: {error}",
     "release_available": "Er is een nieuwe release ({version}): {name}",
     "release_up_to_date": "Bijgewerkt: geen nieuwe releases",
-    "view_release": "Release bekijken"
+    "view_release": "Release bekijken",
+    "restart_after_build": "Update toegepast. Herstart PackageMaker zodra de compilatie klaar is om de nieuwe versie te gebruiken."
   },
   "issue": {
     "description": "Beschrijving",

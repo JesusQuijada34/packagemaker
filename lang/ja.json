@@ -1286,7 +1286,8 @@
     "web_update_error": "ポータルからの更新に失敗しました: {error}",
     "release_available": "新しいリリースがあります（{version}）: {name}",
     "release_up_to_date": "最新です: 新しいリリースはありません",
-    "view_release": "リリースを見る"
+    "view_release": "リリースを見る",
+    "restart_after_build": "更新を適用しました。新しいバージョンを使うには、コンパイルの完了後に PackageMaker を再起動してください。"
   },
   "issue": {
     "description": "説明",

@@ -1,12 +1,22 @@
 # Bugs en observación
 
-Última revisión: 2026-12-12 (ciclo 232).
+Última revisión: 2026-12-12 (ciclo 239).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+- **R-9f2b7c41** (auditoría interna, 2026-12-12, alta). Aplicar un parche
+  mientras se empaquetaba lanzaba el supervisor de reinicio y cerraba la
+  aplicación en 400 ms, tirando el build en curso. `_restart_after_update()` no
+  miraba el estado del `BuildThread` y `_on_self_update_finished()` ignoraba su
+  resultado. Ahora el reinicio se aplaza mientras compila y el aviso pide
+  reiniciar al terminar; si el reinicio automático está desactivado o el
+  supervisor no arranca, el texto ya pide reiniciar a mano. Corregido y probado
+  en `main`; en observación hasta el 2026-12-15 para confirmar en Windows que
+  una actualización durante un build no cierra la ventana.
 
 - **R-4e8b1d27** (auditoría interna, 2026-12-11, media). Un aviso de progreso
   encolado que la tarea terminaba justo después de liberarse un hueco aparecía

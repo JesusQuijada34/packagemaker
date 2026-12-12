@@ -1,3 +1,36 @@
+## 2026-12-12 — El reinicio tras una actualización ya no interrumpe una compilación (R-9f2b7c41, ciclo 239)
+
+Corrección **R-9f2b7c41** (auditoría interna, sin reporte externo). No cambia el
+motor, el formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de
+nombres ni el método de compilación. Tampoco implementa Q-046: la aplicación
+automática de commits sigue pendiente de la decisión del propietario.
+
+- **Síntoma.** Si un parche terminaba de aplicarse mientras la aplicación
+  empaquetaba un proyecto, el supervisor de reinicio cerraba la ventana en
+  400 ms y el build se perdía. Además, cuando el reinicio automático estaba
+  desactivado (`PM_UPDATE_RESTART=0`) o el supervisor no podía arrancar, el
+  aviso decía que la actualización estaba lista sin pedir reiniciar.
+- **Causa.** `_restart_after_update()` no consultaba el estado del `BuildThread`
+  y devolvía sólo un booleano; `_on_self_update_finished()` ignoraba ese
+  resultado y siempre mostraba el texto de éxito.
+- **Solución.** `_build_in_progress()` consulta `build_thread.isRunning()` y
+  `_restart_after_update()` devuelve `started`, `build` o `manual`. Con un build
+  en curso no se lanza el supervisor y el aviso usa
+  `updates.restart_after_build` («reinicia cuando termine la compilación»); si
+  el reinicio automático está apagado o el supervisor falla, se conserva el
+  texto que ya pide reiniciar a mano. La clave nueva viaja en los catorce
+  catálogos (`tools/translations_updates.py` + `lang/es.json`/`lang/en.json`,
+  regenerados con `python -m tools.generate_lang_files`).
+- **Pruebas.** `tests/test_patch_watch_ui.py`: el reinicio no interrumpe un
+  build en curso, el caso sin reinicio automático se informa como manual y el
+  aviso final usa el texto de «reinicia al terminar» en vez del SHA. Suite
+  completa: 2429 pasan, 1 omitida, 73 subtests; `pyflakes` y `py_compile`
+  limpios.
+- **Cierre.** Publicado en `main`. En observación hasta el 2026-12-15 para
+  confirmar en Windows que una actualización durante un build no cierra la
+  ventana. Sin release: siguen abiertos #86, #87, #88, #131, #134 y el acceso
+  denegado de #133; Q-046 y Q-047 esperan la decisión del propietario.
+
 ## 2026-12-12 — El icono del proyecto en MoonFix ya no depende del directorio actual (R-8c4e2a17, ciclo 238)
 
 Corrección **R-8c4e2a17** (auditoría interna del asistente MoonFix, sin reporte

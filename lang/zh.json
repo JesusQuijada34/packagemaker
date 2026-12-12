@@ -1286,7 +1286,8 @@
     "web_update_error": "无法从门户更新：{error}",
     "release_available": "有新的发行版（{version}）：{name}",
     "release_up_to_date": "已是最新：没有新的发行版",
-    "view_release": "查看发行版"
+    "view_release": "查看发行版",
+    "restart_after_build": "更新已应用。编译完成后请重启 PackageMaker 以使用新版本。"
   },
   "issue": {
     "description": "描述",

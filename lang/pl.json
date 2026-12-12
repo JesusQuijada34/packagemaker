@@ -1286,7 +1286,8 @@
     "web_update_error": "Nie udało się zaktualizować z portalu: {error}",
     "release_available": "Dostępne jest nowe wydanie ({version}): {name}",
     "release_up_to_date": "Aktualne: brak nowych wydań",
-    "view_release": "Zobacz wydanie"
+    "view_release": "Zobacz wydanie",
+    "restart_after_build": "Zaktualizowano. Uruchom ponownie PackageMaker po zakończeniu kompilacji, aby użyć nowej wersji."
   },
   "issue": {
     "description": "Opis",
