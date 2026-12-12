@@ -269,6 +269,27 @@ def _find_python() -> str:
     return sys.executable
 
 
+def _packagemaker_entry() -> Path:
+    """Ruta real de ``packagemaker.py``, sin depender del directorio actual."""
+    if getattr(sys, "frozen", False):
+        return Path(sys.executable).resolve()
+    entry = Path(__file__).resolve().parent.parent / "packagemaker.py"
+    if _safe_exists(entry):
+        return entry
+    argv_entry = Path(sys.argv[0]).resolve() if sys.argv and sys.argv[0] else None
+    if argv_entry is not None and _safe_exists(argv_entry):
+        return argv_entry
+    return entry
+
+
+def _cli_prefix(python_exe: Optional[str] = None) -> List[str]:
+    """Prefijo para relanzar el CLI: intérprete + entrada o binario congelado."""
+    entry = _packagemaker_entry()
+    if getattr(sys, "frozen", False):
+        return [str(entry)]
+    return [python_exe or _find_python(), str(entry)]
+
+
 # ─── Live log runner ──────────────────────────────────────────────────────────
 
 #: Etiquetas que marcan el tipo de una línea del log. Se comparan tal cual,
@@ -401,10 +422,8 @@ def _screen_create() -> None:
         return
 
     # Construir el comando CLI headless
-    py = _find_python()
-    entry = Path(os.getcwd()) / "packagemaker.py"
-    cmd = [
-        py, str(entry), "create",
+    cmd = _cli_prefix() + [
+        "create",
         "--name", nombre,
         "--shortname", slug,
         "--author", autor,
@@ -628,9 +647,7 @@ def _project_actions(proj: Path) -> None:
 
 def _build_project_command(proj: Path, python_exe: Optional[str] = None) -> List[str]:
     """Construye el comando de compilación para un proyecto concreto."""
-    py = python_exe or _find_python()
-    entry = Path(os.getcwd()) / "packagemaker.py"
-    return [py, str(entry), "--buildthis", str(proj)]
+    return _cli_prefix(python_exe) + ["--buildthis", str(proj)]
 
 
 def _build_project_direct(proj: Path) -> None:
@@ -648,9 +665,6 @@ def _build_project_direct(proj: Path) -> None:
 
 
 def _moonfix_project_direct(proj: Path) -> None:
-    py = _find_python()
-    entry = Path(os.getcwd()) / "packagemaker.py"
-
     # El CLI de MoonFix selecciona el proyecto desde BASE_DIR usando sus
     # metadatos; no acepta una ruta posicional ni las antiguas opciones de
     # verificación. Construir los argumentos desde details.xml evita reparar
@@ -673,8 +687,8 @@ def _moonfix_project_direct(proj: Path) -> None:
     except Exception as exc:
         _warn(tr("tui.details_read_failed").format(error=exc))
 
-    cmd = [
-        py, str(entry), "--headless", "moonfix",
+    cmd = _cli_prefix() + [
+        "--headless", "moonfix",
         "--name", metadata["name"],
         "--shortname", metadata["app"],
         "--publisher", metadata["publisher"],

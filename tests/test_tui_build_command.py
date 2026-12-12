@@ -1,4 +1,3 @@
-import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -13,7 +12,10 @@ class TuiBuildCommandTests(unittest.TestCase):
         command = tui._build_project_command(project_path, python_exe="python")
 
         self.assertEqual(command[0], "python")
-        self.assertEqual(command[1], str(Path(os.getcwd()) / "packagemaker.py"))
+        self.assertEqual(
+            Path(command[1]),
+            Path(__file__).resolve().parent.parent / "packagemaker.py",
+        )
         self.assertEqual(command[2:], ["--buildthis", str(project_path)])
 
     @patch("lib.tui._run_live")

@@ -1,3 +1,33 @@
+## 2026-12-12 — El TUI ya no depende del directorio actual para relanzar el CLI (R-4f2a8c73, ciclo 237)
+
+Corrección **R-4f2a8c73** (auditoría interna del TUI, sin reporte externo).
+No cambia el motor, el formato `.iflapp`, la API
+`pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+compilación.
+
+- **Síntoma.** Al abrir el TUI desde otra carpeta (`python
+  /ruta/packagemaker.py --tui` con el CWD en Descargas, por ejemplo), crear un
+  proyecto, compilar uno del gestor o repararlo con MoonFix fallaba: el proceso
+  relanzado era `<carpeta-actual>/packagemaker.py`, que no existe.
+- **Causa.** `_screen_create`, `_build_project_command` y
+  `_moonfix_project_direct` construían la entrada como
+  `Path(os.getcwd()) / "packagemaker.py"`. Es el mismo defecto de familia que
+  R-9c4e7b21 (versión), R-5d7c3a82 (`settings.json` legado) y R-2f6a9c41
+  (icono): una ruta resuelta desde el CWD en vez de desde la instalación.
+- **Solución.** `_packagemaker_entry()` devuelve el `packagemaker.py` real
+  (carpeta del módulo, con `sys.argv[0]` como respaldo) y `_cli_prefix()` arma
+  el comando con el intérprete o, en un bundle congelado, con el propio
+  binario. Las tres rutas comparten el mismo prefijo.
+- **Pruebas.** `tests/test_tui_entry_path.py` (6 casos): entrada real con el
+  CWD en otra carpeta, prefijo del CLI, comandos de compilar, crear y MoonFix, y
+  el modo congelado. Con el código anterior la entrada apuntaba al CWD y los
+  comandos usaban una ruta inexistente. Suite completa: 2422 pasan, 1 omitida,
+  73 subtests; `pyflakes` y `py_compile` limpios.
+- **Cierre.** Publicado en `main`. Sin observación: es determinista y está
+  cubierto por pruebas. Sin release: siguen abiertos #86, #87, #88, #131,
+  #134 y el acceso denegado de #133; Q-046 y Q-047 esperan la decisión del
+  propietario.
+
 ## 2026-12-12 — El icono de la aplicación ya no depende del directorio de trabajo (R-2f6a9c41, ciclo 236)
 
 Corrección **R-2f6a9c41** (auditoría interna del arranque, sin reporte externo).

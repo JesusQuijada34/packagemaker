@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-12 (ciclo 236).
-Último commit procesado: `567cf9a` (HEAD de `main` al iniciar el ciclo 236; sin
+Última revisión: 2026-12-12 (ciclo 237).
+Último commit procesado: `3f14447` (HEAD de `main` al iniciar el ciclo 237; sin
 respuestas nuevas, Q-046 y Q-047 siguen pendientes).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
@@ -58,6 +58,22 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 237 (2026-12-12).** Sin preguntas nuevas pendientes ni
+  autoaprobaciones. Se corrige **R-4f2a8c73**, hallado en una auditoría interna
+  del TUI (sin reporte externo): `_screen_create`, `_build_project_command` y
+  `_moonfix_project_direct` relanzaban el CLI con
+  `Path(os.getcwd()) / "packagemaker.py"`, así que abrir el TUI desde otra
+  carpeta (`python /ruta/packagemaker.py --tui`) hacía fallar crear, compilar y
+  MoonFix con una ruta inexistente. Ahora `_packagemaker_entry()` resuelve el
+  script real desde la carpeta del módulo (con `sys.argv[0]` como respaldo) y
+  `_cli_prefix()` arma el comando con el intérprete o con el binario congelado.
+  Se añaden `tests/test_tui_entry_path.py` (6 casos); la entrada y los comandos
+  de compilar, crear y MoonFix fallan con el código anterior. No cambia el
+  motor, el formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley
+  de nombres ni el método de compilación. Q-046 (aplicación y reinicio
+  automáticos, código remoto) y Q-047 (motores y formatos) siguen pendientes de
+  la decisión del propietario y no se autoaprueban.
 
 - **Ciclo 234 (2026-12-12).** Sin preguntas nuevas pendientes ni
   autoaprobaciones. Se corrige **R-5d7c3a82**, hallado en una auditoría interna
