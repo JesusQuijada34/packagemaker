@@ -1,3 +1,41 @@
+## 2026-12-12 — El `settings.json` antiguo ya no pisa las preferencias en cada arranque (R-5d7c3a82, ciclo 234)
+
+Corrección **R-5d7c3a82** (auditoría interna del arranque, sin reporte externo).
+No cambia el motor, el formato `.iflapp`, la API
+`pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+compilación.
+
+- **Síntoma.** Quien conservaba el `config/settings.json` de una versión
+  anterior veía volver el idioma, las carpetas de proyectos, el modo de
+  pantalla y los colores a los valores de ese archivo en cada arranque: cambiar
+  el idioma en la interfaz no se mantenía al reiniciar. Además, la ruta se
+  resolvía desde `os.getcwd()`, así que lanzar PackageMaker desde otra carpeta
+  no encontraba su archivo legado y podía leer el `config/settings.json` de un
+  proyecto abierto.
+- **Causa.** `load_merged_app_config()` llamaba a `migrate_from_legacy_config()`
+  siempre que el archivo existía, sin recordar que ya se había importado (el
+  docstring prometía «una sola vez»), y `packagemaker.CONFIG_FILE` se construía
+  con `os.getcwd()`. La migración escribe `language`, `base_dir`,
+  `fluthin_apps`, `display_mode`, `interface_color`, `auto_color`, `touch_mode`,
+  `dpi_scale` y `device_simulation`, así que el archivo legado ganaba a
+  `data/pm.data` en cada inicio.
+- **Solución.** `load_merged_app_config()` sólo migra si
+  `legacy_config_migrated` no está en `pm.data`; un archivo ilegible no se marca
+  y se reintenta tras repararlo. `legacy_settings_path()` resuelve la ruta
+  junto a la instalación (`_app_root()`) y `packagemaker.CONFIG_FILE` la usa,
+  en vez del directorio de trabajo.
+- **Pruebas.** `tests/test_legacy_config_migration.py` (6 casos): un cambio del
+  usuario posterior a la migración sobrevive al siguiente arranque, un archivo
+  ausente no bloquea una migración futura, uno roto se reintenta al repararlo,
+  un documento que no es objeto no se marca, la ruta ignora el directorio de
+  trabajo y el módulo principal resuelve `CONFIG_FILE` junto a la instalación
+  (subproceso con otro `cwd`). El primer caso y el de la ruta fallan con el
+  código anterior.
+- **Cierre.** Publicado en `main`. Sin observación: es determinista y está
+  cubierto por pruebas. Sin release: siguen abiertos #86, #87, #88, #131,
+  #134 y el acceso denegado de #133; Q-046 y Q-047 esperan la decisión del
+  propietario.
+
 ## 2026-12-12 — La página Crear ya no sobrescribe un proyecto existente (R-8f1c4d72, ciclo 233)
 
 Corrección **R-8f1c4d72** (auditoría interna del flujo de creación, sin reporte

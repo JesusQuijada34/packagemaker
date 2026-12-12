@@ -375,7 +375,7 @@ from lib.moonFixWizard import MoonFixWizard
 from lib.github_login_landing import GitHubLoginLanding
 from lib.i18n import i18n, tr, system_default_language
 from lib.linux_icon_handler import ensure_linux_icon_support
-from lib.pm_data import get_pm_data, load_merged_app_config
+from lib.pm_data import get_pm_data, legacy_settings_path, load_merged_app_config
 from lib.fluent_theme import (
     apply_global_stylesheet,
     apply_ui_font_to_widgets,
@@ -553,8 +553,11 @@ DEFAULT_FOLDERS = "app,assets,config,docs,source,lib"
 # Deslizamiento de entrada del arranque (issue #38). La ventana se coloca un
 # poco por debajo del centro y sube hasta su posición final.
 STARTUP_SLIDE_MS = 800
-CONFIG_DIR = os.path.join(os.getcwd(), "config")
-CONFIG_FILE = os.path.join(CONFIG_DIR, "settings.json")
+# El ``settings.json`` legado vive junto a la instalación, no en el directorio
+# de trabajo: lanzar la app desde otra carpeta (o desde un proyecto) no debe
+# leer ni migrar el archivo de esa carpeta.
+CONFIG_FILE = str(legacy_settings_path())
+CONFIG_DIR = os.path.dirname(CONFIG_FILE)
 DEFAULT_CONFIG = {
     "BASE_DIR": BASE_DIR,
     "Fluthin_APPS": Fluthin_APPS,

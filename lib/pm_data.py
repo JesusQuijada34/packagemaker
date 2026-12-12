@@ -11,6 +11,7 @@ import math
 import os
 import sys
 import tempfile
+import time
 import uuid
 from copy import deepcopy
 from pathlib import Path
@@ -33,6 +34,11 @@ COMPILED_LOCKED_USER_KEYS = frozenset({
 RESTART_REQUIRED_KEYS = frozenset({
     "dpi_scale",
 })
+
+# Marca de que el ``config/settings.json`` antiguo ya se importó. Sin ella la
+# migración se repetía en cada arranque y devolvía el idioma, las carpetas y la
+# apariencia a los valores del archivo legado, pisando lo elegido después.
+LEGACY_MIGRATION_KEY = "legacy_config_migrated"
 
 DEFAULT_USER: Dict[str, Any] = {
     "language": "es",
@@ -96,6 +102,16 @@ def _data_dir() -> Path:
 
 def pm_data_path() -> Path:
     return _data_dir() / "pm.data"
+
+
+def legacy_settings_path() -> Path:
+    """Ruta del ``config/settings.json`` antiguo, junto a la instalación.
+
+    Resolverla desde ``os.getcwd()`` hacía que un PackageMaker lanzado desde
+    otra carpeta no encontrara su archivo legado (y que leyera el
+    ``config/settings.json`` de un proyecto abierto).
+    """
+    return _app_root() / "config" / "settings.json"
 
 
 def coerce_int(value: Any, default: int) -> int:
@@ -402,15 +418,23 @@ def load_merged_app_config(
             if default:
                 store.set_user(key, default)
 
-    legacy_path = legacy_config_path or (_app_root() / "config" / "settings.json")
-    if path_is_file(legacy_path):
+    legacy_path = (
+        Path(legacy_config_path)
+        if legacy_config_path is not None
+        else legacy_settings_path()
+    )
+    if not store._data.get(LEGACY_MIGRATION_KEY) and path_is_file(legacy_path):
+        legacy = None
         try:
             with open(legacy_path, "r", encoding="utf-8") as f:
                 legacy = json.load(f)
-            store.migrate_from_legacy_config(legacy)
-            store.save()
         except (json.JSONDecodeError, UnicodeDecodeError, OSError):
-            pass
+            legacy = None
+        if isinstance(legacy, dict):
+            store.migrate_from_legacy_config(legacy)
+            # Sólo un archivo legible se marca como migrado: si estaba roto, el
+            # siguiente arranque lo vuelve a intentar tras repararlo.
+            store._data[LEGACY_MIGRATION_KEY] = time.time()
 
     store.save()
     return store.to_legacy_app_config()

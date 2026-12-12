@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-12 (ciclo 233).
-Último commit procesado: `97eac47` (HEAD de `main` al iniciar el ciclo 233; sin
+Última revisión: 2026-12-12 (ciclo 234).
+Último commit procesado: `6d4dbe9` (HEAD de `main` al iniciar el ciclo 234; sin
 respuestas nuevas, Q-046 y Q-047 siguen pendientes).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
@@ -58,6 +58,23 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 234 (2026-12-12).** Sin preguntas nuevas pendientes ni
+  autoaprobaciones. Se corrige **R-5d7c3a82**, hallado en una auditoría interna
+  del arranque (sin reporte externo): `load_merged_app_config()` volvía a
+  importar el `config/settings.json` antiguo en cada inicio, así que el idioma,
+  las carpetas, el modo de pantalla y los colores volvían a los valores del
+  archivo legado y pisaban lo elegido después; además la ruta se resolvía desde
+  `os.getcwd()`, de modo que arrancar desde otra carpeta leía el archivo
+  equivocado. Ahora la migración se marca en `pm.data`
+  (`legacy_config_migrated`), un archivo ilegible se reintenta tras repararlo y
+  `legacy_settings_path()` resuelve la ruta junto a la instalación. Se añaden
+  `tests/test_legacy_config_migration.py` (6 casos); el de la preferencia
+  posterior y el de la ruta fallan con el código anterior. No cambia el motor,
+  el formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de
+  nombres ni el método de compilación. Q-046 (aplicación y reinicio
+  automáticos, código remoto) y Q-047 (motores y formatos) siguen pendientes de
+  la decisión del propietario y no se autoaprueban.
 
 - **Ciclo 232 (2026-12-12).** Sin preguntas nuevas pendientes ni
   autoaprobaciones. Se corrigen dos defectos hallados en auditorías internas
