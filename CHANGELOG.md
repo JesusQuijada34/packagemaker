@@ -1,3 +1,41 @@
+## 2026-12-12 — El icono de la aplicación ya no depende del directorio de trabajo (R-2f6a9c41, ciclo 236)
+
+Corrección **R-2f6a9c41** (auditoría interna del arranque, sin reporte externo).
+No cambia el motor, el formato `.iflapp`, la API
+`pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+compilación.
+
+- **Síntoma.** Al abrir PackageMaker desde otra carpeta (`python
+  /ruta/packagemaker.py` con el CWD en Descargas, por ejemplo), la ventana y la
+  titlebar se quedaban sin icono y el icono que el build copia al proyecto
+  nuevo tampoco aparecía. Arrancando desde la carpeta de la aplicación todo se
+  veía bien.
+- **Causa.** `platform_detect._icon_path()` devolvía una ruta **relativa**
+  (`app/app-icon.png`), y `packagemaker.IPM_ICON_PATH` se comprobaba con
+  `os.path.exists()` desde el CWD. Si el CWD no era la instalación, el archivo
+  «no existía»: `ensure_linux_icon_support()` no encontraba nada y los usos de
+  `IPM_ICON_PATH` (icono de ventana, titlebar y `shutil.copy` del build) caían
+  al respaldo vacío. Es el mismo defecto de familia que R-9c4e7b21 (versión) y
+  R-5d7c3a82 (`settings.json` legado).
+- **Solución.** `_icon_path()` busca `app/app-icon.png` (con `.ico` como
+  respaldo) en las raíces de la instalación —bundle congelado, carpeta del
+  ejecutable, carpeta del módulo y, al final, el CWD— reutilizando
+  `app_version.details_xml_roots()`, y devuelve siempre una ruta absoluta. El
+  respaldo sin archivo también es absoluto, junto a la instalación. En el
+  arranque, `ensure_linux_icon_support()` recibe la carpeta de
+  `packagemaker.py` en vez de `os.getcwd()`.
+- **Pruebas.** `tests/test_app_icon_path.py` (7 casos): ruta absoluta e
+  independiente del CWD con la instalación real, preferencia PNG en Linux e ICO
+  en Windows, respaldo a ICO, búsqueda en varias raíces y respaldo absoluto sin
+  archivo; además un subproceso que importa `packagemaker` con el CWD en otra
+  carpeta y comprueba que `IPM_ICON_PATH` es absoluto y existe. El primer caso
+  y el subproceso fallan con el código anterior. Suite completa: 2416 pasan,
+  1 omitida, 73 subtests; `pyflakes` y `py_compile` limpios.
+- **Cierre.** Publicado en `main`. Sin observación: es determinista y está
+  cubierto por pruebas. Sin release: siguen abiertos #86, #87, #88, #131,
+  #134 y el acceso denegado de #133; Q-046 y Q-047 esperan la decisión del
+  propietario.
+
 ## 2026-12-12 — El detector de dependencias del editor ya no confunde ejemplos con imports (R-4b8d6e21, ciclo 235)
 
 Corrección **R-4b8d6e21** (auditoría interna del editor, sin reporte externo).

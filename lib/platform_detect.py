@@ -24,7 +24,7 @@ import os
 import sys
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Dict, Optional, Tuple
+from typing import Dict, Iterable, Optional, Tuple
 
 CANONICAL_PLATFORMS: Tuple[str, ...] = ("Danenone", "Knosthalij", "AlphaCube")
 
@@ -171,12 +171,46 @@ def compile_output_directory(os_name: Optional[str] = None) -> str:
     return str(Path(os.path.expanduser("~")) / "Documents" / "Packagemaker Projects" / "Compiled")
 
 
-def _icon_path(os_name: str) -> str:
+def _installation_roots() -> Tuple[Path, ...]:
+    """Raíces donde viven los recursos de la aplicación, nunca el CWD primero."""
+    try:
+        from lib.app_version import details_xml_roots
+
+        return tuple(Path(root) for root in details_xml_roots())
+    except Exception:
+        return (Path(__file__).resolve().parent.parent,)
+
+
+def _icon_path(os_name: str, roots: Optional[Iterable[Path]] = None) -> str:
+    """Ruta del icono de la aplicación resuelta contra la instalación.
+
+    Devolvía una ruta relativa (``app/app-icon.png``), así que dependía del
+    directorio de trabajo: al arrancar PackageMaker desde otra carpeta el
+    icono «no existía» y la ventana, la titlebar y el icono que el build copia
+    al paquete se quedaban sin él (R-2f6a9c41). Se busca en las raíces de la
+    instalación y se devuelve una ruta absoluta; el CWD es el último respaldo.
+    """
     if os_name.startswith("win"):
-        return os.path.join("app", "app-icon.ico")
-    ico = os.path.join("app", "app-icon.ico")
-    png = os.path.join("app", "app-icon.png")
-    return png if os.path.exists(png) else ico
+        candidates = ("app/app-icon.ico", "app/app-icon.png")
+        fallback = "app/app-icon.ico"
+    else:
+        candidates = ("app/app-icon.png", "app/app-icon.ico")
+        fallback = "app/app-icon.ico"
+
+    if roots is None:
+        search_roots = list(_installation_roots())
+    else:
+        search_roots = [Path(root) for root in roots]
+    for root in search_roots:
+        for relative in candidates:
+            candidate = root / relative
+            try:
+                if candidate.is_file():
+                    return str(candidate)
+            except OSError:
+                continue
+    base = search_roots[0] if search_roots else Path(__file__).resolve().parent.parent
+    return str(base / fallback)
 
 
 def detect_platform_info() -> PlatformInfo:

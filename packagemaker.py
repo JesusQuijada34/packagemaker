@@ -895,7 +895,10 @@ class PackageTodoGUI(QMainWindow):
             # Intenta convertir ICO a PNG en Linux si el PNG no existe
             if sys.platform.startswith("linux"):
                 try:
-                    icon_path = ensure_linux_icon_support(os.getcwd())
+                    # La raíz de la instalación, no el CWD: lanzar la app desde
+                    # otra carpeta no debe buscar el icono allí (R-2f6a9c41).
+                    app_root = os.path.dirname(os.path.abspath(__file__))
+                    icon_path = ensure_linux_icon_support(app_root)
                     if icon_path and os.path.exists(icon_path):
                         self.setWindowIcon(QtGui.QIcon(icon_path))
                 except Exception as e:
