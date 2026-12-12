@@ -1,3 +1,36 @@
+## 2026-12-12 — El detector de dependencias del editor ya no confunde ejemplos con imports (R-4b8d6e21, ciclo 235)
+
+Corrección **R-4b8d6e21** (auditoría interna del editor, sin reporte externo).
+No cambia el motor, el formato `.iflapp`, la API
+`pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+compilación.
+
+- **Síntoma.** Abrir un guion con un `import pandas` dentro de un docstring o de
+  un comentario hacía que el editor lo añadiera a `requirements.txt` y lanzara
+  `pip install pandas`, aunque el código no lo usara. Al revés, un
+  `import os, requests` sólo registraba `os`: `requests` no se añadía ni se
+  instalaba, y el guion fallaba al ejecutarse.
+- **Causa.** `detect_imports_from_source()` recorría el texto con dos
+  expresiones regulares por línea. No distinguía código de cadenas ni
+  comentarios, y la primera captura de `^\s*import\s+([\w.]+)` se quedaba con el
+  primer nombre de una lista separada por comas.
+- **Solución.** El fuente se analiza con `ast`: `ast.Import` aporta todos los
+  alias (incluidos los separados por comas) y `ast.ImportFrom` sólo cuenta con
+  `level == 0`, así que los imports relativos (`from . import x`) no se tratan
+  como paquetes de PyPI. Si el archivo aún no compila (el editor guarda código a
+  medio escribir), se conserva el escaneo por líneas, ahora con todos los
+  nombres de la lista.
+- **Pruebas.** `tests/test_dependency_import_parsing.py` (7 casos): imports en
+  docstring y comentario ignorados, listas con comas completas, imports
+  relativos descartados, imports dentro de funciones y `try`, respaldo ante un
+  fuente incompleto, filtros de stdlib/PyQt6/módulo local y módulos con puntos.
+  Los dos primeros fallan con el código anterior. Suite completa: 2409 pasan,
+  1 omitida, 73 subtests; `pyflakes` y `py_compile` limpios.
+- **Cierre.** Publicado en `main`. Sin observación: el resultado es determinista
+  y está cubierto por pruebas. Sin release: siguen abiertos #86, #87, #88, #131,
+  #134 y el acceso denegado de #133; Q-046 y Q-047 esperan la decisión del
+  propietario.
+
 ## 2026-12-12 — El `settings.json` antiguo ya no pisa las preferencias en cada arranque (R-5d7c3a82, ciclo 234)
 
 Corrección **R-5d7c3a82** (auditoría interna del arranque, sin reporte externo).

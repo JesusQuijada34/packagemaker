@@ -3,6 +3,7 @@ Gestor de dependencias automático para pmCodeEditor.
 Detecta imports, genera requirements.txt, instala librerías faltantes.
 """
 
+import ast
 import re
 import subprocess
 import sys
@@ -117,24 +118,59 @@ def detect_imports_from_source(
     exclude_pyqt: bool = True,
     exclude_local: bool = True,
 ) -> Set[str]:
-    found: Set[str] = set()
-    project_dirs = collect_project_search_dirs(script_path) if exclude_local else []
+    """Módulos de terceros que importa *content*.
 
-    patterns = [
-        r"^\s*import\s+([\w.]+)",
-        r"^\s*from\s+([\w.]+)\s+import",
-    ]
-    for pattern in patterns:
-        for match in re.finditer(pattern, content, re.MULTILINE):
-            module = match.group(1).split(".")[0]
-            if not module or module in _STDLIB_MODULES:
-                continue
-            if exclude_pyqt and is_ide_bundled_module(module, exclude_pyqt=True):
-                continue
-            if exclude_local and is_local_module(module, project_dirs):
-                continue
-            found.add(module)
+    El análisis sintáctico con ``ast`` evita dos fallos del escaneo por líneas:
+    ``import os, requests`` sólo veía ``os`` (la dependencia real no se
+    instalaba) y un ``import pandas`` dentro de un docstring o de un comentario
+    contaba como import real (el editor lo escribía en ``requirements.txt`` e
+    intentaba instalarlo). Un fuente que aún no compila cae al escaneo por
+    líneas para no perder lo que sí se puede leer.
+    """
+    project_dirs = collect_project_search_dirs(script_path) if exclude_local else []
+    found: Set[str] = set()
+    for module in _import_modules(content):
+        if not module or module in _STDLIB_MODULES:
+            continue
+        if exclude_pyqt and is_ide_bundled_module(module, exclude_pyqt=True):
+            continue
+        if exclude_local and is_local_module(module, project_dirs):
+            continue
+        found.add(module)
     return found
+
+
+def _import_modules(content: str) -> Set[str]:
+    """Módulos de nivel superior importados; usa ``ast`` y cae a líneas."""
+    try:
+        tree = ast.parse(str(content or ""))
+    except (SyntaxError, ValueError):
+        return _import_modules_by_line(content)
+    modules: Set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            modules.update(alias.name.split(".")[0] for alias in node.names)
+        elif isinstance(node, ast.ImportFrom) and node.module and node.level == 0:
+            modules.add(node.module.split(".")[0])
+    return modules
+
+
+_IMPORT_LINE = re.compile(r"^\s*import\s+(.+)$", re.MULTILINE)
+_FROM_LINE = re.compile(r"^\s*from\s+([\w.]+)\s+import\b", re.MULTILINE)
+_MODULE_TOKEN = re.compile(r"[A-Za-z_][\w.]*")
+
+
+def _import_modules_by_line(content: str) -> Set[str]:
+    """Respaldo para fuentes incompletas: módulos de las líneas ``import``."""
+    modules: Set[str] = set()
+    for match in _IMPORT_LINE.finditer(str(content or "")):
+        for token in match.group(1).split(","):
+            name = _MODULE_TOKEN.match(token.strip())
+            if name:
+                modules.add(name.group(0).split(".")[0])
+    for match in _FROM_LINE.finditer(str(content or "")):
+        modules.add(match.group(1).split(".")[0])
+    return modules
 
 
 def pip_package_name(import_name: str) -> str:
