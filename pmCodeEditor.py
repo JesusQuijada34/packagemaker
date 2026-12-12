@@ -91,7 +91,7 @@ from PyQt6.QtCore import (
     QProcess,
 )
 
-from lib.file_ops import write_json_atomic
+from lib.file_ops import write_json_atomic, write_text_atomic
 from lib.fluent_theme import checkbox_stylesheet, preferred_mono_font
 from lib.i18n import tr
 from lib.python_portable_manager import get_python_manager
@@ -2533,8 +2533,7 @@ class EditorWindow(QMainWindow):
     
     def _write_file(self, path):
         try:
-            with open(path, 'w', encoding='utf-8') as f:
-                f.write(self.editor.toPlainText())
+            write_text_atomic(path, self.editor.toPlainText())
             self.status_bar.showMessage(
                 tr("editor.status_saved").format(name=os.path.basename(path)), 3000
             )

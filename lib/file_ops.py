@@ -276,6 +276,45 @@ def write_bytes_atomic(
     return dst
 
 
+def write_text_atomic(
+    destination: PathLike,
+    text: str,
+    *,
+    encoding: str = "utf-8",
+    attempts: int = 8,
+    delay: float = 0.15,
+) -> Path:
+    """Escribe ``text`` sustituyendo el destino sin dejarlo a medias.
+
+    Igual que ``write_bytes_atomic`` pero en modo texto, para conservar la
+    traducción de fin de línea del sistema que hacía ``open(..., 'w')``. Se usa
+    al guardar archivos del usuario (por ejemplo el editor de código): un fallo
+    a mitad de escritura dejaba el archivo truncado y se perdía el contenido
+    anterior.
+    """
+    dst = Path(destination)
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    fd, temp_name = tempfile.mkstemp(
+        dir=str(dst.parent), prefix=f"{dst.name}.", suffix=".tmp"
+    )
+    temp_path = Path(temp_name)
+    try:
+        with os.fdopen(fd, "w", encoding=encoding) as handle:
+            handle.write(text)
+            handle.flush()
+            try:
+                os.fsync(handle.fileno())
+            except OSError:
+                pass
+        replace_file(temp_path, dst, attempts=attempts, delay=delay)
+    finally:
+        try:
+            temp_path.unlink()
+        except OSError:
+            pass
+    return dst
+
+
 def write_json_atomic(
     destination: PathLike,
     payload: Any,
@@ -310,4 +349,5 @@ __all__ = [
     "replace_file",
     "write_bytes_atomic",
     "write_json_atomic",
+    "write_text_atomic",
 ]

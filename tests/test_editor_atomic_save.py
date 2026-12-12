@@ -1,0 +1,134 @@
+# -*- coding: utf-8 -*-
+"""El editor guarda los archivos del usuario de forma atómica (R-5c8d1e74).
+
+``EditorWindow._write_file`` abría el destino con ``open(..., 'w')`` y escribía
+el texto directamente. Ese ``open`` trunca el archivo antes de la primera
+escritura: un fallo a mitad (disco lleno, cierre forzado, destino bloqueado por
+otro proceso) dejaba el archivo del usuario vacío o incompleto y se perdía el
+contenido anterior. Ahora pasa por ``file_ops.write_text_atomic``, que escribe
+un temporal en la misma carpeta y lo sustituye de forma atómica.
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+pmCodeEditor = pytest.importorskip("pmCodeEditor")
+
+from lib import file_ops  # noqa: E402
+
+
+class _Text:
+    def __init__(self, text: str) -> None:
+        self._text = text
+
+    def toPlainText(self) -> str:
+        return self._text
+
+
+class _StatusBar:
+    def __init__(self) -> None:
+        self.messages = []
+
+    def showMessage(self, message: str, timeout: int = 0) -> None:
+        self.messages.append(message)
+
+
+class _Console:
+    def __init__(self) -> None:
+        self.lines = []
+
+    def append_output(self, line: str) -> None:
+        self.lines.append(line)
+
+
+def _editor(text: str):
+    class _Stub:
+        _write_file = pmCodeEditor.EditorWindow._write_file
+
+    stub = _Stub()
+    stub.editor = _Text(text)
+    stub.status_bar = _StatusBar()
+    stub.console_panel = _Console()
+    return stub
+
+
+def _leftovers(directory: Path, expected: str) -> list:
+    return sorted(p.name for p in directory.iterdir() if p.name != expected)
+
+
+def _fail_replace(monkeypatch):
+    def _boom(*_args, **_kwargs):
+        raise OSError("destino bloqueado")
+
+    monkeypatch.setattr(file_ops, "replace_file", _boom)
+
+
+class TestWriteTextAtomic:
+    def test_round_trip_leaves_no_temp(self, tmp_path):
+        target = tmp_path / "script.py"
+
+        file_ops.write_text_atomic(target, "print('hola')\n")
+
+        assert target.read_text(encoding="utf-8") == "print('hola')\n"
+        assert _leftovers(tmp_path, "script.py") == []
+
+    def test_replace_failure_keeps_the_previous_file(self, tmp_path, monkeypatch):
+        target = tmp_path / "script.py"
+        target.write_text("anterior\n", encoding="utf-8")
+        _fail_replace(monkeypatch)
+
+        with pytest.raises(OSError):
+            file_ops.write_text_atomic(target, "nuevo\n")
+
+        assert target.read_text(encoding="utf-8") == "anterior\n"
+        assert _leftovers(tmp_path, "script.py") == []
+
+
+class TestEditorSave:
+    def test_saves_the_editor_text(self, tmp_path):
+        target = tmp_path / "app.py"
+        editor = _editor("print('hola')\n")
+
+        editor._write_file(str(target))
+
+        assert target.read_text(encoding="utf-8") == "print('hola')\n"
+        assert _leftovers(tmp_path, "app.py") == []
+        assert editor.status_bar.messages
+        assert editor.console_panel.lines
+
+    def test_failed_save_keeps_the_previous_content(self, tmp_path, monkeypatch):
+        target = tmp_path / "app.py"
+        target.write_text("print('anterior')\n", encoding="utf-8")
+        errors = []
+        monkeypatch.setattr(
+            pmCodeEditor.QMessageBox,
+            "critical",
+            lambda *args, **kwargs: errors.append(args),
+        )
+        _fail_replace(monkeypatch)
+
+        _editor("print('nuevo')\n")._write_file(str(target))
+
+        assert target.read_text(encoding="utf-8") == "print('anterior')\n"
+        assert _leftovers(tmp_path, "app.py") == []
+        assert errors
+
+    def test_failed_save_of_a_new_file_leaves_nothing(self, tmp_path, monkeypatch):
+        target = tmp_path / "nuevo.py"
+        monkeypatch.setattr(
+            pmCodeEditor.QMessageBox, "critical", lambda *args, **kwargs: None
+        )
+        _fail_replace(monkeypatch)
+
+        _editor("print('nuevo')\n")._write_file(str(target))
+
+        assert not target.exists()
+        assert _leftovers(tmp_path, "nuevo.py") == []

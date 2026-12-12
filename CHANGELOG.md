@@ -1,3 +1,38 @@
+## 2026-12-12 — El editor guarda los archivos de código de forma atómica (R-5c8d1e74, ciclo 230)
+
+Corrección **R-5c8d1e74** (auditoría interna de la persistencia local, sin
+reporte externo). No cambia el motor, el formato `.iflapp`, la API
+`pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+compilación.
+
+- **Síntoma.** Guardar desde el editor de código (`pmCodeEditor`) podía dejar el
+  archivo del usuario vacío o incompleto y perder su contenido anterior. El
+  mismo defecto de escritura no atómica ya corregido en la configuración
+  (`R-4c8e2a75`) y en los ajustes del editor (`R-9d3f5a18`) seguía vivo en el
+  guardado de los archivos que el usuario edita.
+- **Causa.** `EditorWindow._write_file()` abría el destino con
+  `open(path, 'w', encoding='utf-8')` y escribía el texto directamente. Ese
+  `open` trunca el archivo antes de la primera escritura, así que un disco
+  lleno, un cierre forzado o un destino bloqueado por otro proceso dejaba el
+  archivo a medias. Reproducido con el reemplazo bloqueado: con el código
+  anterior el archivo pasaba a contener el texto nuevo (o quedaba creado a
+  medias) aunque la escritura fallara.
+- **Solución.** Nuevo `file_ops.write_text_atomic()`: escribe un temporal en la
+  misma carpeta, hace `fsync` y sustituye el destino con `replace_file()`. Usa
+  modo texto para conservar la traducción de fin de línea del sistema que hacía
+  `open(..., 'w')`. `_write_file()` lo usa; si la escritura o el reemplazo
+  fallan, el archivo anterior queda intacto, no se deja ningún temporal y el
+  editor sigue mostrando el aviso de error.
+- **Pruebas.** `tests/test_editor_atomic_save.py` (5 casos): ida y vuelta del
+  ayudante sin temporales, conservación del archivo anterior ante un fallo de
+  reemplazo, guardado real del texto del editor, conservación del contenido
+  previo cuando falla el guardado y ausencia de archivo parcial al fallar uno
+  nuevo. Los dos casos de fallo fallan con el código anterior.
+- **Cierre.** Publicado en `main`. Sin observación: es determinista y está
+  cubierto por pruebas. Sin release: siguen abiertos #86, #87, #88, #131, #134
+  y el acceso denegado de #133; Q-046 y Q-047 esperan la decisión del
+  propietario.
+
 ## 2026-12-12 — Guardar el intérprete desde el editor no borra los proyectos recientes (R-9d3f5a18, ciclo 229)
 
 Corrección **R-9d3f5a18** (auditoría interna de la persistencia local, sin
