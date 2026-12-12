@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-12 (ciclo 228).
-Último commit procesado: `cc7e1d7` (HEAD de `main` al iniciar el ciclo 228).
+Última revisión: 2026-12-12 (ciclo 229).
+Último commit procesado: `184b427` (HEAD de `main` al iniciar el ciclo 229).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
 irreversibles fuera de `main` que necesitan la respuesta del propietario. Los
@@ -57,6 +57,20 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 229 (2026-12-12).** Sin preguntas nuevas pendientes ni
+  autoaprobaciones. Se corrige **R-9d3f5a18**, hallado en una auditoría interna
+  de la persistencia local (sin reporte externo): guardar el intérprete desde
+  el editor escribía sólo las cuatro claves del diálogo sobre
+  `data/pmCodeEditor/editor_config.json`, el archivo que comparte con el panel,
+  así que `recent_projects` se perdía; la escritura tampoco era atómica.
+  `save_editor_settings()` fusiona los ajustes con el documento existente y usa
+  `file_ops.write_json_atomic()`. Se añaden siete casos en
+  `tests/test_editor_settings_merge.py`. No cambia el motor, el formato
+  `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el
+  método de compilación. Q-046 (aplicación y reinicio automáticos, código
+  remoto) y Q-047 (motores y formatos) siguen pendientes de la decisión del
+  propietario y no se autoaprueban.
 
 - **Ciclo 228 (2026-12-12).** Sin preguntas nuevas pendientes ni
   autoaprobaciones. Se corrige **R-4c8e2a75**, hallado en una auditoría interna

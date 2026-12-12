@@ -19,6 +19,32 @@ from typing import Optional, List, Dict, Any, Tuple
 
 EDITOR_CONFIG_PATH = Path(__file__).resolve().parent / "data" / "pmCodeEditor" / "editor_config.json"
 
+
+def save_editor_settings(path, settings: dict) -> bool:
+    """Guarda los ajustes del editor sin borrar el resto del archivo.
+
+    El panel y el editor comparten ``editor_config.json``: escribir sólo
+    ``settings`` eliminaba ``recent_projects``. La escritura es atómica para
+    que un fallo de serialización o de reemplazo no deje el archivo truncado.
+    """
+    config = {}
+    try:
+        if Path(path).is_file():
+            with open(path, "r", encoding="utf-8") as handle:
+                loaded = json.load(handle)
+            if isinstance(loaded, dict):
+                config = loaded
+    except (json.JSONDecodeError, OSError):
+        config = {}
+    config.update(settings)
+    try:
+        write_json_atomic(path, config)
+    except (OSError, TypeError) as error:
+        print(f"[WARN] No se pudo guardar {path}: {error}")
+        return False
+    return True
+
+
 # --- Logging de la aplicación pmCodeEditor (archivo de trazas)
 import logging
 import traceback
@@ -65,6 +91,7 @@ from PyQt6.QtCore import (
     QProcess,
 )
 
+from lib.file_ops import write_json_atomic
 from lib.fluent_theme import checkbox_stylesheet, preferred_mono_font
 from lib.i18n import tr
 from lib.python_portable_manager import get_python_manager
@@ -2433,14 +2460,7 @@ class EditorWindow(QMainWindow):
             pass
 
     def _save_editor_config(self, settings: dict):
-        try:
-            EDITOR_CONFIG_PATH.parent.mkdir(parents=True, exist_ok=True)
-            with open(EDITOR_CONFIG_PATH, "w", encoding="utf-8") as f:
-                json.dump(settings, f, indent=2)
-        except OSError as error:
-            print(f"[WARN] No se pudo guardar {EDITOR_CONFIG_PATH}: {error}")
-            return False
-        return True
+        return save_editor_settings(EDITOR_CONFIG_PATH, settings)
 
     def show_interpreter_config(self):
         from lib.interpreter_config_dialog import InterpreterConfigDialog

@@ -1,3 +1,35 @@
+## 2026-12-12 — Guardar el intérprete desde el editor no borra los proyectos recientes (R-9d3f5a18, ciclo 229)
+
+Corrección **R-9d3f5a18** (auditoría interna de la persistencia local, sin
+reporte externo). No cambia el motor, el formato `.iflapp`, la API
+`pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de compilación.
+
+- **Síntoma.** Al abrir «Configurar intérprete» en el editor y aceptar, la
+  lista de proyectos recientes del panel desaparecía. El panel y el editor
+  comparten `data/pmCodeEditor/editor_config.json`.
+- **Causa.** `EditorWindow._save_editor_config()` escribía sólo el diccionario
+  del diálogo (`exclude_pyqt`, `exclude_local`, `auto_check`,
+  `default_interpreter`) sobre el archivo completo, así que `recent_projects`
+  se perdía. Además abría el destino con `open(..., "w")` y serializaba con
+  `json.dump()` directamente: el mismo truncado no atómico de R-4c8e2a75.
+  Reproducido con un archivo que tenía dos recientes: tras guardar los ajustes
+  el documento quedaba sólo con las cuatro claves.
+- **Solución.** `save_editor_settings()` lee el documento existente, actualiza
+  sólo las claves del diálogo y lo sustituye con
+  `file_ops.write_json_atomic()`. Un documento corrupto o que no sea objeto se
+  reemplaza; si la escritura falla, el archivo anterior queda intacto y la
+  función devuelve `False` sin lanzar.
+- **Pruebas.** `tests/test_editor_settings_merge.py` (7 casos): conserva
+  `recent_projects` y claves ajenas, crea el archivo, reemplaza un JSON
+  corrupto o no-objeto, conserva el documento anterior ante un fallo de
+  escritura, no deja temporales y comprueba el cableado de
+  `EditorWindow._save_editor_config`. Los casos de fusión y de fallo de
+  escritura fallan con el código anterior.
+- **Cierre.** Publicado en `main`. Sin observación: es determinista y está
+  cubierto por pruebas. Sin release: siguen abiertos #86, #87, #88, #131, #134
+  y el acceso denegado de #133; Q-046 y Q-047 esperan la decisión del
+  propietario.
+
 ## 2026-12-12 — La configuración de editores y de Python portables se guarda de forma atómica (R-4c8e2a75, ciclo 228)
 
 Corrección **R-4c8e2a75** (auditoría interna de la persistencia local, sin
