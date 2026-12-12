@@ -161,6 +161,104 @@ def test_success_dialog_follows_the_language(tmp_path, monkeypatch, english_ui):
     assert "demo.py" in calls[0]["message"]
 
 
+# --------------------------------------------------------------------------- #
+# Página Crear (``on_github_verification_finished``)
+# --------------------------------------------------------------------------- #
+PAGE_FOLDER = "Acme.demoapp.v1.0-26.11-05.00-Knosthalij"
+
+
+@pytest.fixture
+def isolated_store(tmp_path, monkeypatch):
+    from lib import pm_data
+
+    monkeypatch.setattr(pm_data, "_data_dir", lambda: tmp_path)
+    store = pm_data.PMDataStore(path=tmp_path / "pm.data")
+    monkeypatch.setattr(pm_data, "_store", store)
+    return store
+
+
+def _create_from_page(monkeypatch, tmp_path):
+    """Ejecuta el flujo real de la página Crear con una marca temporal fija."""
+    projects = tmp_path / "projects"
+    monkeypatch.setattr(pm, "BASE_DIR", str(projects))
+    monkeypatch.setattr(
+        pm.PackageTodoGUI,
+        "_refresh_author_field",
+        lambda self: self.input_autor.setText("JesusQuijada34"),
+    )
+    monkeypatch.setattr(
+        formatter.ProjectNameFormatter,
+        "get_timestamp",
+        staticmethod(lambda: TIMESTAMP),
+    )
+
+    window = pm.PackageTodoGUI()
+    try:
+        window.input_empresa.setText("Acme")
+        window.input_nombre_logico.setText("demoapp")
+        window.input_nombre_completo.setText("Demo App")
+        window.input_version.setText("1.0")
+        window.input_icon.setText("")
+        window.checkbox_windows.setChecked(True)
+        window.checkbox_linux.setChecked(False)
+        window.on_github_verification_finished(True, "")
+        _app().processEvents()
+    finally:
+        window.close()
+        _app().processEvents()
+    return projects / PAGE_FOLDER
+
+
+def _launch_calls(monkeypatch, answer):
+    calls = []
+
+    def launch(parent, title, message, mode="info", **kwargs):
+        calls.append({"title": title, "message": message, "mode": mode})
+        return answer
+
+    monkeypatch.setattr(pm.LeviathanDialog, "launch", staticmethod(launch))
+    return calls
+
+
+def test_create_page_asks_before_overwriting_an_existing_project(
+    isolated_store, tmp_path, monkeypatch
+):
+    """La página Crear no puede reescribir el guion de un proyecto existente."""
+    project = _create_from_page(monkeypatch, tmp_path)
+    script = project / "demoapp.py"
+    assert script.is_file()
+    script.write_text("# CODIGO DEL USUARIO\n", encoding="utf-8")
+
+    calls = _launch_calls(monkeypatch, 0)
+    _create_from_page(monkeypatch, tmp_path)
+
+    assert script.read_text(encoding="utf-8") == "# CODIGO DEL USUARIO\n"
+    questions = [call for call in calls if call["mode"] == "question"]
+    assert len(questions) == 1
+    assert PAGE_FOLDER in questions[0]["message"]
+
+
+def test_create_page_overwrites_after_confirmation(isolated_store, tmp_path, monkeypatch):
+    project = _create_from_page(monkeypatch, tmp_path)
+    script = project / "demoapp.py"
+    script.write_text("# CODIGO DEL USUARIO\n", encoding="utf-8")
+
+    calls = _launch_calls(monkeypatch, 1)
+    _create_from_page(monkeypatch, tmp_path)
+
+    assert "# CODIGO DEL USUARIO" not in script.read_text(encoding="utf-8")
+    assert [call["mode"] for call in calls].count("question") == 1
+
+
+def test_create_page_does_not_ask_for_a_new_project(isolated_store, tmp_path, monkeypatch):
+    calls = _launch_calls(monkeypatch, 0)
+
+    project = _create_from_page(monkeypatch, tmp_path)
+
+    assert (project / "demoapp.py").is_file()
+    assert [call["mode"] for call in calls].count("question") == 0
+
+
 def _create_mexf(folder, name):
     pm.PackageTodoGUI._ejecutarCreacionMexf(object(), str(folder), name, "", _Dialog())
 

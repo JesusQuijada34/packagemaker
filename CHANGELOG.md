@@ -1,3 +1,37 @@
+## 2026-12-12 — La página Crear ya no sobrescribe un proyecto existente (R-8f1c4d72, ciclo 233)
+
+Corrección **R-8f1c4d72** (auditoría interna del flujo de creación, sin reporte
+externo). No cambia el motor, el formato `.iflapp`, la API
+`pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+compilación.
+
+- **Síntoma.** Crear desde la página Crear un proyecto con el mismo publisher,
+  app, versión y plataforma dentro del mismo minuto reescribía el guion, el
+  `README`, la `LICENSE`, el `updater.py`, el `autorun`, la configuración y
+  `details.xml` del proyecto anterior sin avisar. El código editado por el
+  usuario se perdía y no quedaba copia.
+- **Causa.** `on_github_verification_finished()` calculaba `created_new` sólo
+  para decidir si borraba la carpeta tras un fallo, y llamaba a
+  `create_project_from_templates()` sobre la ruta canónica existente, que
+  escribe las plantillas encima. El asistente, el panel del dashboard y el CLI
+  ya pedían confirmación (o exigían `--force`); la página Crear se quedó sin
+  esa puerta.
+- **Solución.** `_confirm_existing_project_overwrite()` pregunta con
+  `create.existing_project_title`/`create.existing_project_message` (claves ya
+  traducidas en los catorce catálogos) cuando la carpeta existe y aborta el
+  flujo si el usuario no confirma; con una carpeta nueva no pregunta nada. El
+  rechazo deja el estado en la barra de la página y restaura los controles.
+- **Pruebas.** `tests/test_create_project_overwrite_guard.py`: tres casos con el
+  flujo real de la página (`PackageTodoGUI.on_github_verification_finished`),
+  la marca temporal fija y el diálogo interceptado. El guion del usuario
+  sobrevive al rechazo, se reemplaza al confirmar y la creación nueva no
+  pregunta. Los dos primeros fallan con el código anterior. Suite completa:
+  2396 pasan, 1 omitida, 73 subtests; `pyflakes` y `py_compile` limpios.
+- **Cierre.** Publicado en `main`. Sin observación: es determinista y está
+  cubierto por pruebas. Sin release: siguen abiertos #86, #87, #88, #131,
+  #134 y el acceso denegado de #133; Q-046 y Q-047 esperan la decisión del
+  propietario.
+
 ## 2026-12-12 — El editor ya no borra el `requirements.txt` del usuario (R-7a5d2c91, ciclo 232)
 
 Corrección **R-7a5d2c91** (auditoría interna del editor, sin reporte externo).

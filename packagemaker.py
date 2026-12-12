@@ -2947,6 +2947,26 @@ class PackageTodoGUI(QMainWindow):
         self._restore_page_description("create")
         self._set_page_busy(False, "create")
 
+    def _confirm_existing_project_overwrite(self, full_path: str, folder_name: str) -> bool:
+        """Pregunta antes de generar sobre una carpeta de proyecto existente.
+
+        ``create_project_from_templates`` reescribe el guion y los archivos de
+        usuario de la carpeta; el asistente, el panel y el CLI ya pedían
+        confirmación, pero la página Crear la sobrescribía en silencio cuando la
+        marca temporal coincidía con un proyecto anterior.
+        """
+        if not os.path.isdir(full_path):
+            return True
+        return (
+            LeviathanDialog.launch(
+                self,
+                tr("create.existing_project_title"),
+                tr("create.existing_project_message").format(folder=folder_name),
+                mode="question",
+            )
+            == 1
+        )
+
     def create_package_action(self, progress_dialog=None):
         if progress_dialog is not None:
             self._create_progress_dialog = progress_dialog
@@ -3085,6 +3105,12 @@ class PackageTodoGUI(QMainWindow):
                 )
 
             created_new = not os.path.isdir(full_path)
+            if not self._confirm_existing_project_overwrite(full_path, folder_name):
+                self._set_create_status(
+                    tr("create.existing_project_title"), 'packagemaker_155'
+                )
+                self._close_create_progress()
+                return
             os.makedirs(full_path, exist_ok=True)
             try:
                 create_project_from_templates(
