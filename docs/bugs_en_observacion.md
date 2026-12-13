@@ -1,12 +1,18 @@
 # Bugs en observación
 
-Última revisión: 2026-12-13 (ciclo 247).
+Última revisión: 2026-12-13 (ciclo 248).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-9d3b7a52** (auditoría interna, ciclo 248) hace que `_base_dir()` del TUI use
+la carpeta de proyectos configurada en `data/pm.data` en lugar de la carpeta por
+defecto del sistema, que es la que el CLI `create` ya usaba. Se publica en `main`
+con su prueba de regresión y no requiere observación: el resultado es
+determinista.
 
 **R-6f2b9a14** (auditoría interna, ciclo 247) hace que el selector de idioma de
 la configuración del TUI use el idioma actual como valor por defecto, de modo

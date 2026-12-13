@@ -1,3 +1,28 @@
+## 2026-12-13 — La TUI usa la carpeta de proyectos configurada (R-9d3b7a52, ciclo 248)
+
+Corrección **R-9d3b7a52** (auditoría interna, sin reporte externo). No cambia el
+motor, el formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de
+nombres ni el método de compilación.
+
+- **Síntoma.** Tras cambiar la carpeta de proyectos en Configuración, «Crear
+  proyecto» mostraba una ruta inexistente y el gestor, «Construir paquete» y
+  MoonFix no listaban los proyectos del usuario: seguían mirando la carpeta por
+  defecto del sistema.
+- **Causa.** `_base_dir()` resolvía siempre `detect_platform_info().base_dir` e
+  ignoraba `base_dir` de `data/pm.data`, que es la carpeta donde el CLI `create`
+  crea los proyectos y la que guarda la propia pantalla de Configuración.
+- **Solución.** `_base_dir()` lee primero `base_dir` del usuario (si es texto no
+  vacío) y sólo cae a la carpeta por defecto del sistema cuando no hay
+  preferencia, el valor no es texto o el almacén falla.
+- **Pruebas.** `tests/test_tui_base_dir.py` (5 casos): preferencia configurada,
+  respaldo al valor por defecto, almacén roto, preferencia no textual y un
+  `_screen_build` real que encuentra el proyecto en la carpeta configurada. El
+  caso de la preferencia y el de extremo a extremo fallan con el código anterior.
+- **Cierre.** Publicado en `main`. Suite completa: 2462 pasan, 1 omitida, 73
+  subtests; `pyflakes` y `py_compile` limpios. Sin release: siguen abiertos #86,
+  #87, #88, #131, #133, #134 y #136, y Q-046/Q-047 esperan la decisión del
+  propietario.
+
 ## 2026-12-13 — La configuración del TUI conserva el idioma actual (R-6f2b9a14, ciclo 247)
 
 Corrección **R-6f2b9a14** (auditoría interna, sin reporte externo). No cambia el

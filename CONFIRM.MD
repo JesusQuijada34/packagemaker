@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-13 (ciclo 247).
-Último commit procesado: `6d6f2bb` (HEAD de `main` al iniciar el ciclo 247; sin
+Última revisión: 2026-12-13 (ciclo 248).
+Último commit procesado: `4e43325` (HEAD de `main` al iniciar el ciclo 248; sin
 respuestas nuevas, Q-046 y Q-047 siguen pendientes).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
@@ -62,6 +62,14 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 248 (2026-12-13).** Sin preguntas nuevas ni autoaprobaciones. R-9d3b7a52
+  hace que la TUI use la carpeta de proyectos configurada (`base_dir` de
+  `data/pm.data`) en lugar de la carpeta por defecto del sistema, que es la que
+  usa el CLI `create`. Es un bug normal de configuración de la interfaz de
+  consola: no cambia el motor, el formato `.iflapp`, la API
+  `pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+  compilación. Q-046 y Q-047 siguen pendientes.
 
 - **Ciclo 247 (2026-12-13).** Sin preguntas nuevas ni autoaprobaciones. R-6f2b9a14
   hace que el selector de idioma de la configuración del TUI use el idioma

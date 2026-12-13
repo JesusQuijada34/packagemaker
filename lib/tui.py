@@ -230,6 +230,18 @@ def _detect_platform() -> str:
 
 
 def _base_dir() -> Path:
+    # La carpeta elegida en Configuración manda: el CLI ``create`` ya crea el
+    # proyecto en ``base_dir`` de ``data/pm.data``. Resolver sólo la carpeta por
+    # defecto del sistema mostraba una ruta inexistente al crear y el gestor no
+    # listaba los proyectos del usuario.
+    try:
+        from lib.pm_data import get_pm_data
+
+        configured = get_pm_data().get_user("base_dir")
+        if isinstance(configured, str) and configured.strip():
+            return Path(configured).expanduser()
+    except Exception:
+        pass
     try:
         return Path(detect_platform_info().base_dir)
     except Exception:
