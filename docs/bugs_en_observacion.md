@@ -1,12 +1,18 @@
 # Bugs en observación
 
-Última revisión: 2026-12-13 (ciclo 245).
+Última revisión: 2026-12-13 (ciclo 247).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-6f2b9a14** (auditoría interna, ciclo 247) hace que el selector de idioma de
+la configuración del TUI use el idioma actual como valor por defecto, de modo
+que cambiar sólo la carpeta de proyectos no devuelve la interfaz al español. Se
+publica en `main` con su prueba de regresión y no requiere observación: el
+resultado es determinista.
 
 **R-8f1c4a72** (auditoría interna, ciclo 245) evita que la ventana del
 actualizador ejecute la comprobación remota al construirse: `update()` sombreaba

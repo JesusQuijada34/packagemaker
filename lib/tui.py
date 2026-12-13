@@ -924,7 +924,14 @@ def _screen_config() -> None:
     except Exception:
         lang_options = [("es", "Español"), ("en", "English")]
     lang_names = [name for _code, name in lang_options]
-    lang_idx = _prompt_choice(tr("tui.language"), lang_names, default=0)
+    # Sin este índice, aceptar los valores por defecto para cambiar sólo la
+    # carpeta devolvía el idioma al primero de la lista (español).
+    current_lang = str(lang).strip().lower()[:2]
+    try:
+        current_lang_idx = [code for code, _name in lang_options].index(current_lang)
+    except ValueError:
+        current_lang_idx = 0
+    lang_idx = _prompt_choice(tr("tui.language"), lang_names, default=current_lang_idx)
     new_lang = lang_options[lang_idx][0] if 0 <= lang_idx < len(lang_options) else "es"
 
     if not _prompt_bool(tr("tui.confirm_save"), True):

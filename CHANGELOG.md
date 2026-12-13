@@ -1,3 +1,26 @@
+## 2026-12-13 — La configuración del TUI conserva el idioma actual (R-6f2b9a14, ciclo 247)
+
+Corrección **R-6f2b9a14** (auditoría interna, sin reporte externo). No cambia el
+motor, el formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de
+nombres ni el método de compilación.
+
+- **Síntoma.** En la TUI, Configuración → Editar mostraba el idioma actual pero
+  ofrecía el español como valor por defecto. Un usuario con la interfaz en
+  inglés (o cualquier otro idioma) que sólo quería cambiar la carpeta de
+  proyectos y aceptaba los valores sugeridos guardaba «es» sin querer.
+- **Causa.** `_screen_config()` llamaba a `_prompt_choice(..., default=0)` para
+  el selector de idioma; el índice 0 es siempre el primer idioma de
+  `get_available_languages()` (español), no el idioma configurado.
+- **Solución.** El índice por defecto se calcula a partir de la preferencia
+  actual, normalizada a dos letras; si el código no está en la lista se cae a
+  la primera opción. Seleccionar otro idioma sigue guardándolo igual.
+- **Pruebas.** `tests/test_tui_config_language.py` (4 casos): aceptar los
+  valores por defecto con «en» conserva «en», elegir «fr» lo guarda, el código
+  «EN» se normaliza y un idioma desconocido cae al primero. Los dos casos del
+  idioma actual fallan con el código anterior.
+- **Cierre.** Publicado en `main`. Sin release: siguen abiertos #86, #87, #88,
+  #131, #133, #134 y #136, y Q-046/Q-047 esperan la decisión del propietario.
+
 ## 2026-12-13 — La TUI compila en la carpeta de salida elegida (R-4a9c2e73, ciclo 246)
 
 Corrección **R-4a9c2e73** (auditoría interna, sin reporte externo). No cambia el
