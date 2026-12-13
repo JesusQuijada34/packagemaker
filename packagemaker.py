@@ -1813,20 +1813,26 @@ class PackageTodoGUI(QMainWindow):
         # Mantener el ancho objetivo estable y no reescalar el sidebar al maximizar.
         # El maximizado de la ventana no debe mutar el ancho base del widget ni
         # volver a aplicar el mismo estado visual iterativamente.
-        if collapsed:
-            self.sidebar.setMinimumWidth(60)
+        start_width = int(self.sidebar.maximumWidth())
+        if not self.isVisible() or start_width == target_width:
+            # Sin ventana visible no hay transición que mostrar (modo compacto
+            # al arrancar): se aplica el ancho final de una vez.
+            self.sidebar.setMinimumWidth(target_width)
+            self.sidebar.setMaximumWidth(target_width)
+            self.sidebar_animation = None
         else:
-            self.sidebar.setMinimumWidth(self.sidebar_target_width)
-        self.sidebar.setMaximumWidth(target_width)
-        self.sidebar_animation = animate_property(
-            self.sidebar,
-            "maximumWidth",
-            self.sidebar.maximumWidth(),
-            target_width,
-            220,
-            QEasingCurve.Type.OutCubic,
-            on_finished=(lambda: self.sidebar.setMinimumWidth(target_width)),
-        )
+            # El mínimo no puede fijarse al ancho final antes de animar: forzaría
+            # el salto inmediato que la animación pretende evitar.
+            self.sidebar.setMinimumWidth(60)
+            self.sidebar_animation = animate_property(
+                self.sidebar,
+                "maximumWidth",
+                start_width,
+                target_width,
+                220,
+                QEasingCurve.Type.OutCubic,
+                on_finished=(lambda: self.sidebar.setMinimumWidth(target_width)),
+            )
         self.sidebar_collapsed = collapsed
         icon_button(self.sidebar_collapse_toggle, "expand" if collapsed else "collapse", 18)
         self.sidebar_collapse_toggle.setToolTip(

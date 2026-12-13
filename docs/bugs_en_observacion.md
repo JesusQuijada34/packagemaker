@@ -1,6 +1,6 @@
 # Bugs en observación
 
-Última revisión: 2026-12-12 (ciclo 239).
+Última revisión: 2026-12-13 (ciclo 240).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
@@ -37,53 +37,6 @@ observación antes de darse por cerrado. Los pendientes activos viven en
   confirmar en un equipo real que un fallo capturado abre su issue con
   `app-report`, `bug` y `auto-report`, sin etiqueta de excepción.
 
-- **R-4c9e1d72** (auditoría interna, 2026-12-10, media). La vista previa del
-  shell cargaba el paquete entero para mirar la firma y dejaba un PNG extra en
-  la caché de miniaturas: `detect_kind()` usaba `Path.read_bytes()[:16]` (400 MB
-  de RSS y 0,32 s con un `.iflapp` de 400 MB) y `_thumbnail_main()` copiaba el
-  archivo derivado al destino sin borrarlo. Ahora sólo se leen 16 bytes y la
-  miniatura se escribe directamente en la ruta que pide el escritorio.
-  Corregido y probado en `main`; en observación hasta el 2026-12-13 para
-  confirmar en un escritorio real que el *hover* de un paquete grande no dispara
-  la memoria y que la caché de miniaturas no acumula copias.
-
-- **R-7c2a4e93** (auditoría interna, 2026-12-10, media). Pulsar el botón de
-  acción de un aviso («Ver logs», «Copiar error», «Abrir») ejecutaba la acción
-  pero dejaba la tarjeta en pantalla hasta apartar el ratón, porque
-  `_handle_action()` cerraba con el camino del cierre automático, que espera a
-  que el puntero salga y reintenta cada 500 ms. Ahora la acción fuerza el
-  cierre, igual que la «x». Corregido y probado en `main`; en observación hasta
-  el 2026-12-13 para confirmar en un equipo real que un aviso de error se cierra
-  al pulsar su acción sin mover el ratón.
-
-- **R-4b8d2f61** (auditoría interna, 2026-12-10, media). Reparar un proyecto
-  con MoonFix sustituía su `<description>` por un texto fijo en español y
-  reescribía `<year>` con el año en curso: `repair_project_from_templates()`
-  regenera `details.xml` y el CLI, la TUI y el asistente le pasaban ese literal.
-  Ahora la reparación conserva la descripción y el año del proyecto y sólo los
-  cambia si el llamador lo pide. Corregido y probado en `main`; en observación
-  hasta el 2026-12-13 para confirmar en un equipo real que reparar un proyecto
-  antiguo mantiene su descripción y que el asistente no la pisa.
-
-- **R-7b2e4c95** (issue #133, `JesusQuijada34`, 2026-12-10, media). El IDE y el
-  CLI compilaban los auxiliares del proyecto como aplicaciones: un proyecto de
-  plantilla dejaba `dist/iflapp_format.pyz` junto al artefacto real, porque
-  `iflapp_ide.find_scripts()` sólo descartaba `updater.py` y `removeme.py`.
-  Ahora las dos rutas comparten `lib/package_scripts.INFRA_SCRIPTS` y los
-  auxiliares sólo viajan como fuente. Corregido y probado en `main`; en
-  observación hasta el 2026-12-13 para confirmar en Windows que compilar desde
-  el IDE deja un único artefacto y que el paquete sigue llevando
-  `iflapp_format.py` dentro.
-
-- **R-8a4f2c61** (auditoría interna, 2026-12-10, media). En un clon con el
-  árbol sucio la vía git no puede aplicarse, así que el aviso de parche sólo
-  deja «Actualizar desde el portal»; tras aplicarlo, la consulta siguiente
-  volvía a anunciar el mismo parche porque `_check_commit()` comparaba sólo
-  `HEAD` y la vía web no mueve `HEAD`. Ahora también mira el marcador
-  `applied_commit`, compara SHAs abreviados y cierra el aviso. Corregido y
-  probado en `main`; en observación hasta el 2026-12-13 para confirmar en un
-  equipo real que el aviso no reaparece después de actualizar desde el portal.
-
 **P-0141** (issue #138) es una mejora de traducción de la ficha del proyecto:
 se publica en `main` con su prueba de regresión y no requiere observación.
 
@@ -92,6 +45,10 @@ la tarjeta de notificaciones: un título más largo que `TEXT_WIDTH` se cortaba 
 media palabra sin puntos suspensivos. Ahora se abrevia con «…» y el tooltip
 conserva el texto completo. Se publica en `main` con su prueba de regresión y
 no requiere observación: el resultado es determinista.
+
+**R-3a7c5e92** (auditoría interna, ciclo 240) restaura la transición de 220 ms
+al plegar y desplegar la barra lateral. Se publica en `main` con su prueba de
+regresión y no requiere observación: el resultado es determinista.
 
 **R-7d4a9e12** (auditoría interna, ciclo 220) corrige el color del log en vivo
 de la TUI: las subcadenas de un carácter (`X`) y las palabras sin distinguir
@@ -107,6 +64,25 @@ congelación de AIDE persiste con el envío fuera del hilo de la GUI) sigue como
 bug parcial en `bugs.md` hasta que llegue la evidencia del equipo del reporte.
 
 ## Observación cumplida
+
+Cerradas el 2026-12-13 (ciclo 240) tras cumplir su periodo sin reaparición en la
+suite ni reportes nuevos. El detalle se conserva en `CHANGELOG.md` y en el
+issue correspondiente.
+
+- **R-4c9e1d72** (auditoría interna). La vista previa del shell lee 16 bytes y
+  la miniatura se escribe en la ruta del escritorio sin copia intermedia. Las
+  pruebas de shell y rutas ilegibles pasan. Sin reaparición.
+- **R-7c2a4e93** (auditoría interna). La acción de un aviso fuerza el cierre con
+  el puntero encima. `TestActionButtons` pasa. Sin reaparición.
+- **R-4b8d2f61** (auditoría interna). Reparar con MoonFix conserva la
+  descripción y el año del proyecto. Las pruebas de metadatos de plantilla
+  pasan. Sin reaparición.
+- **R-7b2e4c95** (issue #133). El IDE y el CLI ya no compilan los auxiliares
+  como aplicaciones. Las pruebas de scripts de infraestructura pasan. Sin
+  reaparición.
+- **R-8a4f2c61** (auditoría interna). El aviso de parche no reaparece tras
+  actualizar desde el portal. Las pruebas de `patch_watch` pasan. Sin
+  reaparición.
 
 Cerradas el 2026-12-12 (ciclo 228) tras cumplir su periodo sin reaparición en la
 suite ni reportes nuevos. El detalle se conserva en `CHANGELOG.md` y en el

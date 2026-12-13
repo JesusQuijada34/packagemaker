@@ -1,3 +1,35 @@
+## 2026-12-13 — El sidebar se pliega y despliega con su animación (R-3a7c5e92, ciclo 240)
+
+Corrección **R-3a7c5e92** (auditoría interna, sin reporte externo). No cambia el
+motor, el formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de
+nombres ni el método de compilación.
+
+- **Síntoma.** Pulsar el botón de plegar o desplegar la barra lateral cambiaba
+  su ancho de golpe, sin la transición de 220 ms que describe el código. El
+  salto era visible tanto al plegar como al desplegar.
+- **Causa.** `_apply_sidebar_state()` fijaba `maximumWidth` al ancho final y
+  adelantaba `minimumWidth` a ese mismo valor *antes* de crear la animación.
+  El valor de inicio y el de destino coincidían, así que `animate_property()`
+  animaba de 60 a 60 o de 270 a 270; además el mínimo ya forzaba el ancho
+  final. Reproducido en offscreen: tras `toggle_sidebar()` el ancho era 60 al
+  instante y no cambiaba durante los 220 ms siguientes.
+- **Solución.** Se captura el ancho actual como inicio y se anima
+  `maximumWidth` desde ahí hasta el destino. Durante la transición el mínimo se
+  mantiene en 60 y sólo se fija al ancho final en `on_finished`, para que no
+  adelante el resultado. Sin ventana visible (modo compacto al arrancar) se
+  aplica el ancho final de una vez y no se crea animación: el primer fotograma
+  ya sale plegado.
+- **Pruebas.** `tests/test_sidebar_collapse_animation.py` (3 casos): al plegar
+  el ancho no salta al valor final y termina en 60; al desplegar se mantiene en
+  60 mientras dura la transición y termina en el ancho del usuario; el modo
+  compacto arranca ya plegado y sin animación. Los tres fallan con el código
+  anterior. Suite completa: 2432 pasan, 1 omitida, 73 subtests; `pyflakes` y
+  `py_compile` limpios.
+- **Cierre.** Publicado en `main`. Sin observación: la transición es
+  determinista y está cubierta por la suite. Sin release: siguen abiertos #86,
+  #87, #88, #131, #134 y el acceso denegado de #133; Q-046 y Q-047 esperan la
+  decisión del propietario.
+
 ## 2026-12-12 — El reinicio tras una actualización ya no interrumpe una compilación (R-9f2b7c41, ciclo 239)
 
 Corrección **R-9f2b7c41** (auditoría interna, sin reporte externo). No cambia el
