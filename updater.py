@@ -216,7 +216,7 @@ class UpdaterInfoWindow(QMainWindow):
         btn_layout.setSpacing(10)
         self.btn_update = QPushButton("Update")
         icon_button(self.btn_update, "download", 18)
-        self.btn_update.clicked.connect(self.update)
+        self.btn_update.clicked.connect(self.start_update)
         btn_layout.addWidget(self.btn_update)
         
         self.btn_exit = QPushButton("Exit")
@@ -241,7 +241,10 @@ class UpdaterInfoWindow(QMainWindow):
         self._force_close = True
         self.close()
 
-    def update(self):
+    # No renombrar a ``update``: sombrea ``QWidget.update()`` (repintar) y
+    # ``WipeWindow.apply()`` lo invoca al construir la ventana, lo que lanzaba
+    # la comprobación remota y abría un diálogo sin pulsar el botón.
+    def start_update(self):
         try:
             app_data = _rXml(XML_PATH)
             if not app_data:

@@ -1,12 +1,18 @@
 # Bugs en observación
 
-Última revisión: 2026-12-13 (ciclo 244).
+Última revisión: 2026-12-13 (ciclo 245).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-8f1c4a72** (auditoría interna, ciclo 245) evita que la ventana del
+actualizador ejecute la comprobación remota al construirse: `update()` sombreaba
+`QWidget.update()` y `WipeWindow.apply()` lo invoca para repintar. Se publica en
+`main` con sus pruebas de regresión y no requiere observación: el resultado es
+determinista.
 
 **R-3e7b9c14** (auditoría interna, ciclo 244) hace que el asistente de creación
 del TUI aplique el icono elegido y muestre la carpeta que la CLI creó de

@@ -1,3 +1,29 @@
+## 2026-12-13 — La ventana del actualizador ya no lanza la actualización al construirse (R-8f1c4a72, ciclo 245)
+
+Corrección **R-8f1c4a72** (auditoría interna, sin reporte externo). No cambia el
+motor, el formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de
+nombres ni el método de compilación.
+
+- **Síntoma.** Al abrir el actualizador sin argumentos (`python updater.py`), la
+  ventana ejecutaba una comprobación remota y mostraba un aviso antes de que el
+  usuario pulsara «Actualizar»; si había una versión nueva llegaba a iniciar la
+  instalación. En un equipo sin pantalla el proceso abortaba al construir la
+  ventana.
+- **Causa.** `UpdaterInfoWindow` definía `update()` para el botón, sombreando
+  `QWidget.update()` (repintar). `WipeWindow.apply()` termina llamando a
+  `widget.update()`, así que la construcción de la ventana (`apply(self)` en
+  `__init__`) ejecutaba la acción de actualización, que abre un `AlertDialog`
+  modal o llama a `update_app()`.
+- **Solución.** El método pasa a `start_update()` y el botón se conecta a él;
+  `update()` vuelve a ser el repintado de `QWidget`.
+- **Pruebas.** `tests/test_updater_info_window_autostart.py` (3 casos) construye
+  la ventana con un `WipeWindow` que llama a `widget.update()` como el real y
+  exige que no haya comprobación remota ni avisos, que la clase no sombree
+  `update` y que el botón siga comprobando la versión. Los tres fallan con el
+  código anterior (el botón hacía dos comprobaciones: una al construir).
+- **Cierre.** Publicado en `main`. Sin release: siguen abiertos #86, #87, #88,
+  #131, #133, #134 y #136, y Q-046/Q-047 esperan la decisión del propietario.
+
 ## 2026-12-13 — El asistente de creación del TUI aplica el icono y muestra la carpeta real (R-3e7b9c14, ciclo 244)
 
 Corrección **R-3e7b9c14** (auditoría interna, sin reporte externo). No cambia el

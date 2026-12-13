@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-13 (ciclo 244).
-Último commit procesado: `9bae338` (HEAD de `main` al iniciar el ciclo 244; sin
+Última revisión: 2026-12-13 (ciclo 245).
+Último commit procesado: `0c70851` (HEAD de `main` al iniciar el ciclo 245; sin
 respuestas nuevas, Q-046 y Q-047 siguen pendientes).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
