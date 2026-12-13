@@ -1,3 +1,30 @@
+## 2026-12-13 — La prueba del cierre automático ya no depende del tipo de temporizador de Qt (R-8e4c1f72, ciclo 250)
+
+Corrección **R-8e4c1f72** (auditoría interna, sin reporte externo). No cambia el
+motor, el formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de
+nombres ni el método de compilación.
+
+- **Síntoma.** La suite completa terminaba en rojo en un entorno con Qt 6.12:
+  `test_show_arms_the_close_timer` esperaba `remainingTime() <= 5000` para un
+  aviso de 5 s y recibía 5236 ms. El fallo era reproducible en aislamiento.
+- **Causa.** La tarjeta arma el cierre con el `QTimer` por defecto de Qt, que es
+  un `CoarseTimer`: Qt añade hasta un 5 % de holgura para agrupar
+  temporizadores, de modo que `remainingTime()` puede superar el intervalo
+  aunque `interval()` sea exactamente 5000. El cierre de la tarjeta es correcto;
+  la aserción medía una propiedad que Qt no garantiza.
+- **Solución.** La prueba comprueba el contrato real: el temporizador está
+  activo, su intervalo es la duración del aviso (5000 ms) y aún le queda
+  tiempo. No se toca la tarjeta ni se fuerza un `PreciseTimer`, que en Windows
+  eleva la resolución del reloj del sistema y no aporta nada a un cierre de
+  cortesía.
+- **Pruebas.** `tests/test_notification_card_timers.py` (8 casos) pasa en
+  aislamiento y con la suite completa; el primer caso fallaba de forma
+  reproducible con Qt 6.12 antes del cambio.
+- **Cierre.** Publicado en `main`. Suite completa: 2470 pasan, 1 omitida, 73
+  subtests; `pyflakes` y `py_compile` limpios. Sin release: siguen abiertos #86,
+  #87, #88, #131, #133, #134 y #136, y Q-046/Q-047 esperan la decisión del
+  propietario.
+
 ## 2026-12-13 — El cierre automático de un aviso se pausa al expandirlo (R-2a7f9c35, ciclo 249)
 
 Corrección **R-2a7f9c35** (auditoría interna, sin reporte externo). No cambia el

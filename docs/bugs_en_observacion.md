@@ -1,12 +1,18 @@
 # Bugs en observación
 
-Última revisión: 2026-12-13 (ciclo 249).
+Última revisión: 2026-12-13 (ciclo 250).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-8e4c1f72** (auditoría interna, ciclo 250) ajusta la prueba del cierre
+automático de avisos para comprobar el intervalo armado en vez de
+`remainingTime()`, que con el temporizador grueso de Qt puede superar la
+duración. Se publica en `main` con la suite completa y no requiere observación:
+es una prueba determinista.
 
 **R-2a7f9c35** (auditoría interna, ciclo 249) hace que el cierre automático de
 un aviso se pause al expandir el mensaje y vuelva a contar al contraerlo, y

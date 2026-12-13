@@ -4398,3 +4398,34 @@ los literales antiguos. Los cuatro primeros fallan con el código anterior.
 traducción sin cambios de comportamiento del engine, y Q-046/Q-047 siguen
 pendientes.
 
+
+## Ciclo 250 — La prueba del cierre automático no depende del temporizador de Qt (R-8e4c1f72)
+
+**Triaje.** Sin reportes nuevos ni pull requests abiertos. Siguen bloqueados #86,
+#87, #88 y el `WIN32: ACCESO DENEGADO` de #133; #131/#134 esperan perfilado en
+el equipo del reporte. Q-046 (actualización y reinicio automáticos) y Q-047
+(motores y formatos) no cumplen las restricciones duras de la sección 21 y
+siguen pendientes del propietario. La novedad es que la suite completa no está
+verde en este entorno.
+
+**Reproducción.** `QT_QPA_PLATFORM=offscreen python -m pytest tests/ -q`
+termina con `1 failed, 2469 passed, 1 skipped`:
+`tests/test_notification_card_timers.py::TestAutoCloseTimer::test_show_arms_the_close_timer`
+espera `remainingTime() <= 5000` y recibe 5236 ms. El caso falla igual en
+aislamiento.
+
+**Causa.** El `QTimer` de la tarjeta usa el tipo por defecto (`CoarseTimer`), que
+Qt estira hasta un 5 % para agrupar temporizadores. `interval()` es 5000 pero
+`remainingTime()` puede devolver más. La tarjeta funciona bien; la aserción
+medía una propiedad no garantizada por Qt.
+
+**Cambio.** La prueba verifica el contrato real: temporizador activo,
+`interval() == 5000` y `remainingTime() > 0`. No se modifica la tarjeta ni se
+fuerza `PreciseTimer`.
+
+**Pruebas.** Los 8 casos de `tests/test_notification_card_timers.py` pasan en
+aislamiento y con la suite completa.
+
+**Cierre.** Suite completa: 2470 pasan, 1 omitida, 73 subtests; `pyflakes` y
+`py_compile` limpios. No se prepara release: Q-046/Q-047 siguen pendientes y los
+issues abiertos no han cerrado.

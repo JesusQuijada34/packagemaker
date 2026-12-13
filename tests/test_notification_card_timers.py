@@ -40,7 +40,10 @@ class TestAutoCloseTimer:
         widget = _show(_widget(duration=5000), app)
         try:
             assert widget._close_timer.isActive()
-            assert 0 < widget._close_timer.remainingTime() <= 5000
+            # ``remainingTime()`` puede superar el intervalo con el temporizador
+            # grueso de Qt (hasta un 5 %): el contrato es la duración armada.
+            assert widget._close_timer.interval() == 5000
+            assert widget._close_timer.remainingTime() > 0
         finally:
             widget.close_notification(force=True)
             widget.deleteLater()
