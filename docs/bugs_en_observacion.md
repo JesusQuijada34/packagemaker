@@ -1,12 +1,18 @@
 # Bugs en observación
 
-Última revisión: 2026-12-13 (ciclo 248).
+Última revisión: 2026-12-13 (ciclo 249).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-2a7f9c35** (auditoría interna, ciclo 249) hace que el cierre automático de
+un aviso se pause al expandir el mensaje y vuelva a contar al contraerlo, y
+retira el sondeo de 100 ms que cada tarjeta mantenía encendido sin hacer nada.
+Se publica en `main` con sus pruebas de regresión y no requiere observación: el
+resultado es determinista.
 
 **R-9d3b7a52** (auditoría interna, ciclo 248) hace que `_base_dir()` del TUI use
 la carpeta de proyectos configurada en `data/pm.data` en lugar de la carpeta por

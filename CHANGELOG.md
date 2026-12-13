@@ -1,3 +1,34 @@
+## 2026-12-13 — El cierre automático de un aviso se pausa al expandirlo (R-2a7f9c35, ciclo 249)
+
+Corrección **R-2a7f9c35** (auditoría interna, sin reporte externo). No cambia el
+motor, el formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de
+nombres ni el método de compilación.
+
+- **Síntoma.** Un aviso con duración (5 s por defecto) y un mensaje largo se
+  cerraba mientras el usuario leía el texto expandido: pulsar «expandir» no
+  detenía la cuenta atrás. Además, cada tarjeta dejaba encendido un
+  temporizador de 100 ms que no hacía nada mientras estaba en pantalla; con
+  cinco avisos son cincuenta despertares por segundo en el equipo del reporte
+  (Celeron N2805, 1,9 GB de RAM).
+- **Causa.** `show_notification()` programaba el cierre con
+  `QTimer.singleShot(self.data.duration, ...)`, que no se puede cancelar, y
+  arrancaba `_check_hover_timer` cada 100 ms contra un `_check_hover()` vacío.
+  `_toggle_expanded()` no tocaba el cierre.
+- **Solución.** La tarjeta crea un único `QTimer` propio (monodisparo) y lo
+  programa en `_arm_auto_close()`; al expandir se detiene y al contraer vuelve
+  a contar la duración. El aplazamiento con el puntero encima reutiliza ese
+  mismo temporizador y `leaveEvent()` lo reprograma si al contraer con el ratón
+  encima no se programó. Se retira el sondeo vacío.
+- **Pruebas.** `tests/test_notification_card_timers.py` (8 casos): el cierre se
+  programa con la duración, los avisos persistentes no, el temporizador dispara
+  y cierra, cerrar lo detiene, la tarjeta no tiene ningún sondeo periódico,
+  expandir pausa y contraer reanuda, y salir tras contraer lo reprograma. Siete
+  fallan con el código anterior.
+- **Cierre.** Publicado en `main`. Suite completa: 2470 pasan, 1 omitida, 73
+  subtests; `pyflakes` y `py_compile` limpios. Sin release: siguen abiertos #86,
+  #87, #88, #131, #133, #134 y #136, y Q-046/Q-047 esperan la decisión del
+  propietario.
+
 ## 2026-12-13 — La TUI usa la carpeta de proyectos configurada (R-9d3b7a52, ciclo 248)
 
 Corrección **R-9d3b7a52** (auditoría interna, sin reporte externo). No cambia el

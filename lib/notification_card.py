@@ -338,6 +338,14 @@ class NotificationWidget(QWidget):
         self._collapsed_height = 0
         self._message_clamped = False
         self._closing = False
+        #: Un solo temporizador propiedad de la tarjeta para el cierre
+        #: automático: así se puede pausar al expandir y no queda ningún
+        #: sondeo periódico encendido mientras el aviso está en pantalla.
+        self._close_timer = None
+        if PYQT6_AVAILABLE:
+            self._close_timer = QTimer(self)
+            self._close_timer.setSingleShot(True)
+            self._close_timer.timeout.connect(self.close_notification)
 
         self._setup_window()
         self._setup_ui()
@@ -708,6 +716,13 @@ class NotificationWidget(QWidget):
         if self.expand_btn.isHidden():
             return
         self._expanded = not self._expanded
+        # Leer el mensaje completo no debe cortarse por el cierre automático
+        # (issue #136); al contraerlo vuelve a contar la duración.
+        if self._close_timer is not None:
+            if self._expanded:
+                self._close_timer.stop()
+            else:
+                self._arm_auto_close()
         self.expand_btn.setText("⌃" if self._expanded else "⌄")
         self.expand_btn.setToolTip(
             tr("notifications.collapse")
@@ -866,6 +881,10 @@ class NotificationWidget(QWidget):
 
     def leaveEvent(self, event):
         self.is_hovered = False
+        # Al contraer mientras el puntero estaba encima no se programó el
+        # cierre; al salir de la tarjeta vuelve a contar la duración.
+        if self._close_timer is not None and not self._close_timer.isActive():
+            self._arm_auto_close()
         if getattr(self, "_scale_animation", None):
             self._scale_animation.stop()
         self._restore_animation = QPropertyAnimation(self.container, b"geometry")
@@ -900,14 +919,25 @@ class NotificationWidget(QWidget):
         self.setWindowOpacity(0.0)
         self.show()
         self.anim_group.start()
-        if self.data.duration > 0 and not self.is_hovered:
-            QTimer.singleShot(self.data.duration, self.close_notification)
-        self._check_hover_timer = QTimer(self)
-        self._check_hover_timer.timeout.connect(self._check_hover)
-        self._check_hover_timer.start(100)
+        self._arm_auto_close()
 
-    def _check_hover(self):
-        return None
+    def _arm_auto_close(self) -> None:
+        """Programa el cierre automático si el aviso tiene duración.
+
+        Los avisos persistentes (``duration`` 0), los que están bajo el puntero
+        y los expandidos no se programan: el cierre espera a que el usuario
+        aparte el ratón o contraiga el mensaje.
+        """
+        if self._close_timer is None:
+            return
+        if (
+            self._closing
+            or self.data.duration <= 0
+            or self.is_hovered
+            or self._expanded
+        ):
+            return
+        self._close_timer.start(int(self.data.duration))
 
     def close_notification(self, force: bool = False):
         """Cierra la tarjeta; ``force`` la cierra aunque el ratón esté encima.
@@ -917,10 +947,11 @@ class NotificationWidget(QWidget):
         """
         if getattr(self, "_closing", False):
             return
-        if hasattr(self, "_check_hover_timer"):
-            self._check_hover_timer.stop()
+        if self._close_timer is not None:
+            self._close_timer.stop()
         if self.is_hovered and not force:
-            QTimer.singleShot(500, self.close_notification)
+            if self._close_timer is not None:
+                self._close_timer.start(500)
             return
         self._closing = True
         current_pos = self.pos()
