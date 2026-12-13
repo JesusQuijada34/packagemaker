@@ -488,6 +488,8 @@
     "updating_app": "{app} を更新しています",
     "preparing": "準備中...",
     "hide": "非表示",
+    "tray_background": "アップデーターはバックグラウンドで実行を続けます。再度表示するには、トレイアイコンをダブルクリックしてください。",
+    "tray_unavailable": "システムトレイを利用できないため、アップデーターはこのウィンドウに残ります。",
     "title_iflapp_installer": "IFLAPP インストーラー",
     "installing_package": "パッケージをインストールしています...",
     "destination": "保存先: {path}",

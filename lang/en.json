@@ -488,6 +488,8 @@
     "updating_app": "Updating {app}",
     "preparing": "Preparing...",
     "hide": "Hide",
+    "tray_background": "The updater keeps running in the background. Double-click the tray icon to show it again.",
+    "tray_unavailable": "The system tray is not available; the updater stays in this window.",
     "title_iflapp_installer": "IFLAPP Installer",
     "installing_package": "Installing package...",
     "destination": "Destination: {path}",

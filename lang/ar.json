@@ -488,6 +488,8 @@
     "updating_app": "جارٍ تحديث {app}",
     "preparing": "جارٍ التحضير...",
     "hide": "إخفاء",
+    "tray_background": "يستمر المُحدِّث في العمل في الخلفية. انقر نقرًا مزدوجًا على أيقونة شريط النظام لإظهاره مرة أخرى.",
+    "tray_unavailable": "شريط النظام غير متاح؛ يبقى المُحدِّث في هذه النافذة.",
     "title_iflapp_installer": "مثبّت IFLAPP",
     "installing_package": "جارٍ تثبيت الحزمة...",
     "destination": "الوجهة: {path}",

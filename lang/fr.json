@@ -488,6 +488,8 @@
     "updating_app": "Mise à jour de {app}",
     "preparing": "Préparation...",
     "hide": "Masquer",
+    "tray_background": "La mise à jour continue en arrière-plan. Double-cliquez sur l'icône de la barre d'état pour l'afficher.",
+    "tray_unavailable": "La barre d'état système n'est pas disponible ; la mise à jour reste dans cette fenêtre.",
     "title_iflapp_installer": "Installateur IFLAPP",
     "installing_package": "Installation du paquet...",
     "destination": "Destination : {path}",

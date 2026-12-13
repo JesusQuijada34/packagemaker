@@ -348,7 +348,7 @@ def _update_from_iflapp(app_data, url, silent=False):
             try:
                 splash = InmersiveSplash(
                     brand="System Updater",
-                    tagline=f"Actualizando {app_data['app']}...",
+                    tagline=tr("updater.updating_app").format(app=app_data['app']),
                     accent="#2486ff",
                     icon_path="details.xml".replace("details.xml", "app/app-icon.ico") if os.path.exists("details.xml".replace("details.xml", "app/app-icon.ico")) else None,
                     duration=2000

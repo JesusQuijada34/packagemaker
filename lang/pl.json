@@ -488,6 +488,8 @@
     "updating_app": "Aktualizowanie {app}",
     "preparing": "Przygotowywanie...",
     "hide": "Ukryj",
+    "tray_background": "Aktualizator nadal działa w tle. Kliknij dwukrotnie ikonę w zasobniku, aby go wyświetlić.",
+    "tray_unavailable": "Zasobnik systemowy jest niedostępny; aktualizator pozostaje w tym oknie.",
     "title_iflapp_installer": "Instalator IFLAPP",
     "installing_package": "Instalowanie pakietu...",
     "destination": "Miejsce docelowe: {path}",

@@ -488,6 +488,8 @@
     "updating_app": "{app} 업데이트 중",
     "preparing": "준비 중...",
     "hide": "숨기기",
+    "tray_background": "업데이터는 백그라운드에서 계속 실행됩니다. 다시 표시하려면 트레이 아이콘을 두 번 클릭하세요.",
+    "tray_unavailable": "시스템 트레이를 사용할 수 없으므로 업데이터가 이 창에 남습니다.",
     "title_iflapp_installer": "IFLAPP 설치 프로그램",
     "installing_package": "패키지 설치 중...",
     "destination": "대상: {path}",

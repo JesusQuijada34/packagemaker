@@ -488,6 +488,8 @@
     "updating_app": "{app} bijwerken",
     "preparing": "Voorbereiden...",
     "hide": "Verbergen",
+    "tray_background": "De updater blijft op de achtergrond draaien. Dubbelklik op het pictogram in het systeemvak om hem weer te tonen.",
+    "tray_unavailable": "Het systeemvak is niet beschikbaar; de updater blijft in dit venster.",
     "title_iflapp_installer": "IFLAPP-installatieprogramma",
     "installing_package": "Pakket wordt geïnstalleerd...",
     "destination": "Doel: {path}",

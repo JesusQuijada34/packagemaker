@@ -1,3 +1,43 @@
+## 2026-12-13 — Los avisos del actualizador siguen el idioma y el botón Ocultar ya no pierde la ventana (R-2d7e5a94, ciclo 242)
+
+Mejora de la interfaz del actualizador. No cambia el motor, el formato
+`.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el
+método de compilación. Continúa la familia de textos sin traducir que
+reportaron #137 y #138.
+
+- **Síntoma.** Con la interfaz en otro idioma, la actualización por `.iflapp`
+  mostraba el splash «Actualizando <app>…» y, al pulsar Ocultar, el aviso de la
+  bandeja «El actualizador sigue ejecutándose en segundo plano…» en español.
+  Además, en un escritorio sin bandeja del sistema (algunos entornos Linux) el
+  botón Ocultar escondía la ventana sin ninguna forma de recuperarla.
+- **Causa.** `_update_from_iflapp()` construía el tagline del splash con un
+  f-string literal, mientras la ruta hermana de `install_iflapp()` ya usaba
+  `tr("updater.installing_package")`. `hide_to_tray()` llamaba a `self.hide()`
+  antes de comprobar la bandeja y pasaba dos cadenas fijas a `showMessage()`;
+  con `QSystemTrayIcon.isSystemTrayAvailable()` en falso no queda icono que
+  restaure la ventana.
+- **Solución.** El tagline usa `tr("updater.updating_app").format(app=…)`, la
+  misma clave que la ventana. `_tray_available()` centraliza la consulta y
+  `hide_to_tray()` sólo oculta cuando hay bandeja; si no la hay, deja la
+  ventana a la vista y explica el motivo en la barra de estado. El aviso de la
+  bandeja usa `updater.title_system` y la nueva clave
+  `updater.tray_background`; el aviso sin bandeja, `updater.tray_unavailable`.
+  Las dos están en los 14 catálogos (`lang/es.json`/`en.json` y
+  `tools/translations_curated.py`, regenerados con
+  `python -m tools.generate_lang_files`).
+- **Pruebas.** `tests/test_updater_windows_i18n.py` añade
+  `test_updater_hide_button_keeps_the_window_without_a_tray` (sin bandeja la
+  ventana sigue visible y avisa; con bandeja se oculta y el mensaje sale en
+  inglés) y `test_updater_splash_tagline_follows_the_language` (el splash
+  recibe «Updating demo»), y exige las dos claves nuevas en los 14 idiomas con
+  `test_every_updater_key_exists_in_every_catalog`,
+  `test_every_updater_key_is_really_translated` y
+  `test_every_updater_key_keeps_its_placeholders`. El primer test falla con el
+  código anterior.
+- **Cierre.** Publicado en `main`. Sin release: siguen abiertos #86, #87, #88,
+  #131, #133, #134, #136 y las propuestas de engine pendientes de aprobación
+  (#105–#108).
+
 ## 2026-12-13 — Un proyecto con `<version>1</version>` ya se puede compilar (R-7c4e2a91, ciclo 241)
 
 Corrección **R-7c4e2a91** (auditoría interna, sin reporte externo). No cambia el

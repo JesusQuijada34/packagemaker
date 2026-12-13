@@ -488,6 +488,8 @@
     "updating_app": "Aktualisiere {app}",
     "preparing": "Vorbereitung...",
     "hide": "Ausblenden",
+    "tray_background": "Der Updater läuft im Hintergrund weiter. Doppelklicken Sie auf das Symbol im Infobereich, um ihn wieder anzuzeigen.",
+    "tray_unavailable": "Der Infobereich ist nicht verfügbar; der Updater bleibt in diesem Fenster.",
     "title_iflapp_installer": "IFLAPP-Installer",
     "installing_package": "Paket wird installiert...",
     "destination": "Ziel: {path}",

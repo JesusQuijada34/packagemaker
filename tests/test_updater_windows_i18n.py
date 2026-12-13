@@ -35,6 +35,8 @@ UPDATER_KEYS = (
     "updater.updating_app",
     "updater.preparing",
     "updater.hide",
+    "updater.tray_background",
+    "updater.tray_unavailable",
     "updater.title_iflapp_installer",
     "updater.installing_package",
     "updater.destination",
@@ -127,6 +129,98 @@ def test_updater_window_follows_the_language_offline(offline_english, monkeypatc
     finally:
         window.close()
         window.deleteLater()
+
+
+def test_updater_hide_button_keeps_the_window_without_a_tray(offline_english, monkeypatch):
+    """Sin bandeja visible el botón Ocultar dejaba la ventana inalcanzable (R-2d7e5a94)."""
+    from lib.coreUpdater import windows
+
+    class _Tray:
+        def __init__(self):
+            self.messages = []
+
+        def showMessage(self, *args):
+            self.messages.append(args)
+
+    monkeypatch.setattr(windows.ModernUpdaterWindow, "start_install", lambda *a, **k: None)
+    monkeypatch.setattr(windows, "set_updater_window", lambda *a, **k: None)
+    tray = _Tray()
+    monkeypatch.setattr(windows, "get_tray_icon", lambda: tray)
+    window = windows.ModernUpdaterWindow(
+        {"app": "demo", "version": "v1.0-26.11-10.05", "platform": "Danenone"},
+        "https://example.invalid/demo.zip",
+    )
+    try:
+        window.show()
+        _app().processEvents()
+
+        monkeypatch.setattr(windows, "_tray_available", lambda: False)
+        window.hide_to_tray()
+        assert window.isVisible()
+        assert window.lbl_status.text() == (
+            "The system tray is not available; the updater stays in this window."
+        )
+        assert tray.messages == []
+
+        monkeypatch.setattr(windows, "_tray_available", lambda: True)
+        window.hide_to_tray()
+        assert not window.isVisible()
+        assert len(tray.messages) == 1
+        title, message, _icon, timeout = tray.messages[0]
+        assert title == "System Updater"
+        assert message == (
+            "The updater keeps running in the background. "
+            "Double-click the tray icon to show it again."
+        )
+        assert timeout == 3000
+    finally:
+        window.close()
+        window.deleteLater()
+
+
+def test_updater_splash_tagline_follows_the_language(offline_english, monkeypatch):
+    """El splash del canal .iflapp mostraba «Actualizando …» en cualquier idioma."""
+    from lib.coreUpdater import installer
+
+    captured = {}
+
+    class _Splash:
+        def __init__(self, **kwargs):
+            captured.update(kwargs)
+
+        def show(self):
+            pass
+
+        def finish(self, window):
+            pass
+
+    class _Window:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        def show(self):
+            pass
+
+    class _App:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        @staticmethod
+        def processEvents():
+            pass
+
+        def exec(self):
+            return 0
+
+    monkeypatch.setattr(installer, "HAS_LEVIATHAN", True)
+    monkeypatch.setattr(installer, "InmersiveSplash", _Splash)
+    monkeypatch.setattr(installer, "ModernUpdaterWindow", _Window)
+    monkeypatch.setattr(installer, "QApplication", _App)
+
+    assert installer._update_from_iflapp(
+        {"app": "demo"}, "https://example.invalid/demo.zip"
+    )
+    assert captured["tagline"] == "Updating demo"
 
 
 def test_iflapp_installer_follows_the_language_offline(offline_english, tmp_path, monkeypatch):

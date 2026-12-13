@@ -488,6 +488,8 @@
     "updating_app": "{app} güncelleniyor",
     "preparing": "Hazırlanıyor...",
     "hide": "Gizle",
+    "tray_background": "Güncelleyici arka planda çalışmaya devam eder. Tekrar göstermek için sistem tepsisi simgesine çift tıklayın.",
+    "tray_unavailable": "Sistem tepsisi kullanılamıyor; güncelleyici bu pencerede kalır.",
     "title_iflapp_installer": "IFLAPP Yükleyici",
     "installing_package": "Paket yükleniyor...",
     "destination": "Hedef: {path}",

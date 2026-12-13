@@ -488,6 +488,8 @@
     "updating_app": "A atualizar {app}",
     "preparing": "A preparar...",
     "hide": "Ocultar",
+    "tray_background": "A atualização continua em segundo plano. Faça duplo clique no ícone da bandeja para mostrá-la.",
+    "tray_unavailable": "A bandeja do sistema não está disponível; a atualização permanece nesta janela.",
     "title_iflapp_installer": "Instalador IFLAPP",
     "installing_package": "A instalar o pacote...",
     "destination": "Destino: {path}",

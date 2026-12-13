@@ -81,6 +81,15 @@ if HAS_LEVIATHAN and not hasattr(LeviathanProgressBar, "setValue"):
     LeviathanProgressBar.setValue = _set_value_patch
 
 
+def _tray_available() -> bool:
+    """True si el escritorio puede mostrar el icono de la bandeja del sistema."""
+    try:
+        from PyQt6.QtWidgets import QSystemTrayIcon
+    except ImportError:
+        return False
+    return bool(QSystemTrayIcon.isSystemTrayAvailable())
+
+
 class ModernUpdaterWindow(QMainWindow):
     def __init__(self, app_data, url):
         super().__init__()
@@ -200,16 +209,21 @@ class ModernUpdaterWindow(QMainWindow):
     
     def hide_to_tray(self):
         """Hide window to system tray."""
+        tray = get_tray_icon() if _tray_available() else None
+        if tray is None:
+            # Sin una bandeja visible el botón escondía la ventana sin forma de
+            # recuperarla (R-2d7e5a94).
+            self.lbl_status.setText(tr("updater.tray_unavailable"))
+            return
         from PyQt6.QtWidgets import QSystemTrayIcon
-        tray = get_tray_icon()
+
         self.hide()
-        if tray:
-            tray.showMessage(
-                "PackageMaker Updater",
-                "El actualizador sigue ejecutándose en segundo plano. Haga doble clic en el icono de la bandeja para mostrarlo.",
-                QSystemTrayIcon.MessageIcon.Information,
-                3000
-            )
+        tray.showMessage(
+            tr("updater.title_system"),
+            tr("updater.tray_background"),
+            QSystemTrayIcon.MessageIcon.Information,
+            3000
+        )
 
 
 class IFLAPPInstallerWindow(QMainWindow):

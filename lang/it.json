@@ -488,6 +488,8 @@
     "updating_app": "Aggiornamento di {app}",
     "preparing": "Preparazione...",
     "hide": "Nascondi",
+    "tray_background": "L'aggiornamento continua in background. Fai doppio clic sull'icona della barra delle applicazioni per mostrarlo.",
+    "tray_unavailable": "La barra delle applicazioni non è disponibile; l'aggiornamento resta in questa finestra.",
     "title_iflapp_installer": "Programma di installazione IFLAPP",
     "installing_package": "Installazione del pacchetto...",
     "destination": "Destinazione: {path}",
