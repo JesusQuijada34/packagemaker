@@ -4429,3 +4429,38 @@ aislamiento y con la suite completa.
 **Cierre.** Suite completa: 2470 pasan, 1 omitida, 73 subtests; `pyflakes` y
 `py_compile` limpios. No se prepara release: Q-046/Q-047 siguen pendientes y los
 issues abiertos no han cerrado.
+
+
+## Ciclo 251 — El asistente de creación de la TUI no cae con rutas sin permisos (R-4c7e9b21)
+
+**Triaje.** Sin reportes nuevos ni pull requests abiertos. Siguen bloqueados #86,
+#87, #88 y el `WIN32: ACCESO DENEGADO` de #133; #131/#134 esperan perfilado en
+el equipo del reporte. Q-046 (actualización y reinicio automáticos) y Q-047
+(motores y formatos) no cumplen las restricciones duras de la sección 21 y
+siguen pendientes del propietario. La suite completa está verde en este entorno.
+
+**Reproducción.** Con Python 3.13, una carpeta sin permiso de lectura hace que
+`Path.is_file()` lance `PermissionError`. El asistente de creación comprobaba el
+icono con `Path(...).is_file()` directo: escribir una ruta dentro de esa carpeta
+cerraba la TUI con traceback antes de crear el proyecto. El mismo patrón estaba
+en `_apply_project_icon()` (`source.is_file()`) y en el respaldo de
+`_resolve_created_project()` (`candidate.is_dir()`).
+
+**Causa.** La TUI ya tenía `_safe_exists()` para las rutas del usuario, pero los
+tres puntos que distinguen archivo o carpeta seguían llamando a los métodos de
+`Path` sin protección. Desde Python 3.13 esos métodos propagan `OSError` cuando
+el directorio padre no es accesible.
+
+**Cambio.** Se añaden `_safe_is_file()` y `_safe_is_dir()`, que devuelven
+`False` ante `OSError`, y se usan en la validación del icono del asistente, en
+la copia del icono y en el respaldo por nombre de la carpeta creada. Una ruta
+ilegible se trata como inexistente: el asistente avisa y continúa.
+
+**Pruebas.** `tests/test_tui_unreadable_paths.py` (3 casos nuevos): el asistente
+crea el proyecto y avisa del icono inválido, el respaldo de la carpeta devuelve
+`None` y la copia del icono devuelve `False`, sin traceback. Los tres fallan con
+el código anterior.
+
+**Cierre.** Suite completa: 2473 pasan, 1 omitida, 73 subtests; `pyflakes` y
+`py_compile` limpios. No se prepara release: Q-046/Q-047 siguen pendientes y los
+issues abiertos no han cerrado.

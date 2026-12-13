@@ -110,6 +110,22 @@ def _safe_exists(path: Path | str) -> bool:
         return False
 
 
+def _safe_is_file(path: Path | str) -> bool:
+    """``Path.is_file()`` que no propaga ``PermissionError`` (Python 3.13)."""
+    try:
+        return Path(path).is_file()
+    except OSError:
+        return False
+
+
+def _safe_is_dir(path: Path | str) -> bool:
+    """``Path.is_dir()`` que no propaga ``PermissionError`` (Python 3.13)."""
+    try:
+        return Path(path).is_dir()
+    except OSError:
+        return False
+
+
 def _banner() -> None:
     """Cabecera de la app."""
     print()
@@ -398,7 +414,7 @@ def _resolve_created_project(base_dir: Path, publisher: str, app_id: str,
         return located
     if fallback_name:
         candidate = Path(base_dir) / fallback_name
-        if candidate.is_dir():
+        if _safe_is_dir(candidate):
             return candidate
     return None
 
@@ -420,7 +436,7 @@ def _png_to_ico(source: Path, target: Path) -> None:
 def _apply_project_icon(project_path: Path, icon_path: str) -> bool:
     """Copia el icono elegido en el asistente al proyecto recién creado."""
     source = Path(icon_path).expanduser()
-    if not source.is_file():
+    if not _safe_is_file(source):
         return False
     app_dir = Path(project_path) / "app"
     try:
@@ -473,7 +489,7 @@ def _screen_create() -> None:
 
     # El icono es opcional: una ruta que no existe se avisa y se descarta en vez
     # de mostrarla en el resumen como si se fuera a aplicar.
-    if icon_path and not Path(icon_path).expanduser().is_file():
+    if icon_path and not _safe_is_file(Path(icon_path).expanduser()):
         _warn(tr("tui.invalid_path"))
         icon_path = ""
 

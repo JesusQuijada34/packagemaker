@@ -1,12 +1,18 @@
 # Bugs en observación
 
-Última revisión: 2026-12-13 (ciclo 250).
+Última revisión: 2026-12-13 (ciclo 251).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-4c7e9b21** (auditoría interna, ciclo 251) hace que el asistente de creación
+de la TUI trate como inexistente una ruta de icono o una carpeta base sin
+permiso de lectura, en lugar de cerrar con `PermissionError` en Python 3.13. Se
+publica en `main` con sus pruebas de regresión y no requiere observación: el
+resultado es determinista.
 
 **R-8e4c1f72** (auditoría interna, ciclo 250) ajusta la prueba del cierre
 automático de avisos para comprobar el intervalo armado en vez de

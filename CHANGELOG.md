@@ -1,3 +1,34 @@
+## 2026-12-13 — El asistente de creación de la TUI no cae con un icono en una carpeta sin permisos (R-4c7e9b21, ciclo 251)
+
+Corrección **R-4c7e9b21** (auditoría interna, sin reporte externo). No cambia el
+motor, el formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de
+nombres ni el método de compilación.
+
+- **Síntoma.** En Python 3.13, escribir en el asistente de creación la ruta de
+  un icono que vive en una carpeta sin permiso de lectura terminaba en
+  `PermissionError` y cerraba la TUI antes de crear el proyecto. El mismo fallo
+  aparecía al aplicar el icono o al resolver la carpeta recién creada cuando la
+  carpeta base estaba bloqueada.
+- **Causa.** `Path.is_file()` y `Path.is_dir()` propagan `PermissionError`
+  cuando el directorio padre no es accesible desde Python 3.13. La pantalla
+  comprobaba el icono con `Path(...).is_file()` directo, y
+  `_apply_project_icon()`/`_resolve_created_project()` usaban
+  `source.is_file()` y `candidate.is_dir()` directos, en vez de los envoltorios
+  que la TUI ya tiene para las rutas del usuario.
+- **Solución.** Se añaden `_safe_is_file()` y `_safe_is_dir()` (devuelven
+  `False` ante `OSError`) y se usan en los tres puntos: la validación del icono
+  del asistente, la copia del icono al proyecto y el respaldo por nombre de la
+  carpeta creada. Una ruta ilegible se trata como inexistente y el asistente
+  avisa y continúa.
+- **Pruebas.** `tests/test_tui_unreadable_paths.py` (3 casos nuevos): el
+  asistente crea el proyecto y avisa del icono inválido, el respaldo de la
+  carpeta devuelve `None` y la copia del icono devuelve `False`, sin
+  traceback. Los tres fallan con el código anterior.
+- **Cierre.** Publicado en `main`. Suite completa: 2473 pasan, 1 omitida, 73
+  subtests; `pyflakes` y `py_compile` limpios. Sin release: siguen abiertos #86,
+  #87, #88, #131, #133, #134 y #136, y Q-046/Q-047 esperan la decisión del
+  propietario.
+
 ## 2026-12-13 — La prueba del cierre automático ya no depende del tipo de temporizador de Qt (R-8e4c1f72, ciclo 250)
 
 Corrección **R-8e4c1f72** (auditoría interna, sin reporte externo). No cambia el

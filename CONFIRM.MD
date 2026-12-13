@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-13 (ciclo 250).
-Último commit procesado: `475892f` (HEAD de `main` al iniciar el ciclo 250; sin
+Última revisión: 2026-12-13 (ciclo 251).
+Último commit procesado: `8dfee3a` (HEAD de `main` al iniciar el ciclo 251; sin
 respuestas nuevas, Q-046 y Q-047 siguen pendientes).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
@@ -62,6 +62,14 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 251 (2026-12-13).** Sin preguntas nuevas ni autoaprobaciones. R-4c7e9b21
+  hace que el asistente de creación de la TUI trate una ruta ilegible como
+  inexistente (`_safe_is_file`/`_safe_is_dir`) en vez de cerrar con
+  `PermissionError` en Python 3.13. Es un bug normal de la interfaz de consola:
+  no cambia el motor, el formato `.iflapp`, la API
+  `pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+  compilación. Q-046 y Q-047 siguen pendientes.
 
 - **Ciclo 248 (2026-12-13).** Sin preguntas nuevas ni autoaprobaciones. R-9d3b7a52
   hace que la TUI use la carpeta de proyectos configurada (`base_dir` de

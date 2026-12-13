@@ -136,3 +136,70 @@ def test_list_projects_skips_entries_that_cannot_be_statted(tmp_path):
 
     with patch.object(tui, "list_projects", return_value=[good, _Unstatable()]):
         assert tui._list_projects(tmp_path) == [good]
+
+
+@_UNREADABLE_SKIP
+def test_screen_create_ignores_unreadable_icon_path(tmp_path):
+    """Un icono bajo una carpeta bloqueada no debe tumbar el asistente."""
+    locked = _locked_dir(tmp_path)
+    base = tmp_path / "projects"
+    base.mkdir()
+    answers = ["Acme", "demo", "Demo", "1.0.0", "Tester", str(locked / "icon.ico")]
+    commands = []
+    warnings = []
+
+    def fake_prompt(label, default=""):
+        return answers.pop(0) if answers else default
+
+    def fake_run(command):
+        commands.append(command)
+        return 0
+
+    try:
+        with (
+            patch.object(tui, "_clear"),
+            patch.object(tui, "_banner"),
+            patch.object(tui, "_prompt", side_effect=fake_prompt),
+            patch.object(tui, "_prompt_choice", return_value=0),
+            patch.object(tui, "_prompt_bool", return_value=True),
+            patch.object(tui, "_run_live", side_effect=fake_run),
+            patch.object(tui, "_base_dir", return_value=base),
+            patch.object(tui, "_pause"),
+            patch.object(tui, "_ok"),
+            patch.object(tui, "_warn", side_effect=warnings.append),
+            redirect_stdout(io.StringIO()),
+        ):
+            tui._screen_create()
+    finally:
+        _unlock(locked)
+
+    assert len(commands) == 1
+    assert tui.tr("tui.invalid_path") in warnings
+
+
+@_UNREADABLE_SKIP
+def test_resolve_created_project_survives_unreadable_base(tmp_path):
+    """El respaldo por nombre no debe lanzar si la carpeta base está bloqueada."""
+    locked = _locked_dir(tmp_path)
+    try:
+        with patch.object(tui, "locate_project", return_value=None):
+            assert (
+                tui._resolve_created_project(
+                    locked, "Acme", "demo", "1.0", "Danenone", "folder"
+                )
+                is None
+            )
+    finally:
+        _unlock(locked)
+
+
+@_UNREADABLE_SKIP
+def test_apply_project_icon_ignores_unreadable_source(tmp_path):
+    """Copiar un icono ilegible devuelve ``False`` en vez de lanzar."""
+    locked = _locked_dir(tmp_path)
+    project = tmp_path / "project"
+    project.mkdir()
+    try:
+        assert tui._apply_project_icon(project, str(locked / "icon.ico")) is False
+    finally:
+        _unlock(locked)
