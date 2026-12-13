@@ -75,6 +75,58 @@ class TuiBuildCommandTests(unittest.TestCase):
             command = mock_run_live.call_args[0][0]
             self.assertEqual(command[2:], ["--buildthis", str(project)])
 
+    @patch("lib.tui._run_live", return_value=0)
+    @patch("lib.tui._detect_platform", return_value="Danenone")
+    @patch("lib.tui._prompt_bool", return_value=True)
+    @patch("lib.tui._prompt")
+    @patch("lib.tui._base_dir")
+    @patch("lib.tui._pause")
+    @patch("lib.tui._info")
+    @patch("lib.tui._ok")
+    @patch("lib.tui._banner")
+    @patch("lib.tui._clear")
+    def test_screen_build_manual_mode_uses_chosen_output_dir(
+        self,
+        mock_clear,
+        mock_banner,
+        mock_ok,
+        mock_info,
+        mock_pause,
+        mock_base_dir,
+        mock_prompt,
+        mock_prompt_bool,
+        mock_detect_platform,
+        mock_run_live,
+    ):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            base = Path(temp_dir) / "projects"
+            base.mkdir()
+            project = Path(temp_dir) / "outside" / "demo"
+            project.mkdir(parents=True)
+            (project / "details.xml").write_text(
+                "<app><publisher>Acme</publisher><app>demo</app>"
+                "<version>v1.0-26.08-15.38</version></app>",
+                encoding="utf-8",
+            )
+            output_dir = Path(temp_dir) / "artifacts"
+            mock_base_dir.return_value = base
+            mock_prompt.side_effect = [
+                str(project),
+                "Acme",
+                "demo",
+                "1.0",
+                str(output_dir),
+            ]
+
+            tui._screen_build()
+
+            mock_run_live.assert_called_once()
+            command = mock_run_live.call_args[0][0]
+            self.assertEqual(
+                command[2:],
+                ["--buildthis", str(project), "--output", str(output_dir)],
+            )
+
     @patch("lib.tui._moonfix_project_direct")
     @patch("lib.tui._prompt_bool", return_value=True)
     @patch("lib.tui._prompt_choice", return_value=0)

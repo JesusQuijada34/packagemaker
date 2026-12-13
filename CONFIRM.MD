@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-13 (ciclo 245).
-Último commit procesado: `0c70851` (HEAD de `main` al iniciar el ciclo 245; sin
+Última revisión: 2026-12-13 (ciclo 246).
+Último commit procesado: `cecc8a5` (HEAD de `main` al iniciar el ciclo 246; sin
 respuestas nuevas, Q-046 y Q-047 siguen pendientes).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
@@ -62,6 +62,14 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 246 (2026-12-13).** Sin preguntas nuevas ni autoaprobaciones. R-4a9c2e73
+  hace que la TUI compile en la carpeta de salida que el usuario elige en el
+  modo manual: `_build_project_command()` añade `--output` y la pantalla de
+  build le pasa la ruta recogida. Es un bug normal de la interfaz de consola:
+  no cambia el motor, el formato `.iflapp`, la API
+  `pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+  compilación. Q-046 y Q-047 siguen pendientes.
 
 - **Ciclo 244 (2026-12-13).** Sin preguntas nuevas ni autoaprobaciones. R-3e7b9c14
   corrige el asistente de creación del TUI: aplica el icono elegido y muestra la

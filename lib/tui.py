@@ -583,6 +583,10 @@ def _screen_build() -> None:
 
     detected = _detect_platform()
 
+    # La carpeta de salida sólo se pide en modo manual; el build automático
+    # conserva la salida predeterminada de la CLI.
+    output_dir = ""
+
     # Si es modo manual, pedir confirmación de datos
     if manual_mode:
         print()
@@ -624,7 +628,7 @@ def _screen_build() -> None:
         _info(tr("tui.starting_build"))
         print()
 
-    cmd = _build_project_command(Path(project_path_str))
+    cmd = _build_project_command(Path(project_path_str), output=output_dir or None)
 
     rc = _run_live(cmd)
     if rc == 0:
@@ -723,9 +727,16 @@ def _project_actions(proj: Path) -> None:
             _show_details_xml(proj)
 
 
-def _build_project_command(proj: Path, python_exe: Optional[str] = None) -> List[str]:
+def _build_project_command(
+    proj: Path,
+    python_exe: Optional[str] = None,
+    output: Optional[str] = None,
+) -> List[str]:
     """Construye el comando de compilación para un proyecto concreto."""
-    return _cli_prefix(python_exe) + ["--buildthis", str(proj)]
+    command = _cli_prefix(python_exe) + ["--buildthis", str(proj)]
+    if output:
+        command += ["--output", str(output)]
+    return command
 
 
 def _build_project_direct(proj: Path) -> None:

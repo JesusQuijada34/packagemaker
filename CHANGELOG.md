@@ -1,3 +1,25 @@
+## 2026-12-13 — La TUI compila en la carpeta de salida elegida (R-4a9c2e73, ciclo 246)
+
+Corrección **R-4a9c2e73** (auditoría interna, sin reporte externo). No cambia el
+motor, el formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de
+nombres ni el método de compilación.
+
+- **Síntoma.** En la TUI, «Construir paquete» en modo manual preguntaba la
+  carpeta de salida y la mostraba en el resumen, pero el artefacto se generaba
+  en la salida predeterminada de la CLI. La ruta elegida por el usuario no se
+  usaba.
+- **Causa.** `_screen_build()` guardaba `output_dir` sólo para el resumen y
+  llamaba a `_build_project_command(Path(...))`, que construía siempre
+  `--buildthis <proyecto>` sin `--output`.
+- **Solución.** `_build_project_command()` acepta `output` y añade
+  `--output <carpeta>`; el modo manual le pasa la carpeta elegida y el modo
+  automático conserva la salida predeterminada.
+- **Pruebas.** `tests/test_tui_build_command.py::test_screen_build_manual_mode_uses_chosen_output_dir`
+  recorre el flujo manual con un proyecto fuera de la carpeta base y exige el
+  argumento `--output` con la ruta elegida. Falla con el código anterior.
+- **Cierre.** Publicado en `main`. Sin release: siguen abiertos #86, #87, #88,
+  #131, #133, #134 y #136, y Q-046/Q-047 esperan la decisión del propietario.
+
 ## 2026-12-13 — La ventana del actualizador ya no lanza la actualización al construirse (R-8f1c4a72, ciclo 245)
 
 Corrección **R-8f1c4a72** (auditoría interna, sin reporte externo). No cambia el
