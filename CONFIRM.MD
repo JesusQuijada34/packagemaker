@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-13 (ciclo 241).
-Último commit procesado: `a878914` (HEAD de `main` al iniciar el ciclo 241; sin
+Última revisión: 2026-12-13 (ciclo 243).
+Último commit procesado: `65e1ce6` (HEAD de `main` al iniciar el ciclo 243; sin
 respuestas nuevas, Q-046 y Q-047 siguen pendientes).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
@@ -62,6 +62,12 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 243 (2026-12-13).** Sin preguntas nuevas ni autoaprobaciones. R-5a1c9e73
+  resuelve recursos de la instalación contra las raíces de la instalación y no
+  contra el CWD (fondo del landing, iconos del asistente de creación). Es un bug
+  normal de rutas: no cambia el motor, el formato `.iflapp`, la ley de nombres ni
+  el método de compilación. Q-046 y Q-047 siguen pendientes.
 
 - **Ciclo 241 (2026-12-13).** Sin respuestas nuevas en `CONFIRM.MD`; Q-046 y
   Q-047 siguen pendientes y no se autoaprueban (código remoto y cambio de

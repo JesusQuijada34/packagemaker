@@ -520,6 +520,7 @@ plataforma_name = os.name
 # tokens que la ley no reconoce ("termux", "android", "keystone"), lo que
 # rompía los nombres canónicos.
 from lib.platform_detect import detect_platform_info as _detect_platform_info
+from lib.platform_detect import resource_path
 
 _PLATFORM_INFO = _detect_platform_info()
 linkedsys = _PLATFORM_INFO.platform.lower()  # "knosthalij" / "danenone"
@@ -547,8 +548,8 @@ else:
 # detector autoritativo para no repetir la lógica.
 IPM_ICON_PATH = _PLATFORM_INFO.icon_path
 
-# Fondo difuminado del landing de acceso.
-LOGIN_BACKGROUND = os.path.join("assets", "login.jpg")
+# Fondo difuminado del landing de acceso, resuelto contra la instalación.
+LOGIN_BACKGROUND = resource_path("assets", "login.jpg")
 DEFAULT_FOLDERS = "app,assets,config,docs,source,lib"
 # Deslizamiento de entrada del arranque (issue #38). La ventana se coloca un
 # poco por debajo del centro y sube hasta su posición final.
@@ -3159,7 +3160,7 @@ class PackageTodoGUI(QMainWindow):
                     shutil.rmtree(full_path, ignore_errors=True)
                 raise
             icon_dest = os.path.join(full_path, "app", "app-icon.ico")
-            upd_icon = os.path.join("app", "updater-icon.ico")
+            upd_icon = resource_path("app", "updater-icon.ico")
             upd_icn_dst = os.path.join(full_path, "app", "updater-icon.ico")
             selected_icon = self.input_icon.text().strip()
 
@@ -4717,11 +4718,16 @@ class PackageTodoGUI(QMainWindow):
                 timestamp=timestamp,
             )
 
-            # Copiar icono por defecto
-            icon_dest = os.path.join(rutaProyecto, "app", "app-icon.ico")
-            icon_source = os.path.join("app", "app-icon.ico")
-            if os.path.exists(icon_source):
-                shutil.copy(icon_source, icon_dest)
+            # Copiar los iconos por defecto desde la instalación, no desde el
+            # directorio de trabajo: el asistente puede abrirse desde otra
+            # carpeta y el proyecto quedaba sin icono.
+            for icon_name in ("app-icon.ico", "app-icon.png"):
+                icon_source = resource_path("app", icon_name)
+                if os.path.exists(icon_source):
+                    shutil.copy(
+                        icon_source,
+                        os.path.join(rutaProyecto, "app", icon_name),
+                    )
 
             archivoPrincipal = f"{app_id}.py"
 

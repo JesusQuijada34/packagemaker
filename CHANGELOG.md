@@ -1,3 +1,37 @@
+## 2026-12-13 — Los recursos de la instalación ya no dependen del directorio de trabajo (R-5a1c9e73, ciclo 243)
+
+Corrección **R-5a1c9e73** (auditoría interna, sin reporte externo). No cambia el
+motor, el formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de
+nombres ni el método de compilación. Continúa R-2f6a9c41, que resolvió sólo el
+icono de la aplicación.
+
+- **Síntoma.** Al abrir PackageMaker desde otra carpeta (acceso directo con
+  otro directorio de trabajo, consola en `~`, apertura de un archivo), el
+  landing de acceso se quedaba sin el fondo difuminado y un proyecto creado
+  desde el asistente nacía sin `app/app-icon.ico` (y sin `app-icon.png` en
+  Linux); el icono del actualizador tampoco se copiaba en la página Crear.
+- **Causa.** `LOGIN_BACKGROUND` era `assets/login.jpg` relativo, y
+  `_ejecutarCreacionProyecto()`/`create_project_action()` buscaban
+  `app/app-icon.ico` y `app/updater-icon.ico` con `os.path.exists()` relativo
+  al CWD. `IPM_ICON_PATH` ya era absoluto para la ruta principal de la página
+  Crear, pero las otras dos rutas seguían dependiendo del CWD.
+- **Solución.** `lib/platform_detect.py` expone `resource_path(*parts)`, que
+  busca el recurso en las raíces de la instalación (bundle, módulo) y devuelve
+  siempre una ruta absoluta; el CWD queda como último respaldo. `packagemaker.py`
+  lo usa para el fondo del landing, para los dos iconos del asistente clásico y
+  para el icono del actualizador de la página Crear.
+- **Pruebas.** `tests/test_install_resources.py` (4 casos) comprueba que
+  `resource_path()` ignora el CWD, prefiere la instalación y devuelve una ruta
+  absoluta cuando falta, y que `LOGIN_BACKGROUND` es absoluto y existe.
+  `tests/test_create_project_overwrite_guard.py` añade
+  `test_new_project_gets_the_installed_icon_from_another_cwd` (icono `.ico` y
+  `.png`) y `test_create_page_copies_the_updater_icon_from_another_cwd`. Los
+  tres tests de regresión fallan con el código anterior. Suite completa:
+  2445 passed, 1 skipped, 73 subtests passed. `pyflakes` limpio.
+- **Cierre.** Publicado en `main`. Sin release: siguen abiertos #86, #87, #88,
+  #131, #133, #134, #136 y las propuestas de engine pendientes de aprobación
+  (#105–#108).
+
 ## 2026-12-13 — Los avisos del actualizador siguen el idioma y el botón Ocultar ya no pierde la ventana (R-2d7e5a94, ciclo 242)
 
 Mejora de la interfaz del actualizador. No cambia el motor, el formato

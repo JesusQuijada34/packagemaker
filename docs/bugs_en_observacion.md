@@ -1,12 +1,17 @@
 # Bugs en observación
 
-Última revisión: 2026-12-13 (ciclo 241).
+Última revisión: 2026-12-13 (ciclo 243).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-5a1c9e73** (auditoría interna, ciclo 243) resuelve `assets/login.jpg` y los
+iconos del asistente de creación contra las raíces de la instalación y no
+contra el directorio de trabajo. Se publica en `main` con su prueba de
+regresión y no requiere observación: el resultado es determinista.
 
 - **R-9f2b7c41** (auditoría interna, 2026-12-12, alta). Aplicar un parche
   mientras se empaquetaba lanzaba el supervisor de reinicio y cerraba la

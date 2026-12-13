@@ -181,6 +181,32 @@ def _installation_roots() -> Tuple[Path, ...]:
         return (Path(__file__).resolve().parent.parent,)
 
 
+def resource_path(*parts: str, roots: Optional[Iterable[Path]] = None) -> str:
+    """Ruta absoluta de un recurso de la instalación.
+
+    Los recursos se buscaban con rutas relativas (``assets/login.jpg``,
+    ``app/updater-icon.ico``), así que al arrancar PackageMaker desde otra
+    carpeta «no existían» y la interfaz quedaba sin fondo o el proyecto sin
+    icono. Se busca en las raíces de la instalación y, si no aparece, se
+    devuelve una ruta absoluta bajo la primera raíz para que el llamador pueda
+    comprobarlo sin depender del CWD.
+    """
+    relative = Path(*parts)
+    if roots is None:
+        search_roots = list(_installation_roots())
+    else:
+        search_roots = [Path(root) for root in roots]
+    for root in search_roots:
+        candidate = root / relative
+        try:
+            if candidate.is_file():
+                return str(candidate)
+        except OSError:
+            continue
+    base = search_roots[0] if search_roots else Path(__file__).resolve().parent.parent
+    return str(base / relative)
+
+
 def _icon_path(os_name: str, roots: Optional[Iterable[Path]] = None) -> str:
     """Ruta del icono de la aplicación resuelta contra la instalación.
 
@@ -235,4 +261,5 @@ __all__ = [
     "base_directories",
     "compile_output_directory",
     "detect_platform_info",
+    "resource_path",
 ]

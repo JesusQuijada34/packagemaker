@@ -97,6 +97,17 @@ def test_new_project_is_created_without_asking(tmp_path, monkeypatch):
     assert [call["mode"] for call in calls] == ["success"]
 
 
+def test_new_project_gets_the_installed_icon_from_another_cwd(tmp_path, monkeypatch):
+    _answers(monkeypatch, 0)
+    monkeypatch.chdir(tmp_path)
+
+    _create(tmp_path)
+
+    project = tmp_path / FOLDER
+    assert (project / "app" / "app-icon.ico").is_file()
+    assert (project / "app" / "app-icon.png").is_file()
+
+
 _APP = None
 
 
@@ -257,6 +268,17 @@ def test_create_page_does_not_ask_for_a_new_project(isolated_store, tmp_path, mo
 
     assert (project / "demoapp.py").is_file()
     assert [call["mode"] for call in calls].count("question") == 0
+
+
+def test_create_page_copies_the_updater_icon_from_another_cwd(
+    isolated_store, tmp_path, monkeypatch
+):
+    _launch_calls(monkeypatch, 0)
+    monkeypatch.chdir(tmp_path)
+
+    project = _create_from_page(monkeypatch, tmp_path)
+
+    assert (project / "app" / "updater-icon.ico").is_file()
 
 
 def _create_mexf(folder, name):
