@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-13 (ciclo 240).
-Último commit procesado: `880fc40` (HEAD de `main` al iniciar el ciclo 240; sin
+Última revisión: 2026-12-13 (ciclo 241).
+Último commit procesado: `a878914` (HEAD de `main` al iniciar el ciclo 241; sin
 respuestas nuevas, Q-046 y Q-047 siguen pendientes).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
@@ -62,6 +62,14 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 241 (2026-12-13).** Sin respuestas nuevas en `CONFIRM.MD`; Q-046 y
+  Q-047 siguen pendientes y no se autoaprueban (código remoto y cambio de
+  formato/API). Se publica **R-7c4e2a91**: un `details.xml` con
+  `<version>1</version>` (o `v2`) vuelve a compilarse porque la versión se
+  repara en `parse_details_xml`; no toca el motor ni el formato. Sin cambios en
+  `bugs.md`: no hay reportes nuevos y los abiertos siguen bloqueados por
+  evidencia del equipo del reporte.
 
 - **Ciclo 240 (2026-12-13).** Sin respuestas nuevas en `CONFIRM.MD`; Q-046 y
   Q-047 siguen pendientes y no se autoaprueban (código remoto y cambio de

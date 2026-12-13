@@ -1,6 +1,6 @@
 # Bugs en observación
 
-Última revisión: 2026-12-13 (ciclo 240).
+Última revisión: 2026-12-13 (ciclo 241).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
@@ -49,6 +49,12 @@ no requiere observación: el resultado es determinista.
 **R-3a7c5e92** (auditoría interna, ciclo 240) restaura la transición de 220 ms
 al plegar y desplegar la barra lateral. Se publica en `main` con su prueba de
 regresión y no requiere observación: el resultado es determinista.
+
+**R-7c4e2a91** (auditoría interna, ciclo 241) repara en `parse_details_xml` una
+versión de `details.xml` que no cumple `X.x` (`1`, `v2`), de modo que el
+proyecto se puede compilar con el nombre canónico y sin perder el timestamp de
+una versión ya canónica. Se publica en `main` con su prueba de regresión y no
+requiere observación: el resultado es determinista.
 
 **R-7d4a9e12** (auditoría interna, ciclo 220) corrige el color del log en vivo
 de la TUI: las subcadenas de un carácter (`X`) y las palabras sin distinguir

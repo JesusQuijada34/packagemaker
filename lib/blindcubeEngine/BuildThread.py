@@ -273,6 +273,22 @@ class FlangCompiler:
         self.log(f"[ERROR] {self.last_error}")
         return None
 
+    @staticmethod
+    def _canonical_version(version: str) -> str:
+        """Repara una versión de ``details.xml`` que no cumple ``X.x``.
+
+        ``1`` y ``v2`` son entradas válidas al crear el proyecto; si llegan sin
+        normalizar, el nombre canónico revienta. Un valor ya canónico —también
+        con timestamp, ``v1.0-26.12-02.03``— se conserva intacto para no perder
+        la marca temporal del proyecto.
+        """
+        candidate = str(version or "").strip()
+        try:
+            ProjectNameFormatter.version_components(candidate)
+        except ValueError:
+            return ProjectNameFormatter.normalize_version_base(candidate)
+        return candidate
+
     def parse_details_xml(self) -> bool:
         if not self.details_xml_path.exists():
             self.log("[ERROR] " + tr("build_log.details_missing").format(path=self.repo_path))
@@ -288,6 +304,14 @@ class FlangCompiler:
                 'platform': root.findtext('platform') or root.findtext('plataforma') or 'AlphaCube',
                 'author': root.findtext('author') or root.findtext('autor') or 'Unknown',
             }
+            # La creación y el formulario de compilación aceptan ``1`` y ``v2``
+            # y los completan con ``normalize_version_base``. Un ``details.xml``
+            # escrito a mano con esa forma no pasaba por ahí y el build abortaba
+            # con «Versión inválida»; se repara aquí, en la frontera de los
+            # metadatos, antes de que cualquier nombre canónico los use.
+            self.metadata['version'] = self._canonical_version(
+                self.metadata['version']
+            )
             # Si hay sesión de GitHub, firma con el login del usuario sin
             # sobrescribir un firmante declarado en el propio details.xml.
             try:

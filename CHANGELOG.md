@@ -1,3 +1,42 @@
+## 2026-12-13 — Un proyecto con `<version>1</version>` ya se puede compilar (R-7c4e2a91, ciclo 241)
+
+Corrección **R-7c4e2a91** (auditoría interna, sin reporte externo). No cambia el
+motor, el formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de
+nombres ni el método de compilación.
+
+- **Síntoma.** Un proyecto cuyo `details.xml` declara `<version>1</version>` (o
+  `v2`) no se podía compilar: el CLI headless salía con código 1 y «Metadatos
+  de proyecto no válidos: Versión inválida…», y la GUI mostraba el mismo aviso
+  antes de empezar. Sin embargo, la creación y el formulario de compilación
+  aceptan `1` y `v2` y los completan a `1.0`/`2.0`, y `validate_build_fields`
+  los declara válidos a propósito («el campo es libre»).
+- **Causa.** `FlangCompiler.parse_details_xml()` guardaba la versión cruda del
+  archivo. Todos los nombres canónicos (`format_package_folder`,
+  `format_iflapp_filename`) exigen `X.x`, así que `_validate_metadata_naming()`
+  abortaba el build y, en la ruta del CLI que llama a `create_package()` sin
+  pasar por `run()`, `format_package_folder()` lanzaba un `ValueError` no
+  capturado. `normalize_version_base` sólo se aplicaba al crear el proyecto, en
+  el CLI de creación y en el formulario, nunca a los metadatos leídos del disco.
+- **Solución.** `_canonical_version()` repara la versión en `parse_details_xml`,
+  la frontera por la que entran los metadatos: sólo toca lo que no parsea como
+  versión canónica (`1` → `1.0`, `v2` → `2.0`, sin números → `1.0`, igual que
+  la creación) y conserva intacto un valor canónico con marca temporal
+  (`v1.0-26.12-02.03`) para no perder el timestamp del proyecto.
+- **Pruebas.** `tests/test_metadata_version_repair.py` (5 casos): `1` → `1.0`,
+  `v2` → `2.0`, la versión canónica con timestamp se conserva, `abc` cae a
+  `1.0`, la comprobación de nombres acepta la versión reparada y un build
+  `zipapp` completo produce la carpeta canónica
+  `Influent.portableapp.v1.0-…-Danenone`. Cuatro de los cinco fallan con el
+  código anterior. Verificado además con el CLI real:
+  `--buildthis … --compiler zipapp` genera
+  `Influent.portableapp.v1.0-26.12-02.05-Danenone.iflapp` (antes salía con 1).
+  Suite completa: 2437 pasan, 1 omitida, 73 subtests; `pyflakes` y `py_compile`
+  limpios.
+- **Cierre.** Publicado en `main`. Sin observación: el resultado es
+  determinista y está cubierto por la suite. Sin release: siguen abiertos #86,
+  #87, #88, #131, #134 y el acceso denegado de #133; Q-046 y Q-047 esperan la
+  decisión del propietario.
+
 ## 2026-12-13 — El sidebar se pliega y despliega con su animación (R-3a7c5e92, ciclo 240)
 
 Corrección **R-3a7c5e92** (auditoría interna, sin reporte externo). No cambia el
