@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-13 (ciclo 243).
-Último commit procesado: `65e1ce6` (HEAD de `main` al iniciar el ciclo 243; sin
+Última revisión: 2026-12-13 (ciclo 244).
+Último commit procesado: `9bae338` (HEAD de `main` al iniciar el ciclo 244; sin
 respuestas nuevas, Q-046 y Q-047 siguen pendientes).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
@@ -63,6 +63,12 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
 
 ## Historial
 
+- **Ciclo 244 (2026-12-13).** Sin preguntas nuevas ni autoaprobaciones. R-3e7b9c14
+  corrige el asistente de creación del TUI: aplica el icono elegido y muestra la
+  carpeta que la CLI creó de verdad, en vez de reconstruir el nombre con el
+  minuto actual. Es un bug normal de la interfaz de consola: no cambia el motor,
+  el formato `.iflapp`, la ley de nombres ni el método de compilación. Q-046 y
+  Q-047 siguen pendientes.
 - **Ciclo 243 (2026-12-13).** Sin preguntas nuevas ni autoaprobaciones. R-5a1c9e73
   resuelve recursos de la instalación contra las raíces de la instalación y no
   contra el CWD (fondo del landing, iconos del asistente de creación). Es un bug

@@ -20,7 +20,7 @@ from typing import Optional, List, Dict
 from lib.projectNameFormatter import ProjectNameFormatter
 from lib.i18n import tr
 from lib.platform_detect import detect_platform_info
-from lib.project_locator import list_projects, project_recency
+from lib.project_locator import list_projects, locate_project, project_recency
 
 # ─── ANSI helpers ────────────────────────────────────────────────────────────
 
@@ -367,6 +367,70 @@ def _run_live(cmd: List[str], cwd: Optional[Path] = None) -> int:
         _warn(tr("tui.interrupted"))
         return 130
 
+
+def _resolve_created_project(base_dir: Path, publisher: str, app_id: str,
+                             version: str, platform: str,
+                             fallback_name: str) -> Optional[Path]:
+    """Carpeta real del proyecto recién creado.
+
+    El nombre canónico lleva la marca temporal del minuto en que se creó, así
+    que reconstruirlo al terminar puede caer en otro minuto y mostrar una ruta
+    que no existe. Se busca el proyecto por sus metadatos y sólo se usa el
+    nombre reconstruido como respaldo cuando la carpeta existe.
+    """
+    located = locate_project(
+        base_dir, publisher=publisher, app_id=app_id,
+        platform=platform, version=version,
+    )
+    if located is not None:
+        return located
+    if fallback_name:
+        candidate = Path(base_dir) / fallback_name
+        if candidate.is_dir():
+            return candidate
+    return None
+
+
+def _png_to_ico(source: Path, target: Path) -> None:
+    """Convierte un PNG a ICO si Pillow está disponible (si no, se conserva el ICO)."""
+    try:
+        from PIL import Image
+
+        with Image.open(source) as image:
+            image.save(
+                target, format="ICO",
+                sizes=[(16, 16), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)],
+            )
+    except Exception:
+        pass
+
+
+def _apply_project_icon(project_path: Path, icon_path: str) -> bool:
+    """Copia el icono elegido en el asistente al proyecto recién creado."""
+    source = Path(icon_path).expanduser()
+    if not source.is_file():
+        return False
+    app_dir = Path(project_path) / "app"
+    try:
+        app_dir.mkdir(parents=True, exist_ok=True)
+        if source.suffix.lower() == ".png":
+            shutil.copyfile(source, app_dir / "app-icon.png")
+            _png_to_ico(source, app_dir / "app-icon.ico")
+        else:
+            shutil.copyfile(source, app_dir / "app-icon.ico")
+            if sys.platform.startswith("linux"):
+                try:
+                    from lib.linux_icon_handler import convert_ico_to_png
+
+                    convert_ico_to_png(
+                        str(app_dir / "app-icon.ico"), str(app_dir / "app-icon.png")
+                    )
+                except Exception:
+                    pass
+    except OSError:
+        return False
+    return True
+
 # ─── Screen: Crear Proyecto ───────────────────────────────────────────────────
 
 def _screen_create() -> None:
@@ -395,7 +459,11 @@ def _screen_create() -> None:
     plat_display = {"win": "Knosthalij (Windows)", "linux": "Danenone (Linux)", "all": "AlphaCube (Multi)"}
     plataforma_display = plat_display[plataforma]
 
-    sandbox = _prompt_bool(tr("tui.sandbox_secure"), True)
+    # El icono es opcional: una ruta que no existe se avisa y se descarta en vez
+    # de mostrarla en el resumen como si se fuera a aplicar.
+    if icon_path and not Path(icon_path).expanduser().is_file():
+        _warn(tr("tui.invalid_path"))
+        icon_path = ""
 
     print()
     print(_hr())
@@ -406,7 +474,6 @@ def _screen_create() -> None:
     _info(f"{tr('tui.version_col')}   : {orange(version)}")
     _info(f"{tr('tui.author_col')}     : {orange(autor) if autor else gray(tr('tui.no_author'))}")
     _info(f"{tr('tui.platform_col')}: {orange(plataforma_display)}")
-    _info(f"{tr('tui.sandbox_col')}   : {green(tr('tui.yes')) if sandbox else red(tr('tui.no'))}")
     if icon_path:
         _info(f"{tr('tui.icon_col')}     : {orange(icon_path)}")
     print(_hr())
@@ -446,13 +513,24 @@ def _screen_create() -> None:
         # hacía que ``format_project_folder`` lanzara ValueError y mataba
         # el TUI después de haber creado el proyecto.
         version_base = ProjectNameFormatter.normalize_version_base(version)
+        folder_name = ""
         try:
             folder_name = ProjectNameFormatter.format_project_folder(
                 empresa, slug, version_base, real_platform
             )
         except ValueError as exc:
             _warn(str(exc))
-        else:
+
+        # La marca temporal del nombre la fijó la CLI al crear: se usa la
+        # carpeta real para no mostrar una ruta con otro minuto.
+        project_path = _resolve_created_project(
+            _base_dir(), empresa, slug, version_base, real_platform, folder_name
+        )
+        if project_path is not None:
+            _ok(tr("tui.project_created").format(path=project_path))
+            if icon_path and not _apply_project_icon(project_path, icon_path):
+                _warn(tr("tui.invalid_path"))
+        elif folder_name:
             _ok(tr("tui.project_created").format(path=_base_dir() / folder_name))
     else:
         _err(tr("tui.failed_code").format(rc=rc))

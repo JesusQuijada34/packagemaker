@@ -1,3 +1,34 @@
+## 2026-12-13 — El asistente de creación del TUI aplica el icono y muestra la carpeta real (R-3e7b9c14, ciclo 244)
+
+Corrección **R-3e7b9c14** (auditoría interna, sin reporte externo). No cambia el
+motor, el formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de
+nombres ni el método de compilación.
+
+- **Síntoma.** En la TUI, «Crear proyecto» pedía un icono opcional y un
+  «aislamiento seguro», los mostraba en el resumen y después los ignoraba: el
+  proyecto nacía con el icono por defecto. Al terminar mostraba «Proyecto
+  creado en …» con una ruta reconstruida en ese instante; si la creación
+  cruzaba el minuto, la marca temporal del nombre era otra y la ruta mostrada
+  no existía.
+- **Causa.** `_screen_create()` no pasaba `icon_path` al comando (la CLI
+  `create` tampoco ofrecía un icono) y el aislamiento sólo existe como opción
+  de build, no de creación. Para el nombre llamaba a
+  `format_project_folder(...)` sin `timestamp`, así que generaba la marca del
+  minuto actual en vez de reutilizar la que la CLI fijó al crear.
+- **Solución.** Tras crear, la TUI localiza la carpeta real con
+  `lib.project_locator.locate_project()` (publisher/app/plataforma/versión) y
+  usa el nombre reconstruido sólo como respaldo si la carpeta existe; copia el
+  icono elegido a `app/app-icon.ico` (y a `app-icon.png` en Linux; un PNG se
+  convierte a ICO si Pillow está disponible); avisa y descarta una ruta de
+  icono inexistente; y ya no pregunta el aislamiento, que no tiene efecto al
+  crear.
+- **Pruebas.** `tests/test_tui_create_flow.py` (4 casos): carpeta real con otro
+  minuto, icono copiado, icono inexistente avisado y ausencia del prompt de
+  aislamiento. Los cuatro fallan con el código anterior. Suite completa:
+  2449 passed, 1 skipped, 73 subtests passed. `pyflakes` y `py_compile` limpios.
+- **Cierre.** Publicado en `main`. Sin release: siguen abiertos #86, #87, #88,
+  #131, #133, #134 y #136, y Q-046/Q-047 esperan la decisión del propietario.
+
 ## 2026-12-13 — Los recursos de la instalación ya no dependen del directorio de trabajo (R-5a1c9e73, ciclo 243)
 
 Corrección **R-5a1c9e73** (auditoría interna, sin reporte externo). No cambia el

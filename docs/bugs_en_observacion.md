@@ -1,12 +1,18 @@
 # Bugs en observación
 
-Última revisión: 2026-12-13 (ciclo 243).
+Última revisión: 2026-12-13 (ciclo 244).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-3e7b9c14** (auditoría interna, ciclo 244) hace que el asistente de creación
+del TUI aplique el icono elegido y muestre la carpeta que la CLI creó de
+verdad, en lugar de un nombre reconstruido con el minuto actual. Se publica en
+`main` con sus pruebas de regresión y no requiere observación: el resultado es
+determinista.
 
 **R-5a1c9e73** (auditoría interna, ciclo 243) resuelve `assets/login.jpg` y los
 iconos del asistente de creación contra las raíces de la instalación y no
