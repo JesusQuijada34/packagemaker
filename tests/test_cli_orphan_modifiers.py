@@ -53,6 +53,31 @@ class OrphanModifierTests(unittest.TestCase):
         action, data, _ = _resolve(["--install-root", "/tmp/root"])
         self.assertEqual((action, data["flag"]), ("usage_error", "--install-root"))
 
+    def test_ide_scan_json_without_ide_scan_is_a_usage_error(self):
+        action, data, _ = _resolve(["--ide-scan-json"])
+        self.assertEqual(action, "usage_error")
+        self.assertEqual(data["flag"], "--ide-scan-json")
+        self.assertEqual(data["requires"], "--ide-scan")
+
+    def test_build_modifiers_without_a_build_action_are_usage_errors(self):
+        cases = {
+            "--output": ("/tmp/out", "--buildthis / compile / --compile-project"),
+            "--platform": ("Linux", "--buildthis / compile / --compile-project / create"),
+            "--compiler": ("zipapp", "--buildthis / compile / --compile-project"),
+            "--engine": ("blindcube", "--buildthis / compile / --compile-project"),
+            "--password": ("s3cret", "--buildthis / compile / --compile-project"),
+            "--harden": ("strip", "--buildthis / compile / --compile-project"),
+            "--no-sandbox": (None, "--buildthis / compile / --compile-project"),
+            "--dropper": (None, "--buildthis / compile / --compile-project"),
+        }
+        for flag, (value, requires) in cases.items():
+            with self.subTest(flag=flag):
+                argv = [flag] if value is None else [flag, value]
+                action, data, _ = _resolve(argv)
+                self.assertEqual(action, "usage_error")
+                self.assertEqual(data["flag"], flag)
+                self.assertEqual(data["requires"], requires)
+
     def test_gui_mode_flags_still_launch_the_window(self):
         for argv in (["--compact"], ["--shell-mode"], ["--headless"], []):
             with self.subTest(argv=argv):
@@ -74,6 +99,30 @@ class OrphanModifierTests(unittest.TestCase):
         action, data, _ = _resolve(["--compile-mexf", "proj", "--mexf-output", "/tmp/o"])
         self.assertEqual(action, "compile_mexf")
         self.assertEqual(data["output"], "/tmp/o")
+
+        action, data, _ = _resolve(["--ide-scan", ".", "--ide-scan-json"])
+        self.assertEqual(action, "ide_scan")
+        self.assertTrue(data["as_json"])
+
+        action, _data, options = _resolve(
+            [
+                "--buildthis", "/tmp/project",
+                "--compiler", "zipapp",
+                "--output", "/tmp/out",
+                "--platform", "Linux",
+                "--engine", "blindcube",
+                "--password", "s3cret",
+                "--no-sandbox",
+                "--dropper",
+                "--harden", "strip",
+            ]
+        )
+        self.assertEqual(action, "buildthis")
+        self.assertEqual(options["compiler"], "zipapp")
+        self.assertEqual(options["output"], "/tmp/out")
+        self.assertFalse(options["sandbox"])
+        self.assertTrue(options["dropper"])
+        self.assertEqual(options["hardening"], ["strip"])
 
 
 class UsageErrorMessageTests(unittest.TestCase):

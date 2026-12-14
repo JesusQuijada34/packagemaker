@@ -1,12 +1,20 @@
 # Bugs en observación
 
-Última revisión: 2026-12-14 (ciclo 256).
+Última revisión: 2026-12-14 (ciclo 257).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-8e5c2a91** (auditoría interna, ciclo 257) hace que `--ide-scan-json` y los
+flags del build (`--output`, `--platform`, `--compiler`, `--engine`,
+`--password`, `--no-sandbox`, `--dropper`, `--harden`) avisen con
+`[ERROR] … requiere …` y salgan con código 1 cuando se pasan sin su acción, en
+vez de abrir la GUI/TUI. Se publica en `main` con sus pruebas de regresión y no
+requiere observación: el enrutado es determinista y las combinaciones válidas
+siguen resolviendo su acción.
 
 **R-5c1a9e42** (auditoría interna, ciclo 256) normaliza el icono elegido al
 crear un proyecto: un PNG o JPG ya no se copia como `app/app-icon.ico`, se

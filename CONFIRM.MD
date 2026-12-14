@@ -1,8 +1,8 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-14 (ciclo 255).
-Último commit procesado: `ebac10c` (último cambio de este archivo; en el ciclo
-255 no hay respuestas nuevas, Q-046 y Q-047 siguen pendientes).
+Última revisión: 2026-12-14 (ciclo 257).
+Último commit procesado: `b73c63c` (no hay respuestas nuevas; Q-046 y Q-047
+siguen pendientes).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
 irreversibles fuera de `main` que necesitan la respuesta del propietario. Los
@@ -62,6 +62,15 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 257 (2026-12-14).** Sin preguntas nuevas ni autoaprobaciones.
+  R-8e5c2a91 añade a la guarda de modificadores del CLI los flags del build
+  (`--output`, `--platform`, `--compiler`, `--engine`, `--password`,
+  `--no-sandbox`, `--dropper`, `--harden`) y `--ide-scan-json`, que sin su
+  acción se ignoraban y abrían la GUI/TUI. Es un bug normal del enrutado de
+  argumentos: no cambia el motor, el formato `.iflapp`, la API
+  `pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+  compilación. Q-046 y Q-047 siguen pendientes.
 
 - **Ciclo 252 (2026-12-14).** Sin preguntas nuevas ni autoaprobaciones. R-3b6e8c24
   alinea el modo manual de «Construir paquete» de la TUI con el CLI: deja de

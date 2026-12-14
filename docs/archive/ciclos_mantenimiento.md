@@ -4637,3 +4637,36 @@ blanco con espacios fallan con el código anterior.
 `py_compile` limpios. No se prepara release: Q-046/Q-047 siguen pendientes y los
 issues abiertos no han cerrado.
 
+
+## Ciclo 257 — Los modificadores del build y `--ide-scan-json` sueltos ya no abren la ventana (R-8e5c2a91)
+
+**Triaje.** Sin reportes nuevos ni pull requests abiertos. Siguen bloqueados #86,
+#87, #88 y el `WIN32: ACCESO DENEGADO` de #133; #131/#134 esperan el perfilado en
+el equipo del reporte; #136 y #133 esperan Q-046/Q-047. La suite de partida
+estaba en verde (2522 pasan, 1 omitida, 81 subtests).
+
+**Reproducción.** `python packagemaker.py --ide-scan-json` en un equipo sin
+pantalla se quedaba esperando: `get_action()` devolvía `None` y `main()` abría la
+GUI/TUI como si no hubiera argumentos. Lo mismo con `--output DIR`,
+`--platform Linux`, `--compiler nuitka`, `--engine blindcube`, `--password …`,
+`--no-sandbox`, `--dropper` y `--harden all` a solas.
+
+**Causa.** `CLIHandler.MODIFIER_ACTIONS`, añadido en R-4d8f1a63 para que un
+modificador sin su acción diera `usage_error`, no incluía `--ide-scan-json` ni
+los flags del build compartidos por `compile`, `--buildthis` y
+`--compile-project`.
+
+**Cambio.** Se añaden esos nueve modificadores a la guarda con la acción que los
+lee. La comprobación sólo se evalúa cuando ninguna acción coincidió, así que
+`compile … --compiler zipapp`, `--buildthis … --output …` y
+`--platform Linux create …` siguen resolviendo su acción.
+
+**Pruebas.** `tests/test_cli_orphan_modifiers.py`: dos casos nuevos con subtests
+para `--ide-scan-json` y los ocho flags del build sueltos, y una combinación
+completa de `--buildthis` con todos ellos. Los casos sueltos devolvían `None`
+con el código anterior. Verificado también con el CLI real: los flags sueltos
+salen con `[ERROR] … requiere …` y código 1.
+
+**Cierre.** Suite completa: 2524 pasan, 1 omitida, 89 subtests; `pyflakes` y
+`py_compile` limpios. No se prepara release: Q-046/Q-047 siguen pendientes y los
+issues abiertos no han cerrado.

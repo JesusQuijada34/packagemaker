@@ -453,6 +453,7 @@ class CLIHandler:
         ("mexf_wrappers", "--compile-mexf"),
         ("debug_run", "--debug-mexf"),
         ("debug_break", "--debug-mexf"),
+        ("ide_scan_json", "--ide-scan"),
         ("ide_backend", "--ide-compile"),
         ("ide_output", "--ide-compile"),
         ("ide_break", "--ide-debug"),
@@ -461,6 +462,14 @@ class CLIHandler:
         ("no_shortcuts", "--install-asksome"),
         ("removeme_binary", "--install-asksome"),
         ("removeme_backend", "--install-asksome / --build-removeme"),
+        ("output", "--buildthis / compile / --compile-project"),
+        ("platform", "--buildthis / compile / --compile-project / create"),
+        ("compiler", "--buildthis / compile / --compile-project"),
+        ("engine", "--buildthis / compile / --compile-project"),
+        ("password", "--buildthis / compile / --compile-project"),
+        ("no_sandbox", "--buildthis / compile / --compile-project"),
+        ("dropper", "--buildthis / compile / --compile-project"),
+        ("harden", "--buildthis / compile / --compile-project"),
     )
 
     def _orphan_modifier(self, args):

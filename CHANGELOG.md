@@ -1,3 +1,32 @@
+## 2026-12-14 — Los modificadores del build y `--ide-scan-json` sueltos ya no abren la ventana (R-8e5c2a91, ciclo 257)
+
+Corrección **R-8e5c2a91** (auditoría interna, sin reporte externo). No cambia el
+motor, el formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de
+nombres ni el método de compilación: sólo el enrutado de argumentos del CLI.
+
+- **Síntoma.** `python packagemaker.py --ide-scan-json` se quedaba esperando en
+  un equipo sin pantalla. Lo mismo con `--output DIR`, `--platform Linux`,
+  `--compiler nuitka`, `--engine blindcube`, `--password …`, `--no-sandbox`,
+  `--dropper` o `--harden all` pasados a solas: el modificador se ignoraba y
+  `main()` seguía como si no hubiera argumentos, así que abría la GUI
+  (`app.exec()`) o la TUI.
+- **Causa.** La guarda `CLIHandler.MODIFIER_ACTIONS` de R-4d8f1a63 enumeraba los
+  modificadores de inspección, MEXF e instalación, pero no `--ide-scan-json` ni
+  los flags del build que comparten `compile`, `--buildthis` y
+  `--compile-project`. Sin acción, `get_action()` llegaba al `else` final y
+  devolvía `None`.
+- **Solución.** Se añaden esos nueve modificadores a la guarda con la acción que
+  los lee. La comprobación sólo se evalúa cuando ninguna acción coincidió, así
+  que las combinaciones válidas (`compile … --compiler zipapp`,
+  `--buildthis … --output …`, `--platform Linux create …`) siguen resolviendo
+  su acción.
+- **Pruebas.** `tests/test_cli_orphan_modifiers.py`: dos casos nuevos con
+  subtests para `--ide-scan-json` y los ocho flags del build sueltos, y una
+  combinación completa de `--buildthis` con todos ellos. Los casos sueltos
+  devolvían `None` con el código anterior.
+- **Cierre.** Publicado en `main`. Suite completa: 2524 pasan, 1 omitida, 89
+  subtests; `pyflakes` y `py_compile` limpios.
+
 ## 2026-12-14 — Un PNG elegido como icono se convierte en un ICO real (R-5c1a9e42, ciclo 256)
 
 Corrección **R-5c1a9e42** (auditoría interna, sin reporte externo). No cambia el
