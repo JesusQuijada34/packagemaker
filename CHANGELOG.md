@@ -1,3 +1,35 @@
+## 2026-12-14 — La carpeta de proyectos con `~` se guarda expandida (R-5f2c8a41, ciclo 253)
+
+Corrección **R-5f2c8a41** (auditoría interna, sin reporte externo). No cambia el
+motor, el formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de
+nombres ni el método de compilación.
+
+- **Síntoma.** Escribir `~/proyectos` como carpeta de proyectos en
+  Configuración (GUI o TUI) guardaba la cadena literal. `os.makedirs` creaba
+  entonces un directorio llamado `~` dentro del directorio de trabajo y el CLI
+  `create` construía allí los proyectos, mientras la TUI leía la carpeta real
+  expandida. El usuario veía la ruta correcta en la TUI pero los proyectos
+  aparecían en otro sitio.
+- **Causa.** `PMDataStore.set_user()` almacenaba el valor tal cual;
+  `to_legacy_app_config()` lo devolvía sin expandir, así que `BASE_DIR` y el
+  `CLIHandler` usaban `~/proyectos` literal; y `ensure_config_directories()`
+  creaba la carpeta antes de cualquier normalización. La TUI sí expandía al
+  leer (`_base_dir`), lo que ocultaba la incoherencia.
+- **Solución.** `lib/file_ops.expand_user_path()` centraliza la expansión de
+  `~`/`~usuario`. `set_user()` lo aplica a `base_dir` y `fluthin_apps`;
+  `load_merged_app_config()` normaliza también los valores ya guardados en
+  disco; `to_legacy_app_config()` devuelve `BASE_DIR`/`Fluthin_APPS`
+  expandidos; y `ensure_config_directories()` expande antes de crear.
+- **Pruebas.** `tests/test_config_base_dir_expanduser.py` (9 casos): guardado y
+  recarga, migración de un `pm.data` con `~` literal, salida de
+  `to_legacy_app_config()`, `load_merged_app_config()`, creación de carpetas sin
+  un directorio `~` y guardado desde la pantalla de Configuración de la TUI.
+  Los casos de `set_user`, `ensure_config_directories` y TUI fallan con el
+  código anterior.
+- **Cierre.** Publicado en `main`. Suite completa: 2485 pasan, 1 omitida, 73
+  subtests; `pyflakes` y `py_compile` limpios.
+
+
 ## 2026-12-14 — El modo manual de Construir paquete usa lo que el usuario escribe (R-3b6e8c24, ciclo 252)
 
 Corrección **R-3b6e8c24** (auditoría interna, sin reporte externo). No cambia el

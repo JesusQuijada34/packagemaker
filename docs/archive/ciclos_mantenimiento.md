@@ -4501,3 +4501,36 @@ el código anterior.
 **Cierre.** Suite completa: 2476 pasan, 1 omitida, 73 subtests; `pyflakes` y `py_compile` limpios. No se
 prepara release: Q-046/Q-047 siguen pendientes y los issues abiertos no han
 cerrado. Se archivan R-4e8b1d27 y R-2f9d4b17 tras cumplir su observación.
+
+
+## Ciclo 253 — La carpeta de proyectos con `~` se guarda expandida (R-5f2c8a41)
+
+**Triaje.** Sin reportes nuevos ni pull requests abiertos. Siguen bloqueados #86,
+#87, #88 y el `WIN32: ACCESO DENEGADO` de #133; #131/#134 esperan perfilado en
+el equipo del reporte; #136 queda abierto sólo por Q-046. Q-046 y Q-047 siguen
+pendientes del propietario. La suite completa está verde en este entorno.
+
+**Reproducción.** Guardar `~/proyectos` en Configuración (GUI o TUI) dejaba la
+cadena literal en `pm.data`. `ensure_config_directories` creaba entonces
+`./~/proyectos`, `to_legacy_app_config` devolvía `BASE_DIR` sin expandir y el
+CLI `create` construía los proyectos en una ruta distinta de la que la TUI
+mostraba al leer (`_base_dir` sí expandía).
+
+**Causa.** `PMDataStore.set_user()` almacenaba el valor tal cual y no había
+ninguna normalización al cargar la configuración ni al crear las carpetas.
+
+**Cambio.** `lib/file_ops.expand_user_path()` centraliza la expansión.
+`set_user()` lo aplica a `base_dir` y `fluthin_apps`; `load_merged_app_config()`
+normaliza los valores ya guardados; `to_legacy_app_config()` devuelve
+`BASE_DIR`/`Fluthin_APPS` expandidos; y `ensure_config_directories()` expande
+antes de crear.
+
+**Pruebas.** `tests/test_config_base_dir_expanduser.py` (9 casos): guardado y
+recarga, migración de un `pm.data` con `~` literal, salida de
+`to_legacy_app_config()`, `load_merged_app_config()`, creación de carpetas sin
+un directorio `~` y guardado desde la Configuración de la TUI. Los casos de
+`set_user`, `ensure_config_directories` y TUI fallan con el código anterior.
+
+**Cierre.** Suite completa: 2485 pasan, 1 omitida, 73 subtests; `pyflakes` y
+`py_compile` limpios. No se prepara release: Q-046/Q-047 siguen pendientes y los
+issues abiertos no han cerrado.

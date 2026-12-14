@@ -60,6 +60,20 @@ def path_is_dir(path: PathLike) -> bool:
         return False
 
 
+def expand_user_path(path: Optional[PathLike]) -> str:
+    """Expande ``~``/``~usuario`` en una ruta escrita por el usuario.
+
+    Sin esto una carpeta de proyectos tecleada como ``~/proyectos`` se guardaba
+    literal y ``os.makedirs`` creaba un directorio llamado ``~`` dentro del
+    directorio de trabajo. Se recorta el espacio en blanco que rodea el valor y
+    una ruta vacía se devuelve como cadena vacía.
+    """
+    text = str(path or "").strip()
+    if not text:
+        return ""
+    return os.path.expanduser(text)
+
+
 def list_directory(path: PathLike) -> list[Path]:
     """Hijos ordenados de *path*; ``[]`` si no es un directorio legible."""
     try:

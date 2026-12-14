@@ -309,7 +309,7 @@ def ensure_config_directories(*paths) -> Optional[str]:
     controlada abortaba la aplicación mientras el usuario escribía la ruta.
     """
     for path in paths:
-        text = str(path or "").strip()
+        text = expand_user_path(path)
         if not text:
             continue
         try:
@@ -320,6 +320,7 @@ def ensure_config_directories(*paths) -> Optional[str]:
 
 
 from lib.blindcubeEngine.BuildThread import BuildThread
+from lib.file_ops import expand_user_path
 from lib.app_icons import get_icon, icon_button
 from lib.window_chrome import (
     apply_display_mode,

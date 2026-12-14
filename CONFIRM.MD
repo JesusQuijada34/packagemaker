@@ -1,8 +1,8 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-14 (ciclo 252).
-Último commit procesado: `ebac10c` (HEAD de `main` al iniciar el ciclo 252; sin
-respuestas nuevas, Q-046 y Q-047 siguen pendientes).
+Última revisión: 2026-12-14 (ciclo 253).
+Último commit procesado: `ebac10c` (último cambio de este archivo; en el ciclo
+253 no hay respuestas nuevas, Q-046 y Q-047 siguen pendientes).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
 irreversibles fuera de `main` que necesitan la respuesta del propietario. Los

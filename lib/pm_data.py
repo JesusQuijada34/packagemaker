@@ -18,7 +18,7 @@ from pathlib import Path
 from typing import Any, Dict, Optional
 
 from lib.design_tokens import ACCENT as _DEFAULT_ACCENT
-from lib.file_ops import path_is_file, replace_file
+from lib.file_ops import expand_user_path, path_is_file, replace_file
 
 # Personalización visual bloqueada en ejecutable compilado (definir antes del build)
 COMPILED_LOCKED_USER_KEYS = frozenset({
@@ -39,6 +39,10 @@ RESTART_REQUIRED_KEYS = frozenset({
 # migración se repetía en cada arranque y devolvía el idioma, las carpetas y la
 # apariencia a los valores del archivo legado, pisando lo elegido después.
 LEGACY_MIGRATION_KEY = "legacy_config_migrated"
+
+#: Preferencias que son carpetas: se guardan con ``~`` ya expandido para que
+#: el CLI, la GUI y la TUI usen la misma ruta real.
+PATH_USER_KEYS = ("base_dir", "fluthin_apps")
 
 DEFAULT_USER: Dict[str, Any] = {
     "language": "es",
@@ -288,6 +292,8 @@ class PMDataStore:
     def set_user(self, key: str, value: Any) -> None:
         if not isinstance(self._data.get("user"), dict):
             self._data["user"] = {}
+        if key in PATH_USER_KEYS and isinstance(value, (str, os.PathLike)):
+            value = expand_user_path(value)
         self._data["user"][key] = value
 
     def remove_user(self, key: str) -> None:
@@ -374,8 +380,8 @@ class PMDataStore:
         if not isinstance(u, dict):
             u = {}
         return {
-            "BASE_DIR": coerce_text(u.get("base_dir"), ""),
-            "Fluthin_APPS": coerce_text(u.get("fluthin_apps"), ""),
+            "BASE_DIR": expand_user_path(coerce_text(u.get("base_dir"), "")),
+            "Fluthin_APPS": expand_user_path(coerce_text(u.get("fluthin_apps"), "")),
             "DISPLAY_MODE": coerce_text(u.get("display_mode"), DEFAULT_USER["display_mode"]),
             "LANGUAGE": coerce_text(u.get("language"), "es") or "es",
             "device_simulation": u.get("device_simulation", "laptop"),
@@ -417,6 +423,16 @@ def load_merged_app_config(
         if not isinstance(value, str) or not value.strip() or "\x00" in value:
             if default:
                 store.set_user(key, default)
+
+    # Una configuración guardada antes de normalizar las rutas puede contener
+    # ``~/proyectos`` literal. Se expande al cargar para que BASE_DIR no apunte
+    # a una carpeta ``~`` dentro del directorio de trabajo.
+    for key in PATH_USER_KEYS:
+        value = u.get(key)
+        if isinstance(value, (str, os.PathLike)) and str(value).strip():
+            expanded = expand_user_path(value)
+            if expanded != value:
+                store.set_user(key, expanded)
 
     legacy_path = (
         Path(legacy_config_path)

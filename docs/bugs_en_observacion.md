@@ -1,12 +1,18 @@
 # Bugs en observación
 
-Última revisión: 2026-12-14 (ciclo 252).
+Última revisión: 2026-12-14 (ciclo 253).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-5f2c8a41** (auditoría interna, ciclo 253) hace que una carpeta de proyectos
+escrita como `~/proyectos` se guarde expandida, en lugar de crear un directorio
+literal `~` y que el CLI y la TUI usen rutas distintas. Se publica en `main` con
+sus pruebas de regresión y no requiere observación: el resultado es
+determinista.
 
 **R-3b6e8c24** (auditoría interna, ciclo 252) hace que el modo manual de
 «Construir paquete» de la TUI use lo que el usuario escribe: muestra los
