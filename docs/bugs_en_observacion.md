@@ -1,12 +1,25 @@
 # Bugs en observación
 
-Última revisión: 2026-12-14 (ciclo 260).
+Última revisión: 2026-12-14 (ciclo 261).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-6b1f8d24** (auditoría interna, ciclo 261) hace que «MoonFix → Introducir
+ruta manual» resuelva `~/proyecto` antes de validar la carpeta, igual que
+Construir paquete. Sin la expansión la TUI respondía «Ruta inválida» aunque la
+carpeta existiera. Se publica en `main` con su prueba de regresión y no
+requiere observación: la resolución es determinista y una ruta absoluta sigue
+igual.
+
+**R-9c3a7e15** (auditoría interna, ciclo 261) hace que el asistente de nuevo
+proyecto del dashboard expanda `~` en la carpeta de destino mediante
+`expand_user_path()`. Antes, `~/Proyectos` creaba un directorio llamado `~`
+dentro del directorio de trabajo. Se publica en `main` con su prueba de
+regresión y no requiere observación: sin `~` el comportamiento es idéntico.
 
 **R-7f3a9c25** (auditoría interna, ciclo 260) hace que la selección del
 paquete respete las clases POSIX del `.gitignore` (`[[:alpha:]]`,

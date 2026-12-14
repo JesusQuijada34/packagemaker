@@ -1,3 +1,30 @@
+## 2026-12-14 — La TUI y el asistente de proyecto resuelven `~` en la carpeta elegida (R-6b1f8d24, R-9c3a7e15, ciclo 261)
+
+Correcciones **R-6b1f8d24** y **R-9c3a7e15** (auditoría interna, sin reporte
+externo). No cambian el motor, el formato `.iflapp`, la API
+`pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de compilación:
+sólo qué carpeta se usa cuando el usuario escribe `~`.
+
+- **Síntoma.** En la TUI, «MoonFix → Introducir ruta manual» con `~/proyecto`
+  respondía «Ruta inválida» aunque la carpeta existiera. En el asistente de
+  nuevo proyecto del dashboard, escribir `~/Proyectos` en la carpeta de destino
+  creaba un directorio llamado `~` dentro del directorio de trabajo en vez de
+  crear el proyecto en el home.
+- **Causa.** `_screen_build()` ya expandía `~` con `Path.expanduser()`, pero
+  `_screen_moonfix()` comparaba la ruta literal contra el disco. El asistente
+  `NewProjectWizard.create_project()` usaba `input_location.text()` sin pasar
+  por `expand_user_path()`, el envoltorio que ya usa el resto de la aplicación.
+- **Solución.** MoonFix expande la ruta antes de validarla, igual que Construir
+  paquete. El asistente del dashboard pasa la carpeta por `expand_user_path()`
+  y conserva la carpeta predeterminada cuando el campo está vacío. Sin `~` el
+  comportamiento es idéntico.
+- **Pruebas.** `tests/test_tui_build_command.py::TuiBuildCommandTests::test_screen_moonfix_manual_mode_expands_the_home_directory`
+  y `tests/test_dashboard_new_project.py::test_location_expands_the_home_directory`.
+  Ambos fallan con el código anterior: el de la TUI muestra «Ruta inválida» y
+  el del dashboard deja el proyecto en `~/Proyectos/...` relativo.
+- **Cierre.** Publicado en `main`. Suite completa: 2535 pasan, 1 omitida, 89
+  subtests; `pyflakes` y `py_compile` limpios.
+
 ## 2026-12-14 — Las clases POSIX del `.gitignore` ya excluyen archivos del paquete (R-7f3a9c25, ciclo 260)
 
 Corrección **R-7f3a9c25** (auditoría interna, dentro del issue #133). No cambia

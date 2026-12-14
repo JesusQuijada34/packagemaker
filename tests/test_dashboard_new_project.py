@@ -147,3 +147,26 @@ def test_unparseable_version_falls_back_to_the_default(
     assert notifications_spy == []
     assert wizard.project_path is not None
     assert ".v1.0-" in Path(wizard.project_path).name
+
+
+def test_location_expands_the_home_directory(
+    use_language, notifications_spy, tmp_path, monkeypatch
+):
+    """``~/Proyectos`` debe crear el proyecto en el home, no en una carpeta ``~``."""
+    home = tmp_path / "home"
+    home.mkdir()
+    monkeypatch.setenv("HOME", str(home))
+    monkeypatch.setenv("USERPROFILE", str(home))
+    monkeypatch.chdir(tmp_path)
+
+    wizard = use_language("es")
+    _fill(wizard, "~/Proyectos")
+    wizard.create_project()
+
+    assert notifications_spy == []
+    assert wizard.project_path is not None
+    project_path = Path(wizard.project_path)
+    assert project_path.parent == home / "Proyectos"
+    assert project_path.is_dir()
+    assert not (Path.cwd() / "~").exists()
+

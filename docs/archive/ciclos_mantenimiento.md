@@ -4770,3 +4770,36 @@ fuzz de raíz y el de `.gitignore` anidados quedaron en cero discrepancias.
 **Cierre.** Suite completa: 2533 pasan, 1 omitida, 89 subtests; `pyflakes` y
 `py_compile` limpios. No se prepara release: Q-046/Q-047 siguen pendientes y los
 issues abiertos no han cerrado.
+
+## Ciclo 261 — La TUI y el asistente de proyecto resuelven `~` en la carpeta elegida (R-6b1f8d24, R-9c3a7e15)
+
+**Triaje.** Sin reportes nuevos ni pull requests abiertos. Siguen bloqueados
+#86, #87, #88 y el `WIN32: ACCESO DENEGADO` de #133; #131/#134 esperan el
+perfilado en el equipo del reporte; #136 y #133 esperan Q-046/Q-047. La suite
+de partida estaba en verde (2533 pasan, 1 omitida, 89 subtests).
+
+**Reproducción.** Dos pantallas pedían una carpeta escribible a mano y no
+resolvían `~`:
+
+- `tui._screen_moonfix()` con `~/demo` respondía «Ruta inválida» aunque la
+  carpeta existiera, mientras `_screen_build()` sí la aceptaba.
+- `pm_dashboard.NewProjectWizard.create_project()` con `~/Proyectos` creaba el
+  proyecto en `~/Proyectos/...` relativo al directorio de trabajo, dejando un
+  directorio llamado `~`.
+
+**Causa.** MoonFix comparaba la ruta literal contra el disco y el asistente
+usaba `input_location.text()` sin `expand_user_path()`, el envoltorio que ya
+aplica el resto de la aplicación.
+
+**Cambio.** MoonFix expande la ruta antes de validarla, igual que Construir
+paquete; el asistente del dashboard pasa la carpeta por `expand_user_path()` y
+mantiene la carpeta predeterminada cuando el campo está vacío. Sin `~` el
+comportamiento es idéntico.
+
+**Pruebas.** `tests/test_tui_build_command.py` y
+`tests/test_dashboard_new_project.py`: una prueba nueva en cada archivo, ambas
+fallan con el código anterior.
+
+**Cierre.** Suite completa: 2535 pasan, 1 omitida, 89 subtests; `pyflakes` y
+`py_compile` limpios. No se prepara release: Q-046/Q-047 siguen pendientes y los
+issues abiertos no han cerrado.

@@ -10,7 +10,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Optional, Callable
 
-from lib.file_ops import path_exists, write_json_atomic
+from lib.file_ops import expand_user_path, path_exists, write_json_atomic
 
 try:
     from PyQt6.QtWidgets import (
@@ -248,7 +248,9 @@ class NewProjectWizard(QDialog):
 
         plat = self.input_platform.currentData() or "Knosthalij"
 
-        base_dir = self.input_location.text().strip() or str(
+        # La carpeta se puede escribir a mano: ``~/Proyectos`` debe resolverse
+        # como en el resto de la aplicación y no crear un directorio ``~``.
+        base_dir = expand_user_path(self.input_location.text()) or str(
             Path.home() / "Documents" / "Packagemaker Projects"
         )
         # Nombre canónico completo (con versión y sufijo de plataforma), no

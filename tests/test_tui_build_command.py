@@ -305,6 +305,49 @@ class TuiBuildCommandTests(unittest.TestCase):
             mock_prompt.assert_called_once()
             mock_moonfix.assert_called_once_with(manual)
 
+    @patch("lib.tui._moonfix_project_direct")
+    @patch("lib.tui._prompt_bool", return_value=True)
+    @patch("lib.tui._prompt")
+    @patch("lib.tui._prompt_choice", return_value=10)
+    @patch("lib.tui._base_dir")
+    @patch("lib.tui._pause")
+    @patch("lib.tui._info")
+    @patch("lib.tui._banner")
+    @patch("lib.tui._clear")
+    def test_screen_moonfix_manual_mode_expands_the_home_directory(
+        self,
+        mock_clear,
+        mock_banner,
+        mock_info,
+        mock_pause,
+        mock_base_dir,
+        mock_prompt_choice,
+        mock_prompt,
+        mock_prompt_bool,
+        mock_moonfix,
+    ):
+        """Una ruta ``~/…`` en MoonFix debe resolverse igual que en Construir."""
+        with tempfile.TemporaryDirectory() as temp_dir:
+            home = Path(temp_dir) / "home"
+            project = home / "demo"
+            project.mkdir(parents=True)
+            (project / "details.xml").write_text(
+                "<app><publisher>Acme</publisher><app>demo</app>"
+                "<version>v1.0-26.08-15.38</version></app>",
+                encoding="utf-8",
+            )
+            base = Path(temp_dir) / "projects"
+            base.mkdir()
+            mock_base_dir.return_value = base
+            mock_prompt.return_value = "~/demo"
+
+            with patch.dict(
+                "os.environ", {"HOME": str(home), "USERPROFILE": str(home)}
+            ):
+                tui._screen_moonfix()
+
+            mock_moonfix.assert_called_once_with(project)
+
     @patch("lib.tui._run_live", return_value=0)
     @patch("lib.tui._pause")
     @patch("lib.tui._info")

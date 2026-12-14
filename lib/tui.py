@@ -898,6 +898,12 @@ def _screen_moonfix() -> None:
     else:
         project_path_str = _prompt(tr("tui.project_path"), "")
 
+    # Misma resolución de ``~`` que en Construir paquete: sin esto una ruta
+    # ``~/proyecto`` se comparaba literalmente y MoonFix la rechazaba aunque
+    # la carpeta existiera.
+    project_path_str = (
+        str(Path(project_path_str).expanduser()) if project_path_str else ""
+    )
     if not project_path_str or not _safe_exists(project_path_str):
         _err(tr("tui.invalid_path"))
         _pause()
