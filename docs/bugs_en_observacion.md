@@ -1,12 +1,23 @@
 # Bugs en observación
 
-Última revisión: 2026-12-13 (ciclo 251).
+Última revisión: 2026-12-14 (ciclo 252).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-3b6e8c24** (auditoría interna, ciclo 252) hace que el modo manual de
+«Construir paquete» de la TUI use lo que el usuario escribe: muestra los
+metadatos de `details.xml` en vez de pedirlos y descartarlos, y expande `~` en
+la ruta del proyecto. Se publica en `main` con sus pruebas de regresión y no
+requiere observación: el resultado es determinista.
+
+**R-7d2c5a91** (auditoría interna, ciclo 252) sustituye el enlace 404
+`https://github.com/Influent-PackageMaker` de «Acerca de» y del cuerpo de la
+ayuda por el repositorio real. Se publica en `main` con su prueba de regresión y
+no requiere observación: el resultado es determinista.
 
 **R-4c7e9b21** (auditoría interna, ciclo 251) hace que el asistente de creación
 de la TUI trate como inexistente una ruta de icono o una carpeta base sin
@@ -65,25 +76,6 @@ regresión y no requiere observación: el resultado es determinista.
   en `main`; en observación hasta el 2026-12-15 para confirmar en Windows que
   una actualización durante un build no cierra la ventana.
 
-- **R-4e8b1d27** (auditoría interna, 2026-12-11, media). Un aviso de progreso
-  encolado que la tarea terminaba justo después de liberarse un hueco aparecía
-  terminado y sin botón de cierre: `_on_notification_closed()` sacaba la
-  entrada de la cola al programar el temporizador de 100 ms y `dismiss_tag()`
-  ya no podía retirarla. Ahora `_drain_queue()` toma la entrada al vencer el
-  temporizador. Corregido y probado en `main` (`a235f7b`); en observación hasta
-  el 2026-12-14 para confirmar en un equipo real que no queda una tarjeta
-  huérfana.
-
-- **R-2f9d4b17** (auditoría interna, 2026-12-11, alta). Los reportes automáticos
-  de excepción no llegaban al repositorio: `_labels_for()` enviaba el nombre de
-  la excepción como etiqueta (`ZeroDivisionError`) y GitHub rechaza el issue
-  entero con 422 si una etiqueta no existe, así que el reporte volvía a la cola
-  y se reintentaba en cada arranque. Ahora sólo viajan etiquetas existentes (el
-  tipo desconocido cae a `bug`) y un 422 se reintenta una vez sin etiquetas.
-  Corregido y probado en `main`; en observación hasta el 2026-12-14 para
-  confirmar en un equipo real que un fallo capturado abre su issue con
-  `app-report`, `bug` y `auto-report`, sin etiqueta de excepción.
-
 **P-0141** (issue #138) es una mejora de traducción de la ficha del proyecto:
 se publica en `main` con su prueba de regresión y no requiere observación.
 
@@ -117,6 +109,18 @@ congelación de AIDE persiste con el envío fuera del hilo de la GUI) sigue como
 bug parcial en `bugs.md` hasta que llegue la evidencia del equipo del reporte.
 
 ## Observación cumplida
+
+Cerradas el 2026-12-14 (ciclo 252) tras cumplir su periodo sin reaparición en la
+suite ni reportes nuevos. El detalle se conserva en `CHANGELOG.md` y en el
+issue correspondiente.
+
+- **R-4e8b1d27** (commit `a235f7b`). Un aviso de progreso que termina justo al
+  liberarse un hueco ya no aparece terminado y sin cierre;
+  `tests/test_pushbox_notifications.py::TestQueuedProgress` sigue verde. Sin
+  reaparición.
+- **R-2f9d4b17** (commit `1704fd0`). Los reportes automáticos de excepción llegan
+  al repositorio sin etiquetas inválidas y el 422 se reintenta sin etiquetas;
+  `tests/test_report_labels.py` sigue verde. Sin reaparición.
 
 Cerradas el 2026-12-13 (ciclo 240) tras cumplir su periodo sin reaparición en la
 suite ni reportes nuevos. El detalle se conserva en `CHANGELOG.md` y en el

@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-13 (ciclo 251).
-Último commit procesado: `8dfee3a` (HEAD de `main` al iniciar el ciclo 251; sin
+Última revisión: 2026-12-14 (ciclo 252).
+Último commit procesado: `ebac10c` (HEAD de `main` al iniciar el ciclo 252; sin
 respuestas nuevas, Q-046 y Q-047 siguen pendientes).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
@@ -62,6 +62,15 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 252 (2026-12-14).** Sin preguntas nuevas ni autoaprobaciones. R-3b6e8c24
+  alinea el modo manual de «Construir paquete» de la TUI con el CLI: deja de
+  pedir fabricante, nombre y versión (que `--buildthis` ignora) y expande `~` en
+  la ruta del proyecto. R-7d2c5a91 sustituye el enlace 404 de «Acerca de» y la
+  ayuda por el repositorio real. Son bugs normales de la interfaz de consola: no
+  cambian el motor, el formato `.iflapp`, la API
+  `pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+  compilación. Q-046 y Q-047 siguen pendientes.
 
 - **Ciclo 251 (2026-12-13).** Sin preguntas nuevas ni autoaprobaciones. R-4c7e9b21
   hace que el asistente de creación de la TUI trate una ruta ilegible como

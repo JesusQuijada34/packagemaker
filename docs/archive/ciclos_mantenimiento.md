@@ -4464,3 +4464,40 @@ el código anterior.
 **Cierre.** Suite completa: 2473 pasan, 1 omitida, 73 subtests; `pyflakes` y
 `py_compile` limpios. No se prepara release: Q-046/Q-047 siguen pendientes y los
 issues abiertos no han cerrado.
+
+
+## Ciclo 252 — El build manual de la TUI usa lo que el usuario escribe y los enlaces ya no dan 404 (R-3b6e8c24, R-7d2c5a91)
+
+**Triaje.** Sin reportes nuevos ni pull requests abiertos. Siguen bloqueados #86,
+#87, #88 y el `WIN32: ACCESO DENEGADO` de #133; #131/#134 esperan perfilado en
+el equipo del reporte. Q-046 (actualización y reinicio automáticos) y Q-047
+(motores y formatos) no cumplen las restricciones duras de la sección 21 y
+siguen pendientes del propietario. La suite completa está verde en este entorno.
+
+**Reproducción.** En «Construir paquete» → ruta manual, la TUI pedía fabricante,
+nombre interno y versión, mostraba los valores editados en el resumen y luego
+construía con los metadatos de `details.xml`: los tres campos no llegaban al
+CLI. Una ruta `~/proyecto` se rechazaba como inexistente aunque la carpeta
+existiera. Además, «Acerca de» y el cuerpo de la ayuda enlazaban a
+`https://github.com/Influent-PackageMaker`, que responde 404.
+
+**Causa.** `_screen_build()` ofrecía campos que `--buildthis` no acepta como
+sobreescritura y comprobaba la ruta con `_safe_exists()` sin `expanduser()`. El
+enlace se había escrito a mano en `lib/tui.py` y en `tui.help_body` de los
+catorce catálogos; la organización real es `JesusQuijada34`.
+
+**Cambio.** El modo manual muestra los metadatos leídos de `details.xml` y pide
+sólo la carpeta de salida; la ruta del proyecto se normaliza con
+`Path.expanduser()`. El enlace se sustituye en `lib/tui.py`, `lang/es.json` y
+`lang/en.json`, y los doce catálogos restantes se regeneran con
+`python -m tools.generate_lang_files`.
+
+**Pruebas.** `tests/test_tui_build_command.py`: el modo manual hace sólo dos
+preguntas y `~/demo` llega al comando como la carpeta real.
+`tests/test_tui_about_link.py`: «Acerca de» y `tr("tui.help_body")` contienen el
+repositorio real y no la organización inexistente. Los casos nuevos fallan con
+el código anterior.
+
+**Cierre.** Suite completa: 2476 pasan, 1 omitida, 73 subtests; `pyflakes` y `py_compile` limpios. No se
+prepara release: Q-046/Q-047 siguen pendientes y los issues abiertos no han
+cerrado. Se archivan R-4e8b1d27 y R-2f9d4b17 tras cumplir su observación.

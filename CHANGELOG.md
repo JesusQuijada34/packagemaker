@@ -1,3 +1,50 @@
+## 2026-12-14 — El modo manual de Construir paquete usa lo que el usuario escribe (R-3b6e8c24, ciclo 252)
+
+Corrección **R-3b6e8c24** (auditoría interna, sin reporte externo). No cambia el
+motor, el formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de
+nombres ni el método de compilación: sólo alinea la TUI con lo que el CLI
+`--buildthis` acepta de verdad.
+
+- **Síntoma.** En la TUI, «Construir paquete» → ruta manual pedía fabricante,
+  nombre interno y versión, y el resumen mostraba los valores editados, pero el
+  paquete se construía con los metadatos de `details.xml`. Además, una ruta
+  escrita con `~` (`~/proyecto`) se rechazaba como inexistente aunque la carpeta
+  existiera.
+- **Causa.** `_screen_build()` ofrecía tres campos que el CLI no acepta como
+  sobreescritura; los valores sólo se usaban en el resumen. La ruta del proyecto
+  se comprobaba con `_safe_exists()` sin `expanduser()`, mientras el icono del
+  asistente de creación sí expandía `~`.
+- **Solución.** El modo manual muestra los metadatos leídos de `details.xml` y
+  pide sólo la carpeta de salida. La ruta del proyecto se normaliza con
+  `Path.expanduser()` antes de comprobarla y de pasarla al CLI.
+- **Pruebas.** `tests/test_tui_build_command.py`: el modo manual hace sólo dos
+  preguntas (ruta y salida) y una ruta `~/demo` llega al comando como la carpeta
+  real. Ambos casos fallan con el código anterior.
+- **Cierre.** Publicado en `main`. Suite completa: 2476 pasan, 1 omitida, 73 subtests; `pyflakes` y
+  `py_compile` limpios.
+
+## 2026-12-14 — Acerca de y Ayuda enlazan al repositorio real (R-7d2c5a91, ciclo 252)
+
+Corrección **R-7d2c5a91** (auditoría interna, sin reporte externo). No cambia el
+motor, el formato `.iflapp`, la ley de nombres ni el método de compilación.
+
+- **Síntoma.** La pantalla «Acerca de» de la TUI y el cuerpo de la ayuda
+  mostraban `https://github.com/Influent-PackageMaker`, una organización que
+  responde 404. El enlace de documentación no llevaba a ninguna parte.
+- **Causa.** El enlace se escribió a mano en `_screen_about()` y en
+  `tui.help_body` de los catorce catálogos. La organización real del repositorio
+  es `JesusQuijada34`.
+- **Solución.** Se sustituye por
+  `https://github.com/JesusQuijada34/packagemaker` en `lib/tui.py`,
+  `lang/es.json` y `lang/en.json`; los doce catálogos restantes se regeneran con
+  `python -m tools.generate_lang_files`.
+- **Pruebas.** `tests/test_tui_about_link.py` (2 casos): la salida de «Acerca
+  de» y `tr("tui.help_body")` contienen el repositorio real y no la organización
+  inexistente.
+- **Cierre.** Publicado en `main`. Suite completa: 2476 pasan, 1 omitida, 73 subtests; `pyflakes` y
+  `py_compile` limpios.
+
+
 ## 2026-12-13 — El asistente de creación de la TUI no cae con un icono en una carpeta sin permisos (R-4c7e9b21, ciclo 251)
 
 Corrección **R-4c7e9b21** (auditoría interna, sin reporte externo). No cambia el

@@ -592,6 +592,12 @@ def _screen_build() -> None:
         project_path_str = _prompt(tr("tui.project_path"), "")
         manual_mode = True
 
+    # La ruta se escribe a mano: ``~`` debe resolverse igual que en el icono
+    # del asistente de creación. Sin esto, ``~/proyecto`` se trataba como una
+    # carpeta literal y el modo manual rechazaba un proyecto válido.
+    project_path_str = (
+        str(Path(project_path_str).expanduser()) if project_path_str else ""
+    )
     if not project_path_str or not _safe_exists(project_path_str):
         _err(tr("tui.invalid_project_path"))
         _pause()
@@ -615,14 +621,13 @@ def _screen_build() -> None:
     # conserva la salida predeterminada de la CLI.
     output_dir = ""
 
-    # Si es modo manual, pedir confirmación de datos
+    # Si es modo manual, pedir confirmación de datos. Los metadatos del
+    # paquete salen siempre de ``details.xml``: el CLI no acepta
+    # sobreescribirlos, así que no se ofrecen como campos editables. Antes se
+    # pedían y se ignoraban, y el resumen mostraba cambios que el build no
+    # aplicaba.
     if manual_mode:
         print()
-        print(bold("  " + tr("tui.package_data")))
-        empresa     = _prompt(tr("tui.manufacturer"), empresa)
-        nombre      = _prompt(tr("tui.internal_name"), nombre)
-        version_val = _prompt(tr("tui.version_col"), version_val)
-
         _info(tr("tui.detected_env").format(env=orange(detected)))
 
         output_dir = _prompt(tr("tui.output_dir"), str(Path(project_path_str).parent / "dist"))
@@ -994,7 +999,7 @@ def _screen_about() -> None:
     _info(f"{tr('tui.about_projects')} : {cyan(str(_base_dir()))}")
     print(_hr())
     print(f"  {gray(tr('tui.about_tagline'))}")
-    print(f"  {gray('https://github.com/Influent-PackageMaker')}")
+    print(f"  {gray('https://github.com/JesusQuijada34/packagemaker')}")
     print()
     _pause()
 
