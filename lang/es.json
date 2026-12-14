@@ -1569,6 +1569,7 @@
     "reports_empty": "[INFO] No hay reportes pendientes.",
     "reports_result": "[OK] Reportes enviados: {sent}; fallidos: {failed}",
     "help_flush_reports": "Reintentar los reportes pendientes de la cola sin abrir la interfaz",
-    "engines_output_note": "Nota: el build actual empaqueta el resultado en .iflapp; los contenedores .blindkpkg/.flatkpkg aún no se generan."
+    "engines_output_note": "Nota: el build actual empaqueta el resultado en .iflapp; los contenedores .blindkpkg/.flatkpkg aún no se generan.",
+    "err_orphan_flag": "[ERROR] {flag} requiere {requires}."
   }
 }

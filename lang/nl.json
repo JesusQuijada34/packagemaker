@@ -1569,6 +1569,7 @@
     "reports_empty": "[INFO] Geen openstaande rapporten.",
     "reports_result": "[OK] Verzonden rapporten: {sent}; mislukt: {failed}",
     "help_flush_reports": "Retry pending reports from the queue without opening the UI",
-    "engines_output_note": "Let op: de huidige build verpakt het resultaat als .iflapp; de containers .blindkpkg/.flatkpkg worden nog niet gemaakt."
+    "engines_output_note": "Let op: de huidige build verpakt het resultaat als .iflapp; de containers .blindkpkg/.flatkpkg worden nog niet gemaakt.",
+    "err_orphan_flag": "[ERROR] {flag} vereist {requires}."
   }
 }

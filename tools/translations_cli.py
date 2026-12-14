@@ -2551,3 +2551,35 @@ for _code, _overlay in {
     },
 }.items():
     CLI_CURATED[_code].update(_overlay)
+
+# ---------------------------------------------------------------------------
+# Modificadores sueltos (R-4d8f1a63, ciclo 256)
+#
+# Un modificador como ``--shell-preview`` sin su acción se ignoraba y el flujo
+# caía en la GUI/TUI: en un equipo sin pantalla la ventana esperaba para
+# siempre. Ahora se avisa con el nombre del flag y la acción que lo lee.
+# ---------------------------------------------------------------------------
+
+CLI_SOURCE.update({
+    "cli.err_orphan_flag": "[ERROR] {flag} requiere {requires}.",
+})
+
+CLI_ENGLISH.update({
+    "cli.err_orphan_flag": "[ERROR] {flag} requires {requires}.",
+})
+
+for _code, _text in {
+    "fr": "[ERROR] {flag} nécessite {requires}.",
+    "de": "[ERROR] {flag} erfordert {requires}.",
+    "it": "[ERROR] {flag} richiede {requires}.",
+    "pt": "[ERROR] {flag} requer {requires}.",
+    "nl": "[ERROR] {flag} vereist {requires}.",
+    "pl": "[ERROR] {flag} wymaga {requires}.",
+    "tr": "[ERROR] {flag} için {requires} gerekir.",
+    "ru": "[ERROR] {flag} требует {requires}.",
+    "ja": "[ERROR] {flag} には {requires} が必要です。",
+    "ko": "[ERROR] {flag}에는 {requires}이(가) 필요합니다.",
+    "zh": "[ERROR] {flag} 需要 {requires}。",
+    "ar": "[ERROR] يتطلب {flag} الخيار {requires}.",
+}.items():
+    CLI_CURATED[_code].update({"cli.err_orphan_flag": _text})

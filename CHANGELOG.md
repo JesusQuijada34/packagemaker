@@ -1,3 +1,67 @@
+## 2026-12-14 — Un PNG elegido como icono se convierte en un ICO real (R-5c1a9e42, ciclo 256)
+
+Corrección **R-5c1a9e42** (auditoría interna, sin reporte externo). No cambia el
+motor, el formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de
+nombres ni el método de compilación: sólo cómo se aplica el icono al crear el
+proyecto.
+
+- **Síntoma.** Un proyecto creado con un icono PNG o JPG (ruta escrita a mano
+  en el campo del icono o URL) acababa con `app/app-icon.ico` lleno de bytes
+  PNG. El `.iflapp` embebía ese archivo como icono, así que `--shell-info`
+  mostraba el tamaño pero el shell no podía pintarlo, la conversión a PNG de
+  Linux fallaba y Windows enseñaba el icono genérico. El campo del icono es
+  editable aunque el diálogo filtre `*.ico`, y la descarga guardaba siempre el
+  archivo como `downloaded_icon.ico` fuera cual fuera su contenido.
+- **Causa.** `create_package_action()` copiaba el archivo elegido directamente
+  sobre `app/app-icon.ico` (`shutil.copy`), sin mirar su formato. El TUI sí
+  convertía el PNG con Pillow, pero esa lógica vivía en `lib/tui.py` y la GUI no
+  la usaba.
+- **Solución.** Nuevo `lib/project_icon.py`: `apply_project_icon()` copia el ICO
+  tal cual y, para cualquier imagen (`.png`, `.jpg`, `.jpeg`, `.bmp`, `.gif`,
+  `.webp`, `.tif`, `.tiff`), guarda un PNG real y genera un ICO multi-tamaño con
+  Pillow; si la imagen no se puede abrir devuelve `False` y el proyecto conserva
+  el ICO de la plantilla, nunca un «ICO» con bytes ajenos. `downloaded_icon_name()`
+  elige la extensión del temporal por el contenido descargado y
+  `is_ico_bytes()` reconoce la cabecera `00 00 01 00`. La página Crear y
+  `tui._apply_project_icon()` delegan en el módulo, así que ambos flujos aplican
+  el mismo criterio; el TUI conserva su comprobación de rutas ilegibles.
+- **Pruebas.** `tests/test_project_icon.py` (9 casos): PNG y JPG quedan como
+  PNG + ICO válidos, el ICO se copia intacto, una imagen rota no deja un ICO
+  inválido, un origen inexistente no crea nada, la extensión del temporal sigue
+  al contenido y el `.iflapp` empaquetado lleva un icono con cabecera ICO. Los
+  casos de PNG/JPG fallan con el código anterior.
+- **Cierre.** Publicado en `main`. Suite completa: 2522 pasan, 1 omitida, 81
+  subtests; `pyflakes` y `py_compile` limpios.
+
+## 2026-12-14 — Un modificador del CLI sin su acción ya no abre la ventana (R-4d8f1a63, ciclo 256)
+
+Corrección **R-4d8f1a63** (auditoría interna, sin reporte externo). No cambia el
+motor, el formato `.iflapp`, la API pública ni el método de compilación: sólo el
+enrutado de argumentos del CLI.
+
+- **Síntoma.** `python packagemaker.py --shell-preview DIR` (sin `--shell-info`)
+  se quedaba colgado para siempre en un equipo sin pantalla. Lo mismo con
+  `--shell-plan-json`, `--mexf-output`, `--inspect-json`, `--debug-run` o
+  `--install-root` pasados a solas: el modificador se ignoraba y `main()` seguía
+  como si no hubiera argumentos, así que abría la GUI (`app.exec()`) o la TUI.
+- **Causa.** `CLIHandler.get_action()` sólo reconocía los modificadores dentro
+  de la rama de su acción; si la acción no estaba, caía en el `return (None,
+  None, shell_options)` de «sin acción». La ayuda documenta que
+  `--shell-preview` acompaña a `--shell-info`, pero no lo comprobaba nadie.
+- **Solución.** `CLIHandler.MODIFIER_ACTIONS` declara cada modificador y la
+  acción que lo lee; `_orphan_modifier()` devuelve el primero que llegó suelto y
+  `get_action()` responde con la acción `usage_error`, registrada como headless
+  en `main()`. El mensaje `cli.err_orphan_flag` nombra el flag y la acción que
+  falta, en los 14 catálogos. `--compact`, `--shell-mode` y `--headless` siguen
+  abriendo la ventana: son modos de la GUI, no modificadores.
+- **Pruebas.** `tests/test_cli_orphan_modifiers.py` (6 casos, 8 subtests): los
+  modificadores de bandera y de valor sueltos dan `usage_error` con el flag y la
+  acción correctos, las combinaciones completas siguen resolviendo su acción y
+  los modos de la GUI siguen sin acción. Los casos sueltos fallan con el código
+  anterior (devolvían `None` y abrían la ventana).
+- **Cierre.** Publicado en `main`. Suite completa: 2522 pasan, 1 omitida, 81
+  subtests; `pyflakes` y `py_compile` limpios.
+
 ## 2026-12-14 — La ayuda de la TUI sobrevive a líneas en blanco con espacios (R-9b4e1c72, ciclo 256)
 
 Corrección **R-9b4e1c72** (auditoría interna, sin reporte externo). No cambia el

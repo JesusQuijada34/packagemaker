@@ -1569,6 +1569,7 @@
     "reports_empty": "[INFO] 没有待处理的报告。",
     "reports_result": "[OK] 已发送报告：{sent}；失败：{failed}",
     "help_flush_reports": "Retry pending reports from the queue without opening the UI",
-    "engines_output_note": "注意：当前构建会将结果打包为 .iflapp；.blindkpkg/.flatkpkg 容器尚未生成。"
+    "engines_output_note": "注意：当前构建会将结果打包为 .iflapp；.blindkpkg/.flatkpkg 容器尚未生成。",
+    "err_orphan_flag": "[ERROR] {flag} 需要 {requires}。"
   }
 }

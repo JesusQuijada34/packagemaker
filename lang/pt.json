@@ -1569,6 +1569,7 @@
     "reports_empty": "[INFO] Não há relatórios pendentes.",
     "reports_result": "[OK] Relatórios enviados: {sent}; falhados: {failed}",
     "help_flush_reports": "Retry pending reports from the queue without opening the UI",
-    "engines_output_note": "Nota: a compilação atual cria um pacote .iflapp; os contentores .blindkpkg/.flatkpkg ainda não são gerados."
+    "engines_output_note": "Nota: a compilação atual cria um pacote .iflapp; os contentores .blindkpkg/.flatkpkg ainda não são gerados.",
+    "err_orphan_flag": "[ERROR] {flag} requer {requires}."
   }
 }

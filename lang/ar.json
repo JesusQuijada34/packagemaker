@@ -1569,6 +1569,7 @@
     "reports_empty": "[INFO] لا توجد تقارير معلّقة.",
     "reports_result": "[OK] التقارير المرسلة: {sent}؛ الفاشلة: {failed}",
     "help_flush_reports": "Retry pending reports from the queue without opening the UI",
-    "engines_output_note": "ملاحظة: البناء الحالي يحزم النتيجة في .iflapp؛ ولا تزال حاويات .blindkpkg/.flatkpkg غير مُنشأة."
+    "engines_output_note": "ملاحظة: البناء الحالي يحزم النتيجة في .iflapp؛ ولا تزال حاويات .blindkpkg/.flatkpkg غير مُنشأة.",
+    "err_orphan_flag": "[ERROR] يتطلب {flag} الخيار {requires}."
   }
 }

@@ -1569,6 +1569,7 @@
     "reports_empty": "[INFO] Нет ожидающих отчётов.",
     "reports_result": "[OK] Отправлено отчётов: {sent}; не удалось: {failed}",
     "help_flush_reports": "Retry pending reports from the queue without opening the UI",
-    "engines_output_note": "Примечание: текущая сборка упаковывает результат в .iflapp; контейнеры .blindkpkg/.flatkpkg пока не создаются."
+    "engines_output_note": "Примечание: текущая сборка упаковывает результат в .iflapp; контейнеры .blindkpkg/.flatkpkg пока не создаются.",
+    "err_orphan_flag": "[ERROR] {flag} требует {requires}."
   }
 }

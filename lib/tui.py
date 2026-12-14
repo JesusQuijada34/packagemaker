@@ -450,45 +450,18 @@ def _resolve_created_project(base_dir: Path, publisher: str, app_id: str,
     return None
 
 
-def _png_to_ico(source: Path, target: Path) -> None:
-    """Convierte un PNG a ICO si Pillow está disponible (si no, se conserva el ICO)."""
-    try:
-        from PIL import Image
-
-        with Image.open(source) as image:
-            image.save(
-                target, format="ICO",
-                sizes=[(16, 16), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)],
-            )
-    except Exception:
-        pass
-
-
 def _apply_project_icon(project_path: Path, icon_path: str) -> bool:
-    """Copia el icono elegido en el asistente al proyecto recién creado."""
+    """Copia el icono elegido en el asistente al proyecto recién creado.
+
+    La normalización (PNG/JPG a ICO real) vive en ``lib.project_icon`` para que
+    la página Crear de la GUI y el TUI apliquen el mismo criterio.
+    """
     source = Path(icon_path).expanduser()
     if not _safe_is_file(source):
         return False
-    app_dir = Path(project_path) / "app"
-    try:
-        app_dir.mkdir(parents=True, exist_ok=True)
-        if source.suffix.lower() == ".png":
-            shutil.copyfile(source, app_dir / "app-icon.png")
-            _png_to_ico(source, app_dir / "app-icon.ico")
-        else:
-            shutil.copyfile(source, app_dir / "app-icon.ico")
-            if sys.platform.startswith("linux"):
-                try:
-                    from lib.linux_icon_handler import convert_ico_to_png
+    from lib.project_icon import apply_project_icon
 
-                    convert_ico_to_png(
-                        str(app_dir / "app-icon.ico"), str(app_dir / "app-icon.png")
-                    )
-                except Exception:
-                    pass
-    except OSError:
-        return False
-    return True
+    return apply_project_icon(project_path, source)
 
 # ─── Screen: Crear Proyecto ───────────────────────────────────────────────────
 

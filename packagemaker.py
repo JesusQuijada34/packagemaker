@@ -6,7 +6,6 @@ import time
 import shutil
 import xml.etree.ElementTree as ET
 import json
-import tempfile
 from pathlib import Path
 from typing import Optional
 import importlib
@@ -3160,7 +3159,6 @@ class PackageTodoGUI(QMainWindow):
                 if created_new:
                     shutil.rmtree(full_path, ignore_errors=True)
                 raise
-            icon_dest = os.path.join(full_path, "app", "app-icon.ico")
             upd_icon = resource_path("app", "updater-icon.ico")
             upd_icn_dst = os.path.join(full_path, "app", "updater-icon.ico")
             selected_icon = self.input_icon.text().strip()
@@ -3177,8 +3175,11 @@ class PackageTodoGUI(QMainWindow):
                            )
                        r_icon = requests.get(selected_icon, timeout=10, headers=headers)
                        if r_icon.status_code == 200:
-                           # Guardar en temp
-                           tmp_icon = os.path.join(tempfile.gettempdir(), "downloaded_icon.ico")
+                           # La extensión sale del contenido: guardar un PNG como
+                           # .ico dejaba el paquete con un icono inválido.
+                           from lib.project_icon import downloaded_icon_name
+
+                           tmp_icon = str(downloaded_icon_name(r_icon.content))
                            with open(tmp_icon, "wb") as f:
                                f.write(r_icon.content)
                            selected_icon = tmp_icon
@@ -3187,26 +3188,17 @@ class PackageTodoGUI(QMainWindow):
                   except Exception as ex_icon:
                        print(f"Error downloading icon: {ex_icon}")
 
+            from lib.project_icon import apply_project_icon
+
+            chosen_icon = ""
             if selected_icon and os.path.exists(selected_icon):
-                shutil.copy(selected_icon, icon_dest)
-                # En Linux, también convertir a PNG
-                if sys.platform.startswith("linux"):
-                    try:
-                        png_dest = os.path.join(full_path, "app", "app-icon.png")
-                        from lib.linux_icon_handler import convert_ico_to_png
-                        convert_ico_to_png(icon_dest, png_dest)
-                    except Exception:
-                        pass
+                chosen_icon = selected_icon
             elif os.path.exists(IPM_ICON_PATH):
-                shutil.copy(IPM_ICON_PATH, icon_dest)
-                # En Linux, también convertir a PNG
-                if sys.platform.startswith("linux"):
-                    try:
-                        png_dest = os.path.join(full_path, "app", "app-icon.png")
-                        from lib.linux_icon_handler import convert_ico_to_png
-                        convert_ico_to_png(icon_dest, png_dest)
-                    except Exception:
-                        pass
+                chosen_icon = IPM_ICON_PATH
+            if chosen_icon and not apply_project_icon(full_path, chosen_icon):
+                # El proyecto conserva el ICO de la plantilla: nunca se deja un
+                # PNG con extensión .ico que el shell no puede pintar.
+                print(f"[WARNING] No se pudo convertir el icono: {chosen_icon}")
             if os.path.exists(upd_icon):
                 shutil.copy(upd_icon, upd_icn_dst)
             self._set_create_status(
@@ -5964,6 +5956,7 @@ def main():
 
             # Acciones que no requieren GUI ni QApplication
             if action in [
+                'usage_error',
                 'shell_plan',
                 'install_mexf_shell',
                 'uninstall_mexf_shell',

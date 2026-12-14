@@ -1,12 +1,27 @@
 # Bugs en observación
 
-Última revisión: 2026-12-14 (ciclo 255).
+Última revisión: 2026-12-14 (ciclo 256).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-5c1a9e42** (auditoría interna, ciclo 256) normaliza el icono elegido al
+crear un proyecto: un PNG o JPG ya no se copia como `app/app-icon.ico`, se
+convierte en un ICO real y el `.iflapp` embebe un icono que el shell puede
+pintar. Se publica en `main` con sus pruebas de regresión y no requiere
+observación: el resultado depende sólo del archivo de entrada. Queda por
+confirmar en el equipo del propietario que Windows muestra el icono del paquete
+creado con un PNG.
+
+**R-4d8f1a63** (auditoría interna, ciclo 256) hace que un modificador del CLI
+sin su acción (`--shell-preview`, `--shell-plan-json`, `--mexf-output`…) avise
+con `[ERROR] … requiere …` y salga con código 1 en vez de abrir la GUI/TUI. Se
+publica en `main` con sus pruebas de regresión y no requiere observación: el
+enrutado es determinista y los modos `--compact`/`--shell-mode` siguen abriendo
+la ventana.
 
 **R-6d3f8a12** (auditoría interna, ciclo 255) hace que una entrada no numérica
 en un menú de la TUI (Enter vacío, `abc`, `1 2`, `-`) repinte el menú en vez de

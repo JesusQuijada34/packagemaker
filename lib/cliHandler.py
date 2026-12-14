@@ -438,6 +438,39 @@ class CLIHandler:
     def has_cli_args(self):
         return len(sys.argv) > 1
 
+    #: Modificadores que sólo tienen sentido junto a la acción que los lee.
+    #: Sin esta comprobación se ignoraban en silencio y el flujo caía en la
+    #: GUI/TUI: en un equipo sin pantalla (SSH, CI) la ventana se queda
+    #: esperando para siempre en vez de avisar del error (R-4d8f1a63).
+    MODIFIER_ACTIONS = (
+        ("inspect_json", "--inspect"),
+        ("inspect_extract", "--inspect"),
+        ("shell_info_json", "--shell-info"),
+        ("shell_preview", "--shell-info"),
+        ("shell_plan_json", "--shell-plan"),
+        ("mexf_output", "--compile-mexf"),
+        ("mexf_password", "--compile-mexf"),
+        ("mexf_wrappers", "--compile-mexf"),
+        ("debug_run", "--debug-mexf"),
+        ("debug_break", "--debug-mexf"),
+        ("ide_backend", "--ide-compile"),
+        ("ide_output", "--ide-compile"),
+        ("ide_break", "--ide-debug"),
+        ("install_root", "--install-asksome / --list-asksome / --uninstall-asksome"),
+        ("asksome_password", "--install-asksome"),
+        ("no_shortcuts", "--install-asksome"),
+        ("removeme_binary", "--install-asksome"),
+        ("removeme_backend", "--install-asksome / --build-removeme"),
+    )
+
+    def _orphan_modifier(self, args):
+        """Primer modificador pasado sin su acción, como ``(flag, requires)``."""
+        for dest, requires in self.MODIFIER_ACTIONS:
+            value = getattr(args, dest, None)
+            if value not in (None, False, ""):
+                return f"--{dest.replace('_', '-')}", requires
+        return None
+
     def _normalize_target_platform(self, platform_value):
         """Normaliza plataforma de destino (win/linux/all -> Windows/Linux/None)"""
         if not platform_value:
@@ -796,8 +829,15 @@ class CLIHandler:
                 }
             )
         
-        # Sin acción
+        # Sin acción: un modificador suelto no debe abrir la ventana.
         else:
+            orphan = self._orphan_modifier(args)
+            if orphan:
+                return (
+                    'usage_error',
+                    {'flag': orphan[0], 'requires': orphan[1]},
+                    shell_options,
+                )
             return (None, None, shell_options)
 
 
@@ -1532,7 +1572,16 @@ class AsksomeInstallHelper:
 # === Action Handlers ===
 def _handle_shell_actions(action, data=None):
     """Maneja acciones de shell que no requieren GUI. Retorna True si se manejó."""
-    if action == 'shell_plan':
+    if action == 'usage_error':
+        payload = data or {}
+        print(
+            tr("cli.err_orphan_flag").format(
+                flag=payload.get('flag', ''), requires=payload.get('requires', '')
+            )
+        )
+        return False
+
+    elif action == 'shell_plan':
         return MexfShellHelper.plan(data or {})
 
     elif action == 'install_mexf_shell':
