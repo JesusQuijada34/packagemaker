@@ -1055,9 +1055,10 @@ def _screen_help() -> None:
     print(_hr())
     print()
     for _line in tr("tui.help_body").split("\n"):
-        if not _line:
+        stripped = _line.strip()
+        if not stripped:
             print()
-        elif _line.startswith("  ") and _line.strip()[0].isdigit():
+        elif _line.startswith("  ") and stripped[0].isdigit():
             print(bold(_line))
         else:
             print(_line)

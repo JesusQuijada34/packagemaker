@@ -4603,3 +4603,37 @@ entradas (Enter repinta, `0` sale). Los 89 tests de TUI siguen pasando.
 **Cierre.** Suite completa: 2502 pasan, 1 omitida, 73 subtests; `pyflakes` y
 `py_compile` limpios. No se prepara release: Q-046/Q-047 siguen pendientes y los
 issues abiertos no han cerrado.
+
+## Ciclo 256 — La ayuda de la TUI sobrevive a líneas en blanco con espacios (R-9b4e1c72)
+
+**Triaje.** Sin reportes nuevos ni pull requests abiertos. Siguen bloqueados #86,
+#87, #88 y el `WIN32: ACCESO DENEGADO` de #133; #131/#134 esperan el perfilado
+en el equipo del reporte; #136 y #133 esperan Q-046/Q-047. La suite de partida
+estaba en verde (2502 pasan, 1 omitida, 73 subtests).
+
+**Reproducción.** `_screen_help()` con un `tui.help_body` que contiene una línea
+de dos espacios lanzaba `IndexError: string index out of range`. El mismo camino
+se dispara con un salto `\r\n` (la línea queda como «  \r»), que es lo que deja
+un catálogo editado en Windows. `run_tui()` sólo captura `KeyboardInterrupt`, así
+que la TUI se cerraba.
+
+**Causa.** La pantalla comprobaba `not _line` para decidir si la línea estaba
+vacía, pero después indexaba `_line.strip()[0]` cuando la línea empezaba por dos
+espacios. Una línea de sólo espacios (o de espacios más `\r`) pasaba el primer
+filtro y el índice reventaba.
+
+**Cambio.** Se calcula `stripped = _line.strip()` una vez; si está vacío se
+imprime una línea en blanco, y la negrita sólo se aplica cuando la línea empieza
+por dos espacios y el primer carácter visible es un dígito. El texto normal se
+imprime intacto.
+
+**Pruebas.** `tests/test_tui_help_rendering.py` (5 casos): línea de sólo
+espacios, línea `\r\n` vacía, cuerpo vacío y cuerpo de sólo espacios no lanzan;
+las opciones numeradas con dos espacios siguen en negrita y el texto normal
+(incluido el que empieza por tabulador) no se altera. Los casos de línea en
+blanco con espacios fallan con el código anterior.
+
+**Cierre.** Suite completa: 2507 pasan, 1 omitida, 73 subtests; `pyflakes` y
+`py_compile` limpios. No se prepara release: Q-046/Q-047 siguen pendientes y los
+issues abiertos no han cerrado.
+

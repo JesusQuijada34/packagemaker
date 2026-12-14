@@ -1,3 +1,31 @@
+## 2026-12-14 — La ayuda de la TUI sobrevive a líneas en blanco con espacios (R-9b4e1c72, ciclo 256)
+
+Corrección **R-9b4e1c72** (auditoría interna, sin reporte externo). No cambia el
+motor, el formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de
+nombres ni el método de compilación: sólo el dibujado de la pantalla de ayuda.
+
+- **Síntoma.** Abrir «Ayuda» en `--tui` podía cerrar la aplicación con
+  `IndexError: string index out of range`. Ocurría si una línea de
+  `tui.help_body` quedaba formada sólo por espacios (una traducción editada a
+  mano, una sangría sobrante o un salto `\r\n` de Windows), porque la pantalla
+  comprobaba `startswith("  ")` y luego indexaba `strip()[0]` sin comprobar que
+  quedara texto. La excepción no se captura en `run_tui()` y terminaba el
+  proceso.
+- **Causa.** `_screen_help()` trataba «línea vacía» como `not _line`, no como
+  `not _line.strip()`. Una línea con dos espacios y un `\r` pasaba el filtro y
+  el índice reventaba.
+- **Solución.** Se calcula `stripped = _line.strip()` una vez; si está vacío se
+  imprime una línea en blanco, y sólo se aplica la negrita cuando la línea
+  empieza por dos espacios y el primer carácter visible es un dígito. Las
+  líneas normales se imprimen intactas.
+- **Pruebas.** `tests/test_tui_help_rendering.py` (5 casos): línea de sólo
+  espacios, línea `\r\n` vacía, cuerpo vacío y cuerpo de sólo espacios no
+  lanzan; las opciones numeradas con dos espacios siguen en negrita y el texto
+  normal (incluido el que empieza por tabulador) no se altera. Los casos de
+  línea en blanco con espacios fallan con el código anterior.
+- **Cierre.** Publicado en `main`. Suite completa: 2507 pasan, 1 omitida, 73
+  subtests; `pyflakes` y `py_compile` limpios.
+
 ## 2026-12-14 — La TUI ya no se cierra al pulsar Enter en el menú (R-6d3f8a12, ciclo 255)
 
 Corrección **R-6d3f8a12** (auditoría interna, sin reporte externo). No cambia el
