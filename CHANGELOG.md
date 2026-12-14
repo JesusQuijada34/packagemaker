@@ -1,3 +1,36 @@
+## 2026-12-14 — MoonFix repara la ruta manual fuera de la carpeta base (R-9a4f2c71, ciclo 259)
+
+Corrección **R-9a4f2c71** (auditoría interna, sin reporte externo). No cambia el
+motor, el formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de
+nombres ni el método de compilación: sólo la carpeta que repara MoonFix.
+
+- **Síntoma.** En la TUI, «MoonFix → Introducir ruta manual» (y el flujo cuando
+  no hay proyectos en la carpeta base) pedía la ruta del proyecto, pero la
+  reparación se ejecutaba contra la carpeta base configurada: el CLI buscaba el
+  proyecto por metadatos dentro de `BASE_DIR` y respondía
+  `[ERROR] No se encontró proyecto que coincida con …` si la carpeta estaba
+  fuera. El subcomando `moonfix` tampoco ofrecía forma de indicar la carpeta
+  exacta.
+- **Causa.** `_moonfix_project_direct()` leía `details.xml` del proyecto
+  elegido y llamaba a `--headless moonfix` sólo con metadatos; la acción
+  `repair_project` resolvía siempre con `locate_project(base_dir, …)` e ignoraba
+  la ruta que el usuario había escrito.
+- **Solución.** El subcomando `moonfix`/`repair` acepta `--project DIR`. Cuando
+  se indica, el CLI repara esa carpeta exacta y avisa con `cli.err_path_missing`
+  o `cli.err_not_a_project` (código 1) si no existe o no tiene `details.xml`. La
+  TUI pasa `--project` con la ruta elegida. Sin `--project` se conserva la
+  búsqueda por metadatos en la carpeta base, así que el uso histórico no cambia.
+- **Pruebas.** `tests/test_tui_build_command.py`: el comando de
+  `_moonfix_project_direct()` incluye `--project` con la carpeta indicada.
+  `tests/test_maintenance_cli_regressions.py`: una reparación con `--project`
+  sobre un proyecto fuera de la carpeta base termina con `MoonFix` y conserva
+  `details.xml`; una carpeta sin `details.xml` sale con código 1 y el aviso
+  `no es un proyecto válido`. `tests/test_cli_subcommand_flag_placement.py`:
+  `moonfix … --project` llega a `data["project"]`. Los tres casos fallan con el
+  código anterior.
+- **Cierre.** Publicado en `main`. Suite completa: 2530 pasan, 1 omitida, 89
+  subtests; `pyflakes` y `py_compile` limpios.
+
 ## 2026-12-14 — La entrada manual de la TUI ya no compila el undécimo proyecto (R-3f7b2c84, ciclo 258)
 
 Corrección **R-3f7b2c84** (auditoría interna, sin reporte externo). No cambia el

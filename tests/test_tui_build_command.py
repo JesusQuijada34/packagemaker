@@ -305,6 +305,31 @@ class TuiBuildCommandTests(unittest.TestCase):
             mock_prompt.assert_called_once()
             mock_moonfix.assert_called_once_with(manual)
 
+    @patch("lib.tui._run_live", return_value=0)
+    @patch("lib.tui._pause")
+    @patch("lib.tui._info")
+    @patch("lib.tui._ok")
+    def test_moonfix_project_direct_passes_the_project_path(
+        self, mock_ok, mock_info, mock_pause, mock_run_live
+    ):
+        """La reparación debe apuntar a la carpeta elegida, no sólo a BASE_DIR."""
+        with tempfile.TemporaryDirectory() as temp_dir:
+            project = Path(temp_dir) / "Acme.demo.v1.0-26.12-16.00-Danenone"
+            project.mkdir()
+            (project / "details.xml").write_text(
+                "<app><publisher>Acme</publisher><app>demo</app>"
+                "<name>Demo</name><author>Tester</author>"
+                "<version>v1.0-26.12-16.00</version></app>",
+                encoding="utf-8",
+            )
+
+            tui._moonfix_project_direct(project)
+
+        command = mock_run_live.call_args[0][0]
+        self.assertIn("moonfix", command)
+        self.assertEqual(command[command.index("--project") + 1], str(project))
+        mock_ok.assert_called_once()
+
 
 if __name__ == "__main__":
     unittest.main()

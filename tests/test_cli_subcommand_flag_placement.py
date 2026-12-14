@@ -98,3 +98,10 @@ def test_subcommands_accept_headless_after_the_name(handler):
     assert _action(handler, ["create", *PROJECT, "--headless"])[2]["headless"] is True
     assert _action(handler, ["compile", *PROJECT, "--headless"])[2]["headless"] is True
     assert _action(handler, ["moonfix", *PROJECT, "--headless"])[2]["headless"] is True
+
+
+def test_moonfix_accepts_an_explicit_project_path(handler):
+    _name, data, _options = _action(
+        handler, ["moonfix", *PROJECT, "--project", "/tmp/elsewhere/project"]
+    )
+    assert data["project"] == "/tmp/elsewhere/project"

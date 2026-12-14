@@ -1,12 +1,21 @@
 # Bugs en observación
 
-Última revisión: 2026-12-14 (ciclo 258).
+Última revisión: 2026-12-14 (ciclo 259).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-9a4f2c71** (auditoría interna, ciclo 259) hace que MoonFix repare la carpeta
+que el usuario escribe en «Introducir ruta manual», aunque esté fuera de la
+carpeta base: el subcomando `moonfix`/`repair` acepta `--project DIR` y la TUI lo
+pasa con la ruta elegida. Se publica en `main` con sus pruebas de regresión y no
+requiere observación: sin `--project` la búsqueda por metadatos en la carpeta
+base sigue igual y la ruta explícita es determinista. Queda por confirmar en el
+equipo del propietario que el flujo interactivo de la TUI repara una carpeta
+externa.
 
 **R-3f7b2c84** (auditoría interna, ciclo 258) hace que la entrada «Introducir
 ruta manual» de Construir paquete y de MoonFix pida la ruta en vez de compilar o

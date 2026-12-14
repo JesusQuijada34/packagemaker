@@ -4699,3 +4699,41 @@ comando apunta a ella. Ambos fallan con el código anterior.
 **Cierre.** Suite completa: 2526 pasan, 1 omitida, 89 subtests; `pyflakes` y
 `py_compile` limpios. No se prepara release: Q-046/Q-047 siguen pendientes y los
 issues abiertos no han cerrado.
+
+
+## Ciclo 259 — MoonFix repara la ruta manual fuera de la carpeta base (R-9a4f2c71)
+
+**Triaje.** Sin reportes nuevos ni pull requests abiertos. Siguen bloqueados #86,
+#87, #88 y el `WIN32: ACCESO DENEGADO` de #133; #131/#134 esperan el perfilado en
+el equipo del reporte; #136 y #133 esperan Q-046/Q-047. La suite de partida
+estaba en verde (2526 pasan, 1 omitida, 89 subtests).
+
+**Reproducción.** Proyecto creado en `/tmp` fuera de `BASE_DIR`; al ejecutar
+`python packagemaker.py --headless moonfix --name Demo --shortname demo
+--publisher Acme --version 1.0` el CLI respondió
+`[ERROR] No se encontró proyecto que coincida con Acme.demo en …`. La TUI
+«MoonFix → Introducir ruta manual» construye exactamente esa orden: lee
+`details.xml` del proyecto elegido, pero no le pasa la ruta al CLI, así que la
+búsqueda por metadatos ocurre en la carpeta base y una carpeta externa nunca se
+repara.
+
+**Causa.** El subcomando `moonfix`/`repair` sólo aceptaba metadatos y la acción
+`repair_project` resolvía siempre con `locate_project(base_dir, …)`; no había
+forma de indicar la carpeta exacta.
+
+**Cambio.** Se añade `--project DIR` al subcomando y se propaga en `data`. En la
+acción headless, una ruta explícita se valida (`cli.err_path_missing`,
+`cli.err_not_a_project`) y se repara directamente; sin ella se conserva la
+búsqueda por metadatos. `_moonfix_project_direct()` pasa `--project` con la ruta
+elegida. La ayuda nueva vive en `tools/translations_cli_help.py` y se regeneró
+en los 14 catálogos.
+
+**Pruebas.** Un caso de comando en `tests/test_tui_build_command.py`, dos casos
+de CLI en `tests/test_maintenance_cli_regressions.py` (ruta externa reparada y
+carpeta sin `details.xml` con código 1) y uno de colocación de flags en
+`tests/test_cli_subcommand_flag_placement.py`. Verificación manual con el CLI
+real: reparó el proyecto externo y avisó de los dos errores de ruta.
+
+**Cierre.** Suite completa: 2530 pasan, 1 omitida, 89 subtests; `pyflakes` y
+`py_compile` limpios. No se prepara release: Q-046/Q-047 siguen pendientes y los
+issues abiertos no han cerrado.

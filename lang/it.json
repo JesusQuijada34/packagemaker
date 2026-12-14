@@ -1570,6 +1570,7 @@
     "reports_result": "[OK] Report inviati: {sent}; non riusciti: {failed}",
     "help_flush_reports": "Retry pending reports from the queue without opening the UI",
     "engines_output_note": "Nota: la compilazione attuale crea un pacchetto .iflapp; i contenitori .blindkpkg/.flatkpkg non vengono ancora generati.",
-    "err_orphan_flag": "[ERROR] {flag} richiede {requires}."
+    "err_orphan_flag": "[ERROR] {flag} richiede {requires}.",
+    "help_moonfix_project": "Exact folder of the project to repair (searched in the base folder by default)"
   }
 }

@@ -823,6 +823,9 @@ def _moonfix_project_direct(proj: Path) -> None:
         "--publisher", metadata["publisher"],
         "--author", metadata["author"],
         "--version", metadata["version"],
+        # La ruta manual puede apuntar fuera de la carpeta base; sin esto el
+        # CLI buscaba el proyecto sólo en BASE_DIR y no lo encontraba.
+        "--project", str(proj),
     ]
     print()
     _info(tr("tui.running_moonfix").format(name=orange(proj.name)))

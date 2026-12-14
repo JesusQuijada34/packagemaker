@@ -333,6 +333,7 @@ class CLIHandler:
         repair_parser.add_argument('--author', default='Unknown', help=tr("cli.help_author"))
         repair_parser.add_argument('--publisher', help=tr("cli.help_publisher"))
         repair_parser.add_argument('--version', default='1.0.0', help=tr("cli.help_project_version"))
+        repair_parser.add_argument('--project', metavar='DIR', help=tr("cli.help_moonfix_project"))
         repair_parser.add_argument('--headless', action='store_true', default=argparse.SUPPRESS, help=tr("cli.help_repair_headless"))
 
         # === Shell Integration (declarada en .mexf) ===
@@ -585,6 +586,7 @@ class CLIHandler:
                 'repair_project',
                 {
                     'path': self.base_dir,  # Usar ruta predeterminada
+                    'project': getattr(args, 'project', None),
                     'name': getattr(args, 'name', None),
                     'shortname': getattr(args, 'shortname', None),
                     'version': getattr(args, 'version', '1.0.0'),
@@ -2092,9 +2094,21 @@ def handle_cli_action(action, data, gui_class, compact=False, shell_mode=False, 
         # carpeta: con ``demo`` y ``demo2`` el prefijo elegía el proyecto
         # equivocado. ``locate_project`` compara publisher/app exactos y, si la
         # carpeta base no existe, devuelve None en lugar de reventar.
-        project_path = locate_project(
-            base_path, publisher=publisher, app_id=app_id, version=version_base
-        )
+        # ``--project`` apunta a la carpeta exacta y permite reparar proyectos
+        # fuera de la carpeta base (la TUI lo usa con la ruta manual).
+        explicit_project = project_source.get('project')
+        if explicit_project:
+            project_path = Path(explicit_project).expanduser().resolve()
+            if not path_exists(project_path):
+                print(tr("cli.err_path_missing").format(path=project_path))
+                sys.exit(1)
+            if not path_is_file(project_path / 'details.xml'):
+                print(tr("cli.err_not_a_project").format(path=project_path))
+                sys.exit(1)
+        else:
+            project_path = locate_project(
+                base_path, publisher=publisher, app_id=app_id, version=version_base
+            )
         
         if not project_path:
             print(

@@ -1570,6 +1570,7 @@
     "reports_result": "[OK] Gönderilen raporlar: {sent}; başarısız: {failed}",
     "help_flush_reports": "Retry pending reports from the queue without opening the UI",
     "engines_output_note": "Not: Geçerli derleme sonucu .iflapp olarak paketler; .blindkpkg/.flatkpkg kapsayıcıları henüz üretilmiyor.",
-    "err_orphan_flag": "[ERROR] {flag} için {requires} gerekir."
+    "err_orphan_flag": "[ERROR] {flag} için {requires} gerekir.",
+    "help_moonfix_project": "Exact folder of the project to repair (searched in the base folder by default)"
   }
 }

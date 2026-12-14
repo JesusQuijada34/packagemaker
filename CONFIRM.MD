@@ -1,6 +1,6 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-14 (ciclo 258).
+Última revisión: 2026-12-14 (ciclo 259).
 Último commit procesado: `8f020b9` (no hay respuestas nuevas; Q-046 y Q-047
 siguen pendientes).
 

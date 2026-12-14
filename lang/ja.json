@@ -1570,6 +1570,7 @@
     "reports_result": "[OK] 送信したレポート: {sent}; 失敗: {failed}",
     "help_flush_reports": "Retry pending reports from the queue without opening the UI",
     "engines_output_note": "注: 現在のビルドは結果を .iflapp としてパッケージします。.blindkpkg/.flatkpkg コンテナーはまだ生成されません。",
-    "err_orphan_flag": "[ERROR] {flag} には {requires} が必要です。"
+    "err_orphan_flag": "[ERROR] {flag} には {requires} が必要です。",
+    "help_moonfix_project": "Exact folder of the project to repair (searched in the base folder by default)"
   }
 }

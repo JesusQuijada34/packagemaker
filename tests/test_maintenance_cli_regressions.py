@@ -437,6 +437,62 @@ class CompileProjectSelectionTests(unittest.TestCase):
             self.assertEqual(ctx.exception.code, 1)
             self.assertIn("No se encontró proyecto", buffer.getvalue())
 
+    def test_moonfix_repairs_an_explicit_project_outside_the_base_dir(self):
+        """La TUI pasa la ruta manual con ``--project``; debe repararse esa."""
+        from lib.cliHandler import handle_cli_action
+        from lib.makeselfEngine.templates import create_project_from_templates
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            base = root / "base"
+            base.mkdir()
+            project = root / "elsewhere" / "Acme.demo.v1.0-26.12-16.00-Danenone"
+            create_project_from_templates(
+                project,
+                "Acme",
+                "demo",
+                "Demo",
+                "Tester",
+                "Danenone",
+                version_base="1.0",
+                timestamp="26.12-16.00",
+            )
+            buffer = io.StringIO()
+            with redirect_stdout(buffer):
+                handle_cli_action(
+                    "repair_project",
+                    {
+                        "path": str(base),
+                        "project": str(project),
+                        "name": "Demo",
+                        "shortname": "demo",
+                        "publisher": "Acme",
+                        "version": "1.0",
+                    },
+                    None,
+                    headless=True,
+                )
+            self.assertIn("MoonFix", buffer.getvalue())
+            self.assertTrue((project / "details.xml").is_file())
+
+    def test_moonfix_explicit_project_must_be_a_project(self):
+        from lib.cliHandler import handle_cli_action
+
+        with tempfile.TemporaryDirectory() as tmp:
+            not_a_project = Path(tmp) / "empty"
+            not_a_project.mkdir()
+            buffer = io.StringIO()
+            with redirect_stdout(buffer):
+                with self.assertRaises(SystemExit) as ctx:
+                    handle_cli_action(
+                        "repair_project",
+                        {"path": tmp, "project": str(not_a_project)},
+                        None,
+                        headless=True,
+                    )
+            self.assertEqual(ctx.exception.code, 1)
+            self.assertIn("no es un proyecto válido", buffer.getvalue())
+
 
 class EncryptedSandboxVerificationTests(unittest.TestCase):
     """La verificación en sandbox debe descifrar los paquetes con ``--password``."""
