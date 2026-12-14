@@ -1,6 +1,6 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-14 (ciclo 259).
+Última revisión: 2026-12-14 (ciclo 260).
 Último commit procesado: `8f020b9` (no hay respuestas nuevas; Q-046 y Q-047
 siguen pendientes).
 
@@ -62,6 +62,14 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 260 (2026-12-14).** Sin preguntas nuevas ni autoaprobaciones.
+  R-7f3a9c25 hace que la selección del paquete respete las clases POSIX del
+  `.gitignore` (`[[:alpha:]]`, `[[:digit:]]`, `[[:space:]]`…), que `fnmatch`
+  no entiende y por las que el paquete se llevaba archivos ignorados por git.
+  Es un bug normal de la selección de archivos: no cambia el motor, el formato
+  `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el
+  método de compilación. Q-046 y Q-047 siguen pendientes.
 
 - **Ciclo 258 (2026-12-14).** Sin preguntas nuevas ni autoaprobaciones.
   R-3f7b2c84 corrige la selección de proyecto de la TUI: con más de diez

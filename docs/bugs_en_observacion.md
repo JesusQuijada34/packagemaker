@@ -1,12 +1,20 @@
 # Bugs en observación
 
-Última revisión: 2026-12-14 (ciclo 259).
+Última revisión: 2026-12-14 (ciclo 260).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-7f3a9c25** (auditoría interna, ciclo 260) hace que la selección del
+paquete respete las clases POSIX del `.gitignore` (`[[:alpha:]]`,
+`[[:digit:]]`, `[[:space:]]`…). `fnmatch` no las implementa, así que esos
+patrones no excluían nada y el paquete se llevaba archivos que git ignora. Se
+publica en `main` con una matriz diferencial contra `git check-ignore` y una
+copia real del paquete; no requiere observación: la traducción es determinista
+y el resto de patrones sigue por el mismo camino de `fnmatch`.
 
 **R-9a4f2c71** (auditoría interna, ciclo 259) hace que MoonFix repare la carpeta
 que el usuario escribe en «Introducir ruta manual», aunque esté fuera de la

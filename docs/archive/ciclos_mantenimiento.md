@@ -4737,3 +4737,36 @@ real: reparó el proyecto externo y avisó de los dos errores de ruta.
 **Cierre.** Suite completa: 2530 pasan, 1 omitida, 89 subtests; `pyflakes` y
 `py_compile` limpios. No se prepara release: Q-046/Q-047 siguen pendientes y los
 issues abiertos no han cerrado.
+
+## Ciclo 260 — Las clases POSIX del `.gitignore` excluyen archivos del paquete (R-7f3a9c25)
+
+**Triaje.** Sin reportes nuevos ni pull requests abiertos. Siguen bloqueados
+#86, #87, #88 y el `WIN32: ACCESO DENEGADO` de #133; #131/#134 esperan el
+perfilado en el equipo del reporte; #136 y #133 esperan Q-046/Q-047. La suite
+de partida estaba en verde (2530 pasan, 1 omitida, 89 subtests).
+
+**Reproducción.** Un fuzz diferencial de `_should_exclude()` contra
+`git check-ignore --no-index` con 64 patrones marcó 86 discrepancias; tras
+descartar las entradas de `.git` (que el empaquetador excluye por defecto y
+git no reporta) quedaron 26, todas de clases POSIX: `[[:alpha:]]*.txt`,
+`*[[:digit:]].txt` y `x[[:digit:]]y` excluían archivos en git pero no en el empaquetador, así que el paquete se
+llevaba basura que el usuario había ignorado.
+
+**Causa.** `BuildThread._matches_gitignore()` delega en `fnmatch`, que no
+implementa las clases POSIX de `gitignore(5)`; el patrón se interpretaba como
+una clase literal y no casaba con los nombres reales.
+
+**Cambio.** `_expand_posix_classes()` traduce las doce clases de git a rangos
+equivalentes antes de `fnmatch`, sólo dentro de corchetes, conservando la
+negación y las clases combinadas. `punct` y `graph` se escriben como rangos que
+no necesitan `]` literal ni empiezan por `!`, porque `fnmatch` no acepta
+escapes dentro de la clase. Una clase desconocida queda intacta, como en git.
+
+**Pruebas.** `tests/test_package_gitignore_paths.py`: traducción de cada clase,
+matriz diferencial con patrones POSIX sueltos, negados y anidados, y copia real
+del paquete. Los dos casos de integración fallan con el código anterior. El
+fuzz de raíz y el de `.gitignore` anidados quedaron en cero discrepancias.
+
+**Cierre.** Suite completa: 2533 pasan, 1 omitida, 89 subtests; `pyflakes` y
+`py_compile` limpios. No se prepara release: Q-046/Q-047 siguen pendientes y los
+issues abiertos no han cerrado.

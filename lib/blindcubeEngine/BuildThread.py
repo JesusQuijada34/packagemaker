@@ -829,6 +829,86 @@ class FlangCompiler:
             index += 1
         return "".join(out)
 
+    #: Clases POSIX que git reconoce dentro de una expresión de corchetes.
+    #: ``fnmatch`` no las entiende, así que se expanden a rangos equivalentes.
+    #: Se evita el ``]`` literal porque ``fnmatch`` no acepta escapes dentro de
+    #: la clase; en ``punct`` el tramo que empieza en ``[`` llega hasta el
+    #: acento grave y cubre ``]``. ``graph`` y ``punct`` no empiezan por ``!``
+    #: para que no se lean como negación.
+    _POSIX_CLASSES = {
+        "alnum": "0-9A-Za-z",
+        "alpha": "A-Za-z",
+        "blank": " \t",
+        "cntrl": "".join(chr(i) for i in range(32)) + "\x7f",
+        "digit": "0-9",
+        "graph": '"#-~!',
+        "lower": "a-z",
+        "print": " -~",
+        "punct": ":-@[-\x60{-~!-/",
+        "space": " \t\n\r\f\v",
+        "upper": "A-Z",
+        "xdigit": "0-9A-Fa-f",
+    }
+
+    @classmethod
+    def _expand_posix_classes(cls, pattern: str) -> str:
+        """Expande ``[[:alpha:]]`` y compañía a rangos que ``fnmatch`` entiende.
+
+        ``fnmatch`` no soporta las clases POSIX de ``.gitignore``, así que un
+        patrón como ``[[:digit:]]*.log`` no excluía nada y el paquete se
+        llevaba archivos que git ignora. Sólo se traduce dentro de corchetes:
+        un ``[:alpha:]`` suelto es una expresión de corchetes normal, como en
+        git.
+        """
+        if "[:" not in pattern:
+            return pattern
+        out = []
+        index = 0
+        length = len(pattern)
+        while index < length:
+            if pattern[index] != "[":
+                out.append(pattern[index])
+                index += 1
+                continue
+            end = index + 1
+            if end < length and pattern[end] in "!^":
+                end += 1
+            if end < length and pattern[end] == "]":
+                end += 1
+            while end < length:
+                if pattern.startswith("[:", end):
+                    close = pattern.find(":]", end + 2)
+                    if close != -1:
+                        end = close + 2
+                        continue
+                if pattern[end] == "]":
+                    break
+                end += 1
+            if end >= length:
+                out.append(pattern[index:])
+                break
+            out.append("[" + cls._expand_posix_body(pattern[index + 1:end]) + "]")
+            index = end + 1
+        return "".join(out)
+
+    @classmethod
+    def _expand_posix_body(cls, body: str) -> str:
+        """Sustituye cada ``[:clase:]`` del cuerpo de un corchete por su rango."""
+        out = []
+        index = 0
+        while index < len(body):
+            if body.startswith("[:", index):
+                close = body.find(":]", index + 2)
+                if close != -1:
+                    replacement = cls._POSIX_CLASSES.get(body[index + 2:close])
+                    if replacement is not None:
+                        out.append(replacement)
+                        index = close + 2
+                        continue
+            out.append(body[index])
+            index += 1
+        return "".join(out)
+
     @staticmethod
     def _matches_gitignore(
         name: str,
@@ -860,6 +940,7 @@ class FlangCompiler:
         # git acepta ``[^x]`` como clase negada, igual que ``[!x]``; fnmatch
         # sólo entiende la segunda forma.
         pattern = pattern.replace("[^", "[!")
+        pattern = FlangCompiler._expand_posix_classes(pattern)
         parts = [part for part in path.split("/") if part not in ("", ".")]
         if directory_only and is_dir is False:
             return False

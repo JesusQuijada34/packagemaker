@@ -1,3 +1,32 @@
+## 2026-12-14 — Las clases POSIX del `.gitignore` ya excluyen archivos del paquete (R-7f3a9c25, ciclo 260)
+
+Corrección **R-7f3a9c25** (auditoría interna, dentro del issue #133). No cambia
+el motor, el formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley
+de nombres ni el método de compilación: sólo qué archivos entran en el paquete.
+
+- **Síntoma.** Un `.gitignore` con una clase POSIX, por ejemplo
+  `[[:digit:]]*.log` o `[[:alpha:]]*.tmp`, no excluía nada: el paquete se
+  llevaba archivos que `git status` y `git check-ignore` daban por ignorados.
+- **Causa.** `BuildThread._matches_gitignore()` delega en `fnmatch`, que no
+  implementa las clases POSIX de `gitignore(5)` (`[:alpha:]`, `[:digit:]`,
+  `[:space:]`…). El patrón se interpretaba como una clase de caracteres
+  literal y no casaba con los nombres que git ignora.
+- **Solución.** `_expand_posix_classes()` traduce las doce clases que reconoce
+  git (`alnum`, `alpha`, `blank`, `cntrl`, `digit`, `graph`, `lower`, `print`,
+  `punct`, `space`, `upper`, `xdigit`) a rangos equivalentes antes de llamar a
+  `fnmatch`, sólo dentro de expresiones de corchetes y conservando la negación
+  (`[![:digit:]]`) y las clases combinadas (`[[:alpha:]_]`). Una clase
+  desconocida se deja intacta, que es lo que hace git (no casa nada).
+- **Pruebas.** `tests/test_package_gitignore_paths.py`: la traducción de cada
+  clase, una matriz diferencial contra `git check-ignore --no-index` con
+  patrones POSIX sueltos, negados y anidados, y una copia real del paquete que
+  descarta `1.log` y `logs/2.log` y conserva `app.log` y `logs/run.log`. Los dos
+  últimos casos fallan con el código anterior. Un fuzz diferencial con 64
+  patrones y árboles con `.gitignore` anidados dio cero discrepancias frente a
+  git.
+- **Cierre.** Publicado en `main`. Suite completa: 2533 pasan, 1 omitida, 89
+  subtests; `pyflakes` y `py_compile` limpios.
+
 ## 2026-12-14 — MoonFix repara la ruta manual fuera de la carpeta base (R-9a4f2c71, ciclo 259)
 
 Corrección **R-9a4f2c71** (auditoría interna, sin reporte externo). No cambia el

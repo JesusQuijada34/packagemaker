@@ -843,3 +843,84 @@ def _walk(project: Path):
         if rel == ".git" or rel.startswith(".git/") or rel == ".gitignore":
             continue
         yield rel, path.is_dir()
+
+
+def test_posix_classes_expand_to_ranges_fnmatch_understands():
+    """``fnmatch`` no entiende ``[[:alpha:]]``; se traduce a rangos equivalentes."""
+    expand = FlangCompiler._expand_posix_classes
+
+    assert expand("[[:digit:]]*.log") == "[0-9]*.log"
+    assert expand("x[[:digit:]]y") == "x[0-9]y"
+    assert expand("[![:alpha:]_]") == "[!A-Za-z_]"
+    assert expand("[[:alpha:][:digit:]]") == "[A-Za-z0-9]"
+    assert expand("[[:upper:]]*.CFG") == "[A-Z]*.CFG"
+    assert expand("[[:punct:]]") == "[:-@[-\x60{-~!-/]"
+    # Sin corchetes externos, ``[:alpha:]`` es una expresión de corchetes normal.
+    assert expand("[:alpha:]") == "[:alpha:]"
+    # Una clase desconocida se deja intacta, como hace git.
+    assert expand("[[:foo:]]") == "[[:foo:]]"
+
+
+def test_should_exclude_agrees_with_git_for_posix_classes(tmp_path):
+    """Matriz diferencial: las clases POSIX excluyen lo mismo que ``git``."""
+    if shutil.which("git") is None:
+        pytest.skip("git no disponible")
+
+    project = tmp_path / "project"
+    (project / "sub" / "deep").mkdir(parents=True)
+    for rel in (
+        "1.log", "a.log", "1.txt", "a.txt", "x1y", "xay", "_note.txt",
+        "sub/2.log", "sub/b.log", "sub/deep/3.log", "sub/deep/c.log",
+    ):
+        path = project / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(rel, encoding="utf-8")
+    subprocess.run(["git", "init", "-q"], cwd=project, check=True)
+
+    compiler = _compiler(project, tmp_path / "out")
+    patterns_to_check = (
+        "[[:digit:]]*.log\n",
+        "[![:digit:]]*.log\n",
+        "[[:alpha:]]*.txt\n",
+        "[![:alpha:]].txt\n",
+        "x[[:digit:]]y\n",
+        "[[:alpha:][:digit:]]*.log\n",
+        "[^[:digit:]]*.txt\n",
+        "sub/[[:digit:]]*.log\n",
+    )
+    rels = [rel for rel, _is_dir in _walk(project)]
+    for text in patterns_to_check:
+        (project / ".gitignore").write_text(text, encoding="utf-8")
+        patterns = compiler._load_gitignore_patterns()
+        for rel in rels:
+            assert (
+                compiler._should_exclude(
+                    Path(rel).name,
+                    patterns,
+                    relative=rel,
+                    is_dir=(project / rel).is_dir(),
+                )
+                is _git_ignores(project, rel)
+            ), (text, rel)
+
+
+def test_package_selection_honors_posix_classes(tmp_path):
+    """Un ``.gitignore`` con ``[[:digit:]]`` ya no deja basura en el paquete."""
+    project = tmp_path / "project"
+    (project / "logs").mkdir(parents=True)
+    for rel in ("1.log", "app.log", "keep.txt", "logs/2.log", "logs/run.log"):
+        path = project / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(rel, encoding="utf-8")
+    (project / ".gitignore").write_text("[[:digit:]]*.log\n", encoding="utf-8")
+
+    compiler = _compiler(project, tmp_path / "out")
+    package = tmp_path / "package"
+    package.mkdir()
+    compiler._copy_package_files(package, "Linux")
+
+    assert not (package / "1.log").exists()
+    assert not (package / "logs" / "2.log").exists()
+    assert (package / "app.log").is_file()
+    assert (package / "logs" / "run.log").is_file()
+    assert (package / "keep.txt").is_file()
