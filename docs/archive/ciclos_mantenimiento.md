@@ -4803,3 +4803,33 @@ fallan con el código anterior.
 **Cierre.** Suite completa: 2535 pasan, 1 omitida, 89 subtests; `pyflakes` y
 `py_compile` limpios. No se prepara release: Q-046/Q-047 siguen pendientes y los
 issues abiertos no han cerrado.
+
+## Ciclo 262 — La página Crear y MoonFix de la GUI también resuelven `~` (R-f0acd1d8, R-ab3659a6)
+
+**Triaje.** Sin reportes nuevos ni pull requests abiertos. Siguen bloqueados
+#86, #87, #88 y el `WIN32: ACCESO DENEGADO` de #133; #131/#134 esperan el
+perfilado en el equipo del reporte; #136 y #133 esperan Q-046/Q-047. La suite
+de partida estaba en verde (2535 pasan, 1 omitida, 89 subtests).
+
+**Reproducción.** Dos campos de la GUI seguían sin resolver `~`, aunque el
+resto de la aplicación ya lo hacía:
+
+- La página Crear con `~/elegido.png` aplicaba el icono por defecto en vez del
+  elegido.
+- MoonFix con `~/moonfix-project` mostraba «ruta no encontrada» aunque la
+  carpeta existiera.
+
+**Causa.** Ambas pantallas comprobaban `os.path.exists()` sobre el texto
+literal. `apply_project_icon()` y `expand_user_path()` ya aceptaban `~`, pero
+la comprobación previa descartaba la ruta.
+
+**Cambio.** `create_package_action()` expande el campo del icono antes de
+comprobarlo y descargarlo; `mf_start_scan()` expande la carpeta antes de
+validarla. Sin `~` el comportamiento es idéntico.
+
+**Pruebas.** `tests/test_create_page_icon_path.py` y
+`tests/test_gui_moonfix_home_path.py`; ambas fallan con el código anterior.
+
+**Cierre.** Suite completa: 2537 pasan, 1 omitida, 89 subtests; `pyflakes` y
+`py_compile` limpios. No se prepara release: Q-046/Q-047 siguen pendientes y los
+issues abiertos no han cerrado.

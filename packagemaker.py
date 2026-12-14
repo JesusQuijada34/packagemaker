@@ -3161,7 +3161,7 @@ class PackageTodoGUI(QMainWindow):
                 raise
             upd_icon = resource_path("app", "updater-icon.ico")
             upd_icn_dst = os.path.join(full_path, "app", "updater-icon.ico")
-            selected_icon = self.input_icon.text().strip()
+            selected_icon = expand_user_path(self.input_icon.text())
 
             if selected_icon.startswith("http"):
                   try:
@@ -4197,7 +4197,7 @@ class PackageTodoGUI(QMainWindow):
         if d: self.mf_input.setText(d)
 
     def mf_start_scan(self):
-        path = self.mf_input.text().strip()
+        path = expand_user_path(self.mf_input.text())
         if not path or not os.path.exists(path):
             LeviathanDialog.launch(self, tr("moonfix.title"), tr("moonfix.path_missing"), mode="warning")
             return

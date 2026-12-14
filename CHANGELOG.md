@@ -1,3 +1,30 @@
+## 2026-12-14 — La página Crear y MoonFix de la GUI también resuelven `~` (R-f0acd1d8, R-ab3659a6, ciclo 262)
+
+Correcciones **R-f0acd1d8** y **R-ab3659a6** (auditoría interna, sin reporte
+externo). No cambian el motor, el formato `.iflapp`, la API
+`pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de compilación:
+sólo qué ruta se usa cuando el usuario escribe `~` en la GUI.
+
+- **Síntoma.** En la página Crear, escribir `~/icono.png` en el campo del icono
+  se ignoraba y el proyecto recibía el icono por defecto. En MoonFix de la GUI,
+  escribir `~/proyecto` respondía «ruta no encontrada» aunque la carpeta
+  existiera.
+- **Causa.** Ambas pantallas comprobaban `os.path.exists()` sobre el texto
+  literal del campo. `apply_project_icon()` y el resto de la aplicación ya
+  expandían `~` con `expand_user_path()`, pero la comprobación previa descartaba
+  la ruta antes de llegar ahí.
+- **Solución.** La página Crear pasa el campo del icono por
+  `expand_user_path()` antes de comprobarlo y descargarlo; MoonFix hace lo mismo
+  con la carpeta elegida antes de validarla. Sin `~` el comportamiento es
+  idéntico.
+- **Pruebas.** `tests/test_create_page_icon_path.py` crea un proyecto con
+  `~/elegido.png` y comprueba que `app/app-icon.png` conserva el color de la
+  imagen elegida; `tests/test_gui_moonfix_home_path.py` verifica que
+  `~/moonfix-project` llega al escaneo y no al aviso de ruta inexistente. Ambas
+  fallan con el código anterior.
+- **Cierre.** Publicado en `main`. Suite completa: 2537 pasan, 1 omitida, 89
+  subtests; `pyflakes` y `py_compile` limpios.
+
 ## 2026-12-14 — La TUI y el asistente de proyecto resuelven `~` en la carpeta elegida (R-6b1f8d24, R-9c3a7e15, ciclo 261)
 
 Correcciones **R-6b1f8d24** y **R-9c3a7e15** (auditoría interna, sin reporte
