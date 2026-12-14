@@ -1,3 +1,34 @@
+## 2026-12-14 — La TUI arranca en el idioma configurado y traduce su menú (R-8c3d5f21, ciclo 254)
+
+Corrección **R-8c3d5f21** (auditoría interna, sin reporte externo). No cambia el
+motor, el formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de
+nombres ni el método de compilación.
+
+- **Síntoma.** `--tui` (y el modo sin display) mostraba siempre la interfaz en
+  español aunque `language` fuese otro, y los siete elementos del menú principal
+  aparecían como claves crudas (`tui.menu_create`, `tui.menu_build`, …).
+  Cambiar el idioma en Configuración tampoco surtía efecto en la sesión ni al
+  reiniciar. Con el idioma sin inicializar, una clave ausente podía además
+  intentar la traducción automática por red desde la terminal.
+- **Causa.** `run_tui()` no inicializaba `i18n`; sólo la GUI llamaba a
+  `i18n.initialize`. `_MAIN_MENU` guarda las claves en variables y `tr(label)`
+  no permitía auditarlas, así que las siete etiquetas nunca se añadieron a
+  `lang/*.json`. `_screen_config()` guardaba el idioma pero no recargaba el
+  catálogo.
+- **Solución.** `lib/tui.py` gana `_configured_language()` y
+  `_apply_language()`; `run_tui()` carga el idioma de `data/pm.data` al arrancar
+  (sin `QApplication` ni red) y `_screen_config()` recarga el catálogo al
+  guardar o restablecer la configuración. Las siete etiquetas `tui.menu_*` se
+  añaden a los 14 catálogos mediante `tools/translations_curated.py` y
+  `python -m tools.generate_lang_files`.
+- **Pruebas.** `tests/test_tui_i18n.py` (6 casos): las siete claves existen en
+  los 14 catálogos, `run_tui()` muestra el menú en inglés con `language=en`,
+  guardar y restablecer Configuración recargan el idioma y un catálogo
+  ilegible cae a español. `tests/test_tui_config_language.py` aísla el
+  recargado para no filtrar el idioma entre pruebas.
+- **Cierre.** Publicado en `main`. Suite completa: 2490 pasan, 1 omitida, 73
+  subtests; `pyflakes` y `py_compile` limpios.
+
 ## 2026-12-14 — La carpeta de proyectos con `~` se guarda expandida (R-5f2c8a41, ciclo 253)
 
 Corrección **R-5f2c8a41** (auditoría interna, sin reporte externo). No cambia el

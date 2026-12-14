@@ -867,6 +867,13 @@
   "tui": {
     "compiling_selected": "Compilando proyecto seleccionado:",
     "main_menu": "Menú Principal",
+    "menu_about": "Acerca de",
+    "menu_build": "Construir paquete",
+    "menu_config": "Configuración",
+    "menu_create": "Crear proyecto",
+    "menu_help": "Ayuda",
+    "menu_manager": "Gestor de apps",
+    "menu_moonfix": "Reparar con MoonFix",
     "about_dir": "Directorio",
     "about_projects": "Proyectos",
     "about_python": "Python",

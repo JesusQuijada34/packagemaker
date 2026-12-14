@@ -867,6 +867,13 @@
   "tui": {
     "compiling_selected": "Ausgewahltes Projekt wird kompiliert:",
     "main_menu": "Hauptmenu",
+    "menu_about": "Uber",
+    "menu_build": "Paket kompilieren",
+    "menu_config": "Einstellungen",
+    "menu_create": "Projekt erstellen",
+    "menu_help": "Hilfe",
+    "menu_manager": "App-Verwaltung",
+    "menu_moonfix": "Mit MoonFix reparieren",
     "about_dir": "Verzeichnis",
     "about_projects": "Projekte",
     "about_python": "Python",

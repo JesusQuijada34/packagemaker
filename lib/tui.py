@@ -271,6 +271,33 @@ def _base_dir() -> Path:
         return Path.home() / "Documents" / "Packagemaker Projects"
 
 
+def _configured_language() -> str:
+    """Idioma guardado en ``data/pm.data`` (español si no se puede leer)."""
+    try:
+        from lib.pm_data import get_pm_data
+
+        value = get_pm_data().get_user("language", "es")
+    except Exception:
+        return "es"
+    code = str(value or "").strip().lower()[:2]
+    return code or "es"
+
+
+def _apply_language(code: str) -> str:
+    """Carga el catálogo del TUI sin ``QApplication``.
+
+    El TUI no inicializaba ``i18n`` fuera de la GUI, así que arrancaba siempre
+    en español y el idioma guardado en Configuración no se aplicaba ni al
+    abrir ni al guardarlo (R-8c3d5f21).
+    """
+    try:
+        from lib import i18n as i18n_module
+
+        return i18n_module.i18n.initialize_headless(code)
+    except Exception:
+        return "es"
+
+
 def _list_projects(base: Path) -> List[Path]:
     """Proyectos fuente por fecha de guardado, sin artefactos de compilación."""
     try:
@@ -941,6 +968,7 @@ def _screen_config() -> None:
         try:
             from lib.pm_data import get_pm_data
             if get_pm_data().reset_user_configuration():
+                _apply_language(_configured_language())
                 _ok(tr("tui.config_reset_ok"))
             else:
                 _err(tr("tui.config_reset_failed"))
@@ -978,6 +1006,7 @@ def _screen_config() -> None:
         store.set_user("base_dir", new_base)
         store.set_user("language", new_lang)
         if store.save():
+            _apply_language(new_lang)
             _ok(tr("tui.config_saved"))
         else:
             _err(tr("tui.config_save_failed"))
@@ -1050,6 +1079,7 @@ def run_tui() -> None:
     Punto de entrada del TUI.
     Llamar desde packagemaker.py cuando se pasa --tui o no hay display.
     """
+    _apply_language(_configured_language())
     while True:
         _clear()
         _banner()

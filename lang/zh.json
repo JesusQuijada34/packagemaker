@@ -867,6 +867,13 @@
   "tui": {
     "compiling_selected": "正在编译所选项目:",
     "main_menu": "主菜单",
+    "menu_about": "关于",
+    "menu_build": "构建软件包",
+    "menu_config": "设置",
+    "menu_create": "创建项目",
+    "menu_help": "帮助",
+    "menu_manager": "应用管理器",
+    "menu_moonfix": "使用 MoonFix 修复",
     "about_dir": "目录",
     "about_projects": "项目",
     "about_python": "Python",

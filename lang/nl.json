@@ -867,6 +867,13 @@
   "tui": {
     "compiling_selected": "Geselecteerd project compileren:",
     "main_menu": "Hoofdmenu",
+    "menu_about": "Over",
+    "menu_build": "Pakket compileren",
+    "menu_config": "Instellingen",
+    "menu_create": "Project maken",
+    "menu_help": "Help",
+    "menu_manager": "App-beheer",
+    "menu_moonfix": "Repareren met MoonFix",
     "about_dir": "Map",
     "about_projects": "Projecten",
     "about_python": "Python",

@@ -867,6 +867,13 @@
   "tui": {
     "compiling_selected": "선택한 프로젝트 컴파일 중:",
     "main_menu": "메인 메뉴",
+    "menu_about": "정보",
+    "menu_build": "패키지 빌드",
+    "menu_config": "설정",
+    "menu_create": "프로젝트 만들기",
+    "menu_help": "도움말",
+    "menu_manager": "앱 관리자",
+    "menu_moonfix": "MoonFix로 복구",
     "about_dir": "디렉터리",
     "about_projects": "프로젝트",
     "about_python": "Python",

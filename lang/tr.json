@@ -867,6 +867,13 @@
   "tui": {
     "compiling_selected": "Secilen proje derleniyor:",
     "main_menu": "Ana menu",
+    "menu_about": "Hakkinda",
+    "menu_build": "Paketi derle",
+    "menu_config": "Ayarlar",
+    "menu_create": "Proje olustur",
+    "menu_help": "Yardim",
+    "menu_manager": "Uygulama yoneticisi",
+    "menu_moonfix": "MoonFix ile onar",
     "about_dir": "Dizin",
     "about_projects": "Projeler",
     "about_python": "Python",

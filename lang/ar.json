@@ -867,6 +867,13 @@
   "tui": {
     "compiling_selected": "جارٍ تجميع المشروع المحدد:",
     "main_menu": "القائمة الرئيسية",
+    "menu_about": "حول",
+    "menu_build": "بناء الحزمة",
+    "menu_config": "الإعدادات",
+    "menu_create": "إنشاء مشروع",
+    "menu_help": "مساعدة",
+    "menu_manager": "مدير التطبيقات",
+    "menu_moonfix": "إصلاح باستخدام MoonFix",
     "about_dir": "الدليل",
     "about_projects": "المشاريع",
     "about_python": "Python",

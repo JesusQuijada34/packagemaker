@@ -4534,3 +4534,39 @@ un directorio `~` y guardado desde la Configuración de la TUI. Los casos de
 **Cierre.** Suite completa: 2485 pasan, 1 omitida, 73 subtests; `pyflakes` y
 `py_compile` limpios. No se prepara release: Q-046/Q-047 siguen pendientes y los
 issues abiertos no han cerrado.
+
+
+## Ciclo 254 — La TUI arranca en el idioma configurado y traduce su menú (R-8c3d5f21)
+
+**Triaje.** Sin reportes nuevos ni pull requests abiertos. Siguen bloqueados #86,
+#87, #88 y el `WIN32: ACCESO DENEGADO` de #133; #131/#134 esperan perfilado en
+el equipo del reporte; #136 queda abierto sólo por Q-046. Q-046 y Q-047 siguen
+pendientes del propietario. La suite completa está verde en este entorno.
+
+**Reproducción.** `--tui` mostraba «Menú Principal» y las entradas
+`tui.menu_create`, `tui.menu_build`, `tui.menu_manager`… aunque `language`
+fuese otro. Cambiar el idioma en Configuración no cambiaba nada ni en la sesión
+ni al reiniciar.
+
+**Causa.** `run_tui()` nunca inicializaba `i18n`; sólo la GUI llamaba a
+`i18n.initialize`. `_MAIN_MENU` guarda las claves en variables, así que
+`tr(label)` no permitía auditarlas y las siete etiquetas nunca se añadieron a
+`lang/*.json`. `_screen_config()` guardaba el idioma pero no recargaba el
+catálogo. Sin inicializar, una clave ausente podía además intentar la
+traducción automática por red desde la terminal.
+
+**Cambio.** `lib/tui.py` gana `_configured_language()` y `_apply_language()`;
+`run_tui()` carga el idioma de `data/pm.data` al arrancar y `_screen_config()`
+recarga el catálogo al guardar o restablecer. Las siete etiquetas `tui.menu_*`
+se añaden a los 14 catálogos mediante `tools/translations_curated.py` y
+`python -m tools.generate_lang_files`.
+
+**Pruebas.** `tests/test_tui_i18n.py` (6 casos): las siete claves existen en los
+14 catálogos, `run_tui()` muestra el menú en inglés con `language=en`, guardar y
+restablecer Configuración recargan el idioma y un catálogo ilegible cae a
+español. `tests/test_tui_config_language.py` aísla el recargado para no filtrar
+el idioma entre pruebas.
+
+**Cierre.** Suite completa: 2490 pasan, 1 omitida, 73 subtests; `pyflakes` y
+`py_compile` limpios. No se prepara release: Q-046/Q-047 siguen pendientes y los
+issues abiertos no han cerrado.

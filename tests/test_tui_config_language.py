@@ -42,6 +42,7 @@ class TuiConfigLanguageTests(unittest.TestCase):
              patch("lib.tui._info"), patch("lib.tui._ok"), \
              patch("lib.tui._err"), patch("lib.tui._warn"), \
              patch("lib.tui._pause"), \
+             patch("lib.tui._apply_language"), \
              patch("lib.tui._prompt", side_effect=lambda label, default="": default), \
              patch("lib.tui._prompt_choice", side_effect=fake_choice), \
              patch("lib.tui._prompt_bool", side_effect=lambda label, default=True: default), \

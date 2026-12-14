@@ -867,6 +867,13 @@
   "tui": {
     "compiling_selected": "選択したプロジェクトをコンパイル中:",
     "main_menu": "メインメニュー",
+    "menu_about": "バージョン情報",
+    "menu_build": "パッケージをビルド",
+    "menu_config": "設定",
+    "menu_create": "プロジェクト作成",
+    "menu_help": "ヘルプ",
+    "menu_manager": "アプリ管理",
+    "menu_moonfix": "MoonFixで修復",
     "about_dir": "ディレクトリ",
     "about_projects": "プロジェクト",
     "about_python": "Python",
