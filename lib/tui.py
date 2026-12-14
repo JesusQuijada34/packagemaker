@@ -587,7 +587,10 @@ def _screen_build() -> None:
         display = [p.name for p in projects[:10]]
         display.append(tr("tui.enter_manual_path"))
         idx = _prompt_choice(tr("tui.select_project"), display, default=0)
-        if idx < len(projects):
+        # ``display`` sólo lleva diez proyectos y la entrada manual: comparar
+        # contra ``len(projects)`` elegía ``projects[10]`` en vez de pedir la
+        # ruta cuando había más de diez proyectos.
+        if 0 <= idx < len(display) - 1:
             project_path_str = str(projects[idx])
         else:
             project_path_str = _prompt(tr("tui.project_path"), "")
@@ -883,7 +886,9 @@ def _screen_moonfix() -> None:
         display = [p.name for p in projects[:10]]
         display.append(tr("tui.enter_manual_path"))
         idx = _prompt_choice(tr("tui.select_project_repair"), display, default=0)
-        if idx < len(projects):
+        # Misma regla que en Construir paquete: la entrada manual es la última
+        # de ``display``, no ``projects[10]`` cuando hay más de diez.
+        if 0 <= idx < len(display) - 1:
             project_path_str = str(projects[idx])
         else:
             project_path_str = _prompt(tr("tui.project_path"), "")

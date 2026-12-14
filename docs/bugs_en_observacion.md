@@ -1,12 +1,18 @@
 # Bugs en observación
 
-Última revisión: 2026-12-14 (ciclo 257).
+Última revisión: 2026-12-14 (ciclo 258).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-3f7b2c84** (auditoría interna, ciclo 258) hace que la entrada «Introducir
+ruta manual» de Construir paquete y de MoonFix pida la ruta en vez de compilar o
+reparar `projects[10]` cuando hay más de diez proyectos. Se publica en `main`
+con sus pruebas de regresión y no requiere observación: la selección es
+determinista y la lista de proyectos sigue ordenada por fecha.
 
 **R-8e5c2a91** (auditoría interna, ciclo 257) hace que `--ide-scan-json` y los
 flags del build (`--output`, `--platform`, `--compiler`, `--engine`,

@@ -1,3 +1,27 @@
+## 2026-12-14 — La entrada manual de la TUI ya no compila el undécimo proyecto (R-3f7b2c84, ciclo 258)
+
+Corrección **R-3f7b2c84** (auditoría interna, sin reporte externo). No cambia el
+motor, el formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de
+nombres ni el método de compilación: sólo la selección de proyecto de la TUI.
+
+- **Síntoma.** Con más de diez proyectos en la carpeta configurada, elegir
+  «Introducir ruta manual» en Construir paquete (o en MoonFix) compilaba o
+  reparaba el undécimo proyecto de la lista en vez de pedir la ruta. Con doce
+  proyectos, la opción manual actuaba sobre `projects[10]` y no había forma de
+  indicar una carpeta fuera de la lista.
+- **Causa.** El menú mostraba `projects[:10]` más la entrada manual, pero la
+  comprobación comparaba el índice con `len(projects)`. Con once o más
+  proyectos, el índice de la entrada manual (10) seguía siendo menor que
+  `len(projects)`, así que se tomaba como un proyecto real.
+- **Solución.** Ambas pantallas comparan el índice con el tamaño de la lista
+  mostrada (`len(display) - 1`) y exigen un índice no negativo. La entrada
+  manual vuelve a pedir la ruta.
+- **Pruebas.** `tests/test_tui_build_command.py`: dos casos nuevos con doce
+  proyectos que eligen la entrada manual y comprueban que se pide la ruta y que
+  el comando apunta a ella. Ambos fallan con el código anterior.
+- **Cierre.** Publicado en `main`. Suite completa: 2526 pasan, 1 omitida, 89
+  subtests; `pyflakes` y `py_compile` limpios.
+
 ## 2026-12-14 — Los modificadores del build y `--ide-scan-json` sueltos ya no abren la ventana (R-8e5c2a91, ciclo 257)
 
 Corrección **R-8e5c2a91** (auditoría interna, sin reporte externo). No cambia el

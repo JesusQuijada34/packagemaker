@@ -170,6 +170,64 @@ class TuiBuildCommandTests(unittest.TestCase):
             command = mock_run_live.call_args[0][0]
             self.assertEqual(command[2:], ["--buildthis", str(project)])
 
+    @patch("lib.tui._run_live", return_value=0)
+    @patch("lib.tui._detect_platform", return_value="Danenone")
+    @patch("lib.tui._prompt_bool", return_value=True)
+    @patch("lib.tui._prompt")
+    @patch("lib.tui._prompt_choice", return_value=10)
+    @patch("lib.tui._base_dir")
+    @patch("lib.tui._pause")
+    @patch("lib.tui._info")
+    @patch("lib.tui._ok")
+    @patch("lib.tui._banner")
+    @patch("lib.tui._clear")
+    def test_screen_build_manual_entry_with_more_than_ten_projects(
+        self,
+        mock_clear,
+        mock_banner,
+        mock_ok,
+        mock_info,
+        mock_pause,
+        mock_base_dir,
+        mock_prompt_choice,
+        mock_prompt,
+        mock_prompt_bool,
+        mock_detect_platform,
+        mock_run_live,
+    ):
+        """La entrada manual es la última de la lista, no ``projects[10]``."""
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            base = root / "projects"
+            for index in range(12):
+                project = base / f"Acme.demo{index}.v1.0-26.12-16.00-Danenone"
+                project.mkdir(parents=True)
+                (project / "details.xml").write_text(
+                    f"<app><publisher>Acme</publisher><app>demo{index}</app>"
+                    "<version>v1.0-26.12-16.00</version></app>",
+                    encoding="utf-8",
+                )
+            manual = root / "manual" / "my-project"
+            manual.mkdir(parents=True)
+            (manual / "details.xml").write_text(
+                "<app><publisher>Acme</publisher><app>manual</app>"
+                "<version>v1.0-26.12-16.00</version></app>",
+                encoding="utf-8",
+            )
+            output_dir = root / "artifacts"
+            mock_base_dir.return_value = base
+            mock_prompt.side_effect = [str(manual), str(output_dir)]
+
+            tui._screen_build()
+
+            self.assertEqual(mock_prompt.call_count, 2)
+            mock_run_live.assert_called_once()
+            command = mock_run_live.call_args[0][0]
+            self.assertEqual(
+                command[2:],
+                ["--buildthis", str(manual), "--output", str(output_dir)],
+            )
+
     @patch("lib.tui._moonfix_project_direct")
     @patch("lib.tui._prompt_bool", return_value=True)
     @patch("lib.tui._prompt_choice", return_value=0)
@@ -203,6 +261,49 @@ class TuiBuildCommandTests(unittest.TestCase):
             tui._screen_moonfix()
 
             mock_moonfix.assert_called_once_with(project)
+
+    @patch("lib.tui._moonfix_project_direct")
+    @patch("lib.tui._prompt_bool", return_value=True)
+    @patch("lib.tui._prompt")
+    @patch("lib.tui._prompt_choice", return_value=10)
+    @patch("lib.tui._base_dir")
+    @patch("lib.tui._pause")
+    @patch("lib.tui._info")
+    @patch("lib.tui._banner")
+    @patch("lib.tui._clear")
+    def test_screen_moonfix_manual_entry_with_more_than_ten_projects(
+        self,
+        mock_clear,
+        mock_banner,
+        mock_info,
+        mock_pause,
+        mock_base_dir,
+        mock_prompt_choice,
+        mock_prompt,
+        mock_prompt_bool,
+        mock_moonfix,
+    ):
+        """MoonFix también debe pedir la ruta al elegir la entrada manual."""
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            base = root / "projects"
+            for index in range(12):
+                project = base / f"Acme.demo{index}.v1.0-26.12-16.00-Danenone"
+                project.mkdir(parents=True)
+                (project / "details.xml").write_text(
+                    f"<app><publisher>Acme</publisher><app>demo{index}</app>"
+                    "<version>v1.0-26.12-16.00</version></app>",
+                    encoding="utf-8",
+                )
+            manual = root / "manual" / "my-project"
+            manual.mkdir(parents=True)
+            mock_base_dir.return_value = base
+            mock_prompt.return_value = str(manual)
+
+            tui._screen_moonfix()
+
+            mock_prompt.assert_called_once()
+            mock_moonfix.assert_called_once_with(manual)
 
 
 if __name__ == "__main__":

@@ -4670,3 +4670,32 @@ salen con `[ERROR] … requiere …` y código 1.
 **Cierre.** Suite completa: 2524 pasan, 1 omitida, 89 subtests; `pyflakes` y
 `py_compile` limpios. No se prepara release: Q-046/Q-047 siguen pendientes y los
 issues abiertos no han cerrado.
+
+
+## Ciclo 258 — La entrada manual de la TUI ya no compila el undécimo proyecto (R-3f7b2c84)
+
+**Triaje.** Sin reportes nuevos ni pull requests abiertos. Siguen bloqueados #86,
+#87, #88 y el `WIN32: ACCESO DENEGADO` de #133; #131/#134 esperan el perfilado en
+el equipo del reporte; #136 y #133 esperan Q-046/Q-047. La suite de partida
+estaba en verde (2524 pasan, 1 omitida, 89 subtests).
+
+**Reproducción.** Con doce proyectos en la carpeta configurada, el menú de
+Construir paquete muestra diez nombres y la entrada «Introducir ruta manual». Al
+elegir esa entrada (índice 10), la TUI compilaba `projects[10]` en lugar de pedir
+la ruta: no había forma de compilar una carpeta fuera de la lista. La pantalla
+MoonFix repetía el mismo error.
+
+**Causa.** La comprobación era `if idx < len(projects)`, pero la lista mostrada
+sólo contiene `projects[:10]` más la entrada manual. Con once o más proyectos,
+el índice de la entrada manual seguía siendo menor que `len(projects)`.
+
+**Cambio.** Las dos pantallas comparan el índice con `len(display) - 1` y exigen
+un índice no negativo. La entrada manual vuelve a pedir la ruta.
+
+**Pruebas.** `tests/test_tui_build_command.py`: dos casos nuevos con doce
+proyectos que eligen la entrada manual y comprueban que se pide la ruta y que el
+comando apunta a ella. Ambos fallan con el código anterior.
+
+**Cierre.** Suite completa: 2526 pasan, 1 omitida, 89 subtests; `pyflakes` y
+`py_compile` limpios. No se prepara release: Q-046/Q-047 siguen pendientes y los
+issues abiertos no han cerrado.
