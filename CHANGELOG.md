@@ -21,7 +21,7 @@ nombres ni el método de compilación.
   guardar o restablecer la configuración. Las siete etiquetas `tui.menu_*` se
   añaden a los 14 catálogos mediante `tools/translations_curated.py` y
   `python -m tools.generate_lang_files`.
-- **Pruebas.** `tests/test_tui_i18n.py` (6 casos): las siete claves existen en
+- **Pruebas.** `tests/test_tui_i18n.py` (5 casos): las siete claves existen en
   los 14 catálogos, `run_tui()` muestra el menú en inglés con `language=en`,
   guardar y restablecer Configuración recargan el idioma y un catálogo
   ilegible cae a español. `tests/test_tui_config_language.py` aísla el
