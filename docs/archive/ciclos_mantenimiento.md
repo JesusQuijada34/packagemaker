@@ -4570,3 +4570,36 @@ el idioma entre pruebas.
 **Cierre.** Suite completa: 2490 pasan, 1 omitida, 73 subtests; `pyflakes` y
 `py_compile` limpios. No se prepara release: Q-046/Q-047 siguen pendientes y los
 issues abiertos no han cerrado.
+
+## Ciclo 255 — La TUI ya no se cierra al pulsar Enter en el menú (R-6d3f8a12)
+
+**Triaje.** Sin reportes nuevos ni pull requests abiertos. Siguen bloqueados #86,
+#87, #88 y el `WIN32: ACCESO DENEGADO` de #133; #131/#134 esperan el perfilado
+en el equipo del reporte; #136 queda abierto sólo por Q-046 y #133 por Q-047,
+ambos pendientes del propietario. La suite de partida estaba en verde (2490
+pasan, 1 omitida, 73 subtests).
+
+**Reproducción.** `printf '\n' | python packagemaker.py --tui` imprimía «Hasta
+pronto» y terminaba con código 0. Lo mismo ocurría con `abc`, `1 2` o `-`, y
+dentro de un submenú la entrada inválida volvía a la pantalla anterior. La ayuda
+de la TUI dice que Enter confirma selecciones, así que el cierre era engañoso.
+
+**Causa.** `_select_menu()` devolvía `-1` tanto para «volver/salir» (`q`, `b`,
+`quit`, `back`, Ctrl+C o EOF) como para una entrada no numérica.
+`run_tui()` interpreta `-1` como salir y los submenús como volver, así que un
+error de parseo se confundía con una orden explícita.
+
+**Cambio.** `_select_menu()` devuelve `-2` cuando la entrada no es un número y
+conserva `-1` para volver/salir y las interrupciones. Los tres llamadores ya
+ignoraban los valores fuera de rango, de modo que `-2` repinta el menú actual.
+También se movió la cadena de documentación de `_print_menu()`, que estaba
+después de una asignación.
+
+**Pruebas.** `tests/test_tui_menu_input.py` (12 casos): entrada vacía y textos
+no numéricos devuelven `-2`; `q`/`b`/`quit`/`back` y EOF conservan `-1`; una
+opción válida se devuelve tal cual; y `run_tui()` con `["", "0"]` pide dos
+entradas (Enter repinta, `0` sale). Los 89 tests de TUI siguen pasando.
+
+**Cierre.** Suite completa: 2502 pasan, 1 omitida, 73 subtests; `pyflakes` y
+`py_compile` limpios. No se prepara release: Q-046/Q-047 siguen pendientes y los
+issues abiertos no han cerrado.

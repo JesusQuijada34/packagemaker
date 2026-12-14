@@ -144,8 +144,8 @@ def _clear() -> None:
 
 
 def _print_menu(title: str, options: List[str], back_label: str = "") -> None:
-    back_label = back_label or tr("tui.back")
     """Imprime un menú numerado."""
+    back_label = back_label or tr("tui.back")
     print(bold(cyan(f"\n  {title}")))
     print(_hr())
     for i, opt in enumerate(options, 1):
@@ -197,14 +197,16 @@ def _prompt_choice(label: str, choices: List[str], default: int = 0) -> int:
 
 def _select_menu(prompt: str, allow_back: bool = True) -> int:
     """
-    Lee un número del menú; retorna -1 en error/interrupción.
-    
+    Lee un número del menú.
+
     Args:
         prompt: Texto del prompt
         allow_back: Si True, permite regresar con 'q', 'b' o '0'
-    
+
     Returns:
-        int: Número seleccionado o -1 si se cancela
+        int: Número seleccionado, -1 para volver/salir o -2 si la entrada no
+        es un número. Distinguir ambos casos evita que pulsar Enter o escribir
+        una letra cierre la aplicación desde el menú principal.
     """
     back_hint = tr("tui.select_back_hint") if allow_back else ""
     try:
@@ -212,8 +214,10 @@ def _select_menu(prompt: str, allow_back: bool = True) -> int:
         if allow_back and raw in ('q', 'b', 'quit', 'back'):
             return -1
         return int(raw)
-    except (ValueError, KeyboardInterrupt, EOFError):
+    except (KeyboardInterrupt, EOFError):
         return -1
+    except ValueError:
+        return -2
 
 
 def _ok(msg: str) -> None:

@@ -1,12 +1,18 @@
 # Bugs en observación
 
-Última revisión: 2026-12-14 (ciclo 254).
+Última revisión: 2026-12-14 (ciclo 255).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-6d3f8a12** (auditoría interna, ciclo 255) hace que una entrada no numérica
+en un menú de la TUI (Enter vacío, `abc`, `1 2`, `-`) repinte el menú en vez de
+confundirse con «volver/salir»; `q`/`b`/`quit`/`back`, Ctrl+C y EOF conservan su
+significado. Se publica en `main` con sus pruebas de regresión y no requiere
+observación: el resultado es determinista.
 
 **R-8c3d5f21** (auditoría interna, ciclo 254) hace que la TUI cargue el idioma
 guardado en `data/pm.data` al arrancar y al guardar o restablecer Configuración,

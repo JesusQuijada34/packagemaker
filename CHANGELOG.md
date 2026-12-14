@@ -1,3 +1,33 @@
+## 2026-12-14 — La TUI ya no se cierra al pulsar Enter en el menú (R-6d3f8a12, ciclo 255)
+
+Corrección **R-6d3f8a12** (auditoría interna, sin reporte externo). No cambia el
+motor, el formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de
+nombres ni el método de compilación: sólo la lectura de opciones de la TUI.
+
+- **Síntoma.** En `--tui`, pulsar Enter en el menú principal cerraba la
+  aplicación con «Hasta pronto» en vez de repintar el menú. Escribir cualquier
+  texto que no fuera un número (`abc`, `1 2`, `-`) producía lo mismo, y dentro
+  de un submenú devolvía a la pantalla anterior. La ayuda de la TUI dice que
+  Enter confirma selecciones, así que el comportamiento era engañoso y podía
+  cerrar una sesión por un dedazo.
+- **Causa.** `_select_menu()` devolvía `-1` tanto para «volver/salir» (`q`,
+  `b`, `quit`, `back`, Ctrl+C o EOF) como para una entrada no numérica.
+  `run_tui()` interpreta `-1` como salir, así que el error de parseo se
+  confundía con una orden explícita.
+- **Solución.** `_select_menu()` devuelve `-2` cuando la entrada no es un
+  número y conserva `-1` para volver/salir y para las interrupciones. Los tres
+  llamadores ya ignoraban cualquier valor fuera de rango, de modo que `-2`
+  repinta el menú actual sin tocar el resto del flujo. De paso se corrigió la
+  cadena de documentación de `_print_menu()`, que estaba después de una
+  asignación y no documentaba la función.
+- **Pruebas.** `tests/test_tui_menu_input.py` (12 casos): entrada vacía y
+  textos no numéricos devuelven `-2`; `q`/`b`/`quit`/`back` y EOF conservan
+  `-1`; una opción válida se devuelve tal cual; y `run_tui()` con la secuencia
+  `["", "0"]` pide dos entradas (Enter repinta, `0` sale). Los casos de entrada
+  inválida fallan con el código anterior. Los 89 tests de TUI siguen pasando.
+- **Cierre.** Publicado en `main`. Suite completa: 2502 pasan, 1 omitida, 73
+  subtests; `pyflakes` y `py_compile` limpios.
+
 ## 2026-12-14 — La TUI arranca en el idioma configurado y traduce su menú (R-8c3d5f21, ciclo 254)
 
 Corrección **R-8c3d5f21** (auditoría interna, sin reporte externo). No cambia el
