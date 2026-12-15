@@ -1,12 +1,23 @@
 # Bugs en observación
 
-Última revisión: 2026-12-15 (ciclo 271).
+Última revisión: 2026-12-15 (ciclo 274).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-8e3c1f52** (issue #136, ciclo 274) completa R-3d8a1f62: el icono y el título
+de la tarjeta se apoyan ahora en el borde inferior de la línea de cabecera, así
+que la descripción empieza exactamente donde termina el icono dibujado. Antes el
+icono quedaba centrado en una línea que crecía con la tipografía del equipo y la
+descripción se separaba de su borde inferior; medido en offscreen, el hueco
+pasaba de 4 px con una métrica de 30 px a 20 px con 46 px. Con la fuente por
+defecto la geometría no cambia. Se publica en `main` con tres casos de regresión
+(26, 34 y 40 px). Necesita observación en el equipo del reporte hasta el
+**2026-12-18**: si allí el icono y el texto siguen en líneas distintas, hace
+falta una captura para descartar la escala de pantalla o una versión anterior.
 
 **R-6e2f1a83** y **R-4a8c1e07** (auditoría interna, ciclo 271) hacen que
 MoonFix repare de verdad un proyecto dañado. El CLI exigía `details.xml` antes

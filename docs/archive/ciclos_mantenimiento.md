@@ -5142,3 +5142,31 @@ headless y modificadores huérfanos, que ahora incluyen la acción nueva.
 **Cierre.** Suite completa: 2634 pasan, 1 omitida, 90 subtests; `pyflakes` y
 `py_compile` limpios. No se prepara release: hay reportes del mismo día, Q-046 y
 Q-047 sin responder y varios issues abiertos.
+
+## Ciclo 274 — La descripción del aviso empieza en el borde inferior del icono
+
+**Triaje.** Sin reportes nuevos ni pull requests. #86, #87 y #88 siguen
+bloqueados por falta de evidencia del equipo del reporte; #133 espera el
+`WIN32: ACCESO DENEGADO` de Windows; #131/#134 esperan el perfil del arranque
+(`PM_STARTUP_PROFILE=1`); Q-046 y Q-047 siguen sin respuesta en `CONFIRM.MD`.
+La suite de partida estaba en verde (2634 pasan, 1 omitida, 90 subtests).
+
+**R-8e3c1f52 — el icono y el título comparten la línea, y la descripción
+empieza en el borde del icono (issue #136).** R-3d8a1f62 hizo que la línea de
+cabecera creciera con la métrica real de la fuente, pero el icono seguía
+centrado en esa caja mientras la descripción empezaba en su borde inferior. Con
+una fuente de interfaz más alta que el icono de 32 px, el hueco entre el icono
+dibujado y la descripción crecía con la tipografía: medido en offscreen, 4 px
+con una métrica de 30 px, 9 px con 35, 14 px con 40 y 20 px con 46. Es el
+«icono arriba y texto más abajo» del reporte. Ahora el icono y el título se
+apoyan en el borde inferior de la línea (`AlignBottom`), así que la descripción
+empieza exactamente donde termina el icono; el distintivo del tipo lo sigue
+hasta su esquina inferior derecha. Con la fuente por defecto la geometría no
+cambia. Se añaden tres casos de regresión (26, 34 y 40 px) y se parametriza el
+del distintivo a 40 px; los tres nuevos fallan con la alineación anterior.
+También se completan las constantes de alineación del respaldo sin Qt.
+
+**Cierre.** Suite completa: 2638 pasan, 1 omitida, 90 subtests; `pyflakes` y
+`py_compile` limpios. No se prepara release: hay reportes del mismo día, Q-046 y
+Q-047 sin responder y varios issues abiertos. R-8e3c1f52 queda en observación
+hasta el 2026-12-18 en el equipo del reporte.

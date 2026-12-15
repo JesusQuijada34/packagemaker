@@ -1,3 +1,38 @@
+## 2026-12-15 — La descripción del aviso empieza en el borde inferior del icono (R-8e3c1f52, issue #136, ciclo 274)
+
+Corrección de la tarjeta de notificaciones (issue #136). No cambia el motor, el
+formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni
+el método de compilación.
+
+- **Síntoma.** En equipos cuya fuente de interfaz es más alta que el icono de
+  32 px, el icono quedaba centrado en una línea de cabecera cada vez más alta y
+  la descripción empezaba **por debajo** de su borde inferior. Medido en
+  offscreen con la métrica del título a 30, 35, 40 y 46 px, el hueco crecía de
+  4 a 20 px: el texto parecía descolgado del icono, que es lo que describe el
+  reporte.
+- **Causa.** `icon_label` se alineaba al centro de una caja de alto
+  `max(ICON_SIZE, metrics.height() + TEXT_SPACING)` mientras la descripción
+  empezaba en el borde inferior de esa caja. El icono se quedaba arriba y el
+  hueco aumentaba con la tipografía del sistema.
+- **Solución.** El icono se apoya en el borde inferior de la línea
+  (`AlignHCenter | AlignBottom`) y el título hace lo mismo
+  (`AlignLeft | AlignBottom`), así que la descripción empieza exactamente donde
+  termina el icono dibujado, sea cual sea la métrica de la fuente. El
+  distintivo del tipo sigue al icono hasta su esquina inferior derecha
+  (`vertical_shift = header - ICON_SIZE`). Con la fuente por defecto la
+  geometría no cambia.
+- **Pruebas.** `tests/test_notification_card_redesign.py`: tres casos nuevos
+  (26, 34 y 40 px) que comprueban la alineación inferior y que la descripción
+  empieza en el borde del icono; el caso del distintivo se parametriza también
+  a 40 px. Los tres casos nuevos fallan con la alineación anterior.
+- **Documentación.** `docs/bugs_en_observacion.md` sigue la confirmación en el
+  equipo del reporte.
+- **Cierre.** Publicado en `main`. Queda en observación hasta el **2026-12-18**:
+  si en el Windows del reporte el icono y el texto siguen en líneas distintas,
+  hace falta una captura para descartar otra causa (escala de pantalla o una
+  versión anterior a este commit).
+
+
 ## 2026-12-15 — `--verify` comprueba integridad y firma de un `.iflapp` (ciclo 273)
 
 Mejora del CLI headless (auditoría interna, sin reporte externo). No cambia el

@@ -409,8 +409,37 @@ class TestHeaderLineFollowsTheTitleFont:
             widget.close()
             widget.deleteLater()
 
+    @pytest.mark.parametrize("pixel_size", [26, 34, 40])
+    def test_description_starts_at_the_drawn_icon_bottom(
+        self, app, monkeypatch, pixel_size
+    ):
+        """La descripción no se separa del icono cuando la fuente crece (#136).
+
+        El icono se apoya en el borde inferior de la línea: centrado, con una
+        fuente más alta que el icono quedaba un hueco que crecía con la
+        tipografía del equipo y el texto parecía descolgado.
+        """
+        from PyQt6.QtCore import Qt
+
+        widget = self._card_with_title_pixel_size(monkeypatch, pixel_size)
+        try:
+            icon, title, message = self._positions(widget, app)
+            assert widget.icon_label.alignment() & Qt.AlignmentFlag.AlignBottom
+            assert widget.title_label.alignment() & Qt.AlignmentFlag.AlignBottom
+            # Con alineación inferior el icono dibujado termina en el borde de
+            # su caja, que es justo donde empieza la descripción.
+            assert message.y() == icon.y() + widget.icon_label.height()
+            assert (
+                message.y()
+                == title.y() + widget.title_label.height() + widget.TEXT_SPACING
+            )
+        finally:
+            widget.close()
+            widget.deleteLater()
+
+    @pytest.mark.parametrize("pixel_size", [26, 40])
     def test_badge_stays_inside_the_icon_box_with_a_taller_font(
-        self, app, monkeypatch
+        self, app, monkeypatch, pixel_size
     ):
         from PyQt6.QtGui import QPixmap
 
@@ -419,7 +448,7 @@ class TestHeaderLineFollowsTheTitleFont:
         monkeypatch.setattr(
             NotificationWidget, "_app_icon_pixmap", lambda self: QPixmap(32, 32)
         )
-        widget = self._card_with_title_pixel_size(monkeypatch, 26)
+        widget = self._card_with_title_pixel_size(monkeypatch, pixel_size)
         try:
             widget.show()
             app.processEvents()

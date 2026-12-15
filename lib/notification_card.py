@@ -147,7 +147,9 @@ except ImportError:  # pragma: no cover - entorno sin interfaz
         class AlignmentFlag:
             AlignVCenter = 0
             AlignTop = 0
+            AlignBottom = 0
             AlignLeft = 0
+            AlignHCenter = 0
             AlignCenter = 0
 
         class CursorShape:
@@ -435,7 +437,13 @@ class NotificationWidget(QWidget):
 
         icon_label = QLabel()
         icon_label.setFixedSize(self.ICON_SIZE, header_height)
-        icon_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        # El icono se apoya en el borde inferior de la línea de cabecera, que es
+        # donde empieza la descripción. Centrado, una fuente más alta que el
+        # icono dejaba un hueco que crecía con la tipografía del equipo y el
+        # texto parecía descolgado del icono (issue #136).
+        icon_label.setAlignment(
+            Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignBottom
+        )
         icon_label.setStyleSheet("background: transparent;")
         self.icon_label = icon_label
         self.type_badge = None
@@ -465,7 +473,7 @@ class NotificationWidget(QWidget):
         )
         title_label.setWordWrap(False)
         title_label.setAlignment(
-            Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignTop
+            Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignBottom
         )
         title_label.setFixedHeight(header_height - self.TEXT_SPACING)
         title_label.setSizePolicy(
@@ -589,8 +597,9 @@ class NotificationWidget(QWidget):
         )
         badge.setFixedSize(self.BADGE_SIZE, self.BADGE_SIZE)
         offset = self.ICON_SIZE - self.BADGE_SIZE + self.BADGE_INSET
-        # El icono va centrado en la línea de cabecera; el distintivo lo sigue.
-        vertical_shift = (getattr(self, "_header_line_height", self.ICON_SIZE) - self.ICON_SIZE) // 2
+        # El icono se apoya en el borde inferior de la línea; el distintivo lo
+        # sigue hasta su esquina inferior derecha.
+        vertical_shift = getattr(self, "_header_line_height", self.ICON_SIZE) - self.ICON_SIZE
         badge.move(offset, offset + vertical_shift)
         badge.show()
         self.type_badge = badge
