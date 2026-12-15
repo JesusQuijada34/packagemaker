@@ -1,12 +1,23 @@
 # Bugs en observación
 
-Última revisión: 2026-12-15 (ciclo 269).
+Última revisión: 2026-12-15 (ciclo 270).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-5c3e9a17** (auditoría interna, ciclo 270) hace que el actualizador
+sincronice las plantillas en la carpeta que lee el motor. El destino se calculaba
+subiendo dos niveles desde `lib/coreUpdater/installer.py`, así que quedaba en
+`lib/src/templates` —una copia que nadie lee— mientras `src/templates` no se
+tocaba; ahora se delega en `get_templates_root()`. Además la copia se decidía por
+`st_mtime` y una plantilla cambiada con fecha anterior a la instalada se
+descartaba en silencio: ahora se compara el contenido. Se publica en `main` con
+su prueba de regresión y no requiere observación en el equipo de desarrollo;
+queda por confirmar en un equipo Windows que la sincronización toca
+`src/templates` junto al ejecutable.
 
 **R-8d2f6c41** (auditoría interna, ciclo 269) hace que la instalación gráfica
 de un `.iflapp` ejecute su bucle de eventos y espere el resultado real de la

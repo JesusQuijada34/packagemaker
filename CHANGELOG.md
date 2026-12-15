@@ -1,3 +1,43 @@
+## 2026-12-15 — El actualizador vuelve a sincronizar las plantillas en su carpeta real (R-5c3e9a17, ciclo 270)
+
+Corrección **R-5c3e9a17** (auditoría interna, sin reporte externo). No cambia el
+motor, el formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de
+nombres ni el método de compilación: sólo la copia de plantillas que hace el
+actualizador al terminar de aplicar una actualización.
+
+- **Síntoma.** Tras aplicar una actualización, la aplicación seguía creando
+  proyectos con las plantillas viejas y, en una instalación desde el código
+  fuente, aparecía una carpeta `lib/src/templates` con una copia completa de las
+  plantillas, junto a la real `src/templates`, que no se tocaba.
+- **Causa.** `lib/coreUpdater/installer.py` calculaba el destino subiendo dos
+  niveles desde `lib/coreUpdater/installer.py`, lo que deja en `lib/` y produce
+  `lib/src/templates`; la raíz que lee `lib/makeselfEngine/templates.py` está
+  tres niveles arriba. Además `sync_templates_to_local()` copiaba «sólo si el
+  archivo de la actualización es más nuevo» comparando `st_mtime`: el ZIP del
+  parche conserva la fecha del equipo que lo generó, así que una plantilla
+  **cambiada** con fecha anterior a la instalada se descartaba en silencio y se
+  informaba «Plantillas ya actualizadas».
+- **Solución.** En modo código fuente el destino se delega en
+  `lib.makeselfEngine.templates.get_templates_root()`, la misma autoridad que
+  usa la creación de proyectos, de modo que ambos no puedan volver a divergir;
+  el modo congelado conserva su ruta (`_MEIPASS` o carpeta del ejecutable). La
+  sincronización copia lo que falta y lo que cambió comparando **contenido**
+  (`_same_content()`: tamaño y bytes), no la fecha. La fecha del archivo destino
+  tampoco se reescribe cuando el contenido ya coincide.
+- **Pruebas.** `tests/test_updater_template_sync.py` (7 casos): el destino del
+  código fuente es la raíz del motor y no `lib/src`; los dos caminos congelados
+  (`_MEIPASS` y carpeta del ejecutable); una plantilla cambiada con fecha más
+  antigua se sincroniza; una idéntica no se vuelve a copiar ni cambia su fecha;
+  una plantilla nueva conserva su ruta relativa dentro de `lib/`; y un árbol de
+  actualización sin plantillas se informa como fallo. Los dos primeros casos de
+  regresión fallan con el código anterior.
+- **Cierre.** Publicado en `main`. Queda por confirmar en un equipo Windows que
+  la sincronización toca `src/templates` junto al ejecutable; el orden de
+  lectura de plantillas en un paquete congelado (`_MEIPASS` primero) no cambia
+  en este ciclo. La carpeta `lib/src/templates` que dejaron las actualizaciones
+  anteriores no se borra sola: es una copia inerte que el usuario puede eliminar
+  a mano, y el actualizador no toca archivos que no haya creado en ese ciclo.
+
 ## 2026-12-15 — La instalación gráfica de `.iflapp` ejecuta su bucle de eventos y muestra el splash (R-8d2f6c41, ciclo 269)
 
 Corrección **R-8d2f6c41** (auditoría interna, sin reporte externo). No cambia el

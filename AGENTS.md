@@ -266,6 +266,13 @@ Repo: `https://github.com/JesusQuijada34/packagemaker.git`, rama de trabajo `mai
 - `create_project_from_templates` valida `templates_available()` **antes** de
   crear la carpeta: sin plantillas (p. ej. bundle sin `src/templates`) lanza
   `FileNotFoundError` en vez de dejar un proyecto vacío.
+- **Raíz de plantillas**: toda ruta de plantillas sale de
+  `lib/makeselfEngine/templates.get_templates_root()`. Contar niveles a mano
+  desde `lib/coreUpdater/installer.py` dejó el destino del actualizador en
+  `lib/src/templates`, una copia que nadie lee, y las actualizaciones seguían
+  creando proyectos con las plantillas viejas (R-5c3e9a17). Al sincronizar
+  plantillas se compara el **contenido**, nunca `st_mtime`: el ZIP del parche
+  conserva la fecha del equipo que lo generó.
 - **Extracción de archivos recibidos** (R-8b4f2d61): ningún ZIP descargado o
   adjunto puede extraerse con `extractall`. Usa `lib/safe_zip.safe_extract_zip`
   cuando el módulo pueda importar `lib`; el stub del dropper y la plantilla

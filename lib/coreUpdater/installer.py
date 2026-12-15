@@ -68,12 +68,32 @@ def get_templates_target_dir():
         if hasattr(sys, "_MEIPASS"):
             return Path(sys._MEIPASS) / "src" / "templates"
         return Path(sys.executable).resolve().parent / "src" / "templates"
-    return Path(__file__).resolve().parent.parent / "src" / "templates"
+    # Desde el código fuente el destino es la misma raíz que lee el motor de
+    # plantillas. ``lib/coreUpdater/installer.py`` está dos niveles por debajo de
+    # ``lib/``, así que subir sólo dos dejaba las plantillas en ``lib/src``.
+    from lib.makeselfEngine.templates import get_templates_root
+
+    return get_templates_root()
+
+
+def _same_content(first: Path, second: Path) -> bool:
+    """``True`` si los dos archivos tienen el mismo contenido."""
+    try:
+        if first.stat().st_size != second.stat().st_size:
+            return False
+        return first.read_bytes() == second.read_bytes()
+    except OSError:
+        return False
 
 
 def sync_templates_to_local():
     """Sincroniza plantillas desde el directorio de actualización al directorio local.
-    
+
+    La actualización es la fuente de verdad: se copia lo que no existe y lo que
+    cambió. La fecha no decide nada, porque el ZIP del parche conserva la fecha
+    del equipo que lo generó y puede ser anterior a la del archivo instalado;
+    comparar sólo ``st_mtime`` dejaba plantillas viejas tras actualizar.
+
     Returns:
         tuple: (success: bool, message: str, files_synced: list)
     """
@@ -105,8 +125,8 @@ def sync_templates_to_local():
                         rel_path = item.relative_to(src_folder)
                         tgt_file = tgt_folder / rel_path
                         
-                        # Copiar solo si es más nuevo o no existe
-                        if not tgt_file.exists() or item.stat().st_mtime > tgt_file.stat().st_mtime:
+                        # Copiar lo que falta o cambió: la fecha no decide.
+                        if not tgt_file.exists() or not _same_content(item, tgt_file):
                             tgt_file.parent.mkdir(parents=True, exist_ok=True)
                             shutil.copy2(item, tgt_file)
                             files_synced.append(str(rel_path))
