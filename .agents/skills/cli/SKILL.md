@@ -45,7 +45,13 @@ python packagemaker.py --buildthis ruta/al/proyecto \
 python packagemaker.py --inspect dist/<archivo>.iflapp
 python packagemaker.py --inspect-json dist/<archivo>.iflapp
 python packagemaker.py --inspect-extract dist/<archivo>.iflapp /tmp/salida
+python packagemaker.py --verify dist/<archivo>.iflapp
+python packagemaker.py --verify-json dist/<archivo>.iflapp
 ```
+
+`--verify` comprueba el digest del payload, el de las secciones en claro y la
+firma HMAC-SHA256 sin extraer nada; sale con código 1 si el paquete fue
+manipulado. `--inspect` sólo lee la cabecera.
 
 ## Modo sin ventana
 

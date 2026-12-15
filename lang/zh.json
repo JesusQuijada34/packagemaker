@@ -1572,6 +1572,11 @@
     "help_flush_reports": "Retry pending reports from the queue without opening the UI",
     "engines_output_note": "注意：当前构建会将结果打包为 .iflapp；.blindkpkg/.flatkpkg 容器尚未生成。",
     "err_orphan_flag": "[ERROR] {flag} 需要 {requires}。",
-    "help_moonfix_project": "Exact folder of the project to repair (searched in the base folder by default)"
+    "help_moonfix_project": "Exact folder of the project to repair (searched in the base folder by default)",
+    "err_missing_verify": "[错误] 请使用 --verify 指定 .iflapp 的路径",
+    "verify_ok": "[OK] 签名与完整性已验证：{files} 个文件，负载 {payload} B（解压后 {raw} B）",
+    "verify_failed": "[错误] 包未通过验证：{error}",
+    "help_verify": "Check the integrity and signature of an .iflapp without unpacking it",
+    "help_verify_json": "JSON output for --verify"
   }
 }

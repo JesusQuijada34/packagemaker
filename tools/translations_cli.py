@@ -138,6 +138,9 @@ CLI_SOURCE: Dict[str, str] = {
     "cli.compiler_display_zipapp": "zipapp (stdlib, .pyz portable)",
     "cli.compiler_display_cxfreeze": "cx_Freeze (binario congelado)",
     "cli.compiler_display_pyoxidizer": "PyOxidizer (binario Rust autocontenido)",
+    "cli.err_missing_verify": "[ERROR] Debes indicar la ruta del .iflapp con --verify",
+    "cli.verify_ok": "[OK] Firma e integridad verificadas: {files} archivos, payload {payload} B ({raw} B sin comprimir)",
+    "cli.verify_failed": "[ERROR] Paquete no verificado: {error}",
 }
 
 CLI_ENGLISH: Dict[str, str] = {
@@ -262,6 +265,9 @@ CLI_ENGLISH: Dict[str, str] = {
     "cli.compiler_display_zipapp": "zipapp (stdlib, portable .pyz)",
     "cli.compiler_display_cxfreeze": "cx_Freeze (frozen binary)",
     "cli.compiler_display_pyoxidizer": "PyOxidizer (self-contained Rust binary)",
+    "cli.err_missing_verify": "[ERROR] You must provide the .iflapp path with --verify",
+    "cli.verify_ok": "[OK] Signature and integrity verified: {files} files, payload {payload} B ({raw} B uncompressed)",
+    "cli.verify_failed": "[ERROR] Package not verified: {error}",
 }
 
 CLI_CURATED: Dict[str, Dict[str, str]] = {}
@@ -2583,3 +2589,76 @@ for _code, _text in {
     "ar": "[ERROR] يتطلب {flag} الخيار {requires}.",
 }.items():
     CLI_CURATED[_code].update({"cli.err_orphan_flag": _text})
+
+#: Mensajes de ``--verify``/``--verify-json``. Se añaden aquí en lugar de
+#: duplicarlos en cada diccionario curado, igual que ``cli.err_orphan_flag``.
+for _code, _texts in {
+    "fr": (
+        "[ERREUR] Indiquez le chemin du .iflapp avec --verify",
+        "[OK] Signature et intégrité vérifiées : {files} fichiers, charge {payload} o ({raw} o décompressés)",
+        "[ERREUR] Paquet non vérifié : {error}",
+    ),
+    "de": (
+        "[FEHLER] Bitte den Pfad der .iflapp mit --verify angeben",
+        "[OK] Signatur und Integrität geprüft: {files} Dateien, Nutzlast {payload} B ({raw} B entpackt)",
+        "[FEHLER] Paket nicht verifiziert: {error}",
+    ),
+    "it": (
+        "[ERRORE] Indica il percorso del .iflapp con --verify",
+        "[OK] Firma e integrità verificate: {files} file, payload {payload} B ({raw} B decompressi)",
+        "[ERRORE] Pacchetto non verificato: {error}",
+    ),
+    "pt": (
+        "[ERRO] Indique o caminho do .iflapp com --verify",
+        "[OK] Assinatura e integridade verificadas: {files} arquivos, carga {payload} B ({raw} B descomprimidos)",
+        "[ERRO] Pacote não verificado: {error}",
+    ),
+    "nl": (
+        "[FOUT] Geef het pad van de .iflapp op met --verify",
+        "[OK] Handtekening en integriteit gecontroleerd: {files} bestanden, payload {payload} B ({raw} B uitgepakt)",
+        "[FOUT] Pakket niet geverifieerd: {error}",
+    ),
+    "pl": (
+        "[BŁĄD] Podaj ścieżkę pliku .iflapp z --verify",
+        "[OK] Podpis i integralność potwierdzone: {files} plików, ładunek {payload} B ({raw} B po rozpakowaniu)",
+        "[BŁĄD] Pakiet niezweryfikowany: {error}",
+    ),
+    "tr": (
+        "[HATA] .iflapp yolunu --verify ile belirtin",
+        "[OK] İmza ve bütünlük doğrulandı: {files} dosya, yük {payload} B ({raw} B açılmış)",
+        "[HATA] Paket doğrulanmadı: {error}",
+    ),
+    "ru": (
+        "[ОШИБКА] Укажите путь к .iflapp с --verify",
+        "[OK] Подпись и целостность подтверждены: файлов {files}, полезная нагрузка {payload} Б ({raw} Б распаковано)",
+        "[ОШИБКА] Пакет не прошёл проверку: {error}",
+    ),
+    "ja": (
+        "[エラー] --verify で .iflapp のパスを指定してください",
+        "[OK] 署名と整合性を確認しました: {files} ファイル、ペイロード {payload} B（展開後 {raw} B）",
+        "[エラー] パッケージを検証できません: {error}",
+    ),
+    "ko": (
+        "[오류] --verify와 함께 .iflapp 경로를 지정하세요",
+        "[OK] 서명과 무결성을 확인했습니다: 파일 {files}개, 페이로드 {payload} B(압축 해제 {raw} B)",
+        "[오류] 패키지를 검증하지 못했습니다: {error}",
+    ),
+    "zh": (
+        "[错误] 请使用 --verify 指定 .iflapp 的路径",
+        "[OK] 签名与完整性已验证：{files} 个文件，负载 {payload} B（解压后 {raw} B）",
+        "[错误] 包未通过验证：{error}",
+    ),
+    "ar": (
+        "[خطأ] حدد مسار ملف .iflapp مع --verify",
+        "[تم] تم التحقق من التوقيع والسلامة: {files} ملفات، الحمولة {payload} بايت ({raw} بايت بعد فك الضغط)",
+        "[خطأ] لم يتم التحقق من الحزمة: {error}",
+    ),
+}.items():
+    _missing, _ok, _failed = _texts
+    CLI_CURATED[_code].update(
+        {
+            "cli.err_missing_verify": _missing,
+            "cli.verify_ok": _ok,
+            "cli.verify_failed": _failed,
+        }
+    )

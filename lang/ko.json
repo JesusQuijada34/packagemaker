@@ -1572,6 +1572,11 @@
     "help_flush_reports": "Retry pending reports from the queue without opening the UI",
     "engines_output_note": "참고: 현재 빌드는 결과를 .iflapp으로 패키징합니다. .blindkpkg/.flatkpkg 컨테이너는 아직 생성되지 않습니다.",
     "err_orphan_flag": "[ERROR] {flag}에는 {requires}이(가) 필요합니다.",
-    "help_moonfix_project": "Exact folder of the project to repair (searched in the base folder by default)"
+    "help_moonfix_project": "Exact folder of the project to repair (searched in the base folder by default)",
+    "err_missing_verify": "[오류] --verify와 함께 .iflapp 경로를 지정하세요",
+    "verify_ok": "[OK] 서명과 무결성을 확인했습니다: 파일 {files}개, 페이로드 {payload} B(압축 해제 {raw} B)",
+    "verify_failed": "[오류] 패키지를 검증하지 못했습니다: {error}",
+    "help_verify": "Check the integrity and signature of an .iflapp without unpacking it",
+    "help_verify_json": "JSON output for --verify"
   }
 }

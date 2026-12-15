@@ -1572,6 +1572,11 @@
     "help_flush_reports": "Retry pending reports from the queue without opening the UI",
     "engines_output_note": "Note: the current build packages the result as .iflapp; the .blindkpkg/.flatkpkg containers are not produced yet.",
     "err_orphan_flag": "[ERROR] {flag} requires {requires}.",
-    "help_moonfix_project": "Exact folder of the project to repair (searched in the base folder by default)"
+    "help_moonfix_project": "Exact folder of the project to repair (searched in the base folder by default)",
+    "err_missing_verify": "[ERROR] You must provide the .iflapp path with --verify",
+    "verify_ok": "[OK] Signature and integrity verified: {files} files, payload {payload} B ({raw} B uncompressed)",
+    "verify_failed": "[ERROR] Package not verified: {error}",
+    "help_verify": "Check the integrity and signature of an .iflapp without unpacking it",
+    "help_verify_json": "JSON output for --verify"
   }
 }

@@ -36,6 +36,7 @@ class OrphanModifierTests(unittest.TestCase):
             "--shell-info-json": "--shell-info",
             "--shell-plan-json": "--shell-plan",
             "--inspect-json": "--inspect",
+            "--verify-json": "--verify",
             "--debug-run": "--debug-mexf",
         }
         for flag, requires in cases.items():

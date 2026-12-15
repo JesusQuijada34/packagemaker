@@ -1572,6 +1572,11 @@
     "help_flush_reports": "Retry pending reports from the queue without opening the UI",
     "engines_output_note": "Let op: de huidige build verpakt het resultaat als .iflapp; de containers .blindkpkg/.flatkpkg worden nog niet gemaakt.",
     "err_orphan_flag": "[ERROR] {flag} vereist {requires}.",
-    "help_moonfix_project": "Exact folder of the project to repair (searched in the base folder by default)"
+    "help_moonfix_project": "Exact folder of the project to repair (searched in the base folder by default)",
+    "err_missing_verify": "[FOUT] Geef het pad van de .iflapp op met --verify",
+    "verify_ok": "[OK] Handtekening en integriteit gecontroleerd: {files} bestanden, payload {payload} B ({raw} B uitgepakt)",
+    "verify_failed": "[FOUT] Pakket niet geverifieerd: {error}",
+    "help_verify": "Check the integrity and signature of an .iflapp without unpacking it",
+    "help_verify_json": "JSON output for --verify"
   }
 }

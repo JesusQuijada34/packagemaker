@@ -22,6 +22,7 @@ HEADLESS_ACTIONS = (
     "list_engines",
     "list_hardening",
     "inspect_iflapp",
+    "verify_iflapp",
     "list_fonts",
     "download_fonts",
     "ide_scan",

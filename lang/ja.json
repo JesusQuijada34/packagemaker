@@ -1572,6 +1572,11 @@
     "help_flush_reports": "Retry pending reports from the queue without opening the UI",
     "engines_output_note": "注: 現在のビルドは結果を .iflapp としてパッケージします。.blindkpkg/.flatkpkg コンテナーはまだ生成されません。",
     "err_orphan_flag": "[ERROR] {flag} には {requires} が必要です。",
-    "help_moonfix_project": "Exact folder of the project to repair (searched in the base folder by default)"
+    "help_moonfix_project": "Exact folder of the project to repair (searched in the base folder by default)",
+    "err_missing_verify": "[エラー] --verify で .iflapp のパスを指定してください",
+    "verify_ok": "[OK] 署名と整合性を確認しました: {files} ファイル、ペイロード {payload} B（展開後 {raw} B）",
+    "verify_failed": "[エラー] パッケージを検証できません: {error}",
+    "help_verify": "Check the integrity and signature of an .iflapp without unpacking it",
+    "help_verify_json": "JSON output for --verify"
   }
 }

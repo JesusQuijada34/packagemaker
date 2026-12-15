@@ -1572,6 +1572,11 @@
     "help_flush_reports": "Retry pending reports from the queue without opening the UI",
     "engines_output_note": "Примечание: текущая сборка упаковывает результат в .iflapp; контейнеры .blindkpkg/.flatkpkg пока не создаются.",
     "err_orphan_flag": "[ERROR] {flag} требует {requires}.",
-    "help_moonfix_project": "Exact folder of the project to repair (searched in the base folder by default)"
+    "help_moonfix_project": "Exact folder of the project to repair (searched in the base folder by default)",
+    "err_missing_verify": "[ОШИБКА] Укажите путь к .iflapp с --verify",
+    "verify_ok": "[OK] Подпись и целостность подтверждены: файлов {files}, полезная нагрузка {payload} Б ({raw} Б распаковано)",
+    "verify_failed": "[ОШИБКА] Пакет не прошёл проверку: {error}",
+    "help_verify": "Check the integrity and signature of an .iflapp without unpacking it",
+    "help_verify_json": "JSON output for --verify"
   }
 }

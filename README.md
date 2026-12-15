@@ -174,6 +174,8 @@ python packagemaker.py --list-compilers
 | `python packagemaker.py --inspect <archivo>.iflapp` | Cabecera y metadatos del paquete. |
 | `python packagemaker.py --inspect-json <archivo>` | Lo mismo, en JSON. |
 | `python packagemaker.py --inspect-extract <archivo> <dir>` | Extrae el contenido de forma segura. |
+| `python packagemaker.py --verify <archivo>.iflapp` | Comprueba integridad y firma del contenedor. |
+| `python packagemaker.py --verify-json <archivo>` | Lo mismo, en JSON. |
 | `python packagemaker.py --tui` | Interfaz de texto. |
 | `python packagemaker.py --headless` | Acciones de shell sin ventana. |
 
@@ -246,11 +248,15 @@ con `pack_iflapp()`. No es un ZIP: es el contenedor `.iflapp` v2.
 ### Verificar
 
 ```bash
+python packagemaker.py --verify dist/<archivo>.iflapp
+python packagemaker.py --verify-json dist/<archivo>.iflapp
 python packagemaker.py --inspect dist/<archivo>.iflapp
-python packagemaker.py --inspect-json dist/<archivo>.iflapp
 ```
 
-Comprueba cabecera, identidad, firma y que el payload no filtre texto en claro.
+`--verify` comprueba el digest del payload, el de las secciones en claro
+(icono y `details.xml`) y la firma HMAC-SHA256, y sale con código 1 si algo no
+cuadra. `--inspect` sólo lee la cabecera: sirve para ver la identidad, no para
+confiar en el archivo.
 
 ## Probar
 

@@ -1572,6 +1572,11 @@
     "help_flush_reports": "Retry pending reports from the queue without opening the UI",
     "engines_output_note": "Not: Geçerli derleme sonucu .iflapp olarak paketler; .blindkpkg/.flatkpkg kapsayıcıları henüz üretilmiyor.",
     "err_orphan_flag": "[ERROR] {flag} için {requires} gerekir.",
-    "help_moonfix_project": "Exact folder of the project to repair (searched in the base folder by default)"
+    "help_moonfix_project": "Exact folder of the project to repair (searched in the base folder by default)",
+    "err_missing_verify": "[HATA] .iflapp yolunu --verify ile belirtin",
+    "verify_ok": "[OK] İmza ve bütünlük doğrulandı: {files} dosya, yük {payload} B ({raw} B açılmış)",
+    "verify_failed": "[HATA] Paket doğrulanmadı: {error}",
+    "help_verify": "Check the integrity and signature of an .iflapp without unpacking it",
+    "help_verify_json": "JSON output for --verify"
   }
 }

@@ -415,6 +415,8 @@ class CLIHandler:
         inspect_group.add_argument('--inspect', metavar='IFLAPP', help=tr("cli.help_inspect"))
         inspect_group.add_argument('--inspect-json', action='store_true', help=tr("cli.help_inspect_json"))
         inspect_group.add_argument('--inspect-extract', metavar='DIR', help=tr("cli.help_inspect_extract"))
+        inspect_group.add_argument('--verify', metavar='IFLAPP', help=tr("cli.help_verify"))
+        inspect_group.add_argument('--verify-json', action='store_true', help=tr("cli.help_verify_json"))
         inspect_group.add_argument('--shell-info', metavar='FILE', help=tr("cli.help_shell_info"))
         inspect_group.add_argument('--shell-info-json', action='store_true', help=tr("cli.help_shell_info_json"))
         inspect_group.add_argument('--shell-preview', metavar='DIR', help=tr("cli.help_shell_preview"))
@@ -501,6 +503,7 @@ class CLIHandler:
     MODIFIER_ACTIONS = (
         ("inspect_json", "--inspect"),
         ("inspect_extract", "--inspect"),
+        ("verify_json", "--verify"),
         ("shell_info_json", "--shell-info"),
         ("shell_preview", "--shell-info"),
         ("shell_plan_json", "--shell-plan"),
@@ -696,6 +699,16 @@ class CLIHandler:
                     'path': args.inspect,
                     'json': getattr(args, 'inspect_json', False),
                     'extract': getattr(args, 'inspect_extract', None),
+                },
+                shell_options,
+            )
+
+        elif getattr(args, 'verify', None):
+            return (
+                'verify_iflapp',
+                {
+                    'path': args.verify,
+                    'json': getattr(args, 'verify_json', False),
                 },
                 shell_options,
             )
@@ -1256,6 +1269,55 @@ class PackageInspectHelper:
             print(tr("cli.header_resources_exported").format(path=written), file=stream)
         return True
 
+    @staticmethod
+    def verify(data):
+        """Comprueba integridad y firma de un ``.iflapp`` sin extraerlo."""
+        import json as _json
+
+        from lib.blindcubeEngine import iflapp_format
+
+        path = data.get("path")
+        # Igual que en --inspect: en modo JSON stdout es el documento y los
+        # errores van a stderr para que la salida siga siendo parseable.
+        errors = sys.stderr if data.get("json") else sys.stdout
+        if not path:
+            print(tr("cli.err_missing_verify"), file=errors)
+            return False
+        try:
+            report = iflapp_format.verify_iflapp(path)
+        except Exception as exc:
+            print(tr("cli.verify_failed").format(error=exc), file=errors)
+            return False
+
+        if data.get("json"):
+            print(_json.dumps(report, indent=2, ensure_ascii=False))
+            return True
+
+        identity = report.get("identity", {})
+        print(tr("cli.pkg_package").format(path=path))
+        print(
+            tr("cli.pkg_format").format(
+                version=report.get("format_version"),
+                compression=report.get("compression"),
+                encryption=report.get("encryption"),
+            )
+        )
+        print(tr("cli.pkg_publisher").format(publisher=identity.get("publisher", "")))
+        print(
+            tr("cli.pkg_app").format(
+                app=identity.get("app", ""), name=identity.get("name", "")
+            )
+        )
+        print(tr("cli.pkg_version").format(version=identity.get("version", "")))
+        print(
+            tr("cli.verify_ok").format(
+                files=report.get("file_count", 0),
+                payload=report.get("payload_size", 0),
+                raw=report.get("raw_size", 0),
+            )
+        )
+        return True
+
 
 class NativeShellHelper:
     """Expone metadatos de shell y registra la integración del SO."""
@@ -1694,6 +1756,9 @@ def _handle_shell_actions(action, data=None):
 
     elif action == 'inspect_iflapp':
         return PackageInspectHelper.inspect(data or {})
+
+    elif action == 'verify_iflapp':
+        return PackageInspectHelper.verify(data or {})
 
     elif action == 'shell_info':
         return NativeShellHelper.info(data or {})

@@ -11,9 +11,9 @@ Repo: `https://github.com/JesusQuijada34/packagemaker.git`, rama de trabajo `mai
   `python -m autoflake --in-place --remove-all-unused-imports <archivos>`.
 - Compilar sin arrancar la GUI: `python -m py_compile $(git ls-files '*.py')`.
 - CLI headless (sin ventana): `--list-compilers`, `--list-hardening`,
-  `--inspect <archivo>`, `--list-fonts`. Cualquier acción nueva "de shell" debe
-  añadirse a la lista headless de `main()` en `packagemaker.py`, o el flujo
-  seguirá como si fuera una ventana.
+  `--inspect <archivo>`, `--verify <archivo>`, `--list-fonts`. Cualquier acción
+  nueva "de shell" debe añadirse a la lista headless de `main()` en
+  `packagemaker.py`, o el flujo seguirá como si fuera una ventana.
 
 ## Sistema de diseño (macOS + UWP)
 - `lib/design_tokens.py` es la **única fuente** de paleta, radios, espaciados y

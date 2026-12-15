@@ -1572,6 +1572,11 @@
     "help_flush_reports": "Retry pending reports from the queue without opening the UI",
     "engines_output_note": "ملاحظة: البناء الحالي يحزم النتيجة في .iflapp؛ ولا تزال حاويات .blindkpkg/.flatkpkg غير مُنشأة.",
     "err_orphan_flag": "[ERROR] يتطلب {flag} الخيار {requires}.",
-    "help_moonfix_project": "Exact folder of the project to repair (searched in the base folder by default)"
+    "help_moonfix_project": "Exact folder of the project to repair (searched in the base folder by default)",
+    "err_missing_verify": "[خطأ] حدد مسار ملف .iflapp مع --verify",
+    "verify_ok": "[تم] تم التحقق من التوقيع والسلامة: {files} ملفات، الحمولة {payload} بايت ({raw} بايت بعد فك الضغط)",
+    "verify_failed": "[خطأ] لم يتم التحقق من الحزمة: {error}",
+    "help_verify": "Check the integrity and signature of an .iflapp without unpacking it",
+    "help_verify_json": "JSON output for --verify"
   }
 }

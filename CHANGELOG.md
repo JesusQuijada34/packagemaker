@@ -1,3 +1,34 @@
+## 2026-12-15 — `--verify` comprueba integridad y firma de un `.iflapp` (ciclo 273)
+
+Mejora del CLI headless (auditoría interna, sin reporte externo). No cambia el
+motor, el formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de
+nombres ni el método de compilación: sólo expone lo que ya existía.
+
+- **Síntoma.** `IflappReader.verify()` y `verify_iflapp()` verificaban digest y
+  firma, pero el CLI no los ofrecía. Para saber si un paquete recibido estaba
+  manipulado había que instalarlo o escribir código; `--inspect` lee la cabecera
+  y la muestra aunque el archivo no cuadre, y el README afirmaba que también
+  comprobaba la firma.
+- **Solución.** Dos acciones nuevas, `--verify <archivo>` y `--verify-json`,
+  registradas como headless en `main()`. `PackageInspectHelper.verify()` llama a
+  `verify_iflapp()`, imprime la identidad, el formato y el resultado
+  (`[OK] Firma e integridad verificadas: …`) y devuelve `False` —código de salida
+  1— con el motivo real cuando el payload, el icono, `details.xml` o la firma no
+  coinciden. En modo JSON el documento va a stdout y los errores a stderr, igual
+  que `--inspect-json`. El mensaje de ruta ausente es propio (`--verify`), y
+  `--verify-json` sin `--verify` es un error de uso en vez de abrir la GUI.
+- **Pruebas.** `tests/test_cli_verify.py` (16 casos): paquete válido, cifrado con
+  contraseña, JSON parseable, payload/icono/`details.xml` manipulados, archivo
+  inexistente, archivo que no es contenedor, ruta ausente, que no escribe nada
+  junto al paquete, salida en inglés y la resolución de la acción y de sus
+  modificadores. Se añade `verify_iflapp` a la guarda de acciones headless y
+  `--verify-json` a la de modificadores huérfanos.
+- **Documentación.** `README.md` separa «verificar» de «inspeccionar» (antes
+  atribuía la comprobación de firma a `--inspect`), `AGENTS.md` y la skill `cli`
+  listan la acción.
+- **Cierre.** Publicado en `main`. No requiere observación: el resultado depende
+  sólo del contenido del archivo.
+
 ## 2026-12-15 — El rechazo de un `.mexf` dice qué falta (R-5f8c2a71, ciclo 272)
 
 Corrección **R-5f8c2a71** (auditoría interna, sin reporte externo). No cambia el
