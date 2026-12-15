@@ -4969,3 +4969,38 @@ Los casos de instalación real fallan con el código anterior.
 **Cierre.** Suite completa: 2578 pasan, 1 omitida, 89 subtests; `pyflakes` y `py_compile` limpios. No se
 prepara release: Q-046/Q-047 siguen pendientes y los issues abiertos no han
 cerrado.
+
+## Ciclo 269 — La instalación gráfica de `.iflapp` ya ejecuta su bucle de eventos (R-8d2f6c41)
+
+**Triaje.** Sin reportes nuevos ni pull requests abiertos. Siguen bloqueados
+#86, #87, #88 y el `WIN32: ACCESO DENEGADO` de #133; #131/#134 esperan perfilado
+en el equipo del reporte. Q-046 y Q-047 siguen pendientes porque no cumplen las
+restricciones duras de la sección 21. La suite de partida estaba en verde
+(2588 pasan, 1 omitida, 89 subtests).
+
+**Reproducción.** `QT_QPA_PLATFORM=offscreen python updater.py --install
+demo.iflapp --target out` terminaba con código 0 y sin crear `out/`. En el log
+aparecía `[Splash Error] InmersiveSplash.__init__() got an unexpected keyword
+argument 'brand'`.
+
+**Causa.** `install_iflapp()` creaba la `QApplication` y la ventana, pero dejaba
+el `app.exec()` detrás de `if not QApplication.instance():`, que siempre era
+falso porque la instancia se acababa de crear. Devolvía `(True, "Ventana
+mostrada")` sin esperar al hilo que instala. Los tres caminos gráficos
+construían el splash con `brand`/`tagline`/`accent`/`icon_path`/`duration`, que
+`InmersiveSplash` no acepta, lo mostraban con `show()` en vez de `launch()` y lo
+cerraban con `finish()`, que no existe.
+
+**Cambio.** `lib/coreUpdater/installer.py` gana `_start_splash()` (firma real +
+`launch()`); `install_iflapp()` corre el bucle sólo si creó la aplicación, espera
+el resultado de la ventana y devuelve `updater.install_cancelled` si se cierra
+antes; `_update_from_exe` y `_update_from_iflapp` usan el mismo helper. La clave
+`updater.install_cancelled` entra en los 14 catálogos.
+
+**Pruebas.** `tests/test_updater_gui_install.py` (5 casos) y
+`tests/test_updater_windows_i18n.py` actualizado a `subtitle`. Verificación
+manual del flujo gráfico completo con un `.iflapp` real.
+
+**Cierre.** Suite completa: 2593 pasan, 1 omitida, 89 subtests; `pyflakes` y
+`py_compile` limpios. No se prepara release: Q-046/Q-047 siguen pendientes y los
+issues abiertos no han cerrado.

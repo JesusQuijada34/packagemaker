@@ -470,6 +470,7 @@
     "checking_updates": "Comprobando actualizaciones...",
     "update_done": "¡Actualización completada!",
     "install_done": "¡Instalación completada!",
+    "install_cancelled": "Instalación cancelada",
     "status_connecting": "Conectando con el servidor...",
     "status_extracting": "Descomprimiendo actualización...",
     "status_closing": "Cerrando aplicación principal...",

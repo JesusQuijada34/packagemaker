@@ -470,6 +470,7 @@
     "checking_updates": "Checking for updates...",
     "update_done": "Mise a jour terminee !",
     "install_done": "Installation terminee !",
+    "install_cancelled": "Installation annulée",
     "status_connecting": "Connexion au serveur...",
     "status_extracting": "Decompression de la mise a jour...",
     "status_closing": "Fermeture de l'application principale...",

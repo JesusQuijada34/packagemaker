@@ -470,6 +470,7 @@
     "checking_updates": "Checking for updates...",
     "update_done": "Guncelleme tamamlandi!",
     "install_done": "Yukleme tamamlandi!",
+    "install_cancelled": "Yükleme iptal edildi",
     "status_connecting": "Sunucuya baglaniliyor...",
     "status_extracting": "Guncelleme cikariliyor...",
     "status_closing": "Ana uygulama kapatiliyor...",

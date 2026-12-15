@@ -470,6 +470,7 @@
     "checking_updates": "Checking for updates...",
     "update_done": "Update voltooid!",
     "install_done": "Installatie voltooid!",
+    "install_cancelled": "Installatie geannuleerd",
     "status_connecting": "Verbinden met de server...",
     "status_extracting": "Update uitpakken...",
     "status_closing": "Hoofdapplicatie sluiten...",

@@ -470,6 +470,7 @@
     "checking_updates": "Checking for updates...",
     "update_done": "更新完成!",
     "install_done": "安装完成!",
+    "install_cancelled": "安装已取消",
     "status_connecting": "正在连接服务器...",
     "status_extracting": "正在解压更新...",
     "status_closing": "正在关闭主应用程序...",

@@ -470,6 +470,7 @@
     "checking_updates": "Checking for updates...",
     "update_done": "اكتمل التحديث!",
     "install_done": "اكتمل التثبيت!",
+    "install_cancelled": "تم إلغاء التثبيت",
     "status_connecting": "جارٍ الاتصال بالخادم...",
     "status_extracting": "جارٍ فك ضغط التحديث...",
     "status_closing": "جارٍ إغلاق التطبيق الرئيسي...",

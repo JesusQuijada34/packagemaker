@@ -1,12 +1,23 @@
 # Bugs en observación
 
-Última revisión: 2026-12-15 (ciclo 268).
+Última revisión: 2026-12-15 (ciclo 269).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-8d2f6c41** (auditoría interna, ciclo 269) hace que la instalación gráfica
+de un `.iflapp` ejecute su bucle de eventos y espere el resultado real de la
+ventana: `updater.py --install paquete.iflapp` ya instala el paquete en vez de
+salir con código 0 sin tocar el destino. Además el splash del actualizador usa
+la firma real de `InmersiveSplash` (`title`/`subtitle` + `launch()`), así que
+vuelve a verse en lugar de registrar un `TypeError`. Se publica en `main` con su
+prueba de regresión y no requiere observación: el arranque del bucle y el
+reparto del resultado son deterministas y el modo `--silent` no cambia. Queda
+por confirmar en un equipo Windows que la ventana se cierre sola tras instalar
+(2 s después del éxito, por `QTimer`).
 
 **R-6c9e2a84** (auditoría interna, ciclo 268) hace que los metadatos del
 proyecto se escapen según su formato: `details.xml` (XML), `config/settings.json`

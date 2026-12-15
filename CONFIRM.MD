@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-15 (ciclo 268).
-Último commit procesado: `6bb14f1` (no hay respuestas nuevas; Q-046 y Q-047
+Última revisión: 2026-12-15 (ciclo 269).
+Último commit procesado: `986abdc` (no hay respuestas nuevas; Q-046 y Q-047
 siguen pendientes).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
@@ -62,6 +62,15 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 269 (2026-12-15).** Sin preguntas nuevas ni autoaprobaciones.
+  R-8d2f6c41 es un bug normal de la ruta gráfica del actualizador:
+  `install_iflapp()` dejaba el `app.exec()` detrás de una condición imposible,
+  así que `updater.py --install paquete.iflapp` salía sin instalar nada, y los
+  tres splashes del updater usaban argumentos y métodos que `InmersiveSplash`
+  no tiene. No cambia el motor, el formato `.iflapp`, la API
+  `pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+  compilación. Q-046 y Q-047 siguen pendientes.
 
 - **Ciclo 268 (2026-12-15).** Sin preguntas nuevas ni autoaprobaciones.
   R-6c9e2a84 es un bug normal de la generación de metadatos: un nombre o un autor

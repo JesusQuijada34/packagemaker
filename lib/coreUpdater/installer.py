@@ -122,6 +122,26 @@ def sync_templates_to_local():
         return False, str(e), []
 
 
+def _start_splash(title, subtitle=None):
+    """Lanza el splash del updater o ``None`` si el framework no está.
+
+    ``InmersiveSplash`` construye su interfaz en ``launch()`` y no acepta
+    ``brand``/``tagline``/``duration``: con esos argumentos el ``TypeError`` se
+    registraba en el log y el splash nunca aparecía.
+    """
+    if not HAS_LEVIATHAN:
+        return None
+    try:
+        splash = InmersiveSplash(title=title, subtitle=subtitle)
+        splash.launch()
+        if QApplication is not None:
+            QApplication.processEvents()
+        return splash
+    except Exception as e:
+        log(f"[Splash Error] {e}")
+        return None
+
+
 def install_iflapp(iflapp_path, target_dir=None, silent=False):
     """Instala un archivo .iflapp en el directorio especificado.
     
@@ -152,35 +172,34 @@ def install_iflapp(iflapp_path, target_dir=None, silent=False):
             return False, worker.error or "No se pudo instalar el paquete"
         return True, "Instalación completada"
     else:
-        # Modo GUI: mostrar ventana
-        app = QApplication.instance() or QApplication(sys.argv)
-        
-        # Mostrar splash
-        splash = None
-        if HAS_LEVIATHAN:
-            try:
-                splash = InmersiveSplash(
-                    brand="IFLAPP Installer",
-                    tagline=tr("updater.installing_package"),
-                    accent="#2486ff",
-                    duration=1500
-                )
-                splash.show()
-                QApplication.processEvents()
-            except Exception as e:
-                log(f"[Splash Error] {e}")
-        
+        # Modo GUI: la ventana instala en un hilo, así que el bucle de eventos
+        # debe correr hasta que termine. Antes el ``app.exec()`` colgaba de
+        # ``if not QApplication.instance()``, que nunca se cumplía porque la
+        # instancia se acababa de crear: ``updater.py --install`` salía sin
+        # instalar nada.
+        existing_app = QApplication.instance()
+        app = existing_app or QApplication(sys.argv)
+
+        splash = _start_splash(
+            tr("updater.installing_package"), os.path.basename(str(iflapp_path))
+        )
         window = IFLAPPInstallerWindow(iflapp_path, target_dir)
-        
         if splash:
-            splash.finish(window)
-        
+            splash.close()
+
+        result = {}
+        window.finished.connect(
+            lambda ok, msg: result.update(ok=bool(ok), message=str(msg or ""))
+        )
         window.show()
-        
-        if not QApplication.instance():
-            sys.exit(app.exec())
-        
-        return True, "Ventana mostrada"
+
+        if existing_app is None:
+            app.exec()
+        if result:
+            return result["ok"], result["message"]
+        if existing_app is not None:
+            return True, "Ventana mostrada"
+        return False, tr("updater.install_cancelled")
 
 
 def install_iflapp_to_apps(iflapp_path, apps_dir, *, progress=None):
@@ -345,21 +364,10 @@ def _update_from_exe(app_data, exe_url, exe_filename, silent=False, accept_licen
     # Modo GUI: Mostrar splash -> Términos de licencia -> Instalador
     app = QApplication(sys.argv)
     
-    # Mostrar splash inicial
-    splash = None
-    if HAS_LEVIATHAN:
-        try:
-            splash = InmersiveSplash(
-                brand="System Updater",
-                tagline=f"Actualización disponible para {app_name}",
-                accent="#2486ff",
-                icon_path="details.xml".replace("details.xml", "app/app-icon.ico") if os.path.exists("details.xml".replace("details.xml", "app/app-icon.ico")) else None,
-                duration=1500
-            )
-            splash.show()
-            QApplication.processEvents()
-        except Exception as e:
-            log(f"[Splash Error] {e}")
+    splash = _start_splash(
+        tr("updater.title_system"),
+        tr("updater.updating_app").format(app=app_name),
+    )
     
     # Cerrar splash y mostrar términos de licencia
     if splash:
@@ -434,27 +442,13 @@ def _update_from_iflapp(app_data, url, silent=False):
     else:
         app = QApplication(sys.argv)
         
-        # Mostrar splash
-        splash = None
-        if HAS_LEVIATHAN:
-            try:
-                splash = InmersiveSplash(
-                    brand="System Updater",
-                    tagline=tr("updater.updating_app").format(app=app_data['app']),
-                    accent="#2486ff",
-                    icon_path="details.xml".replace("details.xml", "app/app-icon.ico") if os.path.exists("details.xml".replace("details.xml", "app/app-icon.ico")) else None,
-                    duration=2000
-                )
-                splash.show()
-                QApplication.processEvents()
-            except Exception as e:
-                log(f"[Splash Error] {e}")
-        
+        splash = _start_splash(
+            tr("updater.title_system"),
+            tr("updater.updating_app").format(app=app_data['app']),
+        )
         window = ModernUpdaterWindow(app_data, url)
-        
         if splash:
-            splash.finish(window)
-        
+            splash.close()
         window.show()
         app.exec()
         return True

@@ -188,10 +188,10 @@ def test_updater_splash_tagline_follows_the_language(offline_english, monkeypatc
         def __init__(self, **kwargs):
             captured.update(kwargs)
 
-        def show(self):
-            pass
+        def launch(self):
+            return self
 
-        def finish(self, window):
+        def close(self):
             pass
 
     class _Window:
@@ -220,7 +220,7 @@ def test_updater_splash_tagline_follows_the_language(offline_english, monkeypatc
     assert installer._update_from_iflapp(
         {"app": "demo"}, "https://example.invalid/demo.zip"
     )
-    assert captured["tagline"] == "Updating demo"
+    assert captured["subtitle"] == "Updating demo"
 
 
 def test_iflapp_installer_follows_the_language_offline(offline_english, tmp_path, monkeypatch):

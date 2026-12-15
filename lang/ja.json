@@ -470,6 +470,7 @@
     "checking_updates": "Checking for updates...",
     "update_done": "更新が完了しました！",
     "install_done": "インストールが完了しました！",
+    "install_cancelled": "インストールはキャンセルされました",
     "status_connecting": "サーバーに接続中...",
     "status_extracting": "更新を展開中...",
     "status_closing": "メインアプリケーションを終了中...",

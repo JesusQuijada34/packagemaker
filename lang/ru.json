@@ -470,6 +470,7 @@
     "checking_updates": "Checking for updates...",
     "update_done": "Обновление завершено!",
     "install_done": "Установка завершена!",
+    "install_cancelled": "Установка отменена",
     "status_connecting": "Подключение к серверу...",
     "status_extracting": "Распаковка обновления...",
     "status_closing": "Закрытие главного приложения...",

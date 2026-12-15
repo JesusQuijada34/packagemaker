@@ -470,6 +470,7 @@
     "checking_updates": "Checking for updates...",
     "update_done": "업데이트 완료!",
     "install_done": "설치 완료!",
+    "install_cancelled": "설치가 취소되었습니다",
     "status_connecting": "서버에 연결 중...",
     "status_extracting": "업데이트 압축 해제 중...",
     "status_closing": "기본 애플리케이션 종료 중...",

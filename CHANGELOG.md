@@ -1,3 +1,47 @@
+## 2026-12-15 — La instalación gráfica de `.iflapp` ejecuta su bucle de eventos y muestra el splash (R-8d2f6c41, ciclo 269)
+
+Corrección **R-8d2f6c41** (auditoría interna, sin reporte externo). No cambia el
+motor, el formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de
+nombres ni el método de compilación: sólo la ruta gráfica del actualizador.
+
+- **Síntoma.** `updater.py --install paquete.iflapp` (sin `--silent`) mostraba la
+  ventana del instalador y terminaba en el acto con código 0: el paquete no se
+  instalaba y el destino seguía sin existir. En el log aparecía además
+  `[Splash Error] InmersiveSplash.__init__() got an unexpected keyword argument
+  'brand'`, así que el splash del actualizador nunca llegaba a verse.
+- **Causa.** `install_iflapp()` creaba la `QApplication` y la ventana, pero
+  dejaba el `app.exec()` detrás de `if not QApplication.instance():`. La
+  instancia se acababa de crear unas líneas antes, así que la condición era
+  siempre falsa: la función devolvía `(True, "Ventana mostrada")` sin esperar al
+  hilo que instala y `updater.py` salía con 0. En los tres caminos gráficos
+  (`install_iflapp`, `_update_from_exe`, `_update_from_iflapp`) el splash se
+  construía con `brand`/`tagline`/`accent`/`icon_path`/`duration`, que
+  `InmersiveSplash` no acepta, se mostraba con `show()` en vez de `launch()`
+  —la interfaz se construye ahí— y se cerraba con `finish()`, método que
+  tampoco existe.
+- **Solución.** `lib/coreUpdater/installer.py` gana `_start_splash()`, que crea
+  el splash con `title`/`subtitle`, lo lanza con `launch()` y devuelve `None`
+  si Leviathan no está o falla. `install_iflapp()` corre el bucle de eventos
+  sólo cuando creó la `QApplication` (no anida uno nuevo sobre una ventana
+  ajena), espera el resultado real de la ventana y devuelve
+  `(False, updater.install_cancelled)` si se cierra antes de terminar; los otros
+  dos caminos usan el mismo helper y cierran el splash con `close()`. La clave
+  `updater.install_cancelled` se añade a los 14 catálogos.
+- **Pruebas.** `tests/test_updater_gui_install.py` (5 casos): el bucle se
+  ejecuta una vez y devuelve el resultado de la ventana, un fallo de instalación
+  se propaga, un cierre sin resultado no se anuncia como éxito, no se anida un
+  segundo bucle sobre una `QApplication` existente y el splash usa la firma real
+  del framework. Los cuatro primeros fallan con el código anterior.
+  `tests/test_updater_windows_i18n.py` pasa a comprobar `subtitle` (la clave que
+  usa el splash de verdad) en vez de `tagline`. Verificación manual:
+  `QT_QPA_PLATFORM=offscreen python updater.py --install demo.iflapp --target
+  out` crea `out/` con el contenido del paquete; antes no creaba nada.
+- **Cierre.** Publicado en `main`. No requiere observación: el arranque del
+  bucle y el reparto del resultado son deterministas y el modo `--silent`, que
+  es el que usan los paquetes, no cambia. Queda por confirmar en un equipo
+  Windows que la ventana se cierra sola tras instalar (lo hace 2 s después del
+  éxito por `QTimer`), igual que ya se comportaba el código previsto.
+
 ## 2026-12-15 — Un nombre o un autor con `&`, `<` o comillas deja de romper los metadatos del proyecto (R-6c9e2a84, ciclo 268)
 
 Corrección **R-6c9e2a84** (auditoría interna, sin reporte externo). No cambia el
