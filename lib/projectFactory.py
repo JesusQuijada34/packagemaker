@@ -150,7 +150,7 @@ def create_version_res(path, empresa, nombre_completo, nombre_logico, version, a
         }
     )
     out = Path(path) / "version.res"
-    write_template(out, "project/version.res.template", variables)
+    write_template(out, "project/version.res.template", variables, escape="rc")
     return str(out)
 
 

@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-15 (ciclo 267).
-Último commit procesado: `2aa5eb7` (no hay respuestas nuevas; Q-046 y Q-047
+Última revisión: 2026-12-15 (ciclo 268).
+Último commit procesado: `6bb14f1` (no hay respuestas nuevas; Q-046 y Q-047
 siguen pendientes).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
@@ -62,6 +62,16 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 268 (2026-12-15).** Sin preguntas nuevas ni autoaprobaciones.
+  R-6c9e2a84 es un bug normal de la generación de metadatos: un nombre o un autor
+  con `&`, `<`, `>` o comillas dejaba el proyecto sin `details.xml`, con
+  `config/settings.json` inválido y con `version.res` desbalanceado. La
+  corrección escapa cada valor según el formato de su plantilla y hace que la
+  creación y la reparación fallen con `OSError` si `details.xml` no se escribe.
+  No cambia el motor, el formato `.iflapp`, la API
+  `pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+  compilación. Q-046 y Q-047 siguen pendientes.
 
 - **Ciclo 266 (2026-12-15).** Sin preguntas nuevas ni autoaprobaciones.
   R-4f8b2d71 es un bug normal de la interfaz de instalación: «Instalar paquete

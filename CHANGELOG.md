@@ -1,3 +1,45 @@
+## 2026-12-15 — Un nombre o un autor con `&`, `<` o comillas deja de romper los metadatos del proyecto (R-6c9e2a84, ciclo 268)
+
+Corrección **R-6c9e2a84** (auditoría interna, sin reporte externo). No cambia el
+motor, el formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de
+nombres ni el método de compilación: sólo cómo se escriben los metadatos del
+proyecto.
+
+- **Síntoma.** Un proyecto creado con un nombre o un autor que llevan `&`, `<`,
+  `>` o comillas —«Rock & Roll», «Smith & Sons», «Ana "La Jefa"»— se informaba
+  como creado, pero **no tenía `details.xml`**: el archivo obligatorio de la
+  estructura nunca llegaba al disco. `config/settings.json` quedaba con JSON
+  inválido y `version.res` con cadenas desbalanceadas, así que el build y la
+  ficha del proyecto fallaban después con un error confuso.
+- **Causa.** `render_template()` sustituía los valores del usuario tal cual en
+  todas las plantillas. En `project/details.xml.template` un `&` o un `<`
+  producía un XML mal formado, `save_pretty_xml_from_string()` sólo imprimía
+  `[template_engine] Error formateando XML` y devolvía `False`, y
+  `create_project_from_templates()` añadía `details.xml` a la lista de archivos
+  creados sin mirar el resultado. En `config/settings.json.template` y en
+  `project/version.res.template` las comillas del autor rompían el literal JSON
+  y la cadena de recurso.
+- **Solución.** `render_template()` y `write_template()` aceptan el formato de
+  salida (`escape="xml"|"json"|"rc"`) y escapan cada valor con su formato antes
+  de sustituirlo: `html.escape` para `details.xml`, `json.dumps` para
+  `settings.json` y el escape de cadenas de `.rc` (`\"`, `\\`) para
+  `version.res`. Las dos tablas de plantillas —creación y reparación— llevan el
+  formato de cada archivo, y `lib/projectFactory.create_version_res()` usa el
+  mismo escape. Además, si `details.xml` no se puede escribir, la creación y la
+  reparación lanzan `OSError` en vez de devolver un proyecto incompleto como si
+  hubiera ido bien.
+- **Pruebas.** `tests/test_template_metadata_escaping.py` (7 casos): los campos
+  de `details.xml` vuelven exactos con `&`, `<`, `>` y comillas; el `&` se
+  escribe como `&amp;`; la reparación conserva los metadatos escapados; una
+  escritura fallida de `details.xml` lanza `OSError`; `settings.json` sigue
+  siendo JSON válido con comillas y barras invertidas en el autor; y todas las
+  cadenas de `version.res` (creación y `projectFactory`) quedan con las comillas
+  interiores escapadas. Los siete fallan con el código anterior. Suite completa:
+  2588 pasan, 1 omitida, 89 subtests; `pyflakes` y `py_compile` limpios.
+- **Cierre.** Publicado en `main`. No requiere observación: el escape por
+  formato es determinista y con los caracteres habituales el resultado es
+  idéntico al anterior.
+
 ## 2026-12-15 — La tarjeta de aviso mantiene el título en la línea del icono con cualquier tipografía (R-3d8a1f62, ciclo 267)
 
 Corrección **R-3d8a1f62** (auditoría interna del reporte #136 de

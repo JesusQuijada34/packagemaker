@@ -7,6 +7,8 @@ queda como fachada de compatibilidad que reexporta desde aquí.
 """
 
 import hashlib
+import html
+import json
 import re
 import shutil
 import sys
@@ -78,14 +80,52 @@ def templates_available() -> bool:
     return (root / "project" / "container.marker.template").is_file()
 
 
-def render_template(relative_path: str, variables: Dict[str, str]) -> str:
-    return _safe_substitute(load_template(relative_path), variables)
+def _escape_xml(value: Any) -> str:
+    return html.escape(str(value), quote=True)
 
 
-def write_template(output_path: Path, relative_path: str, variables: Dict[str, str]) -> Path:
+def _escape_json(value: Any) -> str:
+    return json.dumps(str(value), ensure_ascii=False)[1:-1]
+
+
+def _escape_rc(value: Any) -> str:
+    return str(value).replace("\\", "\\\\").replace('"', '\\"')
+
+
+# Cada plantilla se renderiza en un formato concreto. Un nombre como
+# «Rock & Roll» dejaba ``details.xml`` sin escribir (el XML era inválido) y un
+# autor con comillas rompía ``settings.json`` y ``version.res``.
+_ESCAPERS = {"xml": _escape_xml, "json": _escape_json, "rc": _escape_rc}
+
+
+def _escaped_variables(
+    variables: Dict[str, str], escape: Optional[str]
+) -> Dict[str, str]:
+    if not escape:
+        return variables
+    escaper = _ESCAPERS[escape]
+    return {key: escaper(value) for key, value in variables.items()}
+
+
+def render_template(
+    relative_path: str, variables: Dict[str, str], escape: Optional[str] = None
+) -> str:
+    return _safe_substitute(
+        load_template(relative_path), _escaped_variables(variables, escape)
+    )
+
+
+def write_template(
+    output_path: Path,
+    relative_path: str,
+    variables: Dict[str, str],
+    escape: Optional[str] = None,
+) -> Path:
     output_path = Path(output_path)
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(render_template(relative_path, variables), encoding="utf-8")
+    output_path.write_text(
+        render_template(relative_path, variables, escape=escape), encoding="utf-8"
+    )
     return output_path
 
 
@@ -263,7 +303,7 @@ def normalize_platform(platform_text: str) -> str:
 
 def write_details_xml(project_path: Path, variables: Dict[str, str]) -> bool:
     """Escribe details.xml formateado desde plantilla."""
-    raw = render_template("project/details.xml.template", variables)
+    raw = render_template("project/details.xml.template", variables, escape="xml")
     return save_pretty_xml_from_string(raw, Path(project_path) / "details.xml")
 
 
@@ -302,22 +342,34 @@ def create_project_from_templates(
     created: List[str] = []
 
     mappings = [
-        ("project/main.py.template", project_path / f"{variables['APP']}.py"),
-        ("project/README.md.template", project_path / "README.md"),
-        ("project/LICENSE.template", project_path / "LICENSE"),
-        ("project/updater.py.template", project_path / "updater.py"),
-        ("project/autorun.bat.template", project_path / "autorun.bat"),
-        ("project/autorun.template", project_path / "autorun"),
-        ("project/storedetail.template", project_path / ".storedetail"),
-        ("project/version.res.template", project_path / "version.res"),
-        ("config/settings.json.template", project_path / "config" / "settings.json"),
-        ("lib/requirements.txt.template", project_path / "lib" / "requirements.txt"),
-        ("docs/index.html.template", project_path / "docs" / "index.html"),
+        ("project/main.py.template", project_path / f"{variables['APP']}.py", None),
+        ("project/README.md.template", project_path / "README.md", None),
+        ("project/LICENSE.template", project_path / "LICENSE", None),
+        ("project/updater.py.template", project_path / "updater.py", None),
+        ("project/autorun.bat.template", project_path / "autorun.bat", None),
+        ("project/autorun.template", project_path / "autorun", None),
+        ("project/storedetail.template", project_path / ".storedetail", None),
+        ("project/version.res.template", project_path / "version.res", "rc"),
+        (
+            "config/settings.json.template",
+            project_path / "config" / "settings.json",
+            "json",
+        ),
+        (
+            "lib/requirements.txt.template",
+            project_path / "lib" / "requirements.txt",
+            None,
+        ),
+        ("docs/index.html.template", project_path / "docs" / "index.html", None),
     ]
 
     if variables["PLATFORM"] in ("Knosthalij", "AlphaCube"):
         mappings.append(
-            ("project/manifest.res.template", project_path / "manifest.res")
+            (
+                "project/manifest.res.template",
+                project_path / "manifest.res",
+                None,
+            )
         )
 
     reader_expected = _iflapp_reader_source().is_file()
@@ -338,8 +390,8 @@ def create_project_from_templates(
         created.append(str(marker_path.relative_to(project_path)))
         _report()
 
-    for rel_template, out_path in mappings:
-        write_template(out_path, rel_template, variables)
+    for rel_template, out_path, escape in mappings:
+        write_template(out_path, rel_template, variables, escape=escape)
         created.append(str(out_path.relative_to(project_path)))
         _report()
 
@@ -352,7 +404,12 @@ def create_project_from_templates(
     (project_path / "app" / ".app-container").touch(exist_ok=True)
     _make_executable(project_path / "autorun")
 
-    write_details_xml(project_path, variables)
+    # Un proyecto sin ``details.xml`` no cumple la estructura obligatoria y el
+    # build falla después con un error confuso: no se informa de éxito.
+    if not write_details_xml(project_path, variables):
+        raise OSError(
+            f"No se pudo escribir details.xml en {project_path}"
+        )
     created.append("details.xml")
     _report()
 
@@ -455,30 +512,41 @@ def repair_project_from_templates(
             )
             repaired.append(str(marker_path.relative_to(project_path)))
 
-    write_details_xml(project_path, variables)
+    if not write_details_xml(project_path, variables):
+        raise OSError(
+            f"No se pudo escribir details.xml en {project_path}"
+        )
     repaired.append("details.xml")
 
     optional_files = [
-        ("project/main.py.template", project_path / f"{variables['APP']}.py"),
-        ("project/README.md.template", project_path / "README.md"),
-        ("project/LICENSE.template", project_path / "LICENSE"),
-        ("project/updater.py.template", project_path / "updater.py"),
-        ("project/autorun.bat.template", project_path / "autorun.bat"),
-        ("project/autorun.template", project_path / "autorun"),
-        ("project/storedetail.template", project_path / ".storedetail"),
-        ("project/version.res.template", project_path / "version.res"),
-        ("config/settings.json.template", project_path / "config" / "settings.json"),
-        ("lib/requirements.txt.template", project_path / "lib" / "requirements.txt"),
+        ("project/main.py.template", project_path / f"{variables['APP']}.py", None),
+        ("project/README.md.template", project_path / "README.md", None),
+        ("project/LICENSE.template", project_path / "LICENSE", None),
+        ("project/updater.py.template", project_path / "updater.py", None),
+        ("project/autorun.bat.template", project_path / "autorun.bat", None),
+        ("project/autorun.template", project_path / "autorun", None),
+        ("project/storedetail.template", project_path / ".storedetail", None),
+        ("project/version.res.template", project_path / "version.res", "rc"),
+        (
+            "config/settings.json.template",
+            project_path / "config" / "settings.json",
+            "json",
+        ),
+        (
+            "lib/requirements.txt.template",
+            project_path / "lib" / "requirements.txt",
+            None,
+        ),
     ]
     if variables["PLATFORM"] in ("Knosthalij", "AlphaCube"):
         optional_files.append(
-            ("project/manifest.res.template", project_path / "manifest.res")
+            ("project/manifest.res.template", project_path / "manifest.res", None)
         )
 
-    for rel_template, out_path in optional_files:
+    for rel_template, out_path, escape in optional_files:
         out_path.parent.mkdir(parents=True, exist_ok=True)
         if not out_path.exists():
-            write_template(out_path, rel_template, variables)
+            write_template(out_path, rel_template, variables, escape=escape)
             repaired.append(str(out_path.relative_to(project_path)))
 
     reader = _copy_iflapp_reader(project_path)

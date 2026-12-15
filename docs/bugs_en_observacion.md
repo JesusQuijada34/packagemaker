@@ -1,12 +1,21 @@
 # Bugs en observación
 
-Última revisión: 2026-12-15 (ciclo 267).
+Última revisión: 2026-12-15 (ciclo 268).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-6c9e2a84** (auditoría interna, ciclo 268) hace que los metadatos del
+proyecto se escapen según su formato: `details.xml` (XML), `config/settings.json`
+(JSON) y `version.res` (cadenas `.rc`). Antes un nombre o un autor con `&`, `<`,
+`>` o comillas dejaba el proyecto **sin `details.xml`** (el XML era inválido y el
+error sólo se imprimía), con JSON inválido y con la cadena de recurso
+desbalanceada. Se publica en `main` con su prueba de regresión y no requiere
+observación: el escape por formato es determinista y con los caracteres
+habituales el resultado es idéntico al anterior.
 
 **R-3d8a1f62** (issue #136, ciclo 267) hace que la línea de cabecera de la
 tarjeta de aviso salga de la métrica real de la fuente del título en lugar de
