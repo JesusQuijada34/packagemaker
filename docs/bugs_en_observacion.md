@@ -194,16 +194,6 @@ iconos del asistente de creación contra las raíces de la instalación y no
 contra el directorio de trabajo. Se publica en `main` con su prueba de
 regresión y no requiere observación: el resultado es determinista.
 
-- **R-9f2b7c41** (auditoría interna, 2026-12-12, alta). Aplicar un parche
-  mientras se empaquetaba lanzaba el supervisor de reinicio y cerraba la
-  aplicación en 400 ms, tirando el build en curso. `_restart_after_update()` no
-  miraba el estado del `BuildThread` y `_on_self_update_finished()` ignoraba su
-  resultado. Ahora el reinicio se aplaza mientras compila y el aviso pide
-  reiniciar al terminar; si el reinicio automático está desactivado o el
-  supervisor no arranca, el texto ya pide reiniciar a mano. Corregido y probado
-  en `main`; en observación hasta el 2026-12-15 para confirmar en Windows que
-  una actualización durante un build no cierra la ventana.
-
 **P-0141** (issue #138) es una mejora de traducción de la ficha del proyecto:
 se publica en `main` con su prueba de regresión y no requiere observación.
 
@@ -237,6 +227,20 @@ congelación de AIDE persiste con el envío fuera del hilo de la GUI) sigue como
 bug parcial en `bugs.md` hasta que llegue la evidencia del equipo del reporte.
 
 ## Observación cumplida
+
+Cerradas el 2026-12-15 (ciclo 268) tras cumplir su periodo sin reaparición en la
+suite ni reportes nuevos. El detalle se conserva en `CHANGELOG.md` y en el
+issue correspondiente.
+
+- **R-9f2b7c41** (auditoría interna, alta). Aplicar un parche mientras se
+  empaquetaba lanzaba el supervisor de reinicio y cerraba la aplicación en
+  400 ms, tirando el build en curso. Ahora el reinicio se aplaza mientras
+  compila y el aviso pide reiniciar al terminar; si el reinicio automático está
+  desactivado o el supervisor no arranca, el texto pide reiniciar a mano. Las
+  pruebas de `update_supervisor` y del aviso siguen verdes y no hubo reportes de
+  reaparición en el periodo. La confirmación en un equipo Windows con una
+  actualización durante un build sigue sin evidencia, así que no se da por
+  verificada en ese escenario.
 
 Cerradas el 2026-12-14 (ciclo 252) tras cumplir su periodo sin reaparición en la
 suite ni reportes nuevos. El detalle se conserva en `CHANGELOG.md` y en el

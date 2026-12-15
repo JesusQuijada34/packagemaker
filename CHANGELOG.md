@@ -38,7 +38,10 @@ proyecto.
   2588 pasan, 1 omitida, 89 subtests; `pyflakes` y `py_compile` limpios.
 - **Cierre.** Publicado en `main`. No requiere observación: el escape por
   formato es determinista y con los caracteres habituales el resultado es
-  idéntico al anterior.
+  idéntico al anterior. Se archiva además **R-9f2b7c41** (el reinicio tras un
+  parche espera al build), cuyo periodo de observación venció hoy sin reportes
+  de reaparición; la confirmación en Windows sigue sin evidencia y así queda
+  anotado en `docs/bugs_en_observacion.md`.
 
 ## 2026-12-15 — La tarjeta de aviso mantiene el título en la línea del icono con cualquier tipografía (R-3d8a1f62, ciclo 267)
 
