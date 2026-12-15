@@ -1,12 +1,26 @@
 # Bugs en observación
 
-Última revisión: 2026-12-15 (ciclo 270).
+Última revisión: 2026-12-15 (ciclo 271).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-6e2f1a83** y **R-4a8c1e07** (auditoría interna, ciclo 271) hacen que
+MoonFix repare de verdad un proyecto dañado. El CLI exigía `details.xml` antes
+de reparar —justo el archivo que la reparación reconstruye—, así que
+`repair --project` y la TUI se negaban a actuar cuando faltaba; ahora basta el
+nombre canónico de la carpeta o cualquiera de los archivos obligatorios, y la
+identidad se toma del nombre canónico para conservar la marca temporal. Además,
+la reparación reconstruye un `config/settings.json` ilegible en vez de dejarlo
+truncado (el build abortaba con «No se pudo leer config/settings.json»), y
+respeta uno válido con claves propias. Se publican en `main` con sus pruebas de
+regresión, verificadas de extremo a extremo (reparar un proyecto dañado y
+compilarlo con `zipapp`). No requieren observación en el equipo de desarrollo;
+queda por confirmar en un equipo Windows que el diálogo gráfico de MoonFix
+muestre los dos archivos reparados.
 
 **R-5c3e9a17** (auditoría interna, ciclo 270) hace que el actualizador
 sincronice las plantillas en la carpeta que lee el motor. El destino se calculaba

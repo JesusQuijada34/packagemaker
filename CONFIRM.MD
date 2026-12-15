@@ -1,6 +1,6 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-15 (ciclo 270).
+Última revisión: 2026-12-15 (ciclo 271).
 Último commit procesado: `986abdc` (no hay respuestas nuevas; Q-046 y Q-047
 siguen pendientes).
 
@@ -62,6 +62,14 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 271 (2026-12-15).** Sin preguntas nuevas ni autoaprobaciones.
+  R-6e2f1a83 (el CLI de MoonFix se negaba a reparar un proyecto sin
+  `details.xml`) y R-4a8c1e07 (la reparación dejaba intacto un
+  `config/settings.json` corrupto y el build lo rechazaba) son bugs normales de
+  la ruta de reparación: no cambian el motor, el formato `.iflapp`, la API
+  `pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+  compilación. Q-046 y Q-047 siguen pendientes.
 
 - **Ciclo 269 (2026-12-15).** Sin preguntas nuevas ni autoaprobaciones.
   R-8d2f6c41 es un bug normal de la ruta gráfica del actualizador:

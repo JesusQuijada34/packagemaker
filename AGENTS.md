@@ -293,6 +293,15 @@ Repo: `https://github.com/JesusQuijada34/packagemaker.git`, rama de trabajo `mai
   en la primera coincidencia ni compares el `!` como texto literal: se perdían
   archivos que el usuario pedía conservar. El `/` inicial ancla el patrón a la
   raíz del proyecto (`/docs` no excluye `sub/docs`).
+- **MoonFix repara proyectos sin `details.xml`** (R-6e2f1a83): `repair
+  --project` acepta una carpeta dañada si el nombre es canónico o si conserva
+  cualquiera de los archivos obligatorios (`version.res`, `autorun`,
+  `updater.py`, `.storedetail`, `config/settings.json`); sin `details.xml` la
+  identidad y la marca temporal salen de `parse_project_folder()`, con los
+  argumentos del CLI como respaldo. No vuelvas a exigir `details.xml` antes de
+  reparar: es el archivo que la reparación reconstruye. La reparación también
+  reconstruye un `config/settings.json` ilegible (R-4a8c1e07) y respeta uno
+  válido con claves propias.
 
 ## Skills de agente
 

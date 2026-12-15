@@ -1,3 +1,66 @@
+## 2026-12-15 — MoonFix reconstruye `config/settings.json` cuando está corrupto (R-4a8c1e07, ciclo 271)
+
+Corrección **R-4a8c1e07** (auditoría interna, sin reporte externo). No cambia el
+motor, el formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de
+nombres ni el método de compilación: sólo qué archivos reescribe la reparación.
+
+- **Síntoma.** Después de «reparar» un proyecto, el build seguía abortando con
+  `No se pudo leer config/settings.json: Expecting property name enclosed in
+  double quotes…` y el archivo seguía truncado en disco.
+- **Causa.** `repair_project_from_templates()` sólo escribía los archivos
+  **ausentes** (`if not out_path.exists()`). Un `config/settings.json` cortado
+  por un apagón o editado a mano existe, así que la reparación lo dejaba como
+  estaba y el build lo rechazaba; el propio diálogo de MoonFix ofrece
+  «Actualizar configuración» y no la arreglaba.
+- **Solución.** La reparación trata como ausente el JSON que no se puede leer
+  como objeto (`_json_object_readable()`: `json.loads` con `utf-8-sig` y raíz
+  de tipo `dict`) y lo reconstruye desde la plantilla. Un
+  `config/settings.json` válido se respeta tal cual, incluidas las claves
+  propias del usuario (`build.scripts`, `.env`).
+- **Pruebas.** `tests/test_moonfix_damaged_metadata.py` (3 casos): un JSON
+  truncado se reconstruye y vuelve a ser un objeto; un JSON válido con claves
+  propias no se toca ni aparece en la lista de reparados; una lista en la raíz
+  también se reconstruye. Verificado además de extremo a extremo reparando un
+  proyecto dañado y compilándolo con `zipapp` hasta el `.iflapp`.
+- **Cierre.** Publicado en `main`. No requiere observación en el equipo de
+  desarrollo: la condición depende sólo del contenido del archivo.
+
+## 2026-12-15 — MoonFix repara un proyecto que perdió `details.xml` (R-6e2f1a83, ciclo 271)
+
+Corrección **R-6e2f1a83** (auditoría interna, sin reporte externo). No cambia el
+motor, el formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de
+nombres ni el método de compilación: sólo la validación previa del CLI de
+MoonFix.
+
+- **Síntoma.** `packagemaker.py repair --project <carpeta> --headless` (y el
+  mismo comando que lanza la TUI desde «MoonFix») se negaba a reparar un
+  proyecto con `[ERROR] La ruta especificada no es un proyecto válido (falta
+  details.xml o no se puede leer)`, dejando al usuario sin forma de recuperar
+  justo el archivo que MoonFix tiene que reconstruir.
+- **Causa.** La rama de `--project` de `lib/cliHandler.py` exigía
+  `details.xml` antes de reparar, aunque el resto de la función ya contemplaba
+  su ausencia (parseo opcional, aviso de metadatos ilegibles) y
+  `repair_project_from_templates()` siempre reescribe `details.xml` desde la
+  plantilla. La interfaz gráfica (`_ejecutarMoonFix`) sí reparaba sin él: sólo
+  el CLI se quedaba bloqueado, y con él la TUI, que construye la llamada con
+  los valores por defecto cuando `details.xml` no se puede leer.
+- **Solución.** `--project` exige ahora que la carpeta exista y que sea un
+  proyecto: basta `details.xml` **o** el nombre canónico de la carpeta **o**
+  cualquiera de los archivos obligatorios (`version.res`, `autorun`,
+  `autorun.bat`, `updater.py`, `.storedetail`, `config/settings.json`). Una
+  carpeta vacía se sigue rechazando con el mismo mensaje. Sin `details.xml`, la
+  identidad se toma del nombre canónico (`parse_project_folder()`), con los
+  argumentos del CLI como respaldo, de modo que publisher, app, versión,
+  plataforma y marca temporal siguen coincidiendo con la carpeta.
+- **Pruebas.** `tests/test_maintenance_cli_regressions.py::MoonFixMissingDetailsTests`
+  (2 casos): un proyecto canónico sin `details.xml` se repara y recupera
+  publisher/app/plataforma y la marca temporal del nombre; un proyecto con
+  nombre no canónico se repara con los metadatos del CLI. El caso existente de
+  carpeta vacía sigue pasando. Verificado además de extremo a extremo: reparar
+  el proyecto dañado y compilarlo con el backend `zipapp` hasta el `.iflapp`.
+- **Cierre.** Publicado en `main`. No requiere observación en el equipo de
+  desarrollo; el flujo gráfico no cambia.
+
 ## 2026-12-15 — El actualizador vuelve a sincronizar las plantillas en su carpeta real (R-5c3e9a17, ciclo 270)
 
 Corrección **R-5c3e9a17** (auditoría interna, sin reporte externo). No cambia el

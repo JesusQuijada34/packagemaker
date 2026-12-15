@@ -28,6 +28,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import xml.etree.ElementTree as ET
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
@@ -492,6 +493,81 @@ class CompileProjectSelectionTests(unittest.TestCase):
                     )
             self.assertEqual(ctx.exception.code, 1)
             self.assertIn("no es un proyecto válido", buffer.getvalue())
+
+
+class MoonFixMissingDetailsTests(unittest.TestCase):
+    """R-6e2f1a83: MoonFix repara un proyecto que perdió ``details.xml``.
+
+    La interfaz gráfica ya lo hacía («details.xml ilegible; se regenerará desde
+    plantillas») y el motor toma la marca temporal del nombre canónico, pero el
+    CLI exigía ``details.xml`` antes de reparar: justo el archivo que MoonFix
+    tiene que reconstruir.
+    """
+
+    def _repair(self, project, **extra):
+        from lib.cliHandler import handle_cli_action
+
+        payload = {"path": str(project.parent), "project": str(project)}
+        payload.update(extra)
+        buffer = io.StringIO()
+        with redirect_stdout(buffer):
+            handle_cli_action("repair_project", payload, None, headless=True)
+        return buffer.getvalue()
+
+    def test_missing_details_xml_is_rebuilt_from_the_canonical_folder_name(self):
+        from lib.makeselfEngine.templates import create_project_from_templates
+
+        with tempfile.TemporaryDirectory() as tmp:
+            project = Path(tmp) / "Acme.demo.v1.2-26.12-16.00-Danenone"
+            create_project_from_templates(
+                project,
+                "Acme",
+                "demo",
+                "Demo",
+                "Tester",
+                "Danenone",
+                version_base="1.2",
+                timestamp="26.12-16.00",
+            )
+            (project / "details.xml").unlink()
+
+            out = self._repair(project)
+
+            self.assertIn("MoonFix", out)
+            root = ET.parse(project / "details.xml").getroot()
+            self.assertEqual(root.findtext("publisher"), "Acme")
+            self.assertEqual(root.findtext("app"), "demo")
+            self.assertEqual(root.findtext("platform"), "Danenone")
+            self.assertEqual(root.findtext("version"), "v1.2-26.12-16.00")
+
+    def test_damaged_project_without_canonical_name_uses_the_cli_metadata(self):
+        from lib.makeselfEngine.templates import create_project_from_templates
+
+        with tempfile.TemporaryDirectory() as tmp:
+            project = Path(tmp) / "proyecto-antiguo"
+            create_project_from_templates(
+                project,
+                "Acme",
+                "demo",
+                "Demo",
+                "Tester",
+                "Danenone",
+                version_base="1.0",
+                timestamp="26.12-16.00",
+            )
+            (project / "details.xml").unlink()
+
+            self._repair(
+                project,
+                name="Demo",
+                shortname="demo",
+                publisher="Acme",
+                version="1.0",
+            )
+
+            root = ET.parse(project / "details.xml").getroot()
+            self.assertEqual(root.findtext("publisher"), "Acme")
+            self.assertEqual(root.findtext("app"), "demo")
 
 
 class EncryptedSandboxVerificationTests(unittest.TestCase):

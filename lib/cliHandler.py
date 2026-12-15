@@ -157,6 +157,32 @@ def _safe_publisher(publisher):
         return str(publisher or "influent").strip().lower().replace(" ", "-")
 
 
+#: Archivos que la ley de estructura exige a todo proyecto. Un proyecto dañado
+#: puede haber perdido ``details.xml``; cualquiera de ellos demuestra que la
+#: carpeta es un proyecto y no una carpeta cualquiera.
+_PROJECT_ARTIFACTS = (
+    "version.res",
+    "autorun",
+    "autorun.bat",
+    "updater.py",
+    ".storedetail",
+    "config/settings.json",
+)
+
+
+def _looks_like_project(project_path: Path) -> bool:
+    """True si la carpeta es un proyecto aunque falte ``details.xml``.
+
+    MoonFix existe para reconstruir metadatos dañados; rechazar la reparación
+    porque falta el archivo que hay que regenerar dejaba al usuario sin salida
+    (la interfaz gráfica sí lo regenera). El nombre canónico o los archivos
+    obligatorios identifican el proyecto; una carpeta vacía se sigue rechazando.
+    """
+    if ProjectNameFormatter.parse_project_folder(project_path.name):
+        return True
+    return any(path_is_file(project_path / rel) for rel in _PROJECT_ARTIFACTS)
+
+
 def _validate_compiler_metadata(compiler, target_platform):
     """Comprueba los campos estrictos y la ley de nombres del proyecto.
 
@@ -2137,7 +2163,9 @@ def handle_cli_action(action, data, gui_class, compact=False, shell_mode=False, 
             if not path_exists(project_path):
                 print(tr("cli.err_path_missing").format(path=project_path))
                 sys.exit(1)
-            if not path_is_file(project_path / 'details.xml'):
+            if not path_is_file(project_path / 'details.xml') and not _looks_like_project(
+                project_path
+            ):
                 print(tr("cli.err_not_a_project").format(path=project_path))
                 sys.exit(1)
         else:
@@ -2160,6 +2188,20 @@ def handle_cli_action(action, data, gui_class, compact=False, shell_mode=False, 
         # Reparar no debe borrar lo que escribió el autor: sin ``description``
         # explícita, la reparación conserva la del propio ``details.xml``.
         description = ''
+
+        if not path_exists(details_path):
+            # MoonFix reconstruye ``details.xml``: sin él, la identidad sale del
+            # nombre canónico de la carpeta y, como respaldo, de los argumentos.
+            folder_identity = (
+                ProjectNameFormatter.parse_project_folder(project_path.name) or {}
+            )
+            publisher = folder_identity.get('publisher') or publisher
+            app_id = folder_identity.get('app') or app_id
+            version_base = folder_identity.get('version') or version_base
+            if folder_identity.get('platform'):
+                platform_value = folder_identity['platform']
+            if not project_source.get('name'):
+                name = app_id
 
         if path_exists(details_path):
             try:

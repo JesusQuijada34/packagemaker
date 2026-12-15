@@ -462,6 +462,20 @@ def _existing_details_fields(project_path: Path) -> Dict[str, str]:
     return {child.tag: (child.text or "").strip() for child in root if child.tag}
 
 
+def _json_object_readable(path: Path) -> bool:
+    """True si *path* es un JSON con forma de objeto.
+
+    ``config/settings.json`` truncado o con una lista en la raíz es ilegible
+    para el build («No se pudo leer config/settings.json») y no contiene nada
+    que conservar, así que la reparación lo reconstruye desde la plantilla.
+    """
+    try:
+        payload = json.loads(Path(path).read_text(encoding="utf-8-sig"))
+    except (OSError, ValueError):
+        return False
+    return isinstance(payload, dict)
+
+
 def repair_project_from_templates(
     project_path: Path,
     publisher: str,
@@ -545,7 +559,12 @@ def repair_project_from_templates(
 
     for rel_template, out_path, escape in optional_files:
         out_path.parent.mkdir(parents=True, exist_ok=True)
-        if not out_path.exists():
+        damaged_json = (
+            escape == "json"
+            and out_path.exists()
+            and not _json_object_readable(out_path)
+        )
+        if damaged_json or not out_path.exists():
             write_template(out_path, rel_template, variables, escape=escape)
             repaired.append(str(out_path.relative_to(project_path)))
 
