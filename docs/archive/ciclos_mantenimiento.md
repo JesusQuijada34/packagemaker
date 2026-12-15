@@ -5004,3 +5004,34 @@ manual del flujo gráfico completo con un `.iflapp` real.
 **Cierre.** Suite completa: 2593 pasan, 1 omitida, 89 subtests; `pyflakes` y
 `py_compile` limpios. No se prepara release: Q-046/Q-047 siguen pendientes y los
 issues abiertos no han cerrado.
+
+## Ciclo 270 — El actualizador sincroniza las plantillas en la carpeta real (R-5c3e9a17)
+
+**Triaje.** Sin reportes nuevos: #136 y #133 sólo tienen comentarios del bot,
+#86/#87/#88 están bloqueados por falta de evidencia del equipo del reporte,
+P-0131/P-0134 esperan el perfilado del reportero y Q-046/Q-047 siguen sin
+respuesta en `CONFIRM.MD`. El arranque medido en offscreen no muestra punto
+caliente (`PackageTodoGUI` ≈ 45 ms en 11 subtramos), así que el tirón de
+#131/#134 es de la máquina del reporte.
+
+**Reproducción.** `get_templates_target_dir()` devolvía
+`<repo>/lib/src/templates` mientras `get_templates_root()` lee
+`<repo>/src/templates`. Con un árbol temporal de actualización, una plantilla
+cambiada con `st_mtime` anterior a la instalada se descartaba y el sincronizador
+informaba «Plantillas ya actualizadas».
+
+**Causa.** El destino subía dos niveles desde `lib/coreUpdater/installer.py`
+(deja en `lib/`) y la copia se decidía comparando fechas, que en un ZIP de
+parche son las del equipo que lo generó.
+
+**Cambio.** El modo código fuente delega en `get_templates_root()` (misma
+autoridad que la creación de proyectos); el modo congelado conserva `_MEIPASS` o
+la carpeta del ejecutable. La copia compara contenido con `_same_content()`
+(tamaño + bytes) y no reescribe la fecha si ya coincide.
+
+**Pruebas.** `tests/test_updater_template_sync.py` (7 casos); los dos de
+regresión fallan con el código anterior.
+
+**Cierre.** Suite completa: 2600 pasan, 1 omitida, 89 subtests; `pyflakes` y
+`py_compile` limpios. Push `4dc532d`. No se prepara release: Q-046/Q-047 siguen
+pendientes y los issues abiertos no han cerrado.
