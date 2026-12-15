@@ -1,3 +1,43 @@
+## 2026-12-15 — La tarjeta de aviso mantiene el título en la línea del icono con cualquier tipografía (R-3d8a1f62, ciclo 267)
+
+Corrección **R-3d8a1f62** (auditoría interna del reporte #136 de
+JesusQuijada34). No cambia el motor, el formato `.iflapp`, la API
+`pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+compilación: sólo el alto de la línea de cabecera de la tarjeta de aviso.
+
+- **Síntoma.** El reporte del issue #136 insiste en que, en su Windows, el
+  icono queda arriba y el texto más abajo, con la descripción separada del
+  borde inferior del icono. En un render offscreen con la tipografía del
+  proyecto la tarjeta sale bien, así que la diferencia está en la fuente del
+  equipo, no en la posición de los widgets.
+- **Causa.** El alto de la línea que comparten icono y título era una
+  constante (`TITLE_HEIGHT = ICON_SIZE - TEXT_SPACING` = 26 px) y el título
+  sólo crecía por encima de ella con
+  `max(TITLE_HEIGHT, fontMetrics().height())`. En una máquina cuya fuente de
+  interfaz mide más de 26 px, el título ocupaba una línea más alta que el
+  icono —que seguía anclado arriba— y la descripción empezaba por debajo del
+  borde inferior del icono: exactamente el «icono arriba, texto abajo» del
+  reporte. Con 30 px de métrica el mensaje se iba 4 px por debajo; con una
+  fuente mayor la separación crece.
+- **Solución.** `NotificationWidget._header_height()` calcula la línea desde
+  la métrica real de la fuente del título
+  (`max(ICON_SIZE, métrica + TEXT_SPACING)`). El icono se centra en esa línea
+  (el distintivo SVG lo acompaña) y el título ocupa `línea - TEXT_SPACING`, de
+  modo que la descripción vuelve a empezar justo en el borde inferior del
+  icono. Con la tipografía por defecto el resultado es idéntico al anterior
+  (línea de 32 px, título de 26 px, descripción en el borde del icono).
+- **Pruebas.** `tests/test_notification_card_redesign.py::TestHeaderLineFollowsTheTitleFont`
+  (3 casos): la línea por defecto sigue siendo el icono, con una fuente de
+  título de 26 px la línea crece y la descripción queda en el borde inferior
+  del icono sin recortar el título, y el distintivo sigue dentro de la caja del
+  icono. El caso de la fuente alta falla con el código anterior. Suite
+  completa: 2581 pasan, 1 omitida, 89 subtests; `pyflakes` y `py_compile`
+  limpios.
+- **Cierre.** Publicado en `main`. En observación hasta el **2026-12-18**: si
+  en el equipo del reporte el icono y el título siguen en líneas distintas,
+  hace falta una captura para confirmar si es otra causa (escala de pantalla o
+  una versión anterior a `e0afd3e`).
+
 ## 2026-12-15 — Instalar un paquete o una carpeta en Fluthin Apps ya copia de verdad (R-4f8b2d71, ciclo 266)
 
 Corrección **R-4f8b2d71** (auditoría interna, sin reporte externo). No cambia el

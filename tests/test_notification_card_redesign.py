@@ -344,6 +344,94 @@ def _traceback_message(lines=50):
     )
 
 
+class TestHeaderLineFollowsTheTitleFont:
+    """Issue #136: con otra tipografía la descripción sigue al pie del icono.
+
+    El alto de la línea de cabecera no puede ser una constante: en equipos cuya
+    fuente de interfaz es más alta que el icono, el título ocupaba una línea
+    mayor y la descripción se despegaba del borde inferior del icono.
+    """
+
+    @staticmethod
+    def _card_with_title_pixel_size(monkeypatch, pixel_size):
+        from lib.notification_card import NotificationWidget
+
+        original = NotificationWidget._ui_font
+
+        def _font(self, size, weight=None):
+            font = original(self, size, weight)
+            if size == NotificationWidget.TITLE_PIXEL_SIZE:
+                font.setPixelSize(pixel_size)
+            return font
+
+        monkeypatch.setattr(NotificationWidget, "_ui_font", _font)
+        return _widget("Mensaje de prueba")
+
+    @staticmethod
+    def _positions(widget, app):
+        from PyQt6.QtCore import QPoint
+
+        widget.show()
+        app.processEvents()
+        icon = widget.icon_label.mapTo(widget.container, QPoint(0, 0))
+        title = widget.title_label.mapTo(widget.container, QPoint(0, 0))
+        message = widget.message_label.mapTo(widget.container, QPoint(0, 0))
+        return icon, title, message
+
+    def test_default_font_keeps_the_icon_line(self, app):
+        from lib.notification_card import NotificationWidget
+
+        widget = _widget("Mensaje de prueba")
+        try:
+            icon, title, message = self._positions(widget, app)
+            line = getattr(widget, "_header_line_height", NotificationWidget.ICON_SIZE)
+            assert line == NotificationWidget.ICON_SIZE
+            assert title.y() == icon.y()
+            assert message.y() == icon.y() + NotificationWidget.ICON_SIZE
+        finally:
+            widget.close()
+            widget.deleteLater()
+
+    def test_taller_title_font_grows_the_line_and_keeps_the_invariant(
+        self, app, monkeypatch
+    ):
+        from lib.notification_card import NotificationWidget
+
+        widget = self._card_with_title_pixel_size(monkeypatch, 26)
+        try:
+            icon, title, message = self._positions(widget, app)
+            icon_height = widget.icon_label.height()
+            assert icon_height > NotificationWidget.ICON_SIZE
+            assert title.y() == icon.y()
+            assert message.y() == icon.y() + icon_height
+            assert widget.title_label.height() >= widget.title_label.fontMetrics().height()
+        finally:
+            widget.close()
+            widget.deleteLater()
+
+    def test_badge_stays_inside_the_icon_box_with_a_taller_font(
+        self, app, monkeypatch
+    ):
+        from PyQt6.QtGui import QPixmap
+
+        from lib.notification_card import NotificationWidget
+
+        monkeypatch.setattr(
+            NotificationWidget, "_app_icon_pixmap", lambda self: QPixmap(32, 32)
+        )
+        widget = self._card_with_title_pixel_size(monkeypatch, 26)
+        try:
+            widget.show()
+            app.processEvents()
+            badge = widget.type_badge
+            assert badge is not None
+            assert badge.y() + badge.height() <= widget.icon_label.height()
+            assert badge.x() + badge.width() <= widget.icon_label.width()
+        finally:
+            widget.close()
+            widget.deleteLater()
+
+
 class TestExpandedCardFitsScreen:
     """Issue #136: expandir un mensaje largo no puede sacar la tarjeta de pantalla."""
 

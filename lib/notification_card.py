@@ -148,6 +148,7 @@ except ImportError:  # pragma: no cover - entorno sin interfaz
             AlignVCenter = 0
             AlignTop = 0
             AlignLeft = 0
+            AlignCenter = 0
 
         class CursorShape:
             PointingHandCursor = 0
@@ -305,9 +306,7 @@ class NotificationWidget(QWidget):
     ACCENT_BAR_WIDTH = 4
     ACCENT_BAR_HEIGHT = 28
     ICON_SIZE = 32
-    # La línea del título ocupa lo que el icono menos el hueco del texto, de
-    # modo que la descripción empieza justo en el borde inferior del icono.
-    TITLE_HEIGHT = ICON_SIZE - TEXT_SPACING
+    TITLE_PIXEL_SIZE = 14
     CONTROL_SIZE = 20
     MAX_LINES = 3
     #: Reserva para que la tarjeta ampliada siga dentro de la pantalla: los
@@ -386,9 +385,24 @@ class NotificationWidget(QWidget):
             font.setWeight(weight)
         return font
 
+    def _header_height(self) -> int:
+        """Alto de la línea que comparten el icono y el título.
+
+        La descripción empieza justo en el borde inferior de esa línea, así que
+        el alto sale de la fuente real del título: con una fuente más alta que
+        el icono (equipos con otra tipografía o escala), un valor fijo dejaba
+        el título en una línea más alta que el icono y la descripción se
+        despegaba de su borde (issue #136).
+        """
+        metrics = QFontMetrics(
+            self._ui_font(self.TITLE_PIXEL_SIZE, QFont.Weight.DemiBold)
+        )
+        return max(self.ICON_SIZE, metrics.height() + self.TEXT_SPACING)
+
     def _setup_ui(self):
         colors = self.COLORS.get(self.data.notification_type, self.COLORS["info"])
         self.progress_bar = None
+        header_height = self._header_height()
 
         self.container = QFrame(self)
         self.container.setGeometry(self._card_geometry())
@@ -420,11 +434,13 @@ class NotificationWidget(QWidget):
         layout.addWidget(self.accent_bar, alignment=Qt.AlignmentFlag.AlignVCenter)
 
         icon_label = QLabel()
-        icon_label.setFixedSize(self.ICON_SIZE, self.ICON_SIZE)
+        icon_label.setFixedSize(self.ICON_SIZE, header_height)
+        icon_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         icon_label.setStyleSheet("background: transparent;")
         self.icon_label = icon_label
         self.type_badge = None
         self._badge_animation = None
+        self._header_line_height = header_height
         app_icon = self._app_icon_pixmap()
         if app_icon is not None:
             icon_label.setPixmap(app_icon)
@@ -440,7 +456,9 @@ class NotificationWidget(QWidget):
         content_layout.setContentsMargins(0, 0, 0, 0)
 
         title_label = QLabel(self.data.title)
-        title_label.setFont(self._ui_font(14, QFont.Weight.DemiBold))
+        title_label.setFont(
+            self._ui_font(self.TITLE_PIXEL_SIZE, QFont.Weight.DemiBold)
+        )
         title_label.setStyleSheet(
             f"color: {colors['text']}; background: transparent;"
             " padding: 0; margin: 0;"
@@ -449,9 +467,7 @@ class NotificationWidget(QWidget):
         title_label.setAlignment(
             Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignTop
         )
-        title_label.setFixedHeight(
-            max(self.TITLE_HEIGHT, title_label.fontMetrics().height())
-        )
+        title_label.setFixedHeight(header_height - self.TEXT_SPACING)
         title_label.setSizePolicy(
             QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed
         )
@@ -573,7 +589,9 @@ class NotificationWidget(QWidget):
         )
         badge.setFixedSize(self.BADGE_SIZE, self.BADGE_SIZE)
         offset = self.ICON_SIZE - self.BADGE_SIZE + self.BADGE_INSET
-        badge.move(offset, offset)
+        # El icono va centrado en la línea de cabecera; el distintivo lo sigue.
+        vertical_shift = (getattr(self, "_header_line_height", self.ICON_SIZE) - self.ICON_SIZE) // 2
+        badge.move(offset, offset + vertical_shift)
         badge.show()
         self.type_badge = badge
         # Compatibilidad: antes el distintivo se animaba con un efecto gráfico.

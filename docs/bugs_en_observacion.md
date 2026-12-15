@@ -1,12 +1,22 @@
 # Bugs en observación
 
-Última revisión: 2026-12-15 (ciclo 266).
+Última revisión: 2026-12-15 (ciclo 267).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-3d8a1f62** (issue #136, ciclo 267) hace que la línea de cabecera de la
+tarjeta de aviso salga de la métrica real de la fuente del título en lugar de
+una constante de 26 px, de modo que el icono y el título compartan siempre la
+línea y la descripción empiece en el borde inferior del icono. Antes, con una
+fuente de interfaz más alta que el icono, el título ocupaba una línea mayor y
+la descripción se despegaba. Se publica en `main` con su prueba de regresión.
+Necesita observación en el equipo del reporte: si allí el icono y el texto
+siguen en líneas distintas, hace falta una captura para descartar otra causa
+(escala de pantalla o una versión anterior a `e0afd3e`).
 
 **R-4f8b2d71** (auditoría interna, ciclo 266) hace que «Instalar paquete
 .iflapp» extraiga de verdad el contenedor en Fluthin Apps mediante
