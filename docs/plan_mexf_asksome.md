@@ -25,6 +25,10 @@ el estado actual del repositorio como punto de partida.
 1. Definir el esquema YAML: `metadata`, `imports`, `triggers`, `commands`,
    `registry`, `extensions`, `shortcuts`, `strings`, `environments`,
    `file_associations`, `context_menus`, `actions`, `install`/`uninstall`.
+   Todo documento necesita la cabecera `format: mexf` y `version: 1` (el número
+   sin comillas); sin ella el archivo no se reconoce. Si falta algo, el error
+   dice qué: línea y columna del YAML no válido, `format` ausente o distinto,
+   `version` ausente, entre comillas o con otro valor.
 2. `lib/mexf/parser.py`: cargar `details.xml` → `/.mexf/main.mexf` → resto de
    `*.mexf` de la carpeta; permitir `imports:` de otros mexf como librerías.
 3. `lib/mexf/schema.py`: validación con errores localizados (línea/columna).

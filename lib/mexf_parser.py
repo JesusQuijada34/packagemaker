@@ -70,6 +70,54 @@ def _classify_mexf_text(raw: str) -> Literal["yaml-v1", "legacy-json", "unknown"
     return "unknown"
 
 
+def _describe_unknown_format(raw: str) -> str:
+    """Motivo concreto por el que un ``.mexf`` no se reconoce.
+
+    «Formato desconocido» no ayuda a corregir un documento editado a mano: el
+    usuario no sabe si el YAML está mal, si el archivo está vacío o si falta
+    ``version: 1``. El prefijo se conserva para no romper los mensajes ya
+    conocidos.
+    """
+    prefix = "Formato .mexf desconocido"
+    try:
+        value = json.loads(raw)
+    except json.JSONDecodeError:
+        if yaml is None:
+            return f"{prefix}: no es JSON y PyYAML no está instalado."
+        try:
+            value = yaml.safe_load(raw)
+        except yaml.YAMLError as exc:
+            mark = getattr(exc, "problem_mark", None)
+            problem = getattr(exc, "problem", None) or str(exc).splitlines()[0]
+            if mark is not None:
+                return (
+                    f"{prefix}: YAML no válido en la línea {mark.line + 1},"
+                    f" columna {mark.column + 1}: {problem}"
+                )
+            return f"{prefix}: YAML no válido: {problem}"
+    if value is None:
+        return f"{prefix}: el documento está vacío."
+    if not isinstance(value, dict):
+        return (
+            f"{prefix}: la raíz debe ser un objeto YAML,"
+            f" no {type(value).__name__}."
+        )
+    declared = value.get("format")
+    if declared != "mexf":
+        if declared is None:
+            return f"{prefix}: falta `format: mexf`."
+        return f"{prefix}: `format: {declared}`; se esperaba `format: mexf`."
+    version = value.get("version")
+    if isinstance(version, str):
+        return (
+            f"{prefix}: `version: '{version}'` es texto;"
+            " se esperaba el número 1 sin comillas."
+        )
+    if version is None:
+        return f"{prefix}: falta `version: 1`."
+    return f"{prefix}: `version: {version}`; se esperaba `version: 1`."
+
+
 def detect_mexf_format(path: Path | str) -> Literal["yaml-v1", "legacy-json", "unknown"]:
     try:
         raw = Path(path).read_text(encoding="utf-8-sig")
@@ -207,7 +255,7 @@ def parse_mexf(path: Path | str, *, project_root: Path | None = None) -> MexfDoc
     if fmt != "yaml-v1":
         if yaml is None:
             raise MexfError("PyYAML es necesario para leer .mexf YAML.")
-        raise MexfError("Formato .mexf desconocido; se esperaba YAML v1 o JSON legacy.")
+        raise MexfError(_describe_unknown_format(raw))
     data = yaml.safe_load(raw)
     if not isinstance(data, dict):
         raise MexfError("El documento .mexf debe ser un objeto YAML.")

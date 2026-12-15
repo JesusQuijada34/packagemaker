@@ -1,0 +1,95 @@
+"""El rechazo de un ``.mexf`` debe decir qué falta.
+
+``parse_mexf`` respondía «Formato .mexf desconocido; se esperaba YAML v1 o JSON
+legacy» a cualquier documento que no encajara: un YAML con una llave sin
+cerrar, uno al que le faltaba ``version: 1`` y un archivo vacío daban el mismo
+mensaje. Al editar un ``.mexf`` a mano no había forma de saber qué corregir, y
+el error salía igual en ``--shell-plan``, ``--compile-mexf`` y ``--debug-mexf``.
+"""
+
+from pathlib import Path
+
+import pytest
+
+from lib.mexf_parser import MexfError, detect_mexf_format, parse_mexf
+
+
+def _reason(tmp_path: Path, name: str, text: str) -> str:
+    source = tmp_path / name
+    source.write_text(text, encoding="utf-8")
+    assert detect_mexf_format(source) == "unknown"
+    with pytest.raises(MexfError) as excinfo:
+        parse_mexf(source)
+    message = str(excinfo.value)
+    assert message.startswith("Formato .mexf desconocido")
+    return message
+
+
+def test_invalid_yaml_names_the_line_and_column(tmp_path):
+    message = _reason(tmp_path, "roto.mexf", "format: mexf\nmetadata: [1, 2\n")
+    assert "YAML no válido" in message
+    assert "línea 3" in message
+
+
+def test_missing_format_is_named(tmp_path):
+    message = _reason(tmp_path, "sinformato.mexf", "version: 1\nmetadata: {}\n")
+    assert "falta `format: mexf`" in message
+
+
+def test_another_format_value_is_shown(tmp_path):
+    message = _reason(tmp_path, "otro.mexf", "format: json\nversion: 1\n")
+    assert "`format: json`" in message
+    assert "`format: mexf`" in message
+
+
+def test_missing_version_is_named(tmp_path):
+    message = _reason(tmp_path, "sinversion.mexf", "format: mexf\nmetadata: {}\n")
+    assert "falta `version: 1`" in message
+
+
+def test_quoted_version_explains_it_is_text(tmp_path):
+    message = _reason(tmp_path, "concomillas.mexf", "format: mexf\nversion: '1'\n")
+    assert "es texto" in message
+    assert "sin comillas" in message
+
+
+def test_empty_document_is_named(tmp_path):
+    message = _reason(tmp_path, "vacio.mexf", "")
+    assert "vacío" in message
+
+
+def test_non_mapping_root_is_named(tmp_path):
+    message = _reason(tmp_path, "lista.mexf", "- uno\n- dos\n")
+    assert "objeto YAML" in message
+    assert "list" in message
+
+
+def test_valid_document_still_parses(tmp_path):
+    source = tmp_path / "bueno.mexf"
+    source.write_text(
+        "format: mexf\nversion: 1\nmetadata:\n  id: com.example.demo\n"
+        "  name: Demo\n  version: '1.0'\n",
+        encoding="utf-8",
+    )
+    assert detect_mexf_format(source) == "yaml-v1"
+    document = parse_mexf(source)
+    assert document.metadata["id"] == "com.example.demo"
+
+
+def test_compiler_surfaces_the_reason(tmp_path):
+    """El motivo llega al usuario a través del compilador, sin traceback."""
+    from lib.mexf_compiler import MexfCompileError, compile_mexf_project
+
+    project = tmp_path / "proyecto"
+    (project / ".mexf").mkdir(parents=True)
+    (project / ".mexf" / "main.mexf").write_text(
+        "format: mexf\nmetadata: {}\n", encoding="utf-8"
+    )
+    (project / "details.xml").write_text(
+        "<app><publisher>P</publisher><app>a</app><version>v1.0</version>"
+        "<platform>AlphaCube</platform></app>",
+        encoding="utf-8",
+    )
+    with pytest.raises(MexfCompileError) as excinfo:
+        compile_mexf_project(project, tmp_path / "out.asksome")
+    assert "falta `version: 1`" in str(excinfo.value)

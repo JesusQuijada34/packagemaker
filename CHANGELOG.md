@@ -1,3 +1,34 @@
+## 2026-12-15 — El rechazo de un `.mexf` dice qué falta (R-5f8c2a71, ciclo 272)
+
+Corrección **R-5f8c2a71** (auditoría interna, sin reporte externo). No cambia el
+motor, el formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de
+nombres, el método de compilación ni qué documentos se aceptan: sólo el mensaje
+del rechazo.
+
+- **Síntoma.** Al editar un `.mexf` a mano, cualquier error daba el mismo texto:
+  «Formato .mexf desconocido; se esperaba YAML v1 o JSON legacy». Un YAML con
+  una lista sin cerrar, uno al que le faltaba `version: 1`, otro con
+  `version: '1'` entre comillas y un archivo vacío eran indistinguibles, así que
+  no había forma de saber qué corregir. El mensaje salía igual en
+  `--shell-plan`, `--compile-mexf` y `--debug-mexf`.
+- **Causa.** `_classify_mexf_text()` devuelve sólo la etiqueta
+  (`yaml-v1`/`legacy-json`/`unknown`) y `parse_mexf()` lanzaba un texto fijo
+  cuando no era `yaml-v1`; el motivo real —el error de PyYAML o la clave que
+  faltaba— se descartaba.
+- **Solución.** `lib/mexf_parser._describe_unknown_format()` vuelve a leer el
+  documento y nombra el problema: línea y columna del YAML no válido, documento
+  vacío, raíz que no es un objeto, `format` ausente o distinto de `mexf`,
+  `version` ausente, entre comillas (texto en vez de número) o con otro valor.
+  El prefijo «Formato .mexf desconocido» se conserva para no romper los
+  mensajes ya conocidos, y el rechazo sigue siendo el mismo.
+- **Pruebas.** `tests/test_mexf_parser_diagnostics.py` (9 casos): los siete
+  motivos, que un documento válido sigue parseándose y que el compilador
+  propaga el motivo como `MexfCompileError` sin traceback.
+- **Documentación.** `docs/plan_mexf_asksome.md` (Fase 1) recuerda que todo
+  `.mexf` necesita `format: mexf` y `version: 1` sin comillas.
+- **Cierre.** Publicado en `main`. No requiere observación: la condición depende
+  sólo del contenido del archivo.
+
 ## 2026-12-15 — `PM_STARTUP_PROFILE=1` vuelca el perfil del arranque (issues #131/#134, ciclo 271)
 
 Mejora de diagnóstico (auditoría interna, sin reporte externo). No cambia el

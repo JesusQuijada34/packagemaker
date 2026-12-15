@@ -5077,3 +5077,31 @@ comentó la vía en ambos issues.
 `py_compile` limpios. Push `33a1a06`, `5d6bccc` y `1942254`. No se prepara
 release: Q-046/Q-047 siguen pendientes, #131/#134 esperan el perfil del
 reportero y los issues abiertos no han cerrado.
+
+## Ciclo 272 — El rechazo de un `.mexf` dice qué falta
+
+**Triaje.** Sin reportes nuevos: #136 y #133 sólo tienen comentarios del bot,
+#86/#87/#88 siguen bloqueados por falta de evidencia del equipo del reporte,
+P-0131/P-0134 esperan el perfilado del reportero y Q-046/Q-047 siguen sin
+respuesta en `CONFIRM.MD`. Al probar de extremo a extremo el CLI (crear →
+compilar con PyInstaller → `.iflapp` → inspeccionar → plan de shell → compilar
+`.mexf` → instalar `.asksome` → removedor → desinstalar) todo funcionó; el único
+defecto reproducible estaba en el mensaje de error del `.mexf`.
+
+**R-5f8c2a71 — «Formato .mexf desconocido» para cualquier documento.**
+`parse_mexf()` lanzaba un texto fijo cuando el documento no era YAML v1, así que
+un YAML con una lista sin cerrar, uno sin `version: 1`, otro con `version: '1'`
+y un archivo vacío daban el mismo mensaje: no había forma de saber qué
+corregir. Ahora `_describe_unknown_format()` nombra el problema (línea y columna
+del YAML no válido, documento vacío, raíz que no es objeto, `format` ausente o
+distinto, `version` ausente, entre comillas o con otro valor) y el prefijo se
+conserva para no romper los mensajes ya conocidos. El rechazo no cambia: sólo el
+texto. Pruebas: `tests/test_mexf_parser_diagnostics.py` (9 casos), incluida la
+propagación como `MexfCompileError` sin traceback.
+
+**Documentación.** `docs/plan_mexf_asksome.md` (Fase 1) recuerda la cabecera
+obligatoria `format: mexf` + `version: 1` sin comillas.
+
+**Cierre.** Suite completa: 2618 pasan, 1 omitida, 89 subtests; `pyflakes` y
+`py_compile` limpios. No se prepara release: Q-046/Q-047 siguen pendientes,
+#131/#134 esperan el perfil del reportero y los issues abiertos no han cerrado.
