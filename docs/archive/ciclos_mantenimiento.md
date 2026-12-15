@@ -5105,3 +5105,40 @@ obligatoria `format: mexf` + `version: 1` sin comillas.
 **Cierre.** Suite completa: 2618 pasan, 1 omitida, 89 subtests; `pyflakes` y
 `py_compile` limpios. No se prepara release: Q-046/Q-047 siguen pendientes,
 #131/#134 esperan el perfil del reportero y los issues abiertos no han cerrado.
+
+## Ciclo 273 — El CLI puede verificar un `.iflapp` sin instalarlo
+
+**Triaje.** Sin reportes nuevos ni pull requests. Siguen bloqueados #86, #87 y
+#88 (falta evidencia del equipo del reporte) y el `WIN32: ACCESO DENEGADO` de
+#133; #131/#134 esperan el perfil del arranque de esa máquina, que ya se obtiene
+con `PM_STARTUP_PROFILE=1`. Q-046 (actualización automática con reinicio) y
+Q-047 siguen pendientes porque tocan ejecución de código remoto y reinicio del
+proceso. La suite de partida estaba en verde (2618 pasan, 1 omitida, 89
+subtests).
+
+**Hallazgo.** `iflapp_format.verify_iflapp()` comprobaba digest del payload,
+digest de las secciones en claro (icono y `details.xml`) y firma HMAC-SHA256,
+pero el CLI no lo exponía: para saber si un paquete recibido estaba manipulado
+había que instalarlo o escribir código. `--inspect` lee la cabecera y la muestra
+aunque el archivo no cuadre, y el README afirmaba que además comprobaba la
+firma.
+
+**Solución.** `--verify <archivo>` y `--verify-json` como acciones headless
+(`PackageInspectHelper.verify()`), con el mismo reparto que `--inspect-json`:
+documento en stdout, errores en stderr, y código de salida 1 con el motivo real
+(«El digest del payload no coincide.», «La sección 'icon' no coincide con su
+digest.», «La firma del paquete no es válida.»). `--verify-json` sin `--verify`
+es error de uso en vez de abrir la GUI.
+
+**Verificación manual.** Con un paquete real (`zipapp`, 22 archivos) la salida
+humana y JSON coinciden; manipular un byte del payload, del icono o de
+`details.xml` se rechaza con el motivo correcto; alterar sólo la cola redundante
+del contenedor no invalida el paquete, que es lo esperado porque esa copia es de
+recuperación.
+
+**Pruebas.** `tests/test_cli_verify.py` (16 casos) y las guardas de acciones
+headless y modificadores huérfanos, que ahora incluyen la acción nueva.
+
+**Cierre.** Suite completa: 2634 pasan, 1 omitida, 90 subtests; `pyflakes` y
+`py_compile` limpios. No se prepara release: hay reportes del mismo día, Q-046 y
+Q-047 sin responder y varios issues abiertos.
