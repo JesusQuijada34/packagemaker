@@ -5035,3 +5035,45 @@ regresión fallan con el código anterior.
 **Cierre.** Suite completa: 2600 pasan, 1 omitida, 89 subtests; `pyflakes` y
 `py_compile` limpios. Push `4dc532d`. No se prepara release: Q-046/Q-047 siguen
 pendientes y los issues abiertos no han cerrado.
+
+## Ciclo 271 — MoonFix repara proyectos dañados y el arranque se puede perfilar
+
+**Triaje.** Sin reportes nuevos: #136 y #133 sólo tienen comentarios del bot,
+#86/#87/#88 siguen bloqueados por falta de evidencia del equipo del reporte,
+P-0131/P-0134 esperan el perfilado del reportero y Q-046/Q-047 siguen sin
+respuesta en `CONFIRM.MD`. Al probar el CLI de extremo a extremo aparecieron dos
+defectos reproducibles en la ruta de reparación, así que se atendieron antes que
+las mejoras.
+
+**R-6e2f1a83 — MoonFix no reparaba un proyecto sin `details.xml`.**
+`repair --project <carpeta>` (y el comando que lanza la TUI) abortaba con «no es
+un proyecto válido (falta details.xml o no se puede leer)», justo el archivo que
+la reparación reconstruye; la interfaz gráfica sí lo regeneraba. Ahora basta el
+nombre canónico de la carpeta o cualquiera de los archivos obligatorios, y sin
+`details.xml` la identidad y la marca temporal salen de
+`parse_project_folder()`, con los argumentos del CLI como respaldo. Una carpeta
+vacía se sigue rechazando. Pruebas: `MoonFixMissingDetailsTests` (2 casos).
+
+**R-4a8c1e07 — la reparación dejaba intacto un `config/settings.json`
+corrupto.** Sólo escribía archivos ausentes, así que el build seguía abortando
+con «No se pudo leer config/settings.json». Ahora se reconstruye si no es un
+objeto JSON legible (`_json_object_readable()`); uno válido con claves propias se
+respeta. Pruebas: `tests/test_moonfix_damaged_metadata.py` (3 casos).
+
+**Verificación de extremo a extremo.** Proyecto dañado a propósito (sin
+`details.xml` y con `settings.json` truncado): `repair` restaura los dos
+archivos conservando la marca temporal del nombre y el `compile` posterior
+genera el `.iflapp` con `zipapp` y lo verifica en sandbox.
+
+**Mejora — `PM_STARTUP_PROFILE=1`.** El acuse de #131/#134 pedía esa variable
+para perfilar el arranque en la máquina del reporte, pero no existía: la
+aplicación sólo hablaba del arranque cuando ya había decidido que había tirones.
+`lib/startup_timing` expone `profile_requested()`/`format_startup_profile()` y
+`main()` vuelca a stderr la espera mínima, el tiempo hasta la interfaz lista,
+todas las fases y el total. Verificado arrancando la GUI en offscreen; se
+comentó la vía en ambos issues.
+
+**Cierre.** Suite completa: 2605 pasan, 1 omitida, 89 subtests; `pyflakes` y
+`py_compile` limpios. Push `33a1a06`, `5d6bccc` y `1942254`. No se prepara
+release: Q-046/Q-047 siguen pendientes, #131/#134 esperan el perfil del
+reportero y los issues abiertos no han cerrado.
