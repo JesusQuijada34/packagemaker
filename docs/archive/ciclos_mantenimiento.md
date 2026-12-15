@@ -4863,3 +4863,33 @@ con el código anterior.
 **Cierre.** Suite completa: 2540 pasan, 1 omitida, 89 subtests; `pyflakes` y
 `py_compile` limpios. No se prepara release: Q-046/Q-047 siguen pendientes y los
 issues abiertos no han cerrado.
+
+## Ciclo 264 — MoonFix reparte el logo del asset pack y guarda un ICO real (R-a7e4c2f9, R-b3d9e1c5)
+
+**Triaje.** Sin reportes nuevos ni pull requests abiertos. Siguen bloqueados
+#86, #87, #88 y el `WIN32: ACCESO DENEGADO` de #133; #131/#134 esperan el
+perfilado en el equipo del reporte; #136 y #133 esperan Q-046/Q-047. La suite
+de partida estaba en verde (2540 pasan, 1 omitida, 89 subtests).
+
+**Reproducción.** El asistente de MoonFix rompía los iconos de dos maneras:
+
+- Un `*.ipm-assetpck` con `metadata.json` `{"splash", "storelogo", "setuplabel"}`
+  dejaba el PNG del logo en el campo del icono y el campo del logo vacío.
+- Al reparar con un PNG como icono, `app/app-icon.ico` contenía bytes PNG
+  (`\x89PNG`), así que el icono del proyecto era ilegible.
+
+**Causa.** El mapa del asset pack apuntaba `storelogo` a `extra_icon` y
+`_apply_project_fixes()` copiaba los recursos con `shutil.copy()` sin la
+normalización de `lib/project_icon.py` que ya aplicaba la página Crear
+(R-5c1a9e42).
+
+**Cambio.** `storelogo` llena `extra_logo`, con el icono como respaldo cuando el
+proyecto no declara logo. La reparación usa `apply_project_icon()` y el nuevo
+`apply_project_logo()`, que convierte a PNG real un logo ICO.
+
+**Pruebas.** `tests/test_moonfix_assets.py` suma tres casos; los tres fallan con
+el código anterior.
+
+**Cierre.** Suite completa: 2543 pasan, 1 omitida, 89 subtests; `pyflakes` y
+`py_compile` limpios. No se prepara release: Q-046/Q-047 siguen pendientes y los
+issues abiertos no han cerrado.

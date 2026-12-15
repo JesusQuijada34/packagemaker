@@ -1,12 +1,25 @@
 # Bugs en observación
 
-Última revisión: 2026-12-14 (ciclo 261).
+Última revisión: 2026-12-15 (ciclo 264).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-a7e4c2f9** (auditoría interna, ciclo 264) hace que un `*.ipm-assetpck`
+escriba su `storelogo` en el campo del logo del producto y no en el del icono;
+si el proyecto no declara logo, el logo se usa como icono de respaldo. Antes el
+PNG del logo acababa en `app/app-icon.ico` y el logo no se restauraba. Se
+publica en `main` con su prueba de regresión y no requiere observación: el
+reparto depende sólo del `metadata.json` del pack.
+
+**R-b3d9e1c5** (auditoría interna, ciclo 264) hace que MoonFix guarde el icono
+elegido con `apply_project_icon()`, el mismo criterio que la página Crear: un
+PNG o JPG se convierte en un ICO real y ya no queda `app/app-icon.ico` con bytes
+PNG. Se publica en `main` con su prueba de regresión y no requiere observación:
+el resultado depende sólo del archivo de entrada.
 
 **R-6b1f8d24** (auditoría interna, ciclo 261) hace que «MoonFix → Introducir
 ruta manual» resuelva `~/proyecto` antes de validar la carpeta, igual que

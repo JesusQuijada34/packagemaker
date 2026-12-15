@@ -1,3 +1,33 @@
+## 2026-12-15 — MoonFix reparte el logo del pack de recursos y guarda un ICO real (R-a7e4c2f9, R-b3d9e1c5, ciclo 264)
+
+Correcciones **R-a7e4c2f9** y **R-b3d9e1c5** (auditoría interna, sin reporte
+externo). No cambian el motor, el formato `.iflapp`, la API
+`pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de compilación:
+sólo qué campo recibe el logo de un `*.ipm-assetpck` y cómo se guarda el icono
+elegido en el asistente de reparación.
+
+- **Síntoma.** Cargar un `*.ipm-assetpck` con `storelogo` dejaba el PNG del logo
+  en el campo del icono y el campo del logo vacío. Al reparar, ese PNG se
+  copiaba tal cual a `app/app-icon.ico`, así que el proyecto quedaba con un
+  icono que el shell no puede pintar. El mismo daño ocurría al elegir a mano un
+  PNG o JPG como icono del asistente.
+- **Causa.** El mapa del asset pack apuntaba `storelogo` a `extra_icon` (aunque
+  el archivo convertido se llamaba `product_logo.png`) y
+  `_apply_project_fixes()` copiaba el recurso con `shutil.copy()` sin pasar por
+  la normalización de `lib/project_icon.py` que ya usaba la página Crear
+  (R-5c1a9e42).
+- **Solución.** `storelogo` llena `extra_logo`; si el proyecto no tiene ese
+  campo, el logo se usa como icono de respaldo. La reparación aplica
+  `apply_project_icon()` (PNG/JPG → ICO multi-tamaño, más `app-icon.png` en
+  Linux) y el nuevo `apply_project_logo()` guarda el logo como PNG real aunque
+  la fuente sea un ICO.
+- **Pruebas.** `tests/test_moonfix_assets.py` suma tres casos: el pack llena el
+  logo y no el icono, un PNG elegido como icono acaba en un ICO real y un pack
+  sin campo de logo usa el logo como icono normalizado. Los tres fallan con el
+  código anterior.
+- **Cierre.** Publicado en `main`. Suite completa: 2543 pasan, 1 omitida, 89
+  subtests; `pyflakes` y `py_compile` limpios.
+
 ## 2026-12-15 — MoonFix restaura los recursos elegidos y reparte bien los packs de iconos (R-c4a7e2b9, R-d1b8f3a6, ciclo 263)
 
 Correcciones **R-c4a7e2b9** y **R-d1b8f3a6** (auditoría interna, sin reporte

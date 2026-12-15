@@ -10,6 +10,7 @@ import zipfile
 from pathlib import Path
 from lib.safe_zip import safe_extract_zip
 from lib.file_ops import expand_user_path
+from lib.project_icon import apply_project_icon, apply_project_logo
 from lib.i18n import tr
 from lib.platform_detect import detect_platform_info
 import tempfile
@@ -442,10 +443,11 @@ class MoonFixWizard(QDialog):
                 with open(meta_path, 'r', encoding='utf-8') as f:
                     meta = json.load(f)
                 
-                # Mapping: json_key -> ui_field_suffix
+                # El logo de la tienda es el logo del producto: llenaba el campo
+                # del icono y el PNG acababa guardado como ``app-icon.ico``.
                 mapping = {
                     "splash": "extra_splash",
-                    "storelogo": "extra_icon",
+                    "storelogo": "extra_logo",
                     "setuplabel": "extra_splash_setup"
                 }
 
@@ -462,7 +464,7 @@ class MoonFixWizard(QDialog):
                         src_img_p = os.path.join(temp_dir, filename)
                         if os.path.exists(src_img_p):
                             # Convert to standard PNG and Rename
-                            ext_map = {"extra_splash": "splash.png", "extra_icon": "product_logo.png", "extra_splash_setup": "splash_Setup.png"}
+                            ext_map = {"extra_splash": "splash.png", "extra_logo": "product_logo.png", "extra_splash_setup": "splash_Setup.png"}
                             dest_name = ext_map[ui_key]
                             dest_path = os.path.join(temp_dir, f"converted_{dest_name}")
                             
@@ -471,8 +473,11 @@ class MoonFixWizard(QDialog):
                             if not pix.isNull():
                                 pix.save(dest_path, "PNG")
                                 
-                                # Update UI field
+                                # Update UI field; sin campo de logo se usa
+                                # como icono (se normaliza a ICO al reparar).
                                 target_edit = self.results[proj_idx]["inputs"].get(ui_key)
+                                if target_edit is None and ui_key == "extra_logo":
+                                    target_edit = self.results[proj_idx]["inputs"].get("extra_icon")
                                 if target_edit:
                                     target_edit.setText(dest_path)
                                     applied_count += 1
@@ -883,21 +888,14 @@ class MoonFixWizard(QDialog):
         logo_src = asset_path("extra_logo")
         
         if icon_src and os.path.exists(icon_src):
-            shutil.copy(icon_src, os.path.join(path, "app", "app-icon.ico"))
-            # En Linux, también convertir a PNG
-            if sys.platform.startswith("linux"):
-                try:
-                    from lib.linux_icon_handler import convert_ico_to_png
-                    png_path = os.path.join(path, "app", "app-icon.png")
-                    convert_ico_to_png(os.path.join(path, "app", "app-icon.ico"), png_path)
-                except Exception:
-                    pass
-        
+            # Normaliza PNG/JPG a un ICO real (mismo criterio que la página Crear).
+            apply_project_icon(path, icon_src)
+
         if logo_src and os.path.exists(logo_src):
-            shutil.copy(logo_src, os.path.join(path, "app", "product_logo.png"))
+            apply_project_logo(path, logo_src)
         elif icon_src and os.path.exists(icon_src):
-            # Fallback if logo is missing but icon is provided (convert or just copy as placeholder)
-            shutil.copy(icon_src, os.path.join(path, "app", "product_logo.png"))
+            # Sin logo, el icono hace de respaldo, convertido a PNG real.
+            apply_project_logo(path, icon_src)
         
         # Updater Icon
         upd_icon_src = asset_path("extra_icon_updater")

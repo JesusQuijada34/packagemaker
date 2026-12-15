@@ -10,6 +10,7 @@ Dos fallos del asistente, ambos silenciosos:
   ``app/app-icon.ico`` y el logo nunca llegaba a su campo.
 """
 
+import json
 import os
 import shutil
 import sys
@@ -149,3 +150,81 @@ def test_icon_pack_without_icon_uses_logo(tmp_path, no_temp_leak):
     wizard.process_ipm_iconpck(str(pack))
 
     assert wizard.results[0]["inputs"]["extra_icon"].text().endswith("product_logo.png")
+
+
+def _png(path: Path, color) -> Path:
+    from PIL import Image
+
+    Image.new("RGBA", (64, 64), color).save(path, format="PNG")
+    return path
+
+
+def _asset_pack(root: Path, logo: Path) -> Path:
+    splash = _png(root / "splash.png", (0, 255, 0, 255))
+    setup = _png(root / "setup.png", (0, 0, 255, 255))
+    pack = root / "pack.ipm-assetpck"
+    with zipfile.ZipFile(pack, "w") as archive:
+        archive.writestr(
+            "metadata.json",
+            json.dumps(
+                {"splash": "splash.png", "storelogo": "logo.png", "setuplabel": "setup.png"}
+            ),
+        )
+        archive.write(splash, "splash.png")
+        archive.write(logo, "logo.png")
+        archive.write(setup, "setup.png")
+    return pack
+
+
+def test_asset_pack_fills_logo_field_not_icon(tmp_path, no_temp_leak):
+    _app()
+    project = _project(tmp_path)
+    logo = _png(tmp_path / "logo.png", (255, 0, 0, 255))
+    pack = _asset_pack(tmp_path, logo)
+
+    wizard = _wizard(project)
+    wizard.stack.setCurrentIndex(1)
+    wizard.process_ipm_assetpck(str(pack))
+
+    inputs = wizard.results[0]["inputs"]
+    assert inputs["extra_logo"].text().endswith("product_logo.png")
+    assert not inputs["extra_icon"].text()
+
+    _apply(wizard)
+    saved = project / "app/product_logo.png"
+    assert saved.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
+    from PIL import Image
+
+    with Image.open(saved) as image:
+        assert image.size == (64, 64)
+    assert not (project / "app/app-icon.ico").exists()
+
+
+def test_apply_normalizes_png_icon_to_real_ico(tmp_path, no_temp_leak):
+    _app()
+    project = _project(tmp_path)
+    icon = _png(tmp_path / "icono.png", (10, 20, 30, 255))
+
+    wizard = _wizard(project)
+    wizard.results[0]["inputs"]["extra_icon"].setText(str(icon))
+
+    _apply(wizard)
+    ico = (project / "app/app-icon.ico").read_bytes()
+    assert ico[:4] == b"\x00\x00\x01\x00"
+    assert (project / "app/app-icon.png").read_bytes() == icon.read_bytes()
+
+
+def test_asset_pack_uses_store_logo_as_icon_without_logo_field(tmp_path, no_temp_leak):
+    _app()
+    project = _project(tmp_path)
+    logo = _png(tmp_path / "logo.png", (255, 0, 0, 255))
+    pack = _asset_pack(tmp_path, logo)
+
+    wizard = _wizard(project, issues=[{"type": "missing_icon"}])
+    wizard.stack.setCurrentIndex(1)
+    wizard.process_ipm_assetpck(str(pack))
+
+    assert wizard.results[0]["inputs"]["extra_icon"].text().endswith("product_logo.png")
+
+    _apply(wizard)
+    assert (project / "app/app-icon.ico").read_bytes()[:4] == b"\x00\x00\x01\x00"

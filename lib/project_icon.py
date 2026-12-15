@@ -106,6 +106,31 @@ def apply_project_icon(project_path, icon_path) -> bool:
     return True
 
 
+def apply_project_logo(project_path, logo_path) -> bool:
+    """Guarda el logo del producto como PNG real en ``<proyecto>/app``.
+
+    Un logo con extensión ICO copiado tal cual dejaba ``product_logo.png`` con
+    bytes que ninguna vista puede pintar; sólo se convierte cuando la imagen no
+    es ya un PNG.
+    """
+    source = Path(logo_path).expanduser()
+    if not path_is_file(source):
+        return False
+    app_dir = Path(project_path) / "app"
+    try:
+        app_dir.mkdir(parents=True, exist_ok=True)
+    except OSError:
+        return False
+    target = app_dir / "product_logo.png"
+    if source.suffix.lower() == ".png":
+        try:
+            shutil.copyfile(source, target)
+        except OSError:
+            return False
+        return True
+    return _write_png(source, target)
+
+
 def downloaded_icon_name(data: bytes, directory: Optional[Path] = None) -> Path:
     """Ruta temporal con la extensión que corresponde al contenido descargado.
 

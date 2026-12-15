@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-15 (ciclo 263).
-Último commit procesado: `8f020b9` (no hay respuestas nuevas; Q-046 y Q-047
+Última revisión: 2026-12-15 (ciclo 264).
+Último commit procesado: `d57ebaa` (no hay respuestas nuevas; Q-046 y Q-047
 siguen pendientes).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
@@ -62,6 +62,13 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 264 (2026-12-15).** Sin preguntas nuevas ni autoaprobaciones.
+  R-a7e4c2f9 y R-b3d9e1c5 son bugs normales del asistente MoonFix: el pack de
+  recursos llenaba el campo del icono con el logo y la reparación copiaba un
+  PNG como `app-icon.ico` sin normalizar. No cambian el motor, el formato
+  `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el
+  método de compilación. Q-046 y Q-047 siguen pendientes.
 
 - **Ciclo 261 (2026-12-14).** Sin preguntas nuevas ni autoaprobaciones.
   R-6b1f8d24 (MoonFix resuelve `~` en la ruta manual de la TUI) y R-9c3a7e15
