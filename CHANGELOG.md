@@ -1,3 +1,33 @@
+## 2026-12-15 — MoonFix restaura los recursos elegidos y reparte bien los packs de iconos (R-c4a7e2b9, R-d1b8f3a6, ciclo 263)
+
+Correcciones **R-c4a7e2b9** y **R-d1b8f3a6** (auditoría interna, sin reporte
+externo). No cambian el motor, el formato `.iflapp`, la API
+`pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de compilación:
+sólo qué recursos aplica el asistente de reparación y en qué campo.
+
+- **Síntoma.** En MoonFix, escribir `~/icono.ico` (o `~/splash.png`) en un campo
+  de recurso se aceptaba sin aviso, pero el proyecto se reparaba sin el icono,
+  sin el logo, sin el icono del updater ni con las cortinas elegidas. Además,
+  cargar un `*.ipm-iconpck` con `app-icon.ico` y `product_logo.png` dejaba el
+  PNG del logo guardado como `app/app-icon.ico`, y el logo nunca llegaba a
+  `app/product_logo.png`.
+- **Causa.** `_apply_project_fixes()` comprobaba cada campo con
+  `os.path.exists()` sobre el texto literal, así que `~` no se expandía y el
+  recurso se descartaba en silencio. El mapa del pack de iconos apuntaba
+  `product_logo.png` al campo `extra_icon` como respaldo y, al iterar el
+  diccionario, el logo sobrescribía siempre el icono real.
+- **Solución.** Un único `asset_path()` expande `~` con `expand_user_path()`
+  antes de comprobar y copiar cada recurso. El pack de iconos reparte
+  `app-icon.ico` → icono, `updater-icon.ico` → icono del updater y
+  `product_logo.png` → logo; si el pack no trae icono, el logo se usa como
+  respaldo del icono. Sin `~` y con un pack completo el resultado es el mismo.
+- **Pruebas.** `tests/test_moonfix_assets.py` (3 casos): los cinco recursos
+  escritos con `~/` llegan a `app/` y `assets/` con su contenido, un pack
+  completo conserva el ICO como icono y el PNG como logo, y un pack sin
+  `app-icon.ico` cae al logo. Los dos primeros fallan con el código anterior.
+- **Cierre.** Publicado en `main`. Suite completa: 2540 pasan, 1 omitida, 89
+  subtests; `pyflakes` y `py_compile` limpios.
+
 ## 2026-12-14 — La página Crear y MoonFix de la GUI también resuelven `~` (R-f0acd1d8, R-ab3659a6, ciclo 262)
 
 Correcciones **R-f0acd1d8** y **R-ab3659a6** (auditoría interna, sin reporte

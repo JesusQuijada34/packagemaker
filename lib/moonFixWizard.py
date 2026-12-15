@@ -9,6 +9,7 @@ import shutil
 import zipfile
 from pathlib import Path
 from lib.safe_zip import safe_extract_zip
+from lib.file_ops import expand_user_path
 from lib.i18n import tr
 from lib.platform_detect import detect_platform_info
 import tempfile
@@ -395,19 +396,30 @@ class MoonFixWizard(QDialog):
 
             applied = 0
             # Mapping: filename in zip -> ui field
-            mapping = {
-                "app-icon.ico": "extra_icon",
-                "updater-icon.ico": "extra_icon_updater",
-                "product_logo.png": "extra_icon" # Fallback
-            }
-            
-            for zip_fn, ui_key in mapping.items():
+            mapping = (
+                ("app-icon.ico", "extra_icon"),
+                ("updater-icon.ico", "extra_icon_updater"),
+                ("product_logo.png", "extra_logo"),
+            )
+
+            logo_path = ""
+            inputs = self.results[proj_idx]["inputs"]
+            for zip_fn, ui_key in mapping:
                 full_p = os.path.join(temp_dir, zip_fn)
-                if os.path.exists(full_p):
-                    target = self.results[proj_idx]["inputs"].get(ui_key)
-                    if target:
-                        target.setText(full_p)
-                        applied += 1
+                if not os.path.exists(full_p):
+                    continue
+                if ui_key == "extra_logo":
+                    logo_path = full_p
+                target = inputs.get(ui_key)
+                if target:
+                    target.setText(full_p)
+                    applied += 1
+
+            # Un pack sin app-icon.ico usa el logo como icono de la aplicación.
+            icon_field = inputs.get("extra_icon")
+            if logo_path and icon_field is not None and not icon_field.text().strip():
+                icon_field.setText(logo_path)
+                applied += 1
             
             if applied > 0:
                 print(f"[MoonFix] Icon Pack aplicado: {applied} iconos vinculados.")
@@ -863,8 +875,12 @@ class MoonFixWizard(QDialog):
 
         # Asset Restoration
         # App Icon & Logo
-        icon_src = inputs.get("extra_icon").text().strip() if inputs.get("extra_icon") else ""
-        logo_src = inputs.get("extra_logo").text().strip() if inputs.get("extra_logo") else ""
+        def asset_path(key: str) -> str:
+            widget = inputs.get(key)
+            return expand_user_path(widget.text()) if widget else ""
+
+        icon_src = asset_path("extra_icon")
+        logo_src = asset_path("extra_logo")
         
         if icon_src and os.path.exists(icon_src):
             shutil.copy(icon_src, os.path.join(path, "app", "app-icon.ico"))
@@ -884,15 +900,15 @@ class MoonFixWizard(QDialog):
             shutil.copy(icon_src, os.path.join(path, "app", "product_logo.png"))
         
         # Updater Icon
-        upd_icon_src = inputs.get("extra_icon_updater").text().strip() if inputs.get("extra_icon_updater") else ""
+        upd_icon_src = asset_path("extra_icon_updater")
         if upd_icon_src and os.path.exists(upd_icon_src):
             shutil.copy(upd_icon_src, os.path.join(path, "app", "updater-icon.ico"))
         
-        splash_src = inputs.get("extra_splash").text().strip() if inputs.get("extra_splash") else ""
+        splash_src = asset_path("extra_splash")
         if splash_src and os.path.exists(splash_src):
             shutil.copy(splash_src, os.path.join(path, "assets", "splash.png"))
 
-        splash_setup_src = inputs.get("extra_splash_setup").text().strip() if inputs.get("extra_splash_setup") else ""
+        splash_setup_src = asset_path("extra_splash_setup")
         if splash_setup_src and os.path.exists(splash_setup_src):
             shutil.copy(splash_setup_src, os.path.join(path, "assets", "splash_Setup.png"))
 

@@ -4833,3 +4833,33 @@ validarla. Sin `~` el comportamiento es idéntico.
 **Cierre.** Suite completa: 2537 pasan, 1 omitida, 89 subtests; `pyflakes` y
 `py_compile` limpios. No se prepara release: Q-046/Q-047 siguen pendientes y los
 issues abiertos no han cerrado.
+
+## Ciclo 263 — MoonFix restaura los recursos elegidos y reparte bien los packs de iconos (R-c4a7e2b9, R-d1b8f3a6)
+
+**Triaje.** Sin reportes nuevos ni pull requests abiertos. Siguen bloqueados
+#86, #87, #88 y el `WIN32: ACCESO DENEGADO` de #133; #131/#134 esperan el
+perfilado en el equipo del reporte; #136 y #133 esperan Q-046/Q-047. La suite
+de partida estaba en verde (2537 pasan, 1 omitida, 89 subtests).
+
+**Reproducción.** El asistente de MoonFix perdía recursos elegidos sin avisar:
+
+- Con `~/elegido.ico` en el campo del icono, `apply_project_fixes()` devolvía
+  éxito y el proyecto quedaba sin `app/app-icon.ico`.
+- Un `*.ipm-iconpck` con `app-icon.ico` y `product_logo.png` dejaba
+  `app/app-icon.ico` con el contenido del PNG y `app/product_logo.png` sin
+  crear.
+
+**Causa.** Los campos se comprobaban con `os.path.exists()` sobre el texto
+literal, sin `expand_user_path()`, y el mapa del pack escribía el logo en el
+campo del icono como respaldo, sobrescribiéndolo al iterar el diccionario.
+
+**Cambio.** `asset_path()` expande `~` para los cinco campos de recurso. El pack
+de iconos usa un mapa ordenado que separa icono, icono del updater y logo, y
+sólo recurre al logo como icono cuando el pack no trae `app-icon.ico`.
+
+**Pruebas.** `tests/test_moonfix_assets.py` (3 casos); los dos primeros fallan
+con el código anterior.
+
+**Cierre.** Suite completa: 2540 pasan, 1 omitida, 89 subtests; `pyflakes` y
+`py_compile` limpios. No se prepara release: Q-046/Q-047 siguen pendientes y los
+issues abiertos no han cerrado.
