@@ -1,3 +1,42 @@
+## 2026-12-15 — Instalar un paquete o una carpeta en Fluthin Apps ya copia de verdad (R-4f8b2d71, ciclo 266)
+
+Corrección **R-4f8b2d71** (auditoría interna, sin reporte externo). No cambia el
+motor, el formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de
+nombres ni el método de compilación: sólo qué hacen las dos pantallas de
+instalación y cómo se borra un paquete instalado.
+
+- **Síntoma.** En «Instalar paquete .iflapp» el diálogo recorría los cinco pasos,
+  escribía «Copiando archivos a Fluthin Apps» y terminaba con «Paquete
+  instalado correctamente», pero **no extraía nada**: Fluthin Apps seguía sin el
+  paquete. La instalación de una carpeta, además, escribía un `details.xml` con
+  raíz `<package>` y `<platform>Windows</platform>` fijo **dentro del proyecto de
+  origen**, y antes de copiar borraba la instalación anterior: si la copia
+  fallaba, el paquete que ya estaba se perdía. Desinstalar o eliminar un paquete
+  usaba `shutil.rmtree` sin reintento, así que un archivo de sólo lectura o
+  bloqueado por el antivirus abortaba con «acceso denegado».
+- **Causa.** `_ejecutarInstalacionPaquete()` era un esqueleto de la interfaz:
+  sólo añadía texto al log. La instalación de carpetas no reutilizaba
+  `install_iflapp()`, que ya extrae el contenedor, aplica las diferencias y
+  conserva `data/`, y hacía el borrado y la copia en dos pasos no atómicos.
+- **Solución.** `lib/coreUpdater/installer.py` gana `install_iflapp_to_apps()` y
+  `install_folder_to_apps()`, que devuelven `(ok, detalle, destino)`;
+  `write_missing_details_xml()` completa los metadatos **en la copia instalada**
+  a partir del nombre canónico de la carpeta. `lib/file_ops.py` gana
+  `replace_tree()`, que copia a un directorio hermano y sólo intercambia el
+  destino cuando la copia terminó: un fallo no destruye la instalación anterior.
+  Desinstalar y eliminar usan `remove_tree()` (reintento con espera y retirada
+  del bit de sólo lectura) e informan del fallo real. Un paquete corrupto ya no
+  deja una carpeta vacía en Fluthin Apps.
+- **Pruebas.** `tests/test_install_package_flow.py` (11 casos): un `.iflapp`
+  real se extrae en la carpeta de apps, un archivo corrupto y uno inexistente se
+  rechazan sin dejar restos, la copia de carpeta completa `details.xml` sin tocar
+  el origen, respeta el `details.xml` existente y conserva la instalación previa
+  cuando la copia falla, el rechazo de la propia carpeta de apps y dos guardias
+  estáticas de que las dos pantallas llaman a los helpers reales. Los casos de instalación real fallan con el
+  código anterior.
+- **Cierre.** Publicado en `main`. Suite completa: 2577 pasan, 1 omitida, 89
+  subtests; `pyflakes` y `py_compile` limpios.
+
 ## 2026-12-15 — El CLI acepta los nombres canónicos de plataforma en cualquier subcomando (R-2b7e5c93, ciclo 265)
 
 Corrección **R-2b7e5c93** (auditoría interna, sin reporte externo). No cambia el

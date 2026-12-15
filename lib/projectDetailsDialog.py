@@ -51,6 +51,7 @@ except (ImportError, SyntaxError):
         @staticmethod
         def launch(*args, **kwargs): pass
 from lib.blindcubeEngine.BuildThread import BuildThread
+from lib.file_ops import remove_tree
 from lib.outputTerminalDialog import OutputTerminalDialog
 from lib.notificationSystem import warning, error, success, NotificationAction
 from lib.safe_zip import safe_extract_zip
@@ -501,7 +502,11 @@ class ProjectDetailsDialog(QDialog):
          def do_uninstall(res):
              if res == "SI":
                  try:
-                     shutil.rmtree(self.pkg["folder"])
+                     if not remove_tree(self.pkg["folder"]):
+                         raise OSError(
+                             f"No se pudo borrar {self.pkg['folder']}: "
+                             "algún archivo sigue bloqueado o es de sólo lectura."
+                         )
                      self.accept()
                      if hasattr(self.manager, "load_manager_lists"): self.manager.load_manager_lists()
                  except Exception as e:
@@ -513,7 +518,11 @@ class ProjectDetailsDialog(QDialog):
          def do_delete(res):
              if res == "SI":
                  try:
-                     shutil.rmtree(self.pkg["folder"])
+                     if not remove_tree(self.pkg["folder"]):
+                         raise OSError(
+                             f"No se pudo borrar {self.pkg['folder']}: "
+                             "algún archivo sigue bloqueado o es de sólo lectura."
+                         )
                      self.accept()
                      if hasattr(self.manager, "load_manager_lists"): self.manager.load_manager_lists()
                  except Exception as e:

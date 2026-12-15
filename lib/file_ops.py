@@ -218,6 +218,46 @@ def copy_tree(
     return dst
 
 
+def replace_tree(
+    source: PathLike,
+    destination: PathLike,
+    *,
+    ignore=None,
+    attempts: int = 8,
+    delay: float = 0.15,
+) -> bool:
+    """Copia *source* sobre *destination* sin dejar el destino a medias.
+
+    La copia se hace en un directorio hermano y sólo se intercambia cuando
+    terminó. Así un fallo de lectura, un fichero bloqueado o un destino de sólo
+    lectura no destruye la instalación anterior. Devuelve ``True`` si el
+    destino contiene ya la copia completa.
+    """
+    src, dst = Path(source), Path(destination)
+    staging = dst.with_name(f".{dst.name}.pm-copy-{secrets.token_hex(4)}")
+    try:
+        copy_tree(
+            src,
+            staging,
+            ignore=ignore,
+            dirs_exist_ok=False,
+            attempts=attempts,
+            delay=delay,
+        )
+    except OSError:
+        remove_tree(staging)
+        return False
+    if path_exists(dst) and not remove_tree(dst, attempts=attempts, delay=delay):
+        remove_tree(staging)
+        return False
+    try:
+        _retry(os.replace, staging, dst, attempts=attempts, delay=delay)
+    except OSError:
+        remove_tree(staging)
+        return False
+    return True
+
+
 def move_path(source: PathLike, destination: PathLike) -> Path:
     """Mueve (renombra o copia+borra) tolerando bloqueos transitorios."""
     src, dst = Path(source), Path(destination)
@@ -400,6 +440,7 @@ __all__ = [
     "path_is_file",
     "remove_tree",
     "replace_file",
+    "replace_tree",
     "write_bytes_atomic",
     "write_json_atomic",
     "write_text_atomic",

@@ -4928,3 +4928,44 @@ real: `create --platform Danenone` produce la carpeta canónica `...-Danenone` y
 **Cierre.** Suite completa: 2567 pasan, 1 omitida, 89 subtests; `pyflakes` y `py_compile` limpios. No
 se prepara release: Q-046/Q-047 siguen pendientes y los issues abiertos no han
 cerrado.
+
+## Ciclo 266 — Instalar un paquete o una carpeta en Fluthin Apps ya copia de verdad (R-4f8b2d71)
+
+**Triaje.** Sin reportes nuevos ni pull requests abiertos. Siguen bloqueados
+#86, #87, #88 y el `WIN32: ACCESO DENEGADO` de #133; #131/#134 esperan el
+perfilado en el equipo del reporte; #136 y #133 esperan Q-046/Q-047. La suite
+de partida estaba en verde.
+
+**Reproducción.** Con un `.iflapp` real creado por el CLI (`create` +
+`compile --compiler zipapp`), la pantalla «Instalar paquete .iflapp» recorría
+sus cinco pasos y anunciaba «Paquete instalado correctamente», pero Fluthin
+Apps seguía sin el paquete: el método sólo añadía líneas al log. La instalación
+de una carpeta escribía un `details.xml` con raíz `<package>` y
+`<platform>Windows</platform>` fijo dentro del proyecto de origen, y borraba la
+instalación anterior antes de copiar, así que un fallo de copia la perdía.
+Desinstalar y eliminar usaban `shutil.rmtree` sin reintento: un binario de sólo
+lectura o bloqueado abortaba con acceso denegado.
+
+**Causa.** `_ejecutarInstalacionPaquete()` era un esqueleto de interfaz y la
+ruta de carpetas no reutilizaba `install_iflapp()`, que ya extrae el contenedor
+y aplica las diferencias conservando `data/`.
+
+**Cambio.** `lib/coreUpdater/installer.py` gana `install_iflapp_to_apps()` y
+`install_folder_to_apps()` (devuelven `(ok, detalle, destino)`) y
+`write_missing_details_xml()`, que completa los metadatos en la copia a partir
+del nombre canónico. `lib/file_ops.py` gana `replace_tree()`, que copia a un
+directorio hermano e intercambia el destino sólo cuando la copia terminó.
+`lib/projectDetailsDialog.py` usa `remove_tree()` para desinstalar y eliminar.
+Las dos pantallas de instalación llaman a los helpers reales y muestran el
+destino verdadero.
+
+**Pruebas.** `tests/test_install_package_flow.py` (11 casos): extracción real de
+un `.iflapp`, rechazo de un paquete corrupto sin dejar carpeta vacía, rechazo de
+archivo y carpeta inexistentes, `details.xml` completado sólo en la copia,
+respeto del `details.xml` existente, conservación de la instalación previa si
+la copia falla y dos guardias estáticas de que las pantallas usan los helpers.
+Los casos de instalación real fallan con el código anterior.
+
+**Cierre.** Suite completa: 2578 pasan, 1 omitida, 89 subtests; `pyflakes` y `py_compile` limpios. No se
+prepara release: Q-046/Q-047 siguen pendientes y los issues abiertos no han
+cerrado.

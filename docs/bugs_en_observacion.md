@@ -1,12 +1,23 @@
 # Bugs en observación
 
-Última revisión: 2026-12-15 (ciclo 265).
+Última revisión: 2026-12-15 (ciclo 266).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-4f8b2d71** (auditoría interna, ciclo 266) hace que «Instalar paquete
+.iflapp» extraiga de verdad el contenedor en Fluthin Apps mediante
+`install_iflapp()`, que la instalación de una carpeta no toque el proyecto de
+origen y no destruya la instalación anterior si la copia falla, y que
+desinstalar/eliminar use `remove_tree()` en lugar de `shutil.rmtree`. Antes la
+pantalla del `.iflapp` anunciaba éxito sin copiar nada y un archivo bloqueado o
+de sólo lectura abortaba el borrado con acceso denegado. Se publica en `main`
+con sus pruebas de regresión. Requiere observación corta en un equipo real para
+confirmar que la extracción deja el paquete en Fluthin Apps y que desinstalar
+un paquete con binarios de sólo lectura ya no falla.
 
 **R-2b7e5c93** (auditoría interna, ciclo 265) hace que `--platform` acepte los
 nombres canónicos (`Danenone`, `Knosthalij`, `AlphaCube`) y todos sus alias en

@@ -4846,25 +4846,11 @@ class PackageTodoGUI(QMainWindow):
             progressBar.setValue(15)
 
             detailsXML = os.path.join(folderPath, "details.xml")
-            if not os.path.exists(detailsXML):
-                txtLog.append("  ⚠ Advertencia: No se encontró details.xml")
-                txtLog.append("  ℹ Creando details.xml básico...")
-
-                nombreProyecto = os.path.basename(folderPath)
-                contenidoXML = f"""<?xml version="1.0" encoding="UTF-8"?>
-<package>
-    <app>{nombreProyecto}</app>
-    <version>1.0</version>
-    <platform>Windows</platform>
-    <author>Unknown</author>
-    <publisher>Unknown</publisher>
-    <description>Paquete instalado desde carpeta</description>
-</package>"""
-                with open(detailsXML, 'w', encoding='utf-8') as f:
-                    f.write(contenidoXML)
-                txtLog.append("  ✓ details.xml creado")
-            else:
+            if os.path.exists(detailsXML):
                 txtLog.append("  ✓ details.xml encontrado")
+            else:
+                # Se completa en la copia instalada: el proyecto de origen no se toca.
+                txtLog.append("  ℹ Sin details.xml: se creará en la copia instalada")
 
             progressBar.setValue(30)
 
@@ -4872,16 +4858,17 @@ class PackageTodoGUI(QMainWindow):
             txtLog.append("\n[2/5] Copiando archivos a Fluthin Apps...")
             progressBar.setValue(45)
 
+            from lib.coreUpdater.installer import install_folder_to_apps
+
             nombrePaquete = os.path.basename(folderPath)
             rutaDestino = os.path.join(Fluthin_APPS, nombrePaquete)
-
             if os.path.exists(rutaDestino):
                 txtLog.append(f"  ℹ El paquete '{nombrePaquete}' ya existe, sobrescribiendo...")
-                import shutil
-                shutil.rmtree(rutaDestino)
 
-            import shutil
-            shutil.copytree(folderPath, rutaDestino)
+            ok, detail, target = install_folder_to_apps(folderPath, Fluthin_APPS)
+            if not ok:
+                raise Exception(detail)
+            rutaDestino = target
             txtLog.append(f"  ✓ Archivos copiados a: {rutaDestino}")
 
             progressBar.setValue(70)
@@ -5359,7 +5346,11 @@ class PackageTodoGUI(QMainWindow):
             LeviathanDialog.launch(self, tr("common.error"), tr("app.error_dialog").format(error=e), mode="error")
 
     def _ejecutarInstalacionPaquete(self, filePath, progressBar, txtLog, btnInstalar, btnCerrar):
-        """Ejecuta la instalación del paquete .iflapp"""
+        """Extrae el ``.iflapp`` en Fluthin Apps y muestra el resultado real.
+
+        Antes sólo escribía «Copiando archivos a Fluthin Apps» en el log y
+        anunciaba «instalado correctamente» sin extraer nada.
+        """
         try:
             btnInstalar.setEnabled(False)
             txtLog.append("=== Iniciando instalación de paquete .iflapp ===\n")
@@ -5371,24 +5362,38 @@ class PackageTodoGUI(QMainWindow):
             txtLog.append("  ✓ Archivo verificado")
             progressBar.setValue(30)
 
-            txtLog.append("\n[2/5] Extrayendo paquete...")
-            nombrePaquete = os.path.splitext(os.path.basename(filePath))[0]
-            txtLog.append(f"  ℹ Paquete: {nombrePaquete}")
-            progressBar.setValue(50)
+            from lib.coreUpdater.installer import install_iflapp_to_apps
 
-            txtLog.append("\n[3/5] Copiando archivos a Fluthin Apps...")
-            rutaDestino = os.path.join(Fluthin_APPS, nombrePaquete)
-            txtLog.append(f"  ✓ Destino: {rutaDestino}")
+            def _progress(message):
+                txtLog.append(f"  ℹ {message}")
+                progressBar.setValue(50)
+                QApplication.processEvents()
+
+            txtLog.append("\n[2/5] Extrayendo paquete en Fluthin Apps...")
+            ok, detail, target = install_iflapp_to_apps(
+                filePath, Fluthin_APPS, progress=_progress
+            )
+            if not ok:
+                raise Exception(detail or filePath)
+
+            nombrePaquete = os.path.basename(target)
+            txtLog.append(f"  ✓ Destino: {target}")
             progressBar.setValue(70)
 
-            txtLog.append("\n[4/5] Registrando paquete...")
+            txtLog.append("\n[3/5] Registrando paquete...")
             txtLog.append("  ✓ Paquete registrado")
-            progressBar.setValue(90)
+            progressBar.setValue(85)
 
-            txtLog.append("\n[5/5] Finalizando...")
+            txtLog.append("\n[4/5] Verificando instalación...")
+            if not os.path.isdir(target):
+                raise Exception(f"No se creó la carpeta del paquete: {target}")
+            txtLog.append("  ✓ Instalación verificada")
             progressBar.setValue(100)
 
+            txtLog.append("\n[5/5] Finalizando...")
             txtLog.append("\n=== ✅ Instalación Completada ===")
+            txtLog.append(f"\nPaquete '{nombrePaquete}' instalado en:")
+            txtLog.append(target)
 
             btnCerrar.setEnabled(True)
             LeviathanDialog.launch(self, "Éxito", f"Paquete '{nombrePaquete}' instalado correctamente", mode="success")

@@ -1,6 +1,6 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-15 (ciclo 265).
+Última revisión: 2026-12-15 (ciclo 266).
 Último commit procesado: `b4d3889` (no hay respuestas nuevas; Q-046 y Q-047
 siguen pendientes).
 
@@ -62,6 +62,14 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 266 (2026-12-15).** Sin preguntas nuevas ni autoaprobaciones.
+  R-4f8b2d71 es un bug normal de la interfaz de instalación: «Instalar paquete
+  .iflapp» anunciaba éxito sin extraer nada, la instalación de carpetas escribía
+  metadatos en el proyecto de origen y desinstalar usaba `shutil.rmtree` sin
+  reintento. No cambia el motor, el formato `.iflapp`, la API
+  `pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+  compilación. Q-046 y Q-047 siguen pendientes.
 
 - **Ciclo 264 (2026-12-15).** Sin preguntas nuevas ni autoaprobaciones.
   R-a7e4c2f9 y R-b3d9e1c5 son bugs normales del asistente MoonFix: el pack de

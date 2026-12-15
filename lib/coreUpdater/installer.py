@@ -20,7 +20,16 @@ except ImportError:
 
 from .core import log, _rXml, _rXml_r, _fR, _fR_exe
 from lib import leviathan_bridge
+from lib.file_ops import (
+    path_exists,
+    path_is_dir,
+    path_is_file,
+    remove_tree,
+    replace_tree,
+    write_text_atomic,
+)
 from lib.i18n import tr
+from lib.projectNameFormatter import ProjectNameFormatter
 
 # Windows y GUI con fallback
 try:
@@ -172,6 +181,89 @@ def install_iflapp(iflapp_path, target_dir=None, silent=False):
             sys.exit(app.exec())
         
         return True, "Ventana mostrada"
+
+
+def install_iflapp_to_apps(iflapp_path, apps_dir, *, progress=None):
+    """Instala un ``.iflapp`` en la carpeta de apps: ``(ok, detalle, destino)``.
+
+    Reutiliza ``install_iflapp`` en modo silencioso, que extrae el contenedor,
+    aplica las diferencias sobre el destino y conserva ``data/``. El destino es
+    ``<apps>/<nombre del paquete>``, es decir, el archivo sin ``.iflapp``.
+    """
+    source = Path(str(iflapp_path or "").strip()).expanduser()
+    if not path_is_file(source):
+        return False, f"Archivo no encontrado: {source}", ""
+    if source.suffix.lower() != ".iflapp":
+        return False, f"No es un paquete .iflapp: {source.name}", ""
+    target = Path(str(apps_dir or "").strip()).expanduser() / source.stem
+    if progress is not None:
+        progress(tr("updater.status_unpacking"))
+    existed = path_exists(target)
+    ok, detail = install_iflapp(str(source), str(target), silent=True)
+    if not ok:
+        # El instalador crea el destino antes de extraer: un paquete corrupto
+        # dejaba una carpeta vacía en Fluthin Apps.
+        if not existed:
+            remove_tree(target)
+        return False, detail, str(target)
+    return True, "", str(target)
+
+
+def write_missing_details_xml(destination):
+    """Crea ``details.xml`` en *destination* si el paquete instalado no lo trae.
+
+    Los metadatos salen del nombre canónico de la carpeta cuando lo es; si no,
+    se usa el nombre tal cual. El proyecto de origen nunca se modifica.
+    """
+    root = Path(destination)
+    path = root / "details.xml"
+    if path_is_file(path):
+        return False
+    parsed = ProjectNameFormatter.parse_project_folder(root.name) or {}
+    app_id = parsed.get("app") or root.name
+    publisher = parsed.get("publisher") or "Unknown"
+    version = parsed.get("version") or "1.0"
+    platform = parsed.get("platform") or "Danenone"
+    content = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        "<app>\n"
+        f"  <publisher>{publisher}</publisher>\n"
+        f"  <app>{app_id}</app>\n"
+        f"  <name>{app_id}</name>\n"
+        f"  <version>v{version}</version>\n"
+        f"  <platform>{platform}</platform>\n"
+        "  <author>Unknown</author>\n"
+        "  <description>Paquete instalado desde carpeta</description>\n"
+        "</app>\n"
+    )
+    write_text_atomic(path, content)
+    return True
+
+
+def install_folder_to_apps(folder_path, apps_dir, *, progress=None):
+    """Copia una carpeta de proyecto a la carpeta de apps: ``(ok, detalle, destino)``.
+
+    La copia se intercambia sólo cuando está completa (``replace_tree``), así un
+    fallo no deja la instalación anterior a medias. El ``details.xml`` que falte
+    se crea en la copia, nunca en el proyecto de origen.
+    """
+    source = Path(str(folder_path or "").strip()).expanduser()
+    if not path_is_dir(source):
+        return False, f"Carpeta no encontrada: {source}", ""
+    target = Path(str(apps_dir or "").strip()).expanduser() / source.name
+    try:
+        # Copiar la carpeta de apps (o un ancestro suyo) dentro de sí misma
+        # haría que la copia temporal se recursara sin fin.
+        if target.resolve().is_relative_to(source.resolve()):
+            return False, f"{source} ya contiene el destino {target}", str(target)
+    except OSError:
+        pass
+    if progress is not None:
+        progress(tr("updater.status_overwriting"))
+    if not replace_tree(source, target):
+        return False, f"No se pudo copiar {source.name} en {target.parent}", str(target)
+    write_missing_details_xml(target)
+    return True, "", str(target)
 
 
 def update_app(silent=False, accept_license=False, cache_in_memory=True):
