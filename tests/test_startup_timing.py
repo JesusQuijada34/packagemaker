@@ -16,8 +16,10 @@ from lib.startup_timing import (  # noqa: E402
     QUANTUM_SECONDS,
     SplashWaiter,
     StartupTimeline,
+    format_startup_profile,
     minimum_splash_seconds,
     performance_points,
+    profile_requested,
     startup_lag_report,
 )
 
@@ -519,3 +521,56 @@ class TestStartupLagReportLanguage:
         i18n.i18n._current_lang = "es"
         spanish = startup_lag_report(timeline, minimum=0.1)["fingerprint"]
         assert english == spanish
+
+
+class TestStartupProfileDump:
+    """``PM_STARTUP_PROFILE`` vuelca el perfil sin depender del reporte.
+
+    Los issues #131/#134 piden ese volcado para separar el coste de Qt del de
+    PackageMaker; antes la aplicación sólo hablaba cuando ya había decidido que
+    el arranque tenía tirones.
+    """
+
+    def _timeline(self, phases):
+        clock = FakeClock()
+        timeline = StartupTimeline(clock=clock)
+        for name, seconds in phases:
+            clock.advance(seconds)
+            timeline.mark(name)
+        return timeline
+
+    def test_profile_is_off_by_default(self):
+        assert profile_requested({}) is False
+        assert profile_requested({"PM_STARTUP_PROFILE": ""}) is False
+        assert profile_requested({"PM_STARTUP_PROFILE": "0"}) is False
+        assert profile_requested({"PM_STARTUP_PROFILE": "false"}) is False
+        assert profile_requested({"PM_STARTUP_PROFILE": "off"}) is False
+
+    def test_profile_is_on_with_one(self):
+        assert profile_requested({"PM_STARTUP_PROFILE": "1"}) is True
+        assert profile_requested({"PM_STARTUP_PROFILE": "yes"}) is True
+        assert profile_requested({"PM_STARTUP_PROFILE": " 1 "}) is True
+
+    def test_profile_lists_phases_slowest_first_with_the_header(self):
+        timeline = self._timeline([("fuente", 1.21), ("ventana", 4.12), ("show", 1.13)])
+
+        text = format_startup_profile(timeline, minimum=5.0, ready=9.14)
+
+        lines = text.splitlines()
+        assert lines[0] == "=== Perfil de arranque (PM_STARTUP_PROFILE) ==="
+        assert "Espera mínima del splash: 5.00 s" in lines
+        assert "Interfaz lista en: 9.14 s" in lines
+        phases = [line for line in lines if line.startswith("- ")]
+        assert len(phases) == 3
+        assert "4.12 s" in phases[0]
+        assert "1.21 s" in phases[1]
+        assert "1.13 s" in phases[2]
+        assert "Total medido: 6.46 s" in lines
+
+    def test_profile_without_ready_omits_that_line(self):
+        timeline = self._timeline([("ventana", 1.0)])
+
+        text = format_startup_profile(timeline, minimum=0.5)
+
+        assert "Espera mínima del splash: 0.50 s" in text
+        assert "Interfaz lista en" not in text

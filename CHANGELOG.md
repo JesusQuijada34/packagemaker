@@ -1,3 +1,31 @@
+## 2026-12-15 — `PM_STARTUP_PROFILE=1` vuelca el perfil del arranque (issues #131/#134, ciclo 271)
+
+Mejora de diagnóstico (auditoría interna, sin reporte externo). No cambia el
+motor, el formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de
+nombres, el método de compilación ni el tiempo de arranque.
+
+- **Síntoma.** Los issues #131 y #134 siguen abiertos esperando el perfil del
+  arranque en el equipo del reporte, y el acuse de #134 pide ejecutar
+  `PM_STARTUP_PROFILE=1`; esa variable no existía. La aplicación sólo hablaba
+  del arranque cuando ya había decidido que había tirones (y con el envío
+  automático activo), así que el dato que desbloquea el análisis no se podía
+  obtener.
+- **Solución.** `lib/startup_timing.py` expone `profile_requested()` (acepta
+  `1`, `yes`, `on`; ignora vacío, `0`, `false`, `no` y `off`) y
+  `format_startup_profile()`, que imprime la espera mínima del splash, el
+  tiempo real hasta la interfaz lista, todas las fases de la más lenta a la más
+  rápida y el total medido, en el mismo orden que el cuerpo del issue.
+  `main()` lo vuelca a **stderr** al cerrar el splash para no contaminar el
+  stdout del CLI ni las salidas JSON.
+- **Pruebas.** `tests/test_startup_timing.py::TestStartupProfileDump` (4 casos):
+  la variable está apagada por defecto y acepta `1`/`yes`; el volcado incluye
+  cabecera, espera mínima, tiempo hasta la interfaz y las fases ordenadas de
+  mayor a menor; sin `ready` se omite esa línea. Verificado además arrancando
+  la GUI en offscreen con `PM_STARTUP_PROFILE=1`: imprime el perfil completo.
+- **Cierre.** Publicado en `main`. Con esto #131/#134 se pueden diagnosticar en
+  la máquina del reporte con
+  `PM_STARTUP_PROFILE=1 python packagemaker.py` (consola) y adjuntar la salida.
+
 ## 2026-12-15 — MoonFix reconstruye `config/settings.json` cuando está corrupto (R-4a8c1e07, ciclo 271)
 
 Corrección **R-4a8c1e07** (auditoría interna, sin reporte externo). No cambia el

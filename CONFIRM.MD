@@ -69,7 +69,9 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   `config/settings.json` corrupto y el build lo rechazaba) son bugs normales de
   la ruta de reparación: no cambian el motor, el formato `.iflapp`, la API
   `pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
-  compilación. Q-046 y Q-047 siguen pendientes.
+  compilación. Además se añadió `PM_STARTUP_PROFILE=1` (mejora de diagnóstico,
+  no cambia el arranque) para poder perfilar los issues #131/#134 en la máquina
+  del reporte. Q-046 y Q-047 siguen pendientes.
 
 - **Ciclo 269 (2026-12-15).** Sin preguntas nuevas ni autoaprobaciones.
   R-8d2f6c41 es un bug normal de la ruta gráfica del actualizador:

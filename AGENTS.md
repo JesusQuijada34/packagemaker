@@ -293,6 +293,12 @@ Repo: `https://github.com/JesusQuijada34/packagemaker.git`, rama de trabajo `mai
   en la primera coincidencia ni compares el `!` como texto literal: se perdían
   archivos que el usuario pedía conservar. El `/` inicial ancla el patrón a la
   raíz del proyecto (`/docs` no excluye `sub/docs`).
+- **Perfil del arranque** (issues #131/#134): `PM_STARTUP_PROFILE=1` vuelca a
+  stderr la espera mínima del splash, el tiempo hasta la interfaz lista y todas
+  las fases medidas, de la más lenta a la más rápida
+  (`lib/startup_timing.format_startup_profile`). Es la vía para diagnosticar
+  tirones en la máquina del reporte; sin la variable la app sólo reporta cuando
+  ya ha decidido que hay tirones.
 - **MoonFix repara proyectos sin `details.xml`** (R-6e2f1a83): `repair
   --project` acepta una carpeta dañada si el nombre es canónico o si conserva
   cualquiera de los archivos obligatorios (`version.res`, `autorun`,

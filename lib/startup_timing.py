@@ -30,6 +30,8 @@ OVERDUE_TOLERANCE_SECONDS = 0.5
 
 #: Variable de entorno para acortar (o anular) la espera en desarrollo y CI.
 ENV_OVERRIDE = "PM_SPLASH_MIN_SECONDS"
+#: Variable de entorno para volcar el perfil del arranque (issues #131/#134).
+ENV_PROFILE = "PM_STARTUP_PROFILE"
 
 
 def _report_text(key: str, fallback: str) -> str:
@@ -244,6 +246,40 @@ class SplashWaiter:
             return False
         close()
         return True
+
+
+def profile_requested(environ: Optional[Dict[str, str]] = None) -> bool:
+    """True si ``PM_STARTUP_PROFILE`` pide el volcado del arranque.
+
+    Los issues #131/#134 están bloqueados esperando el perfil de la máquina del
+    reporte; sin esta variable no había forma de obtenerlo, porque la
+    aplicación sólo reportaba cuando ya había decidido que había tirones.
+    """
+    raw = (environ if environ is not None else os.environ).get(ENV_PROFILE, "")
+    return str(raw).strip().lower() not in ("", "0", "false", "no", "off")
+
+
+def format_startup_profile(
+    timeline: StartupTimeline,
+    *,
+    minimum: Optional[float] = None,
+    ready: Optional[float] = None,
+) -> str:
+    """Texto del perfil del arranque, con el mismo orden que el reporte.
+
+    Las fases salen de la más lenta a la más rápida para que se pueda comparar
+    con el cuerpo del issue sin reordenar nada a mano.
+    """
+    lines = ["=== Perfil de arranque (PM_STARTUP_PROFILE) ==="]
+    if minimum is not None:
+        lines.append(f"Espera mínima del splash: {float(minimum):.2f} s")
+    if ready is not None:
+        lines.append(f"Interfaz lista en: {float(ready):.2f} s")
+    lines.append("Fases más lentas:")
+    for phase in sorted(timeline.phases, key=lambda item: item.seconds, reverse=True):
+        lines.append(f"- {phase.describe()}")
+    lines.append(f"Total medido: {timeline.total():.2f} s")
+    return "\n".join(lines)
 
 
 def _signature(lags: Iterable[Phase], overdue: bool) -> str:

@@ -361,7 +361,13 @@ from lib.report_page import ReportPage
 from lib.settings_cards import ARROW_BACK
 from lib.settings_panel import SettingsPanel
 from lib.splash_window import IntegratedSplash
-from lib.startup_timing import SplashWaiter, StartupTimeline, minimum_splash_seconds
+from lib.startup_timing import (
+    SplashWaiter,
+    StartupTimeline,
+    format_startup_profile,
+    minimum_splash_seconds,
+    profile_requested,
+)
 from lib.window_manager_bridge import install_window_manager_bridges
 from lib.immersive_titlebar import install_immersive_titlebar
 from lib.pushbox import STYLE_PUSHBOX, normalize_style
@@ -6144,6 +6150,17 @@ def main():
             minimum=splash_seconds,
             ready=splash_waiter.ready_seconds,
         )
+        if profile_requested():
+            # A stderr para no contaminar el stdout del CLI ni los JSON.
+            print(
+                format_startup_profile(
+                    timeline,
+                    minimum=splash_seconds,
+                    ready=splash_waiter.ready_seconds,
+                ),
+                file=sys.stderr,
+                flush=True,
+            )
 
     def close_splash():
         if splash_closed["done"]:
