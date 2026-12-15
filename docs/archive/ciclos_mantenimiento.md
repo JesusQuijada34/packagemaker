@@ -4893,3 +4893,38 @@ el código anterior.
 **Cierre.** Suite completa: 2543 pasan, 1 omitida, 89 subtests; `pyflakes` y
 `py_compile` limpios. No se prepara release: Q-046/Q-047 siguen pendientes y los
 issues abiertos no han cerrado.
+
+## Ciclo 265 — El CLI acepta los nombres canónicos de plataforma (R-2b7e5c93)
+
+**Triaje.** Sin reportes nuevos ni pull requests abiertos. Siguen bloqueados
+#86, #87, #88 y el `WIN32: ACCESO DENEGADO` de #133; #131/#134 esperan el
+perfilado en el equipo del reporte; #136 y #133 esperan Q-046/Q-047. La suite
+de partida estaba en verde (2543 pasan, 1 omitida, 89 subtests).
+
+**Reproducción.** El CLI rechazaba las etiquetas que el resto de la aplicación
+usa para la plataforma:
+
+- `create --platform Danenone` (y `Linux`, `Knosthalij`, `AlphaCube`, `multi`)
+  abortaba con `invalid choice: ... (choose from 'win', 'linux', 'all')`.
+- `compile --platform linux` fallaba por el motivo contrario: sólo aceptaba
+  `Linux`/`Windows`.
+
+**Causa.** Cada `add_argument('--platform')` fijaba su propia lista `choices`
+con una grafía distinta y `lib.platform_detect.normalize_platform()`, que
+conoce todos los alias, nunca se aplicaba al parsear.
+
+**Cambio.** `_platform_label()` normaliza la etiqueta al nombre canónico antes
+de validarla, así que todas las grafías valen en `create` y en `compile`, y un
+valor desconocido sigue rechazándose con la lista de nombres válidos.
+`_build_target_platform()` traduce el nombre canónico a `Windows`/`Linux`/
+`None` para el build. La ayuda de `--help` documenta los tres nombres y `auto`
+en los catorce catálogos.
+
+**Pruebas.** `tests/test_cli_platform_aliases.py` (24 casos); los dieciséis
+casos de grafía fallan con el código anterior. Verificado además con el CLI
+real: `create --platform Danenone` produce la carpeta canónica `...-Danenone` y
+`compile --platform Danenone` compila y empaqueta el `.iflapp`.
+
+**Cierre.** Suite completa: 2567 pasan, 1 omitida, 89 subtests; `pyflakes` y `py_compile` limpios. No
+se prepara release: Q-046/Q-047 siguen pendientes y los issues abiertos no han
+cerrado.

@@ -1,3 +1,33 @@
+## 2026-12-15 — El CLI acepta los nombres canónicos de plataforma en cualquier subcomando (R-2b7e5c93, ciclo 265)
+
+Corrección **R-2b7e5c93** (auditoría interna, sin reporte externo). No cambia el
+motor, el formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de
+nombres ni el método de compilación: sólo qué etiquetas acepta `--platform`.
+
+- **Síntoma.** `create --platform Danenone` (y lo mismo con `Linux`,
+  `Knosthalij`, `AlphaCube` o `multi`) abortaba con `invalid choice`: `create`
+  sólo admitía `win`/`linux`/`all` en minúsculas. `compile` fallaba por el
+  motivo contrario, porque sólo aceptaba `Linux`/`Windows`. La misma etiqueta no
+  valía en los dos subcomandos y los nombres canónicos de la ley eran
+  inutilizables desde el CLI.
+- **Causa.** Cada `add_argument('--platform')` fijaba su propia lista `choices`
+  con una grafía distinta. `lib.platform_detect.normalize_platform()`, que
+  conoce todos los alias, nunca se aplicaba al parsear; el valor crudo llegaba
+  al build, que espera `Windows`/`Linux`.
+- **Solución.** `_platform_label()` normaliza la etiqueta a su nombre canónico
+  (`Danenone`/`Knosthalij`/`AlphaCube`) antes de validarla, así que todas las
+  grafías valen en `create` y en `compile`; un valor desconocido sigue
+  rechazándose con la lista de nombres válidos. `_build_target_platform()`
+  traduce el nombre canónico a `Windows`/`Linux`/`None` para el build, y la
+  ayuda de `--help` documenta los tres nombres y `auto`.
+- **Pruebas.** `tests/test_cli_platform_aliases.py` (24 casos): diez grafías en
+  `create`, nueve en `compile`, la normalización con el flag antes del
+  subcomando, `auto`, el rechazo de `beos` en ambos subcomandos y el de `auto`
+  en `create`, que necesita una plataforma concreta. Los casos de grafía fallan
+  con el código anterior.
+- **Cierre.** Publicado en `main`. Suite completa: 2567 pasan, 1 omitida, 89 subtests; `pyflakes` y
+  `py_compile` limpios.
+
 ## 2026-12-15 — MoonFix reparte el logo del pack de recursos y guarda un ICO real (R-a7e4c2f9, R-b3d9e1c5, ciclo 264)
 
 Correcciones **R-a7e4c2f9** y **R-b3d9e1c5** (auditoría interna, sin reporte

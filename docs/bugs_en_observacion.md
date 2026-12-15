@@ -1,12 +1,20 @@
 # Bugs en observación
 
-Última revisión: 2026-12-15 (ciclo 264).
+Última revisión: 2026-12-15 (ciclo 265).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-2b7e5c93** (auditoría interna, ciclo 265) hace que `--platform` acepte los
+nombres canónicos (`Danenone`, `Knosthalij`, `AlphaCube`) y todos sus alias en
+cualquier grafía, tanto en `create` como en `compile`. Antes `create` sólo
+admitía `win`/`linux`/`all` y `compile` sólo `Linux`/`Windows`, así que la misma
+etiqueta no valía en los dos subcomandos. Se publica en `main` con su prueba de
+regresión y no requiere observación: la traducción de alias es determinista y
+un valor desconocido se sigue rechazando.
 
 **R-a7e4c2f9** (auditoría interna, ciclo 264) hace que un `*.ipm-assetpck`
 escriba su `storelogo` en el campo del logo del producto y no en el del icono;

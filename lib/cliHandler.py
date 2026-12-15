@@ -16,8 +16,30 @@ import xml.etree.ElementTree as ET
 
 from lib.file_ops import path_exists, path_is_dir, path_is_file
 from lib.i18n import i18n, tr
+from lib.platform_detect import normalize_platform
 from lib.projectNameFormatter import ProjectNameFormatter
 from lib.project_locator import locate_project
+
+#: Nombres canónicos de plataforma que acepta ``--platform``.
+PLATFORM_CHOICES = ("Danenone", "Knosthalij", "AlphaCube")
+
+
+def _platform_label(value: str) -> str:
+    """Traduce cualquier alias de plataforma a su nombre canónico.
+
+    ``argparse`` sólo aceptaba una grafía por subcomando (``win``/``linux``/
+    ``all`` en ``create`` y ``Linux``/``Windows`` en ``compile``), así que
+    ``create --platform Linux`` y ``compile --platform linux`` abortaban con
+    «invalid choice» aunque ``normalize_platform()`` conoce esos alias. Un
+    valor desconocido se devuelve tal cual para que ``choices`` lo rechace.
+    """
+    text = str(value).strip()
+    if text.lower() in ("auto", "default"):
+        return text.lower()
+    try:
+        return normalize_platform(text)
+    except ValueError:
+        return text
 
 
 def _init_cli_language():
@@ -256,7 +278,11 @@ class CLIHandler:
             return argparse.SUPPRESS if suppress_defaults else value
 
         target.add_argument('--output', metavar='PATH', default=default(None), help=tr("cli.help_output"))
-        target.add_argument('--platform', choices=['Linux', 'Windows'], default=default(None), help=tr("cli.help_platform"))
+        target.add_argument(
+            '--platform', type=_platform_label,
+            choices=[*PLATFORM_CHOICES, 'auto', 'default'],
+            default=default(None), help=tr("cli.help_platform")
+        )
         target.add_argument('--compiler', choices=self._compiler_choices, default=default(None), help=tr("cli.help_compiler"))
         target.add_argument('--engine', choices=self._engine_choices, default=default(None), help=tr("cli.help_engine"))
         target.add_argument('--password', metavar='PASS', default=default(None), help=tr("cli.help_password"))
@@ -311,7 +337,10 @@ class CLIHandler:
         create_parser.add_argument('--version', default='1.0.0', help=tr("cli.help_project_version"))
         # SUPPRESS: con un default propio el subparser pisaba el `--platform` y el
         # `--headless` que ya había leído el parser principal.
-        create_parser.add_argument('--platform', default=argparse.SUPPRESS, choices=['win', 'linux', 'all'], help=tr("cli.help_create_platform"))
+        create_parser.add_argument(
+            '--platform', type=_platform_label, choices=list(PLATFORM_CHOICES),
+            default=argparse.SUPPRESS, help=tr("cli.help_create_platform")
+        )
         create_parser.add_argument('--description', default='Proyecto creado con Influent Package Maker', help=tr("cli.help_description"))
         create_parser.add_argument('--headless', action='store_true', default=argparse.SUPPRESS, help=tr("cli.help_create_headless"))
         create_parser.add_argument('--force', action='store_true', help=tr("cli.help_force"))
@@ -501,6 +530,12 @@ class CLIHandler:
             return None
         return 'Windows' if 'win' in p else 'Linux' if 'lin' in p else None
 
+    def _build_target_platform(self, platform_value):
+        """Plataforma de build (``Windows``/``Linux``/``None``) de un nombre canónico."""
+        if not platform_value:
+            return None
+        return self._normalize_target_platform(platform_value)
+
     def _normalize_project_platform(self, platform_value):
         """Normaliza plataforma de proyecto (win/linux/all -> Knosthalij/Danenone/AlphaCube)"""
         if not platform_value:
@@ -572,7 +607,7 @@ class CLIHandler:
                     # subcomando compile siempre compilaba con el backend por
                     # defecto y en la carpeta por defecto.
                     'output': getattr(args, 'output', None),
-                    'platform': getattr(args, 'platform', None),
+                    'platform': self._build_target_platform(getattr(args, 'platform', None)),
                     'compiler': getattr(args, 'compiler', None),
                     'engine': getattr(args, 'engine', None),
                     'password': getattr(args, 'password', None),
@@ -806,7 +841,7 @@ class CLIHandler:
                     'shell_mode': False,
                     'headless': True,
                     'output': getattr(args, 'output', None),
-                    'platform': getattr(args, 'platform', None),
+                    'platform': self._build_target_platform(getattr(args, 'platform', None)),
                     'compiler': getattr(args, 'compiler', None),
                     'engine': getattr(args, 'engine', None),
                     'password': getattr(args, 'password', None),
@@ -830,7 +865,7 @@ class CLIHandler:
                     'shell_mode': False,
                     'headless': True,
                     'output': getattr(args, 'output', None),
-                    'platform': getattr(args, 'platform', None),
+                    'platform': self._build_target_platform(getattr(args, 'platform', None)),
                     'compiler': getattr(args, 'compiler', None),
                     'engine': getattr(args, 'engine', None),
                     'password': getattr(args, 'password', None),
