@@ -2689,3 +2689,30 @@ for _code, _text in {
     "ar": "[خطأ] حدد المجلد باستخدام --project أو المشروع باستخدام --shortname: يحتاج MoonFix إلى معرفة ما يجب إصلاحه.",
 }.items():
     CLI_CURATED[_code].update({"cli.err_moonfix_identity": _text})
+
+# R-7c3e5a82: ``moonfix --project`` sobre una carpeta no canónica que perdió
+# ``details.xml``. Sin identidad en los metadatos ni en el nombre, el handler
+# pasaba ``None`` a la plantilla y el CLI terminaba con un AttributeError.
+CLI_SOURCE.update({
+    "cli.err_moonfix_unknown_identity": "[ERROR] No se pudo deducir la identidad de {path}: falta details.xml y la carpeta no sigue la ley de nombres. Indica --publisher y --shortname.",
+})
+
+CLI_ENGLISH.update({
+    "cli.err_moonfix_unknown_identity": "[ERROR] Could not infer the identity of {path}: details.xml is missing and the folder does not follow the naming law. Pass --publisher and --shortname.",
+})
+
+for _code, _text in {
+    "fr": "[ERREUR] Impossible de déduire l'identité de {path} : details.xml manque et le dossier ne suit pas la loi de nommage. Indiquez --publisher et --shortname.",
+    "de": "[FEHLER] Die Identität von {path} konnte nicht ermittelt werden: details.xml fehlt und der Ordner folgt nicht der Namensregel. Gib --publisher und --shortname an.",
+    "it": "[ERRORE] Impossibile dedurre l'identità di {path}: manca details.xml e la cartella non segue la legge dei nomi. Indica --publisher e --shortname.",
+    "pt": "[ERRO] Não foi possível deduzir a identidade de {path}: falta o details.xml e a pasta não segue a lei de nomes. Indique --publisher e --shortname.",
+    "nl": "[FOUT] Kan de identiteit van {path} niet afleiden: details.xml ontbreekt en de map volgt de naamgevingsregel niet. Geef --publisher en --shortname op.",
+    "pl": "[BŁĄD] Nie można ustalić tożsamości {path}: brakuje details.xml, a folder nie przestrzega reguły nazewnictwa. Podaj --publisher i --shortname.",
+    "tr": "[HATA] {path} kimliği çıkarılamadı: details.xml yok ve klasör adlandırma kuralına uymuyor. --publisher ve --shortname belirtin.",
+    "ru": "[ОШИБКА] Не удалось определить идентичность {path}: отсутствует details.xml, а папка не следует правилу имён. Укажите --publisher и --shortname.",
+    "ja": "[エラー] {path} の識別情報を特定できませんでした。details.xml がなく、フォルダーが命名規則に従っていません。--publisher と --shortname を指定してください。",
+    "ko": "[오류] {path}의 식별 정보를 확인할 수 없습니다. details.xml이 없고 폴더가 이름 규칙을 따르지 않습니다. --publisher와 --shortname을 지정하세요.",
+    "zh": "[错误] 无法确定 {path} 的身份：缺少 details.xml，且文件夹不符合命名规则。请指定 --publisher 和 --shortname。",
+    "ar": "[خطأ] تعذر استنتاج هوية {path}: details.xml مفقود والمجلد لا يتبع قاعدة التسمية. حدد --publisher و--shortname.",
+}.items():
+    CLI_CURATED[_code].update({"cli.err_moonfix_unknown_identity": _text})

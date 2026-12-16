@@ -153,8 +153,8 @@ def _copy_iflapp_reader(project_path: Path, *, overwrite: bool = False) -> Optio
     return str(target.relative_to(project_path))
 
 
-def save_pretty_xml_from_string(xml_content: str, filepath: Path) -> bool:
-    """Formatea XML compatible (indentacion, sin lineas vacias)."""
+def _pretty_xml(xml_content: str) -> Optional[str]:
+    """Devuelve el XML indentado y sin líneas vacías, o ``None`` si no es válido."""
     try:
         wrapped = xml_content.strip()
         if not wrapped.startswith("<?xml"):
@@ -162,11 +162,23 @@ def save_pretty_xml_from_string(xml_content: str, filepath: Path) -> bool:
         reparsed = minidom.parseString(wrapped.encode("utf-8"))
         pretty = reparsed.toprettyxml(indent="  ", encoding="UTF-8").decode("utf-8")
         lines = [line for line in pretty.splitlines() if line.strip()]
-        filepath.write_text("\n".join(lines) + "\n", encoding="utf-8")
-        return True
+        return "\n".join(lines) + "\n"
     except Exception as exc:
         print(f"[template_engine] Error formateando XML: {exc}")
+        return None
+
+
+def save_pretty_xml_from_string(xml_content: str, filepath: Path) -> bool:
+    """Formatea XML compatible (indentacion, sin lineas vacias)."""
+    pretty = _pretty_xml(xml_content)
+    if pretty is None:
         return False
+    try:
+        filepath.write_text(pretty, encoding="utf-8")
+    except Exception as exc:
+        print(f"[template_engine] Error escribiendo XML: {exc}")
+        return False
+    return True
 
 
 def _make_executable(path: Path) -> None:
@@ -301,10 +313,46 @@ def normalize_platform(platform_text: str) -> str:
         return platform_text.strip() if platform_text else "Knosthalij"
 
 
+def _preserve_details_extras(raw: str, existing_path: Path) -> str:
+    """Añade a *raw* las etiquetas propias que ya tenía ``details.xml``.
+
+    La plantilla sólo conoce los campos canónicos. Al reparar un proyecto sano
+    no se deben perder los metadatos añadidos por el autor (``homepage``,
+    ``email``…), así que se conservan las etiquetas que la plantilla no escribe.
+    """
+    try:
+        if not existing_path.is_file():
+            return raw
+        old_root = ET.parse(existing_path).getroot()
+        new_root = ET.fromstring(raw)
+    except (ET.ParseError, OSError):
+        return raw
+    known = {child.tag for child in new_root}
+    extras = [child for child in old_root if child.tag and child.tag not in known]
+    if not extras:
+        return raw
+    for child in extras:
+        new_root.append(child)
+    return ET.tostring(new_root, encoding="unicode")
+
+
+def _details_xml_raw(project_path: Path, variables: Dict[str, str]) -> str:
+    """XML sin formatear de ``details.xml``, con las etiquetas propias intactas."""
+    raw = render_template("project/details.xml.template", variables, escape="xml")
+    return _preserve_details_extras(raw, Path(project_path) / "details.xml")
+
+
+def render_details_xml(project_path: Path, variables: Dict[str, str]) -> Optional[str]:
+    """XML formateado de ``details.xml``, conservando las etiquetas propias."""
+    return _pretty_xml(_details_xml_raw(project_path, variables))
+
+
 def write_details_xml(project_path: Path, variables: Dict[str, str]) -> bool:
     """Escribe details.xml formateado desde plantilla."""
-    raw = render_template("project/details.xml.template", variables, escape="xml")
-    return save_pretty_xml_from_string(raw, Path(project_path) / "details.xml")
+    return save_pretty_xml_from_string(
+        _details_xml_raw(project_path, variables),
+        Path(project_path) / "details.xml",
+    )
 
 
 def create_project_from_templates(
@@ -526,11 +574,22 @@ def repair_project_from_templates(
             )
             repaired.append(str(marker_path.relative_to(project_path)))
 
-    if not write_details_xml(project_path, variables):
+    details_path = project_path / "details.xml"
+    rendered = render_details_xml(project_path, variables)
+    if rendered is None:
         raise OSError(
             f"No se pudo escribir details.xml en {project_path}"
         )
-    repaired.append("details.xml")
+    try:
+        current = details_path.read_text(encoding="utf-8")
+    except OSError:
+        current = None
+    # Reescribir un details.xml idéntico marcaba el proyecto como reparado y
+    # actualizaba su mtime, que es el que ordena la recencia en locate_project():
+    # reparar un proyecto viejo lo convertía en el «más reciente».
+    if current != rendered:
+        details_path.write_text(rendered, encoding="utf-8")
+        repaired.append("details.xml")
 
     optional_files = [
         ("project/main.py.template", project_path / f"{variables['APP']}.py", None),

@@ -1578,6 +1578,7 @@
     "verify_failed": "[错误] 包未通过验证：{error}",
     "help_verify": "Check the integrity and signature of an .iflapp without unpacking it",
     "help_verify_json": "JSON output for --verify",
-    "err_moonfix_identity": "[错误] 请用 --project 指定文件夹或用 --shortname 指定项目：MoonFix 需要知道要修复什么。"
+    "err_moonfix_identity": "[错误] 请用 --project 指定文件夹或用 --shortname 指定项目：MoonFix 需要知道要修复什么。",
+    "err_moonfix_unknown_identity": "[错误] 无法确定 {path} 的身份：缺少 details.xml，且文件夹不符合命名规则。请指定 --publisher 和 --shortname。"
   }
 }

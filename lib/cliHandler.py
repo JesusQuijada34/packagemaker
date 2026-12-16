@@ -2353,6 +2353,13 @@ def handle_cli_action(action, data, gui_class, compact=False, shell_mode=False, 
                     stream=sys.stderr,
                 )
 
+        if not app_id:
+            # Sin ``details.xml`` y con una carpeta no canónica no hay de dónde
+            # sacar la identidad: antes se pasaba ``None`` a la plantilla y el
+            # CLI moría con un AttributeError en build_variables().
+            print(tr("cli.err_moonfix_unknown_identity").format(path=project_path))
+            sys.exit(1)
+
         if not platform_value:
             if sys.platform.startswith('linux'):
                 platform_value = 'Danenone'

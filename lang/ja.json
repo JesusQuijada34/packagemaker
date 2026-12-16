@@ -1578,6 +1578,7 @@
     "verify_failed": "[エラー] パッケージを検証できません: {error}",
     "help_verify": "Check the integrity and signature of an .iflapp without unpacking it",
     "help_verify_json": "JSON output for --verify",
-    "err_moonfix_identity": "[エラー] フォルダーは --project、プロジェクトは --shortname で指定してください。MoonFix は修復対象を特定する必要があります。"
+    "err_moonfix_identity": "[エラー] フォルダーは --project、プロジェクトは --shortname で指定してください。MoonFix は修復対象を特定する必要があります。",
+    "err_moonfix_unknown_identity": "[エラー] {path} の識別情報を特定できませんでした。details.xml がなく、フォルダーが命名規則に従っていません。--publisher と --shortname を指定してください。"
   }
 }

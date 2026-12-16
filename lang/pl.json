@@ -1578,6 +1578,7 @@
     "verify_failed": "[BŁĄD] Pakiet niezweryfikowany: {error}",
     "help_verify": "Check the integrity and signature of an .iflapp without unpacking it",
     "help_verify_json": "JSON output for --verify",
-    "err_moonfix_identity": "[BŁĄD] Podaj folder przez --project lub projekt przez --shortname: MoonFix musi wiedzieć, co naprawić."
+    "err_moonfix_identity": "[BŁĄD] Podaj folder przez --project lub projekt przez --shortname: MoonFix musi wiedzieć, co naprawić.",
+    "err_moonfix_unknown_identity": "[BŁĄD] Nie można ustalić tożsamości {path}: brakuje details.xml, a folder nie przestrzega reguły nazewnictwa. Podaj --publisher i --shortname."
   }
 }

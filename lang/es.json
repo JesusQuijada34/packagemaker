@@ -1578,6 +1578,7 @@
     "verify_failed": "[ERROR] Paquete no verificado: {error}",
     "help_verify": "Comprobar la integridad y la firma de un .iflapp sin extraerlo",
     "help_verify_json": "Salida JSON para --verify",
-    "err_moonfix_identity": "[ERROR] Indica la carpeta con --project o el proyecto con --shortname: MoonFix necesita saber qué reparar."
+    "err_moonfix_identity": "[ERROR] Indica la carpeta con --project o el proyecto con --shortname: MoonFix necesita saber qué reparar.",
+    "err_moonfix_unknown_identity": "[ERROR] No se pudo deducir la identidad de {path}: falta details.xml y la carpeta no sigue la ley de nombres. Indica --publisher y --shortname."
   }
 }

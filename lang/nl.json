@@ -1578,6 +1578,7 @@
     "verify_failed": "[FOUT] Pakket niet geverifieerd: {error}",
     "help_verify": "Check the integrity and signature of an .iflapp without unpacking it",
     "help_verify_json": "JSON output for --verify",
-    "err_moonfix_identity": "[FOUT] Geef de map op met --project of het project met --shortname: MoonFix moet weten wat het moet repareren."
+    "err_moonfix_identity": "[FOUT] Geef de map op met --project of het project met --shortname: MoonFix moet weten wat het moet repareren.",
+    "err_moonfix_unknown_identity": "[FOUT] Kan de identiteit van {path} niet afleiden: details.xml ontbreekt en de map volgt de naamgevingsregel niet. Geef --publisher en --shortname op."
   }
 }

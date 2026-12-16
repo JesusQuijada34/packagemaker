@@ -1578,6 +1578,7 @@
     "verify_failed": "[HATA] Paket doğrulanmadı: {error}",
     "help_verify": "Check the integrity and signature of an .iflapp without unpacking it",
     "help_verify_json": "JSON output for --verify",
-    "err_moonfix_identity": "[HATA] Klasörü --project ile veya projeyi --shortname ile belirtin: MoonFix neyi onaracağını bilmeli."
+    "err_moonfix_identity": "[HATA] Klasörü --project ile veya projeyi --shortname ile belirtin: MoonFix neyi onaracağını bilmeli.",
+    "err_moonfix_unknown_identity": "[HATA] {path} kimliği çıkarılamadı: details.xml yok ve klasör adlandırma kuralına uymuyor. --publisher ve --shortname belirtin."
   }
 }

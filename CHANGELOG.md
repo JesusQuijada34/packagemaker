@@ -1,3 +1,70 @@
+## 2026-12-16 — `moonfix --project` explica la identidad que no puede deducir (R-7c3e5a82, ciclo 279)
+
+Corrección **R-7c3e5a82** (auditoría interna, sin reporte externo). No cambia el
+motor, el formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de
+nombres ni el método de compilación: sólo el error del CLI cuando MoonFix no
+puede identificar el proyecto.
+
+- **Síntoma.** Reparar con `python packagemaker.py moonfix --project <carpeta>
+  --headless` una carpeta que había perdido `details.xml` y cuyo nombre no sigue
+  la ley canónica terminaba con un traceback
+  (`AttributeError: 'NoneType' object has no attribute 'strip'` en
+  `build_variables()`) en lugar de decir qué dato faltaba.
+- **Causa.** Sin `details.xml`, el handler toma publisher, app y versión del
+  nombre de la carpeta con `parse_project_folder()`. Si el nombre no es canónico
+  devuelve `None` y `app_id`/`name` se quedaban en `None`; la plantilla llamaba
+  a `name.strip()` y el proceso moría. La carpeta canónica y el uso de
+  `--shortname`/`--publisher` sí funcionaban, así que el fallo sólo aparecía en
+  el caso que MoonFix debe rescatar: proyecto dañado y renombrado.
+- **Solución.** Antes de reparar, si no hay `app_id` se imprime
+  `cli.err_moonfix_unknown_identity` —indica que falta `details.xml` y que la
+  carpeta no sigue la ley de nombres, y pide `--publisher`/`--shortname`— y se
+  sale con código 1. La clave se añadió a `tools/translations_cli.py` y a los 14
+  catálogos con `python -m tools.generate_lang_files`.
+- **Pruebas.** `tests/test_moonfix_unknown_identity.py` (3 casos): la carpeta no
+  canónica sin identidad sale con código 1 y un mensaje claro (sin traceback y
+  sin crear `details.xml`); con `--shortname`/`--publisher` sí se repara; y la
+  carpeta canónica sigue reparándose sin banderas. El primer caso falla con el
+  código anterior. Suite completa: `2663 passed, 1 skipped, 90 subtests` (10:20).
+- **Cierre.** Publicado en `main`; no requiere observación (resultado
+  determinista y cubierto por pruebas).
+
+
+## 2026-12-16 — MoonFix deja de reescribir un `details.xml` sano (R-8a4c2f61, ciclo 279)
+
+Corrección **R-8a4c2f61** (auditoría interna, sin reporte externo). No cambia el
+motor, el formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de
+nombres ni el método de compilación: sólo la reparación de proyectos.
+
+- **Síntoma.** `python packagemaker.py moonfix --project <carpeta> --headless`
+  respondía «Archivos reparados/restaurados: 1 — details.xml» sobre un proyecto
+  recién creado y sin ningún daño. Además, si el autor había añadido etiquetas
+  propias al `details.xml` (`homepage`, `email`…), desaparecían al reparar, y el
+  `mtime` del archivo pasaba a ser el de la reparación.
+- **Causa.** `repair_project_from_templates()` regeneraba `details.xml` desde la
+  plantilla y lo añadía siempre a la lista de reparados, sin comparar con el
+  contenido existente. La plantilla sólo escribe los campos canónicos, así que
+  cualquier etiqueta ajena se perdía. Como `locate_project()` ordena por el
+  `mtime` de `details.xml` para elegir el proyecto más reciente, reparar un
+  proyecto antiguo lo convertía en el candidato del siguiente `compile`.
+- **Solución.** `render_details_xml()` compone el XML, conserva las etiquetas que
+  la plantilla no conoce y lo formatea sin escribir. La reparación compara ese
+  resultado con el archivo actual y sólo lo sustituye —y lo informa— cuando el
+  contenido cambia; un proyecto sano queda intacto, conserva su `mtime` y sus
+  metadatos propios, y la identidad equivocada se sigue corrigiendo.
+- **Pruebas.** `tests/test_moonfix_details_preservation.py` (5 casos): un
+  proyecto sano no se reporta como reparado y conserva contenido y `mtime`; las
+  etiquetas propias sobreviven a la reparación; una identidad equivocada se
+  corrige sin perderlas; un `details.xml` ausente se reconstruye y se informa; y
+  reparar el proyecto antiguo no lo convierte en el «más reciente» de
+  `locate_project()`. Cuatro de los cinco fallan con el código anterior (el del
+  `details.xml` ausente ya pasaba); el de recencia falla porque la reparación
+  actualizaba el `mtime`. Suite completa: `2663 passed, 1 skipped, 90 subtests`
+  (10:20).
+- **Cierre.** Publicado en `main`; no requiere observación (resultado
+  determinista y cubierto por pruebas).
+
+
 ## 2026-12-16 — `compile` y `moonfix` localizan el proyecto sin inventar la identidad (R-7d4c1e92, ciclo 278)
 
 Corrección **R-7d4c1e92** (auditoría interna, sin reporte externo). No cambia el
