@@ -100,6 +100,8 @@ class ImmersiveTitleBar:
         self.slide_ms = int(slide_ms)
         self.streak = ClickStreak()
         self._animation = None
+        self._slide_widget = None
+        self._slide_hidden = False
         self._titlebar_hidden = False
         self._pointer_timer = None
         self._expanded = False
@@ -319,33 +321,41 @@ class ImmersiveTitleBar:
         widget.show()
         start, end = (full_height, 0) if hide else (0, full_height)
 
-        # Una animación anterior que siga viva terminaría ocultando la barra
-        # recién revelada (o al contrario): se detiene antes de sustituirla.
-        previous = self._animation
-        self._animation = None
-        if previous is not None:
-            try:
-                previous.stop()
-            except RuntimeError:
-                pass
-
-        animation = QPropertyAnimation(widget, b"maximumHeight", widget)
-        animation.setDuration(self.slide_ms)
+        # Una sola animación para toda la vida del controlador: crear una nueva
+        # con la titlebar como padre en cada revelado o escondido dejaba un
+        # objeto vivo por gesto hasta cerrar la ventana. La anterior, si seguía
+        # viva, terminaría ocultando la barra recién revelada (o al contrario),
+        # así que se detiene antes de reapuntarla.
+        animation = self._animation
+        if animation is None:
+            animation = QPropertyAnimation(widget, b"maximumHeight", widget)
+            animation.setDuration(self.slide_ms)
+            animation.setEasingCurve(QEasingCurve.Type.OutCubic)
+            animation.finished.connect(self._finish_slide)
+            self._animation = animation
+        animation.stop()
+        animation.setTargetObject(widget)
+        self._slide_widget = widget
+        self._slide_hidden = hide
         animation.setStartValue(start)
         animation.setEndValue(end)
-        animation.setEasingCurve(QEasingCurve.Type.OutCubic)
-        animation.finished.connect(lambda: self._finish_slide(widget, hidden=hide))
-        self._animation = animation
         animation.start()
 
-    def _finish_slide(self, widget, *, hidden: bool) -> None:
-        # Una animación obsoleta no debe imponer su estado final.
-        if hidden != self._titlebar_hidden:
+    def _finish_slide(self) -> None:
+        widget = self._slide_widget
+        if widget is None:
             return
-        if hidden:
-            widget.hide()
-        else:
-            widget.setMaximumHeight(16777215)
+        # Una animación obsoleta no debe imponer su estado final.
+        if self._slide_hidden != self._titlebar_hidden:
+            return
+        try:
+            if self._slide_hidden:
+                widget.hide()
+            else:
+                widget.setMaximumHeight(16777215)
+        except RuntimeError:
+            # La ventana se cerró mientras la animación terminaba.
+            pass
 
 
 def _make_titlebar_filter(controller):

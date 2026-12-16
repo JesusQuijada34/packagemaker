@@ -1,3 +1,66 @@
+## 2026-12-16 — La titlebar inmersiva reutiliza su animación de deslizamiento (R-4b9e2d71, ciclo 284)
+
+Corrección **R-4b9e2d71** (auditoría interna, sin reporte externo; misma clase
+de fuga que R-5d7a1c94, R-6f2b9d14 y R-7a3c8e51). No cambia el motor, el
+formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de nombres
+ni el método de compilación: sólo el objeto que anima la entrada y salida de la
+titlebar en modo inmersivo.
+
+- **Síntoma.** Cada vez que el puntero tocaba el borde superior en pantalla
+  completa y luego abandonaba la barra, el controlador dejaba un
+  `QPropertyAnimation` vivo. Medido en offscreen, diez ciclos de revelar y
+  esconder acumulaban veinte animaciones (21 contando la del `enter()`) en una
+  barra que no se destruye hasta cerrar la ventana.
+- **Causa.** `ImmersiveTitleBar._slide()` creaba
+  `QPropertyAnimation(widget, b"maximumHeight", widget)` en cada movimiento y
+  conectaba un `lambda` nuevo a `finished`. El tercer argumento es el **padre**,
+  así que Qt conserva el objeto C++ aunque `self._animation` se sustituya.
+- **Solución.** Una sola animación creada la primera vez y reapuntada con
+  `setTargetObject()`; el estado del movimiento vive en `_slide_widget` y
+  `_slide_hidden`, y un único slot conectado a `finished` aplica el estado
+  final. `stop()` antes de rearmar conserva la cancelación que ya evitaba que
+  una animación obsoleta ocultara la barra recién revelada.
+- **Pruebas.** `tests/test_immersive_titlebar_animation.py` (5 casos): cinco
+  ciclos de revelar/esconder no acumulan animaciones (con el código anterior
+  quedaban diez), se reutiliza la misma instancia, esconder deja la barra
+  oculta, revelar restaura el alto completo y revelar a mitad del escondido
+  mantiene la barra visible. Los dos de reutilización fallan con el código
+  anterior.
+- **Cierre.** Publicado en `main`; no requiere observación (resultado
+  determinista y cubierto por pruebas).
+
+## 2026-12-16 — El landing reutiliza sus animaciones de revelado, tarjeta y salida (R-8a1c5f36, ciclo 284)
+
+Corrección **R-8a1c5f36** (auditoría interna, sin reporte externo; misma clase
+de fuga que R-7a3c8e51 en el mismo widget). No cambia el motor, el formato
+`.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el
+método de compilación: sólo los objetos que animan la entrada del landing, la
+expansión de la tarjeta al iniciar sesión y el fundido de salida.
+
+- **Síntoma.** Cada inicio y cierre de sesión dejaba animaciones vivas en el
+  landing, que no se destruye hasta cerrar la aplicación: el fundido de
+  revelado, la expansión de la tarjeta y el fundido de salida se creaban de
+  nuevo en cada intento.
+- **Causa.** `reveal()`, `_expand_card()` y `_finish()` construían un
+  `QPropertyAnimation` con el landing como padre en cada llamada; en `_finish()`
+  el `lambda` conectado a `finished` capturaba además el perfil y la animación
+  de ese intento.
+- **Solución.** Una animación por papel creada la primera vez y reutilizada
+  (`stop()`, nuevos valores y `start()`). La salida guarda el perfil pendiente
+  en `_exit_profile` y un único slot `_on_exit_finished` emite `finished`, así
+  que ya no hace falta `deleteLater()` y el perfil se emite una vez por ciclo.
+  `reset_to_initial_state()` detiene la expansión en curso para que el ancho
+  restaurado no compita con la animación.
+- **Pruebas.** `tests/test_landing_entry_exit_animations.py` (9 casos): cinco
+  revelados no acumulan animaciones y reutilizan la instancia; tres inicios de
+  sesión reutilizan la animación de la tarjeta y el ancho termina expandido;
+  reiniciar el landing detiene una expansión a media transición; tres salidas
+  no acumulan animaciones y cada una emite su propio perfil; tres ciclos
+  completos de inicio y cierre dejan como máximo tres animaciones (con el
+  código anterior, cinco de estos casos fallan).
+- **Cierre.** Publicado en `main`; no requiere observación (resultado
+  determinista y cubierto por pruebas).
+
 ## 2026-12-16 — La navegación de Configuración reutiliza sus animaciones (R-6f2b9d14, ciclo 283)
 
 Corrección **R-6f2b9d14** (auditoría interna, sin reporte externo; misma clase

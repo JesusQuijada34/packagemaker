@@ -1,12 +1,30 @@
 # Bugs en observación
 
-Última revisión: 2026-12-16 (ciclo 283).
+Última revisión: 2026-12-16 (ciclo 284).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-4b9e2d71** (auditoría interna, ciclo 284) hace que la titlebar inmersiva
+reutilice la animación que la revela y la esconde. Cada vez que el puntero
+tocaba el borde superior en pantalla completa se creaba un
+`QPropertyAnimation` nuevo con la barra como padre; medido en offscreen, diez
+ciclos dejaban veinte objetos vivos (21 con el de `enter()`) en una barra que
+dura toda la ventana. Ahora se crea una vez y se reapunta con
+`setTargetObject()`. No requiere observación: el resultado es determinista y
+dos de los cinco casos de `tests/test_immersive_titlebar_animation.py` fallan
+con el código anterior.
+
+**R-8a1c5f36** (auditoría interna, ciclo 284) hace que el landing de GitHub
+reutilice las animaciones de revelado, de expansión de la tarjeta y de salida.
+Cada inicio y cierre de sesión creaba tres objetos nuevos con el landing como
+padre. Ahora cada papel tiene su animación creada una vez y el perfil de salida
+se guarda en `_exit_profile` para emitirse desde un único slot. No requiere
+observación: el resultado es determinista y cinco de los nueve casos de
+`tests/test_landing_entry_exit_animations.py` fallan con el código anterior.
 
 **R-6f2b9d14** (auditoría interna, ciclo 283) hace que la navegación de
 Configuración reutilice sus dos animaciones de deslizamiento. Cada apertura o

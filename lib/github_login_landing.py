@@ -95,6 +95,10 @@ class GitHubLoginLanding(QWidget):
         self._assistant_flow = ""
         self._row_animation = None
         self._row_on_finished = None
+        self._reveal_animation = None
+        self._card_animation = None
+        self._exit_animation = None
+        self._exit_profile = None
         self._spinner_timer = QTimer(self)
         self._spinner_timer.timeout.connect(self._tick_spinner)
         self._build_ui()
@@ -135,12 +139,18 @@ class GitHubLoginLanding(QWidget):
         self.setWindowOpacity(0.0)
         self.show()
         self.lock_to_parent()
-        animation = QPropertyAnimation(self, b"windowOpacity", self)
-        animation.setDuration(360)
+        # Una sola animación para toda la vida del landing: crear una nueva con
+        # el landing como padre en cada revelado dejaba un objeto vivo por
+        # gesto hasta cerrar la aplicación.
+        animation = self._reveal_animation
+        if animation is None:
+            animation = QPropertyAnimation(self, b"windowOpacity", self)
+            animation.setDuration(360)
+            animation.setEasingCurve(QEasingCurve.Type.OutCubic)
+            self._reveal_animation = animation
+        animation.stop()
         animation.setStartValue(0.0)
         animation.setEndValue(1.0)
-        animation.setEasingCurve(QEasingCurve.Type.OutCubic)
-        self._reveal_animation = animation
         animation.start()
 
     def reset_to_initial_state(self):
@@ -155,6 +165,10 @@ class GitHubLoginLanding(QWidget):
         self.subtitle.setText(tr("github.landing_subtitle"))
         self.avatar.setGraphicsEffect(None)
         self.avatar.setPixmap(_default_avatar_pixmap())
+        # Una expansión a medio camino seguiría moviendo ``minimumWidth`` por
+        # encima del ancho restaurado.
+        if self._card_animation is not None:
+            self._card_animation.stop()
         self.card.setFixedWidth(CARD_WIDTH)
         self.setWindowOpacity(1.0)
         self._reset_assistant()
@@ -392,12 +406,15 @@ class GitHubLoginLanding(QWidget):
     def _expand_card(self):
         """Ensancha la tarjeta suavemente al iniciar sesión."""
         target = CARD_WIDTH + CARD_EXPAND
-        animation = QPropertyAnimation(self.card, b"minimumWidth", self)
-        animation.setDuration(280)
+        animation = self._card_animation
+        if animation is None:
+            animation = QPropertyAnimation(self.card, b"minimumWidth", self)
+            animation.setDuration(280)
+            animation.setEasingCurve(QEasingCurve.Type.OutCubic)
+            self._card_animation = animation
+        animation.stop()
         animation.setStartValue(self.card.width())
         animation.setEndValue(target)
-        animation.setEasingCurve(QEasingCurve.Type.OutCubic)
-        self._card_animation = animation
         # max a target de inmediato y min creciendo: así el ancho se anima.
         self.card.setMaximumWidth(target)
         animation.start()
@@ -420,20 +437,27 @@ class GitHubLoginLanding(QWidget):
         QTimer.singleShot(900, lambda: self._finish(profile))
 
     def _finish(self, profile):
-        animation = QPropertyAnimation(self, b"windowOpacity", self)
-        animation.setDuration(420)
+        animation = self._exit_animation
+        if animation is None:
+            animation = QPropertyAnimation(self, b"windowOpacity", self)
+            animation.setDuration(420)
+            animation.setEasingCurve(QEasingCurve.Type.InOutCubic)
+            animation.finished.connect(self._on_exit_finished)
+            self._exit_animation = animation
+        animation.stop()
+        self._exit_profile = profile
         animation.setStartValue(1.0)
         animation.setEndValue(0.0)
-        animation.setEasingCurve(QEasingCurve.Type.InOutCubic)
-        animation.finished.connect(lambda: self._complete(profile, animation))
-        self._exit_animation = animation
         animation.start()
 
-    def _complete(self, profile, animation):
+    def _on_exit_finished(self):
+        profile = self._exit_profile
+        self._exit_profile = None
+        if profile is None:
+            return
         self.hide()
         self.setWindowOpacity(1.0)
         self.finished.emit(profile)
-        animation.deleteLater()
 
     def _tick_spinner(self):
         self._spinner_index = (self._spinner_index + 1) % 4
