@@ -1577,6 +1577,7 @@
     "verify_ok": "[OK] 署名と整合性を確認しました: {files} ファイル、ペイロード {payload} B（展開後 {raw} B）",
     "verify_failed": "[エラー] パッケージを検証できません: {error}",
     "help_verify": "Check the integrity and signature of an .iflapp without unpacking it",
-    "help_verify_json": "JSON output for --verify"
+    "help_verify_json": "JSON output for --verify",
+    "err_moonfix_identity": "[エラー] フォルダーは --project、プロジェクトは --shortname で指定してください。MoonFix は修復対象を特定する必要があります。"
   }
 }

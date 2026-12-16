@@ -1577,6 +1577,7 @@
     "verify_ok": "[OK] Handtekening en integriteit gecontroleerd: {files} bestanden, payload {payload} B ({raw} B uitgepakt)",
     "verify_failed": "[FOUT] Pakket niet geverifieerd: {error}",
     "help_verify": "Check the integrity and signature of an .iflapp without unpacking it",
-    "help_verify_json": "JSON output for --verify"
+    "help_verify_json": "JSON output for --verify",
+    "err_moonfix_identity": "[FOUT] Geef de map op met --project of het project met --shortname: MoonFix moet weten wat het moet repareren."
   }
 }

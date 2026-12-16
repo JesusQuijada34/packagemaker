@@ -1,12 +1,25 @@
 # Bugs en observación
 
-Última revisión: 2026-12-16 (ciclo 275).
+Última revisión: 2026-12-16 (ciclo 277).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-5b3e8d21** (auditoría interna, ciclo 277) hace que `moonfix --project`
+repare sin repetir la identidad. El subparser exigía `--name` y `--shortname`,
+así que la vía documentada en R-6e2f1a83 —señalar la carpeta y dejar que la
+identidad salga del nombre canónico— moría en argparse con código 2; ahora la
+identidad sale de la carpeta (o de `details.xml`) y, sin ruta ni identidad, el
+aviso lo explica. No requiere observación: el resultado es determinista y la
+prueba del parser falla con el código anterior.
+
+**R-4a7d2c19** (auditoría interna, ciclo 276) hace que un proyecto creado con
+`create` desde el CLI copie también `app/updater-icon.ico`, de modo que MoonFix
+deja de marcar como dañado un proyecto recién creado. Verificado en Linux con el
+CLI real; no requiere observación.
 
 **R-8f2c4d61** (auditoría interna, ciclo 275) hace que el removedor autónomo de
 un `.asksome` y la reinstalación reintenten un bloqueo pasajero del árbol

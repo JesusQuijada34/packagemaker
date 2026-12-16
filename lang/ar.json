@@ -1577,6 +1577,7 @@
     "verify_ok": "[تم] تم التحقق من التوقيع والسلامة: {files} ملفات، الحمولة {payload} بايت ({raw} بايت بعد فك الضغط)",
     "verify_failed": "[خطأ] لم يتم التحقق من الحزمة: {error}",
     "help_verify": "Check the integrity and signature of an .iflapp without unpacking it",
-    "help_verify_json": "JSON output for --verify"
+    "help_verify_json": "JSON output for --verify",
+    "err_moonfix_identity": "[خطأ] حدد المجلد باستخدام --project أو المشروع باستخدام --shortname: يحتاج MoonFix إلى معرفة ما يجب إصلاحه."
   }
 }

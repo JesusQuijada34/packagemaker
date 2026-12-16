@@ -1577,6 +1577,7 @@
     "verify_ok": "[OK] 서명과 무결성을 확인했습니다: 파일 {files}개, 페이로드 {payload} B(압축 해제 {raw} B)",
     "verify_failed": "[오류] 패키지를 검증하지 못했습니다: {error}",
     "help_verify": "Check the integrity and signature of an .iflapp without unpacking it",
-    "help_verify_json": "JSON output for --verify"
+    "help_verify_json": "JSON output for --verify",
+    "err_moonfix_identity": "[오류] 폴더는 --project, 프로젝트는 --shortname으로 지정하세요. MoonFix는 무엇을 복구할지 알아야 합니다."
   }
 }

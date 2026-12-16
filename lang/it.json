@@ -1577,6 +1577,7 @@
     "verify_ok": "[OK] Firma e integrità verificate: {files} file, payload {payload} B ({raw} B decompressi)",
     "verify_failed": "[ERRORE] Pacchetto non verificato: {error}",
     "help_verify": "Check the integrity and signature of an .iflapp without unpacking it",
-    "help_verify_json": "JSON output for --verify"
+    "help_verify_json": "JSON output for --verify",
+    "err_moonfix_identity": "[ERRORE] Indica la cartella con --project o il progetto con --shortname: MoonFix deve sapere cosa riparare."
   }
 }

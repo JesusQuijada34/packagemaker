@@ -388,8 +388,11 @@ class CLIHandler:
         self._add_build_arguments(compile_parser, suppress_defaults=True)
 
         repair_parser = subparsers.add_parser('moonfix', aliases=['repair'], help=tr("cli.help_cmd_moonfix"))
-        repair_parser.add_argument('--name', required=True, help=tr("cli.help_name"))
-        repair_parser.add_argument('--shortname', required=True, help=tr("cli.help_shortname"))
+        # Opcionales: con ``--project`` la identidad sale del nombre canónico de
+        # la carpeta y, si falta, de ``details.xml``; pedirla a mano obligaba a
+        # recordar unos datos que el proyecto dañado quizá ya no tiene.
+        repair_parser.add_argument('--name', help=tr("cli.help_name"))
+        repair_parser.add_argument('--shortname', help=tr("cli.help_shortname"))
         repair_parser.add_argument('--author', default='Unknown', help=tr("cli.help_author"))
         repair_parser.add_argument('--publisher', help=tr("cli.help_publisher"))
         repair_parser.add_argument('--version', default='1.0.0', help=tr("cli.help_project_version"))
@@ -2238,6 +2241,11 @@ def handle_cli_action(action, data, gui_class, compact=False, shell_mode=False, 
         # ``--project`` apunta a la carpeta exacta y permite reparar proyectos
         # fuera de la carpeta base (la TUI lo usa con la ruta manual).
         explicit_project = project_source.get('project')
+        if not explicit_project and not app_id:
+            # Sin ruta ni identidad no hay proyecto que localizar; el aviso lo
+            # dice en vez de buscar ``influent.`` en la carpeta base.
+            print(tr("cli.err_moonfix_identity"))
+            sys.exit(1)
         if explicit_project:
             project_path = Path(explicit_project).expanduser().resolve()
             if not path_exists(project_path):

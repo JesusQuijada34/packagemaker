@@ -1,6 +1,6 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-16 (ciclo 276).
+Última revisión: 2026-12-16 (ciclo 277).
 Último commit procesado: `1006eb1` (no hay respuestas nuevas; Q-046 y Q-047
 siguen pendientes).
 
@@ -62,6 +62,14 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 277 (2026-12-16).** Sin preguntas nuevas ni autoaprobaciones.
+  R-5b3e8d21 es un bug normal de la interfaz del CLI de MoonFix: el subparser
+  exigía `--name` y `--shortname` aunque el handler ya derivaba la identidad del
+  nombre canónico de la carpeta, así que `moonfix --project <carpeta>` moría en
+  argparse. No cambia el motor, el formato `.iflapp`, la API
+  `pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+  compilación. Q-046 y Q-047 siguen pendientes.
 
 - **Ciclo 276 (2026-12-16).** Sin preguntas nuevas ni autoaprobaciones.
   R-4a7d2c19 es un bug normal de la creación de proyectos desde consola: el CLI

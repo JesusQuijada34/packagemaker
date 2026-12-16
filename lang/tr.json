@@ -1577,6 +1577,7 @@
     "verify_ok": "[OK] İmza ve bütünlük doğrulandı: {files} dosya, yük {payload} B ({raw} B açılmış)",
     "verify_failed": "[HATA] Paket doğrulanmadı: {error}",
     "help_verify": "Check the integrity and signature of an .iflapp without unpacking it",
-    "help_verify_json": "JSON output for --verify"
+    "help_verify_json": "JSON output for --verify",
+    "err_moonfix_identity": "[HATA] Klasörü --project ile veya projeyi --shortname ile belirtin: MoonFix neyi onaracağını bilmeli."
   }
 }

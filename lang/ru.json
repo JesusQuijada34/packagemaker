@@ -1577,6 +1577,7 @@
     "verify_ok": "[OK] Подпись и целостность подтверждены: файлов {files}, полезная нагрузка {payload} Б ({raw} Б распаковано)",
     "verify_failed": "[ОШИБКА] Пакет не прошёл проверку: {error}",
     "help_verify": "Check the integrity and signature of an .iflapp without unpacking it",
-    "help_verify_json": "JSON output for --verify"
+    "help_verify_json": "JSON output for --verify",
+    "err_moonfix_identity": "[ОШИБКА] Укажите папку через --project или проект через --shortname: MoonFix должен знать, что исправлять."
   }
 }

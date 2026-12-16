@@ -2662,3 +2662,30 @@ for _code, _texts in {
             "cli.verify_failed": _failed,
         }
     )
+
+# R-5b3e8d21: ``moonfix --project`` sin ``--name``/``--shortname``. El aviso
+# sustituye al error de argparse, que obligaba a recordar unos datos que la
+# carpeta canónica (o ``details.xml``) ya aportan.
+CLI_SOURCE.update({
+    "cli.err_moonfix_identity": "[ERROR] Indica la carpeta con --project o el proyecto con --shortname: MoonFix necesita saber qué reparar.",
+})
+
+CLI_ENGLISH.update({
+    "cli.err_moonfix_identity": "[ERROR] Point to the folder with --project or to the project with --shortname: MoonFix needs to know what to repair.",
+})
+
+for _code, _text in {
+    "fr": "[ERREUR] Indiquez le dossier avec --project ou le projet avec --shortname : MoonFix doit savoir quoi réparer.",
+    "de": "[FEHLER] Gib den Ordner mit --project oder das Projekt mit --shortname an: MoonFix muss wissen, was zu reparieren ist.",
+    "it": "[ERRORE] Indica la cartella con --project o il progetto con --shortname: MoonFix deve sapere cosa riparare.",
+    "pt": "[ERRO] Indique a pasta com --project ou o projeto com --shortname: o MoonFix precisa saber o que reparar.",
+    "nl": "[FOUT] Geef de map op met --project of het project met --shortname: MoonFix moet weten wat het moet repareren.",
+    "pl": "[BŁĄD] Podaj folder przez --project lub projekt przez --shortname: MoonFix musi wiedzieć, co naprawić.",
+    "tr": "[HATA] Klasörü --project ile veya projeyi --shortname ile belirtin: MoonFix neyi onaracağını bilmeli.",
+    "ru": "[ОШИБКА] Укажите папку через --project или проект через --shortname: MoonFix должен знать, что исправлять.",
+    "ja": "[エラー] フォルダーは --project、プロジェクトは --shortname で指定してください。MoonFix は修復対象を特定する必要があります。",
+    "ko": "[오류] 폴더는 --project, 프로젝트는 --shortname으로 지정하세요. MoonFix는 무엇을 복구할지 알아야 합니다.",
+    "zh": "[错误] 请用 --project 指定文件夹或用 --shortname 指定项目：MoonFix 需要知道要修复什么。",
+    "ar": "[خطأ] حدد المجلد باستخدام --project أو المشروع باستخدام --shortname: يحتاج MoonFix إلى معرفة ما يجب إصلاحه.",
+}.items():
+    CLI_CURATED[_code].update({"cli.err_moonfix_identity": _text})

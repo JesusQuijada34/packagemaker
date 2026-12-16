@@ -1577,6 +1577,7 @@
     "verify_ok": "[OK] 签名与完整性已验证：{files} 个文件，负载 {payload} B（解压后 {raw} B）",
     "verify_failed": "[错误] 包未通过验证：{error}",
     "help_verify": "Check the integrity and signature of an .iflapp without unpacking it",
-    "help_verify_json": "JSON output for --verify"
+    "help_verify_json": "JSON output for --verify",
+    "err_moonfix_identity": "[错误] 请用 --project 指定文件夹或用 --shortname 指定项目：MoonFix 需要知道要修复什么。"
   }
 }

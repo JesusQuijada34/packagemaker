@@ -1,3 +1,37 @@
+## 2026-12-16 — `moonfix --project` repara sin repetir la identidad del proyecto (R-5b3e8d21, ciclo 277)
+
+Corrección **R-5b3e8d21** (auditoría interna, sin reporte externo). No cambia el
+motor, el formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de
+nombres ni el método de compilación: sólo la interfaz del subcomando de
+reparación.
+
+- **Síntoma.** `python packagemaker.py moonfix --project <carpeta> --headless`
+  terminaba con código 2 y «the following arguments are required: --name,
+  --shortname» antes de reparar nada. La vía documentada en R-6e2f1a83 —señalar
+  la carpeta y dejar que la identidad salga del nombre canónico— no se podía
+  usar desde el CLI, así que reparar un proyecto que había perdido
+  `details.xml` obligaba a recordar publisher, app y versión.
+- **Causa.** El subparser `moonfix`/`repair` declaraba `--name` y `--shortname`
+  como `required=True`, pero el handler ya los trataba como respaldo:
+  `project_source.get('name') or project_path.name` y, sin `details.xml`,
+  `ProjectNameFormatter.parse_project_folder()` aporta publisher, app, versión y
+  plataforma. Con `--project` la búsqueda ni siquiera usa esos campos.
+- **Solución.** Los dos argumentos pasan a ser opcionales. Si no hay ni
+  `--project` ni identidad, el handler avisa con la clave nueva
+  `cli.err_moonfix_identity` (12 idiomas) en vez de buscar «influent.» en la
+  carpeta base. El flujo clásico con `--shortname` en la carpeta base sigue
+  igual, y la TUI no cambia porque ya pasa la identidad y la ruta.
+- **Pruebas.** `tests/test_moonfix_cli_project_only.py` (5 casos): el parser
+  acepta `--project` sin identidad (falla con el código anterior), los flags
+  siguen funcionando, la reparación real reconstruye `details.xml` y
+  `config/settings.json` desde el nombre canónico con sólo la ruta, el aviso sin
+  ruta ni identidad sale con código 1, y el flujo clásico por carpeta base sigue
+  reparando. Suite completa: 2647 pasan, 1 omitida, 90 subtests; `pyflakes` y
+  `py_compile` limpios.
+- **Cierre.** Publicado en `main`; no requiere observación (resultado
+  determinista y cubierto por pruebas).
+
+
 ## 2026-12-16 — El proyecto creado desde el CLI ya trae el icono del updater (R-4a7d2c19, ciclo 276)
 
 Corrección **R-4a7d2c19** (auditoría interna, sin reporte externo). No cambia el

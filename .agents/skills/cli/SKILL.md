@@ -53,6 +53,17 @@ python packagemaker.py --verify-json dist/<archivo>.iflapp
 firma HMAC-SHA256 sin extraer nada; sale con código 1 si el paquete fue
 manipulado. `--inspect` sólo lee la cabecera.
 
+## Reparar
+
+```bash
+python packagemaker.py moonfix --project <carpeta> --headless
+```
+
+`--project` basta: la identidad (publisher, app, versión y plataforma) sale del
+nombre canónico de la carpeta y, si existe, de `details.xml`; `--name` y
+`--shortname` sólo son el respaldo. Sin ruta ni identidad el comando sale con
+código 1 y explica qué falta. `repair` es el alias del subcomando.
+
 ## Modo sin ventana
 
 ```bash
