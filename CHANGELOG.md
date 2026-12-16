@@ -1,3 +1,34 @@
+## 2026-12-16 — El aviso deja de cerrarse bajo el puntero (R-3c8e1a74, ciclo 282)
+
+Corrección **R-3c8e1a74** (auditoría interna, sin reporte externo; relacionada
+con el issue #136). No cambia el motor, el formato `.iflapp`, la API
+`pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de compilación:
+sólo el temporizador de cierre de la tarjeta de notificación.
+
+- **Síntoma.** Al pasar el ratón por un aviso, su cierre automático no se
+  detenía: el temporizador seguía contando, vencía a mitad del hover y
+  `close_notification()` lo reprogramaba cada 500 ms mientras el puntero
+  siguiera encima. Al apartar el ratón el aviso desaparecía en medio segundo,
+  aunque su duración configurada fuera de cinco, y durante el hover la tarjeta
+  despertaba el bucle de eventos dos veces por segundo en vez de una sola vez.
+- **Causa.** `_arm_auto_close()` documenta que un aviso bajo el puntero no se
+  programa, pero esa comprobación sólo se hacía al armar el temporizador.
+  `NotificationWidget.enterEvent()` marcaba `is_hovered` sin detener el
+  temporizador que ya estaba en marcha; el respaldo de `close_notification()`
+  (rearmar 500 ms) sustituía entonces la duración original por ese grace.
+- **Solución.** `enterEvent()` detiene `_close_timer` al entrar el puntero;
+  `leaveEvent()` ya volvía a armarlo con la duración completa cuando estaba
+  inactivo. El respaldo de `close_notification()` se conserva para el caso de
+  que el plazo venza sin que Qt haya entregado el `enter` (ventana que aparece
+  bajo un cursor quieto).
+- **Pruebas.** `tests/test_notification_card_timers.py::TestHoverPausesAutoClose`
+  (2 casos): el hover detiene el temporizador y, tras dejar vencer el plazo con
+  el puntero encima, al salir se rearma con los 60 ms configurados y no con el
+  grace de 500 ms. Ambos fallan con el código anterior. Suite de notificaciones
+  (126 casos) en verde. Suite completa: `2671 passed, 1 skipped, 90 subtests`.
+- **Cierre.** Publicado en `main`; no requiere observación (resultado
+  determinista y cubierto por pruebas).
+
 ## 2026-12-16 — La bandeja reutiliza una animación por aviso al reacomodar (R-5d7a1c94, ciclo 281)
 
 Corrección **R-5d7a1c94** (auditoría interna, sin reporte externo). No cambia el

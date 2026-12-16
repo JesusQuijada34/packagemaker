@@ -892,6 +892,12 @@ class NotificationWidget(QWidget):
 
     def enterEvent(self, event):
         self.is_hovered = True
+        # Un temporizador ya armado seguía contando bajo el puntero: disparaba
+        # a mitad del hover y se reprogramaba cada 500 ms, así que al salir
+        # quedaba ese grace en vez de la duración configurada. El cierre debe
+        # esperar a que el ratón salga (``_arm_auto_close``).
+        if self._close_timer is not None:
+            self._close_timer.stop()
         self._scale_animation = QPropertyAnimation(self.container, b"geometry")
         self._scale_animation.setDuration(150)
         self._scale_animation.setEasingCurve(QEasingCurve.Type.OutCubic)

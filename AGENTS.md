@@ -201,7 +201,11 @@ Repo: `https://github.com/JesusQuijada34/packagemaker.git`, rama de trabajo `mai
   la cola se toma en `_drain_queue()` **al vencer** el temporizador, no al
   programarlo: capturarla antes impedía que `dismiss_tag()` retirara un
   progreso que terminaba en esos 100 ms y la tarjeta reaparecía terminada y sin
-  cierre (R-4e8b1d27).
+  cierre (R-4e8b1d27). El cierre automático se pausa en `enterEvent()` y
+  `leaveEvent()` lo rearma con la duración completa; sin la pausa el temporizador
+  vencía bajo el puntero y `close_notification()` lo reprogramaba cada 500 ms,
+  así que al salir quedaba ese grace en vez de la duración del aviso
+  (R-3c8e1a74).
 - **Retraducción de widgets no emparentados** (Q-020, ciclo 114):
   `live_i18n.retranslate_tree()` recorre el árbol de la ventana, así que no
   alcanza un widget construido pero todavía sin padre. `SettingsPanel` crea sus

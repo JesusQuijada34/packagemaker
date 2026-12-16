@@ -1,12 +1,22 @@
 # Bugs en observación
 
-Última revisión: 2026-12-16 (ciclo 281).
+Última revisión: 2026-12-16 (ciclo 282).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-3c8e1a74** (auditoría interna, ciclo 282) hace que el cierre automático de
+un aviso se pause mientras el puntero está encima. `enterEvent()` marcaba
+`is_hovered` pero no detenía el temporizador ya armado: el plazo vencía bajo el
+cursor, `close_notification()` lo reprogramaba cada 500 ms y al apartar el ratón
+el aviso desaparecía en medio segundo en vez de cumplir la duración configurada.
+Ahora el hover detiene `_close_timer` y `leaveEvent()` lo rearma completo. No
+requiere observación: el resultado es determinista y los dos casos de
+`tests/test_notification_card_timers.py::TestHoverPausesAutoClose` fallan con el
+código anterior.
 
 **R-5d7a1c94** (auditoría interna, ciclo 281) hace que el reacomodo de la
 bandeja reutilice una sola animación por aviso. Cada cierre, expansión o
