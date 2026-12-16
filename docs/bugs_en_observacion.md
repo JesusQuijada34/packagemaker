@@ -1,12 +1,21 @@
 # Bugs en observación
 
-Última revisión: 2026-12-16 (ciclo 279).
+Última revisión: 2026-12-16 (ciclo 280).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-2c6f8d31** (auditoría interna, ciclo 280) hace que el sidebar se despliegue
+de verdad con `--shell-mode`. El arranque en modo shell fijaba
+`sidebar_target_width = 60` tras plegar la barra, así que el ancho «desplegado»
+era el mismo que el plegado: el botón cambiaba de estado y de icono pero la
+barra seguía en 60 px con los rótulos recortados. Ahora el modo shell conserva el
+ancho guardado del usuario, igual que `--compact`. No requiere observación: el
+resultado es determinista y los dos casos nuevos de
+`tests/test_sidebar_shell_mode_expand.py` fallan con el código anterior.
 
 **R-7d4c1e92** (auditoría interna, ciclo 278) hace que `compile` y `moonfix` localicen el proyecto con la identidad que el usuario escribió, sin inventar `Unknown` como publisher ni exigir `--name`. No requiere observación: el resultado es determinista y las dos pruebas de extremo a extremo fallan con el código anterior.
 

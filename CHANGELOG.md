@@ -1,3 +1,34 @@
+## 2026-12-16 — El sidebar de `--shell-mode` se vuelve a desplegar (R-2c6f8d31, ciclo 280)
+
+Corrección **R-2c6f8d31** (auditoría interna, sin reporte externo). No cambia el
+motor, el formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de
+nombres ni el método de compilación: sólo la expansión del sidebar en un modo de
+arranque.
+
+- **Síntoma.** Al arrancar con `python packagemaker.py --shell-mode`, el botón de
+  plegar el sidebar cambiaba el estado a «desplegado» y el icono, pero la barra
+  seguía en 60 px: los rótulos de las páginas aparecían recortados dentro de una
+  franja de iconos y el ancho sólo se recuperaba arrastrando el tirador.
+  `--compact` desplegaba correctamente.
+- **Causa.** `enterCompactShellMode()` plegaba la barra y después fijaba
+  `sidebar_target_width = 60`. Ese atributo es justo el ancho al que
+  `_apply_sidebar_state(False)` despliega el sidebar, así que el destino de la
+  expansión era el mismo que el del plegado: la animación no movía nada y el
+  estado quedaba incoherente con el ancho.
+- **Solución.** El método sólo pliega; el ancho de expansión sigue siendo el
+  guardado en `data/pm.data` (270 por defecto, entre 180 y 480 al arrastrar el
+  tirador), igual que en `--compact`. El sidebar conserva así el ciclo
+  plegar/desplegar completo en ambos modos.
+- **Pruebas.** `tests/test_sidebar_shell_mode_expand.py` (3 casos): el modo shell
+  conserva un ancho de expansión de usuario, el botón despliega hasta ese ancho
+  (60 → 270) y `--compact` sigue desplegando. Los dos primeros fallan con el
+  código anterior (`assert 60 > 60`); el tercero protege el modo que ya
+  funcionaba. Verificado también con la ventana visible y la animación real
+  (60 → 270 → 60). Suite completa: `2666 passed, 1 skipped, 90 subtests`.
+- **Cierre.** Publicado en `main`; no requiere observación (resultado
+  determinista y cubierto por pruebas).
+
+
 ## 2026-12-16 — `moonfix --project` explica la identidad que no puede deducir (R-7c3e5a82, ciclo 279)
 
 Corrección **R-7c3e5a82** (auditoría interna, sin reporte externo). No cambia el

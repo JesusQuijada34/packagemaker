@@ -5229,3 +5229,41 @@ código anterior.
 #133 sin evidencia del equipo del reporte, Q-046/Q-047 sin responder y varios
 issues abiertos. La corrección no requiere observación en el equipo de
 desarrollo.
+
+## Ciclo 280 — El sidebar de `--shell-mode` se vuelve a desplegar (R-2c6f8d31)
+
+**Triaje.** Sin reportes nuevos ni pull requests abiertos. Siguen bloqueados
+#86, #87, #88 y el `WIN32: ACCESO DENEGADO` de #133; #131/#134 esperan el
+perfilado en el equipo del reporte (`PM_STARTUP_PROFILE=1`). Q-046 y Q-047
+siguen sin respuesta en `CONFIRM.MD`. La suite de partida estaba en verde
+(2663 pasan, 1 omitida, 90 subtests).
+
+**Reproducción.** `python packagemaker.py --shell-mode` arranca con el sidebar
+plegado (60 px). Al pulsar el botón de plegar, `sidebar_collapsed` pasaba a
+`False` y el icono cambiaba a «plegar», pero `sidebar.maximumWidth()` seguía en
+60: los rótulos se pintaban recortados dentro de la franja de iconos. Medido en
+offscreen con `PackageTodoGUI(compact_mode=True, shell_mode=True)`:
+`target=60`, `max=60` antes y después del clic. Con `--compact` el mismo gesto
+devolvía 270.
+
+**Causa.** `enterCompactShellMode()` plegaba la barra y después fijaba
+`self.sidebar_target_width = 60`. Ese atributo es el ancho al que
+`_apply_sidebar_state(False)` despliega el sidebar, así que el destino de la
+expansión era el mismo que el del plegado: `start_width == target_width` y el
+método se limitaba a fijar min/max en 60. El modo `--compact` no tocaba el
+atributo y desplegaba al ancho guardado.
+
+**Cambio.** El método sólo pliega. El ancho de expansión sigue siendo el
+guardado en `data/pm.data` (270 por defecto, 180–480 al arrastrar el tirador),
+igual que en `--compact`.
+
+**Pruebas.** `tests/test_sidebar_shell_mode_expand.py` (3 casos): el modo shell
+conserva un ancho de expansión de usuario, el botón despliega hasta ese ancho y
+`--compact` sigue desplegando. Los dos primeros fallan con el código anterior
+(`assert 60 > 60`). Verificado además con la ventana visible y la animación real
+(60 → 270 → 60).
+
+**Cierre.** Suite completa: 2666 pasan, 1 omitida, 90 subtests; `pyflakes` y
+`py_compile` limpios. No se prepara release: #136 en observación, #131/#134 y
+#133 sin evidencia del equipo del reporte, Q-046/Q-047 sin responder y varios
+issues abiertos. La corrección no requiere observación.

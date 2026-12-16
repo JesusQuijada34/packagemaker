@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-16 (ciclo 279).
-Último commit procesado: `1006eb1` (no hay respuestas nuevas; Q-046 y Q-047
+Última revisión: 2026-12-16 (ciclo 280).
+Último commit procesado: `227758e` (no hay respuestas nuevas; Q-046 y Q-047
 siguen pendientes).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
@@ -62,6 +62,14 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 280 (2026-12-16).** Sin preguntas nuevas ni autoaprobaciones.
+  R-2c6f8d31 es un bug normal de la interfaz de arranque: `--shell-mode` plegaba
+  el sidebar y después fijaba `sidebar_target_width = 60`, que es justo el ancho
+  de expansión, así que el botón de plegar cambiaba de estado y de icono pero la
+  barra seguía en 60 px con los rótulos recortados. No cambia el motor, el
+  formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de nombres
+  ni el método de compilación. Q-046 y Q-047 siguen pendientes.
 
 - **Ciclo 277 (2026-12-16).** Sin preguntas nuevas ni autoaprobaciones.
   R-5b3e8d21 es un bug normal de la interfaz del CLI de MoonFix: el subparser

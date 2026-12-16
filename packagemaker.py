@@ -1862,12 +1862,10 @@ class PackageTodoGUI(QMainWindow):
     def enterCompactShellMode(self):
         """Arranca con el sidebar colapsado (modos ``--compact`` / ``--shell-mode``).
 
-        ``--shell-mode`` deja además la ventana en modo compacto para que el
-        contenido ocupe el ancho completo desde el primer frame.
+        Ambos modos conservan ``sidebar_target_width``: es el ancho al que se
+        despliega el sidebar cuando el usuario pulsa el botón de plegar.
         """
         self._apply_sidebar_state(True)
-        if self.shell_mode:
-            self.sidebar_target_width = 60
 
     def toggle_sidebar(self):
         self._apply_sidebar_state(not self.sidebar_collapsed)
