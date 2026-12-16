@@ -1,12 +1,28 @@
 # Bugs en observación
 
-Última revisión: 2026-12-16 (ciclo 282).
+Última revisión: 2026-12-16 (ciclo 283).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-6f2b9d14** (auditoría interna, ciclo 283) hace que la navegación de
+Configuración reutilice sus dos animaciones de deslizamiento. Cada apertura o
+cierre de un detalle creaba dos `QPropertyAnimation` con el navegador como
+padre; medido en offscreen, cinco idas y vueltas dejaban veinte objetos vivos en
+un widget que dura toda la sesión. Ahora se crean una vez y se reapuntan con
+`setTargetObject()`. No requiere observación: el resultado es determinista y
+tres de los cinco casos de `tests/test_settings_navigator_animation.py` fallan
+con el código anterior.
+
+**R-7a3c8e51** (auditoría interna, ciclo 283) hace que el landing de GitHub
+reutilice la animación que despliega el asistente lateral. Seis gestos dejaban
+seis animaciones vivas con el landing como padre. Ahora la animación se crea una
+vez y el callback de cierre se guarda aparte. No requiere observación: el
+resultado es determinista y dos de los cuatro casos de
+`tests/test_landing_animation_reuse.py` fallan con el código anterior.
 
 **R-3c8e1a74** (auditoría interna, ciclo 282) hace que el cierre automático de
 un aviso se pause mientras el puntero está encima. `enterEvent()` marcaba

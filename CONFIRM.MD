@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-16 (ciclo 282).
-Último commit procesado: `47561a0` (no hay respuestas nuevas; Q-046 y Q-047
+Última revisión: 2026-12-16 (ciclo 283).
+Último commit procesado: `c4aff64` (no hay respuestas nuevas; Q-046 y Q-047
 siguen pendientes).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
@@ -62,6 +62,15 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 283 (2026-12-16).** Sin preguntas nuevas ni autoaprobaciones.
+  R-6f2b9d14 y R-7a3c8e51 son mejoras de rendimiento de la interfaz: la
+  navegación de Configuración y el landing de GitHub creaban una
+  `QPropertyAnimation` nueva por gesto con un widget de larga vida como padre,
+  así que los objetos se acumulaban hasta cerrar la aplicación; ahora se crean
+  una vez y se reutilizan. No cambian el motor, el formato `.iflapp`, la API
+  `pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+  compilación. Q-046 y Q-047 siguen pendientes.
 
 - **Ciclo 281 (2026-12-16).** Sin preguntas nuevas ni autoaprobaciones.
   R-5d7a1c94 es una mejora de rendimiento de la bandeja de notificaciones: el

@@ -93,6 +93,8 @@ class GitHubLoginLanding(QWidget):
         self._spinner_index = 0
         self._status_message = ""
         self._assistant_flow = ""
+        self._row_animation = None
+        self._row_on_finished = None
         self._spinner_timer = QTimer(self)
         self._spinner_timer.timeout.connect(self._tick_spinner)
         self._build_ui()
@@ -296,20 +298,30 @@ class GitHubLoginLanding(QWidget):
         return CARD_WIDTH + 2 * self.layout().contentsMargins().left()
 
     def _animate_row(self, target: int, on_finished=None) -> None:
-        animation = QPropertyAnimation(self.row, b"maximumWidth", self)
-        animation.setDuration(ANIMATION_MS)
-        animation.setStartValue(self.row.width())
-        animation.setEndValue(target)
-        animation.setEasingCurve(QEasingCurve.Type.InOutCubic)
-        if on_finished is not None:
-            animation.finished.connect(on_finished)
+        # Una sola animación para toda la vida del landing: crear una nueva con
+        # el landing como padre en cada despliegue o pliegue del asistente
+        # dejaba un objeto vivo por gesto hasta cerrar la aplicación.
+        if self._row_animation is None:
+            self._row_animation = QPropertyAnimation(
+                self.row, b"maximumWidth", self
+            )
+            self._row_animation.setDuration(ANIMATION_MS)
+            self._row_animation.setEasingCurve(QEasingCurve.Type.InOutCubic)
+            self._row_animation.finished.connect(self._on_row_animation_finished)
+        animation = self._row_animation
         # Se detiene la animación anterior: sin esto, alternar el panel a media
         # transición dejaba dos animaciones compitiendo por ``maximumWidth``.
-        previous = getattr(self, "_row_animation", None)
-        if previous is not None:
-            previous.stop()
-        self._row_animation = animation
+        animation.stop()
+        self._row_on_finished = on_finished
+        animation.setStartValue(self.row.width())
+        animation.setEndValue(target)
         animation.start()
+
+    def _on_row_animation_finished(self) -> None:
+        callback = self._row_on_finished
+        self._row_on_finished = None
+        if callback is not None:
+            callback()
 
     def _sync_assistant_links(self) -> None:
         token_open = self._assistant_flow == "token"

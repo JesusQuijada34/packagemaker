@@ -396,10 +396,16 @@ class SettingsNavigator(QWidget):
         self.setStyleSheet("QWidget#SettingsNavigator{background:transparent;border:none;}")
         self._pages = []
         self._anim: Optional["QPropertyAnimation"] = None
+        self._anim_enter: Optional["QPropertyAnimation"] = None
+        self._slide_done = None
         self._busy = False
 
     # --- Pila ----------------------------------------------------------
     def set_root(self, page) -> None:
+        # Una pila nueva invalida el deslizamiento en curso: sin detenerlo, su
+        # ``finished`` movería páginas que ya no están en la pila y ``_busy``
+        # quedaría armado para siempre.
+        self._stop_slide()
         for old in self._pages:
             old.setParent(None)
             old.deleteLater()
@@ -454,16 +460,26 @@ class SettingsNavigator(QWidget):
             if not forward:
                 self._pages.pop()
             return
+        # Una sola pareja de animaciones para toda la vida del navegador: con
+        # el navegador como padre, crear dos nuevas por transición dejaba dos
+        # objetos vivos cada vez que se abría o cerraba un detalle. Se
+        # reapuntan con ``setTargetObject`` a las páginas de este movimiento.
+        if self._anim is None:
+            self._anim = QPropertyAnimation(self, b"pos", self)
+            self._anim.setDuration(SLIDE_MS)
+            self._anim.setEasingCurve(QEasingCurve.Type.OutCubic)
+            self._anim.finished.connect(self._on_slide_finished)
+            self._anim_enter = QPropertyAnimation(self, b"pos", self)
+            self._anim_enter.setDuration(SLIDE_MS)
+            self._anim_enter.setEasingCurve(QEasingCurve.Type.OutCubic)
+        self._stop_slide()
         self._busy = True
-        self._anim = QPropertyAnimation(leaving, b"pos", self)
-        self._anim.setDuration(SLIDE_MS)
-        self._anim.setEasingCurve(QEasingCurve.Type.OutCubic)
+
+        self._anim.setTargetObject(leaving)
         self._anim.setStartValue(leaving.pos())
         self._anim.setEndValue(QPoint(-self.width() if forward else self.width(), 0))
 
-        self._anim_enter = QPropertyAnimation(entering, b"pos", self)
-        self._anim_enter.setDuration(SLIDE_MS)
-        self._anim_enter.setEasingCurve(QEasingCurve.Type.OutCubic)
+        self._anim_enter.setTargetObject(entering)
         self._anim_enter.setStartValue(entering.pos())
         self._anim_enter.setEndValue(QPoint(0, 0))
 
@@ -481,9 +497,23 @@ class SettingsNavigator(QWidget):
             # profundidad definitiva para que el anfitrión refresque su barra.
             self.depthChanged.emit(self.depth())
 
-        self._anim.finished.connect(_finished)
+        self._slide_done = _finished
         self._anim.start()
         self._anim_enter.start()
+
+    def _stop_slide(self) -> None:
+        """Detiene el deslizamiento en curso, si lo hay, sin emitir su cierre."""
+        self._slide_done = None
+        self._busy = False
+        for animation in (self._anim, self._anim_enter):
+            if animation is not None:
+                animation.stop()
+
+    def _on_slide_finished(self) -> None:
+        callback = self._slide_done
+        self._slide_done = None
+        if callback is not None:
+            callback()
 
     def resizeEvent(self, event):  # noqa: N802 - API de Qt
         super().resizeEvent(event)

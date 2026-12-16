@@ -1,3 +1,67 @@
+## 2026-12-16 — La navegación de Configuración reutiliza sus animaciones (R-6f2b9d14, ciclo 283)
+
+Corrección **R-6f2b9d14** (auditoría interna, sin reporte externo; misma clase
+de fuga que R-5d7a1c94 del issue #136). No cambia el motor, el formato
+`.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el
+método de compilación: sólo los objetos que animan el deslizamiento entre las
+tarjetas y los detalles de Configuración.
+
+- **Síntoma.** Abrir y cerrar un detalle de Configuración dejaba dos
+  `QPropertyAnimation` vivas por transición. Medido en offscreen, cinco idas y
+  vueltas acumulaban veinte animaciones en el navegador, que vive hasta cerrar
+  la aplicación; en el equipo del reporte (Celeron N2805, 1,9 GB de RAM)
+  recorrer la configuración varias veces acumulaba cientos de objetos.
+- **Causa.** `SettingsNavigator._slide()` creaba
+  `QPropertyAnimation(leaving, b"pos", self)` y
+  `QPropertyAnimation(entering, b"pos", self)` en cada movimiento. El tercer
+  argumento es el **padre**, así que Qt conserva el objeto C++ aunque
+  `self._anim` se sustituya: cada transición añadía dos hijos que ya no se
+  usaban.
+- **Solución.** Una sola pareja de animaciones creada la primera vez y
+  reapuntada con `setTargetObject()` a las páginas de cada movimiento; el cierre
+  del deslizamiento pasa por un único slot que ejecuta el callback pendiente.
+  `set_root()` detiene el deslizamiento en curso: antes su `finished` podía
+  mover páginas que ya no estaban en la pila y dejaba `_busy` armado para
+  siempre, bloqueando toda navegación posterior.
+- **Pruebas.** `tests/test_settings_navigator_animation.py` (5 casos): cinco
+  idas y vueltas no acumulan animaciones (con el código anterior quedaban 20
+  objetos), se reutilizan las mismas instancias, el detalle termina en su sitio,
+  la raíz vuelve a su sitio al retroceder y `set_root()` durante un
+  deslizamiento desbloquea la navegación. Los tres primeros y el último fallan
+  con el código anterior. Suite completa: `2680 passed, 1 skipped, 90 subtests`.
+- **Cierre.** Publicado en `main`; no requiere observación (resultado
+  determinista y cubierto por pruebas).
+
+## 2026-12-16 — El landing reutiliza la animación del asistente lateral (R-7a3c8e51, ciclo 283)
+
+Corrección **R-7a3c8e51** (auditoría interna, sin reporte externo; misma clase
+de fuga que R-5d7a1c94 del issue #136). No cambia el motor, el formato
+`.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el
+método de compilación: sólo el objeto que anima el ancho de la fila del landing
+de GitHub.
+
+- **Síntoma.** Cada despliegue o pliegue del asistente lateral creaba un
+  `QPropertyAnimation` nuevo. Medido en offscreen, seis gestos dejaban seis
+  animaciones vivas en el landing, que no se destruye hasta cerrar la
+  aplicación; alternar el panel mientras se espera el login acumulaba objetos
+  sin liberar.
+- **Causa.** `GitHubLoginLanding._animate_row()` construía
+  `QPropertyAnimation(self.row, b"maximumWidth", self)` en cada gesto y
+  sustituía `self._row_animation`. Con el landing como padre, Qt conserva el
+  objeto C++ de la animación anterior aunque la referencia de Python cambie.
+- **Solución.** La animación se crea una sola vez y se reutiliza: `stop()`,
+  nuevos valores de inicio y fin, y `start()`. El callback de cierre (ocultar el
+  panel al plegar) se guarda en `_row_on_finished` y lo ejecuta un único slot
+  conectado a `finished`, así que detener la animación a media transición sigue
+  sin ocultar un panel recién abierto.
+- **Pruebas.** `tests/test_landing_animation_reuse.py` (4 casos): tres idas y
+  vueltas no acumulan animaciones, se reutiliza la misma instancia, plegar
+  oculta el panel al terminar y reabrir antes del final conserva el panel. Los
+  dos primeros fallan con el código anterior. Suite completa: `2680 passed,
+  1 skipped, 90 subtests`.
+- **Cierre.** Publicado en `main`; no requiere observación (resultado
+  determinista y cubierto por pruebas).
+
 ## 2026-12-16 — El aviso deja de cerrarse bajo el puntero (R-3c8e1a74, ciclo 282)
 
 Corrección **R-3c8e1a74** (auditoría interna, sin reporte externo; relacionada
