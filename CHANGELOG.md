@@ -1,3 +1,34 @@
+## 2026-12-16 — La bandeja reutiliza una animación por aviso al reacomodar (R-5d7a1c94, ciclo 281)
+
+Corrección **R-5d7a1c94** (auditoría interna, sin reporte externo). No cambia el
+motor, el formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de
+nombres ni el método de compilación: sólo el objeto que anima el reacomodo de
+los avisos.
+
+- **Síntoma.** Cada vez que un aviso se cerraba, se expandía o aparecía el
+  contador de la bandeja, los avisos restantes se reacomodaban y la aplicación
+  dejaba un `QPropertyAnimation` vivo por tarjeta y reacomodo. Medido en
+  offscreen con dos avisos: diez reacomodos subían los objetos de la primera
+  tarjeta de 3 a 13 y los de la segunda de 2 a 12; ninguno se liberaba hasta
+  cerrar la tarjeta. En el equipo del reporte (Celeron N2805, 1,9 GB de RAM) una
+  sesión con avisos acumulaba cientos de objetos.
+- **Causa.** `NotificationManager._reposition_notifications()` creaba
+  `QPropertyAnimation(notification, b"pos", notification)` en cada pasada y
+  sobrescribía `notification._reposition_anim`. La tarjeta es el **padre** de la
+  animación, así que Qt conserva el objeto C++ aunque la referencia de Python se
+  sustituya: cada reacomodo añadía un hijo que ya no se usaba.
+- **Solución.** La animación se crea una sola vez por tarjeta, se guarda en
+  `_reposition_anim` y se reutiliza: `stop()`, nuevos valores de inicio y fin, y
+  `start()`. Es el mismo patrón que ya usan `hover_animation`, `SidebarItem` y
+  el distintivo del aviso para no destruir objetos de Qt en cada gesto.
+- **Pruebas.** `tests/test_notification_reposition_animation.py` (3 casos): doce
+  reacomodos seguidos no aumentan el número de animaciones de cada tarjeta, la
+  instancia se reutiliza y el destino final sigue siendo la posición apilada.
+  Los tres fallan con el código anterior. Suite de notificaciones completa (95
+  casos) en verde. Suite completa: `2669 passed, 1 skipped, 90 subtests`.
+- **Cierre.** Publicado en `main`; no requiere observación (resultado
+  determinista y cubierto por pruebas).
+
 ## 2026-12-16 — El sidebar de `--shell-mode` se vuelve a desplegar (R-2c6f8d31, ciclo 280)
 
 Corrección **R-2c6f8d31** (auditoría interna, sin reporte externo). No cambia el

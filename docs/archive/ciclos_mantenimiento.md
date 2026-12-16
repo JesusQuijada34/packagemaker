@@ -5267,3 +5267,33 @@ conserva un ancho de expansión de usuario, el botón despliega hasta ese ancho 
 `py_compile` limpios. No se prepara release: #136 en observación, #131/#134 y
 #133 sin evidencia del equipo del reporte, Q-046/Q-047 sin responder y varios
 issues abiertos. La corrección no requiere observación.
+
+## Ciclo 281 — La bandeja reutiliza una animación por aviso al reacomodar (R-5d7a1c94)
+
+**Síntoma.** Con dos avisos persistentes, cada llamada a
+`NotificationManager._reposition_notifications()` dejaba un `QPropertyAnimation`
+más por tarjeta. El reacomodo ocurre al cerrar un aviso, al expandir o contraer
+el mensaje y al aparecer o desaparecer el contador, así que una sesión normal
+acumulaba objetos.
+
+**Reproducción.** En offscreen, dos avisos y diez reacomodos: los
+`findChildren(QPropertyAnimation)` de la primera tarjeta pasaban de 3 a 13 y los
+de la segunda de 2 a 12.
+
+**Causa.** `_reposition_notifications()` creaba
+`QPropertyAnimation(notification, b"pos", notification)` en cada pasada y
+sobrescribía `notification._reposition_anim`. La tarjeta es el padre, así que Qt
+mantiene el objeto C++ aunque la referencia de Python se sustituya.
+
+**Cambio.** La animación se crea una sola vez por tarjeta y se reutiliza
+(`stop()`, nuevos valores, `start()`), como ya hacen `hover_animation`,
+`SidebarItem` y el distintivo del aviso.
+
+**Pruebas.** `tests/test_notification_reposition_animation.py` (3 casos): doce
+reacomodos no aumentan el número de animaciones, la instancia se reutiliza y el
+destino final es la posición apilada. Los tres fallan con el código anterior.
+
+**Cierre.** Suite completa: 2669 pasan, 1 omitida, 90 subtests; `pyflakes` y
+`py_compile` limpios. No se prepara release: #136 en observación, #131/#134 y
+#133 sin evidencia del equipo del reporte, Q-046/Q-047 sin responder y varios
+issues abiertos. La corrección no requiere observación.

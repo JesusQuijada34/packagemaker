@@ -510,18 +510,24 @@ class NotificationManager(QObject):
                 entrance_group.stop()
                 if not getattr(notification, "_closing", False):
                     notification.setWindowOpacity(1.0)
-            previous = getattr(notification, "_reposition_anim", None)
-            if previous is not None:
-                previous.stop()
+            # Una sola animación por tarjeta: el reacomodo ocurre cada vez que
+            # se cierra un aviso, se expande o aparece el contador, y crear una
+            # ``QPropertyAnimation`` nueva en cada pasada dejaba un objeto vivo
+            # por tarjeta (su padre es la tarjeta) hasta cerrarla. En el equipo
+            # del reporte (Celeron N2805, 1,9 GB de RAM) una sesión con avisos
+            # acumulaba cientos de objetos.
+            anim = getattr(notification, "_reposition_anim", None)
+            if anim is None:
+                anim = QPropertyAnimation(notification, b"pos", notification)
+                anim.setDuration(250)
+                anim.setEasingCurve(QEasingCurve.Type.OutCubic)
+                notification._reposition_anim = anim
+            else:
+                anim.stop()
 
-            # Animar a nueva posicion
-            anim = QPropertyAnimation(notification, b"pos", notification)
-            anim.setDuration(250)
-            anim.setEasingCurve(QEasingCurve.Type.OutCubic)
             anim.setStartValue(notification.pos())
             anim.setEndValue(new_pos)
             anim.start()
-            notification._reposition_anim = anim
             preceding.append(notification)
 
 

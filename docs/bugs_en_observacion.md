@@ -1,12 +1,20 @@
 # Bugs en observación
 
-Última revisión: 2026-12-16 (ciclo 280).
+Última revisión: 2026-12-16 (ciclo 281).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-5d7a1c94** (auditoría interna, ciclo 281) hace que el reacomodo de la
+bandeja reutilice una sola animación por aviso. Cada cierre, expansión o
+aparición del contador creaba un `QPropertyAnimation` nuevo con la tarjeta como
+padre y el objeto quedaba vivo hasta cerrarla; medido en offscreen, diez
+reacomodos añadían diez objetos por tarjeta. Ahora se crea una vez y se reajusta.
+No requiere observación: el resultado es determinista y los tres casos de
+`tests/test_notification_reposition_animation.py` fallan con el código anterior.
 
 **R-2c6f8d31** (auditoría interna, ciclo 280) hace que el sidebar se despliegue
 de verdad con `--shell-mode`. El arranque en modo shell fijaba
