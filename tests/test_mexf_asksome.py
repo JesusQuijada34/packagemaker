@@ -709,6 +709,69 @@ def test_generated_removeme_reports_blocked_tree_without_traceback(tmp_path):
     assert "error al desinstalar" in result.stderr
 
 
+def test_generated_removeme_retries_transient_lock(tmp_path):
+    """Un bloqueo pasajero del árbol no cancela la desinstalación (R-8f2c4d61)."""
+    import errno
+    import importlib.util
+    import shutil
+    import types
+
+    from lib.blindcubeEngine.asksome_installer import install_asksome
+
+    artifact, install_root, shortcuts = _install_fixture(tmp_path)
+    record = install_asksome(artifact, install_root, shortcut_dirs=[shortcuts])
+    script = Path(record.install_dir) / "removeme.py"
+
+    spec = importlib.util.spec_from_file_location("removeme_retry", script)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+
+    real_rmtree = shutil.rmtree
+    calls = []
+
+    def flaky(path, **kwargs):
+        calls.append(Path(path))
+        if len(calls) == 1:
+            raise PermissionError(errno.EACCES, "en uso", str(path))
+        return real_rmtree(path, **kwargs)
+
+    module.shutil = types.SimpleNamespace(rmtree=flaky)
+    removed = module._remove(
+        Path(record.install_dir), True, module._ConsoleReporter(quiet=True)
+    )
+    assert len(calls) >= 2
+    assert str(Path(record.install_dir)) in removed
+    assert not Path(record.install_dir).exists()
+
+
+def test_install_asksome_retries_locked_target(tmp_path):
+    """Reinstalar sobre un árbol bloqueado un instante no falla (R-8f2c4d61)."""
+    import errno
+    import shutil
+    from unittest import mock
+
+    from lib.blindcubeEngine.asksome_installer import install_asksome
+
+    artifact, install_root, shortcuts = _install_fixture(tmp_path)
+    first = install_asksome(artifact, install_root, shortcut_dirs=[shortcuts])
+
+    real_rmtree = shutil.rmtree
+    calls = []
+
+    def flaky(path, *args, **kwargs):
+        calls.append(Path(path))
+        if len(calls) == 1:
+            raise PermissionError(errno.EACCES, "en uso", str(path))
+        return real_rmtree(path, *args, **kwargs)
+
+    with mock.patch("lib.file_ops.shutil.rmtree", side_effect=flaky):
+        record = install_asksome(artifact, install_root, shortcut_dirs=[shortcuts])
+
+    assert len(calls) >= 2
+    assert Path(record.install_dir) == Path(first.install_dir)
+    assert (Path(record.install_dir) / "launcher.py").is_file()
+
+
 def test_install_rejects_tampered_artifact(tmp_path):
     from lib.blindcubeEngine.asksome_format import AsksomeError
     from lib.blindcubeEngine.asksome_installer import install_asksome

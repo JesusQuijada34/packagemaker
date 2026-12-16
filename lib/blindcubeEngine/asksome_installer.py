@@ -30,7 +30,13 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from lib.blindcubeEngine.asksome_format import extract_asksome, verify_asksome
-from lib.file_ops import list_directory, path_is_dir, path_is_file, remove_tree
+from lib.file_ops import (
+    list_directory,
+    path_exists,
+    path_is_dir,
+    path_is_file,
+    remove_tree,
+)
 
 RECORD_NAME = "install.json"
 REMOVEME_NAME = "removeme.py"
@@ -255,8 +261,13 @@ def install_asksome(
         ) from exc
     target = root / app_id
     try:
-        if target.exists():
-            shutil.rmtree(target)
+        # Reinstalar sobre una instalación en uso no debe rendirse al primer
+        # bloqueo: en Windows el antivirus o el explorador mantienen ficheros
+        # abiertos y ``shutil.rmtree`` falla con WinError 32/5.
+        if path_exists(target) and not remove_tree(target):
+            raise AsksomeInstallError(
+                f"No se pudo liberar el destino de instalación {target}"
+            )
         target.mkdir(parents=True)
     except OSError as exc:
         raise AsksomeInstallError(
@@ -451,10 +462,13 @@ Uso:
     removeme --keep-shortcuts  # conserva los accesos directos
 """
 import argparse
+import errno
 import json
 import os
 import shutil
+import stat
 import sys
+import time
 from pathlib import Path
 
 APP_ID = {app_id!r}
@@ -574,6 +588,42 @@ def _make_reporter(args):
     return _ConsoleReporter(quiet=False)
 
 
+def _remove_tree(target):
+    """Borra el árbol reintentando si el sistema mantiene un fichero abierto.
+
+    El removedor es autónomo y no puede importar ``lib.file_ops``; replica su
+    reintento para que un antivirus o el explorador de Windows no dejen la
+    desinstalación a medias (WinError 32/5). También retira el bit de sólo
+    lectura, que en Windows impide borrar los binarios copiados.
+    """
+
+    def _clear_readonly(func, path, _exc_info):
+        try:
+            os.chmod(path, os.stat(path).st_mode | stat.S_IWRITE)
+        except OSError:
+            pass
+        func(path)
+
+    wait = 0.15
+    for attempt in range(8):
+        try:
+            if sys.version_info >= (3, 12):
+                shutil.rmtree(target, onexc=_clear_readonly)
+            else:
+                shutil.rmtree(target, onerror=_clear_readonly)
+            return
+        except OSError as exc:
+            busy = (
+                getattr(exc, "winerror", None) in (5, 32, 33)
+                or getattr(exc, "errno", None)
+                in (errno.EBUSY, errno.ETXTBSY, errno.EACCES, errno.EPERM)
+            )
+            if not busy or attempt == 7:
+                raise
+            time.sleep(wait)
+            wait = min(wait * 1.6, 1.0)
+
+
 def _remove(target, keep_shortcuts, reporter):
     items = [] if keep_shortcuts else _shortcuts(target)
     total = len(items) + 1
@@ -600,7 +650,7 @@ def _remove(target, keep_shortcuts, reporter):
         reporter.step(total, total, "error: " + str(target) + " (" + str(exc) + ")")
         presente = False
     if presente:
-        shutil.rmtree(target)
+        _remove_tree(target)
         removed.append(str(target))
         reporter.step(total, total, "eliminado: " + str(target))
     reporter.finish(removed)

@@ -1,12 +1,24 @@
 # Bugs en observación
 
-Última revisión: 2026-12-15 (ciclo 274).
+Última revisión: 2026-12-16 (ciclo 275).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-8f2c4d61** (auditoría interna, ciclo 275) hace que el removedor autónomo de
+un `.asksome` y la reinstalación reintenten un bloqueo pasajero del árbol
+instalado. El removedor generado llamaba `shutil.rmtree()` una sola vez y salía
+con código 1 al primer `WinError 32/5`, dejando la carpeta a medias y los accesos
+directos ya borrados; `install_asksome()` también borraba el destino con
+`shutil.rmtree()` directo en vez de `remove_tree()`. Ahora el removedor lleva su
+propio reintento autocontenido (ocho intentos con espera creciente y retirada del
+bit de sólo lectura) y la reinstalación usa `remove_tree()`. Verificado en Linux
+inyectando un `PermissionError` transitorio; falta confirmarlo en Windows con la
+aplicación abierta durante la desinstalación y con una reinstalación sobre una
+carpeta en uso. No bloquea el release.
 
 **R-8e3c1f52** (issue #136, ciclo 274) completa R-3d8a1f62: el icono y el título
 de la tarjeta se apoyan ahora en el borde inferior de la línea de cabecera, así

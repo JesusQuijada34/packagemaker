@@ -1,3 +1,37 @@
+## 2026-12-16 — El removedor `.asksome` y la reinstalación reintentan bloqueos (R-8f2c4d61, ciclo 275)
+
+Corrección **R-8f2c4d61** (auditoría interna, sin reporte externo). No cambia el
+motor, el formato `.asksome`, la API de instalación, la ley de nombres ni el
+método de compilación: sólo el reintento al borrar el árbol instalado.
+
+- **Síntoma.** Con un fichero bloqueado un instante —antivirus, explorador de
+  Windows o la propia aplicación recién cerrada—, el removedor autónomo
+  (`removeme.py`/`removeme.exe`) se rendía al primer intento: salía con código 1
+  y dejaba la instalación a medias, con los accesos directos ya borrados.
+  Reinstalar el mismo `.asksome` sobre esa carpeta fallaba con «No se pudo
+  preparar el destino de instalación … [Errno 13]». El mismo bloqueo de un
+  instante ya se reintentaba en la desinstalación del CLI (`remove_tree`), pero
+  no en estas dos rutas.
+- **Causa.** `install_asksome()` borraba el destino con `shutil.rmtree()` directo
+  en vez de `lib.file_ops.remove_tree()`, y la plantilla del removedor autónomo
+  llamaba `shutil.rmtree()` una sola vez. La plantilla no puede importar `lib`,
+  así que no heredaba el reintento ni la retirada del bit de sólo lectura.
+- **Solución.** La reinstalación usa `remove_tree()` y, si el árbol no se puede
+  liberar, informa con `AsksomeInstallError`. La plantilla incorpora su propio
+  `_remove_tree()` autocontenido (sólo stdlib): reintenta ocho veces con espera
+  creciente ante `WinError 5/32/33` y `EBUSY`/`ETXTBSY`/`EACCES`/`EPERM`, y
+  retira el bit de sólo lectura antes de reintentar cada entrada.
+- **Pruebas.** `tests/test_mexf_asksome.py`: dos casos nuevos con inyección de
+  un `PermissionError` transitorio en `shutil.rmtree` (reinstalación y removedor
+  generado). Ambos fallan con el código anterior (el removedor sale con 1 y deja
+  la carpeta; la reinstalación lanza `AsksomeInstallError`) y pasan con el
+  arreglo.
+- **Documentación.** `docs/bugs_en_observacion.md` anota la confirmación
+  pendiente en un equipo Windows con la aplicación abierta durante la
+  desinstalación.
+- **Cierre.** Publicado en `main`; no requiere observación en Linux.
+
+
 ## 2026-12-15 — La descripción del aviso empieza en el borde inferior del icono (R-8e3c1f52, issue #136, ciclo 274)
 
 Corrección de la tarjeta de notificaciones (issue #136). No cambia el motor, el
