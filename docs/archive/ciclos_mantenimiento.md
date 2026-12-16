@@ -5170,3 +5170,35 @@ También se completan las constantes de alineación del respaldo sin Qt.
 `py_compile` limpios. No se prepara release: hay reportes del mismo día, Q-046 y
 Q-047 sin responder y varios issues abiertos. R-8e3c1f52 queda en observación
 hasta el 2026-12-18 en el equipo del reporte.
+
+## Ciclo 275 — El removedor `.asksome` y la reinstalación reintentan bloqueos
+
+**Triaje.** Sin reportes nuevos ni pull requests. #86, #87 y #88 siguen
+bloqueados por falta de evidencia del equipo del reporte; #133 espera el
+`WIN32: ACCESO DENEGADO` de Windows; #131/#134 esperan el perfil del arranque
+(`PM_STARTUP_PROFILE=1`); #136 sigue en observación hasta el 2026-12-18; Q-046 y
+Q-047 siguen sin respuesta en `CONFIRM.MD`. La suite de partida estaba en verde
+(2638 pasan, 1 omitida, 90 subtests).
+
+**R-8f2c4d61 — desinstalar y reinstalar un `.asksome` sobrevive a un bloqueo
+pasajero.** El removedor autónomo generado (`removeme.py`/`removeme.exe`) llamaba
+`shutil.rmtree()` una sola vez: ante un `WinError 32/5` —la aplicación recién
+cerrada, el antivirus o el explorador con un fichero abierto— salía con código 1
+y dejaba la instalación a medias, con los accesos directos ya borrados.
+`install_asksome()` también borraba el destino con `shutil.rmtree()` directo en
+vez de `lib.file_ops.remove_tree()`, así que reinstalar sobre esa carpeta fallaba
+con «No se pudo preparar el destino de instalación … [Errno 13]». La
+desinstalación del CLI ya reintentaba; estas dos rutas no. Ahora la plantilla
+incorpora un `_remove_tree()` autocontenido (sólo stdlib) con ocho intentos de
+espera creciente ante `WinError 5/32/33` y `EBUSY`/`ETXTBSY`/`EACCES`/`EPERM`, y
+retira el bit de sólo lectura antes de reintentar cada entrada; la reinstalación
+usa `remove_tree()` y, si no puede liberar el destino, informa con
+`AsksomeInstallError`. Se añaden dos pruebas con inyección de un
+`PermissionError` transitorio (removedor generado y reinstalación); ambas fallan
+con el código anterior.
+
+**Cierre.** Suite completa: 2640 pasan, 1 omitida, 90 subtests; `pyflakes` y
+`py_compile` limpios. No se prepara release: #136 en observación, #131/#134 y
+#133 sin evidencia del equipo del reporte, Q-046/Q-047 sin responder y varios
+issues abiertos. R-8f2c4d61 queda pendiente de confirmar en Windows con la
+aplicación abierta durante la desinstalación; no bloquea el release.
