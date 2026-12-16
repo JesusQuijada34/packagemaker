@@ -5202,3 +5202,30 @@ con el código anterior.
 #133 sin evidencia del equipo del reporte, Q-046/Q-047 sin responder y varios
 issues abiertos. R-8f2c4d61 queda pendiente de confirmar en Windows con la
 aplicación abierta durante la desinstalación; no bloquea el release.
+
+## Ciclo 276 — El proyecto creado desde el CLI ya trae el icono del updater (R-4a7d2c19)
+
+**Triaje.** Sin reportes nuevos ni pull requests. #86, #87 y #88 siguen
+bloqueados por falta de evidencia del equipo del reporte; #133 espera el
+`WIN32: ACCESO DENEGADO` de Windows; #131/#134 esperan el perfil del arranque
+(`PM_STARTUP_PROFILE=1`); #136 sigue en observación hasta el 2026-12-18; Q-046 y
+Q-047 siguen sin respuesta en `CONFIRM.MD`. La suite de partida estaba en verde
+(2640 pasan, 1 omitida, 90 subtests).
+
+**R-4a7d2c19 — un proyecto recién creado desde el CLI ya no aparece dañado.**
+`packagemaker.py create` copiaba `app/app-icon.ico` pero no
+`app/updater-icon.ico`, que sí copia la página Crear. `check_project_issues()`
+trata la falta del icono del updater como incidencia crítica y abre el asistente
+de MoonFix, así que todo proyecto creado desde consola —y desde el asistente de
+la TUI, que delega en el CLI— pedía subir un pack de iconos nada más nacer.
+`_bundled_app_asset(name)` generaliza la búsqueda del recurso en las raíces de
+la instalación y el CLI copia también el icono del updater. Dos pruebas nuevas
+crean un proyecto real con `handle_cli_action("create_project", headless=True)`
+y comprueban el archivo y que el diagnóstico devuelve `[]`; ambas fallan con el
+código anterior.
+
+**Cierre.** Suite completa: 2642 pasan, 1 omitida, 90 subtests; `pyflakes` y
+`py_compile` limpios. No se prepara release: #136 en observación, #131/#134 y
+#133 sin evidencia del equipo del reporte, Q-046/Q-047 sin responder y varios
+issues abiertos. La corrección no requiere observación en el equipo de
+desarrollo.

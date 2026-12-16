@@ -101,8 +101,8 @@ def _find_details_xml() -> Path:
     )
 
 
-def _bundled_app_icon() -> Path | None:
-    """Localiza el icono por defecto del producto sin depender del CWD."""
+def _bundled_app_asset(name: str) -> Path | None:
+    """Localiza un recurso de ``app/`` sin depender del CWD."""
     roots = []
     if getattr(sys, "frozen", False) and hasattr(sys, "_MEIPASS"):
         bundle_root = Path(sys._MEIPASS)
@@ -113,10 +113,15 @@ def _bundled_app_icon() -> Path | None:
         Path.cwd(),
     ))
     for root in roots:
-        candidate = root / "app" / "app-icon.ico"
+        candidate = root / "app" / name
         if candidate.is_file():
             return candidate
     return None
+
+
+def _bundled_app_icon() -> Path | None:
+    """Localiza el icono por defecto del producto sin depender del CWD."""
+    return _bundled_app_asset("app-icon.ico")
 
 
 def _canonical_folder_or_exit(publisher, app_id, version, platform, timestamp=None):
@@ -1946,6 +1951,16 @@ def handle_cli_action(action, data, gui_class, compact=False, shell_mode=False, 
                 print(tr("cli.icon_copied").format(path=icon_dest))
             else:
                 print(tr("cli.warn_no_icon"))
+
+            # El updater del proyecto usa su propio icono. La página Crear lo
+            # copia, pero el CLI no: MoonFix marcaba como dañado todo proyecto
+            # creado desde consola por la falta de ``app/updater-icon.ico``.
+            updater_icon = _bundled_app_asset("updater-icon.ico")
+            if updater_icon is not None:
+                import shutil
+                updater_dest = project_path / "app" / "updater-icon.ico"
+                shutil.copy(str(updater_icon), str(updater_dest))
+                print(tr("cli.icon_copied").format(path=updater_dest))
         except OSError as exc:
             # Carpeta base sin permisos, ruta bajo un archivo o unidad ausente:
             # sin este límite el CLI moría con traceback tras crear a medias.

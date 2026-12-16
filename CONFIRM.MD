@@ -1,6 +1,6 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-16 (ciclo 275).
+Última revisión: 2026-12-16 (ciclo 276).
 Último commit procesado: `1006eb1` (no hay respuestas nuevas; Q-046 y Q-047
 siguen pendientes).
 
@@ -62,6 +62,14 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 276 (2026-12-16).** Sin preguntas nuevas ni autoaprobaciones.
+  R-4a7d2c19 es un bug normal de la creación de proyectos desde consola: el CLI
+  no copiaba `app/updater-icon.ico` (la página Crear sí), así que MoonFix
+  marcaba como dañado todo proyecto recién creado y abría el asistente de
+  reparación. No cambia el motor, el formato `.iflapp`, la API
+  `pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+  compilación. Q-046 y Q-047 siguen pendientes.
 
 - **Ciclo 271 (2026-12-15).** Sin preguntas nuevas ni autoaprobaciones.
   R-6e2f1a83 (el CLI de MoonFix se negaba a reparar un proyecto sin

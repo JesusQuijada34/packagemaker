@@ -1,3 +1,29 @@
+## 2026-12-16 — El proyecto creado desde el CLI ya trae el icono del updater (R-4a7d2c19, ciclo 276)
+
+Corrección **R-4a7d2c19** (auditoría interna, sin reporte externo). No cambia el
+motor, el formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de
+nombres ni el método de compilación: sólo completa los recursos del proyecto
+creado desde consola.
+
+- **Síntoma.** Todo proyecto creado con `packagemaker.py create` (y con el
+  asistente de la TUI, que delega en el CLI) aparecía como dañado en MoonFix.
+  `check_project_issues()` devolvía `missing_icon_updater` —una incidencia que
+  por sí sola abre el asistente de reparación— y pedía subir un pack de iconos
+  a un proyecto recién creado y sano.
+- **Causa.** La página Crear copia `app/updater-icon.ico` desde los recursos de
+  la instalación, pero el CLI sólo copiaba `app/app-icon.ico`. El diagnóstico
+  exige el icono del updater porque `updater.py` lo usa para su ventana.
+- **Solución.** `_bundled_app_asset(name)` generaliza la búsqueda del recurso en
+  las raíces de la instalación (repositorio, bundle congelado y ejecutable) y el
+  CLI copia también `app/updater-icon.ico` al proyecto, igual que la GUI.
+- **Pruebas.** `tests/test_cli_create_assets.py`: dos casos que crean un
+  proyecto real con `handle_cli_action("create_project", headless=True)` y
+  comprueban que el icono del updater existe y que
+  `check_project_issues()` devuelve `[]`. Ambos fallan con el código anterior
+  (el diagnóstico reportaba `missing_icon_updater`) y pasan con el arreglo.
+- **Cierre.** Publicado en `main`; no requiere observación en Linux.
+
+
 ## 2026-12-16 — El removedor `.asksome` y la reinstalación reintentan bloqueos (R-8f2c4d61, ciclo 275)
 
 Corrección **R-8f2c4d61** (auditoría interna, sin reporte externo). No cambia el
