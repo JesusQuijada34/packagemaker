@@ -1,3 +1,44 @@
+## 2026-12-16 — `compile` y `moonfix` localizan el proyecto sin inventar la identidad (R-7d4c1e92, ciclo 278)
+
+Corrección **R-7d4c1e92** (auditoría interna, sin reporte externo). No cambia el
+motor, el formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de
+nombres ni el método de compilación: sólo la identidad con la que el CLI busca
+un proyecto existente.
+
+- **Síntoma.** `python packagemaker.py compile --shortname demo-uno --headless`
+  fallaba con «the following arguments are required: --name» aunque el handler
+  nunca usa el nombre visible: los metadatos salen del `details.xml`. Y
+  `compile --shortname demo-uno` (sin `--publisher`) o `moonfix --shortname
+  demo-uno` terminaban con «No se encontró proyecto que coincida con
+  Unknown.demo-uno», aunque el proyecto estaba en la carpeta base. En el
+  `create` del mismo CLI el `--author` vale `Unknown` por defecto, así que el
+  usuario copiaba ese flujo y el proyecto quedaba invisible para el build.
+- **Causa.** Dos valores de `create` se colaban en la búsqueda: `--author`
+  (cuyo valor por defecto `Unknown` se usaba como publisher) y `--name`
+  (obligatorio aunque `compile` localiza por `--shortname`). Además, con
+  publisher ausente el handler caía a `influent`, que tampoco identifica el
+  proyecto.
+- **Solución.** `_identity_hints()` devuelve publisher y app con `None` en los
+  datos que el usuario no escribió, y `locate_project()` ignora esos campos.
+  `--author` sigue sirviendo de publisher cuando se escribe (create lo usa así
+  por defecto), pero su valor de reserva ya no inventa una identidad. `--name`
+  pasa a ser opcional en `compile` y `--author` deja de tener `Unknown` como
+  valor por defecto en `compile` y `moonfix`. El aviso de «no se encontró»
+  muestra la identidad real buscada (`nope`, `Wrong.demo-uno`) en vez de
+  `Unknown.<app>`. MoonFix usa el publisher de la ley de nombres (`Influent`)
+  sólo si el proyecto no lo declara en ningún sitio, en vez de pasar `None`.
+- **Pruebas.** `tests/test_cli_compile_identity.py` (8 casos): el parser acepta
+  `compile` sin `--name` y sin autor por defecto, `_identity_hints()` ignora el
+  autor ausente y respeta el escrito, y dos pruebas de extremo a extremo
+  —compilar un proyecto real con `zipapp` sin publisher ni nombre, y reparar con
+  MoonFix un proyecto con `config/settings.json` ilegible— fallan con el código
+  anterior («Unknown.demo») y pasan con la corrección. Suite completa: 2655
+  pasan, 1 omitida, 90 subtests; `pyflakes` y `py_compile` limpios.
+- **Cierre.** Publicado en `main`; no requiere observación (resultado
+  determinista y cubierto por pruebas). Documentado en
+  `.agents/skills/cli/SKILL.md` y `README.md`.
+
+
 ## 2026-12-16 — `moonfix --project` repara sin repetir la identidad del proyecto (R-5b3e8d21, ciclo 277)
 
 Corrección **R-5b3e8d21** (auditoría interna, sin reporte externo). No cambia el

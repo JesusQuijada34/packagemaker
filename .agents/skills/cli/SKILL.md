@@ -31,13 +31,17 @@ python packagemaker.py create \
 
 ```bash
 python packagemaker.py compile \
-  --name "Mi App" --shortname "mi-app" \
-  --publisher "Influent" --version "1.0" \
+  --shortname "mi-app" --publisher "Influent" --version "1.0" \
   --engine blindcube --compiler zipapp
 
 python packagemaker.py --buildthis ruta/al/proyecto \
   --engine blindcube --compiler zipapp --output dist/
 ```
+
+`compile` lee los metadatos del propio `details.xml`: `--shortname` basta para
+localizar el proyecto y `--name` es opcional (sólo se usa si falta
+`--shortname`). `--publisher` es una pista de búsqueda; sin él se busca por app
+y versión.
 
 ## Inspeccionar
 

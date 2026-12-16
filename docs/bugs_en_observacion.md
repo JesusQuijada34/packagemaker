@@ -1,12 +1,14 @@
 # Bugs en observación
 
-Última revisión: 2026-12-16 (ciclo 277).
+Última revisión: 2026-12-16 (ciclo 278).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-7d4c1e92** (auditoría interna, ciclo 278) hace que `compile` y `moonfix` localicen el proyecto con la identidad que el usuario escribió, sin inventar `Unknown` como publisher ni exigir `--name`. No requiere observación: el resultado es determinista y las dos pruebas de extremo a extremo fallan con el código anterior.
 
 **R-5b3e8d21** (auditoría interna, ciclo 277) hace que `moonfix --project`
 repare sin repetir la identidad. El subparser exigía `--name` y `--shortname`,

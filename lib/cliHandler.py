@@ -162,6 +162,31 @@ def _safe_publisher(publisher):
         return str(publisher or "influent").strip().lower().replace(" ", "-")
 
 
+def _identity_hints(project_source):
+    """Publisher y app con los que localizar un proyecto ya existente.
+
+    Devuelve ``(publisher, app_id)``, con ``None`` en los datos que el usuario
+    no indicó: ``locate_project()`` ignora esos campos y busca sólo por el
+    resto. El valor por defecto de ``--author`` en ``create`` es ``Unknown``,
+    que no identifica ningún proyecto; usarlo como publisher hacía que
+    ``compile --shortname demo`` buscase ``Unknown.demo`` y no encontrara nada.
+    ``--author`` sigue sirviendo de publisher cuando se escribe, porque ``create``
+    usa el autor como publisher si no se indica otro.
+    """
+    publisher_hint = (
+        project_source.get('publisher') or project_source.get('author') or ''
+    ).strip()
+    app_hint = project_source.get('shortname') or (
+        (project_source.get('name') or '').strip().lower().replace(' ', '-')
+    )
+    return (_safe_publisher(publisher_hint) if publisher_hint else None), (app_hint or None)
+
+
+def _identity_label(publisher, app_id):
+    """Identidad legible para los avisos de «no se encontró el proyecto»."""
+    return f"{publisher}.{app_id}" if publisher else str(app_id or '?')
+
+
 #: Archivos que la ley de estructura exige a todo proyecto. Un proyecto dañado
 #: puede haber perdido ``details.xml``; cualquiera de ellos demuestra que la
 #: carpeta es un proyecto y no una carpeta cualquiera.
@@ -377,9 +402,14 @@ class CLIHandler:
         create_parser.add_argument('--force', action='store_true', help=tr("cli.help_force"))
 
         compile_parser = subparsers.add_parser('compile', help=tr("cli.help_cmd_compile"))
-        compile_parser.add_argument('--name', required=True, help=tr("cli.help_name"))
+        # ``--name`` es el nombre visible de ``create``; ``compile`` lee los
+        # metadatos del propio ``details.xml`` y localiza el proyecto por
+        # ``--shortname``, así que exigirlo obligaba a repetir un dato que el
+        # proyecto ya tiene. Sin ``--author`` tampoco se inventa un publisher:
+        # su valor por defecto en ``create`` es ``Unknown``.
+        compile_parser.add_argument('--name', help=tr("cli.help_name"))
         compile_parser.add_argument('--shortname', required=True, help=tr("cli.help_shortname"))
-        compile_parser.add_argument('--author', default='Unknown', help=tr("cli.help_author"))
+        compile_parser.add_argument('--author', default=None, help=tr("cli.help_author"))
         compile_parser.add_argument('--publisher', help=tr("cli.help_publisher"))
         compile_parser.add_argument('--version', default='1.0.0', help=tr("cli.help_project_version"))
         compile_parser.add_argument('--optimize', action='store_true', help=tr("cli.help_optimize"))
@@ -393,7 +423,8 @@ class CLIHandler:
         # recordar unos datos que el proyecto dañado quizá ya no tiene.
         repair_parser.add_argument('--name', help=tr("cli.help_name"))
         repair_parser.add_argument('--shortname', help=tr("cli.help_shortname"))
-        repair_parser.add_argument('--author', default='Unknown', help=tr("cli.help_author"))
+        # Igual que en ``compile``: el autor no se inventa para localizar.
+        repair_parser.add_argument('--author', default=None, help=tr("cli.help_author"))
         repair_parser.add_argument('--publisher', help=tr("cli.help_publisher"))
         repair_parser.add_argument('--version', default='1.0.0', help=tr("cli.help_project_version"))
         repair_parser.add_argument('--project', metavar='DIR', help=tr("cli.help_moonfix_project"))
@@ -1980,10 +2011,7 @@ def handle_cli_action(action, data, gui_class, compact=False, shell_mode=False, 
         base_path = Path(project_source.get('path')).resolve()
         
         # Construir nombre de carpeta para buscar el proyecto
-        publisher = _safe_publisher(
-            project_source.get('publisher') or project_source.get('author') or 'influent'
-        )
-        app_id = project_source.get('shortname') or (project_source.get('name') or '').strip().lower().replace(' ', '-')
+        publisher, app_id = _identity_hints(project_source)
         version_base = ProjectNameFormatter.normalize_version_base(project_source.get('version') or '1.0.0')
         
         # Buscar el proyecto por sus metadatos, no por subcadena del nombre de
@@ -1997,7 +2025,7 @@ def handle_cli_action(action, data, gui_class, compact=False, shell_mode=False, 
         if not project_path:
             print(
                 tr("cli.err_project_not_found").format(
-                    identity=f"{publisher}.{app_id}", base=base_path
+                    identity=_identity_label(publisher, app_id), base=base_path
                 )
             )
             sys.exit(1)
@@ -2215,10 +2243,7 @@ def handle_cli_action(action, data, gui_class, compact=False, shell_mode=False, 
         base_path = Path(project_source.get('path')).resolve()
         
         # Construir nombre de carpeta para buscar el proyecto
-        publisher = _safe_publisher(
-            project_source.get('publisher') or project_source.get('author') or 'influent'
-        )
-        app_id = project_source.get('shortname') or (project_source.get('name') or '').strip().lower().replace(' ', '-')
+        publisher, app_id = _identity_hints(project_source)
         version_raw_input = str(project_source.get('version') or '1.0.0').strip()
         try:
             version_base, _ = ProjectNameFormatter.version_components(version_raw_input)
@@ -2264,7 +2289,7 @@ def handle_cli_action(action, data, gui_class, compact=False, shell_mode=False, 
         if not project_path:
             print(
                 tr("cli.err_project_not_found").format(
-                    identity=f"{publisher}.{app_id}", base=base_path
+                    identity=_identity_label(publisher, app_id), base=base_path
                 )
             )
             sys.exit(1)
@@ -2338,6 +2363,11 @@ def handle_cli_action(action, data, gui_class, compact=False, shell_mode=False, 
 
         print(tr("cli.moonfix_start").format(path=project_path))
         print(tr("cli.moonfix_target").format(platform=platform_value))
+
+        # Un proyecto sin ``details.xml`` y con carpeta no canónica no declara
+        # publisher en ningún sitio: se usa el de la ley de nombres, igual que
+        # ``normalize_publisher('')``, en vez de pasar ``None`` a la plantilla.
+        publisher = publisher or 'Influent'
 
         try:
             result = repair_project_from_templates(

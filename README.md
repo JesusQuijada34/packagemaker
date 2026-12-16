@@ -217,10 +217,12 @@ python packagemaker.py --buildthis ruta/al/proyecto \
 
 ```bash
 python packagemaker.py compile \
-  --name "Mi App" --shortname "mi-app" \
-  --publisher "Influent" --version "1.0" \
+  --shortname "mi-app" --publisher "Influent" --version "1.0" \
   --engine blindcube --compiler zipapp
 ```
+
+`--shortname` basta para localizar el proyecto: los metadatos salen de su
+`details.xml` y `--name` es opcional.
 
 Los flags del build (`--engine`, `--compiler`, `--output`, `--platform`,
 `--password`, `--no-sandbox`, `--dropper`, `--harden`) funcionan antes o
