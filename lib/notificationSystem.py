@@ -270,8 +270,23 @@ class NotificationManager(QObject):
         """Notificacion de exito"""
         return self.notify(title, message, "success", **kwargs)
         
-    def _show_notification(self, data: NotificationData) -> NotificationWidget:
-        """Crear y mostrar widget de notificacion"""
+    def _show_notification(
+        self, data: NotificationData, from_queue: bool = False
+    ) -> NotificationWidget:
+        """Crear y mostrar widget de notificacion.
+
+        La bandeja es una cola FIFO: un aviso nuevo espera detrás de los que ya
+        estaban encolados aunque en ese instante haya un hueco libre, que es el
+        que acaba de dejar el cierre anterior. ``from_queue`` marca el aviso que
+        saca ``_drain_queue`` para que no se reencole a sí mismo.
+        """
+        if self.queue and not from_queue:
+            self.queue.append(data)
+            # El hueco puede haber aparecido sin que nadie programara el
+            # drenaje (una tarjeta que se pliega). Se reintenta el turno del
+            # primero de la cola para que no se quede esperando para siempre.
+            QTimer.singleShot(0, self._drain_queue)
+            return None
         # Si hay demasiadas notificaciones, encolar
         if len(self.notifications) >= self.MAX_NOTIFICATIONS:
             self.queue.append(data)
@@ -298,7 +313,12 @@ class NotificationManager(QObject):
         top_limit = self._work_area().y() + self.TOP_MARGIN
         if self.notifications and pos.y() < top_limit:
             notification.deleteLater()
-            self.queue.append(data)
+            if from_queue:
+                # Conserva su turno: volver al final de la cola lo posponía
+                # detrás de los avisos que llegaran después.
+                self.queue.insert(0, data)
+            else:
+                self.queue.append(data)
             return None
 
         # Agregar a lista, actualizar el contador y reacomodar las que ya
@@ -460,10 +480,13 @@ class NotificationManager(QObject):
         y ``dismiss_tag()`` retirar su aviso. Con la entrada ya capturada, el
         aviso retirado reaparecía terminado y se quedaba en pantalla para
         siempre (sin botón de cierre ni duración).
+
+        Se saca el primero de la cola: el orden de llegada es el orden en que
+        aparecen, aunque al intentarlo no quepa y tenga que volver a esperar.
         """
         if not self.queue:
             return
-        self._show_notification(self.queue.pop(0))
+        self._show_notification(self.queue.pop(0), from_queue=True)
 
     def dismiss_tag(self, tag: Optional[str]) -> int:
         """Retira los avisos con *tag*: cierra los visibles y descarta los encolados.

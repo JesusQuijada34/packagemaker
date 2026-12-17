@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-17 (ciclo 289).
-Último commit procesado: `c7f4e54` (no hay respuestas nuevas; Q-046 y Q-047
+Última revisión: 2026-12-17 (ciclo 290).
+Último commit procesado: `fbd5e75` (no hay respuestas nuevas; Q-046 y Q-047
 siguen pendientes).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
@@ -62,6 +62,14 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 290 (2026-12-17).** Sin preguntas nuevas ni autoaprobaciones.
+  R-7d2b5f91 es una corrección de la cola de la bandeja de avisos: un aviso
+  nuevo se mostraba antes que los encolados y el que no cabía al drenar volvía
+  al final de la cola, así que el más antiguo podía posponerse indefinidamente.
+  Ahora la bandeja es FIFO. No cambia el motor, el formato `.iflapp`, la API
+  `pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+  compilación. Q-046 y Q-047 siguen pendientes.
 
 - **Ciclo 289 (2026-12-17).** Sin preguntas nuevas ni autoaprobaciones.
   R-4a9c2e71 es una corrección de la tarjeta de avisos: medía el mensaje y

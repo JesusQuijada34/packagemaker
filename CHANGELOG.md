@@ -1,3 +1,35 @@
+## 2026-12-17 — La bandeja de avisos respeta el orden de llegada (R-7d2b5f91, ciclo 290)
+
+Corrección **R-7d2b5f91** (auditoría interna a partir del issue #136, reportado
+por JesusQuijada34). No cambia el motor, el formato `.iflapp`, la API
+`pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+compilación: sólo el orden en que la bandeja muestra los avisos encolados.
+
+- **Síntoma.** Con la bandeja llena, un aviso nuevo se colaba delante de los
+  que ya esperaban y el más antiguo podía posponerse indefinidamente. Medido
+  con el manager real en una pantalla simulada de 1366x768 (cuatro tarjetas
+  caben): con la cola en `Aviso 4, Aviso 5, Aviso 6`, al cerrar un aviso y
+  llamar a `notify("Nuevo")` en el acto, «Nuevo» aparecía primero y la cola
+  quedaba `Aviso 5, Aviso 6, Aviso 4`: el aviso más antiguo pasaba al final.
+- **Causa.** Dos caminos de `NotificationManager._show_notification()` no
+  respetaban la cola. Un aviso nuevo sólo se encolaba si ya había cinco
+  visibles, así que ocupaba el hueco que acababa de dejar un cierre antes de
+  que el temporizador de 100 ms mostrara al encolado. Y el aviso que sacaba
+  `_drain_queue()` volvía al final de la cola cuando no cabía, en vez de
+  conservar su turno.
+- **Solución.** La bandeja es FIFO: `_show_notification()` encola cualquier
+  aviso nuevo mientras haya pendientes (`from_queue` distingue al que saca el
+  drenaje) y el encolado que no cabe se devuelve al principio de la cola con
+  `insert(0, …)`. Además, al encolar un aviso nuevo se reintenta el turno del
+  primero de la cola, por si el hueco apareció sin que nadie programara el
+  drenaje. El orden de llegada es ahora el orden en que aparecen.
+- **Pruebas.** `tests/test_notification_queue_fifo.py` (3 casos): un aviso
+  nuevo espera detrás de los encolados, un encolado que no cabe conserva su
+  turno y la cola se vacía en orden al liberarse hueco. Dos fallan con el
+  código anterior (el tercero fija el orden final del drenaje).
+- **Cierre.** Publicado en `main`; no requiere observación (resultado
+  determinista y cubierto por pruebas).
+
 ## 2026-12-17 — La tarjeta de avisos ya no pierde la última línea del mensaje (R-4a9c2e71, ciclo 289)
 
 Corrección **R-4a9c2e71** (auditoría interna a partir del issue #136, reportado
