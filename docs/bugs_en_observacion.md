@@ -1,12 +1,23 @@
 # Bugs en observación
 
-Última revisión: 2026-12-17 (ciclo 287).
+Última revisión: 2026-12-17 (ciclo 288).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-4f9a2d63** (auditoría interna a partir del issue #136, ciclo 288) hace que
+el recorte del hover sobreviva a los cambios de contenido de la tarjeta.
+Ampliar el mensaje o actualizar el texto de un aviso de progreso con el puntero
+encima devolvía el contenedor a su tamaño completo (`340x254` en lugar de
+`336x250`), así que la tarjeta daba un salto bajo el puntero y no volvía a
+contraerse hasta salir y entrar. Además el hover creaba dos
+`QPropertyAnimation` nuevas por cada paso del ratón; ahora hay una sola por
+tarjeta. No requiere observación: el resultado es determinista y tres de los
+cinco casos de `tests/test_notification_hover_state.py` fallan con el código
+anterior.
 
 **R-7b4c1e92** (auditoría interna a partir del issue #136, ciclo 287) impide que
 un aviso se quede en la bandeja para siempre cuando dos se cierran a la vez. El

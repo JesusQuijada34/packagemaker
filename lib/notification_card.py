@@ -297,6 +297,9 @@ class NotificationWidget(QWidget):
     SHADOW_Y_OFFSET = 5
     SHADOW_BLUR_HOVER = 30
     SHADOW_Y_OFFSET_HOVER = 7
+    #: Contracción del contenedor con el puntero encima, en píxeles por lado.
+    HOVER_INSET = 2
+    HOVER_MS = 150
     CARD_INSET = max(SHADOW_BLUR_HOVER, SHADOW_BLUR_HOVER - SHADOW_Y_OFFSET_HOVER)
     WINDOW_WIDTH = CARD_WIDTH + 2 * CARD_INSET
     WINDOW_HEIGHT = CARD_HEIGHT + 2 * CARD_INSET + SHADOW_Y_OFFSET_HOVER
@@ -364,6 +367,32 @@ class NotificationWidget(QWidget):
         return QRect(
             self.CARD_INSET, self.CARD_INSET, self.CARD_WIDTH, self._card_height
         )
+
+    def _hovered_geometry(self) -> QRect:
+        """Rectángulo del contenedor mientras el puntero está encima."""
+        inset = self.HOVER_INSET
+        return self._card_geometry().adjusted(inset, inset, -inset, -inset)
+
+    def _animate_container_to(self, target: QRect) -> None:
+        """Lleva el contenedor a *target* con una animación reutilizada.
+
+        Qt admite una sola animación por objeto y propiedad, así que el hover y
+        su reverso comparten instancia: dos animaciones sobre
+        ``container.geometry`` se detendrían la una a la otra.
+        """
+        if not PYQT6_AVAILABLE:
+            self.container.setGeometry(target)
+            return
+        animation = getattr(self, "_hover_animation", None)
+        if animation is None:
+            animation = QPropertyAnimation(self.container, b"geometry", self)
+            animation.setDuration(self.HOVER_MS)
+            animation.setEasingCurve(QEasingCurve.Type.OutCubic)
+            self._hover_animation = animation
+        animation.stop()
+        animation.setStartValue(self.container.geometry())
+        animation.setEndValue(target)
+        animation.start()
 
     def card_height(self) -> int:
         return int(self._card_height)
@@ -759,7 +788,17 @@ class NotificationWidget(QWidget):
             delta = self.height() - previous_height
             if delta:
                 self.move(self.x(), self.y() - delta)
-        self.container.setGeometry(self._card_geometry())
+        # Un cambio de contenido (mensaje, progreso, ampliar) no debe perder el
+        # recorte del hover: la tarjeta se quedaba a tamaño completo bajo el
+        # puntero y ya no se contraía hasta volver a entrar. Detener la
+        # animación evita que su valor final, medido con el tamaño anterior,
+        # deje el contenedor descolocado.
+        animation = getattr(self, "_hover_animation", None)
+        if animation is not None:
+            animation.stop()
+        self.container.setGeometry(
+            self._hovered_geometry() if self.is_hovered else self._card_geometry()
+        )
 
     def _toggle_expanded(self) -> None:
         if self.expand_btn.isHidden():
@@ -927,13 +966,7 @@ class NotificationWidget(QWidget):
         # esperar a que el ratón salga (``_arm_auto_close``).
         if self._close_timer is not None:
             self._close_timer.stop()
-        self._scale_animation = QPropertyAnimation(self.container, b"geometry")
-        self._scale_animation.setDuration(150)
-        self._scale_animation.setEasingCurve(QEasingCurve.Type.OutCubic)
-        current_geo = self.container.geometry()
-        self._scale_animation.setStartValue(current_geo)
-        self._scale_animation.setEndValue(current_geo.adjusted(2, 2, -2, -2))
-        self._scale_animation.start()
+        self._animate_container_to(self._hovered_geometry())
         shadow = self.container.graphicsEffect()
         if shadow:
             shadow.setBlurRadius(self.SHADOW_BLUR_HOVER)
@@ -947,14 +980,7 @@ class NotificationWidget(QWidget):
         # cierre; al salir de la tarjeta vuelve a contar la duración.
         if self._close_timer is not None and not self._close_timer.isActive():
             self._arm_auto_close()
-        if getattr(self, "_scale_animation", None):
-            self._scale_animation.stop()
-        self._restore_animation = QPropertyAnimation(self.container, b"geometry")
-        self._restore_animation.setDuration(150)
-        self._restore_animation.setEasingCurve(QEasingCurve.Type.OutCubic)
-        self._restore_animation.setStartValue(self.container.geometry())
-        self._restore_animation.setEndValue(self._card_geometry())
-        self._restore_animation.start()
+        self._animate_container_to(self._card_geometry())
         shadow = self.container.graphicsEffect()
         if shadow:
             shadow.setBlurRadius(self.SHADOW_BLUR)

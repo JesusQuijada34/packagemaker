@@ -5297,3 +5297,36 @@ destino final es la posición apilada. Los tres fallan con el código anterior.
 `py_compile` limpios. No se prepara release: #136 en observación, #131/#134 y
 #133 sin evidencia del equipo del reporte, Q-046/Q-047 sin responder y varios
 issues abiertos. La corrección no requiere observación.
+
+## Ciclo 288 — El recorte del hover sobrevive a los cambios de contenido (R-4f9a2d63)
+
+**Síntoma.** Con el puntero encima de un aviso, ampliar su mensaje o recibir una
+actualización de texto en un aviso de progreso devolvía la tarjeta a su tamaño
+completo. Medido con la tarjeta real en offscreen: hover `336x96`, tras ampliar
+`340x254`; el recorte no volvía hasta salir y entrar de nuevo.
+
+**Reproducción.** `NotificationWidget` con un mensaje largo, `enterEvent()`,
+espera de 200 ms y `_toggle_expanded()`: el contenedor pasaba a la geometría
+completa. Lo mismo con `set_message()` durante el hover.
+
+**Causa.** `_resize_to_content()` terminaba con
+`self.container.setGeometry(self._card_geometry())`, sin considerar
+`is_hovered`. Además `enterEvent()` y `leaveEvent()` creaban una
+`QPropertyAnimation` nueva cada uno (sin padre) por cada paso del ratón.
+
+**Cambio.** El contenedor se coloca en `_hovered_geometry()` cuando
+`is_hovered` y en la completa en caso contrario, deteniendo antes la animación
+de hover para que su valor final no lo deje descolocado. Ida y vuelta comparten
+una sola animación por tarjeta (`_animate_container_to()`), porque Qt admite una
+sola animación por objeto y propiedad.
+
+**Pruebas.** `tests/test_notification_hover_state.py` (5 casos): recorte
+conservado al ampliar y al actualizar el mensaje, restauración completa al
+salir, animación única hija de la tarjeta y ciclos de hover sin objetos nuevos.
+Tres fallan con el código anterior (`340x254` en lugar de `336x250` y ausencia
+de `_hover_animation`).
+
+**Cierre.** Suite completa: 2712 pasan, 1 omitida, 90 subtests; `pyflakes` y
+`py_compile` limpios. No se prepara release: #136 en observación, #131/#134 y
+#133 sin evidencia del equipo del reporte, Q-046/Q-047 sin responder y varios
+issues abiertos. La corrección no requiere observación.

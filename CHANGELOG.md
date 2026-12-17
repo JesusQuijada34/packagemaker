@@ -1,3 +1,39 @@
+## 2026-12-17 — El recorte del hover sobrevive a los cambios de contenido del aviso (R-4f9a2d63, ciclo 288)
+
+Corrección **R-4f9a2d63** (auditoría interna a partir del issue #136, reportado
+por JesusQuijada34). No cambia el motor, el formato `.iflapp`, la API
+`pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+compilación: sólo el recorte del hover y su animación en la tarjeta de avisos.
+
+- **Síntoma.** Con el puntero encima de un aviso, ampliar su mensaje —o recibir
+  una actualización de texto en un aviso de progreso— devolvía la tarjeta a su
+  tamaño completo. Medido con la tarjeta real en offscreen: con el hover activo
+  el contenedor mide `336x96` (2 px menos por lado) y tras ampliar pasaba a
+  `340x254`, es decir, perdía el recorte y no volvía a contraerse hasta salir y
+  entrar de nuevo. El cambio de tamaño se ve como un salto bajo el puntero y,
+  en un aviso de progreso que actualiza su mensaje, se repite en cada
+  actualización.
+- **Causa.** `_resize_to_content()` terminaba con
+  `self.container.setGeometry(self._card_geometry())`, sin tener en cuenta que
+  el puntero estaba encima, así que deshacía el recorte del hover. La animación
+  de ida y la de vuelta se creaban nuevas en cada `enterEvent()`/`leaveEvent()`
+  (sin padre, dos objetos por cada paso del ratón).
+- **Solución.** El contenedor se coloca en la geometría del hover
+  (`_hovered_geometry()`) cuando `is_hovered` está activo y en la completa en
+  caso contrario; antes de colocarlo se detiene la animación de hover para que
+  su valor final —medido con el tamaño anterior— no lo deje descolocado. El
+  hover y su reverso comparten una sola `QPropertyAnimation` por tarjeta
+  (`_animate_container_to()`): Qt admite una sola animación por objeto y
+  propiedad, así que dos instancias sobre `container.geometry` se detendrían la
+  una a la otra.
+- **Pruebas.** `tests/test_notification_hover_state.py` (5 casos): el recorte se
+  conserva al ampliar y al actualizar el mensaje, al salir se restaura la
+  tarjeta completa, y el hover reutiliza una única animación hija de la tarjeta
+  sin acumular objetos. Tres fallan con el código anterior (`340x254` en lugar
+  de `336x250` y ausencia de `_hover_animation`).
+- **Cierre.** Publicado en `main`; no requiere observación (resultado
+  determinista y cubierto por pruebas).
+
 ## 2026-12-17 — Cerrar dos avisos a la vez ya no deja una tarjeta fantasma (R-7b4c1e92, ciclo 287)
 
 Corrección **R-7b4c1e92** (auditoría interna a partir del issue #136, reportado
