@@ -1,3 +1,67 @@
+## 2026-12-17 — La tarjeta de avisos mide el texto con la columna del hover (R-4b7c1e92, ciclo 293)
+
+Corrección **R-4b7c1e92** (auditoría interna a partir del issue #136, reportado
+por JesusQuijada34). No cambia el motor, el formato `.iflapp`, la API
+`pack_iflapp()`/`verify_iflapp()` ni la ley de nombres: sólo el ancho con el que
+la tarjeta mide y abrevia su texto.
+
+- **Síntoma.** Al pasar el ratón por un aviso, el contenedor se contrae 2 px por
+  lado y la columna de texto pasa de 224 a 220 px. Un mensaje que necesitaba
+  cuatro líneas en 220 px pero tres en 224 px perdía la última línea sin puntos
+  suspensivos y sin botón de ampliar, así que no había forma de leerla. Medido
+  con la tarjeta real en offscreen: `"aaa aaaaaaaaaaaa aaaaaaaaaaaaaa
+  aaaaaaaaaaaaaaaaaaaaaaaaaaaaa aaaa aaaaaaaaaaaaaaaaaa"` necesitaba 42 px
+  (tres líneas) con la columna completa y 56 px (cuatro) bajo el puntero; la
+  tarjeta fijaba 42 px y `expand_btn.isVisible()` era `False`. El título tenía
+  el mismo problema: una elisión de 223 px se recortaba contra los 220 px de la
+  etiqueta contraída y perdía los puntos suspensivos.
+- **Causa.** El alto del mensaje (`_measure_message`), los cortes invisibles de
+  los tokens (`_wrappable_text`) y la elisión del título (`_elide_title`) usaban
+  `TEXT_WIDTH`, el ancho de la tarjeta completa. El hover encoge la geometría
+  del contenedor y Qt recoloca el layout dentro, así que la etiqueta real es 4 px
+  más estrecha y la medición se quedaba corta.
+- **Solución.** Nueva constante `TEXT_WIDTH_HOVERED = TEXT_WIDTH - 2 *
+  HOVER_INSET`: todo lo que se mide o se abrevia usa el ancho más estrecho que
+  puede tener la columna, así que el alto y la elisión valen para los dos
+  estados y la tarjeta no cambia de tamaño al pasar el ratón. `TEXT_WIDTH`
+  conserva su significado (columna con la tarjeta completa).
+- **Pruebas.** `tests/test_notification_hover_width.py` (5 casos): la columna
+  medida es la del hover, el alto cubre esa columna, la línea que sólo oculta el
+  hover se puede leer con el botón de ampliar, el título elidido cabe en la
+  etiqueta contraída y la medición no se queda corta en un corpus de mensajes.
+  Los cinco fallan con el código anterior. Suite completa: 2744 pasan, 1
+  omitida, 90 subtests; `pyflakes` y `py_compile` limpios.
+- **Cierre.** Publicado en `main`; no requiere observación (resultado
+  determinista y cubierto por pruebas).
+
+## 2026-12-17 — El distintivo de tipo se ancla a la esquina del icono (R-5c2a7f14, ciclo 293)
+
+Corrección **R-5c2a7f14** (auditoría interna a partir del issue #136, reportado
+por JesusQuijada34). No cambia el motor, el formato `.iflapp`, la API
+`pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+compilación: sólo dónde se coloca el distintivo del tipo sobre el icono.
+
+- **Síntoma.** Con un icono no cuadrado, el distintivo SVG del tipo quedaba
+  flotando lejos del icono. Medido con la tarjeta real en offscreen: un icono de
+  40x120 se pinta como 10x32 en `x = 11`, pero el distintivo de 16 px se
+  colocaba en `(16, 16)`; su borde derecho quedaba 11 px fuera del icono, en el
+  hueco de la cabecera, que es lo que describe el reporte («el indicador svg no
+  se muestra junto con el icono a la esquina de la geometría del icono»).
+- **Causa.** El desplazamiento se calculaba como `ICON_SIZE - BADGE_SIZE`, la
+  esquina de la **etiqueta**, pero `QLabel` escala el pixmap con
+  `KeepAspectRatio` y lo centra en horizontal: con un icono estrecho o ancho el
+  pixmap no llena la etiqueta y su esquina no coincide con la de ella.
+- **Solución.** `_icon_pixmap_rect()` devuelve el rectángulo que ocupa el pixmap
+  dentro de la etiqueta y el distintivo se ancla a su esquina inferior derecha,
+  recortado a la cabecera si el icono es más estrecho que el propio distintivo.
+  Con el icono cuadrado de la aplicación la posición no cambia.
+- **Pruebas.** `tests/test_notification_badge_anchor.py` (4 casos): el icono
+  cuadrado conserva el distintivo en su esquina, el icono vertical y el ancho lo
+  mantienen sobre el icono pintado y nunca sale de la cabecera. El caso del
+  icono vertical falla con el código anterior.
+- **Cierre.** Publicado en `main`; no requiere observación (resultado
+  determinista y cubierto por pruebas).
+
 ## 2026-12-17 — La tarjeta de avisos parte las rutas, hashes y URLs que no caben (R-8d4a1f63, ciclo 292)
 
 Corrección **R-8d4a1f63** (auditoría interna a partir del issue #136, reportado

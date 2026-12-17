@@ -335,6 +335,14 @@ class NotificationWidget(QWidget):
         - CONTROL_SIZE
         - 3 * CONTENT_SPACING
     )
+    #: Ancho de la columna de texto con la tarjeta contraída bajo el puntero.
+    #: El hover encoge el contenedor ``HOVER_INSET`` por lado y el layout se
+    #: recoloca dentro, así que la columna pierde ese ancho. Todo lo que se mide
+    #: o se abrevia (alto del mensaje, título elidido, cortes de tokens) usa
+    #: este ancho, el más estrecho posible: medido con ``TEXT_WIDTH``, una línea
+    #: que cabía en 224 px pero no en 220 se partía al pasar el ratón y la
+    #: tarjeta la recortaba sin puntos suspensivos ni botón de ampliar.
+    TEXT_WIDTH_HOVERED = TEXT_WIDTH - 2 * HOVER_INSET
     #: Punto de corte invisible que se inserta en los tokens más anchos que la
     #: columna de texto (``QLabel`` con ``setWordWrap`` sólo parte por espacios).
     BREAK_HINT = "\u200b"
@@ -635,17 +643,40 @@ class NotificationWidget(QWidget):
 
         return notification_type_pixmap(self.data.notification_type, size, color)
 
+    def _icon_pixmap_rect(self) -> "QRect":
+        """Rectángulo que ocupa el icono dentro de su etiqueta.
+
+        ``QLabel`` centra el pixmap en horizontal y lo apoya en el borde
+        inferior, así que con un icono no cuadrado el pixmap no llena la
+        etiqueta. El distintivo se ancla a ese rectángulo, no a la etiqueta: en
+        la esquina de la etiqueta quedaba flotando lejos del icono (issue #136).
+        """
+        pixmap = self.icon_label.pixmap()
+        width = self.icon_label.width()
+        height = self.icon_label.height()
+        if pixmap is None or pixmap.isNull():
+            return QRect(0, 0, width, height)
+        return QRect(
+            (width - pixmap.width()) // 2,
+            height - pixmap.height(),
+            pixmap.width(),
+            pixmap.height(),
+        )
+
     def _install_type_badge(self, color: str) -> None:
         """Distintivo SVG del tipo sobre el icono de la aplicación."""
         badge = _BadgeLabel(
             self._type_pixmap(self.BADGE_SIZE - 2, color), self.icon_label
         )
         badge.setFixedSize(self.BADGE_SIZE, self.BADGE_SIZE)
-        offset = self.ICON_SIZE - self.BADGE_SIZE + self.BADGE_INSET
-        # El icono se apoya en el borde inferior de la línea; el distintivo lo
-        # sigue hasta su esquina inferior derecha.
-        vertical_shift = getattr(self, "_header_line_height", self.ICON_SIZE) - self.ICON_SIZE
-        badge.move(offset, offset + vertical_shift)
+        icon_rect = self._icon_pixmap_rect()
+        x = icon_rect.right() + 1 - self.BADGE_SIZE + self.BADGE_INSET
+        y = icon_rect.bottom() + 1 - self.BADGE_SIZE + self.BADGE_INSET
+        # Un icono más estrecho que el distintivo lo dejaría fuera de la
+        # etiqueta; se mantiene dentro de la cabecera.
+        x = max(0, min(x, self.icon_label.width() - self.BADGE_SIZE))
+        y = max(0, min(y, self.icon_label.height() - self.BADGE_SIZE))
+        badge.move(x, y)
         badge.show()
         self.type_badge = badge
         # Compatibilidad: antes el distintivo se animaba con un efecto gráfico.
@@ -699,7 +730,7 @@ class NotificationWidget(QWidget):
         if not text:
             return ""
         metrics = QFontMetrics(self.message_label.font())
-        limit = self.TEXT_WIDTH
+        limit = self.TEXT_WIDTH_HOVERED
         if metrics.horizontalAdvance(text) <= limit:
             return text
         pieces = []
@@ -725,7 +756,7 @@ class NotificationWidget(QWidget):
     def _measure_message(self):
         metrics = QFontMetrics(self.message_label.font())
         rect = metrics.boundingRect(
-            QRect(0, 0, self.TEXT_WIDTH, 10000),
+            QRect(0, 0, self.TEXT_WIDTH_HOVERED, 10000),
             int(Qt.TextFlag.TextWordWrap),
             self._display_message,
         )
@@ -876,13 +907,15 @@ class NotificationWidget(QWidget):
         """Recorta el título con «…» en vez de cortarlo a media palabra.
 
         El título ocupa una sola línea y no se ensancha: sin elisión, un texto
-        más largo que ``TEXT_WIDTH`` desaparecía por el borde derecho sin
-        ninguna pista de que faltaba información (issue #136).
+        más largo que la columna desaparecía por el borde derecho sin
+        ninguna pista de que faltaba información (issue #136). Se abrevia con
+        el ancho del hover: la etiqueta se estrecha al pasar el ratón y, medida
+        con ``TEXT_WIDTH``, la elisión se quedaba 4 px larga y se cortaba.
         """
         metrics = QFontMetrics(self.title_label.font())
         full = self.data.title or ""
         elided = metrics.elidedText(
-            full, Qt.TextElideMode.ElideRight, self.TEXT_WIDTH
+            full, Qt.TextElideMode.ElideRight, self.TEXT_WIDTH_HOVERED
         )
         if self.title_label.text() != elided:
             self.title_label.setText(elided)

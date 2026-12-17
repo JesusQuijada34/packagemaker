@@ -1,12 +1,33 @@
 # Bugs en observación
 
-Última revisión: 2026-12-17 (ciclo 292).
+Última revisión: 2026-12-17 (ciclo 293).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-4b7c1e92** (auditoría interna a partir del issue #136, ciclo 293) hace que
+la tarjeta de avisos mida el texto con la columna del hover. El puntero contrae
+el contenedor 2 px por lado y la columna de texto pasa de 224 a 220 px, pero el
+alto del mensaje y la elisión del título se calculaban con 224: un mensaje que
+necesitaba cuatro líneas en 220 px y tres en 224 px perdía la última sin puntos
+suspensivos ni botón de ampliar (medido con la tarjeta real en offscreen: 42 px
+fijados frente a 56 px necesarios; `expand_btn.isVisible()` era `False`). Ahora
+todo lo que se mide o se abrevia usa `TEXT_WIDTH_HOVERED`. No requiere
+observación: el resultado es determinista y los cinco casos de
+`tests/test_notification_hover_width.py` fallan con el código anterior.
+
+**R-5c2a7f14** (auditoría interna a partir del issue #136, ciclo 293) ancla el
+distintivo del tipo a la esquina del icono pintado, no a la de su etiqueta. Con
+un icono no cuadrado (`QLabel` lo escala con `KeepAspectRatio` y lo centra), el
+distintivo de 16 px quedaba fuera del icono: un icono de 40x120 se pinta como
+10x32 en `x = 11` y el distintivo se colocaba en `(16, 16)`, 11 px a la derecha
+del borde del icono. Ahora `_icon_pixmap_rect()` da el rectángulo real y el
+distintivo se recorta a la cabecera si el icono es más estrecho que él. No
+requiere observación: el resultado es determinista y el caso del icono vertical
+de `tests/test_notification_badge_anchor.py` falla con el código anterior.
 
 **R-8d4a1f63** (auditoría interna a partir del issue #136, ciclo 292) hace que
 la tarjeta de avisos parta las rutas, hashes y URLs que no caben en su columna.
