@@ -1,12 +1,24 @@
 # Bugs en observación
 
-Última revisión: 2026-12-17 (ciclo 289).
+Última revisión: 2026-12-17 (ciclo 291).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-3c7e5a92** (auditoría interna a partir del issue #136, ciclo 291) hace que
+la cola de avisos se reanude cuando una tarjeta se pliega y libera sitio.
+Ampliar un aviso puede negarle el hueco al siguiente, que se queda esperando;
+al contraerlo nadie programaba el drenaje, así que el aviso no aparecía hasta
+que se cerrara otro o llegara uno nuevo (medido con el manager real en
+1366x768: dos tarjetas visibles, `Aviso B` ampliado a 422 px y `Aviso C` en la
+cola; al plegar B sobraban 322 px y `C` seguía esperando). Ahora la tarjeta
+reintenta el turno al cambiar de alto, el drenaje aprovecha un hueco que dé
+cabida a más de un aviso y el rechazo por bandeja llena conserva el orden. No
+requiere observación: el resultado es determinista y los cuatro casos de
+`tests/test_notification_queue_drain.py` fallan con el código anterior.
 
 **R-4a9c2e71** (auditoría interna a partir del issue #136, ciclo 289) hace que
 la tarjeta de avisos mida el texto con el ancho real de su columna. El

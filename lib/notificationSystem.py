@@ -287,15 +287,21 @@ class NotificationManager(QObject):
             # primero de la cola para que no se quede esperando para siempre.
             QTimer.singleShot(0, self._drain_queue)
             return None
-        # Si hay demasiadas notificaciones, encolar
+        # Si hay demasiadas notificaciones, encolar. El aviso que sale del
+        # drenaje conserva su turno: mandarlo al final lo posponía detrás de
+        # los que llegaran después.
         if len(self.notifications) >= self.MAX_NOTIFICATIONS:
-            self.queue.append(data)
+            if from_queue:
+                self.queue.insert(0, data)
+            else:
+                self.queue.append(data)
             return None
 
         # Crear widget
         notification = NotificationWidget(data)
         notification.closed.connect(lambda: self._on_notification_closed(notification))
         notification.resized.connect(self._reposition_notifications)
+        notification.resized.connect(self._retry_queue)
         notification.on_expand = self._before_expand
 
         # El límite fijo de avisos no basta: en una pantalla de 768 px cinco
@@ -473,7 +479,7 @@ class NotificationManager(QObject):
             QTimer.singleShot(100, self._drain_queue)
 
     def _drain_queue(self) -> None:
-        """Muestra el siguiente aviso encolado, si sigue en la cola.
+        """Muestra los avisos encolados mientras quede sitio.
 
         La entrada se toma al vencer el temporizador, no al programarlo: entre
         el cierre de una tarjeta y los 100 ms de espera la tarea puede terminar
@@ -483,10 +489,37 @@ class NotificationManager(QObject):
 
         Se saca el primero de la cola: el orden de llegada es el orden en que
         aparecen, aunque al intentarlo no quepa y tenga que volver a esperar.
+        El bucle aprovecha un hueco que dé cabida a más de un aviso; si el
+        intento no gasta la cola, el aviso volvió a su sitio y se espera a que
+        se libere más espacio (si no, se reintentaría sin fin).
         """
-        if not self.queue:
+        while self.queue:
+            pending = len(self.queue)
+            self._show_notification(self.queue.pop(0), from_queue=True)
+            if len(self.queue) >= pending:
+                return
+
+    def _retry_queue(self) -> None:
+        """Reintenta la cola cuando una tarjeta cambia de alto.
+
+        Ampliar un aviso puede negarle el hueco al siguiente, que se queda
+        esperando; al contraerlo vuelve a haber sitio, pero nadie programaba el
+        drenaje y el aviso no aparecía hasta que se cerrara otro o llegara uno
+        nuevo (issue #136). Sólo se reintenta si un aviso mínimo vuelve a caber:
+        así una actualización de texto que no libera sitio no crea y descarta
+        una tarjeta por cada cambio.
+        """
+        if not self.queue or len(self.notifications) >= self.MAX_NOTIFICATIONS:
             return
-        self._show_notification(self.queue.pop(0), from_queue=True)
+        pos = self._calculate_position(
+            len(self.notifications),
+            card_height=NotificationWidget.CARD_HEIGHT,
+            preceding=self.notifications,
+            bottom_shift=self._bottom_shift_for(len(self.notifications) + 1),
+        )
+        if pos.y() < self._work_area().y() + self.TOP_MARGIN:
+            return
+        QTimer.singleShot(0, self._drain_queue)
 
     def dismiss_tag(self, tag: Optional[str]) -> int:
         """Retira los avisos con *tag*: cierra los visibles y descarta los encolados.

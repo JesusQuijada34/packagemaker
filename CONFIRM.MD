@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-17 (ciclo 290).
-Último commit procesado: `fbd5e75` (no hay respuestas nuevas; Q-046 y Q-047
+Última revisión: 2026-12-17 (ciclo 291).
+Último commit procesado: `9bf1b95` (no hay respuestas nuevas; Q-046 y Q-047
 siguen pendientes).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
@@ -62,6 +62,16 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 291 (2026-12-17).** Sin preguntas nuevas ni autoaprobaciones.
+  R-3c7e5a92 es una corrección de la cola de la bandeja de avisos: ampliar un
+  aviso negaba el hueco al siguiente y, al plegarlo, nadie reintentaba la cola,
+  así que el aviso esperaba aunque volviera a haber sitio. Ahora la tarjeta
+  reintenta el turno al cambiar de alto, el drenaje aprovecha un hueco que dé
+  cabida a más de un aviso y el rechazo por bandeja llena conserva el orden. No
+  cambia el motor, el formato `.iflapp`, la API
+  `pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+  compilación. Q-046 y Q-047 siguen pendientes.
 
 - **Ciclo 290 (2026-12-17).** Sin preguntas nuevas ni autoaprobaciones.
   R-7d2b5f91 es una corrección de la cola de la bandeja de avisos: un aviso

@@ -1,3 +1,37 @@
+## 2026-12-17 — La cola de avisos se reanuda cuando vuelve a haber sitio (R-3c7e5a92, ciclo 291)
+
+Corrección **R-3c7e5a92** (auditoría interna a partir del issue #136, reportado
+por JesusQuijada34). No cambia el motor, el formato `.iflapp`, la API
+`pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+compilación: sólo cuándo se reintenta mostrar un aviso que espera en la cola.
+
+- **Síntoma.** Con un aviso ampliado, el siguiente no cabe en la pantalla y
+  espera en la cola. Al plegarlo vuelve a haber sitio, pero el aviso no
+  aparecía hasta que se cerrara otro o llegara uno nuevo. Medido con el manager
+  real en una pantalla simulada de 1366x768: con `Aviso A`, `Aviso B` ampliado
+  (422 px) y `Aviso C` encolado, al plegar B la bandeja quedaba con dos
+  tarjetas visibles y `C` seguía en la cola aunque sobraban 322 px.
+- **Causa.** El drenaje de la cola sólo se programaba al cerrar una tarjeta o
+  al llegar un aviso nuevo. `_toggle_expanded()` y `set_message()` cambian el
+  alto de la tarjeta y emiten `resized`, pero nadie miraba la cola, así que el
+  hueco liberado no se aprovechaba. Además, `_drain_queue()` mostraba un solo
+  aviso por pasada y el aviso que no cabía por el límite de cinco volvía al
+  final de la cola, detrás de los recién llegados.
+- **Solución.** La tarjeta conecta `resized` con `_retry_queue()`, que
+  reintenta el turno sólo si un aviso mínimo vuelve a caber: así una
+  actualización de texto que no libera sitio no crea y descarta una tarjeta por
+  cada cambio. `_drain_queue()` drena mientras quede sitio y se detiene cuando
+  el intento no gasta la cola, que es la guardia contra reintentos infinitos
+  (un aviso que no cabe vuelve a su sitio). El aviso rechazado por el límite de
+  cinco conserva su turno con `insert(0, …)`, igual que el que no cabe por
+  altura.
+- **Pruebas.** `tests/test_notification_queue_drain.py` (4 casos): plegar el
+  aviso ampliado muestra el encolado, un hueco que da cabida a dos los drena
+  ambos, un aviso que crece no consume la cola y el rechazo por bandeja llena
+  conserva el orden. Los cuatro fallan con el código anterior.
+- **Cierre.** Publicado en `main`; no requiere observación (resultado
+  determinista y cubierto por pruebas).
+
 ## 2026-12-17 — La bandeja de avisos respeta el orden de llegada (R-7d2b5f91, ciclo 290)
 
 Corrección **R-7d2b5f91** (auditoría interna a partir del issue #136, reportado
