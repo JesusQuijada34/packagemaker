@@ -1,3 +1,37 @@
+## 2026-12-17 — La tarjeta de avisos ya no pierde la última línea del mensaje (R-4a9c2e71, ciclo 289)
+
+Corrección **R-4a9c2e71** (auditoría interna a partir del issue #136, reportado
+por JesusQuijada34). No cambia el motor, el formato `.iflapp`, la API
+`pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+compilación: sólo el ancho con el que la tarjeta mide su texto.
+
+- **Síntoma.** Un mensaje cuya última línea necesitaba entre 225 y 226 px
+  perdía esa línea: la tarjeta fijaba un alto de una línea menos, la línea
+  sobrante no se dibujaba y tampoco aparecía el botón de ampliar, así que el
+  texto desaparecía sin puntos suspensivos ni forma de leerlo. Medido con la
+  tarjeta real en offscreen: el mensaje `"un un un … un"` (12 veces) necesita
+  `28 px` (dos líneas) en la etiqueta, pero la tarjeta le fijaba `14 px` (una).
+  Con el mensaje de un aviso de progreso eso oculta el final del texto.
+- **Causa.** `TEXT_WIDTH` se calculaba con `CARD_WIDTH` menos márgenes,
+  acento, icono, controles y espaciados, pero olvidaba el borde de 1 px por
+  lado que el contenedor lleva en su QSS. El layout vive dentro del
+  `contentsRect`, que excluye ese borde, así que la columna de texto mide
+  `224 px` mientras la medición y la elisión del título usaban `226 px`. La
+  etiqueta parte la línea en 224 y la medición no la contaba.
+- **Solución.** El borde pasa a ser la constante `CARD_BORDER`, se usa en el
+  QSS del contenedor y `TEXT_WIDTH` lo descuenta por los dos lados. Ahora el
+  ancho medido coincide con el de las etiquetas de título y mensaje
+  (`224 == 224`), la altura medida cubre todas las líneas y el botón de
+  ampliar aparece cuando el texto necesita más de tres.
+- **Pruebas.** `tests/test_notification_text_width.py` (4 casos): el ancho
+  medido coincide con el de las dos columnas de texto, la medición nunca se
+  queda corta frente al salto real de la etiqueta sobre un corpus de 342
+  mensajes, el caso de 12 «un» conserva sus dos líneas y el título abreviado
+  cabe en su etiqueta. Tres fallan con el código anterior (`226` frente a
+  `224` y `14 px` frente a `28 px`).
+- **Cierre.** Publicado en `main`; no requiere observación (resultado
+  determinista y cubierto por pruebas).
+
 ## 2026-12-17 — El recorte del hover sobrevive a los cambios de contenido del aviso (R-4f9a2d63, ciclo 288)
 
 Corrección **R-4f9a2d63** (auditoría interna a partir del issue #136, reportado

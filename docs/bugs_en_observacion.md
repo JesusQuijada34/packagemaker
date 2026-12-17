@@ -1,12 +1,24 @@
 # Bugs en observación
 
-Última revisión: 2026-12-17 (ciclo 288).
+Última revisión: 2026-12-17 (ciclo 289).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-4a9c2e71** (auditoría interna a partir del issue #136, ciclo 289) hace que
+la tarjeta de avisos mida el texto con el ancho real de su columna. El
+contenedor lleva un borde de 1 px por lado, así que el layout vive en un
+`contentsRect` 2 px más estrecho que `CARD_WIDTH`; al medir el mensaje y al
+abreviar el título se usaba un ancho de 226 px frente a los 224 px reales. Una
+última línea que necesitaba entre 225 y 226 px se partía en la etiqueta pero no
+en la medición, la tarjeta fijaba un alto de una línea menos y la línea sobrante
+desaparecía sin puntos suspensivos ni botón de ampliar (medido: `14 px` frente a
+los `28 px` que necesitaba `"un un … un"` doce veces). No requiere observación:
+el resultado es determinista y tres de los cuatro casos de
+`tests/test_notification_text_width.py` fallan con el código anterior.
 
 **R-4f9a2d63** (auditoría interna a partir del issue #136, ciclo 288) hace que
 el recorte del hover sobreviva a los cambios de contenido de la tarjeta.

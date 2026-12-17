@@ -322,8 +322,12 @@ class NotificationWidget(QWidget):
     SCREEN_TOP_MARGIN = 8
     SCREEN_BOTTOM_MARGIN = 20
     COUNTER_RESERVE = 65
+    #: Borde del contenedor en el QSS. El layout se coloca dentro del
+    #: ``contentsRect``, así que el borde resta ancho a la columna de texto.
+    CARD_BORDER = 1
     TEXT_WIDTH = (
         CARD_WIDTH
+        - 2 * CARD_BORDER
         - 2 * CARD_MARGIN_H
         - ACCENT_BAR_WIDTH
         - ICON_SIZE
@@ -447,7 +451,7 @@ class NotificationWidget(QWidget):
         self.container.setStyleSheet(
             "#notificationContainer {"
             " background-color: rgba(255, 255, 255, 0.88);"
-            " border: 1px solid rgba(0, 0, 0, 0.08);"
+            f" border: {self.CARD_BORDER}px solid rgba(0, 0, 0, 0.08);"
             " border-radius: 12px; }"
         )
 

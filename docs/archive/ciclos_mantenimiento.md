@@ -5330,3 +5330,39 @@ de `_hover_animation`).
 `py_compile` limpios. No se prepara release: #136 en observación, #131/#134 y
 #133 sin evidencia del equipo del reporte, Q-046/Q-047 sin responder y varios
 issues abiertos. La corrección no requiere observación.
+
+## Ciclo 289 — La tarjeta de avisos ya no pierde la última línea del mensaje (R-4a9c2e71)
+
+**Síntoma.** Un mensaje cuya última línea necesitaba entre 225 y 226 px perdía
+esa línea: la tarjeta fijaba un alto de una línea menos, la línea sobrante no se
+dibujaba y tampoco aparecía el botón de ampliar, así que el texto desaparecía
+sin puntos suspensivos ni forma de leerlo. Medido con la tarjeta real en
+offscreen: `"un un … un"` (12 veces) necesita `28 px` (dos líneas) en la
+etiqueta y la tarjeta le fijaba `14 px` (una).
+
+**Reproducción.** `NotificationWidget` con ese mensaje en offscreen: la etiqueta
+mide `224 px` de ancho y su `heightForWidth(224)` da `28`, pero
+`_measure_message()` devolvía `14` porque medía con `TEXT_WIDTH = 226`.
+
+**Causa.** `TEXT_WIDTH` restaba márgenes, acento, icono, controles y espaciados
+pero olvidaba el borde de 1 px por lado que el contenedor lleva en su QSS. El
+layout vive dentro del `contentsRect`, que excluye ese borde, así que la columna
+de texto mide 2 px menos que la constante usada para medir el mensaje y para
+abreviar el título.
+
+**Cambio.** El borde pasa a ser la constante `CARD_BORDER`, se interpola en el
+QSS del contenedor y `TEXT_WIDTH` lo descuenta por los dos lados
+(`226 → 224`). El ancho medido coincide con el de las etiquetas de título y
+mensaje, la altura medida cubre todas las líneas y el botón de ampliar aparece
+cuando el texto necesita más de tres.
+
+**Pruebas.** `tests/test_notification_text_width.py` (4 casos): ancho medido
+igual al de las dos columnas de texto, la medición nunca se queda corta frente
+al salto real de la etiqueta sobre un corpus de 342 mensajes, el caso de 12 «un»
+conserva sus dos líneas y el título abreviado cabe en su etiqueta. Tres fallan
+con el código anterior (`226` frente a `224` y `14 px` frente a `28 px`).
+
+**Cierre.** Suite completa: 2716 pasan, 1 omitida, 90 subtests; `pyflakes` y
+`py_compile` limpios. No se prepara release: #136 en observación, #131/#134 y
+#133 sin evidencia del equipo del reporte, Q-046/Q-047 sin responder y varios
+issues abiertos. La corrección no requiere observación.
