@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-16 (ciclo 284).
-Último commit procesado: `9972938` (no hay respuestas nuevas; Q-046 y Q-047
+Última revisión: 2026-12-17 (ciclo 285).
+Último commit procesado: `98e86c1` (no hay respuestas nuevas; Q-046 y Q-047
 siguen pendientes).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
@@ -62,6 +62,14 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 285 (2026-12-17).** Sin preguntas nuevas ni autoaprobaciones.
+  R-2f8c6a71 es una mejora de rendimiento de la interfaz: el landing creaba un
+  `QGraphicsOpacityEffect` y un `QPropertyAnimation` nuevos con el propio
+  landing como padre en cada inicio de sesión, así que los objetos se acumulaban
+  hasta cerrar la aplicación; ahora se crean una vez y se reutilizan. No cambia
+  el motor, el formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la
+  ley de nombres ni el método de compilación. Q-046 y Q-047 siguen pendientes.
 
 - **Ciclo 284 (2026-12-16).** Sin preguntas nuevas ni autoaprobaciones.
   R-4b9e2d71 (titlebar inmersiva) y R-8a1c5f36 (landing de GitHub) son mejoras

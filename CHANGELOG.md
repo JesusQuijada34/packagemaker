@@ -1,3 +1,31 @@
+## 2026-12-17 — El landing reutiliza la animación del avatar (R-2f8c6a71, ciclo 285)
+
+Corrección **R-2f8c6a71** (auditoría interna, sin reporte externo; misma clase
+de fuga que R-5d7a1c94, R-6f2b9d14, R-7a3c8e51, R-4b9e2d71 y R-8a1c5f36). No
+cambia el motor, el formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`,
+la ley de nombres ni el método de compilación: sólo los objetos que animan la
+entrada del avatar al iniciar sesión.
+
+- **Síntoma.** Cada inicio de sesión dejaba un `QGraphicsOpacityEffect` y un
+  `QPropertyAnimation` vivos en el landing. Medido en offscreen, cinco inicios
+  de sesión acumulaban cinco animaciones en un widget que no se destruye hasta
+  cerrar la aplicación; en el equipo del reporte (Celeron N2805, 1,9 GB de RAM)
+  cada renovación del perfil sumaba objetos sin liberar.
+- **Causa.** `GitHubLoginLanding._animate_avatar_swap()` creaba un efecto y una
+  animación nuevos en cada llamada, con el landing como **padre**, así que Qt
+  conservaba el objeto C++ aunque la referencia de Python se sustituyera.
+- **Solución.** El efecto y la animación se crean una sola vez
+  (`_avatar_effect`, `_avatar_animation`) y se reutilizan: `stop()`, opacidad a
+  0 y `start()`. El efecto queda instalado en el avatar, así que el fundido se
+  repite sin recrear el objeto.
+- **Pruebas.** `tests/test_landing_avatar_animation.py` (4 casos): cinco
+  cambios de avatar no acumulan animaciones, se reutilizan la misma instancia y
+  el mismo efecto, el avatar nuevo entra con opacidad 0 y termina en 1, y un
+  perfil sin bytes conserva el isotipo por defecto. Tres fallan con el código
+  anterior.
+- **Cierre.** Publicado en `main`; no requiere observación (resultado
+  determinista y cubierto por pruebas).
+
 ## 2026-12-16 — La titlebar inmersiva reutiliza su animación de deslizamiento (R-4b9e2d71, ciclo 284)
 
 Corrección **R-4b9e2d71** (auditoría interna, sin reporte externo; misma clase

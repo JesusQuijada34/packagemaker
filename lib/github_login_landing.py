@@ -98,6 +98,8 @@ class GitHubLoginLanding(QWidget):
         self._reveal_animation = None
         self._card_animation = None
         self._exit_animation = None
+        self._avatar_animation = None
+        self._avatar_effect = None
         self._exit_profile = None
         self._spinner_timer = QTimer(self)
         self._spinner_timer.timeout.connect(self._tick_spinner)
@@ -383,14 +385,23 @@ class GitHubLoginLanding(QWidget):
             self.avatar.setPixmap(_default_avatar_pixmap())
             return
         self.avatar.setPixmap(scaled)
-        effect = QGraphicsOpacityEffect(self.avatar)
-        self.avatar.setGraphicsEffect(effect)
-        animation = QPropertyAnimation(effect, b"opacity", self)
-        animation.setDuration(320)
-        animation.setStartValue(0.0)
-        animation.setEndValue(1.0)
-        animation.setEasingCurve(QEasingCurve.Type.OutCubic)
-        self._avatar_animation = animation
+        # Una sola animación (y un solo efecto) para toda la vida del landing:
+        # cada inicio de sesión creaba un ``QGraphicsOpacityEffect`` y un
+        # ``QPropertyAnimation`` nuevos con el landing como padre, y el landing
+        # no se destruye hasta cerrar la aplicación.
+        animation = self._avatar_animation
+        if animation is None:
+            effect = QGraphicsOpacityEffect(self.avatar)
+            self.avatar.setGraphicsEffect(effect)
+            self._avatar_effect = effect
+            animation = QPropertyAnimation(effect, b"opacity", self)
+            animation.setDuration(320)
+            animation.setStartValue(0.0)
+            animation.setEndValue(1.0)
+            animation.setEasingCurve(QEasingCurve.Type.OutCubic)
+            self._avatar_animation = animation
+        animation.stop()
+        self._avatar_effect.setOpacity(0.0)
         animation.start()
 
     def begin_loading(self, message: str = ""):

@@ -1,12 +1,21 @@
 # Bugs en observación
 
-Última revisión: 2026-12-16 (ciclo 284).
+Última revisión: 2026-12-17 (ciclo 285).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-2f8c6a71** (auditoría interna, ciclo 285) hace que el landing reutilice el
+efecto y la animación del avatar al iniciar sesión. Cada inicio de sesión creaba
+un `QGraphicsOpacityEffect` y un `QPropertyAnimation` nuevos con el landing como
+padre; medido en offscreen, cinco inicios de sesión dejaban cinco animaciones
+vivas en un widget que dura toda la sesión. Ahora se crean una vez y se
+reutilizan. No requiere observación: el resultado es determinista y tres de los
+cuatro casos de `tests/test_landing_avatar_animation.py` fallan con el código
+anterior.
 
 **R-4b9e2d71** (auditoría interna, ciclo 284) hace que la titlebar inmersiva
 reutilice la animación que la revela y la esconde. Cada vez que el puntero
