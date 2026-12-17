@@ -1,12 +1,22 @@
 # Bugs en observación
 
-Última revisión: 2026-12-17 (ciclo 286).
+Última revisión: 2026-12-17 (ciclo 287).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-7b4c1e92** (auditoría interna a partir del issue #136, ciclo 287) impide que
+un aviso se quede en la bandeja para siempre cuando dos se cierran a la vez. El
+reacomodo de la pila arrancaba su animación de `pos` sobre la tarjeta que aún
+estaba saliendo; Qt sólo admite una animación por objeto y propiedad, así que la
+de salida se detenía sin emitir `finished` y la tarjeta quedaba en la lista con
+`_closing` a True, invisible y sin responder a la «x», gastando uno de los cinco
+huecos. El reacomodo ahora se salta las tarjetas que están saliendo. No requiere
+observación: el resultado es determinista y los cuatro casos de
+`tests/test_notification_close_race.py` fallan con el código anterior.
 
 **R-6a4e2d81** (auditoría interna a partir del issue #136, ciclo 286) impide
 que ampliar un aviso empuje los demás fuera de la pantalla. Con tres avisos en

@@ -537,12 +537,6 @@ class NotificationManager(QObject):
             if not notification.isVisible():
                 continue
             notification.set_height_limit(self._card_height_limit(notification))
-            new_pos = self._calculate_position(
-                len(preceding),
-                card_height=notification.card_height(),
-                preceding=list(preceding),
-                bottom_shift=self._bottom_shift(),
-            )
             # La animación de entrada y la de reacomodo escriben la misma
             # propiedad ``pos``; si la entrada sigue viva, su valor final gana
             # y la tarjeta salta sobre la anterior (issue #83). Parar sólo
@@ -561,6 +555,21 @@ class NotificationManager(QObject):
                 entrance_group.stop()
                 if not getattr(notification, "_closing", False):
                     notification.setWindowOpacity(1.0)
+            if getattr(notification, "_closing", False):
+                # La tarjeta ya está saliendo: su animación de salida ocupa la
+                # propiedad ``pos`` y Qt sólo admite una por objeto y propiedad,
+                # así que arrancar aquí el reacomodo la detenía sin emitir
+                # ``finished``. La tarjeta se quedaba en la lista, invisible y
+                # sin poder cerrarse, gastando un hueco de la bandeja (issue
+                # #136). Se conserva su sitio hasta que el cierre termine.
+                preceding.append(notification)
+                continue
+            new_pos = self._calculate_position(
+                len(preceding),
+                card_height=notification.card_height(),
+                preceding=list(preceding),
+                bottom_shift=self._bottom_shift(),
+            )
             # Una sola animación por tarjeta: el reacomodo ocurre cada vez que
             # se cierra un aviso, se expande o aparece el contador, y crear una
             # ``QPropertyAnimation`` nueva en cada pasada dejaba un objeto vivo

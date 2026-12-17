@@ -1,3 +1,35 @@
+## 2026-12-17 — Cerrar dos avisos a la vez ya no deja una tarjeta fantasma (R-7b4c1e92, ciclo 287)
+
+Corrección **R-7b4c1e92** (auditoría interna a partir del issue #136, reportado
+por JesusQuijada34). No cambia el motor, el formato `.iflapp`, la API
+`pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+compilación: sólo el reacomodo de la bandeja de avisos.
+
+- **Síntoma.** Con dos avisos cerrándose a la vez —dos «x» seguidas, o dos
+  avisos con la misma duración que vencen juntos— uno de ellos se quedaba en la
+  bandeja para siempre: invisible o a medio desvanecer, sin responder a la «x»
+  y gastando uno de los cinco huecos. Medido con el manager real en offscreen:
+  tras cerrar dos avisos quedaba uno en `manager.notifications` con
+  `_closing = True`, `windowOpacity = 0.0` y su animación de salida en
+  `Stopped`. Repetido, la bandeja se quedaba sin huecos y los avisos nuevos ya
+  no aparecían.
+- **Causa.** Al terminar el primer cierre, `_on_notification_closed()` reacomoda
+  la pila y `_reposition_notifications()` arrancaba su animación de `pos` sobre
+  **todas** las tarjetas visibles, incluida la que todavía estaba saliendo. Qt
+  admite una sola animación por objeto y propiedad: arrancar el reacomodo
+  detenía la animación de salida sin emitir `finished`, así que
+  `_on_close_complete()` nunca corría y la tarjeta no se retiraba de la lista.
+- **Solución.** El reacomodo se salta las tarjetas con `_closing` activo y
+  conserva su sitio en la pila; el hueco se libera cuando la animación de salida
+  termina y `_on_notification_closed()` vuelve a reacomodar. El bloque que
+  detiene la animación de entrada sigue aplicándose a esas tarjetas.
+- **Pruebas.** `tests/test_notification_close_race.py` (4 casos): dos cierres
+  manuales, dos cierres automáticos por duración, la animación de salida sigue
+  en `Running` tras un reacomodo y la bandeja recupera su capacidad. Los cuatro
+  fallan con el código anterior. Suite de notificaciones: 91 casos en verde.
+- **Cierre.** Publicado en `main`; no requiere observación (resultado
+  determinista y cubierto por pruebas).
+
 ## 2026-12-17 — Ampliar un aviso ya no empuja la pila fuera de la pantalla (R-6a4e2d81, ciclo 286)
 
 Corrección **R-6a4e2d81** (auditoría interna a partir del issue #136, reportado
