@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-17 (ciclo 291).
-Último commit procesado: `9bf1b95` (no hay respuestas nuevas; Q-046 y Q-047
+Última revisión: 2026-12-17 (ciclo 292).
+Último commit procesado: `431ed96` (no hay respuestas nuevas; Q-046 y Q-047
 siguen pendientes).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
@@ -62,6 +62,15 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 292 (2026-12-17).** Sin preguntas nuevas ni autoaprobaciones.
+  R-8d4a1f63 es una corrección de la tarjeta de avisos: un token más ancho que
+  la columna de texto (ruta de Windows, SHA-256, URL) se dibujaba en una línea
+  que salía de la tarjeta y se perdía sin puntos suspensivos ni botón de
+  ampliar; ahora se parte con un corte invisible y la medición usa la misma
+  copia que se pinta. No cambia el motor, el formato `.iflapp`, la API
+  `pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+  compilación. Q-046 y Q-047 siguen pendientes.
 
 - **Ciclo 291 (2026-12-17).** Sin preguntas nuevas ni autoaprobaciones.
   R-3c7e5a92 es una corrección de la cola de la bandeja de avisos: ampliar un

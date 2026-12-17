@@ -1,12 +1,26 @@
 # Bugs en observación
 
-Última revisión: 2026-12-17 (ciclo 291).
+Última revisión: 2026-12-17 (ciclo 292).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-8d4a1f63** (auditoría interna a partir del issue #136, ciclo 292) hace que
+la tarjeta de avisos parta las rutas, hashes y URLs que no caben en su columna.
+`QLabel` con `setWordWrap` sólo parte por espacios, así que un token más ancho
+que los 224 px de la columna se dibujaba en una línea que salía de la tarjeta y
+se perdía: sin puntos suspensivos y sin botón de ampliar, porque la medición
+contaba esa misma línea (medido con la tarjeta real en offscreen:
+`Descarga: https://ejemplo.com/` + 180 «a» necesitaba 112 px y recibía 28; una
+ruta de Windows de 143 caracteres necesitaba 84 px y recibía 28). Ahora
+`_wrappable_text()` inserta un corte invisible en los tokens que no caben, la
+medición usa la misma copia que se pinta y `data.message` conserva el texto
+original. No requiere observación: el resultado es determinista y diez de los
+doce casos de `tests/test_notification_long_tokens.py` fallan con el código
+anterior.
 
 **R-3c7e5a92** (auditoría interna a partir del issue #136, ciclo 291) hace que
 la cola de avisos se reanude cuando una tarjeta se pliega y libera sitio.

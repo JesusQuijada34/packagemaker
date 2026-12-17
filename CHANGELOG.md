@@ -1,3 +1,41 @@
+## 2026-12-17 — La tarjeta de avisos parte las rutas, hashes y URLs que no caben (R-8d4a1f63, ciclo 292)
+
+Corrección **R-8d4a1f63** (auditoría interna a partir del issue #136, reportado
+por JesusQuijada34). No cambia el motor, el formato `.iflapp`, la API
+`pack_iflapp()`/`verify_iflapp()` ni la ley de nombres: sólo cómo se pinta el
+mensaje de un aviso.
+
+- **Síntoma.** Un mensaje con un token más ancho que la columna de texto —una
+  ruta de Windows, un SHA-256, una URL de descarga— se dibujaba en una línea
+  que salía de la tarjeta y se perdía: sin puntos suspensivos, sin botón de
+  ampliar y sin forma de leerlo. Medido con la tarjeta real en offscreen:
+  `Descarga: https://ejemplo.com/` + 180 «a» necesitaba 112 px (8 líneas) y la
+  tarjeta le fijaba 28 px (2); una ruta de Windows de 143 caracteres necesitaba
+  84 px y recibía 28; `expand_btn.isVisible()` era `False` en ambos casos.
+- **Causa.** `QLabel` con `setWordWrap(True)` sólo parte por espacios: el token
+  largo se dibuja entero y se recorta contra el borde derecho de la tarjeta. La
+  medición (`QFontMetrics.boundingRect` con `TextWordWrap`) usa el mismo criterio,
+  así que contaba la misma línea y tampoco detectaba desbordamiento: el aviso
+  quedaba en tres líneas «completas» y el botón de ampliar nunca aparecía.
+- **Solución.** `NotificationWidget._wrappable_text()` inserta un punto de
+  corte invisible (`U+200B`, `BREAK_HINT`) en los tokens que no caben en
+  `TEXT_WIDTH`, midiendo cada trozo con la fuente real de la etiqueta. La
+  etiqueta pinta esa copia y `_measure_message()` mide la misma copia, así que
+  el alto calculado y el dibujado coinciden y el botón de ampliar aparece
+  cuando el texto pasa de tres líneas. `data.message` conserva el texto
+  original: el botón «Copiar error» sigue devolviendo la ruta o el hash sin
+  caracteres invisibles. `set_message()` recalcula la copia, de modo que un
+  aviso de progreso que actualiza su texto también se parte.
+- **Pruebas.** `tests/test_notification_long_tokens.py` (12 casos): ninguna
+  línea dibujada supera la columna con URL, ruta de Windows o SHA-256, la
+  medición cubre las líneas reales y muestra el botón de ampliar, al ampliar se
+  ven todas las líneas, el texto original se conserva, un mensaje corto no se
+  toca y una actualización de progreso parte el token nuevo. Diez de los doce
+  fallan con el código anterior. Suite completa: 2735 pasan, 1 omitida, 90
+  subtests; `pyflakes` y `py_compile` limpios.
+- **Cierre.** Publicado en `main`; no requiere observación (resultado
+  determinista y cubierto por pruebas).
+
 ## 2026-12-17 — La cola de avisos se reanuda cuando vuelve a haber sitio (R-3c7e5a92, ciclo 291)
 
 Corrección **R-3c7e5a92** (auditoría interna a partir del issue #136, reportado

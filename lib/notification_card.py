@@ -13,6 +13,7 @@ que nada quede recortado ni empuje los botones fuera de la tarjeta.
 from __future__ import annotations
 
 import os
+import re
 from pathlib import Path
 from typing import Dict
 
@@ -334,6 +335,9 @@ class NotificationWidget(QWidget):
         - CONTROL_SIZE
         - 3 * CONTENT_SPACING
     )
+    #: Punto de corte invisible que se inserta en los tokens más anchos que la
+    #: columna de texto (``QLabel`` con ``setWordWrap`` sólo parte por espacios).
+    BREAK_HINT = "\u200b"
 
     def __init__(self, data: NotificationData, parent=None):
         super().__init__(parent)
@@ -522,7 +526,7 @@ class NotificationWidget(QWidget):
         self.title_label = title_label
         self._elide_title()
 
-        msg_label = QLabel(self.data.message)
+        msg_label = QLabel()
         msg_label.setFont(self._ui_font(12))
         msg_label.setStyleSheet(
             f"color: {colors['subtext']}; background: transparent;"
@@ -537,6 +541,8 @@ class NotificationWidget(QWidget):
         )
         content_layout.addWidget(msg_label)
         self.message_label = msg_label
+        self._display_message = self._wrappable_text(self.data.message)
+        msg_label.setText(self._display_message)
 
         if self.data.show_progress:
             from PyQt6.QtWidgets import QProgressBar
@@ -681,12 +687,47 @@ class NotificationWidget(QWidget):
         )
         return btn
 
+    def _wrappable_text(self, text: str) -> str:
+        """Añade puntos de corte invisibles a los tokens que no caben.
+
+        ``QLabel`` con ``setWordWrap`` sólo parte por espacios, así que una ruta
+        de Windows, un SHA-256 o una URL más ancha que la columna se dibujaba en
+        una sola línea que salía de la tarjeta y se perdía sin puntos
+        suspensivos ni botón de ampliar (issue #136). ``data.message`` no
+        cambia: el corte va sólo en la copia que se pinta y se mide.
+        """
+        if not text:
+            return ""
+        metrics = QFontMetrics(self.message_label.font())
+        limit = self.TEXT_WIDTH
+        if metrics.horizontalAdvance(text) <= limit:
+            return text
+        pieces = []
+        for part in re.split(r"(\s+)", text):
+            fits = metrics.horizontalAdvance(part) <= limit
+            if not part or part.isspace() or fits:
+                pieces.append(part)
+                continue
+            chunk = ""
+            for char in part:
+                # Se mide el trozo entero: el ancho de un carácter suelto se
+                # redondea a entero y sumarlos se queda corto (31 «a» medían
+                # 217 px por suma y 228 px de verdad), así que el corte
+                # volvería a salirse de la columna.
+                if chunk and metrics.horizontalAdvance(chunk + char) > limit:
+                    pieces.append(chunk + self.BREAK_HINT)
+                    chunk = char
+                else:
+                    chunk += char
+            pieces.append(chunk)
+        return "".join(pieces)
+
     def _measure_message(self):
         metrics = QFontMetrics(self.message_label.font())
         rect = metrics.boundingRect(
             QRect(0, 0, self.TEXT_WIDTH, 10000),
             int(Qt.TextFlag.TextWordWrap),
-            self.data.message or "",
+            self._display_message,
         )
         line = max(1, metrics.lineSpacing())
         full = max(metrics.height(), rect.height())
@@ -853,7 +894,8 @@ class NotificationWidget(QWidget):
 
     def set_message(self, text: str) -> None:
         self.data.message = text
-        self.message_label.setText(text)
+        self._display_message = self._wrappable_text(text)
+        self.message_label.setText(self._display_message)
         previous = self._card_height
         self._resize_to_content()
         if self._card_height != previous:
