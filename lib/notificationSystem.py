@@ -276,11 +276,12 @@ class NotificationManager(QObject):
         if len(self.notifications) >= self.MAX_NOTIFICATIONS:
             self.queue.append(data)
             return None
-            
+
         # Crear widget
         notification = NotificationWidget(data)
         notification.closed.connect(lambda: self._on_notification_closed(notification))
         notification.resized.connect(self._reposition_notifications)
+        notification.on_expand = self._before_expand
 
         # El límite fijo de avisos no basta: en una pantalla de 768 px cinco
         # tarjetas apilan la última por encima del borde superior y el usuario
@@ -313,8 +314,13 @@ class NotificationManager(QObject):
             preceding=self.notifications[:-1],
             bottom_shift=self._bottom_shift(),
         )
-
+        # El hueco que deja la pila limita cuánto puede crecer cada tarjeta al
+        # ampliarse; sin esto, ampliar un aviso empujaba los de encima fuera de
+        # la pantalla (issue #136). Se hace con el aviso ya visible: si se
+        # calculara antes, su alto no contaría en el límite de las demás.
         notification.show_notification(pos)
+        for item in self.notifications:
+            item.set_height_limit(self._card_height_limit(item))
 
         return notification
 
@@ -480,12 +486,57 @@ class NotificationManager(QObject):
                 removed += 1
         return removed
             
+    def _card_height_limit(self, notification) -> int:
+        """Alto máximo de *notification* para que la pila entera quepa.
+
+        La bandeja se apila desde el borde inferior: la suma de las ventanas
+        visibles (alto real + separación) más la que se amplía no puede pasar
+        del área útil. Sin este límite, ampliar un aviso empujaba los de encima
+        por encima del borde superior y dejaban de poder leerse (issue #136).
+        """
+        area = self._work_area()
+        if area.height() <= 0:
+            return 0
+        others = sum(
+            other.height() + self.NOTIFICATION_SPACING
+            for other in self.notifications
+            if other is not notification and other.isVisible()
+        )
+        window = (
+            area.height()
+            - self.TOP_MARGIN
+            - self.MARGIN_BOTTOM
+            - self._bottom_shift()
+            - others
+        )
+        return max(
+            0,
+            int(window)
+            - 2 * NotificationWidget.CARD_INSET
+            - NotificationWidget.SHADOW_Y_OFFSET_HOVER,
+        )
+
+    def _before_expand(self, notification) -> None:
+        """Pliega cualquier otro aviso ampliado antes de abrir *notification*.
+
+        Dos mensajes largos abiertos a la vez no caben en la pantalla y la
+        bandeja tendría que recortar ambos. Se deja uno solo, el que el usuario
+        acaba de abrir, y se refresca su límite con el hueco ya liberado.
+        """
+        for other in self.notifications:
+            if other is notification:
+                continue
+            if getattr(other, "_expanded", False):
+                other._toggle_expanded()
+        notification.set_height_limit(self._card_height_limit(notification))
+
     def _reposition_notifications(self):
         """Animar reposicionamiento de notificaciones con alturas reales."""
         preceding = []
         for notification in self.notifications:
             if not notification.isVisible():
                 continue
+            notification.set_height_limit(self._card_height_limit(notification))
             new_pos = self._calculate_position(
                 len(preceding),
                 card_height=notification.card_height(),

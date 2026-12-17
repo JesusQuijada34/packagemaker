@@ -11,6 +11,7 @@ from PyQt6.QtCore import QRect
 from PyQt6.QtTest import QTest
 
 from lib.notificationSystem import NotificationManager
+from lib.notification_card import NotificationWidget
 
 
 class _FakeScreen:
@@ -125,3 +126,125 @@ class TestStackFitsScreen:
             for notification in manager.notifications:
                 notification.deleteLater()
 
+
+
+class TestExpandedCardKeepsTheStackInside:
+    """Ampliar un aviso no puede empujar los demás fuera de la pantalla.
+
+    La tarjeta ampliada se ancla por su borde inferior y crece hacia arriba. Con
+    otros avisos encima, el crecimiento los empujaba por encima del borde
+    superior y dejaban de poder leerse (issue #136). La bandeja limita el alto
+    de cada tarjeta al hueco que queda libre en el área útil.
+    """
+
+    @staticmethod
+    def _long_stack(manager, count=3):
+        return [
+            manager.notify(
+                f"Aviso {index}", "Linea de error muy larga. " * 200, duration=0
+            )
+            for index in range(count)
+        ]
+
+    def test_expanding_the_lowest_card_keeps_the_others_visible(
+        self, _qt_app, monkeypatch
+    ):
+        _use_screen(monkeypatch, 1366, 768)
+        manager = NotificationManager()
+        try:
+            stack = self._long_stack(manager)
+            assert all(stack)
+            collapsed = [notification.card_height() for notification in stack]
+
+            stack[0]._toggle_expanded()
+            QTest.qWait(400)
+
+            assert stack[0].card_height() > collapsed[0]
+            for notification in manager.notifications:
+                assert notification.pos().y() >= manager.TOP_MARGIN
+        finally:
+            for notification in manager.notifications:
+                notification.deleteLater()
+
+    def test_expanding_a_middle_card_keeps_the_upper_one_visible(
+        self, _qt_app, monkeypatch
+    ):
+        _use_screen(monkeypatch, 1366, 768)
+        manager = NotificationManager()
+        try:
+            stack = self._long_stack(manager)
+            assert all(stack)
+
+            stack[1]._toggle_expanded()
+            QTest.qWait(400)
+
+            assert stack[1].card_height() > NotificationWidget.CARD_HEIGHT
+            for notification in manager.notifications:
+                assert notification.pos().y() >= manager.TOP_MARGIN
+        finally:
+            for notification in manager.notifications:
+                notification.deleteLater()
+
+    def test_collapsing_restores_the_card_and_the_stack_fits(
+        self, _qt_app, monkeypatch
+    ):
+        _use_screen(monkeypatch, 1366, 768)
+        manager = NotificationManager()
+        try:
+            stack = self._long_stack(manager)
+            assert all(stack)
+            collapsed = stack[0].card_height()
+
+            stack[0]._toggle_expanded()
+            QTest.qWait(400)
+            stack[0]._toggle_expanded()
+            QTest.qWait(400)
+
+            assert stack[0].card_height() == collapsed
+            for notification in manager.notifications:
+                assert notification.pos().y() >= manager.TOP_MARGIN
+        finally:
+            for notification in manager.notifications:
+                notification.deleteLater()
+
+    def test_a_single_expanded_card_still_uses_the_whole_work_area(
+        self, _qt_app, monkeypatch
+    ):
+        _use_screen(monkeypatch, 1366, 768)
+        manager = NotificationManager()
+        try:
+            notification = manager.notify(
+                "Aviso", "Linea de error muy larga. " * 200, duration=0
+            )
+            notification._toggle_expanded()
+            QTest.qWait(400)
+            assert notification.card_height() > NotificationWidget.CARD_HEIGHT
+            assert notification.pos().y() >= manager.TOP_MARGIN
+        finally:
+            for item in manager.notifications:
+                item.deleteLater()
+
+    def test_opening_another_card_collapses_the_previous_one(
+        self, _qt_app, monkeypatch
+    ):
+        _use_screen(monkeypatch, 1366, 768)
+        manager = NotificationManager()
+        try:
+            stack = self._long_stack(manager)
+            assert all(stack)
+
+            stack[0]._toggle_expanded()
+            QTest.qWait(400)
+            assert stack[0]._expanded
+
+            stack[1]._toggle_expanded()
+            QTest.qWait(400)
+
+            assert stack[1]._expanded
+            assert not stack[0]._expanded
+            assert stack[1].card_height() > NotificationWidget.CARD_HEIGHT
+            for notification in manager.notifications:
+                assert notification.pos().y() >= manager.TOP_MARGIN
+        finally:
+            for notification in manager.notifications:
+                notification.deleteLater()

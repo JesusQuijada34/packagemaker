@@ -338,6 +338,12 @@ class NotificationWidget(QWidget):
         self._message_full_height = 0
         self._collapsed_height = 0
         self._message_clamped = False
+        #: Alto máximo que la bandeja permite a esta tarjeta para que la pila
+        #: entera quepa en el área útil (0 = sin límite de bandeja).
+        self._height_limit = 0
+        #: Gancho opcional de la bandeja: se llama al ampliar para que pliegue
+        #: otro aviso abierto antes de calcular el hueco disponible.
+        self.on_expand = None
         self._closing = False
         #: Un solo temporizador propiedad de la tarjeta para el cierre
         #: automático: así se puede pausar al expandir y no queda ningún
@@ -668,6 +674,16 @@ class NotificationWidget(QWidget):
         available = getattr(screen, "availableGeometry", None)
         return available() if callable(available) else screen.geometry()
 
+    def set_height_limit(self, limit: int) -> None:
+        """Fija el alto máximo que la pila de avisos deja libre para la tarjeta.
+
+        La tarjeta crece hacia arriba; con otros avisos encima, ampliarla los
+        empujaba fuera de la pantalla. La bandeja calcula el hueco disponible y
+        lo impone aquí. El límite se aplica al siguiente ajuste de altura, no de
+        inmediato: recalcular desde el reacomodo volvería a disparar ``resized``.
+        """
+        self._height_limit = max(0, int(limit or 0))
+
     def _max_card_height(self) -> int:
         """Alto máximo de la tarjeta para que quepa en el área útil."""
         area = self._work_area()
@@ -701,6 +717,12 @@ class NotificationWidget(QWidget):
             title_height + self.TEXT_SPACING + actions_height + progress_height
         )
         max_card = self._max_card_height()
+        if self._height_limit > 0:
+            max_card = (
+                min(max_card, self._height_limit)
+                if max_card > 0
+                else self._height_limit
+            )
         if max_card > 0:
             line = max(1, QFontMetrics(self.message_label.font()).lineSpacing())
             allowed = max(line, max_card - (2 * self.CARD_MARGIN_V + 2) - inner_height)
@@ -756,6 +778,13 @@ class NotificationWidget(QWidget):
             if self._expanded
             else tr("notifications.expand")
         )
+        if self._expanded:
+            # Un solo aviso ampliado a la vez: con dos abiertos no caben en la
+            # pantalla y la bandeja tendría que recortar ambos. La bandeja
+            # pliega el otro antes de que se calcule el hueco.
+            hook = getattr(self, "on_expand", None)
+            if callable(hook):
+                hook(self)
         self._resize_to_content()
         self.resized.emit()
 

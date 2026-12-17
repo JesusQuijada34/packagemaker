@@ -1,6 +1,6 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-17 (ciclo 285).
+Última revisión: 2026-12-17 (ciclo 286).
 Último commit procesado: `98e86c1` (no hay respuestas nuevas; Q-046 y Q-047
 siguen pendientes).
 
@@ -62,6 +62,14 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 286 (2026-12-17).** Sin preguntas nuevas ni autoaprobaciones.
+  R-6a4e2d81 es una corrección de la bandeja de notificaciones: la tarjeta
+  ampliada crecía sin descontar el alto del resto de la pila y empujaba los
+  demás avisos fuera de la pantalla; ahora la bandeja le impone el hueco libre
+  y sólo deja un aviso ampliado a la vez. No cambia el motor, el formato
+  `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el
+  método de compilación. Q-046 y Q-047 siguen pendientes.
 
 - **Ciclo 285 (2026-12-17).** Sin preguntas nuevas ni autoaprobaciones.
   R-2f8c6a71 es una mejora de rendimiento de la interfaz: el landing creaba un

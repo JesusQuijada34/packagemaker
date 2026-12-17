@@ -1,12 +1,21 @@
 # Bugs en observación
 
-Última revisión: 2026-12-17 (ciclo 285).
+Última revisión: 2026-12-17 (ciclo 286).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-6a4e2d81** (auditoría interna a partir del issue #136, ciclo 286) impide
+que ampliar un aviso empuje los demás fuera de la pantalla. Con tres avisos en
+un equipo de 1366x768, ampliar el inferior dejaba los otros dos en `y = -156` y
+`y = -333`, sin poder leerse ni cerrarse. La bandeja limita ahora el alto de
+cada tarjeta al hueco libre de la pila y sólo deja un aviso ampliado a la vez.
+No requiere observación: el resultado es determinista y tres de los cinco casos
+de `tests/test_notification_stack_fit.py::TestExpandedCardKeepsTheStackInside`
+fallan con el código anterior.
 
 **R-2f8c6a71** (auditoría interna, ciclo 285) hace que el landing reutilice el
 efecto y la animación del avatar al iniciar sesión. Cada inicio de sesión creaba

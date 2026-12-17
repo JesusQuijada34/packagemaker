@@ -1,3 +1,37 @@
+## 2026-12-17 — Ampliar un aviso ya no empuja la pila fuera de la pantalla (R-6a4e2d81, ciclo 286)
+
+Corrección **R-6a4e2d81** (auditoría interna a partir del issue #136, reportado
+por JesusQuijada34). No cambia el motor, el formato `.iflapp`, la API
+`pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+compilación: sólo el alto máximo de las tarjetas de la bandeja de avisos.
+
+- **Síntoma.** Con tres avisos abiertos en un equipo de 1366x768, ampliar el
+  mensaje de uno de ellos empujaba los de encima por fuera del borde superior.
+  Medido con el manager real y una pantalla simulada: tras ampliar el aviso
+  inferior, los otros dos quedaban en `y = -156` y `y = -333`; con el aviso
+  intermedio, el superior acababa en `y = -123`. Dejaban de poder leerse y de
+  poder cerrarse.
+- **Causa.** `NotificationWidget._resize_to_content()` limitaba el alto de la
+  tarjeta con el área útil completa, sin descontar el espacio que ya ocupa el
+  resto de la pila. La tarjeta está anclada por su borde inferior y crece hacia
+  arriba, así que `NotificationManager._reposition_notifications()` subía las
+  demás hasta sacarlas de la pantalla. El límite de la bandeja sólo se
+  comprobaba al mostrar un aviso nuevo, no al ampliar uno existente.
+- **Solución.** La bandeja calcula el hueco libre de cada tarjeta
+  (`_card_height_limit()`: área útil menos márgenes, contador y el alto real de
+  las demás ventanas) y lo impone con `NotificationWidget.set_height_limit()`;
+  la tarjeta recorta el mensaje a líneas completas dentro de ese límite. Además
+  sólo se amplía un aviso a la vez: al abrir otro, `_before_expand()` pliega el
+  que estaba abierto y refresca el límite con el hueco liberado.
+- **Pruebas.** `tests/test_notification_stack_fit.py::TestExpandedCardKeepsTheStackInside`
+  (5 casos, pantalla simulada de 1366x768): ampliar el aviso inferior o el
+  intermedio mantiene todos dentro del margen superior, contraer restaura la
+  altura corta, un aviso único sigue usando toda el área útil y abrir otro
+  pliega el anterior. Tres fallan con el código anterior. Suite de
+  notificaciones: 122 casos en verde.
+- **Cierre.** Publicado en `main`; no requiere observación (resultado
+  determinista y cubierto por pruebas).
+
 ## 2026-12-17 — El landing reutiliza la animación del avatar (R-2f8c6a71, ciclo 285)
 
 Corrección **R-2f8c6a71** (auditoría interna, sin reporte externo; misma clase
