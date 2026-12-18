@@ -5366,3 +5366,41 @@ con el código anterior (`226` frente a `224` y `14 px` frente a `28 px`).
 `py_compile` limpios. No se prepara release: #136 en observación, #131/#134 y
 #133 sin evidencia del equipo del reporte, Q-046/Q-047 sin responder y varios
 issues abiertos. La corrección no requiere observación.
+
+## Ciclo 294 — Ampliar un aviso con la bandeja llena ya no esconde texto (R-2f8a5c31)
+
+**Triaje.** Sin reportes nuevos ni pull requests abiertos. Siguen bloqueados
+#86, #87 y #88, el `WIN32: ACCESO DENEGADO` de #133 y el perfilado de #131/#134
+en el equipo del reporte. Q-046 y Q-047 siguen pendientes en `CONFIRM.MD`
+porque no cumplen las restricciones duras de la sección 21. La suite de partida
+estaba en verde (2744 pasan, 1 omitida, 90 subtests).
+
+**Reproducción.** Con el manager real en offscreen y una pantalla simulada de
+1366x768, cuatro avisos persistentes con `"Linea de error muy larga. " * 200`
+y el aviso inferior ampliado: `message_label.height()` pasaba de 42 px (tres
+líneas) a 14 px (una). El límite de la tarjeta era `77` px, menos que el alto
+mínimo de su ventana (167 px). Con dos o tres avisos el botón funcionaba.
+
+**Causa.** `_card_height_limit()` sumaba el alto de *ventana* de las demás
+tarjetas (100 px de tarjeta + 67 px de márgenes transparentes de sombra) y
+volvía a restar los suyos, de modo que descontaba 67 px por tarjeta en vez de
+una sola vez. `_resize_to_content()` además usaba ese alto de ventana como alto
+de tarjeta. El recorte calculado quedaba por debajo de las líneas plegadas y la
+tarjeta, anclada a su mínimo de 100 px, dejaba el hueco vacío.
+
+**Cambio.** `_card_height_limit()` despeja el alto de tarjeta de la fórmula de
+`_calculate_position()` (la pila cabe mientras la ventana superior no cruce
+`TOP_MARGIN`) y lo devuelve como alto de ventana, que es la unidad de
+`set_height_limit()`. `_resize_to_content()` lo convierte a alto de tarjeta
+antes de calcular las líneas. El recorte nunca baja de las líneas plegadas.
+
+**Pruebas.** `tests/test_notification_stack_fit.py::TestExpandingWithAFullTray`
+(3 casos): ampliar con cuatro avisos enseña más líneas que plegado (falla con
+el código anterior: `14 > 42`), la pila ampliada sigue dentro de la pantalla y
+un límite por debajo del mínimo nunca esconde el texto plegado.
+
+**Cierre.** Suite completa: 2747 pasan, 1 omitida, 90 subtests; `pyflakes` y
+`py_compile` limpios. No se prepara release: #136 sigue abierto por Q-046,
+#131/#134 y #133 sin evidencia del equipo del reporte, Q-046/Q-047 sin
+responder y varios issues de engine abiertos. La corrección no requiere
+observación.
