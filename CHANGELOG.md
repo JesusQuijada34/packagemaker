@@ -1,3 +1,36 @@
+## 2026-12-18 — Un aviso ampliado aprovecha el hueco que deja un cierre (R-8a3d6f21, ciclo 299)
+
+Corrección **R-8a3d6f21** (auditoría interna de la bandeja de avisos, a partir
+del issue #136, reportado por JesusQuijada34). No cambia el motor, el formato
+`.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el
+método de compilación: sólo el alto de una tarjeta ampliada.
+
+- **Síntoma.** Con la bandeja llena, ampliar un aviso mostraba el mensaje
+  recortado y, al cerrar otro aviso, el hueco liberado quedaba en blanco: la
+  tarjeta seguía con el tamaño antiguo. Medido con el manager real en una
+  pantalla simulada de 1366x768 (el equipo del reporte): cuatro avisos con un
+  mensaje de 560 px (cuarenta líneas), el de arriba ampliado mostraba **56 px**
+  de 560; tras cerrar el aviso inferior su límite subió de 181 a 358 px y la
+  tarjeta seguía mostrando 56 px, con el espacio libre sin usar y el texto
+  todavía inaccesible.
+- **Causa.** `NotificationWidget.set_height_limit()` sólo guardaba el límite
+  para el siguiente ajuste de altura. El recorte se calcula en
+  `_resize_to_content()`, que se ejecutaba al construir la tarjeta, al cambiar
+  el mensaje y al ampliar o plegar, pero no al liberarse espacio en la pila:
+  `_reposition_notifications()` actualizaba el límite y nadie volvía a medir.
+- **Solución.** Cuando el límite **crece** (otro aviso se ha cerrado) y la
+  tarjeta está visible, `set_height_limit()` vuelve a medir en el acto. Al
+  encoger no se recalcula: la bandeja coloca el aviso nuevo con el alto real de
+  las demás tarjetas, así que el recorte se aplica en el siguiente cambio de
+  contenido y no se recoloca la pila dos veces.
+- **Pruebas.** `tests/test_notification_stack_fit.py::TestExpandedCardUsesTheFreedSpace`
+  (2 casos): el aviso ampliado crece al cerrarse otro y todo sigue dentro del
+  área útil, y una tarjeta plegada conserva su alto. El primer caso falla con el
+  código anterior (`56` no crece). Suite completa: **2770 pasan, 1 omitida,
+  90 subtests**; `pyflakes` y `py_compile` limpios.
+- **Cierre.** Publicado en `main`; no requiere observación (resultado
+  determinista y cubierto por pruebas).
+
 ## 2026-12-18 — Los botones de acción de un aviso conservan su etiqueta completa (R-9c3a7f21, ciclo 298)
 
 Corrección **R-9c3a7f21** (auditoría interna de la tarjeta de avisos, a partir

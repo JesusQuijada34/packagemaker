@@ -332,3 +332,77 @@ class TestExpandingWithAFullTray:
             assert widget.message_label.height() >= collapsed
         finally:
             widget.deleteLater()
+
+
+class TestExpandedCardUsesTheFreedSpace:
+    """El hueco que deja un cierre se aprovecha en el acto.
+
+    El límite de alto se guardaba para el siguiente ajuste, así que un mensaje
+    ampliado seguía recortado al tamaño antiguo después de cerrar otro aviso: el
+    espacio liberado quedaba en blanco y el texto seguía sin poder leerse
+    (issue #136).
+    """
+
+    @staticmethod
+    def _stack(manager, count=4):
+        return [
+            manager.notify(
+                f"Aviso {index}", "Linea de error muy larga. " * 200, duration=0
+            )
+            for index in range(count)
+        ]
+
+    def test_an_expanded_card_grows_when_another_one_closes(
+        self, _qt_app, monkeypatch
+    ):
+        _use_screen(monkeypatch, 1366, 768)
+        manager = NotificationManager()
+        try:
+            stack = self._stack(manager)
+            assert all(stack)
+            expanded = stack[-1]
+            expanded._toggle_expanded()
+            QTest.qWait(400)
+            assert expanded._message_clamped
+            clamped = expanded.message_label.height()
+
+            manager.notifications[0].close_notification(force=True)
+            QTest.qWait(600)
+
+            assert expanded in manager.notifications
+            assert expanded.message_label.height() > clamped
+            for notification in manager.notifications:
+                assert notification.pos().y() >= manager.TOP_MARGIN
+        finally:
+            manager.queue.clear()
+            for notification in list(manager.notifications):
+                manager.notifications.remove(notification)
+                notification.close()
+            QTest.qWait(50)
+
+    def test_a_collapsed_card_keeps_its_height_when_another_one_closes(
+        self, _qt_app, monkeypatch
+    ):
+        _use_screen(monkeypatch, 1366, 768)
+        manager = NotificationManager()
+        try:
+            stack = self._stack(manager)
+            assert all(stack)
+            heights = [notification.card_height() for notification in stack]
+
+            manager.notifications[0].close_notification(force=True)
+            QTest.qWait(600)
+
+            remaining = [
+                notification for notification in stack[1:]
+                if notification in manager.notifications
+            ]
+            assert remaining
+            for notification, height in zip(remaining, heights[1:]):
+                assert notification.card_height() == height
+        finally:
+            manager.queue.clear()
+            for notification in list(manager.notifications):
+                manager.notifications.remove(notification)
+                notification.close()
+            QTest.qWait(50)

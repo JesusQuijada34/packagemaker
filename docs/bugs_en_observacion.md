@@ -1,12 +1,23 @@
 # Bugs en observación
 
-Última revisión: 2026-12-18 (ciclo 298).
+Última revisión: 2026-12-18 (ciclo 299).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-8a3d6f21** (auditoría interna a partir del issue #136, ciclo 299) hace que
+un aviso ampliado aproveche el hueco que deja un cierre. El límite de alto que
+impone la bandeja sólo se guardaba para el siguiente ajuste, así que tras cerrar
+otro aviso la tarjeta seguía recortada al tamaño antiguo y el espacio liberado
+quedaba en blanco: con cuatro avisos en 1366x768 y un mensaje de 560 px, el
+ampliado mostraba 56 px aunque su límite subía de 181 a 358 px. Ahora, cuando el
+límite crece, la tarjeta vuelve a medirse en el acto (al encoger no se
+recalcula). No requiere observación: el resultado es determinista y
+`tests/test_notification_stack_fit.py::TestExpandedCardUsesTheFreedSpace` falla
+con el código anterior.
 
 **R-9c3a7f21** (auditoría interna a partir del issue #136, ciclo 298) hace que
 los botones de acción de un aviso conserven su etiqueta completa. Todas las

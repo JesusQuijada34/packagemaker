@@ -823,10 +823,21 @@ class NotificationWidget(QWidget):
 
         La tarjeta crece hacia arriba; con otros avisos encima, ampliarla los
         empujaba fuera de la pantalla. La bandeja calcula el hueco disponible y
-        lo impone aquí. El límite se aplica al siguiente ajuste de altura, no de
-        inmediato: recalcular desde el reacomodo volvería a disparar ``resized``.
+        lo impone aquí.
+
+        Si el hueco crece (otro aviso se ha cerrado) se vuelve a medir en el
+        acto: el límite se guardaba para el siguiente ajuste de altura, así que
+        un mensaje ampliado seguía recortado al tamaño antiguo, el espacio
+        liberado quedaba en blanco y su texto no se podía leer (issue #136).
+        Al encoger no se recalcula: la bandeja coloca el aviso nuevo con el
+        alto real de las demás tarjetas, así que basta con esperar al siguiente
+        cambio de contenido.
         """
-        self._height_limit = max(0, int(limit or 0))
+        new_limit = max(0, int(limit or 0))
+        previous = self._height_limit
+        self._height_limit = new_limit
+        if new_limit > previous and PYQT6_AVAILABLE and self.isVisible():
+            self._resize_to_content()
 
     def _max_card_height(self) -> int:
         """Alto máximo de la tarjeta para que quepa en el área útil."""
