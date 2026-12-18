@@ -5471,3 +5471,61 @@ omitida, 90 subtests; `pyflakes` y `py_compile` limpios.
 **Cierre.** No se prepara release: #136 sigue abierto por Q-046, #131/#134 y
 #133 sin evidencia del equipo del reporte, Q-046/Q-047 sin responder y varios
 issues de engine abiertos. La corrección no requiere observación.
+
+## Ciclo 296 — El alto del mensaje de un aviso sale de la etiqueta que lo pinta (R-1c9f4a72)
+
+**Triaje.** Sin reportes nuevos ni pull requests abiertos. Seguían bloqueados
+#86, #87, #88 y el `WIN32: ACCESO DENEGADO` de #133; #131/#134 esperaban el
+perfil del equipo del reporte. Q-046 y Q-047 pendientes de la decisión del
+propietario. La suite de partida estaba en verde (2759 pasan, 1 omitida, 90
+subtests).
+
+**Reproducción.** Un aviso con el mensaje `"sha256:9f2b…a7b build \t — <br>"`
+necesitaba 56 px en la etiqueta y la tarjeta le fijaba 42 px; `_message_clamped`
+era `False` y el botón de ampliar no aparecía, así que la última línea se
+perdía sin forma de recuperarla. Un barrido de 300 mensajes aleatorios
+encontraba 27 casos con la etiqueta recortada y sin botón.
+
+**Causa.** `_measure_message()` medía con
+`QFontMetrics.boundingRect(..., TextWordWrap)`, pero la etiqueta pinta con
+`QTextLayout`. En algunos textos el rectángulo medido se queda una línea corto.
+
+**Cambio.** `_needed_message_height()` pregunta a la propia etiqueta
+(`heightForWidth(TEXT_WIDTH_HOVERED)`) y conserva `boundingRect` como respaldo
+cuando la etiqueta no puede responder.
+
+**Pruebas.** `tests/test_notification_message_height.py` (6 casos) cubre el
+alto medido, el botón de ampliar, la expansión y el mensaje corto. Suite
+completa: 2760 pasan, 1 omitida, 90 subtests; `pyflakes` y `py_compile`
+limpios.
+
+**Cierre.** Publicado en `main`; no requiere observación.
+
+## Ciclo 297 — AIDE recibe la versión real de la aplicación en el prompt (R-5f2a9b13)
+
+**Triaje.** Sin reportes nuevos ni pull requests abiertos. La cola seguía igual:
+#86, #87, #88 y #133 bloqueados por falta de evidencia del equipo del reporte;
+#131/#134 esperando `PM_STARTUP_PROFILE=1`; Q-046/Q-047 sin responder. La suite
+de partida estaba en verde (2760 pasan, 1 omitida, 90 subtests).
+
+**Reproducción.** `build_system_prompt(tr("app.version"))` producía
+`(versión app.version)`: `app.version` no existe en los catálogos y `tr()`
+devuelve la clave cuando no la encuentra. El modelo recibía el nombre de una
+clave de traducción como si fuera la versión de la aplicación.
+
+**Causa.** `AidePage._on_send()` pasaba `app_version=_t("app.version")` en vez
+de resolver la versión con `lib.app_version.read_app_version()`.
+
+**Cambio.** `lib/aide_page.py` importa `read_app_version()` y lo pasa a
+`aide_backend.ask_async()`. Es la misma fuente que usan la GUI y la TUI
+(`details.xml` del bundle, del ejecutable o del módulo, con el CWD como último
+respaldo).
+
+**Pruebas.** `tests/test_aide_chat.py::test_send_passes_the_real_app_version`
+intercepta `ask_async` y comprueba que `app_version` es la versión resuelta y no
+la clave `app.version`; con el código anterior falla. Suite completa: 2761
+pasan, 1 omitida, 90 subtests; `pyflakes` y `py_compile` limpios.
+
+**Cierre.** Publicado en `main`; no requiere observación. No se prepara release:
+siguen abiertos #136 por Q-046, #131/#134 y #133 sin evidencia, y Q-046/Q-047
+sin respuesta.

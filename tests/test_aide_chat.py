@@ -339,6 +339,27 @@ def test_send_asks_the_backend_to_collect_the_context(qt_app, isolated_store, mo
         page.deleteLater()
 
 
+def test_send_passes_the_real_app_version(qt_app, isolated_store, monkeypatch):
+    """R-5f2a9b13: el prompt recibía la clave i18n ``app.version``, no la versión."""
+    from lib import aide_backend
+    from lib.app_version import read_app_version
+
+    captured = {}
+    monkeypatch.setattr(
+        aide_backend,
+        "ask_async",
+        lambda message, on_done, **kwargs: captured.update(kwargs),
+    )
+    page = _make_page()
+    try:
+        page.prompt_input.setPlainText("hola")
+        page._on_send()
+        assert captured["app_version"] == read_app_version()
+        assert captured["app_version"] != "app.version"
+    finally:
+        page.deleteLater()
+
+
 def test_routing_failure_is_explained_without_the_traceback(qt_app, isolated_store):
     page = _make_page()
     try:

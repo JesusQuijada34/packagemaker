@@ -47,6 +47,7 @@ except ImportError:  # pragma: no cover - entorno sin Qt (CLI headless)
 
 
 from lib import aide_backend, aide_history
+from lib.app_version import read_app_version
 from lib.design_tokens import (
     ACCENT,
     CARD_RADIUS,
@@ -478,7 +479,7 @@ class AidePage(QWidget):
             message,
             self.answered.emit,
             context_root=context_root,
-            app_version=_t("app.version"),
+            app_version=read_app_version(),
             history=list(self.history),
             cancel_event=self._cancel_event,
         )

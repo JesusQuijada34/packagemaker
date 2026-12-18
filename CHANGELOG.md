@@ -1,3 +1,29 @@
+## 2026-12-18 — AIDE recibe la versión real de la aplicación en el prompt (R-5f2a9b13, ciclo 297)
+
+Corrección **R-5f2a9b13** (auditoría interna del backend de AIDE, a partir del
+issue #88, reportado por JesusQuijada34). No cambia el motor, el formato
+`.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el
+método de compilación: sólo el dato de versión que viaja al modelo.
+
+- **Síntoma.** El prompt de sistema de AIDE decía `(versión app.version)` en
+  lugar de la versión real. El modelo recibía el nombre de una clave de
+  traducción como si fuera la versión de la aplicación, así que cualquier
+  respuesta que dependiera de ella partía de un dato falso.
+- **Causa.** `AidePage._on_send()` pasaba `app_version=_t("app.version")`.
+  `app.version` no existe en los catálogos; `tr()` devuelve la propia clave
+  cuando no la encuentra, de modo que el valor llegaba literal al prompt.
+- **Solución.** `lib/aide_page.py` importa `read_app_version()` de
+  `lib/app_version.py` y pasa la versión resuelta (el `details.xml` del bundle,
+  del ejecutable o del módulo, con el directorio de trabajo como último
+  respaldo), la misma que muestran la GUI y la TUI.
+- **Pruebas.** `tests/test_aide_chat.py::test_send_passes_the_real_app_version`
+  intercepta `ask_async` y comprueba que `app_version` es la versión resuelta y
+  no la clave `app.version`; con el código anterior falla en la segunda
+  aserción. Suite completa: **2761 pasan, 1 omitida, 90 subtests**; `pyflakes`
+  y `py_compile` limpios.
+- **Cierre.** Publicado en `main`; no requiere observación (resultado
+  determinista y cubierto por pruebas).
+
 ## 2026-12-18 — El alto del mensaje de un aviso sale de la etiqueta que lo pinta (R-1c9f4a72, ciclo 296)
 
 Corrección **R-1c9f4a72** (auditoría interna a partir del issue #136,

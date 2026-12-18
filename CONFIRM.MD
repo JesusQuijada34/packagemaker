@@ -1,6 +1,6 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-18 (ciclo 296).
+Última revisión: 2026-12-18 (ciclo 297).
 Último commit procesado: `c59bcbc` (no hay respuestas nuevas; Q-046 y Q-047
 siguen pendientes).
 
@@ -62,6 +62,14 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 297 (2026-12-18).** Sin preguntas nuevas ni autoaprobaciones.
+  R-5f2a9b13 es una corrección del prompt de AIDE: `_on_send()` enviaba
+  `_t("app.version")`, una clave que no existe en los catálogos, así que el
+  modelo recibía `(versión app.version)` en vez de la versión real. Ahora usa
+  `read_app_version()`, la misma fuente que la GUI y la TUI. No cambia el
+  motor, el formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley
+  de nombres ni el método de compilación. Q-046 y Q-047 siguen pendientes.
 
 - **Ciclo 296 (2026-12-18).** Sin preguntas nuevas ni autoaprobaciones.
   R-1c9f4a72 es una corrección de la tarjeta de avisos: el alto del mensaje se
