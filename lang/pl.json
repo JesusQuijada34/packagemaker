@@ -863,7 +863,9 @@
     "click_error": "Blad klikniecia powiadomienia: {error}",
     "copy_error_log": "Blad kopiowania: {error}",
     "expand": "Rozwiń",
-    "collapse": "Zwiń"
+    "collapse": "Zwiń",
+    "copy_done": "Skopiowano",
+    "copy_done_message": "Blad skopiowany do schowka"
   },
   "tui": {
     "compiling_selected": "Kompilowanie wybranego projektu:",

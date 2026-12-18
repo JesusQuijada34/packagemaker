@@ -863,7 +863,9 @@
     "click_error": "Fout bij klikken op melding: {error}",
     "copy_error_log": "Fout bij kopieren: {error}",
     "expand": "Uitvouwen",
-    "collapse": "Invouwen"
+    "collapse": "Invouwen",
+    "copy_done": "Gekopieerd",
+    "copy_done_message": "Fout gekopieerd naar het klembord"
   },
   "tui": {
     "compiling_selected": "Geselecteerd project compileren:",

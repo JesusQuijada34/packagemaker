@@ -863,7 +863,9 @@
     "click_error": "خطأ في النقر على الإشعار: {error}",
     "copy_error_log": "خطأ النسخ: {error}",
     "expand": "توسيع",
-    "collapse": "طي"
+    "collapse": "طي",
+    "copy_done": "تم النسخ",
+    "copy_done_message": "تم نسخ الخطأ إلى الحافظة"
   },
   "tui": {
     "compiling_selected": "جارٍ تجميع المشروع المحدد:",

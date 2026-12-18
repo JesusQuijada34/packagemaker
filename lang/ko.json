@@ -863,7 +863,9 @@
     "click_error": "알림 클릭 오류: {error}",
     "copy_error_log": "복사 오류: {error}",
     "expand": "펼치기",
-    "collapse": "접기"
+    "collapse": "접기",
+    "copy_done": "복사됨",
+    "copy_done_message": "오류가 클립보드에 복사되었습니다"
   },
   "tui": {
     "compiling_selected": "선택한 프로젝트 컴파일 중:",

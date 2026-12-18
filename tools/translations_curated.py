@@ -9518,3 +9518,28 @@ _INTERPRETER_DIALOG_LABELS = {
 }
 for _code, _values in _INTERPRETER_DIALOG_LABELS.items():
     CURATED[_code].update(dict(zip(_INTERPRETER_DIALOG_KEYS, _values)))
+
+#: Confirmación de «error copiado» de la tarjeta de avisos (R-4a7c9e12).
+#: ``error_handler`` llevaba el texto en español, así que la confirmación
+#: salía en español en cualquier idioma.
+_COPY_DONE = {
+    "fr": ("Copié", "Erreur copiée dans le presse-papiers"),
+    "de": ("Kopiert", "Fehler in die Zwischenablage kopiert"),
+    "it": ("Copiato", "Errore copiato negli appunti"),
+    "pt": ("Copiado", "Erro copiado para a área de transferência"),
+    "nl": ("Gekopieerd", "Fout gekopieerd naar het klembord"),
+    "pl": ("Skopiowano", "Blad skopiowany do schowka"),
+    "tr": ("Kopyalandi", "Hata panoya kopyalandi"),
+    "ru": ("Скопировано", "Ошибка скопирована в буфер обмена"),
+    "ja": ("コピーしました", "エラーをクリップボードにコピーしました"),
+    "ko": ("복사됨", "오류가 클립보드에 복사되었습니다"),
+    "zh": ("已复制", "错误已复制到剪贴板"),
+    "ar": ("تم النسخ", "تم نسخ الخطأ إلى الحافظة"),
+}
+for _code, (_done, _done_message) in _COPY_DONE.items():
+    CURATED[_code].update(
+        {
+            "notifications.copy_done": _done,
+            "notifications.copy_done_message": _done_message,
+        }
+    )

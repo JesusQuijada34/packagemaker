@@ -863,7 +863,9 @@
     "click_error": "Erro ao clicar na notificacao: {error}",
     "copy_error_log": "Erro ao copiar: {error}",
     "expand": "Expandir",
-    "collapse": "Recolher"
+    "collapse": "Recolher",
+    "copy_done": "Copiado",
+    "copy_done_message": "Erro copiado para a área de transferência"
   },
   "tui": {
     "compiling_selected": "A compilar o projeto selecionado:",

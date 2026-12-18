@@ -863,7 +863,9 @@
     "click_error": "Notification click error: {error}",
     "copy_error_log": "Copy error: {error}",
     "expand": "Expand",
-    "collapse": "Collapse"
+    "collapse": "Collapse",
+    "copy_done": "Copied",
+    "copy_done_message": "Error copied to the clipboard"
   },
   "tui": {
     "compiling_selected": "Compiling selected project:",

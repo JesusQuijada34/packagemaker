@@ -6,6 +6,7 @@ a ``error_handler``, así que la propia notificación de error lanzaba
 ``ImportError`` (y desde un slot de Qt habría abortado la aplicación).
 """
 
+import json
 import sys
 from pathlib import Path
 
@@ -64,3 +65,54 @@ def test_error_handler_survives_a_missing_clipboard(monkeypatch):
     action.callback()
 
     assert confirmations == []
+
+
+def _catalog(code):
+    data = json.loads((ROOT / "lang" / f"{code}.json").read_text(encoding="utf-8"))
+    return data["notifications"]
+
+
+def test_every_catalog_translates_the_copy_confirmation():
+    """La confirmación de «error copiado» no puede quedar en español.
+
+    ``error_handler`` la escribía a mano, así que en cualquier idioma la
+    tarjeta mostraba «Copiado» y «Error copiado al portapapeles»
+    (R-4a7c9e12).
+    """
+    english = _catalog("en")
+    assert english["copy_done"] == "Copied"
+    assert english["copy_done_message"] == "Error copied to the clipboard"
+
+    codes = sorted(path.stem for path in (ROOT / "lang").glob("*.json"))
+    assert len(codes) == 14
+    for code in codes:
+        catalog = _catalog(code)
+        assert "copy_done" in catalog, f"{code} no traduce la confirmación"
+        assert "copy_done_message" in catalog, f"{code} no traduce el mensaje"
+        if code != "en":
+            assert catalog["copy_done"] != english["copy_done"], code
+            assert catalog["copy_done_message"] != english["copy_done_message"], code
+
+
+def test_copy_confirmation_follows_the_active_language(monkeypatch):
+    """En inglés la tarjeta confirma en inglés, no con el literal español."""
+    import lib.i18n as i18n_module
+
+    previous = i18n_module.i18n.get_current_lang()
+    i18n_module.i18n.initialize_headless("en")
+    try:
+        clipboard = _Clipboard()
+        manager, confirmations = _prepare(monkeypatch, clipboard)
+
+        notifications.error_handler("Error", "fallo", "detalle")
+        manager.calls[0][2][0].callback()
+
+        assert clipboard.text == "fallo\ndetalle"
+        title, message = confirmations[0][0][:2]
+        assert title == i18n_module.tr("notifications.copy_done")
+        assert message == i18n_module.tr("notifications.copy_done_message")
+        assert (title, message) == ("Copied", "Error copied to the clipboard")
+        assert title != "Copiado"
+        assert message != "Error copiado al portapapeles"
+    finally:
+        i18n_module.i18n.initialize_headless(previous)

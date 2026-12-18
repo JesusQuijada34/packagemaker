@@ -725,7 +725,11 @@ def error_handler(title: str, error_message: str, error_details: str = "", durat
         except Exception as e:
             print(tr("notifications.copy_error_log").format(error=e))
             return
-        success("Copiado", "Error copiado al portapapeles", duration=2000)
+        success(
+            tr("notifications.copy_done"),
+            tr("notifications.copy_done_message"),
+            duration=2000,
+        )
     
     actions = kwargs.pop('actions', [])
     actions.insert(0, NotificationAction(tr("notifications.copy_error"), copy_error, "primary"))

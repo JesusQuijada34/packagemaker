@@ -863,7 +863,9 @@
     "click_error": "Ошибка нажатия уведомления: {error}",
     "copy_error_log": "Ошибка копирования: {error}",
     "expand": "Развернуть",
-    "collapse": "Свернуть"
+    "collapse": "Свернуть",
+    "copy_done": "Скопировано",
+    "copy_done_message": "Ошибка скопирована в буфер обмена"
   },
   "tui": {
     "compiling_selected": "Компиляция выбранного проекта:",

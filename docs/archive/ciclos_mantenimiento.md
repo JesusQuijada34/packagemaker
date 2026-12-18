@@ -5441,3 +5441,33 @@ con el código anterior.
 #131/#134 y #133 sin evidencia del equipo del reporte, Q-046/Q-047 sin
 responder y varios issues de engine abiertos. La corrección no requiere
 observación.
+
+## Ciclo 295 — La confirmación de «error copiado» se traduce (R-4a7c9e12)
+
+**Triaje.** Sin reportes nuevos ni pull requests abiertos. Siguen bloqueados
+#86, #87 y #88, el `WIN32: ACCESO DENEGADO` de #133 y el perfilado de #131/#134
+en el equipo del reporte. Q-046 y Q-047 siguen pendientes en `CONFIRM.MD`.
+La suite de partida estaba en verde (2752 pasan, 1 omitida, 90 subtests).
+
+**Reproducción.** `lib/notificationSystem.py` llamaba a
+`success("Copiado", "Error copiado al portapapeles")` desde la acción de copiar
+de `error_handler()`: con `tr()` en inglés la interfaz traducía todo menos esa
+confirmación. Las claves `notifications.copy_done` y
+`notifications.copy_done_message` no existían en `lang/es.json` ni en
+`lang/en.json`.
+
+**Cambio.** `error_handler()` usa `tr("notifications.copy_done")` y
+`tr("notifications.copy_done_message")`. Las claves se añaden a los catálogos
+base y a `tools/translations_curated.py` para fr, de, it, pt, nl, pl, tr, ru,
+ja, ko, zh y ar; `python -m tools.generate_lang_files` regenera los catorce
+archivos (tres líneas de diff por idioma).
+
+**Pruebas.** `tests/test_notification_error_handler.py` añade
+`test_every_catalog_translates_the_copy_confirmation` y
+`test_copy_confirmation_follows_the_active_language`. La segunda falla con el
+literal anterior (`Copiado` en vez de `Copied`). Suite completa: 2754 pasan, 1
+omitida, 90 subtests; `pyflakes` y `py_compile` limpios.
+
+**Cierre.** No se prepara release: #136 sigue abierto por Q-046, #131/#134 y
+#133 sin evidencia del equipo del reporte, Q-046/Q-047 sin responder y varios
+issues de engine abiertos. La corrección no requiere observación.

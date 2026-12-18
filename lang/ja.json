@@ -863,7 +863,9 @@
     "click_error": "通知クリックエラー: {error}",
     "copy_error_log": "コピーエラー: {error}",
     "expand": "展開",
-    "collapse": "折りたたむ"
+    "collapse": "折りたたむ",
+    "copy_done": "コピーしました",
+    "copy_done_message": "エラーをクリップボードにコピーしました"
   },
   "tui": {
     "compiling_selected": "選択したプロジェクトをコンパイル中:",

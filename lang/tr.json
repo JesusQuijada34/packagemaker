@@ -863,7 +863,9 @@
     "click_error": "Bildirim tiklama hatasi: {error}",
     "copy_error_log": "Kopyalama hatasi: {error}",
     "expand": "Genişlet",
-    "collapse": "Daralt"
+    "collapse": "Daralt",
+    "copy_done": "Kopyalandi",
+    "copy_done_message": "Hata panoya kopyalandi"
   },
   "tui": {
     "compiling_selected": "Secilen proje derleniyor:",

@@ -8,6 +8,17 @@ observación antes de darse por cerrado. Los pendientes activos viven en
 
 ## Entradas
 
+**R-4a7c9e12** (auditoría interna de i18n, ciclo 295) traduce la confirmación
+de «error copiado» de la tarjeta de avisos. `error_handler()` llamaba a
+`success("Copiado", "Error copiado al portapapeles")` con el texto escrito a
+mano, así que en inglés, francés o cualquier otro idioma la tarjeta confirmaba
+en español; además las claves no existían en los catálogos. Ahora usa
+`tr("notifications.copy_done")` y `tr("notifications.copy_done_message")`, con
+las catorce traducciones curadas y regeneradas. No requiere observación: el
+resultado es determinista y
+`tests/test_notification_error_handler.py::test_copy_confirmation_follows_the_active_language`
+falla con el código anterior (`Copiado` en vez de `Copied`).
+
 **R-8c1d4a72** (auditoría interna a partir del issue #136, ciclo 295) hace que
 la tarjeta de avisos muestre su texto tal cual, sin interpretarlo como HTML.
 `QLabel` usa `Qt.TextFormat.AutoText` por defecto, así que un mensaje con

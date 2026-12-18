@@ -1,3 +1,32 @@
+## 2026-12-18 — La confirmación de «error copiado» se traduce al idioma activo (R-4a7c9e12, ciclo 295)
+
+Corrección **R-4a7c9e12** (auditoría interna de i18n). No cambia el motor, el
+formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de nombres
+ni el método de compilación: sólo el texto de una notificación.
+
+- **Síntoma.** Al copiar un error desde la tarjeta de avisos, la confirmación
+  salía siempre en español. `error_handler()` llamaba a
+  `success("Copiado", "Error copiado al portapapeles")` con los literales
+  escritos a mano, así que en inglés, francés, alemán o cualquier otro idioma
+  la tarjeta mostraba «Copiado» y «Error copiado al portapapeles».
+- **Causa.** El texto no pasaba por `tr()` y las claves no existían en
+  `lang/es.json` ni `lang/en.json`; por tanto tampoco en los otros doce
+  catálogos generados desde ellos.
+- **Solución.** `error_handler()` usa `tr("notifications.copy_done")` y
+  `tr("notifications.copy_done_message")`. Las dos claves se añaden a los
+  catálogos base y a `tools/translations_curated.py` para los doce idiomas
+  restantes; `python -m tools.generate_lang_files` regenera los catorce
+  archivos (tres líneas de diff por idioma).
+- **Pruebas.** `tests/test_notification_error_handler.py` añade
+  `test_every_catalog_translates_the_copy_confirmation` (las catorce lenguas
+  tienen las claves y ninguna repite el inglés) y
+  `test_copy_confirmation_follows_the_active_language` (con idioma inglés la
+  confirmación es `Copied` / `Error copied to the clipboard`; falla con el
+  literal anterior). Suite completa: **2754 pasan, 1 omitida, 90 subtests**;
+  `pyflakes` y `py_compile` limpios.
+- **Cierre.** Publicado en `main`; no requiere observación (resultado
+  determinista y cubierto por pruebas).
+
 ## 2026-12-18 — La tarjeta de avisos muestra su texto tal cual, sin interpretar HTML (R-8c1d4a72, ciclo 295)
 
 Corrección **R-8c1d4a72** (auditoría interna a partir del issue #136, reportado

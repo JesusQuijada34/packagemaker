@@ -863,7 +863,9 @@
     "click_error": "Fehler beim Klicken auf die Benachrichtigung: {error}",
     "copy_error_log": "Fehler beim Kopieren: {error}",
     "expand": "Erweitern",
-    "collapse": "Einklappen"
+    "collapse": "Einklappen",
+    "copy_done": "Kopiert",
+    "copy_done_message": "Fehler in die Zwischenablage kopiert"
   },
   "tui": {
     "compiling_selected": "Ausgewahltes Projekt wird kompiliert:",

@@ -863,7 +863,9 @@
     "click_error": "通知点击错误: {error}",
     "copy_error_log": "复制错误: {error}",
     "expand": "展开",
-    "collapse": "收起"
+    "collapse": "收起",
+    "copy_done": "已复制",
+    "copy_done_message": "错误已复制到剪贴板"
   },
   "tui": {
     "compiling_selected": "正在编译所选项目:",
