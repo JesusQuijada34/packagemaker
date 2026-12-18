@@ -162,6 +162,9 @@ except ImportError:  # pragma: no cover - entorno sin interfaz
         class TextFlag:
             TextWordWrap = 0
 
+        class TextFormat:
+            PlainText = 0
+
         class TextElideMode:
             ElideRight = 0
 
@@ -514,7 +517,11 @@ class NotificationWidget(QWidget):
         content_layout.setSpacing(self.TEXT_SPACING)
         content_layout.setContentsMargins(0, 0, 0, 0)
 
-        title_label = QLabel(self.data.title)
+        title_label = QLabel()
+        # Texto plano: un título con `<b>`, `<br>` o `&` se interpretaba como
+        # HTML y se pintaba distinto de lo medido (issue #136).
+        title_label.setTextFormat(Qt.TextFormat.PlainText)
+        title_label.setText(self.data.title)
         title_label.setFont(
             self._ui_font(self.TITLE_PIXEL_SIZE, QFont.Weight.DemiBold)
         )
@@ -535,6 +542,11 @@ class NotificationWidget(QWidget):
         self._elide_title()
 
         msg_label = QLabel()
+        # Igual que el título: el mensaje de un aviso (traceback, log de build)
+        # puede contener `<br>` o `<b>` y no debe interpretarse como HTML. Sin
+        # esto, `<br>` añadía líneas que la medición no contaba y la tarjeta
+        # recortaba el texto sin botón de ampliar (issue #136).
+        msg_label.setTextFormat(Qt.TextFormat.PlainText)
         msg_label.setFont(self._ui_font(12))
         msg_label.setStyleSheet(
             f"color: {colors['subtext']}; background: transparent;"

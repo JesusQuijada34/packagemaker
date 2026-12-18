@@ -1,12 +1,23 @@
 # Bugs en observación
 
-Última revisión: 2026-12-18 (ciclo 294).
+Última revisión: 2026-12-18 (ciclo 295).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-8c1d4a72** (auditoría interna a partir del issue #136, ciclo 295) hace que
+la tarjeta de avisos muestre su texto tal cual, sin interpretarlo como HTML.
+`QLabel` usa `Qt.TextFormat.AutoText` por defecto, así que un mensaje con
+`<br>`, `<b>` o `<p>` se pintaba con esas etiquetas aplicadas mientras la
+medición leía el texto literal: `"linea1<br>…<br>linea5"` necesitaba 70 px
+(cinco líneas) y la tarjeta fijaba 28 px sin botón de ampliar, y `<p>` añadía
+40 px frente a 28. Ahora el título y el mensaje se declaran
+`Qt.TextFormat.PlainText`. No requiere observación: el resultado es
+determinista y tres casos de `tests/test_notification_plain_text.py` fallan con
+el código anterior.
 
 **R-2f8a5c31** (auditoría interna a partir del issue #136, ciclo 294) hace que
 ampliar un aviso con la bandeja llena enseñe más texto en vez de menos. El

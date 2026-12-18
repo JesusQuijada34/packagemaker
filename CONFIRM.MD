@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-18 (ciclo 294).
-Último commit procesado: `fca95c7` (no hay respuestas nuevas; Q-046 y Q-047
+Última revisión: 2026-12-18 (ciclo 295).
+Último commit procesado: `c59bcbc` (no hay respuestas nuevas; Q-046 y Q-047
 siguen pendientes).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
@@ -62,6 +62,14 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 295 (2026-12-18).** Sin preguntas nuevas ni autoaprobaciones.
+  R-8c1d4a72 es una corrección de la tarjeta de avisos: `QLabel` interpretaba
+  el título y el mensaje como HTML (`<br>`, `<b>`, `<p>`), así que pintaba
+  líneas que la medición no contaba y la tarjeta recortaba el texto sin botón
+  de ampliar. Ahora ambos usan `Qt.TextFormat.PlainText`. No cambia el motor,
+  el formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de
+  nombres ni el método de compilación. Q-046 y Q-047 siguen pendientes.
 
 - **Ciclo 294 (2026-12-18).** Sin preguntas nuevas ni autoaprobaciones.
   R-2f8a5c31 es una corrección de la tarjeta de avisos: con la bandeja llena,

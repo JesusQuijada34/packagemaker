@@ -1,3 +1,36 @@
+## 2026-12-18 — La tarjeta de avisos muestra su texto tal cual, sin interpretar HTML (R-8c1d4a72, ciclo 295)
+
+Corrección **R-8c1d4a72** (auditoría interna a partir del issue #136, reportado
+por JesusQuijada34). No cambia el motor, el formato `.iflapp`, la API
+`pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+compilación: sólo el formato de texto de las etiquetas de la tarjeta.
+
+- **Síntoma.** Un aviso cuyo mensaje contenía etiquetas HTML se pintaba distinto
+  de lo medido. Medido con la tarjeta real en offscreen:
+  `"linea1<br>linea2<br>linea3<br>linea4<br>linea5"` necesitaba 70 px (cinco
+  líneas) en la etiqueta, pero la tarjeta le fijaba 28 px y
+  `_message_clamped` era `False`: se perdían tres líneas sin puntos suspensivos
+  ni botón de ampliar. `"Build falló: <b>error</b> en el módulo"` se veía con
+  «error» en negrita y sin las etiquetas, y `<p>…</p><p>…</p>` añadía 40 px
+  frente a los 28 medidos.
+- **Causa.** `QLabel` usa `Qt.TextFormat.AutoText` por defecto: al encontrar
+  `<b>`, `<br>` o `<p>` interpreta el texto como HTML. La medición
+  (`_measure_message`) y los cortes de tokens leen el texto literal con
+  `QFontMetrics`, así que el alto calculado no incluía las líneas que añadía el
+  HTML. Los mensajes de error y los logs de build pueden contener esas
+  etiquetas.
+- **Solución.** El título y el mensaje se declaran `Qt.TextFormat.PlainText`
+  antes de asignar su texto. Lo que se pinta es exactamente lo que se mide y
+  las etiquetas se ven tal cual.
+- **Pruebas.** `tests/test_notification_plain_text.py` (5 casos): ambos rótulos
+  usan texto plano, las etiquetas se muestran literales, un título con `<b>` no
+  se parsea y `<br>`/`<p>` ya no añaden líneas que la tarjeta recorte. Tres
+  fallan con el código anterior (`line_breaks_do_not_add_unmeasured_lines`
+  falla con `70 != 28`). Suite completa: **2752 pasan, 1 omitida, 90
+  subtests**; `pyflakes` y `py_compile` limpios.
+- **Cierre.** Publicado en `main`; no requiere observación (resultado
+  determinista y cubierto por pruebas).
+
 ## 2026-12-18 — Ampliar un aviso con la bandeja llena ya no esconde texto (R-2f8a5c31, ciclo 294)
 
 Corrección **R-2f8a5c31** (auditoría interna a partir del issue #136, reportado

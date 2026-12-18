@@ -5404,3 +5404,40 @@ un límite por debajo del mínimo nunca esconde el texto plegado.
 #131/#134 y #133 sin evidencia del equipo del reporte, Q-046/Q-047 sin
 responder y varios issues de engine abiertos. La corrección no requiere
 observación.
+
+## Ciclo 295 — La tarjeta de avisos no interpreta su texto como HTML (R-8c1d4a72)
+
+**Triaje.** Sin reportes nuevos ni pull requests abiertos. Siguen bloqueados
+#86, #87 y #88, el `WIN32: ACCESO DENEGADO` de #133 y el perfilado de #131/#134
+en el equipo del reporte; el arranque medido en este equipo es de 0,16 s, así
+que no hay una fase lenta que corregir aquí. Q-046 y Q-047 siguen pendientes en
+`CONFIRM.MD` porque no cumplen las restricciones duras de la sección 21. La
+suite de partida estaba en verde (2747 pasan, 1 omitida, 90 subtests).
+
+**Reproducción.** Con la tarjeta real en offscreen, un mensaje
+`"linea1<br>linea2<br>linea3<br>linea4<br>linea5"` daba
+`message_label.heightForWidth(224) == 70` (cinco líneas) mientras la tarjeta le
+fijaba `height() == 28` y `_message_clamped` era `False`: tres líneas
+desaparecían sin puntos suspensivos ni botón de ampliar. `<p>…</p><p>…</p>`
+necesitaba 40 px frente a 28 medidos, y `"Build falló: <b>error</b>"` se
+pintaba con «error» en negrita y sin las etiquetas.
+
+**Causa.** `QLabel` usa `Qt.TextFormat.AutoText` por defecto: al ver `<b>`,
+`<br>` o `<p>` interpreta el texto como HTML. La medición y los cortes de
+tokens leen el texto literal con `QFontMetrics`, así que el alto calculado no
+incluía las líneas que añadía el HTML.
+
+**Cambio.** El título y el mensaje se declaran `Qt.TextFormat.PlainText` antes
+de asignar su texto. Lo que se pinta coincide con lo que se mide y las
+etiquetas se ven tal cual.
+
+**Pruebas.** `tests/test_notification_plain_text.py` (5 casos): ambos rótulos
+usan texto plano, las etiquetas se muestran literales, un título con `<b>` no
+se parsea y `<br>`/`<p>` no añaden líneas que la tarjeta recorte. Tres fallan
+con el código anterior.
+
+**Cierre.** Suite completa: 2752 pasan, 1 omitida, 90 subtests; `pyflakes` y
+`py_compile` limpios. No se prepara release: #136 sigue abierto por Q-046,
+#131/#134 y #133 sin evidencia del equipo del reporte, Q-046/Q-047 sin
+responder y varios issues de engine abiertos. La corrección no requiere
+observación.
