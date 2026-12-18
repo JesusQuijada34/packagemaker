@@ -5564,3 +5564,63 @@ subtests; `pyflakes` y `py_compile` limpios.
 **Cierre.** Publicado en `main`; no requiere observación. No se prepara release:
 siguen abiertos #136 por Q-046, #131/#134 y #133 sin evidencia, y Q-046/Q-047
 sin respuesta.
+
+## Ciclo 299 — Un aviso ampliado aprovecha el hueco que deja un cierre (R-8a3d6f21)
+
+**Triaje.** Sin reportes nuevos ni pull requests abiertos. #86, #87, #88 y #133
+seguían bloqueados por falta de evidencia del equipo del reporte; #131/#134
+esperando `PM_STARTUP_PROFILE=1`; Q-046/Q-047 sin responder. Suite de partida en
+verde (2768 pasan, 1 omitida, 90 subtests).
+
+**Reproducción.** Con la bandeja llena (cuatro avisos en una pantalla simulada
+de 1366x768) y un mensaje de 560 px, el aviso ampliado mostraba 56 px. Al cerrar
+el aviso inferior su límite subía de 181 a 358 px y la tarjeta seguía en 56 px,
+con el hueco liberado en blanco.
+
+**Causa.** `NotificationWidget.set_height_limit()` sólo guardaba el límite para
+el siguiente ajuste; `_resize_to_content()` no se ejecutaba al liberarse espacio
+en la pila.
+
+**Cambio.** `set_height_limit()` vuelve a medir en el acto cuando el límite
+crece y la tarjeta está visible; al encoger no se recalcula para no recolocar la
+pila dos veces.
+
+**Pruebas.** `tests/test_notification_stack_fit.py::TestExpandedCardUsesTheFreedSpace`
+(2 casos). Suite completa: 2770 pasan, 1 omitida, 90 subtests.
+
+**Cierre.** Publicado en `main`; no requiere observación. No se prepara release.
+
+## Ciclo 300 — AIDE responde siempre, aunque no pueda leer el proyecto (R-7d4a1e92)
+
+**Triaje.** Sin reportes nuevos ni pull requests abiertos. La cola seguía igual:
+#86, #87, #88 y #133 bloqueados por falta de evidencia del equipo del reporte;
+#131/#134 esperando `PM_STARTUP_PROFILE=1`; Q-046/Q-047 sin responder. Suite de
+partida en verde (2770 pasan, 1 omitida, 90 subtests); `pyflakes` limpio.
+
+**Reproducción.** Con una carpeta de proyecto bajo un directorio con permisos
+`000`, `ask_async(..., context_root=...)` imprimía el traceback del hilo
+`pm-aide` (`PermissionError` en `Path.is_dir()`) y el callback no se llamaba
+nunca: AIDE quedaba en «Pensando…» con el botón en «Cancelar». La página sólo
+sale de ese estado cuando llega un `Answer`.
+
+**Causa.** `collect_project_context()` usaba `Path.is_dir()`, que en Python 3.13
+propaga `PermissionError` si la carpeta padre no es legible. El cuerpo de
+`ask_async()` no tenía `try/except`, así que la excepción terminaba el hilo
+daemon en silencio.
+
+**Cambio.** `collect_project_context()` comprueba la carpeta con
+`lib.file_ops.path_is_dir` (un `OSError` equivale a «no es una carpeta») y
+protege la conversión a `Path`. El hilo de `ask_async()` envuelve contexto,
+consulta y comprobación de cancelación, y siempre llama a `on_done`; un fallo
+inesperado llega como `Answer(ok=False)` con la última línea del error y la
+categoría de `classify_error()` cuando se reconoce.
+
+**Pruebas.** `tests/test_aide_backend.py::AskAsyncNeverLeavesTheWaitUnansweredTest`
+(3 casos: contexto vacío con carpeta ilegible, respuesta entregada con esa
+carpeta y fallo inesperado como `Answer` de error). Los tres fallan con el
+código anterior. Suite completa: 2773 pasan, 1 omitida, 90 subtests; `pyflakes`
+y `py_compile` limpios.
+
+**Cierre.** Publicado en `main`; no requiere observación. No se prepara release:
+siguen abiertos #136 por Q-046, #131/#134 y #133 sin evidencia, y Q-046/Q-047
+sin respuesta.

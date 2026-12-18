@@ -1,3 +1,40 @@
+## 2026-12-18 — AIDE responde siempre, aunque no pueda leer el proyecto (R-7d4a1e92, ciclo 300)
+
+Corrección **R-7d4a1e92** (auditoría interna del envío de AIDE, a partir del
+issue #88, reportado por JesusQuijada34). No cambia el motor, el formato
+`.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el
+método de compilación: sólo el reparto de errores del hilo que consulta al
+proveedor.
+
+- **Síntoma.** Si la carpeta del proyecto no se podía leer (proyecto borrado,
+  unidad de red desconectada, permisos denegados), al enviar una consulta con
+  «Adjuntar contexto» AIDE se quedaba en «Pensando…» para siempre: el botón
+  seguía en «Cancelar», no llegaba respuesta ni error y no había forma de saber
+  qué pasaba. Reproducido con el código real y una carpeta de proyecto bajo un
+  directorio con permisos `000`: el hilo `pm-aide` moría con `PermissionError`
+  y `on_done` no se llamaba nunca.
+- **Causa.** `collect_project_context()` comprobaba la carpeta con
+  `Path.is_dir()`, que desde Python 3.13 **propaga** `PermissionError` cuando el
+  directorio padre no es legible. El cuerpo de `ask_async()` no tenía
+  `try/except`, así que la excepción terminaba el hilo daemon en silencio. La
+  página sólo sale del estado «pensando» cuando recibe un `Answer`; sin él, la
+  espera quedaba abierta.
+- **Solución.** `collect_project_context()` usa `lib.file_ops.path_is_dir`, que
+  trata un `OSError` como «no es una carpeta» (el mismo criterio que ya tenía
+  una ruta inexistente), y protege la conversión a `Path`. El hilo de
+  `ask_async()` envuelve todo el trabajo —contexto, consulta y comprobación de
+  cancelación— y **siempre** entrega un `Answer`; un fallo inesperado llega como
+  `Answer(ok=False)` con la última línea del error y la categoría de
+  `classify_error()` cuando se puede reconocer.
+- **Pruebas.** `tests/test_aide_backend.py::AskAsyncNeverLeavesTheWaitUnansweredTest`
+  (3 casos): una carpeta ilegible devuelve contexto vacío, el envío con esa
+  carpeta entrega la respuesta y un fallo inesperado del proveedor llega como
+  `Answer` de error. Los tres fallan con el código anterior (verificado
+  revirtiendo sólo `lib/aide_backend.py`). Suite completa: **2773 pasan,
+  1 omitida, 90 subtests**; `pyflakes` y `py_compile` limpios.
+- **Cierre.** Publicado en `main`; no requiere observación (resultado
+  determinista y cubierto por pruebas).
+
 ## 2026-12-18 — Un aviso ampliado aprovecha el hueco que deja un cierre (R-8a3d6f21, ciclo 299)
 
 Corrección **R-8a3d6f21** (auditoría interna de la bandeja de avisos, a partir

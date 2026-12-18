@@ -2,6 +2,8 @@
 """AIDE: disponibilidad honesta, saneado del contexto y privacidad."""
 
 import json
+import os
+import shutil
 import sys
 import tempfile
 import threading
@@ -853,6 +855,82 @@ class AskAsyncCancellationTests(unittest.TestCase):
             self._wait(received)
         self.assertTrue(received[0].ok)
         self.assertEqual(received[0].text, "ok")
+
+
+class AskAsyncNeverLeavesTheWaitUnansweredTest(unittest.TestCase):
+    """R-7d4a1e92 (issue #88): una excepción no puede matar el hilo de AIDE.
+
+    La interfaz sólo sale del estado «pensando» cuando llega un ``Answer``. Una
+    carpeta de proyecto ilegible hacía que ``Path.is_dir()`` lanzara
+    ``PermissionError`` (Python 3.13) dentro del hilo ``pm-aide``: el hilo moría
+    en silencio y AIDE se quedaba esperando para siempre.
+    """
+
+    def _wait(self, received):
+        deadline = time.monotonic() + 5
+        while not received and time.monotonic() < deadline:
+            time.sleep(0.01)
+        self.assertTrue(received, "ask_async no entregó ningún resultado")
+
+    def _unreadable_project(self, root: Path) -> Path:
+        locked = root / "locked"
+        project = locked / "proj"
+        project.mkdir(parents=True)
+        (project / "main.py").write_text("print(1)\n", encoding="utf-8")
+        locked.chmod(0)
+        return locked
+
+    @unittest.skipIf(os.name == "nt", "chmod no restringe la lectura en Windows")
+    def test_unreadable_project_returns_no_context(self):
+        if hasattr(os, "geteuid") and os.geteuid() == 0:
+            self.skipTest("root ignora los permisos de lectura")
+        tmp = tempfile.mkdtemp()
+        try:
+            locked = self._unreadable_project(Path(tmp))
+            try:
+                context = aide_backend.collect_project_context(locked / "proj")
+            finally:
+                locked.chmod(0o755)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+        self.assertEqual(context, {})
+
+    @unittest.skipIf(os.name == "nt", "chmod no restringe la lectura en Windows")
+    def test_unreadable_context_still_delivers_the_answer(self):
+        if hasattr(os, "geteuid") and os.geteuid() == 0:
+            self.skipTest("root ignora los permisos de lectura")
+        tmp = tempfile.mkdtemp()
+        try:
+            locked = self._unreadable_project(Path(tmp))
+            received = []
+            try:
+                with mock.patch.object(
+                    aide_backend,
+                    "ask",
+                    return_value=aide_backend.Answer(True, text="ok"),
+                ):
+                    aide_backend.ask_async(
+                        "hola",
+                        received.append,
+                        context_root=str(locked / "proj"),
+                    )
+                    self._wait(received)
+            finally:
+                locked.chmod(0o755)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+        self.assertTrue(received[0].ok)
+        self.assertEqual(received[0].text, "ok")
+
+    def test_unexpected_worker_failure_arrives_as_an_error_answer(self):
+        received = []
+        with mock.patch.object(
+            aide_backend, "ask", side_effect=RuntimeError("fallo interno")
+        ):
+            aide_backend.ask_async("hola", received.append)
+            self._wait(received)
+        self.assertFalse(received[0].ok)
+        self.assertIn("fallo interno", received[0].error)
 
 
 if __name__ == "__main__":

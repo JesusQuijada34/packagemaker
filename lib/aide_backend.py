@@ -31,6 +31,7 @@ import urllib.request
 from dataclasses import dataclass, field
 from typing import Callable, Dict, Optional, Sequence, Tuple
 
+from lib.file_ops import path_is_dir
 from lib.report_telemetry import sanitize
 
 COPILOT_MODULE = "copilot"
@@ -725,8 +726,15 @@ def collect_project_context(
     from collections import deque
     from pathlib import Path
 
-    root = Path(root)
-    if not root.is_dir():
+    try:
+        root = Path(root)
+    except (TypeError, ValueError):
+        return {}
+    # Desde Python 3.13 ``is_dir()`` propaga ``PermissionError`` si la carpeta
+    # padre no es legible (proyecto borrado, unidad de red caída). Sin este
+    # envoltorio la excepción mataba el hilo ``pm-aide`` y la interfaz se
+    # quedaba «pensando» sin recibir nunca la respuesta (issue #88).
+    if not path_is_dir(root):
         return {}
     context: Dict[str, str] = {}
     pending = deque([root])
@@ -828,17 +836,31 @@ def ask_async(
     import threading
 
     def _worker() -> None:
-        selected = files
-        if selected is None and context_root:
-            selected = collect_project_context(context_root)
-        answer = ask(
-            message,
-            files=selected,
-            app_version=app_version,
-            history=history,
-        )
-        if cancel_event is not None and getattr(cancel_event, "is_set", lambda: False)():
-            answer = Answer(False, error="cancelled", provider="copilot", error_key="cancelled")
+        # Ningún fallo debe dejar la espera sin respuesta: la interfaz mantiene
+        # el botón en «Cancelar» y el aviso «pensando» hasta que llega el
+        # ``Answer``. Antes, una excepción inesperada mataba el hilo en
+        # silencio y AIDE parecía congelado (issue #88).
+        try:
+            selected = files
+            if selected is None and context_root:
+                selected = collect_project_context(context_root)
+            answer = ask(
+                message,
+                files=selected,
+                app_version=app_version,
+                history=history,
+            )
+            if cancel_event is not None and getattr(cancel_event, "is_set", lambda: False)():
+                answer = Answer(False, error="cancelled", provider="copilot", error_key="cancelled")
+        except Exception as exc:
+            short = _short_error(exc)
+            answer = Answer(
+                False,
+                error=short,
+                provider="copilot",
+                error_key=_error_key(exc),
+                error_params={"error": short},
+            )
         try:
             on_done(answer)
         except Exception:

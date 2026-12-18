@@ -1,12 +1,25 @@
 # Bugs en observación
 
-Última revisión: 2026-12-18 (ciclo 299).
+Última revisión: 2026-12-18 (ciclo 300).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-7d4a1e92** (auditoría interna a partir del issue #88, ciclo 300) hace que
+AIDE entregue siempre una respuesta. Si la carpeta del proyecto no se podía
+leer, `collect_project_context()` lanzaba `PermissionError` desde
+`Path.is_dir()` (Python 3.13) dentro del hilo `pm-aide`; como el cuerpo de
+`ask_async()` no tenía `try/except`, el hilo moría en silencio y la página
+seguía en «Pensando…» con el botón en «Cancelar», sin respuesta ni error.
+Ahora la comprobación usa `path_is_dir` (un `OSError` equivale a «no es una
+carpeta») y el hilo envuelve todo el trabajo y siempre llama a `on_done`; un
+fallo inesperado llega como `Answer(ok=False)`. No requiere observación: el
+resultado es determinista y los tres casos de
+`tests/test_aide_backend.py::AskAsyncNeverLeavesTheWaitUnansweredTest` fallan
+con el código anterior.
 
 **R-8a3d6f21** (auditoría interna a partir del issue #136, ciclo 299) hace que
 un aviso ampliado aproveche el hueco que deja un cierre. El límite de alto que

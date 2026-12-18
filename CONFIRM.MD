@@ -1,6 +1,6 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-18 (ciclo 299).
+Última revisión: 2026-12-18 (ciclo 300).
 Último commit procesado: `9042765` (no hay respuestas nuevas; Q-046 y Q-047
 siguen pendientes).
 
@@ -62,6 +62,16 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 300 (2026-12-18).** Sin preguntas nuevas ni autoaprobaciones.
+  R-7d4a1e92 es una corrección del envío de AIDE: si la carpeta del proyecto no
+  se podía leer, `Path.is_dir()` lanzaba `PermissionError` dentro del hilo
+  `pm-aide` y el hilo moría en silencio, así que la página se quedaba en
+  «Pensando…» sin respuesta. Ahora el contexto se comprueba con `path_is_dir` y
+  el hilo siempre entrega un `Answer` (un fallo inesperado llega como error).
+  No cambia el motor, el formato `.iflapp`, la API
+  `pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+  compilación. Q-046 y Q-047 siguen pendientes.
 
 - **Ciclo 297 (2026-12-18).** Sin preguntas nuevas ni autoaprobaciones.
   R-5f2a9b13 es una corrección del prompt de AIDE: `_on_send()` enviaba
