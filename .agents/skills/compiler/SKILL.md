@@ -89,7 +89,8 @@ QT_QPA_PLATFORM=offscreen python -m pytest \
 
 ## Diagnóstico
 
-- **Nuitka falla en Linux:** instala `patchelf` o usa `--compiler zipapp`.
+- **Nuitka falla en Linux:** instala `patchelf` o compila sin `--engine` con
+  `--compiler zipapp` (con `--engine` el backend del motor manda).
 - **Backend no disponible:** `resolve_backend()` cae a Nuitka → PyInstaller →
   zipapp; comprueba `--list-compilers`.
 - **Build aislado:** `lib/blindcubeEngine/build_sandbox.py` crea

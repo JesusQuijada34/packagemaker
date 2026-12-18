@@ -5624,3 +5624,43 @@ y `py_compile` limpios.
 **Cierre.** Publicado en `main`; no requiere observación. No se prepara release:
 siguen abiertos #136 por Q-046, #131/#134 y #133 sin evidencia, y Q-046/Q-047
 sin respuesta.
+
+## Ciclo 301 — Un asset absoluto se rechaza y la documentación del build dice la verdad (R-2c8f4a96, R-9d1f3b62)
+
+**Triaje.** Sin reportes nuevos ni pull requests abiertos. La cola sigue igual:
+#86, #87, #88 y #133 bloqueados por falta de evidencia del equipo del reporte;
+#131/#134 esperando `PM_STARTUP_PROFILE=1`; Q-046/Q-047 sin responder. Suite de
+partida en verde (2773 pasan, 1 omitida, 90 subtests); `pyflakes` limpio.
+
+**Reproducción.** Un `.mexf` con `assets: [{path: "<raíz>/assets/a.txt"}]`
+(la ruta absoluta que devuelve `Path.resolve()`) pasaba `parse_mexf()`, pero
+`_stage_assets()` no dejaba nada en el staging y reescribía el archivo fuente:
+`staged files: []` y `source rewritten: True`, con el mtime cambiado.
+
+**Causa.** `validate_mexf()` sólo comparaba la ruta resuelta con la raíz del
+proyecto, y una ruta absoluta que apunta dentro la cumple. En
+`_stage_assets()`, `staging / "assets" / relative` con `relative` absoluto
+descarta la base (`Path.join`), así que el destino era el propio fuente.
+
+**Cambio.** `is_absolute_asset_path()` (POSIX `/…`, UNC `\\…`, unidad `C:…`) y
+un diagnóstico que pide una ruta relativa en `validate_mexf()`;
+`_stage_assets()` rechaza lo mismo como defensa. Los assets relativos no
+cambian.
+
+**Documentación.** Al verificar los dos motores con un proyecto real se vio que
+`--engine blindcube --compiler zipapp` (el comando del README y de tres skills)
+imprime `se ignora --compiler zipapp` y compila con Nuitka; sin `patchelf` el
+build termina con código 1, y el README recomendaba justo ese comando como
+remedio. README y skills `release`, `cli`, `package-lifecycle` y `compiler`
+ahora separan el comando por motor del backend explícito (`--compiler zipapp`
+sin `--engine`). R-9d1f3b62.
+
+**Pruebas.** `tests/test_mexf_assets.py` (17 casos). Suite completa: 2790
+pasan, 1 omitida, 90 subtests; `pyflakes` y `py_compile` limpios. Build real de
+`Influent.relcheck.v1.0-26.12-22.30-AlphaCube`: BlindCube (Nuitka) falla sin
+`patchelf` con código 1, FlatCube (PyInstaller) y `--compiler zipapp` generan
+`.iflapp` que pasan `--verify` (firma e integridad, 22 archivos) y `--inspect`.
+
+**Cierre.** Publicado en `main`; no requiere observación. No se prepara release:
+siguen abiertos #136 por Q-046, #131/#134 y #133 sin evidencia, y Q-046/Q-047
+sin respuesta.

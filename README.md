@@ -199,18 +199,30 @@ marcadores `.container` de cada subdirectorio.
 
 ## Compilar
 
+Cada motor fija su backend: BlindCube usa Nuitka y FlatCube usa PyInstaller.
+Si se pasa `--engine`, un `--compiler` distinto se ignora con un aviso. Para
+elegir el backend a mano (por ejemplo `zipapp`, que sólo necesita la stdlib)
+hay que omitir `--engine`.
+
 ### BlindCube v2 (estándar)
 
 ```bash
 python packagemaker.py --buildthis ruta/al/proyecto \
-  --engine blindcube --compiler zipapp --output dist/
+  --engine blindcube --output dist/
 ```
 
 ### FlatCube v1 (legacy)
 
 ```bash
 python packagemaker.py --buildthis ruta/al/proyecto \
-  --engine flatcube --compiler zipapp
+  --engine flatcube
+```
+
+### Backend explícito para CI
+
+```bash
+python packagemaker.py --buildthis ruta/al/proyecto \
+  --compiler zipapp --output dist/
 ```
 
 ### Subcomando `compile`
@@ -218,7 +230,7 @@ python packagemaker.py --buildthis ruta/al/proyecto \
 ```bash
 python packagemaker.py compile \
   --shortname "mi-app" --publisher "Influent" --version "1.0" \
-  --engine blindcube --compiler zipapp
+  --engine blindcube
 ```
 
 `--shortname` basta para localizar el proyecto: los metadatos salen de su
@@ -365,7 +377,7 @@ El reemplazo es un prompt preset permanente, sin plugins locales. Detalle:
 | `libGL.so.1` o `xcb` en Linux | `sudo apt-get install -y libegl1 libgl1 libxkbcommon-x11-0`. |
 | No hay pantalla | `QT_QPA_PLATFORM=offscreen` o `python packagemaker.py --tui`. |
 | `leviathan-ui` no instala | Instala el resto y arranca: hay respaldo sin esa dependencia. |
-| Nuitka falla en Linux | Instala `patchelf` o usa `--compiler zipapp`. |
+| Nuitka falla en Linux | Instala `patchelf` o compila sin `--engine` con `--compiler zipapp`. |
 | El build aislado tarda | `PM_BUILD_ISOLATION=0` para pruebas locales. |
 | Las pruebas de UI se saltan | Falta PyQt6; instálalo para ejecutarlas de verdad. |
 | No aparece el paquete | Revisa `dist/`, el `--output` y el código de salida. |

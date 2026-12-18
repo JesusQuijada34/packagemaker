@@ -32,13 +32,21 @@ El nombre debe ser `publisher.appname.vX.x[.z]-YY.MM-HH.MM-Platform`.
 BlindCube v2:
 
 ```bash
-python packagemaker.py --buildthis . --engine blindcube --compiler zipapp
+python packagemaker.py --buildthis . --engine blindcube
 ```
 
 FlatCube v1:
 
 ```bash
-python packagemaker.py --buildthis . --engine flatcube --compiler zipapp
+python packagemaker.py --buildthis . --engine flatcube
+```
+
+Cada motor fija su backend (BlindCube → `nuitka`, FlatCube → `pyinstaller`), así
+que un `--compiler` distinto se ignora con un aviso. Para compilar con `zipapp`
+(CI sin `patchelf`) omite `--engine`:
+
+```bash
+python packagemaker.py --buildthis . --compiler zipapp
 ```
 
 Paquete propio del repositorio:

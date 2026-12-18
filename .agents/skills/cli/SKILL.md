@@ -32,11 +32,18 @@ python packagemaker.py create \
 ```bash
 python packagemaker.py compile \
   --shortname "mi-app" --publisher "Influent" --version "1.0" \
-  --engine blindcube --compiler zipapp
+  --engine blindcube
 
 python packagemaker.py --buildthis ruta/al/proyecto \
-  --engine blindcube --compiler zipapp --output dist/
+  --engine blindcube --output dist/
+
+# Backend elegido a mano: se omite --engine
+python packagemaker.py --buildthis ruta/al/proyecto \
+  --compiler zipapp --output dist/
 ```
+
+Cada motor fija su backend (BlindCube → `nuitka`, FlatCube → `pyinstaller`); si
+se pasa `--engine`, un `--compiler` distinto se ignora con un aviso.
 
 `compile` lee los metadatos del propio `details.xml`: `--shortname` basta para
 localizar el proyecto y `--name` es opcional (sólo se usa si falta

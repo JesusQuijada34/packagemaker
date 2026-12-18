@@ -46,14 +46,14 @@ BlindCube v2 (estándar):
 
 ```bash
 python packagemaker.py --buildthis ruta/al/proyecto \
-  --engine blindcube --compiler zipapp
+  --engine blindcube
 ```
 
 FlatCube v1 (legacy):
 
 ```bash
 python packagemaker.py --buildthis ruta/al/proyecto \
-  --engine flatcube --compiler zipapp
+  --engine flatcube
 ```
 
 Subcomando `compile`:
@@ -62,8 +62,12 @@ Subcomando `compile`:
 python packagemaker.py compile \
   --name "Mi App" --shortname "mi-app" \
   --publisher "Influent" --version "1.0" \
-  --engine blindcube --compiler zipapp
+  --engine blindcube
 ```
+
+Cada motor fija su backend (BlindCube → `nuitka`, FlatCube → `pyinstaller`), así
+que `--compiler` sólo elige backend cuando se omite `--engine` (por ejemplo
+`--compiler zipapp`, que sólo necesita la stdlib).
 
 Backends: `nuitka` (por defecto), `pyinstaller`, `zipapp` (siempre disponible),
 `cxfreeze`, `pyoxidizer`. Comprueba con `--list-compilers` y `--list-engines`.

@@ -1,3 +1,61 @@
+## 2026-12-18 — Un asset con ruta absoluta ya no se copia sobre sí mismo (R-2c8f4a96, ciclo 301)
+
+Corrección **R-2c8f4a96** (auditoría interna del compilador `.mexf`, ciclo 301).
+No cambia el motor, el formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`,
+la ley de nombres ni el método de compilación: sólo la validación de las rutas de
+`assets` del contrato `.mexf`.
+
+- **Síntoma.** Un `.mexf` con `assets: [{path: "/ruta/al/proyecto/assets/a.txt"}]`
+  se compilaba sin error, pero el `.asksome` salía sin el asset y el archivo
+  fuente se reescribía a sí mismo (cambiaba su mtime). Reproducido con
+  `parse_mexf()` + `_stage_assets()` reales: `staged files: []` y
+  `source rewritten: True`.
+- **Causa.** `validate_mexf()` sólo comprobaba que la ruta resuelta quedara
+  dentro de la raíz del proyecto, y una ruta absoluta que apunta dentro la
+  cumple. `_stage_assets()` hacía `staging / "assets" / relative`; con una ruta
+  absoluta, `Path.join` descarta la base y el destino es el propio archivo
+  fuente: se copiaba sobre sí mismo y no entraba en el staging.
+- **Solución.** `is_absolute_asset_path()` reconoce rutas POSIX (`/…`), UNC
+  (`\\…`) y con unidad (`C:…`), y `validate_mexf()` las rechaza con el motivo
+  «usa una ruta relativa al proyecto»; `_stage_assets()` las rechaza también
+  como defensa para cualquier documento que no pase por la validación. Los
+  assets relativos se siguen copiando igual.
+- **Pruebas.** `tests/test_mexf_assets.py` (17 casos): detección de rutas
+  absolutas y relativas, rechazo en la validación y en el staging, el fuente no
+  se reescribe, un asset relativo se copia con su contenido y
+  `compile_mexf_project()` falla antes de escribir el `.asksome`. Suite
+  completa: **2790 pasan, 1 omitida, 90 subtests**; `pyflakes` y `py_compile`
+  limpios.
+- **Cierre.** Publicado en `main`; no requiere observación (resultado
+  determinista y cubierto por pruebas).
+
+## 2026-12-18 — La documentación del build deja de prometer un backend que se ignora (R-9d1f3b62, ciclo 301)
+
+Corrección **R-9d1f3b62** (documentación, ciclo 301). Sólo cambia el texto: no
+toca el motor, el formato ni el comportamiento del CLI.
+
+- **Síntoma.** `README.md` y las skills `release`, `cli` y `package-lifecycle`
+  documentaban `--engine blindcube --compiler zipapp` como la compilación
+  estándar (y `zipapp` como «el más seguro para CI»). Ese comando imprime
+  `se ignora --compiler zipapp` y compila con Nuitka: en un Linux sin
+  `patchelf` el build termina con código 1. El propio README recomendaba
+  `--compiler zipapp` como remedio al fallo de Nuitka, que tampoco funcionaba
+  con `--engine`.
+- **Causa.** `_resolve_compiler_name()` da prioridad al backend del motor
+  (`engine.backend`) cuando se pasa `--engine`; el `--compiler` distinto sólo
+  produce un aviso. La documentación no lo explicaba.
+- **Solución.** El README y las tres skills muestran los comandos por motor sin
+  `--compiler`, añaden la vía explícita para CI (`--compiler zipapp` **sin**
+  `--engine`) y corrigen el diagnóstico de Nuitka. `compiler/SKILL.md`
+  documenta el mismo matiz en su sección de diagnóstico.
+- **Verificación.** Build real con un proyecto de prueba
+  (`Influent.relcheck.v1.0-26.12-22.30-AlphaCube`): `--engine blindcube`
+  compila con Nuitka (falla sin `patchelf`, código 1), `--engine flatcube`
+  compila con PyInstaller y `--compiler zipapp` sin motor compila con zipapp;
+  los dos paquetes resultantes pasan `--verify` (firma e integridad, 22
+  archivos) y `--inspect` con la identidad canónica.
+- **Cierre.** Publicado en `main`; no requiere observación.
+
 ## 2026-12-18 — AIDE responde siempre, aunque no pueda leer el proyecto (R-7d4a1e92, ciclo 300)
 
 Corrección **R-7d4a1e92** (auditoría interna del envío de AIDE, a partir del

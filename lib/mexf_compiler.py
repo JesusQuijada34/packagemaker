@@ -22,6 +22,7 @@ from lib.mexf_parser import (
     MexfDocument,
     MexfError,
     canonicalize_mexf,
+    is_absolute_asset_path,
     parse_mexf,
     validate_mexf,
 )
@@ -155,6 +156,10 @@ def _stage_assets(project_root: Path, staging: Path, merged: Dict[str, Any]) -> 
         if not isinstance(asset, dict) or not isinstance(asset.get("path"), str):
             raise MexfCompileError(f"assets[{index}] necesita un path válido.")
         relative = asset["path"].replace("\\", "/")
+        if not relative.strip() or is_absolute_asset_path(relative):
+            raise MexfCompileError(
+                f"assets[{index}] necesita una ruta relativa al proyecto: {relative!r}"
+            )
         source = (root / relative).resolve()
         if root not in source.parents and source != root:
             raise MexfCompileError(f"asset fuera de la raíz del proyecto: {relative}")

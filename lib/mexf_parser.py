@@ -11,6 +11,7 @@ import copy
 import datetime
 import json
 import math
+import re
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Dict, List, Literal
@@ -184,6 +185,20 @@ def _json_safe(value: Any, _active: set | None = None) -> Any:
     return str(value)
 
 
+_ABSOLUTE_ASSET_RE = re.compile(r"^(?:[A-Za-z]:|[\\/])")
+
+
+def is_absolute_asset_path(path: Any) -> bool:
+    """``True`` si la ruta de un asset es absoluta o relativa a una unidad.
+
+    Los assets viajan dentro del paquete con una ruta relativa a la raíz del
+    proyecto. Una ruta absoluta no es portable y, al preparar el staging,
+    ``Path.join`` la deja mandar: el archivo se copiaba sobre sí mismo y no
+    entraba en el ``.asksome``.
+    """
+    return bool(_ABSOLUTE_ASSET_RE.match(str(path or "").strip()))
+
+
 def validate_mexf(data: Dict[str, Any], *, project_root: Path | None = None) -> List[Diagnostic]:
     diagnostics: List[Diagnostic] = []
     if data.get("format") != "mexf":
@@ -228,6 +243,17 @@ def validate_mexf(data: Dict[str, Any], *, project_root: Path | None = None) -> 
         for index, item in enumerate(assets):
             if not isinstance(item, dict) or not isinstance(item.get("path"), str):
                 diagnostics.append(Diagnostic("cada asset necesita path.", f"assets[{index}]"))
+                continue
+            if not item["path"].strip():
+                diagnostics.append(Diagnostic("cada asset necesita path.", f"assets[{index}].path"))
+                continue
+            if is_absolute_asset_path(item["path"]):
+                diagnostics.append(
+                    Diagnostic(
+                        "asset con ruta absoluta; usa una ruta relativa al proyecto.",
+                        f"assets[{index}].path",
+                    )
+                )
                 continue
             candidate = (root / item["path"]).resolve()
             if root not in candidate.parents and candidate != root:

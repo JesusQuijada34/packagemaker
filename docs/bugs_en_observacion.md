@@ -8,6 +8,18 @@ observación antes de darse por cerrado. Los pendientes activos viven en
 
 ## Entradas
 
+**R-2c8f4a96** (auditoría interna del compilador `.mexf`, ciclo 301) hace que un
+asset con ruta absoluta se rechace en vez de copiarse sobre sí mismo. Un
+`assets: [{path: "/ruta/al/proyecto/assets/a.txt"}]` pasaba la validación (la
+ruta resuelta quedaba dentro de la raíz) y `_stage_assets()` hacía
+`staging / "assets" / relative`; con una ruta absoluta, `Path.join` descarta la
+base, el destino era el propio archivo fuente y el `.asksome` salía sin el
+asset. Ahora `is_absolute_asset_path()` reconoce rutas POSIX, UNC y con unidad,
+`validate_mexf()` las rechaza con un motivo que dice qué corregir y
+`_stage_assets()` las rechaza también como defensa. No requiere observación: el
+resultado es determinista y los 17 casos de `tests/test_mexf_assets.py` cubren
+la detección, el rechazo, el fuente intacto y el asset relativo.
+
 **R-7d4a1e92** (auditoría interna a partir del issue #88, ciclo 300) hace que
 AIDE entregue siempre una respuesta. Si la carpeta del proyecto no se podía
 leer, `collect_project_context()` lanzaba `PermissionError` desde
