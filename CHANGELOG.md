@@ -1,3 +1,34 @@
+## 2026-12-18 — Los botones de acción de un aviso conservan su etiqueta completa (R-9c3a7f21, ciclo 298)
+
+Corrección **R-9c3a7f21** (auditoría interna de la tarjeta de avisos, a partir
+del issue #136, reportado por JesusQuijada34). No cambia el motor, el formato
+`.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el
+método de compilación: sólo la colocación de los botones de acción.
+
+- **Síntoma.** Un aviso con dos o tres acciones largas mostraba los botones con
+  la etiqueta cortada a media palabra: «pi error co», «peta de», «tar com». No
+  había puntos suspensivos ni tooltip, así que no se podía saber qué hacía cada
+  botón. Medido con la tarjeta real en offscreen: «Abrir carpeta de registros»
+  necesita 167 px y recibía 69; «Ver registro del build completo» necesitaba
+  196 px y recibía 126.
+- **Causa.** `_setup_ui()` metía todas las acciones en un único `QHBoxLayout`
+  con un `addStretch()` al final. Qt reparte el ancho de la columna de texto
+  (224 px) entre los botones y los encoge por debajo de su `sizeHint`;
+  `QPushButton` no abrevia el texto, lo recorta.
+- **Solución.** `_action_rows()` mide el ancho que pide cada botón
+  (`sizeHint()`), lo fija con `setFixedWidth()` y reparte las acciones en las
+  filas que quepan en `TEXT_WIDTH_HOVERED`; la tarjeta crece el alto de las
+  filas añadidas (`ACTION_HEIGHT`/`ACTION_SPACING`). Un botón más ancho que la
+  columna se limita al ancho de ésta y se abrevia con «…» y tooltip completo.
+- **Pruebas.** `tests/test_notification_action_rows.py` (7 casos): cada acción
+  conserva el ancho que pide su texto, las que no caben pasan a otra fila, las
+  cortas comparten fila, la etiqueta más ancha que la columna se abrevia con
+  tooltip y las acciones siguen dentro de la tarjeta al ampliar el mensaje.
+  Seis de los siete fallan con el código anterior (`68 < 158`). Suite completa:
+  **2768 pasan, 1 omitida, 90 subtests**; `pyflakes` y `py_compile` limpios.
+- **Cierre.** Publicado en `main`; no requiere observación (resultado
+  determinista y cubierto por pruebas).
+
 ## 2026-12-18 — AIDE recibe la versión real de la aplicación en el prompt (R-5f2a9b13, ciclo 297)
 
 Corrección **R-5f2a9b13** (auditoría interna del backend de AIDE, a partir del

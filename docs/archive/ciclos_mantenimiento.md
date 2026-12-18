@@ -5529,3 +5529,38 @@ pasan, 1 omitida, 90 subtests; `pyflakes` y `py_compile` limpios.
 **Cierre.** Publicado en `main`; no requiere observación. No se prepara release:
 siguen abiertos #136 por Q-046, #131/#134 y #133 sin evidencia, y Q-046/Q-047
 sin respuesta.
+
+## Ciclo 298 — Los botones de acción de un aviso conservan su etiqueta completa (R-9c3a7f21)
+
+**Triaje.** Sin reportes nuevos ni pull requests abiertos. La cola seguía igual:
+#86, #87, #88 y #133 bloqueados por falta de evidencia del equipo del reporte;
+#131/#134 esperando `PM_STARTUP_PROFILE=1`; Q-046/Q-047 sin responder. La suite
+de partida estaba en verde (2761 pasan, 1 omitida, 90 subtests).
+
+**Reproducción.** Un aviso con tres acciones largas pintaba los botones con el
+texto cortado a media palabra («pi error co», «peta de», «tar com»), sin puntos
+suspensivos ni tooltip. Medido con la tarjeta real en offscreen: «Abrir carpeta
+de registros» necesita 167 px y recibía 69; «Ver registro del build completo»
+necesitaba 196 px y recibía 126. La captura de la tarjeta lo mostraba a simple
+vista.
+
+**Causa.** `_setup_ui()` metía todas las acciones en un único `QHBoxLayout` con
+un `addStretch()` al final. Qt reparte el ancho de la columna de texto (224 px)
+entre los botones y los encoge por debajo de su `sizeHint`; `QPushButton` no
+abrevia el texto, lo recorta.
+
+**Cambio.** `_action_rows()` mide el ancho que pide cada botón (`sizeHint()`),
+lo fija con `setFixedWidth()` y reparte las acciones en las filas que quepan en
+`TEXT_WIDTH_HOVERED`; la tarjeta crece el alto de las filas añadidas
+(`ACTION_HEIGHT`/`ACTION_SPACING`). Un botón más ancho que la columna se limita
+al ancho de ésta y se abrevia con «…» y tooltip completo.
+
+**Pruebas.** `tests/test_notification_action_rows.py` (7 casos) cubre el ancho
+de cada etiqueta, el salto de fila, la fila compartida, la elisión con tooltip y
+el interior de la tarjeta al ampliar el mensaje. Seis de los siete fallan con
+el código anterior (`68 < 158`). Suite completa: 2768 pasan, 1 omitida, 90
+subtests; `pyflakes` y `py_compile` limpios.
+
+**Cierre.** Publicado en `main`; no requiere observación. No se prepara release:
+siguen abiertos #136 por Q-046, #131/#134 y #133 sin evidencia, y Q-046/Q-047
+sin respuesta.

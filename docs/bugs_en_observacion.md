@@ -1,12 +1,25 @@
 # Bugs en observación
 
-Última revisión: 2026-12-18 (ciclo 296).
+Última revisión: 2026-12-18 (ciclo 298).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-9c3a7f21** (auditoría interna a partir del issue #136, ciclo 298) hace que
+los botones de acción de un aviso conserven su etiqueta completa. Todas las
+acciones vivían en un único `QHBoxLayout` y Qt las encogía por debajo de su
+tamaño mínimo, así que con dos o tres etiquetas largas el texto se cortaba a
+media palabra («pi error co», «peta de», «tar com») sin puntos suspensivos ni
+tooltip (medido con la tarjeta real en offscreen: «Abrir carpeta de registros»
+necesita 167 px y recibía 69). Ahora cada botón conserva el ancho que pide su
+texto y las acciones que no caben pasan a otra fila, con el alto de la tarjeta
+ajustado a las filas añadidas; una etiqueta más ancha que la columna se abrevia
+con «…» y tooltip completo. No requiere observación: el resultado es
+determinista y seis de los siete casos de
+`tests/test_notification_action_rows.py` fallan con el código anterior.
 
 **R-1c9f4a72** (auditoría interna a partir del issue #136, ciclo 296) hace que
 el alto del mensaje de un aviso salga de la etiqueta que lo pinta. La medición

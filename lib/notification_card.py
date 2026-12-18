@@ -318,6 +318,10 @@ class NotificationWidget(QWidget):
     TITLE_PIXEL_SIZE = 14
     CONTROL_SIZE = 20
     MAX_LINES = 3
+    ACTION_HEIGHT = 24
+    ACTION_SPACING = 8
+    #: Relleno horizontal del botón en su QSS (``padding: 0 12px``).
+    ACTION_PADDING_H = 12
     #: Reserva para que la tarjeta ampliada siga dentro de la pantalla: los
     #: márgenes que usa la bandeja (``NotificationManager``), su sombra y el
     #: hueco del contador de avisos. Sin este límite, expandir un mensaje muy
@@ -585,14 +589,21 @@ class NotificationWidget(QWidget):
             content_layout.addWidget(self.progress_bar)
 
         if self.data.actions:
-            actions_layout = QHBoxLayout()
-            actions_layout.setSpacing(8)
-            for action in self.data.actions:
-                actions_layout.addWidget(
-                    self._create_action_button(action, colors)
-                )
-            actions_layout.addStretch()
-            content_layout.addLayout(actions_layout)
+            rows = self._action_rows(self.data.actions, colors)
+            for row in rows:
+                actions_layout = QHBoxLayout()
+                actions_layout.setSpacing(self.ACTION_SPACING)
+                for button in row:
+                    actions_layout.addWidget(button)
+                actions_layout.addStretch()
+                content_layout.addLayout(actions_layout)
+            self._actions_height = (
+                self.TEXT_SPACING
+                + len(rows) * self.ACTION_HEIGHT
+                + (len(rows) - 1) * self.ACTION_SPACING
+            )
+        else:
+            self._actions_height = 0
 
         # El espacio sobrante (tarjeta mínima más alta que el contenido) se
         # queda abajo: el título sigue alineado con el icono (issue #136).
@@ -844,7 +855,7 @@ class NotificationWidget(QWidget):
         )
 
         title_height = self.title_label.height()
-        actions_height = self.TEXT_SPACING + 24 if self.data.actions else 0
+        actions_height = self._actions_height
         progress_height = self.TEXT_SPACING + 4 if self.data.show_progress else 0
         inner_height = (
             title_height + self.TEXT_SPACING + actions_height + progress_height
@@ -986,9 +997,52 @@ class NotificationWidget(QWidget):
         self.progress_bar.setMaximum(max(1, int(maximum)))
         self.progress_bar.setValue(int(value))
 
+    def _action_rows(self, actions, colors):
+        """Agrupa las acciones en filas que quepan en la columna de texto.
+
+        ``QHBoxLayout`` reparte el ancho disponible entre los botones y los
+        encoge por debajo de su tamaño mínimo: con dos o tres etiquetas largas
+        el texto se cortaba a media palabra («pi error co») sin puntos
+        suspensivos ni tooltip (issue #136). Cada botón conserva el ancho que
+        necesita y las acciones que no caben pasan a otra fila; la tarjeta
+        crece el alto de las filas añadidas.
+        """
+        rows = []
+        row = []
+        row_width = 0
+        for action in actions:
+            button = self._create_action_button(action, colors)
+            hint = button.sizeHint().width()
+            width = min(hint, self.TEXT_WIDTH_HOVERED)
+            if width < hint:
+                self._elide_action(button, width)
+            button.setFixedWidth(width)
+            needed = width if not row else row_width + self.ACTION_SPACING + width
+            if row and needed > self.TEXT_WIDTH_HOVERED:
+                rows.append(row)
+                row = [button]
+                row_width = width
+            else:
+                row.append(button)
+                row_width = needed
+        if row:
+            rows.append(row)
+        return rows
+
+    def _elide_action(self, button, width: int) -> None:
+        """Abrevia una etiqueta más ancha que la columna, con tooltip completo."""
+        full = button.text()
+        metrics = QFontMetrics(button.font())
+        available = max(1, width - 2 * self.ACTION_PADDING_H)
+        elided = metrics.elidedText(
+            full, Qt.TextElideMode.ElideRight, available
+        )
+        button.setText(elided)
+        button.setToolTip(full)
+
     def _create_action_button(self, action, colors: Dict[str, str]) -> QPushButton:
         btn = QPushButton(action.text)
-        btn.setFixedHeight(24)
+        btn.setFixedHeight(self.ACTION_HEIGHT)
         btn.setFont(self._ui_font(11, QFont.Weight.Medium))
         btn.setCursor(Qt.CursorShape.PointingHandCursor)
 
