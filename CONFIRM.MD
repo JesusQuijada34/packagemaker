@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-17 (ciclo 293).
-Último commit procesado: `431ed96` (no hay respuestas nuevas; Q-046 y Q-047
+Última revisión: 2026-12-18 (ciclo 294).
+Último commit procesado: `fca95c7` (no hay respuestas nuevas; Q-046 y Q-047
 siguen pendientes).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
@@ -62,6 +62,14 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 294 (2026-12-18).** Sin preguntas nuevas ni autoaprobaciones.
+  R-2f8a5c31 es una corrección de la tarjeta de avisos: con la bandeja llena,
+  ampliar un aviso recortaba el mensaje por debajo de las líneas plegadas
+  (42 px → 14 px) porque el límite de alto mezclaba el alto de ventana con el de
+  tarjeta. No cambia el motor, el formato `.iflapp`, la API
+  `pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+  compilación. Q-046 y Q-047 siguen pendientes.
 
 - **Ciclo 293 (2026-12-17).** Sin preguntas nuevas ni autoaprobaciones.
   R-4b7c1e92 y R-5c2a7f14 son dos correcciones de la tarjeta de avisos: la

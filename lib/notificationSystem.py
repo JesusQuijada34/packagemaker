@@ -558,18 +558,23 @@ class NotificationManager(QObject):
             for other in self.notifications
             if other is not notification and other.isVisible()
         )
-        window = (
+        # Se despeja el alto de la tarjeta de la fórmula de
+        # ``_calculate_position()``: la pila cabe mientras la ventana superior
+        # no cruce ``TOP_MARGIN``. El resultado se devuelve como alto de
+        # ventana, que es la unidad de ``set_height_limit()``.
+        card = (
             area.height()
             - self.TOP_MARGIN
             - self.MARGIN_BOTTOM
+            - NotificationWidget.CARD_INSET
             - self._bottom_shift()
             - others
         )
         return max(
             0,
-            int(window)
-            - 2 * NotificationWidget.CARD_INSET
-            - NotificationWidget.SHADOW_Y_OFFSET_HOVER,
+            int(card)
+            + 2 * NotificationWidget.CARD_INSET
+            + NotificationWidget.SHADOW_Y_OFFSET_HOVER,
         )
 
     def _before_expand(self, notification) -> None:

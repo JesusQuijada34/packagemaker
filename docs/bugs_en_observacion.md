@@ -1,12 +1,25 @@
 # Bugs en observación
 
-Última revisión: 2026-12-17 (ciclo 293).
+Última revisión: 2026-12-18 (ciclo 294).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-2f8a5c31** (auditoría interna a partir del issue #136, ciclo 294) hace que
+ampliar un aviso con la bandeja llena enseñe más texto en vez de menos. El
+límite de alto de cada tarjeta se calculaba con el alto de *ventana* de las
+demás (que incluye 67 px de márgenes transparentes de sombra por tarjeta) y
+volvía a restar los suyos, así que con cuatro avisos en 1366x768 daba 77 px,
+por debajo del mínimo de una tarjeta; al ampliar, el mensaje pasaba de 42 px
+(tres líneas) a 14 px (una). Ahora `_card_height_limit()` despeja el alto de
+tarjeta de la fórmula real y `_resize_to_content()` lo convierte a la misma
+unidad, sin recortar nunca por debajo de las líneas plegadas. No requiere
+observación: el resultado es determinista y el caso de
+`tests/test_notification_stack_fit.py::TestExpandingWithAFullTray` falla con el
+código anterior (`14 > 42`).
 
 **R-4b7c1e92** (auditoría interna a partir del issue #136, ciclo 293) hace que
 la tarjeta de avisos mida el texto con la columna del hover. El puntero contrae

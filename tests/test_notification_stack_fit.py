@@ -248,3 +248,87 @@ class TestExpandedCardKeepsTheStackInside:
         finally:
             for notification in manager.notifications:
                 notification.deleteLater()
+
+
+class TestExpandingWithAFullTray:
+    """Ampliar con la bandeja llena debe enseñar más texto, no menos.
+
+    El límite de alto de cada tarjeta se calculaba sumando el alto de *ventana*
+    de las demás (que incluye los márgenes transparentes de la sombra), así que
+    con cuatro avisos en 1366x768 quedaba por debajo del alto mínimo de una
+    tarjeta. Al ampliar, la tarjeta recortaba el mensaje a una línea: el botón
+    «ampliar» escondía dos líneas en vez de mostrar el resto (issue #136).
+    """
+
+    @staticmethod
+    def _long_stack(manager, count=4):
+        return [
+            manager.notify(
+                f"Aviso {index}", "Linea de error muy larga. " * 200, duration=0
+            )
+            for index in range(count)
+        ]
+
+    def test_expanding_the_lowest_card_shows_more_lines(self, _qt_app, monkeypatch):
+        _use_screen(monkeypatch, 1366, 768)
+        manager = NotificationManager()
+        try:
+            stack = self._long_stack(manager)
+            assert all(stack)
+            assert len(manager.notifications) == 4
+            bottom = max(manager.notifications, key=lambda item: item.pos().y())
+            collapsed_lines = bottom.message_label.height()
+            assert bottom.expand_btn.isVisible()
+
+            bottom._toggle_expanded()
+            QTest.qWait(400)
+
+            assert bottom._expanded
+            assert bottom.message_label.height() > collapsed_lines
+        finally:
+            for notification in manager.notifications:
+                notification.deleteLater()
+
+    def test_the_expanded_stack_still_fits_the_screen(self, _qt_app, monkeypatch):
+        _use_screen(monkeypatch, 1366, 768)
+        manager = NotificationManager()
+        try:
+            self._long_stack(manager)
+            bottom = max(manager.notifications, key=lambda item: item.pos().y())
+
+            bottom._toggle_expanded()
+            QTest.qWait(400)
+
+            for notification in manager.notifications:
+                assert notification.pos().y() >= manager.TOP_MARGIN
+                card_bottom = (
+                    notification.pos().y()
+                    + notification.CARD_INSET
+                    + notification.card_height()
+                )
+                assert card_bottom <= 768
+        finally:
+            for notification in manager.notifications:
+                notification.deleteLater()
+
+    def test_a_limit_below_the_minimum_never_hides_the_collapsed_text(
+        self, _qt_app
+    ):
+        from lib.notification_card import NotificationWidget
+
+        widget = NotificationWidget(
+            __import__(
+                "lib.notification_types", fromlist=["NotificationData"]
+            ).NotificationData(
+                title="Aviso",
+                message="Linea de error muy larga. " * 200,
+                duration=0,
+            )
+        )
+        try:
+            collapsed = widget.message_label.height()
+            widget.set_height_limit(NotificationWidget.CARD_HEIGHT)
+            widget._toggle_expanded()
+            assert widget.message_label.height() >= collapsed
+        finally:
+            widget.deleteLater()

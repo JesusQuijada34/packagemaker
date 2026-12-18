@@ -823,16 +823,26 @@ class NotificationWidget(QWidget):
         )
         max_card = self._max_card_height()
         if self._height_limit > 0:
+            # ``_height_limit`` mide la ventana entera; el resto del cálculo
+            # trabaja con el alto de la tarjeta, sin los márgenes transparentes
+            # de la sombra.
+            window_limit = max(
+                0,
+                self._height_limit
+                - 2 * self.CARD_INSET
+                - self.SHADOW_Y_OFFSET_HOVER,
+            )
             max_card = (
-                min(max_card, self._height_limit)
-                if max_card > 0
-                else self._height_limit
+                min(max_card, window_limit) if max_card > 0 else window_limit
             )
         if max_card > 0:
             line = max(1, QFontMetrics(self.message_label.font()).lineSpacing())
             allowed = max(line, max_card - (2 * self.CARD_MARGIN_V + 2) - inner_height)
             # Se recorta a líneas completas para no dejar media línea visible.
             allowed = max(line, (allowed // line) * line)
+            # El alto mínimo de la tarjeta ya da cabida a las líneas plegadas:
+            # recortar por debajo de ellas esconde texto sin liberar sitio.
+            allowed = max(allowed, self._collapsed_height)
             self._message_clamped = message_height > allowed
             message_height = min(message_height, allowed)
         else:

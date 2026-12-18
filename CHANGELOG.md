@@ -1,3 +1,40 @@
+## 2026-12-18 — Ampliar un aviso con la bandeja llena ya no esconde texto (R-2f8a5c31, ciclo 294)
+
+Corrección **R-2f8a5c31** (auditoría interna a partir del issue #136, reportado
+por JesusQuijada34). No cambia el motor, el formato `.iflapp`, la API
+`pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+compilación: sólo el alto con el que la bandeja limita una tarjeta al ampliarse.
+
+- **Síntoma.** Con la bandeja llena —cuatro avisos en 1366x768, el equipo del
+  reporte— pulsar «ampliar» en un aviso con mensaje largo **escondía** dos de
+  las tres líneas visibles: el mensaje pasaba de 42 px (tres líneas) a 14 px
+  (una) y la tarjeta conservaba sus 100 px mínimos con el hueco vacío. Medido
+  con el manager real en offscreen: cuatro avisos con `"Linea de error muy
+  larga. " * 200`, límite de la tarjeta `77` px y `message_label.height()` 42 →
+  14 al ampliar. Con dos o tres avisos el botón sí funcionaba.
+- **Causa.** Dos errores de unidades en el límite de alto.
+  `_card_height_limit()` sumaba el alto de *ventana* de las demás tarjetas (que
+  incluye los márgenes transparentes de la sombra, 67 px por tarjeta) y volvía a
+  restar los suyos, así que con cuatro avisos devolvía 77 px, menos que el alto
+  mínimo de una tarjeta (167 px de ventana). Además `_resize_to_content()`
+  trataba ese alto de ventana como alto de tarjeta, sin descontar los mismos
+  márgenes. El recorte resultante quedaba por debajo de las líneas plegadas.
+- **Solución.** `_card_height_limit()` despeja el alto de tarjeta de la fórmula
+  real de `_calculate_position()` y lo devuelve como alto de ventana;
+  `_resize_to_content()` lo convierte a alto de tarjeta antes de calcular las
+  líneas que caben. El recorte nunca baja de las líneas plegadas: por debajo de
+  ellas la tarjeta ya está en su mínimo y sólo se perdería texto. Con cuatro
+  avisos, ampliar muestra 56 px (cuatro líneas) y la pila sigue dentro de la
+  pantalla (la ventana superior queda exactamente en `TOP_MARGIN`).
+- **Pruebas.** `tests/test_notification_stack_fit.py::TestExpandingWithAFullTray`
+  (3 casos): ampliar con cuatro avisos enseña más líneas que plegado (falla con
+  el código anterior: `14 > 42`), la pila ampliada sigue dentro de la pantalla y
+  un límite por debajo del mínimo nunca esconde el texto plegado. Suite
+  completa: 2747 pasan, 1 omitida, 90 subtests; `pyflakes` y `py_compile`
+  limpios.
+- **Cierre.** Publicado en `main`; no requiere observación (resultado
+  determinista y cubierto por pruebas).
+
 ## 2026-12-17 — La tarjeta de avisos mide el texto con la columna del hover (R-4b7c1e92, ciclo 293)
 
 Corrección **R-4b7c1e92** (auditoría interna a partir del issue #136, reportado
