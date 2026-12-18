@@ -182,6 +182,16 @@ Repo: `https://github.com/JesusQuijada34/packagemaker.git`, rama de trabajo `mai
   arrancar desde otra carpeta (R-9c4e7b21).
 
 ## Trampas conocidas
+- **`--engine` manda sobre `--compiler`** (R-9d1f3b62, ciclo 301): cada motor
+  fija su backend (BlindCube → `nuitka`, FlatCube → `pyinstaller`), así que
+  `--engine blindcube --compiler zipapp` imprime `se ignora --compiler zipapp` y
+  compila con Nuitka (en Linux sin `patchelf` termina con código 1). Para elegir
+  backend a mano hay que omitir `--engine`.
+- **Assets de `.mexf`** (R-2c8f4a96, ciclo 301): `path` debe ser relativo al
+  proyecto. `validate_mexf()` rechaza rutas absolutas (POSIX, UNC y con unidad)
+  con `is_absolute_asset_path()` y `_stage_assets()` las rechaza también; sin
+  esa comprobación `Path.join` descartaba la base y el staging copiaba el
+  archivo sobre sí mismo.
 - **Ventanas translúcidas y sombras** (R-2b9e4c17, ciclo 121): una
   ventana de nivel superior con `WA_TranslucentBackground` se compone en
   Windows con `UpdateLayeredWindow`, que exige que el rectángulo sucio de
