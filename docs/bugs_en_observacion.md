@@ -1,12 +1,22 @@
 # Bugs en observación
 
-Última revisión: 2026-12-18 (ciclo 295).
+Última revisión: 2026-12-18 (ciclo 296).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-1c9f4a72** (auditoría interna a partir del issue #136, ciclo 296) hace que
+el alto del mensaje de un aviso salga de la etiqueta que lo pinta. La medición
+usaba `QFontMetrics.boundingRect`, que en algunos textos se queda una línea
+corto: `"sha256:9f2b…a7b build \t — <br>"` necesitaba 56 px en la etiqueta y la
+tarjeta fijaba 42, así que la última línea se perdía sin puntos suspensivos ni
+botón de ampliar. Ahora se pregunta `heightForWidth()` a la etiqueta. No requiere
+observación: el resultado es determinista y
+`tests/test_notification_message_height.py::test_measured_height_covers_what_the_label_paints`
+falla con el código anterior.
 
 **R-4a7c9e12** (auditoría interna de i18n, ciclo 295) traduce la confirmación
 de «error copiado» de la tarjeta de avisos. `error_handler()` llamaba a

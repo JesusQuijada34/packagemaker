@@ -1,3 +1,40 @@
+## 2026-12-18 — El alto del mensaje de un aviso sale de la etiqueta que lo pinta (R-1c9f4a72, ciclo 296)
+
+Corrección **R-1c9f4a72** (auditoría interna a partir del issue #136,
+reportado por JesusQuijada34). No cambia el motor, el formato `.iflapp`, la API
+`pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+compilación: sólo el alto con el que se reserva el mensaje de una tarjeta.
+
+- **Síntoma.** Un aviso cuya última línea cae justo en el límite del ancho de la
+  columna se quedaba sin ella y **sin botón de ampliar**. Medido con la tarjeta
+  real en offscreen, el mensaje
+  `"sha256:9f2b…a7b build \t — <br>"` necesitaba 56 px (cuatro líneas) en la
+  etiqueta y la tarjeta le fijaba 42 px (tres): `_message_clamped` era `False`
+  y `expand_btn.isVisible()` era `False`, así que la línea perdida no se podía
+  recuperar. Es el síntoma que describe el reporte: «un aviso se ve incompleto».
+- **Causa.** `_measure_message()` medía con
+  `QFontMetrics.boundingRect(..., TextWordWrap)`, pero la etiqueta pinta con
+  `QTextLayout`. En algunos textos —un tabulador y una raya pegados a un salto,
+  por ejemplo— el rectángulo medido se queda **una línea corto**: 42 px frente a
+  los 56 px que la etiqueta necesita. La tarjeta reservaba el alto medido, no el
+  pintado.
+- **Solución.** `_needed_message_height()` pregunta a la propia etiqueta
+  (`heightForWidth(TEXT_WIDTH_HOVERED)`), que es la autoridad de lo que va a
+  ocupar, y conserva `QFontMetrics.boundingRect` como respaldo cuando la
+  etiqueta no puede responder (texto vacío, entorno sin interfaz). Con el
+  arreglo el aviso muestra tres líneas y el botón de ampliar, y al ampliarlo se
+  ven las cuatro.
+- **Pruebas.** `tests/test_notification_message_height.py` (6 casos): el alto
+  medido cubre lo que la etiqueta pinta en los textos que se quedaban cortos, el
+  aviso que desborda ofrece el botón de ampliar, al ampliar se ven todas las
+  líneas y un mensaje corto sigue ocupando una sola línea. Los tres primeros
+  fallan con el código anterior (`42 < 56`). Un barrido de 300 mensajes
+  aleatorios con la tarjeta real no encuentra ninguna etiqueta recortada sin
+  botón de ampliar (antes: 27 casos). Suite completa: **2760 pasan, 1 omitida,
+  90 subtests**; `pyflakes` y `py_compile` limpios.
+- **Cierre.** Publicado en `main`; no requiere observación (resultado
+  determinista y cubierto por pruebas).
+
 ## 2026-12-18 — La confirmación de «error copiado» se traduce al idioma activo (R-4a7c9e12, ciclo 295)
 
 Corrección **R-4a7c9e12** (auditoría interna de i18n). No cambia el motor, el

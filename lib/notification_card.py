@@ -765,15 +765,31 @@ class NotificationWidget(QWidget):
             pieces.append(chunk)
         return "".join(pieces)
 
-    def _measure_message(self):
-        metrics = QFontMetrics(self.message_label.font())
+    def _needed_message_height(self, metrics) -> int:
+        """Alto que necesita la etiqueta al pintar el mensaje.
+
+        La etiqueta pinta con ``QTextLayout``, así que su ``heightForWidth`` es
+        la autoridad sobre lo que va a ocupar. ``QFontMetrics.boundingRect``
+        se queda una línea corto en algunos textos (un tabulador y una raya
+        pegados a un salto, por ejemplo) y la tarjeta recortaba esa última
+        línea sin puntos suspensivos ni botón de ampliar (issue #136).
+        """
+        height_for_width = getattr(self.message_label, "heightForWidth", None)
+        if callable(height_for_width):
+            needed = int(height_for_width(self.TEXT_WIDTH_HOVERED))
+            if needed > 0:
+                return max(needed, metrics.height())
         rect = metrics.boundingRect(
             QRect(0, 0, self.TEXT_WIDTH_HOVERED, 10000),
             int(Qt.TextFlag.TextWordWrap),
             self._display_message,
         )
+        return max(metrics.height(), rect.height())
+
+    def _measure_message(self):
+        metrics = QFontMetrics(self.message_label.font())
         line = max(1, metrics.lineSpacing())
-        full = max(metrics.height(), rect.height())
+        full = self._needed_message_height(metrics)
         collapsed = min(full, line * self.MAX_LINES)
         return int(full), int(collapsed)
 

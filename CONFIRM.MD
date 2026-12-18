@@ -1,6 +1,6 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-18 (ciclo 295).
+Última revisión: 2026-12-18 (ciclo 296).
 Último commit procesado: `c59bcbc` (no hay respuestas nuevas; Q-046 y Q-047
 siguen pendientes).
 
@@ -62,6 +62,16 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 296 (2026-12-18).** Sin preguntas nuevas ni autoaprobaciones.
+  R-1c9f4a72 es una corrección de la tarjeta de avisos: el alto del mensaje se
+  medía con `QFontMetrics.boundingRect`, que en algunos textos (un tabulador y
+  una raya pegados a un salto) se queda una línea corto, así que la tarjeta
+  fijaba 42 px para un mensaje que la etiqueta necesitaba en 56 y perdía la
+  última línea sin puntos suspensivos ni botón de ampliar. Ahora el alto sale de
+  `heightForWidth()` de la propia etiqueta, que es la que pinta. No cambia el
+  motor, el formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley
+  de nombres ni el método de compilación. Q-046 y Q-047 siguen pendientes.
 
 - **Ciclo 295 (2026-12-18).** Sin preguntas nuevas ni autoaprobaciones.
   R-8c1d4a72 es una corrección de la tarjeta de avisos: `QLabel` interpretaba
