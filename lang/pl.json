@@ -1041,6 +1041,7 @@
     "err_scripts_config": "config/settings.json musi deklarowac build.scripts jako niepusta liste.",
     "err_unsafe_script": "build.scripts zawiera niebezpieczna nazwe skryptu.",
     "err_no_py_scripts": "Nie znaleziono skryptow .py do skompilowania w projekcie.",
+    "err_output_is_project": "Folder wyjsciowy nie moze byc folderem projektu ({path}): wybierz inny folder, aby nie nadpisac ani nie usunac projektu.",
     "err_no_binary": "Kompilator nie wygenerowal oczekiwanego pliku binarnego.",
     "err_empty_container": "Wygenerowany kontener .iflapp jest pusty.",
     "err_no_details": "Plik .iflapp nie zawiera details.xml.",

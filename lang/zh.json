@@ -1041,6 +1041,7 @@
     "err_scripts_config": "config/settings.json 必须将 build.scripts 声明为非空列表。",
     "err_unsafe_script": "build.scripts 包含不安全的脚本名称。",
     "err_no_py_scripts": "项目中未找到可编译的 .py 脚本。",
+    "err_output_is_project": "输出文件夹不能是项目文件夹（{path}）：请选择其他文件夹，以免覆盖或删除项目。",
     "err_no_binary": "编译器未生成预期的二进制文件。",
     "err_empty_container": "生成的 .iflapp 容器为空。",
     "err_no_details": ".iflapp 文件不包含 details.xml。",

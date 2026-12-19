@@ -1041,6 +1041,7 @@
     "err_scripts_config": "config/settings.json muss build.scripts als nicht leere Liste deklarieren.",
     "err_unsafe_script": "build.scripts enthalt einen unsicheren Skriptnamen.",
     "err_no_py_scripts": "Im Projekt wurden keine .py-Skripte zum Kompilieren gefunden.",
+    "err_output_is_project": "Der Ausgabeordner darf nicht der Projektordner sein ({path}): Wahlen Sie einen anderen Ordner, um das Projekt nicht zu uberschreiben oder zu loschen.",
     "err_no_binary": "Der Compiler hat das erwartete Binarpaket nicht erzeugt.",
     "err_empty_container": "Der erzeugte .iflapp-Container ist leer.",
     "err_no_details": "Die .iflapp-Datei enthalt keine details.xml.",

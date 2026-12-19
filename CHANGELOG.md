@@ -1,3 +1,44 @@
+## 2026-12-19 — La carpeta de salida del build ya no puede ser la del proyecto (R-1c7e4a92, ciclo 307)
+
+Corrección **R-1c7e4a92** (auditoría del empaquetado a partir del issue #133).
+No cambia el motor, el formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`,
+la ley de nombres ni el método de compilación: sólo rechaza una carpeta de
+salida que destruía el proyecto.
+
+- **Síntoma.** Compilar con la carpeta de salida igual a la carpeta que contiene
+  el proyecto (`--output .` desde el padre, o `--output <padre>` en
+  `scripts/build_headless.py`) vaciaba el proyecto: desaparecían `app/`,
+  `assets/`, `config/`, `docs/`, `lib/` y `source/`, y en el peor caso la
+  carpeta entera. En Windows el borrado de archivos en uso se veía como
+  `WIN32: ACCESO DENEGADO` y el «paquete» resultante era el propio proyecto,
+  con `dist/` y `.pyc` dentro, tal como describe el issue #133.
+- **Causa.** `format_package_folder()` y `format_project_folder()` producen el
+  mismo nombre canónico. Para un proyecto `…-Knosthalij` compilado en Windows,
+  `output_path / package_name` es exactamente `repo_path` cuando la salida es la
+  carpeta padre, y `create_package()` no lo comprobaba: `_copy_package_files()`
+  borraba cada subcarpeta (`remove_tree(dest)`) antes de copiarla sobre sí
+  misma, el fallo por binarios ausentes ejecutaba `remove_tree(package_path)`
+  sobre el proyecto y `_cleanup_package_folder()` lo borraba al crear el
+  `.iflapp`.
+- **Solución.** `create_package()` rechaza el build con un mensaje claro cuando
+  la salida es el proyecto o cuando la carpeta del paquete coincide con él;
+  `_cleanup_package_folder()` se niega a borrar el proyecto aunque se la llame
+  directamente. El nombre del paquete se calcula una sola vez
+  (`_package_folder_name`) y lo comparten `create_package()` y `run()`, y el
+  sufijo de plataforma (`_platform_suffix`) deja de estar duplicado. La clave
+  `build_log.err_output_is_project` queda traducida en los 14 catálogos.
+- **Pruebas.** `tests/test_build_output_is_not_the_project.py` (5 casos): el
+  rechazo conserva el proyecto y sus subcarpetas, la limpieza no borra el
+  proyecto, la carpeta temporal del paquete se sigue borrando y un build normal
+  sigue generando el paquete fuera del proyecto. Los dos casos destructivos
+  fallan con el código anterior (el proyecto desaparece). Reproducción:
+  proyecto canónico `-Knosthalij` y `output_path` = carpeta padre → antes el
+  proyecto se borraba y el build devolvía un error de binarios ausentes.
+- **Cierre.** Publicado en `main`; no requiere observación (resultado
+  determinista y cubierto por pruebas). El issue #133 sigue abierto por la
+  reescritura de formatos (Q-047) y por la evidencia del `ACCESO DENEGADO` en
+  el equipo del reporte.
+
 ## 2026-12-19 — La verificación previa del build ya no ejecuta el updater (R-8f3a6d21, ciclo 306)
 
 Corrección **R-8f3a6d21** (auditoría interna de las pruebas previas del build,

@@ -1041,6 +1041,7 @@
     "err_scripts_config": "يجب أن يعلن config/settings.json عن build.scripts كقائمة غير فارغة.",
     "err_unsafe_script": "يحتوي build.scripts على اسم نص برمجي غير آمن.",
     "err_no_py_scripts": "لم يتم العثور على نصوص .py للتجميع في المشروع.",
+    "err_output_is_project": "لا يمكن أن يكون مجلد الإخراج هو مجلد المشروع ({path}): اختر مجلدًا آخر لتجنب استبدال المشروع أو حذفه.",
     "err_no_binary": "لم يُنتج المجمّع الملف التنفيذي المتوقع.",
     "err_empty_container": "حاوية .iflapp المُنشأة فارغة.",
     "err_no_details": "ملف .iflapp لا يحتوي على details.xml.",

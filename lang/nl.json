@@ -1041,6 +1041,7 @@
     "err_scripts_config": "config/settings.json moet build.scripts als een niet-lege lijst opgeven.",
     "err_unsafe_script": "build.scripts bevat een onveilige scriptnaam.",
     "err_no_py_scripts": "Geen .py-scripts gevonden om te compileren in het project.",
+    "err_output_is_project": "De uitvoermap mag niet de projectmap zijn ({path}): kies een andere map om het project niet te overschrijven of te verwijderen.",
     "err_no_binary": "De compiler heeft het verwachte binaire bestand niet geproduceerd.",
     "err_empty_container": "De gegenereerde .iflapp-container is leeg.",
     "err_no_details": "Het .iflapp-bestand bevat geen details.xml.",

@@ -646,6 +646,32 @@ class FlangCompiler:
             if injected is not None:
                 bootloader_injection.cleanup_injected_copy(script_path, self.repo_path)
 
+    @staticmethod
+    def _platform_suffix(target_platform: str) -> str:
+        return "Knosthalij" if target_platform == "Windows" else "Danenone"
+
+    def _package_folder_name(self, target_platform: str) -> str:
+        return ProjectNameFormatter.format_package_folder(
+            self.metadata['publisher'],
+            self.metadata['app'],
+            self.metadata['version'],
+            self._platform_suffix(target_platform)
+        )
+
+    def _package_path_is_project(self, package_path: Path) -> bool:
+        """``True`` si la carpeta del paquete es el propio proyecto fuente.
+
+        El nombre del paquete y el del proyecto comparten formato canónico, así
+        que compilar con la salida en la carpeta que contiene el proyecto
+        apunta al mismo directorio: ``_copy_package_files()`` borraba cada
+        subcarpeta antes de copiarla sobre sí misma y la limpieza final
+        eliminaba el proyecto entero (issue #133).
+        """
+        try:
+            return Path(package_path).resolve() == self.repo_path
+        except OSError:
+            return False
+
     def create_package(self, target_platform: str) -> bool:
         if not self.should_compile_for_platform(target_platform):
             self.last_error = tr("build_log.err_platform_package").format(
@@ -653,15 +679,14 @@ class FlangCompiler:
             )
             self.log(f"[ERROR] {self.last_error}")
             return False
-        # Usar ProjectNameFormatter para formato consistente
-        platform_suffix = "Knosthalij" if target_platform == "Windows" else "Danenone"
-        package_name = ProjectNameFormatter.format_package_folder(
-            self.metadata['publisher'],
-            self.metadata['app'],
-            self.metadata['version'],
-            platform_suffix
-        )
-        package_path = self.output_path / package_name
+        package_path = self.output_path / self._package_folder_name(target_platform)
+        if self.output_path == self.repo_path or self._package_path_is_project(package_path):
+            self.last_error = tr("build_log.err_output_is_project").format(
+                path=self.output_path
+            )
+            self.log(f"[ERROR] {self.last_error}")
+            return False
+        platform_suffix = self._platform_suffix(target_platform)
         try:
             package_path.mkdir(parents=True, exist_ok=True)
         except OSError as exc:
@@ -1508,6 +1533,12 @@ class FlangCompiler:
 
     def _cleanup_package_folder(self, package_path: Path, iflapp_path: Path):
         """Elimina la carpeta temporal del paquete tras crear el `.iflapp`."""
+        if self._package_path_is_project(package_path):
+            self.log(
+                "[WARN] "
+                + tr("build_log.err_output_is_project").format(path=package_path)
+            )
+            return
         if package_path.exists() and package_path.is_dir() and iflapp_path.exists():
             if remove_tree(package_path):
                 self.log("[INFO] " + tr("build_log.package_folder_removed").format(name=package_path.name))
@@ -1612,16 +1643,9 @@ class FlangCompiler:
                 self._record_procedure(tr("build_log.proc_package_folder").format(platform=platform_name))
                 if not self.create_package(platform_name):
                     return None
-                platform_suffix = "Knosthalij" if platform_name == "Windows" else "Danenone"
 
                 # Usar ProjectNameFormatter para formato consistente
-                package_name = ProjectNameFormatter.format_package_folder(
-                    self.metadata['publisher'],
-                    self.metadata['app'],
-                    self.metadata['version'],
-                    platform_suffix
-                )
-                last_package_path = self.output_path / package_name
+                last_package_path = self.output_path / self._package_folder_name(platform_name)
 
                 # Blindaje opcional del árbol de paquete antes de empaquetar.
                 if self.hardening_methods:
@@ -1636,7 +1660,7 @@ class FlangCompiler:
                     self.metadata['publisher'],
                     self.metadata['app'],
                     self.metadata['version'],
-                    platform_suffix
+                    self._platform_suffix(platform_name)
                 )
                 iflapp_path = self.output_path / iflapp_name
                 

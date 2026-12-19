@@ -1041,6 +1041,7 @@
     "err_scripts_config": "config/settings.json must declare build.scripts as a non-empty list.",
     "err_unsafe_script": "build.scripts contains an unsafe script name.",
     "err_no_py_scripts": "No .py scripts were found to compile in the project.",
+    "err_output_is_project": "The output folder cannot be the project folder ({path}): choose another one so the project is not overwritten or deleted.",
     "err_no_binary": "The compiler did not produce the expected binary.",
     "err_empty_container": "The generated .iflapp container is empty.",
     "err_no_details": "The .iflapp file does not contain details.xml.",

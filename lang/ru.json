@@ -1041,6 +1041,7 @@
     "err_scripts_config": "config/settings.json должен объявлять build.scripts как непустой список.",
     "err_unsafe_script": "build.scripts содержит небезопасное имя скрипта.",
     "err_no_py_scripts": "В проекте не найдены скрипты .py для компиляции.",
+    "err_output_is_project": "Папка вывода не может быть папкой проекта ({path}): выберите другую папку, чтобы не перезаписать и не удалить проект.",
     "err_no_binary": "Компилятор не создал ожидаемый бинарный файл.",
     "err_empty_container": "Созданный контейнер .iflapp пуст.",
     "err_no_details": "Файл .iflapp не содержит details.xml.",

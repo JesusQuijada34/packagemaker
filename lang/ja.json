@@ -1041,6 +1041,7 @@
     "err_scripts_config": "config/settings.json は build.scripts を空でないリストとして宣言する必要があります。",
     "err_unsafe_script": "build.scripts に安全でないスクリプト名が含まれています。",
     "err_no_py_scripts": "プロジェクトにコンパイルする .py スクリプトが見つかりません。",
+    "err_output_is_project": "出力フォルダーをプロジェクトのフォルダーにすることはできません ({path})。プロジェクトを上書き・削除しないよう別のフォルダーを選んでください。",
     "err_no_binary": "コンパイラが期待されたバイナリを生成しませんでした。",
     "err_empty_container": "生成された .iflapp コンテナが空です。",
     "err_no_details": ".iflapp ファイルに details.xml が含まれていません。",

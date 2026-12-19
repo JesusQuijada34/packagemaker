@@ -1041,6 +1041,7 @@
     "err_scripts_config": "config/settings.json debe declarar build.scripts como una lista no vacía.",
     "err_unsafe_script": "build.scripts contiene un nombre de script no seguro.",
     "err_no_py_scripts": "No se encontraron scripts .py para compilar en el proyecto.",
+    "err_output_is_project": "La carpeta de salida no puede ser la carpeta del proyecto ({path}): elige otra para no sobrescribir ni borrar el proyecto.",
     "err_no_binary": "El compilador no generó el binario esperado.",
     "err_empty_container": "El contenedor .iflapp generado está vacío.",
     "err_no_details": "El archivo .iflapp no contiene details.xml.",

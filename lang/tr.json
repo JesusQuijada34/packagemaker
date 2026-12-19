@@ -1041,6 +1041,7 @@
     "err_scripts_config": "config/settings.json, build.scripts'i bos olmayan bir liste olarak bildirmelidir.",
     "err_unsafe_script": "build.scripts guvenli olmayan bir betik adi iceriyor.",
     "err_no_py_scripts": "Projede derlenecek .py betigi bulunamadi.",
+    "err_output_is_project": "Cikti klasoru proje klasoru olamaz ({path}): projeyi ezmemek veya silmemek icin baska bir klasor secin.",
     "err_no_binary": "Derleyici beklenen ikili dosyayi uretmedi.",
     "err_empty_container": "Olusturulan .iflapp kabi bos.",
     "err_no_details": ".iflapp dosyasi details.xml icermiyor.",

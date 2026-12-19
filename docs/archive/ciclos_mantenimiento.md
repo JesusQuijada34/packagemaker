@@ -5721,3 +5721,34 @@ segundo tarda los 30 s completos del tope. Suite completa y `pyflakes` verdes.
 **Cierre.** Publicado en `main`; no requiere observación. No se prepara release:
 siguen abiertos #136 por Q-046, #131/#134 y #133 sin evidencia, y Q-046/Q-047
 sin respuesta.
+
+## Ciclo 307 — El build ya no puede usar la carpeta del proyecto como salida (R-1c7e4a92)
+
+**Síntoma.** Compilar con la carpeta de salida igual a la carpeta que contiene
+el proyecto (`--output .` desde el padre, o `--output <padre>` en
+`scripts/build_headless.py`) vaciaba el proyecto: desaparecían `app/`,
+`assets/`, `config/`, `docs/`, `lib/` y `source/`, y en el peor caso la carpeta
+entera. En Windows el borrado de archivos en uso aparecía como
+`WIN32: ACCESO DENEGADO`, y el «paquete» resultante era el propio proyecto con
+`dist/` y `.pyc` dentro, como describe el issue #133.
+
+**Causa.** `format_package_folder()` y `format_project_folder()` producen el
+mismo nombre canónico, así que para un proyecto `…-Knosthalij` compilado en
+Windows `output_path / package_name` es `repo_path` cuando la salida es la
+carpeta padre. `create_package()` no lo comprobaba: `_copy_package_files()`
+borraba cada subcarpeta antes de copiarla sobre sí misma, el fallo por binarios
+ausentes borraba `package_path` (el proyecto) y `_cleanup_package_folder()` lo
+borraba al crear el `.iflapp`.
+
+**Cambio.** `create_package()` rechaza la salida que es el proyecto o cuya
+carpeta de paquete coincide con él, y `_cleanup_package_folder()` nunca borra el
+proyecto. El nombre del paquete se calcula en un único sitio
+(`_package_folder_name`) y el sufijo de plataforma en `_platform_suffix`; la
+clave `build_log.err_output_is_project` se tradujo en los 14 catálogos.
+
+**Pruebas.** `tests/test_build_output_is_not_the_project.py` (5 casos). Los dos
+destructivos fallan con el código anterior. Suite completa y `pyflakes` verdes.
+
+**Cierre.** Publicado en `main`; no requiere observación. No se prepara release:
+siguen abiertos #136 por Q-046, #131/#134 y #133 sin evidencia, y Q-046/Q-047
+sin respuesta.

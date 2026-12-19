@@ -1041,6 +1041,7 @@
     "err_scripts_config": "config/settings.json은 build.scripts를 비어 있지 않은 목록으로 선언해야 합니다.",
     "err_unsafe_script": "build.scripts에 안전하지 않은 스크립트 이름이 포함되어 있습니다.",
     "err_no_py_scripts": "프로젝트에서 컴파일할 .py 스크립트를 찾을 수 없습니다.",
+    "err_output_is_project": "출력 폴더는 프로젝트 폴더일 수 없습니다 ({path}). 프로젝트를 덮어쓰거나 삭제하지 않도록 다른 폴더를 선택하세요.",
     "err_no_binary": "컴파일러가 예상된 바이너리를 생성하지 않았습니다.",
     "err_empty_container": "생성된 .iflapp 컨테이너가 비어 있습니다.",
     "err_no_details": ".iflapp 파일에 details.xml이 없습니다.",
