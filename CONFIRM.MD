@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-19 (ciclo 309).
-Último commit procesado: `5b45b2a` (no hay respuestas nuevas; Q-046 y Q-047
+Última revisión: 2026-12-19 (ciclo 310).
+Último commit procesado: `f373947` (no hay respuestas nuevas; Q-046 y Q-047
 siguen pendientes).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
@@ -62,6 +62,14 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 310 (2026-12-19).** Sin preguntas nuevas ni autoaprobaciones.
+  R-3f9a1c72 acota con `timeout` la descarga del actualizador
+  (`InstallerWorker`), que esperaba indefinidamente a un servidor que no
+  responde, y traduce el fallo de red en los 14 idiomas. No cambia el motor, el
+  formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de nombres
+  ni el método de compilación: es un bug del actualizador, no un cambio de
+  engine. Q-046 y Q-047 siguen pendientes.
 
 - **Ciclo 309 (2026-12-19).** Sin preguntas nuevas ni autoaprobaciones.
   R-6b4d2f18 acota con el `timeout` del envío el catálogo, la creación de

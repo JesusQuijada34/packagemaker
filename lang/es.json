@@ -457,6 +457,8 @@
     "publisher": "Editor",
     "read_error": "No se pudo leer details.xml",
     "error": "Error: {error}",
+    "error_download": "No se pudo descargar la actualización: {error}",
+    "error_timeout": "La descarga no respondió a tiempo: {error}",
     "check_updates": "Buscar actualizaciones",
     "update_now": "Actualizar ahora",
     "exit": "Salir",

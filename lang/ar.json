@@ -457,6 +457,8 @@
     "publisher": "Publisher",
     "read_error": "Could not read details.xml",
     "error": "خطأ: {error}",
+    "error_download": "تعذّر تنزيل التحديث: {error}",
+    "error_timeout": "لم يستجب التنزيل في الوقت المحدد: {error}",
     "check_updates": "Check for Updates",
     "update_now": "Update Now",
     "exit": "Exit",

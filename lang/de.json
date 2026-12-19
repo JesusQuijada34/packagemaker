@@ -457,6 +457,8 @@
     "publisher": "Publisher",
     "read_error": "Could not read details.xml",
     "error": "Fehler: {error}",
+    "error_download": "Die Aktualisierung konnte nicht heruntergeladen werden: {error}",
+    "error_timeout": "Der Download hat nicht rechtzeitig geantwortet: {error}",
     "check_updates": "Check for Updates",
     "update_now": "Update Now",
     "exit": "Exit",

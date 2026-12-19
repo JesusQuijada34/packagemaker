@@ -457,6 +457,8 @@
     "publisher": "Publisher",
     "read_error": "Could not read details.xml",
     "error": "Błąd: {error}",
+    "error_download": "Nie udało się pobrać aktualizacji: {error}",
+    "error_timeout": "Pobieranie nie odpowiedziało na czas: {error}",
     "check_updates": "Check for Updates",
     "update_now": "Update Now",
     "exit": "Exit",

@@ -91,9 +91,15 @@ def test_installer_worker_applies_differences_instead_of_overwriting(
         def iter_content(self, size):
             yield payload
 
+        def raise_for_status(self):
+            pass
+
+        def close(self):
+            pass
+
     class FakeRequests:
         @staticmethod
-        def get(url, stream=True):
+        def get(url, stream=True, timeout=None):
             return FakeResponse()
 
     monkeypatch.chdir(target)

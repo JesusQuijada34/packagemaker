@@ -4,9 +4,11 @@
 Worker classes for background installation tasks.
 """
 import os
+import socket
 import sys
 import shutil
 import tempfile
+import urllib.error
 import zipfile
 import time
 import traceback
@@ -31,6 +33,7 @@ except ImportError:
             pass
 
 from .core import log, KillerLogic, cache_get, cache_set
+from lib.file_ops import remove_tree
 from lib.safe_zip import safe_extract_zip
 from lib.i18n import tr
 
@@ -39,6 +42,33 @@ try:
     import requests
 except ImportError:
     requests = None
+
+#: Topes de la descarga. Sin ellos ``requests`` espera para siempre: un servidor
+#: que acepta la conexión y no responde dejaba el actualizador en «Conectando
+#: con el servidor...» indefinidamente, sin error y sin forma de reintentar.
+DOWNLOAD_CONNECT_TIMEOUT = 15
+DOWNLOAD_READ_TIMEOUT = 60
+
+
+def _download_error_message(exc: BaseException) -> str:
+    """Motivo traducido de un fallo de descarga, con el detalle técnico."""
+    detail = str(exc).strip() or exc.__class__.__name__
+    exceptions = getattr(requests, "exceptions", None)
+    timeout_error = getattr(exceptions, "Timeout", None)
+    request_error = getattr(exceptions, "RequestException", None)
+    timed_out = isinstance(exc, (TimeoutError, socket.timeout)) or (
+        timeout_error is not None and isinstance(exc, timeout_error)
+    )
+    if timed_out:
+        return tr("updater.error_timeout").format(error=detail)
+    if isinstance(exc, urllib.error.URLError):
+        if isinstance(getattr(exc, "reason", None), (TimeoutError, socket.timeout)):
+            return tr("updater.error_timeout").format(error=detail)
+        return tr("updater.error_download").format(error=detail)
+    if request_error is not None and isinstance(exc, request_error):
+        return tr("updater.error_download").format(error=detail)
+    return detail
+
 
 class InstallerWorker(QObject):
     finished = pyqtSignal(bool, str)
@@ -52,40 +82,77 @@ class InstallerWorker(QObject):
         self._running = True
         self.error = ""
 
+    def _download(self, target):
+        """Descarga ``self.url`` en *target*; el motivo del fallo queda en ``self.error``.
+
+        Devuelve ``False`` tanto si la descarga falla (con ``self.error`` puesto)
+        como si el usuario cancela, para no descomprimir un fichero a medias.
+        """
+        try:
+            if requests:
+                response = requests.get(
+                    self.url,
+                    stream=True,
+                    timeout=(DOWNLOAD_CONNECT_TIMEOUT, DOWNLOAD_READ_TIMEOUT),
+                )
+                try:
+                    response.raise_for_status()
+                    total = int(response.headers.get("content-length", 0) or 0)
+                    downloaded = 0
+                    with open(target, "wb") as handle:
+                        for chunk in response.iter_content(8192):
+                            if not self._running:
+                                return False
+                            handle.write(chunk)
+                            downloaded += len(chunk)
+                            if total:
+                                self.progress.emit(int(downloaded * 100 / total))
+                finally:
+                    response.close()
+                return True
+
+            import urllib.request
+
+            with urllib.request.urlopen(
+                self.url, timeout=DOWNLOAD_READ_TIMEOUT
+            ) as response:
+                total = int(response.headers.get("Content-Length", 0) or 0)
+                downloaded = 0
+                with open(target, "wb") as handle:
+                    while True:
+                        if not self._running:
+                            return False
+                        chunk = response.read(8192)
+                        if not chunk:
+                            break
+                        handle.write(chunk)
+                        downloaded += len(chunk)
+                        if total:
+                            self.progress.emit(int(downloaded * 100 / total))
+            return True
+        except Exception as exc:
+            log(traceback.format_exc())
+            self.error = _download_error_message(exc)
+            return False
+
     def run(self):
         temp_zip = "pending_update.zip"
         ext_dir = "update_temp_extracted"
         self.error = ""
         try:
             self.status.emit(tr("updater.status_connecting"))
-            
-            if requests:
-                r = requests.get(self.url, stream=True)
-                total = int(r.headers.get("content-length", 0))
-                down = 0
-                with open(temp_zip, "wb") as f:
-                    for chunk in r.iter_content(8192):
-                        if not self._running:
-                            return False
-                        f.write(chunk)
-                        down += len(chunk)
-                        if total: self.progress.emit(int(down * 100 / total))
-            else:
-                # Fallback usando urllib
-                import urllib.request
-                with urllib.request.urlopen(self.url, timeout=60) as response:
-                    total = int(response.headers.get("Content-Length", 0))
-                    down = 0
-                    with open(temp_zip, "wb") as f:
-                        while True:
-                            chunk = response.read(8192)
-                            if not chunk or not self._running: break
-                            f.write(chunk)
-                            down += len(chunk)
-                            if total: self.progress.emit(int(down * 100 / total))
+
+            if not self._download(temp_zip):
+                try:
+                    os.remove(temp_zip)
+                except OSError:
+                    pass
+                if self.error:
+                    self.finished.emit(False, self.error)
+                return False
 
             self.status.emit(tr("updater.status_extracting"))
-            if os.path.exists(ext_dir): shutil.rmtree(ext_dir)
+            remove_tree(ext_dir)
             with zipfile.ZipFile(temp_zip, "r") as z:
                 safe_extract_zip(z, ext_dir)
 
@@ -124,8 +191,7 @@ class InstallerWorker(QObject):
             except Exception as sync_err:
                 log(f"[UPDATE] Error sincronizando plantillas: {sync_err}")
 
-            try: shutil.rmtree(ext_dir)
-            except OSError: pass
+            remove_tree(ext_dir)
             try: os.remove(temp_zip)
             except OSError: pass
             
@@ -315,10 +381,20 @@ class EXEInstallerWorker(QObject):
                 else:
                     # Fallback usando urllib
                     import urllib.request
-                    def reporthook(block_num, block_size, total_size):
-                        if total_size > 0:
-                            self.progress.emit(int(block_num * block_size * 50 / total_size))
-                    urllib.request.urlretrieve(self.url, temp_file, reporthook)
+                    with urllib.request.urlopen(
+                        self.url, timeout=DOWNLOAD_READ_TIMEOUT
+                    ) as response:
+                        total = int(response.headers.get("Content-Length", 0) or 0)
+                        downloaded = 0
+                        with open(temp_file, "wb") as handle:
+                            while True:
+                                chunk = response.read(65536)
+                                if not chunk:
+                                    break
+                                handle.write(chunk)
+                                downloaded += len(chunk)
+                                if total:
+                                    self.progress.emit(int(downloaded * 50 / total))
                     with open(temp_file, "rb") as f:
                         exe_data = f.read()
             
@@ -381,6 +457,6 @@ class EXEInstallerWorker(QObject):
 
         except Exception as e:
             log(traceback.format_exc())
-            self.error = str(e)
-            self.finished.emit(False, str(e))
+            self.error = _download_error_message(e)
+            self.finished.emit(False, self.error)
             return False

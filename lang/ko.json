@@ -457,6 +457,8 @@
     "publisher": "Publisher",
     "read_error": "Could not read details.xml",
     "error": "오류: {error}",
+    "error_download": "업데이트를 다운로드하지 못했습니다: {error}",
+    "error_timeout": "다운로드가 제때 응답하지 않았습니다: {error}",
     "check_updates": "Check for Updates",
     "update_now": "Update Now",
     "exit": "Exit",

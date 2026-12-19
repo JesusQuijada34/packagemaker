@@ -1,3 +1,41 @@
+## 2026-12-19 — El actualizador ya no espera sin fin a una descarga que no responde (R-3f9a1c72, ciclo 310)
+
+Corrección **R-3f9a1c72** (auditoría del actualizador, issue #140). No cambia el
+motor, el formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de
+nombres ni el método de compilación.
+
+- **Síntoma.** «Actualizar ahora» podía quedarse en «Conectando con el
+  servidor...» para siempre: el hilo de descarga no terminaba, no se mostraba
+  ningún error y la ventana no daba forma de reintentar. Reproducido con un
+  servidor local que acepta la conexión y no envía nada: el worker seguía
+  esperando pasados 3 s y lo habría hecho indefinidamente.
+- **Causa.** `InstallerWorker.run()` descargaba el paquete con
+  `requests.get(url, stream=True)` sin `timeout`. `requests` no aplica ninguno
+  por defecto, así que la espera de cabeceras y la de cada trozo quedaban
+  abiertas. La ruta alternativa (`urllib`) ya tenía `timeout=60`, así que el
+  fallo sólo aparecía con `requests` instalado, que es lo habitual. En esa
+  misma ruta, una respuesta HTTP de error (404/500) se guardaba como si fuera el
+  paquete y el usuario acababa viendo un `BadZipFile`; y en el respaldo
+  `urllib`, cancelar la descarga salía del bucle y descomprimía el fichero a
+  medias.
+- **Solución.** `_download()` centraliza la descarga con
+  `timeout=(DOWNLOAD_CONNECT_TIMEOUT, DOWNLOAD_READ_TIMEOUT)` (15 s de conexión
+  y 60 s entre trozos), llama a `raise_for_status()` y cierra la respuesta en un
+  `finally`. Cancelar devuelve `False` sin descomprimir en las dos rutas y borra
+  el fichero parcial. Un fallo de red se traduce (`updater.error_timeout` /
+  `updater.error_download`, en los 14 catálogos) con el detalle técnico, en
+  lugar del mensaje crudo de `requests`. `EXEInstallerWorker` gana el mismo
+  tope en su respaldo (usaba `urlretrieve`, que no acepta `timeout`) y el mismo
+  mensaje. La carpeta temporal de extracción se borra con
+  `lib.file_ops.remove_tree`, que reintenta si Windows la tiene bloqueada.
+- **Pruebas.** `tests/test_updater_download_guard.py` (7 casos: servidor mudo
+  acotado por el tope, la llamada lleva `timeout` y cierra la respuesta, un 404
+  no se descomprime, cancelar no deja extracción parcial en ninguna de las dos
+  rutas, una carpeta de extracción bloqueada no aborta la actualización y los 14
+  catálogos traducen los dos avisos). Cuatro de ellos fallan con el código
+  anterior. Suite completa: 2836 pasan, 1 omitida, 90 subtests; `pyflakes` y `py_compile` limpios.
+- **Cierre.** Publicado en `main`; el issue #140 se cierra con la verificación.
+
 ## 2026-12-19 — AIDE: la espera al enviar ya no puede quedar sin fin (R-6b4d2f18, ciclo 309)
 
 Corrección **R-6b4d2f18** (auditoría del envío de AIDE a partir del issue #88,

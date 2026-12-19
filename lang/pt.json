@@ -457,6 +457,8 @@
     "publisher": "Publisher",
     "read_error": "Could not read details.xml",
     "error": "Erro: {error}",
+    "error_download": "Não foi possível descarregar a atualização: {error}",
+    "error_timeout": "A transferência não respondeu a tempo: {error}",
     "check_updates": "Check for Updates",
     "update_now": "Update Now",
     "exit": "Exit",

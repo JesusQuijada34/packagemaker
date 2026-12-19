@@ -334,3 +334,63 @@ for _code, (_available, _up_to_date, _view) in _RELEASE_UPDATES.items():
         "updates.release_up_to_date": _up_to_date,
         "updates.view_release": _view,
     })
+
+#: Fallos de descarga del actualizador (R-3f9a1c72). Antes el estado mostraba el
+#: mensaje crudo de ``requests`` ("HTTPSConnectionPool(...)") o, si el servidor
+#: no respondía, no mostraba nada porque la descarga no tenía tope de espera.
+_DOWNLOAD_ERRORS = {
+    "fr": (
+        "Impossible de télécharger la mise à jour : {error}",
+        "Le téléchargement n'a pas répondu à temps : {error}",
+    ),
+    "de": (
+        "Die Aktualisierung konnte nicht heruntergeladen werden: {error}",
+        "Der Download hat nicht rechtzeitig geantwortet: {error}",
+    ),
+    "it": (
+        "Impossibile scaricare l'aggiornamento: {error}",
+        "Il download non ha risposto in tempo: {error}",
+    ),
+    "pt": (
+        "Não foi possível descarregar a atualização: {error}",
+        "A transferência não respondeu a tempo: {error}",
+    ),
+    "nl": (
+        "Kan de update niet downloaden: {error}",
+        "De download reageerde niet op tijd: {error}",
+    ),
+    "pl": (
+        "Nie udało się pobrać aktualizacji: {error}",
+        "Pobieranie nie odpowiedziało na czas: {error}",
+    ),
+    "tr": (
+        "Güncelleme indirilemedi: {error}",
+        "İndirme zamanında yanıt vermedi: {error}",
+    ),
+    "ru": (
+        "Не удалось загрузить обновление: {error}",
+        "Загрузка не ответила вовремя: {error}",
+    ),
+    "ja": (
+        "アップデートをダウンロードできませんでした: {error}",
+        "ダウンロードが時間内に応答しませんでした: {error}",
+    ),
+    "ko": (
+        "업데이트를 다운로드하지 못했습니다: {error}",
+        "다운로드가 제때 응답하지 않았습니다: {error}",
+    ),
+    "zh": (
+        "无法下载更新：{error}",
+        "下载未及时响应：{error}",
+    ),
+    "ar": (
+        "تعذّر تنزيل التحديث: {error}",
+        "لم يستجب التنزيل في الوقت المحدد: {error}",
+    ),
+}
+
+for _code, (_download, _timeout) in _DOWNLOAD_ERRORS.items():
+    UPDATES_CURATED.setdefault(_code, {}).update({
+        "updater.error_download": _download,
+        "updater.error_timeout": _timeout,
+    })

@@ -457,6 +457,8 @@
     "publisher": "Publisher",
     "read_error": "Could not read details.xml",
     "error": "エラー: {error}",
+    "error_download": "アップデートをダウンロードできませんでした: {error}",
+    "error_timeout": "ダウンロードが時間内に応答しませんでした: {error}",
     "check_updates": "Check for Updates",
     "update_now": "Update Now",
     "exit": "Exit",

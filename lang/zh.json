@@ -457,6 +457,8 @@
     "publisher": "Publisher",
     "read_error": "Could not read details.xml",
     "error": "错误：{error}",
+    "error_download": "无法下载更新：{error}",
+    "error_timeout": "下载未及时响应：{error}",
     "check_updates": "Check for Updates",
     "update_now": "Update Now",
     "exit": "Exit",

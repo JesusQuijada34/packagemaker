@@ -457,6 +457,8 @@
     "publisher": "Publisher",
     "read_error": "Could not read details.xml",
     "error": "Ошибка: {error}",
+    "error_download": "Не удалось загрузить обновление: {error}",
+    "error_timeout": "Загрузка не ответила вовремя: {error}",
     "check_updates": "Check for Updates",
     "update_now": "Update Now",
     "exit": "Exit",
