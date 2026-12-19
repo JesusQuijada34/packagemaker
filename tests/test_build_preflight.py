@@ -3,6 +3,7 @@
 
 import json
 import sys
+import time
 from pathlib import Path
 
 import pytest
@@ -79,6 +80,48 @@ def test_offscreen_check_accepts_clean_script(tmp_path):
     script = tmp_path / "fine.py"
     script.write_text("print('ok')\n", encoding="utf-8")
     assert check_offscreen([script], timeout=30).ok
+
+
+def test_offscreen_check_skips_infra_scripts(tmp_path):
+    """Los auxiliares reservados no son aplicaciones: no se ejecutan (R-8f3a6d21)."""
+    from lib.blindcubeEngine.build_preflight import check_offscreen, executable_scripts
+
+    app = tmp_path / "app.py"
+    app.write_text("print('ok')\n", encoding="utf-8")
+    updater = tmp_path / "updater.py"
+    updater.write_text("raise SystemExit(3)\n", encoding="utf-8")
+    iflapp = tmp_path / "iflapp_format.py"
+    iflapp.write_text("raise SystemExit(3)\n", encoding="utf-8")
+
+    assert executable_scripts([app, updater, iflapp]) == [app]
+    assert check_offscreen([app, updater, iflapp], timeout=30).ok
+
+
+def test_offscreen_check_does_not_wait_for_updater_window(tmp_path):
+    """El updater de plantilla abre su ventana; el preflight no debe esperarla."""
+    from lib.blindcubeEngine.build_preflight import check_offscreen
+
+    updater = tmp_path / "updater.py"
+    updater.write_text(
+        "import time\nwhile True:\n    time.sleep(0.1)\n", encoding="utf-8"
+    )
+    started = time.monotonic()
+    result = check_offscreen([updater], timeout=30)
+    elapsed = time.monotonic() - started
+
+    assert result.ok
+    assert elapsed < 5
+
+
+def test_offscreen_check_still_runs_application_scripts(tmp_path):
+    """El filtro no puede tapar un fallo real del punto de entrada."""
+    from lib.blindcubeEngine.build_preflight import check_offscreen
+
+    app = tmp_path / "app.py"
+    app.write_text("raise SystemExit(3)\n", encoding="utf-8")
+    result = check_offscreen([app], timeout=30)
+    assert not result.ok
+    assert "app.py" in result.detail
 
 
 def test_preflight_report_aggregates_failures(tmp_path):

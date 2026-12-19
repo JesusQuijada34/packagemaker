@@ -22,6 +22,7 @@ from typing import Dict, List, Optional, Sequence
 
 from lib.i18n import tr
 from lib.blindcubeEngine.source_io import SourceEncodingError, read_python_source
+from lib.package_scripts import is_infra_script
 
 # Los guiones del proyecto viven en la raíz y en ``source/``; se ignoran los
 # entornos virtuales y los artefactos de compilación.
@@ -95,6 +96,18 @@ def check_syntax(scripts: Sequence[Path]) -> CheckResult:
     )
 
 
+def executable_scripts(scripts: Sequence[Path]) -> List[Path]:
+    """Guiones que se pueden ejecutar en la prueba de arranque.
+
+    ``updater.py`` y el resto de ``INFRA_SCRIPTS`` no son aplicaciones: se
+    empaquetan como fuente, pero nunca se compilan ni se lanzan (issue #133).
+    El updater de plantilla abre su ventana y deja el preflight esperando el
+    timeout completo en cada build, y una copia del updater de PackageMaker
+    ni siquiera importa fuera de su instalación.
+    """
+    return [script for script in scripts if not is_infra_script(Path(script).name)]
+
+
 def check_offscreen(scripts: Sequence[Path], *, timeout: int = 20) -> CheckResult:
     """Ejecuta cada guion con la plataforma Qt ``offscreen``.
 
@@ -103,6 +116,7 @@ def check_offscreen(scripts: Sequence[Path], *, timeout: int = 20) -> CheckResul
     considera arranque correcto si no hubo error en ``stderr``.
     """
     name = tr("build.preflight_offscreen")
+    scripts = executable_scripts(scripts)
     if not scripts:
         return CheckResult(name, True, tr("build.preflight_no_scripts"))
 
@@ -262,6 +276,7 @@ __all__ = [
     "check_offscreen",
     "check_syntax",
     "discover_scripts",
+    "executable_scripts",
     "find_env_file",
     "parse_env_file",
     "run_preflight",

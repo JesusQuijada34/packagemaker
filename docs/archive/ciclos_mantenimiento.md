@@ -5691,3 +5691,33 @@ anterior. Suite completa y `pyflakes` verdes.
 **Cierre.** Publicado en `main`; no requiere observación. No se prepara release:
 siguen abiertos #136 por Q-046, #131/#134 y #133 sin evidencia, y Q-046/Q-047
 sin respuesta.
+
+## Ciclo 306 — La verificación previa del build ya no ejecuta el updater (R-8f3a6d21)
+
+**Síntoma.** Cada build de la GUI se quedaba unos 20 s parado en las pruebas
+previas. `run_preflight()` ejecutaba `updater.py`, que no es una aplicación: la
+plantilla abre su ventana y entra en el bucle de eventos, así que el arranque
+offscreen sólo terminaba al vencer el tope de 20 s. Con la copia del updater de
+PackageMaker el mismo paso fallaba con `ModuleNotFoundError` y detenía el build,
+porque esa copia sólo funciona dentro de su instalación.
+
+**Causa.** `discover_scripts()` devuelve todos los `.py` de la raíz y de
+`source/`, y `check_offscreen()` los ejecutaba todos. `updater.py` e
+`iflapp_format.py` son auxiliares reservados (`lib/package_scripts.INFRA_SCRIPTS`):
+se empaquetan como fuente, pero no se compilan ni se lanzan como aplicaciones
+(issue #133, R-7b2e4c95). El preflight era el único punto que aún los trataba
+como apps.
+
+**Cambio.** `executable_scripts()` filtra los auxiliares reservados y
+`check_offscreen()` lo aplica antes de lanzar nada. La comprobación de sintaxis
+sigue cubriendo todos los guiones, incluidos los auxiliares. `run_preflight()`
+sobre un proyecto recién creado pasa de esperar el tope del updater a 0,0 s.
+
+**Pruebas.** `tests/test_build_preflight.py` gana tres casos (auxiliares no
+ejecutados, updater con ventana que no hace esperar, fallo real del punto de
+entrada todavía detectado). Los dos primeros fallan con el código anterior; el
+segundo tarda los 30 s completos del tope. Suite completa y `pyflakes` verdes.
+
+**Cierre.** Publicado en `main`; no requiere observación. No se prepara release:
+siguen abiertos #136 por Q-046, #131/#134 y #133 sin evidencia, y Q-046/Q-047
+sin respuesta.

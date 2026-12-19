@@ -1,3 +1,39 @@
+## 2026-12-19 — La verificación previa del build ya no ejecuta el updater (R-8f3a6d21, ciclo 306)
+
+Corrección **R-8f3a6d21** (auditoría interna de las pruebas previas del build,
+a partir del issue #133). No cambia el motor, el formato `.iflapp`, la API
+`pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+compilación: sólo qué guiones se lanzan antes de compilar.
+
+- **Síntoma.** Cada build de la GUI se quedaba unos 20 s parado en «pruebas
+  previas» sin motivo aparente. `run_preflight()` ejecutaba `updater.py`, que
+  no es una aplicación: la plantilla abre su ventana y entra en el bucle de
+  eventos, así que el arranque offscreen sólo terminaba al vencer el tope de
+  20 s. En un proyecto cuya copia del updater sea la de PackageMaker
+  (`from lib import leviathan_bridge`, `lib.coreUpdater`) el mismo paso fallaba
+  con `ModuleNotFoundError` y detenía el build, porque esa copia sólo funciona
+  dentro de su instalación.
+- **Causa.** `discover_scripts()` devuelve todos los `.py` de la raíz y de
+  `source/`, y `check_offscreen()` los ejecutaba todos. `updater.py` e
+  `iflapp_format.py` son auxiliares reservados del proyecto
+  (`lib/package_scripts.INFRA_SCRIPTS`): se empaquetan como fuente, pero no se
+  compilan ni se lanzan como aplicaciones (issue #133, R-7b2e4c95). El
+  preflight era el único punto que aún los trataba como apps.
+- **Solución.** `executable_scripts()` filtra los auxiliares reservados y
+  `check_offscreen()` lo aplica antes de lanzar nada. La comprobación de
+  sintaxis sigue cubriendo todos los guiones, incluidos los auxiliares, así que
+  un `updater.py` roto se detecta igual. `updater.py` es un nombre reservado por
+  la estructura del paquete, así que ningún punto de entrada legítimo se queda
+  sin ejecutar.
+- **Pruebas.** `tests/test_build_preflight.py` gana tres casos: los auxiliares
+  no se ejecutan, un updater que abre una ventana no hace esperar al preflight
+  y un fallo real del punto de entrada se sigue detectando. Los dos primeros
+  fallan con el código anterior (el segundo tarda los 30 s completos del tope);
+  el tercero protege contra el exceso de filtro. `run_preflight()` sobre un
+  proyecto recién creado pasa de esperar el tope del updater a 0,0 s.
+- **Cierre.** Publicado en `main`; no requiere observación (resultado
+  determinista y cubierto por pruebas).
+
 ## 2026-12-19 — Los tokens de otros proveedores y los JWT también se ocultan en los reportes (R-7c4a1e93, ciclo 305)
 
 Corrección **R-7c4a1e93** (auditoría interna del saneado de reportes y del
