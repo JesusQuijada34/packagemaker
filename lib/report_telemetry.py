@@ -36,17 +36,42 @@ _ABSOLUTE_PATH_RE = re.compile(
     r")"
 )
 # Valores con pinta de credencial dentro de texto libre. La clave puede ir
-# suelta (``token=abc``) o entrecomillada como en JSON/YAML
-# (``"api_key": "sk-…"``); sin cubrir las comillas, un JSON pegado en un
-# reporte o en el contexto de AIDE salía con la clave intacta. Un valor
-# entrecomillado se oculta entero, aunque lleve espacios (una contraseña puede
-# tenerlos) o comillas escapadas.
+# suelta (``token=abc``), entrecomillada como en JSON/YAML
+# (``"api_key": "sk-…"``) o compuesta (``client_secret``,
+# ``aws_secret_access_key``, ``access_token``): el nombre se compone de
+# segmentos y la palabra de credencial tiene que ser uno de ellos, así que un
+# valor como ``tokenizer: 42`` no se toca. El lookbehind impide empezar dentro
+# de un nombre ya recorrido: sin él cada posición de un token largo volvía a
+# buscar la palabra y el saneado de 20 000 caracteres tardaba segundos. Sin
+# cubrir las comillas, un JSON pegado en un reporte o en el contexto de AIDE
+# salía con la clave intacta. Un valor entrecomillado se oculta entero, aunque
+# lleve espacios (una contraseña puede tenerlos) o comillas escapadas.
 _SECRET_RE = re.compile(
-    r"(?i)(\b(?:token|password|passwd|secret|api[_-]?key)\b[\"']?\s*[=:]\s*)"
-    r"(?:\"((?:\\.|[^\"\\])*)\"|'([^']*)'|([^\s\"',;}\]]+))"
+    r"(?i)(?P<head>(?<![\w.-])"
+    r"(?:[A-Za-z0-9]+[_.-])*"
+    r"(?:token|password|passwd|secret|api[_.-]?key)"
+    r"(?:[_.-][A-Za-z0-9]+)*"
+    r"\b[\"']?\s*[=:]\s*)"
+    r"(?:\"(?P<double>(?:\\.|[^\"\\])*)\"|'(?P<single>[^']*)'|"
+    r"(?P<bare>[^\s\"',;}\]]+))"
 )
-# ``Authorization: Bearer <token>`` no nombra la clave.
-_BEARER_RE = re.compile(r"(?i)\b(Bearer\s+)[A-Za-z0-9._~+/=\-]{8,}")
+# ``Authorization: Bearer <token>`` (o ``Basic`` con las credenciales en
+# base64) no nombra la clave.
+_AUTH_SCHEME_RE = re.compile(
+    r"(?i)\b((?:Bearer|Basic)\s+)[A-Za-z0-9._~+/=\-]{8,}"
+)
+# Credenciales embebidas en la URL: ``https://usuario:contraseña@host``.
+_URL_CREDENTIALS_RE = re.compile(
+    r"(?i)\b([a-z][a-z0-9+.-]*://[^/\s:@]+:)([^@\s/]+)(@)"
+)
+# Bloques PEM de clave privada. Se oculta el bloque entero; si el reporte lo
+# trae truncado (sin la línea ``END``) se oculta lo que quede, porque una clave
+# a medias sigue siendo una clave.
+_PRIVATE_KEY_RE = re.compile(
+    r"-----BEGIN (?:[A-Z0-9 ]+ )?PRIVATE KEY-----"
+    r".*?(?:-----END (?:[A-Z0-9 ]+ )?PRIVATE KEY-----|\Z)",
+    re.DOTALL,
+)
 # Tokens de GitHub pegados sin nombre de clave (``ghp_…``, ``github_pat_…``).
 _GITHUB_TOKEN_RE = re.compile(
     r"\b(?:gh[pousr]_[A-Za-z0-9]{16,}|github_pat_[A-Za-z0-9_]{20,})"
@@ -67,10 +92,10 @@ _git_commit_cache: Dict[str, str] = {}
 
 def _redact_secret(match: "re.Match[str]") -> str:
     """Conserva la clave y las comillas; oculta sólo el valor."""
-    head = match.group(1)
-    if match.group(2) is not None:
+    head = match.group("head")
+    if match.group("double") is not None:
         return f'{head}"<redacted>"'
-    if match.group(3) is not None:
+    if match.group("single") is not None:
         return f"{head}'<redacted>'"
     return f"{head}<redacted>"
 
@@ -82,8 +107,10 @@ def redact_secrets(value: str) -> str:
     ``errorReporter``) y el contexto de AIDE: antes cada uno tenía su copia del
     patrón y ambos dejaban pasar las claves entrecomilladas de un JSON.
     """
+    value = _PRIVATE_KEY_RE.sub("<redacted>", value)
     value = _SECRET_RE.sub(_redact_secret, value)
-    value = _BEARER_RE.sub(r"\1<redacted>", value)
+    value = _AUTH_SCHEME_RE.sub(r"\1<redacted>", value)
+    value = _URL_CREDENTIALS_RE.sub(r"\1<redacted>\3", value)
     return _GITHUB_TOKEN_RE.sub("<redacted>", value)
 
 

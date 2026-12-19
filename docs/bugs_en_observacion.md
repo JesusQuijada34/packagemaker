@@ -1,12 +1,27 @@
 # Bugs en observación
 
-Última revisión: 2026-12-19 (ciclo 303).
+Última revisión: 2026-12-19 (ciclo 304).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-9d4c7a18** (auditoría interna del saneado, a partir de los issues #88 y
+#136, ciclo 304) hace que las credenciales con clave compuesta se oculten en
+los reportes y en el contexto de AIDE. El patrón de secretos exigía la palabra
+exacta (`token`, `password`, `passwd`, `secret`, `api_key`), así que
+`client_secret: "oauth-value"`, `AWS_SECRET_ACCESS_KEY=…`, `access_token=…`,
+`secret_key = "…"` y `{"refresh_token": "…"}` se publicaban intactos; tampoco
+había patrón para `Authorization: Basic …`, la contraseña de una URL con
+credenciales (`https://usuario:contraseña@host`) ni los bloques PEM de clave
+privada. Ahora la clave se compone por segmentos, de modo que `tokenizer: 42`
+se conserva, y se añaden los tres patrones que faltaban. El lookbehind
+`(?<![\w.-])` mantiene el saneado lineal: 20 000 caracteres de un token con
+separadores pasan de 2,9 s a 4 ms. No requiere observación: el resultado es
+determinista y los seis casos nuevos de `tests/test_report_extension.py` y
+`tests/test_error_reporter.py` fallan con el código anterior.
 
 **R-3b7d1c84** (auditoría interna a partir del issue #136, ciclo 303) hace que
 un aviso con un token largo no se recorte sin poder ampliarlo. La tarjeta medía

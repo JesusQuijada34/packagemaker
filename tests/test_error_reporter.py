@@ -123,6 +123,22 @@ def test_sanitize_redacts_json_style_credentials_and_bearer_tokens():
     assert "<redacted>" in cleaned
 
 
+def test_sanitize_redacts_compound_keys_and_embedded_credentials():
+    from lib import errorReporter
+
+    cleaned = errorReporter.sanitize(
+        'client_secret: "oauth-value"\n'
+        "AWS_SECRET_ACCESS_KEY=wJalrXUtnFEMI\n"
+        "Authorization: Basic dXNlcjpwYXNz\n"
+        "https://alice:s3cr3t@example.com/repo.git",
+        home="/home/jesus",
+    )
+    for secret in ("oauth-value", "wJalrXUtnFEMI", "dXNlcjpwYXNz", "s3cr3t"):
+        assert secret not in cleaned
+    assert 'client_secret: "<redacted>"' in cleaned
+    assert "https://alice:<redacted>@example.com/repo.git" in cleaned
+
+
 def test_sanitize_redacts_windows_forward_slashes_unc_and_file_urls():
     from lib import errorReporter
 

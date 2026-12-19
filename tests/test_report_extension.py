@@ -84,6 +84,56 @@ class TelemetrySanitizeTest(unittest.TestCase):
         self.assertNotIn("github_pat_11ABCDEFG0abcdefghij", cleaned)
         self.assertIn("<redacted>", cleaned)
 
+    def test_compound_credential_keys_are_redacted(self):
+        # ``client_secret``, ``access_token`` o ``aws_secret_access_key`` no
+        # son la palabra exacta del patrón, así que se comparan por segmentos.
+        cleaned = report_telemetry.sanitize(
+            "client_secret: 'oauth-value'\n"
+            "AWS_SECRET_ACCESS_KEY=wJalrXUtnFEMI\n"
+            "access_token=abc123token\n"
+            '{"refresh_token": "refresh-value"}'
+        )
+        for secret in (
+            "oauth-value",
+            "wJalrXUtnFEMI",
+            "abc123token",
+            "refresh-value",
+        ):
+            self.assertNotIn(secret, cleaned)
+        self.assertIn("client_secret: '<redacted>'", cleaned)
+        self.assertIn("AWS_SECRET_ACCESS_KEY=<redacted>", cleaned)
+
+    def test_non_credential_keys_that_share_letters_are_preserved(self):
+        text = "tokenizer: 42 y key: value"
+        self.assertEqual(report_telemetry.sanitize(text), text)
+
+    def test_basic_auth_and_url_credentials_are_redacted(self):
+        cleaned = report_telemetry.sanitize(
+            "Authorization: Basic dXNlcjpwYXNz\n"
+            "clonado desde https://alice:s3cr3t@example.com/repo.git"
+        )
+        self.assertNotIn("dXNlcjpwYXNz", cleaned)
+        self.assertNotIn("s3cr3t", cleaned)
+        self.assertIn("Basic <redacted>", cleaned)
+        self.assertIn("https://alice:<redacted>@example.com/repo.git", cleaned)
+
+    def test_private_key_blocks_are_redacted(self):
+        block = (
+            "-----BEGIN RSA PRIVATE KEY-----\n"
+            "MIIEowIBAAKCAQEA\n"
+            "-----END RSA PRIVATE KEY-----"
+        )
+        cleaned = report_telemetry.sanitize("clave:\n" + block)
+        self.assertNotIn("MIIEowIBAAKCAQEA", cleaned)
+        self.assertNotIn("PRIVATE KEY", cleaned)
+        self.assertIn("<redacted>", cleaned)
+
+    def test_truncated_private_key_block_is_redacted_to_the_end(self):
+        cleaned = report_telemetry.sanitize(
+            "-----BEGIN OPENSSH PRIVATE KEY-----\nb3BlbnNzaC1rZXk\n"
+        )
+        self.assertNotIn("b3BlbnNzaC1rZXk", cleaned)
+
     def test_windows_paths_with_forward_slashes_and_unc_are_removed(self):
         text = (
             "fallo en D:/Proyectos/Alice/app.py, "

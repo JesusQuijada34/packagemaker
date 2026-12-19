@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-19 (ciclo 303).
-Último commit procesado: `69f61bb` (no hay respuestas nuevas; Q-046 y Q-047
+Última revisión: 2026-12-19 (ciclo 304).
+Último commit procesado: `571fb91` (no hay respuestas nuevas; Q-046 y Q-047
 siguen pendientes).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
@@ -62,6 +62,18 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 304 (2026-12-19).** Sin preguntas nuevas ni autoaprobaciones.
+  R-9d4c7a18 es una corrección del saneado: el patrón de secretos exigía la
+  palabra exacta de la clave, así que `client_secret`, `AWS_SECRET_ACCESS_KEY`,
+  `access_token` o `secret_key` se publicaban intactos en el issue de GitHub,
+  en el endpoint de telemetría y en el contexto de AIDE; tampoco se ocultaban
+  `Authorization: Basic …`, la contraseña de una URL con credenciales ni los
+  bloques PEM de clave privada. Ahora la clave se compone por segmentos (y
+  `tokenizer: 42` se conserva) y hay patrón para las tres formas que faltaban.
+  No cambia el motor, el formato `.iflapp`, la API
+  `pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+  compilación. Q-046 y Q-047 siguen pendientes.
 
 - **Ciclo 303 (2026-12-19).** Sin preguntas nuevas ni autoaprobaciones.
   R-3b7d1c84 es una corrección de la tarjeta de avisos: el alto del mensaje se

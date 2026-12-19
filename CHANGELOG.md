@@ -1,3 +1,42 @@
+## 2026-12-19 — Las credenciales con clave compuesta ya se ocultan en los reportes (R-9d4c7a18, ciclo 304)
+
+Corrección **R-9d4c7a18** (auditoría interna del saneado de reportes y del
+contexto de AIDE, a partir de los issues #88 y #136). No cambia el motor, el
+formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de nombres
+ni el método de compilación: sólo el texto que se publica o se envía fuera del
+equipo.
+
+- **Síntoma.** Las credenciales cuya clave es compuesta se publicaban intactas.
+  `sanitize('client_secret: "oauth-value"')` devolvía el mismo texto, igual que
+  `AWS_SECRET_ACCESS_KEY=…`, `access_token=…`, `secret_key = "…"` o
+  `{"refresh_token": "…"}`. También se escapaban `Authorization: Basic …`, la
+  contraseña de una URL con credenciales
+  (`https://usuario:contraseña@host`) y los bloques PEM de clave privada. Ese
+  texto es el que va al issue de GitHub (`report_telemetry`), al endpoint de
+  telemetría (`errorReporter`) y al proveedor de AIDE cuando se adjunta el
+  contexto del proyecto, donde un `config/settings.json`, un `data/pm.data` o
+  una clave pegada en el reporte llevan exactamente esa forma.
+- **Causa.** `_SECRET_RE` exigía que la clave fuera exactamente `token`,
+  `password`, `passwd`, `secret` o `api_key`: `(?:token|…)` no casa dentro
+  de `client_secret` porque `_` es carácter de palabra y no hay frontera entre
+  `secret` y `_key`. El resto de formas (`Basic`, userinfo de una URL, bloques
+  PEM) no tenían patrón.
+- **Solución.** La clave se compone ahora por segmentos
+  (`(?:[A-Za-z0-9]+[_.-])*(?:token|password|passwd|secret|api[_.-]?key)(?:[_.-][A-Za-z0-9]+)*`),
+  así que `client_secret`, `aws_secret_access_key`, `access_token` y `api.key`
+  se ocultan y `tokenizer: 42` se conserva. Se añaden `_AUTH_SCHEME_RE` para
+  `Bearer`/`Basic`, `_URL_CREDENTIALS_RE` para la contraseña de una URL y
+  `_PRIVATE_KEY_RE` para bloques PEM (también truncados). El lookbehind
+  `(?<![\w.-])` evita reintentar en cada posición de un token largo: sin él el
+  saneado de 20 000 caracteres de un token con separadores tardaba 2,9 s y
+  ahora tarda 4 ms.
+- **Pruebas.** `tests/test_report_extension.py` gana cinco casos (claves
+  compuestas, `tokenizer`/`key` intactos, `Basic` y URL con credenciales,
+  bloque PEM y bloque truncado) y `tests/test_error_reporter.py` uno que
+  ejerce la ruta de `errorReporter`. Los seis fallan con el código anterior.
+- **Cierre.** Publicado en `main`; no requiere observación (resultado
+  determinista y cubierto por pruebas).
+
 ## 2026-12-19 — Un aviso con un token largo ya no se recorta sin poder ampliarlo (R-3b7d1c84, ciclo 303)
 
 Corrección **R-3b7d1c84** (auditoría interna de la tarjeta de avisos, a partir
