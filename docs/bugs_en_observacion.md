@@ -1,12 +1,26 @@
 # Bugs en observación
 
-Última revisión: 2026-12-19 (ciclo 302).
+Última revisión: 2026-12-19 (ciclo 303).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-3b7d1c84** (auditoría interna a partir del issue #136, ciclo 303) hace que
+un aviso con un token largo no se recorte sin poder ampliarlo. La tarjeta medía
+el mensaje con `QLabel.heightForWidth()`, que no es lo que la etiqueta pinta:
+ignora los cortes invisibles (U+200B) que inserta `_wrappable_text()` y, con un
+alto fijo ya aplicado, devuelve ese alto. Medido con la tarjeta real:
+`"sha256:" + "f" * 200` ocupa 84 px (seis líneas) en el documento que la
+etiqueta pinta y la tarjeta fijaba 28 px (dos), sin botón de ampliar; además,
+`set_message()` con un texto corto conservaba las líneas viejas (42 px para
+14). Ahora `_document_message_height()` mide con el `QTextDocument` que la
+etiqueta usa para pintar (sin margen, con su fuente y `TEXT_WIDTH_HOVERED`) y
+`heightForWidth`/`boundingRect` quedan como respaldo sin interfaz. No requiere
+observación: el resultado es determinista y cuatro de los cinco casos nuevos de
+`tests/test_notification_message_height.py` fallan con el código anterior.
 
 **R-4f8c2a15** (auditoría interna del saneado, a partir de los issues #88 y
 #136, ciclo 302) hace que las credenciales entrecomilladas de un JSON se
@@ -78,7 +92,9 @@ tarjeta fijaba 42, así que la última línea se perdía sin puntos suspensivos 
 botón de ampliar. Ahora se pregunta `heightForWidth()` a la etiqueta. No requiere
 observación: el resultado es determinista y
 `tests/test_notification_message_height.py::test_measured_height_covers_what_the_label_paints`
-falla con el código anterior.
+falla con el código anterior. (R-3b7d1c84, ciclo 303, sustituyó ese oráculo por
+el `QTextDocument` que la etiqueta pinta: `heightForWidth()` tampoco era
+fiable.)
 
 **R-4a7c9e12** (auditoría interna de i18n, ciclo 295) traduce la confirmación
 de «error copiado» de la tarjeta de avisos. `error_handler()` llamaba a

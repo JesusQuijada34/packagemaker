@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-19 (ciclo 302).
-Último commit procesado: `383f159` (no hay respuestas nuevas; Q-046 y Q-047
+Última revisión: 2026-12-19 (ciclo 303).
+Último commit procesado: `69f61bb` (no hay respuestas nuevas; Q-046 y Q-047
 siguen pendientes).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
@@ -62,6 +62,16 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 303 (2026-12-19).** Sin preguntas nuevas ni autoaprobaciones.
+  R-3b7d1c84 es una corrección de la tarjeta de avisos: el alto del mensaje se
+  medía con `QLabel.heightForWidth()`, que ignora los cortes invisibles de los
+  tokens largos y, con un alto fijo ya aplicado, devuelve ese alto. Un
+  `sha256:` con 200 caracteres se pintaba en seis líneas dentro de una etiqueta
+  de dos y sin botón de ampliar. Ahora se mide con el `QTextDocument` que la
+  etiqueta usa para pintar. No cambia el motor, el formato `.iflapp`, la API
+  `pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+  compilación. Q-046 y Q-047 siguen pendientes.
 
 - **Ciclo 302 (2026-12-19).** Sin preguntas nuevas ni autoaprobaciones.
   R-4f8c2a15 es una corrección del saneado: `report_telemetry` y

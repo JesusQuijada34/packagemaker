@@ -34,7 +34,14 @@ try:
         pyqtProperty,
         pyqtSignal,
     )
-    from PyQt6.QtGui import QColor, QFont, QFontMetrics, QPainter, QPixmap
+    from PyQt6.QtGui import (
+        QColor,
+        QFont,
+        QFontMetrics,
+        QPainter,
+        QPixmap,
+        QTextDocument,
+    )
     from PyQt6.QtWidgets import (
         QApplication,
         QFrame,
@@ -101,6 +108,10 @@ except ImportError:  # pragma: no cover - entorno sin interfaz
             Medium = 500
 
     class QFontMetrics:
+        def __init__(self, *args, **kwargs):
+            pass
+
+    class QTextDocument:
         def __init__(self, *args, **kwargs):
             pass
 
@@ -776,15 +787,36 @@ class NotificationWidget(QWidget):
             pieces.append(chunk)
         return "".join(pieces)
 
+    def _document_message_height(self) -> int:
+        """Alto que ocupa el mensaje en el documento con que lo pinta la etiqueta.
+
+        ``QLabel`` pinta su texto plano con un ``QTextDocument``, así que ése es
+        el alto real. ``QLabel.heightForWidth()`` no sirve: ignora los cortes
+        invisibles de ``_wrappable_text()`` y, si la etiqueta ya tiene un alto
+        fijo, devuelve ese alto en vez del que necesita el texto. Con él, un
+        token largo como un SHA-256 se pintaba en seis líneas dentro de una
+        etiqueta de dos, sin botón de ampliar (R-3b7d1c84), y un mensaje que
+        acortaba conservaba las líneas viejas.
+        """
+        if not PYQT6_AVAILABLE:
+            return 0
+        document = QTextDocument()
+        document.setDocumentMargin(0)
+        document.setDefaultFont(self.message_label.font())
+        document.setPlainText(self._display_message)
+        document.setTextWidth(self.TEXT_WIDTH_HOVERED)
+        return int(document.size().height())
+
     def _needed_message_height(self, metrics) -> int:
         """Alto que necesita la etiqueta al pintar el mensaje.
 
-        La etiqueta pinta con ``QTextLayout``, así que su ``heightForWidth`` es
-        la autoridad sobre lo que va a ocupar. ``QFontMetrics.boundingRect``
-        se queda una línea corto en algunos textos (un tabulador y una raya
-        pegados a un salto, por ejemplo) y la tarjeta recortaba esa última
-        línea sin puntos suspensivos ni botón de ampliar (issue #136).
+        Se mide con el documento que la etiqueta usa para pintar. Los dos
+        respaldos sólo actúan en entornos sin interfaz: ``heightForWidth`` y,
+        en último término, ``QFontMetrics.boundingRect``.
         """
+        needed = self._document_message_height()
+        if needed > 0:
+            return max(needed, metrics.height())
         height_for_width = getattr(self.message_label, "heightForWidth", None)
         if callable(height_for_width):
             needed = int(height_for_width(self.TEXT_WIDTH_HOVERED))

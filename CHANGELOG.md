@@ -1,3 +1,40 @@
+## 2026-12-19 — Un aviso con un token largo ya no se recorta sin poder ampliarlo (R-3b7d1c84, ciclo 303)
+
+Corrección **R-3b7d1c84** (auditoría interna de la tarjeta de avisos, a partir
+del issue #136). No cambia el motor, el formato `.iflapp`, la API
+`pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+compilación: sólo el alto que la tarjeta reserva para el mensaje.
+
+- **Síntoma.** Un aviso cuyo mensaje lleva un token sin espacios (un SHA-256,
+  una URL o una ruta de Windows) se pintaba recortado y sin botón de ampliar.
+  Medido con la tarjeta real en offscreen: `"sha256:" + "f" * 200` ocupa 84 px
+  (seis líneas) en el documento que la etiqueta pinta, pero la tarjeta fijaba
+  28 px (dos líneas), `_message_clamped` era `False` y `expand_btn` estaba
+  oculto: las cuatro líneas restantes no se podían leer. El mismo defecto hacía
+  que `set_message()` con un texto más corto conservara las líneas viejas (42
+  px para un texto de 14), dejando un hueco en la tarjeta.
+- **Causa.** `_needed_message_height()` usaba `QLabel.heightForWidth()` como
+  autoridad, pero ese método no mide lo que la etiqueta pinta: ignora los
+  cortes invisibles (U+200B) que inserta `_wrappable_text()` en los tokens
+  largos y, cuando la etiqueta ya tiene un alto fijo, devuelve ese alto en vez
+  del que necesita el texto. `QLabel` pinta el texto plano con un
+  `QTextDocument` en modo `WordWrap` (verificado comparando los píxeles de la
+  etiqueta con el documento), así que ése es el alto real.
+- **Solución.** `_document_message_height()` mide con un `QTextDocument` sin
+  margen, con la fuente de la etiqueta y `TEXT_WIDTH_HOVERED`. Con ese alto,
+  un mensaje que ocupa más de tres líneas muestra el botón de ampliar y al
+  ampliarlo se ven todas; uno que acorta devuelve el espacio. `heightForWidth`
+  y `QFontMetrics.boundingRect` quedan como respaldo sólo para entornos sin
+  interfaz.
+- **Pruebas.** `tests/test_notification_message_height.py`: el oráculo de los
+  casos existentes pasa a ser el documento que pinta (no `heightForWidth`) y
+  se añaden cuatro casos parametrizados con tokens largos (SHA-256, `f`×180,
+  `9`×212 y dos tramos pegados) y uno de mensaje que acorta. Cuatro de los
+  cinco nuevos fallan con el código anterior; la suite de avisos (287 casos)
+  pasa.
+- **Cierre.** Publicado en `main`; no requiere observación (resultado
+  determinista y cubierto por pruebas).
+
 ## 2026-12-19 — Las credenciales entrecomilladas de un JSON ya se ocultan en los reportes (R-4f8c2a15, ciclo 302)
 
 Corrección **R-4f8c2a15** (auditoría interna del saneado de reportes y del
