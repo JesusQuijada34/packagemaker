@@ -1,3 +1,40 @@
+## 2026-12-19 — Los tokens de otros proveedores y los JWT también se ocultan en los reportes (R-7c4a1e93, ciclo 305)
+
+Corrección **R-7c4a1e93** (auditoría interna del saneado de reportes y del
+contexto de AIDE, a partir de los issues #88 y #136). No cambia el motor, el
+formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de nombres
+ni el método de compilación: sólo el texto que se publica o se envía fuera del
+equipo.
+
+- **Síntoma.** Un token con prefijo propio que aparecía sin el nombre de su
+  clave se publicaba intacto: `xoxb-…` (Slack), `AIza…` (Google), `glpat-…`
+  (GitLab), `npm_…`, `hf_…` (Hugging Face), `sk-…`/`sk-ant-…`
+  (OpenAI/Anthropic), `sk_live_…`/`rk_live_…` (Stripe) y los JWT
+  (`eyJ…`.`…`.`…`). Un JSON con `"private_key": "MIIE…"` tampoco se ocultaba,
+  porque la clave no estaba en la lista de nombres. Ese texto es el que va al
+  issue de GitHub (`report_telemetry`), al endpoint de telemetría
+  (`errorReporter`) y al proveedor de AIDE cuando se adjunta el contexto del
+  proyecto, donde un log de build o un archivo de configuración llevan
+  exactamente esa forma.
+- **Causa.** `redact_secrets()` sólo reconocía tokens sueltos de GitHub
+  (`ghp_…`, `github_pat_…`); el resto de proveedores no tenía patrón y sólo se
+  ocultaban si el texto traía `token=` o `api_key:`. La lista de palabras de
+  `_SECRET_RE` tampoco incluía `private_key`.
+- **Solución.** `_BARE_TOKEN_RE` cubre los prefijos de los ocho proveedores con
+  los límites de longitud reales de cada formato y `_JWT_RE` reconoce la
+  cabecera, la carga y la firma en base64url. `private[_.-]?key` se añade a
+  `_SECRET_RE`, así que el valor de un `private_key` de JSON se oculta igual
+  que una contraseña. Las palabras que sólo se parecen a un token
+  (`scikit-learn`, `sk-learn`, `npm install`, `AIza` suelto, `tokenizer: 42`)
+  se conservan.
+- **Pruebas.** `tests/test_report_extension.py` gana cuatro casos (tokens de
+  los ocho proveedores, JWT, `private_key` de JSON y palabras que no deben
+  cambiar) y `tests/test_error_reporter.py` uno que ejerce la ruta de
+  `errorReporter`. Los cuatro de detección fallan con el código anterior; el de
+  conservación protege contra el exceso de celo.
+- **Cierre.** Publicado en `main`; no requiere observación (resultado
+  determinista y cubierto por pruebas).
+
 ## 2026-12-19 — Las credenciales con clave compuesta ya se ocultan en los reportes (R-9d4c7a18, ciclo 304)
 
 Corrección **R-9d4c7a18** (auditoría interna del saneado de reportes y del

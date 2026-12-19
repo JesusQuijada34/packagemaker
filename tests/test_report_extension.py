@@ -84,6 +84,53 @@ class TelemetrySanitizeTest(unittest.TestCase):
         self.assertNotIn("github_pat_11ABCDEFG0abcdefghij", cleaned)
         self.assertIn("<redacted>", cleaned)
 
+    def test_bare_provider_tokens_are_redacted(self):
+        # Un log de build o un archivo de configuración puede llevar el token
+        # del proveedor sin el nombre de la clave; antes sólo se cubrían los de
+        # GitHub y el resto salía intacto en el issue y en el contexto de AIDE.
+        tokens = (
+            # Los prefijos van separados del cuerpo para que el escáner de
+            # secretos de GitHub no confunda estas muestras sintéticas con
+            # credenciales reales; en tiempo de ejecución son una sola cadena.
+            "xoxb-" "fakefakefake-fakefakefake-AbCdEfGhIjKlMnOpQrStUvWx",
+            "AIza" "SyD-fakefakefakefakefakefakefakefakefake",
+            "glpat-" "fakefakefakefakefake",
+            "npm_" "fakefakefakefakefakefakefakefakefake",
+            "hf_" "fakefakefakefakefakefakefakefakefake",
+            "sk-" "proj-fakefakefakefakefakefakefakefakefake",
+            "sk-" "ant-api03-fakefakefakefakefakefakefakefake",
+            "sk_" "live_" "fakefakefakefakefakefake",
+        )
+        cleaned = report_telemetry.sanitize("tokens: " + " ".join(tokens))
+        for token in tokens:
+            self.assertNotIn(token, cleaned)
+        self.assertNotIn("xoxb-", cleaned)
+        self.assertEqual(cleaned.count("<redacted>"), len(tokens))
+
+    def test_jwt_is_redacted(self):
+        token = (
+            "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9."
+            "eyJzdWIiOiIxMjM0NTY3ODkwIn0."
+            "dozjgNryP4J3jVmNHl0w5N_XgL0n3I9PlFUP0THsR8U"
+        )
+        cleaned = report_telemetry.sanitize("sesión " + token)
+        self.assertNotIn(token, cleaned)
+        self.assertIn("<redacted>", cleaned)
+
+    def test_json_private_key_value_is_redacted(self):
+        cleaned = report_telemetry.sanitize(
+            '{"private_key": "MIIEvQIBADANBgkqhkiG9w0BAQEFAASC"}'
+        )
+        self.assertNotIn("MIIEvQIBADANBgkqhkiG9w0BAQEFAASC", cleaned)
+        self.assertIn('"private_key": "<redacted>"', cleaned)
+
+    def test_token_like_words_are_preserved(self):
+        text = (
+            "scikit-learn y sk-learn son librerías; npm install express; "
+            "AIza no es una clave; tokenizer: 42 y key: value"
+        )
+        self.assertEqual(report_telemetry.sanitize(text), text)
+
     def test_compound_credential_keys_are_redacted(self):
         # ``client_secret``, ``access_token`` o ``aws_secret_access_key`` no
         # son la palabra exacta del patrón, así que se comparan por segmentos.

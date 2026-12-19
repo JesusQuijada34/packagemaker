@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-19 (ciclo 304).
-Último commit procesado: `571fb91` (no hay respuestas nuevas; Q-046 y Q-047
+Última revisión: 2026-12-19 (ciclo 305).
+Último commit procesado: `ca245b6` (no hay respuestas nuevas; Q-046 y Q-047
 siguen pendientes).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
@@ -62,6 +62,16 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 305 (2026-12-19).** Sin preguntas nuevas ni autoaprobaciones.
+  R-7c4a1e93 amplía el saneado de reportes: `redact_secrets()` sólo reconocía
+  tokens sueltos de GitHub, así que `xoxb-…` (Slack), `AIza…` (Google),
+  `glpat-…` (GitLab), `npm_…`, `hf_…`, `sk-…`/`sk-ant-…`
+  (OpenAI/Anthropic), `sk_live_…`/`rk_live_…` (Stripe), los JWT y el valor de
+  un `"private_key"` de JSON se publicaban intactos en el issue, en la
+  telemetría y en el contexto de AIDE. No cambia el motor, el formato
+  `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el
+  método de compilación. Q-046 y Q-047 siguen pendientes.
 
 - **Ciclo 304 (2026-12-19).** Sin preguntas nuevas ni autoaprobaciones.
   R-9d4c7a18 es una corrección del saneado: el patrón de secretos exigía la

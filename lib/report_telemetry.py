@@ -49,7 +49,7 @@ _ABSOLUTE_PATH_RE = re.compile(
 _SECRET_RE = re.compile(
     r"(?i)(?P<head>(?<![\w.-])"
     r"(?:[A-Za-z0-9]+[_.-])*"
-    r"(?:token|password|passwd|secret|api[_.-]?key)"
+    r"(?:token|password|passwd|secret|api[_.-]?key|private[_.-]?key)"
     r"(?:[_.-][A-Za-z0-9]+)*"
     r"\b[\"']?\s*[=:]\s*)"
     r"(?:\"(?P<double>(?:\\.|[^\"\\])*)\"|'(?P<single>[^']*)'|"
@@ -72,9 +72,27 @@ _PRIVATE_KEY_RE = re.compile(
     r".*?(?:-----END (?:[A-Z0-9 ]+ )?PRIVATE KEY-----|\Z)",
     re.DOTALL,
 )
-# Tokens de GitHub pegados sin nombre de clave (``ghp_…``, ``github_pat_…``).
-_GITHUB_TOKEN_RE = re.compile(
-    r"\b(?:gh[pousr]_[A-Za-z0-9]{16,}|github_pat_[A-Za-z0-9_]{20,})"
+# Tokens con prefijo propio que aparecen sin nombre de clave en un log o en un
+# archivo de configuración. Los de GitHub ya se cubrían; el resto de proveedores
+# (Slack, Google, GitLab, npm, Hugging Face, OpenAI, Anthropic y Stripe) se
+# publicaban intactos en el issue, en la telemetría y en el contexto de AIDE.
+_BARE_TOKEN_RE = re.compile(
+    r"(?<![A-Za-z0-9_-])(?:"
+    r"gh[pousr]_[A-Za-z0-9]{16,}"
+    r"|github_pat_[A-Za-z0-9_]{20,}"
+    r"|glpat-[A-Za-z0-9_-]{20,}"
+    r"|npm_[A-Za-z0-9]{30,}"
+    r"|hf_[A-Za-z0-9]{30,}"
+    r"|xox[abposr]-[A-Za-z0-9-]{10,}"
+    r"|AIza[0-9A-Za-z_-]{30,}"
+    r"|sk-(?:ant-|proj-|svcacct-)?[A-Za-z0-9_-]{20,}"
+    r"|[sr]k_(?:live|test)_[A-Za-z0-9]{20,}"
+    r")(?![A-Za-z0-9_-])"
+)
+# JSON Web Token: cabecera y carga en base64url separadas por puntos.
+_JWT_RE = re.compile(
+    r"(?<![A-Za-z0-9_-])eyJ[A-Za-z0-9_-]{8,}"
+    r"\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}(?![A-Za-z0-9_-])"
 )
 _MAX_TEXT_CHARS = 20000
 
@@ -111,7 +129,8 @@ def redact_secrets(value: str) -> str:
     value = _SECRET_RE.sub(_redact_secret, value)
     value = _AUTH_SCHEME_RE.sub(r"\1<redacted>", value)
     value = _URL_CREDENTIALS_RE.sub(r"\1<redacted>\3", value)
-    return _GITHUB_TOKEN_RE.sub("<redacted>", value)
+    value = _JWT_RE.sub("<redacted>", value)
+    return _BARE_TOKEN_RE.sub("<redacted>", value)
 
 
 def sanitize(text: str, home: Optional[str] = None) -> str:

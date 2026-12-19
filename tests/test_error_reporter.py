@@ -123,6 +123,26 @@ def test_sanitize_redacts_json_style_credentials_and_bearer_tokens():
     assert "<redacted>" in cleaned
 
 
+def test_sanitize_redacts_bare_provider_tokens_and_jwts():
+    from lib import errorReporter
+
+    cleaned = errorReporter.sanitize(
+        "slack xoxb-" "fakefakefake-fakefakefake-AbCdEfGhIjKlMnOpQrStUvWx\n"
+        "google AIza" "SyD-fakefakefakefakefakefakefakefakefake\n"
+        "sesión eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9."
+        "eyJzdWIiOiIxMjM0NTY3ODkwIn0."
+        "dozjgNryP4J3jVmNHl0w5N_XgL0n3I9PlFUP0THsR8U",
+        home="/home/jesus",
+    )
+    for secret in (
+        "xoxb-fakefakefake-fakefakefake-AbCdEfGhIjKlMnOpQrStUvWx",
+        "AIzaSyD-fakefakefakefakefakefakefakefakefake",
+        "dozjgNryP4J3jVmNHl0w5N_XgL0n3I9PlFUP0THsR8U",
+    ):
+        assert secret not in cleaned
+    assert cleaned.count("<redacted>") == 3
+
+
 def test_sanitize_redacts_compound_keys_and_embedded_credentials():
     from lib import errorReporter
 

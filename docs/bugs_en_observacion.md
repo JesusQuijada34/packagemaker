@@ -1,12 +1,26 @@
 # Bugs en observación
 
-Última revisión: 2026-12-19 (ciclo 304).
+Última revisión: 2026-12-19 (ciclo 305).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-7c4a1e93** (auditoría interna del saneado, a partir de los issues #88 y
+#136, ciclo 305) hace que los tokens de otros proveedores y los JWT se oculten
+en los reportes y en el contexto de AIDE. `redact_secrets()` sólo reconocía
+tokens sueltos de GitHub, así que `xoxb-…` (Slack), `AIza…` (Google),
+`glpat-…` (GitLab), `npm_…`, `hf_…` (Hugging Face), `sk-…`/`sk-ant-…`
+(OpenAI/Anthropic), `sk_live_…`/`rk_live_…` (Stripe) y los JWT se publicaban
+intactos; un JSON con `"private_key": "MIIE…"` tampoco se ocultaba porque la
+clave no estaba en la lista. Ahora `_BARE_TOKEN_RE` cubre los ocho prefijos con
+los límites de longitud de cada formato, `_JWT_RE` reconoce las tres partes en
+base64url y `private_key` entra en `_SECRET_RE`. Las palabras que sólo se
+parecen a un token (`scikit-learn`, `sk-learn`, `npm install`, `AIza` suelto)
+se conservan. No requiere observación: el resultado es determinista y los
+cuatro casos nuevos de detección fallan con el código anterior.
 
 **R-9d4c7a18** (auditoría interna del saneado, a partir de los issues #88 y
 #136, ciclo 304) hace que las credenciales con clave compuesta se oculten en
