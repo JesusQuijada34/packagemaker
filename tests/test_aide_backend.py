@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """AIDE: disponibilidad honesta, saneado del contexto y privacidad."""
 
+import asyncio
 import json
 import os
 import shutil
@@ -566,6 +567,62 @@ class SendTimeModelResolutionTest(unittest.TestCase):
         answer = self._ask(Client(), "gpt-4.1")
         self.assertFalse(answer.ok)
         self.assertEqual(answer.error, "ValueError: boom")
+
+
+class SendPathTimeoutTest(unittest.TestCase):
+    """R-9e4b1d72 (issue #88): la espera al enviar no puede quedar sin fin.
+
+    Sólo ``send_and_wait`` estaba acotado. Un catálogo, un arranque del SDK o
+    una creación de sesión que no respondían dejaban AIDE «pensando» para
+    siempre aunque el envío tuviera un tiempo límite.
+    """
+
+    def setUp(self):
+        aide_backend._rejected_models.clear()
+        self.addCleanup(aide_backend._rejected_models.clear)
+
+    def _ask(self, client, timeout=0.05):
+        module = mock.Mock(CopilotClient=lambda: client)
+        with mock.patch.dict(sys.modules, {"copilot": module}):
+            return aide_backend._ask_copilot(
+                "hola", {"provider": "copilot", "model": "gpt-4.1"}, timeout=timeout
+            )
+
+    def test_hung_model_listing_does_not_block_the_send(self):
+        class Client(_FakeCopilotClient):
+            async def list_models(self):
+                await asyncio.sleep(2)
+                return list(self.models)
+
+        started = time.monotonic()
+        answer = self._ask(Client())
+        self.assertTrue(answer.ok)
+        self.assertLess(time.monotonic() - started, 1.0)
+
+    def test_hung_client_start_is_reported_as_a_connection_error(self):
+        class Client(_FakeCopilotClient):
+            async def start(self):
+                await asyncio.sleep(2)
+
+        started = time.monotonic()
+        answer = self._ask(Client())
+        self.assertFalse(answer.ok)
+        self.assertLess(time.monotonic() - started, 1.0)
+        self.assertEqual(answer.error_key, "aide.error_connection")
+
+    def test_hung_session_creation_is_reported_as_a_connection_error(self):
+        class Client(_FakeCopilotClient):
+            async def create_session(self, model):
+                await asyncio.sleep(2)
+
+        started = time.monotonic()
+        answer = self._ask(Client())
+        self.assertFalse(answer.ok)
+        self.assertLess(time.monotonic() - started, 1.0)
+        self.assertEqual(answer.error_key, "aide.error_connection")
+
+    def test_timeout_is_classified_as_connection(self):
+        self.assertEqual(aide_backend.classify_error(TimeoutError()), "connection")
 
 
 class ModelSettingsTest(unittest.TestCase):

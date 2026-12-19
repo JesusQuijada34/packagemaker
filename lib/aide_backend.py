@@ -533,6 +533,10 @@ def classify_error(exc: BaseException) -> str:
     red, en vez de mostrar un error genérico. La disponibilidad del modelo se
     trata aparte con ``ModelUnavailableError``.
     """
+    if isinstance(exc, (TimeoutError, asyncio.TimeoutError)):
+        # ``TimeoutError`` no lleva texto: sin esta comprobación el usuario
+        # veía «TimeoutError» en vez del aviso de conexión (issue #88).
+        return "connection"
     status = _status_code(exc)
     text = str(exc).lower()
     if status == 401:
@@ -582,19 +586,40 @@ def _candidate_models(available: Sequence[str], requested: str) -> Tuple[list, l
     return candidates, concrete
 
 
+async def _stop_client(client, timeout: float = 5.0) -> None:
+    """Cierra el cliente acotando la espera y sin tapar el resultado.
+
+    Si el arranque agotó su tiempo, ``stop()`` puede colgarse igual; un cierre
+    fallido no debe convertir una respuesta válida en un error (issue #88).
+    """
+    try:
+        await asyncio.wait_for(client.stop(), timeout=timeout)
+    except Exception:
+        pass
+
+
 async def _send_with_copilot(client, requested: str, prompt: str, timeout: float):
     """Abre sesión y envía el mensaje, cambiando de modelo si hace falta.
 
     La disponibilidad del modelo puede rechazarse al crear la sesión o al
     enviar el mensaje; se reintenta con el siguiente candidato en ambos casos.
     """
-    available = await _available_models(client)
+    try:
+        available = await asyncio.wait_for(
+            _available_models(client), timeout=timeout
+        )
+    except asyncio.TimeoutError:
+        # El catálogo es opcional: si no responde se sigue con el modelo pedido
+        # en vez de dejar la espera sin fin (issue #88).
+        available = []
     candidates, concrete = _candidate_models(available, requested)
 
     last_error: Optional[BaseException] = None
     for model in candidates:
         try:
-            session = await client.create_session(model=model)
+            session = await asyncio.wait_for(
+                client.create_session(model=model), timeout=timeout
+            )
         except Exception as exc:
             if _is_routing_failure(exc) or not _is_model_unavailable(exc):
                 raise
@@ -630,11 +655,11 @@ def _ask_copilot(
 
     async def _run() -> tuple:
         client = _new_copilot_client(CopilotClient)
-        await client.start()
+        await asyncio.wait_for(client.start(), timeout=timeout)
         try:
             return await _send_with_copilot(client, requested, prompt, timeout)
         finally:
-            await client.stop()
+            await _stop_client(client)
 
     try:
         text, model = asyncio.run(_run())
@@ -791,11 +816,11 @@ def _list_copilot_models(timeout: float = 20.0) -> list:
 
     async def _run() -> list:
         client = _new_copilot_client(CopilotClient)
-        await client.start()
+        await asyncio.wait_for(client.start(), timeout=timeout)
         try:
             return await asyncio.wait_for(_available_models(client), timeout=timeout)
         finally:
-            await client.stop()
+            await _stop_client(client)
 
     try:
         models = asyncio.run(_run())

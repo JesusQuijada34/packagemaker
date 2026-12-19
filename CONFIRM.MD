@@ -1,6 +1,6 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-19 (ciclo 308).
+Última revisión: 2026-12-19 (ciclo 309).
 Último commit procesado: `5b45b2a` (no hay respuestas nuevas; Q-046 y Q-047
 siguen pendientes).
 
@@ -62,6 +62,15 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 309 (2026-12-19).** Sin preguntas nuevas ni autoaprobaciones.
+  R-6b4d2f18 acota con el `timeout` del envío el catálogo, la creación de
+  sesión y el arranque del SDK de Copilot, que quedaban sin límite: un
+  `list_models()` colgado dejaba AIDE «pensando» indefinidamente aunque el
+  envío tuviera 120 s. Un `TimeoutError` se clasifica como fallo de conexión.
+  No cambia el motor, el formato `.iflapp`, la API
+  `pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+  compilación. Q-046 y Q-047 siguen pendientes.
 
 - **Ciclo 308 (2026-12-19).** Sin preguntas nuevas ni autoaprobaciones.
   R-2d7e4c19 corrige el empaquetado cuando la carpeta de salida vive dentro

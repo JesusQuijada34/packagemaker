@@ -1,3 +1,41 @@
+## 2026-12-19 — AIDE: la espera al enviar ya no puede quedar sin fin (R-6b4d2f18, ciclo 309)
+
+Corrección **R-6b4d2f18** (auditoría del envío de AIDE a partir del issue #88,
+reportado por JesusQuijada34). No cambia el motor, el formato `.iflapp`, la API
+`pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+compilación.
+
+- **Síntoma.** AIDE podía quedarse «pensando» indefinidamente al enviar, incluso
+  con un «hola», aunque `ask()` recibe `timeout=120`. Reproducido con un SDK
+  falso cuyo `list_models()` tarda 3 s: con `timeout=0.2` el envío seguía
+  esperando los 3 s completos y sólo entonces respondía.
+- **Causa.** Sólo `send_and_wait()` estaba dentro de `asyncio.wait_for`. En la
+  misma ruta quedaban sin límite `client.start()`, `_available_models()`
+  (el catálogo) y `client.create_session()`. Si cualquiera de esas llamadas no
+  respondía —red que se corta a mitad del handshake, servicio de catálogo
+  colgado— el hilo `pm-aide` no terminaba y la interfaz mantenía el botón en
+  «Cancelar» y el aviso «pensando» para siempre. El catálogo se consulta al
+  enviar, así que el bloqueo aparecía justo en el primer mensaje.
+- **Solución.** `_send_with_copilot()` acota el catálogo con el mismo `timeout`
+  del envío y, si no responde, continúa con el modelo pedido (el catálogo es
+  opcional) en lugar de fallar; `create_session()` también se acota. El
+  arranque del cliente (`start()`) se acota igual en el envío y en la consulta
+  del catálogo. `_stop_client()` cierra el cliente con un tope de 5 s y sin
+  tapar el resultado: un `stop()` colgado ya no convierte una respuesta válida
+  en error. `classify_error()` reconoce `TimeoutError` como `connection`, así
+  que el usuario ve el aviso de red traducido (`aide.error_connection`) y no
+  la palabra «TimeoutError».
+- **Pruebas.** `tests/test_aide_backend.py::SendPathTimeoutTest` (4 casos: un
+  catálogo colgado no bloquea el envío; un `start()` colgado y un
+  `create_session()` colgado responden en menos de 1 s con
+  `aide.error_connection`; `TimeoutError` se clasifica como conexión). Con el
+  código anterior los tres primeros tardaban 2 s y el de catálogo además
+  devolvía éxito tarde; el cuarto daba `unknown`. Suite completa: 2829 pasan,
+  1 omitida, 90 subtests; `pyflakes` y `py_compile` limpios.
+- **Cierre.** Publicado en `main`; el issue #88 sigue abierto por la
+  confirmación del equipo del reporte, pero esta causa de espera indefinida ya
+  no puede reproducirse.
+
 ## 2026-12-19 — El build conserva su .iflapp cuando la salida está dentro del proyecto (R-2d7e4c19, ciclo 308)
 
 Corrección **R-2d7e4c19** (auditoría del empaquetado a partir del issue #133,
