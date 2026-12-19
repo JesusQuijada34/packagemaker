@@ -1,12 +1,25 @@
 # Bugs en observación
 
-Última revisión: 2026-12-18 (ciclo 300).
+Última revisión: 2026-12-19 (ciclo 302).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-4f8c2a15** (auditoría interna del saneado, a partir de los issues #88 y
+#136, ciclo 302) hace que las credenciales entrecomilladas de un JSON se
+oculten en los reportes y en el contexto de AIDE. El patrón de secretos exigía
+`clave=valor` o `clave: valor` sin comillas, así que `{"api_key":
+"sk-live-1234567890"}` se publicaba intacto, igual que `Authorization: Bearer
+ghp_…`. Ahora `report_telemetry.redact_secrets()` acepta la clave suelta o
+entrecomillada, oculta el valor entero aunque lleve espacios, `Bearer <token>`
+y los tokens de GitHub sin nombre de clave; `errorReporter.sanitize()` usa la
+misma función. El texto normal (URL, rutas relativas, «the token expired») no
+cambia. No requiere observación: el resultado es determinista y los seis casos
+nuevos de `tests/test_report_extension.py` y `tests/test_error_reporter.py`
+fallan con el código anterior.
 
 **R-2c8f4a96** (auditoría interna del compilador `.mexf`, ciclo 301) hace que un
 asset con ruta absoluta se rechace en vez de copiarse sobre sí mismo. Un

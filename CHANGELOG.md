@@ -1,3 +1,37 @@
+## 2026-12-19 — Las credenciales entrecomilladas de un JSON ya se ocultan en los reportes (R-4f8c2a15, ciclo 302)
+
+Corrección **R-4f8c2a15** (auditoría interna del saneado de reportes y del
+contexto de AIDE, a partir de los issues #88 y #136). No cambia el motor, el
+formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de nombres
+ni el método de compilación: sólo el texto que se publica o se envía fuera del
+equipo.
+
+- **Síntoma.** Un JSON con credenciales entrecomilladas se publicaba intacto.
+  `sanitize('{"api_key": "sk-live-1234567890"}')` devolvía el mismo texto y
+  `Authorization: Bearer ghp_…` tampoco se ocultaba. Ese texto es el que va al
+  issue de GitHub (`report_telemetry`), al endpoint de telemetría
+  (`errorReporter`) y al proveedor de AIDE cuando se adjunta el contexto del
+  proyecto, donde un `config/settings.json` o un `data/pm.data` pegados llevan
+  exactamente esa forma.
+- **Causa.** `_SECRET_RE` exigía que la clave fuera seguida de `=` o `:` sin
+  comillas (`\b(clave)\b(\s*[=:]\s*)\S+`). En JSON/YAML la clave va
+  entrecomillada y el separador llega después de la comilla, así que el patrón
+  no casaba. Además, `report_telemetry` y `errorReporter` tenían cada uno su
+  copia del patrón, de modo que cualquier arreglo se aplicaba sólo a una ruta.
+- **Solución.** `report_telemetry.redact_secrets()` centraliza el saneado:
+  acepta la clave suelta o entrecomillada y oculta el valor entero, aunque sea
+  una contraseña con espacios o comillas escapadas; además oculta
+  `Bearer <token>` y los tokens de GitHub (`ghp_…`, `github_pat_…`) que
+  aparezcan sin nombre de clave. `errorReporter.sanitize()` usa la misma
+  función, así que las dos rutas ocultan lo mismo. El texto normal no cambia:
+  las URL, las rutas relativas y frases como «the token expired» se conservan.
+- **Pruebas.** `tests/test_report_extension.py` (5 casos nuevos: JSON con
+  comillas dobles, comillas simples con espacios, contraseña con espacios,
+  `Bearer` y tokens de GitHub sueltos) y `tests/test_error_reporter.py` (1 caso
+  con JSON y `Bearer`). Los seis fallan con el código anterior.
+- **Cierre.** Publicado en `main`; no requiere observación (resultado
+  determinista y cubierto por pruebas).
+
 ## 2026-12-18 — Un asset con ruta absoluta ya no se copia sobre sí mismo (R-2c8f4a96, ciclo 301)
 
 Corrección **R-2c8f4a96** (auditoría interna del compilador `.mexf`, ciclo 301).

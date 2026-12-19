@@ -35,9 +35,22 @@ _ABSOLUTE_PATH_RE = re.compile(
     r"|/(?:[\w.\-]+/)*[\w.\-]+"
     r")"
 )
-# Valores con pinta de credencial dentro de texto libre.
-_SECRET_RE = re.compile(r"(?i)\b(token|password|passwd|secret|api[_-]?key)\b(\s*[=:]\s*)\S+")
-
+# Valores con pinta de credencial dentro de texto libre. La clave puede ir
+# suelta (``token=abc``) o entrecomillada como en JSON/YAML
+# (``"api_key": "sk-…"``); sin cubrir las comillas, un JSON pegado en un
+# reporte o en el contexto de AIDE salía con la clave intacta. Un valor
+# entrecomillado se oculta entero, aunque lleve espacios (una contraseña puede
+# tenerlos) o comillas escapadas.
+_SECRET_RE = re.compile(
+    r"(?i)(\b(?:token|password|passwd|secret|api[_-]?key)\b[\"']?\s*[=:]\s*)"
+    r"(?:\"((?:\\.|[^\"\\])*)\"|'([^']*)'|([^\s\"',;}\]]+))"
+)
+# ``Authorization: Bearer <token>`` no nombra la clave.
+_BEARER_RE = re.compile(r"(?i)\b(Bearer\s+)[A-Za-z0-9._~+/=\-]{8,}")
+# Tokens de GitHub pegados sin nombre de clave (``ghp_…``, ``github_pat_…``).
+_GITHUB_TOKEN_RE = re.compile(
+    r"\b(?:gh[pousr]_[A-Za-z0-9]{16,}|github_pat_[A-Za-z0-9_]{20,})"
+)
 _MAX_TEXT_CHARS = 20000
 
 #: Valor interno cuando un dato no se puede leer. Se traduce sólo al mostrarlo:
@@ -52,6 +65,28 @@ _UNKNOWN = "desconocida"
 _git_commit_cache: Dict[str, str] = {}
 
 
+def _redact_secret(match: "re.Match[str]") -> str:
+    """Conserva la clave y las comillas; oculta sólo el valor."""
+    head = match.group(1)
+    if match.group(2) is not None:
+        return f'{head}"<redacted>"'
+    if match.group(3) is not None:
+        return f"{head}'<redacted>'"
+    return f"{head}<redacted>"
+
+
+def redact_secrets(value: str) -> str:
+    """Sustituye credenciales reconocibles por ``<redacted>``.
+
+    Lo comparten los dos caminos de reporte (``report_telemetry`` y
+    ``errorReporter``) y el contexto de AIDE: antes cada uno tenía su copia del
+    patrón y ambos dejaban pasar las claves entrecomilladas de un JSON.
+    """
+    value = _SECRET_RE.sub(_redact_secret, value)
+    value = _BEARER_RE.sub(r"\1<redacted>", value)
+    return _GITHUB_TOKEN_RE.sub("<redacted>", value)
+
+
 def sanitize(text: str, home: Optional[str] = None) -> str:
     """Quita rutas absolutas y credenciales de un texto libre."""
     value = str(text or "")
@@ -59,7 +94,7 @@ def sanitize(text: str, home: Optional[str] = None) -> str:
     if home_path and home_path not in ("~", "/"):
         value = value.replace(home_path, "~")
         value = value.replace(home_path.replace("\\", "/"), "~")
-    value = _SECRET_RE.sub(r"\1\2<redacted>", value)
+    value = redact_secrets(value)
     value = _ABSOLUTE_PATH_RE.sub("<path>", value)
     return value[:_MAX_TEXT_CHARS]
 

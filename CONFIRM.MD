@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-18 (ciclo 301).
-Último commit procesado: `9d247eb` (no hay respuestas nuevas; Q-046 y Q-047
+Última revisión: 2026-12-19 (ciclo 302).
+Último commit procesado: `383f159` (no hay respuestas nuevas; Q-046 y Q-047
 siguen pendientes).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
@@ -62,6 +62,15 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 302 (2026-12-19).** Sin preguntas nuevas ni autoaprobaciones.
+  R-4f8c2a15 es una corrección del saneado: `report_telemetry` y
+  `errorReporter` dejaban pasar las credenciales entrecomilladas de un JSON
+  (`{"api_key": "sk-…"}`) y `Authorization: Bearer …`; ahora comparten
+  `redact_secrets()`, que también oculta los tokens de GitHub sueltos. No
+  cambia el motor, el formato `.iflapp`, la API
+  `pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+  compilación. Q-046 y Q-047 siguen pendientes.
 
 - **Ciclo 300 (2026-12-18).** Sin preguntas nuevas ni autoaprobaciones.
   R-7d4a1e92 es una corrección del envío de AIDE: si la carpeta del proyecto no

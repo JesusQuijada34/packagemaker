@@ -44,6 +44,46 @@ class TelemetrySanitizeTest(unittest.TestCase):
         self.assertNotIn("hunter2", cleaned)
         self.assertIn("<redacted>", cleaned)
 
+    def test_json_style_credentials_are_redacted(self):
+        # Un JSON pegado en un reporte (``data/pm.data``, ``settings.json``)
+        # usa claves entrecomilladas; sin cubrirlas, la clave salía intacta.
+        cleaned = report_telemetry.sanitize(
+            '{"api_key": "sk-live-1234567890", "password": "hunter2"}'
+        )
+        self.assertNotIn("sk-live-1234567890", cleaned)
+        self.assertNotIn("hunter2", cleaned)
+        self.assertIn('"api_key": "<redacted>"', cleaned)
+
+    def test_single_quoted_and_spaced_credentials_are_redacted(self):
+        cleaned = report_telemetry.sanitize(
+            "{'secret' : 's3cr3t-value', 'api-key' = 'otro-valor'}"
+        )
+        self.assertNotIn("s3cr3t-value", cleaned)
+        self.assertNotIn("otro-valor", cleaned)
+
+    def test_quoted_password_with_spaces_is_redacted_whole(self):
+        cleaned = report_telemetry.sanitize(
+            '{"password": "correct horse battery staple"}'
+        )
+        self.assertNotIn("correct", cleaned)
+        self.assertNotIn("battery", cleaned)
+        self.assertIn('"password": "<redacted>"', cleaned)
+
+    def test_bearer_tokens_are_redacted(self):
+        cleaned = report_telemetry.sanitize(
+            "Authorization: Bearer ghp_abcdef1234567890"
+        )
+        self.assertNotIn("ghp_abcdef1234567890", cleaned)
+        self.assertIn("<redacted>", cleaned)
+
+    def test_github_tokens_without_key_name_are_redacted(self):
+        cleaned = report_telemetry.sanitize(
+            "fallo con ghp_abcdef1234567890ABCDEF y github_pat_11ABCDEFG0abcdefghij"
+        )
+        self.assertNotIn("ghp_abcdef1234567890ABCDEF", cleaned)
+        self.assertNotIn("github_pat_11ABCDEFG0abcdefghij", cleaned)
+        self.assertIn("<redacted>", cleaned)
+
     def test_windows_paths_with_forward_slashes_and_unc_are_removed(self):
         text = (
             "fallo en D:/Proyectos/Alice/app.py, "

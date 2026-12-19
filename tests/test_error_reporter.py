@@ -109,6 +109,20 @@ def test_sanitize_redacts_paths_and_secrets():
     assert "<redacted>" in cleaned
 
 
+def test_sanitize_redacts_json_style_credentials_and_bearer_tokens():
+    from lib import errorReporter
+
+    cleaned = errorReporter.sanitize(
+        '{"api_key": "sk-live-1234567890"} y '
+        "Authorization: Bearer ghp_abcdef1234567890",
+        home="/home/jesus",
+    )
+    assert "sk-live-1234567890" not in cleaned
+    assert "ghp_abcdef1234567890" not in cleaned
+    assert '"api_key": "<redacted>"' in cleaned
+    assert "<redacted>" in cleaned
+
+
 def test_sanitize_redacts_windows_forward_slashes_unc_and_file_urls():
     from lib import errorReporter
 

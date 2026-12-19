@@ -5664,3 +5664,30 @@ pasan, 1 omitida, 90 subtests; `pyflakes` y `py_compile` limpios. Build real de
 **Cierre.** Publicado en `main`; no requiere observación. No se prepara release:
 siguen abiertos #136 por Q-046, #131/#134 y #133 sin evidencia, y Q-046/Q-047
 sin respuesta.
+
+## Ciclo 302 — Las credenciales entrecomilladas de un JSON se ocultan en los reportes (R-4f8c2a15)
+
+**Síntoma.** `report_telemetry.sanitize('{"api_key": "sk-live-1234567890"}')`
+devolvía el texto intacto y `Authorization: Bearer ghp_…` tampoco se ocultaba.
+Ese texto es el que va al issue de GitHub, al endpoint de telemetría y al
+proveedor de AIDE cuando se adjunta el contexto del proyecto, donde
+`config/settings.json` y `data/pm.data` tienen exactamente esa forma.
+
+**Causa.** `_SECRET_RE` exigía la clave sin comillas seguida de `=` o `:`
+(`\b(clave)\b(\s*[=:]\s*)\S+`); en JSON/YAML el separador llega después de la
+comilla de cierre, así que no casaba. Cada ruta de reporte tenía su copia del
+patrón, de modo que un arreglo se aplicaba sólo a una.
+
+**Cambio.** `report_telemetry.redact_secrets()` centraliza el saneado: clave
+suelta o entrecomillada, valor entero aunque lleve espacios, `Bearer <token>` y
+tokens de GitHub (`ghp_…`, `github_pat_…`) sin nombre de clave.
+`errorReporter.sanitize()` usa la misma función. URL, rutas relativas y frases
+como «the token expired» se conservan.
+
+**Pruebas.** `tests/test_report_extension.py` (5 casos) y
+`tests/test_error_reporter.py` (1 caso); los seis fallan con el código
+anterior. Suite completa y `pyflakes` verdes.
+
+**Cierre.** Publicado en `main`; no requiere observación. No se prepara release:
+siguen abiertos #136 por Q-046, #131/#134 y #133 sin evidencia, y Q-046/Q-047
+sin respuesta.

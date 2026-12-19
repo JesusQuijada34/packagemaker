@@ -24,6 +24,8 @@ import traceback
 import urllib.request
 from typing import Any, Callable, Dict, Optional
 
+from lib.report_telemetry import redact_secrets
+
 # Claves de configuración en ``data/pm.data`` (preferencias del usuario).
 SETTING_ENABLED = "telemetry_enabled"
 SETTING_ENDPOINT = "telemetry_endpoint"
@@ -43,10 +45,6 @@ _ABSOLUTE_PATH_RE = re.compile(
     r"|\\\\[^\s'\"]+"
     r"|/(?:[\w.\-]+/)*[\w.\-]+"
     r")"
-)
-# Valores con pinta de credencial dentro de un texto libre.
-_SECRET_RE = re.compile(
-    r"(?i)\b(token|password|passwd|secret|api[_-]?key)\b(\s*[=:]\s*)\S+"
 )
 
 
@@ -81,7 +79,7 @@ def sanitize(text: str, home: Optional[str] = None) -> str:
         }
         for variant in variants:
             value = value.replace(variant, "~")
-    value = _SECRET_RE.sub(r"\1\2<redacted>", value)
+    value = redact_secrets(value)
     value = _ABSOLUTE_PATH_RE.sub("<path>", value)
     return value[:_MAX_TRACEBACK_CHARS]
 
