@@ -1,3 +1,48 @@
+## 2026-12-19 — El build conserva su .iflapp cuando la salida está dentro del proyecto (R-2d7e4c19, ciclo 308)
+
+Corrección **R-2d7e4c19** (auditoría del empaquetado a partir del issue #133,
+reportado por JesusQuijada34). No cambia el motor, el formato `.iflapp`, la API
+`pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+compilación: sólo evita que la limpieza borre la carpeta de salida y que esa
+carpeta se copie dentro del paquete.
+
+- **Síntoma.** Compilar con la carpeta de salida dentro del proyecto tenía dos
+  consecuencias. Con un nombre que la limpieza considera artefacto
+  (`<proyecto>/dist`, `<proyecto>/build` o `<proyecto>/dist/releases`) el build
+  terminaba con «éxito» y devolvía la ruta del `.iflapp`, pero el archivo ya no
+  existía: `run()` borraba la carpeta de salida completa. Con cualquier otro
+  nombre (`<proyecto>/releases`) el paquete se copiaba a sí mismo: el `.iflapp`
+  de un proyecto de plantilla llevaba **825 archivos** en lugar de ~20, con
+  `releases/<proyecto>/releases/<proyecto>/…` y, en un segundo build, el
+  `.iflapp` anterior. Reproducido con el backend `zipapp`: `result.exists()` era
+  `False` con `dist/`, y el manifiesto del `.iflapp` con `releases/` mostraba
+  la recursión.
+- **Causa.** `dist` y `build` son los nombres que usa el compilador para sus
+  artefactos y la limpieza los borra cuando no existían antes del build. Si el
+  usuario elige esa misma carpeta con `--output`, el `.iflapp` recién creado
+  queda dentro del árbol que se borra. Además, `_copy_package_files()` recorre
+  la raíz del proyecto y copiaba la carpeta de salida, que contiene la carpeta
+  del paquete que se está llenando.
+- **Solución.** `_contains_output_path()` reconoce la carpeta de salida (y sus
+  carpetas contenedoras) y `_cleanup_build_artifacts()` la salta; `_remove_artifact()`
+  también se niega a borrarla, como defensa para los patrones `*.spec` y de
+  Nuitka. `_copy_package_files()` omite la entrada que coincide con la carpeta
+  de salida, tanto en la raíz como en cualquier nivel. La limpieza sigue
+  retirando los artefactos reales cuando la salida está fuera del proyecto.
+- **Pruebas.** `tests/test_build_output_inside_project.py` (5 casos: salida en
+  `dist/`, en `build/` y en `dist/releases/`; el build devuelve un `.iflapp`
+  existente y conserva el proyecto; la salida en `releases/` y en
+  `artifacts/releases/` no se copia dentro del paquete; un segundo build no
+  arrastra el `.iflapp` anterior y el paquete vuelve a tener 18 archivos en vez
+  de 825). Con el código anterior el `.iflapp` y la carpeta de salida
+  desaparecían, y el paquete con `releases/` tenía cientos de archivos.
+  Suite completa: 2825 pasan, 1 omitida, 90 subtests; `pyflakes` y `py_compile`
+  limpios.
+- **Cierre.** Publicado en `main`; no requiere observación (resultado
+  determinista y cubierto por pruebas). El issue #133 sigue abierto por la
+  reescritura de formatos (Q-047) y por la evidencia del `ACCESO DENEGADO` en
+  el equipo del reporte.
+
 ## 2026-12-19 — La carpeta de salida del build ya no puede ser la del proyecto (R-1c7e4a92, ciclo 307)
 
 Corrección **R-1c7e4a92** (auditoría del empaquetado a partir del issue #133).

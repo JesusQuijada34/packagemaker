@@ -1108,6 +1108,23 @@ class FlangCompiler:
     def _copy_package_files(self, package_path: Path, target_platform: str) -> None:
         exclude_patterns = self._load_gitignore_patterns()
         nested_gitignore: Dict[Path, List[str]] = {}
+        try:
+            output_path = self.output_path.resolve()
+        except OSError:
+            output_path = self.output_path
+
+        def is_output_entry(path: Path) -> bool:
+            """``True`` si *path* es la carpeta de salida del build.
+
+            La carpeta del paquete vive dentro de la salida, así que copiarla
+            al paquete se copiaba a sí misma: con ``--output <proyecto>/releases``
+            el ``.iflapp`` acababa con cientos de archivos anidados (issue
+            #133). La salida nunca forma parte del contenido del paquete.
+            """
+            try:
+                return path.resolve() == output_path
+            except OSError:
+                return False
 
         def ignore_func(directory, contents):
             try:
@@ -1120,7 +1137,8 @@ class FlangCompiler:
             return [
                 c
                 for c in contents
-                if self._excluded_in_scopes(
+                if is_output_entry(Path(directory) / c)
+                or self._excluded_in_scopes(
                     c,
                     relative_dir / c,
                     scopes,
@@ -1129,6 +1147,8 @@ class FlangCompiler:
             ]
 
         for item in self.repo_path.iterdir():
+            if is_output_entry(item):
+                continue
             if self._should_exclude(
                 item.name,
                 exclude_patterns,
@@ -1452,6 +1472,10 @@ class FlangCompiler:
 
     def _remove_artifact(self, path: Path) -> bool:
         """Borra un artefacto y devuelve si ya no existe."""
+        if self._contains_output_path(path):
+            # La carpeta de salida (o una que la contiene) nunca es un
+            # artefacto del compilador.
+            return False
         try:
             if path.is_dir():
                 if remove_tree(path):
@@ -1476,6 +1500,22 @@ class FlangCompiler:
             )
             return False
 
+    def _contains_output_path(self, folder: Path) -> bool:
+        """``True`` si *folder* es la carpeta de salida o la contiene.
+
+        ``--output`` puede apuntar dentro del proyecto (por ejemplo
+        ``<proyecto>/dist`` o ``<proyecto>/build``). Esas carpetas parecen
+        artefactos del compilador, pero son el destino del build: borrarlas en
+        la limpieza eliminaba el ``.iflapp`` recién creado y el build
+        terminaba «con éxito» con una ruta inexistente (issue #133).
+        """
+        try:
+            output = self.output_path.resolve()
+            base = folder.resolve()
+        except OSError:
+            return False
+        return output == base or output.is_relative_to(base)
+
     def _cleanup_build_artifacts(self):
         """Limpia sólo los artefactos que creó esta compilación.
 
@@ -1495,6 +1535,10 @@ class FlangCompiler:
             folder = self.repo_path / name
             try:
                 if not folder.is_dir():
+                    continue
+                if self._contains_output_path(folder):
+                    # La carpeta de salida no es un artefacto: el .iflapp vive
+                    # ahí. No se borra ni se vacía.
                     continue
                 before = baseline.get(name)
                 if before is None:

@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-19 (ciclo 307).
-Último commit procesado: `1d926b4` (no hay respuestas nuevas; Q-046 y Q-047
+Última revisión: 2026-12-19 (ciclo 308).
+Último commit procesado: `5b45b2a` (no hay respuestas nuevas; Q-046 y Q-047
 siguen pendientes).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
@@ -62,6 +62,14 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 308 (2026-12-19).** Sin preguntas nuevas ni autoaprobaciones.
+  R-2d7e4c19 corrige el empaquetado cuando la carpeta de salida vive dentro
+  del proyecto: la limpieza ya no borra el `.iflapp` recién creado y la salida
+  no se copia dentro de sí misma (el paquete pasaba de 18 a 825 archivos). No
+  cambia el motor, el formato `.iflapp`, la API
+  `pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+  compilación. Q-046 y Q-047 siguen pendientes.
 
 - **Ciclo 305 (2026-12-19).** Sin preguntas nuevas ni autoaprobaciones.
   R-7c4a1e93 amplía el saneado de reportes: `redact_secrets()` sólo reconocía
