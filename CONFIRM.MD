@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-19 (ciclo 306).
-Último commit procesado: `3337a5d` (no hay respuestas nuevas; Q-046 y Q-047
+Última revisión: 2026-12-19 (ciclo 307).
+Último commit procesado: `1d926b4` (no hay respuestas nuevas; Q-046 y Q-047
 siguen pendientes).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
