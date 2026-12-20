@@ -5792,3 +5792,43 @@ código anterior. Suite completa y `pyflakes` verdes.
 **Cierre.** Publicado en `main`; no requiere observación. No se prepara release:
 siguen abiertos #136 por Q-046, #131/#134 y #133 sin evidencia, y Q-046/Q-047
 sin respuesta.
+
+## Ciclo 316 — La copia reintenta bloqueos y el `.iflapp` recupera su trailer (R-6f2b8d94/#146, R-8e4a1c73/#147)
+
+**Triaje.** Sin reportes nuevos ni pull requests abiertos. Siguen bloqueados #86,
+#87, #88 y el `WIN32: ACCESO DENEGADO` de #133; #131/#134 esperan perfilado en
+el equipo del reporte. Q-046 y Q-047 siguen pendientes de la decisión del
+propietario porque no cumplen las restricciones duras de la sección 21. Se
+auditaron `lib/file_ops.py` y el lector del contenedor `.iflapp`.
+
+**Síntoma 1.** `copy_tree()` no reintentaba un archivo bloqueado: la copia se
+rendía al primer intento, `BuildThread` sólo registraba un `[WARN]` y el
+paquete salía sin esa carpeta.
+
+**Causa 1.** `shutil.copytree()` guarda cada fallo como texto dentro de
+`shutil.Error`; `is_file_lock_error(why)` recibía una cadena y `_retry` no veía
+`errno` ni `winerror`. El test existente fabricaba el `OSError` original y no
+reproducía ese comportamiento.
+
+**Cambio 1.** `_copytree()` pasa una `copy_function` propia que envuelve el
+bloqueo y lo relanza como `OSError`, de modo que `_retry` lo reconoce. Los
+errores que no son bloqueos se agrupan igual que antes.
+
+**Síntoma 2.** Un `.iflapp` con la cabecera delantera dañada no se podía
+recuperar aunque el trailer del final estuviera intacto.
+
+**Causa 2.** `_read_trailer()` buscaba el magic sólo en los últimos 256 bytes,
+pero con `HEADER_ALIGN = 4096` queda a más de 4 KiB del final.
+
+**Cambio 2.** La búsqueda va hacia atrás por bloques y sólo acepta la
+coincidencia cuya longitud declarada encaje exactamente con el final del
+archivo; un `IFLAPPTR` del manifiesto no se confunde con el marcador.
+
+**Pruebas.** Un caso nuevo en `tests/test_engine_isolation.py` y dos en
+`tests/test_iflapp_format.py::RedundantTrailerTests`; los tres fallan con el
+código anterior. Suite completa: 2865 pasan, 1 omitida, 90 subtests;
+`pyflakes` y `py_compile` limpios.
+
+**Cierre.** Publicado en `main` (commit `6f7b0ae`); no requiere observación. No
+se prepara release: siguen abiertos #136 por Q-046, #131/#134 y #133 sin
+evidencia, y Q-046/Q-047 sin respuesta.
