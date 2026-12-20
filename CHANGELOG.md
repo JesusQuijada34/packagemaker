@@ -34,8 +34,8 @@ compilación: corrige a qué archivo se aplican los métodos de blindaje.
   real: `iflapp_format.py` conserva sus 34840 bytes, no hay `autorun.sig` y el
   sello es `demo-uno.pyz.sig`; el dropper `.run` sigue ejecutando la app.
   Suite completa y `pyflakes` limpios.
-- **Cierre.** Publicado en `main` (issue #150); no requiere observación: el
-  resultado es determinista y está cubierto por pruebas.
+- **Cierre.** Publicado en `main` (commit `f20d426`, issue #150); no requiere
+  observación: el resultado es determinista y está cubierto por pruebas.
 
 ## 2026-12-20 — La ayuda de `--harden` ya no promete blindaje por defecto (R-6c4b8d92, issue #151, ciclo 319)
 
@@ -59,8 +59,8 @@ método de compilación.
   `test_harden_help_matches_the_disabled_default`, que comprueba el valor por
   defecto real (`None`) y que la ayuda no promete «default: all». Los catorce
   catálogos quedan con el texto nuevo.
-- **Cierre.** Publicado en `main` (issue #151); no requiere observación: es un
-  texto determinista cubierto por pruebas.
+- **Cierre.** Publicado en `main` (commit `df51711`, issue #151); no requiere
+  observación: es un texto determinista cubierto por pruebas.
 
 ## 2026-12-20 — El ofuscador de cadenas respeta los patrones `match` y `Literal` (R-4b7e2d91, issue #149, ciclo 318)
 
