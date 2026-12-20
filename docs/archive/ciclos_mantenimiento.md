@@ -5753,7 +5753,7 @@ destructivos fallan con el código anterior. Suite completa y `pyflakes` verdes.
 siguen abiertos #136 por Q-046, #131/#134 y #133 sin evidencia, y Q-046/Q-047
 sin respuesta.
 
-## Ciclo 315 — La cola de reportes no se vacía antes de enviar (R-5a8d3f72, R-8c1d4f63)
+## Ciclo 315 — La cola de reportes no se vacía antes de enviar (R-5a8d3f72/#144, R-8c1d4f63/#145)
 
 **Triaje.** Sin reportes nuevos ni pull requests abiertos. Siguen bloqueados #86,
 #87, #88 y el `WIN32: ACCESO DENEGADO` de #133; #131/#134 esperan perfilado en

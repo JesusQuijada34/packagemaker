@@ -8,7 +8,7 @@ observación antes de darse por cerrado. Los pendientes activos viven en
 
 ## Entradas
 
-**R-5a8d3f72** (auditoría de la cola de reportes, ciclo 315) hace que
+**R-5a8d3f72** (auditoría de la cola de reportes, issue #144, ciclo 315) hace que
 `report_queue.drain()` no vacíe la cola antes de enviar. Vaciaba
 `data/report_queue.json` con `take_all()` y sólo reescribía los fallos al
 final, así que un cierre de la ventana a mitad del reintento del arranque
@@ -19,7 +19,7 @@ dos hilos publiquen el mismo issue y una huella ya marcada no se reenvía. No
 requiere observación: el resultado es determinista y los tres casos nuevos
 fallan con el código anterior (`tests/test_report_flush.py`).
 
-**R-8c1d4f63** (auditoría del diagnóstico de proyectos, ciclo 315) hace que
+**R-8c1d4f63** (auditoría del diagnóstico de proyectos, issue #145, ciclo 315) hace que
 MoonFix detecte el sufijo `-AlphaCube` en la versión. La lista de marcadores
 prohibidos omitía esa plataforma, así que un proyecto con
 `<version>1.0.0-AlphaCube</version>` pasaba el diagnóstico como sano y no se

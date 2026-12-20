@@ -1,4 +1,4 @@
-## 2026-12-20 — La cola de reportes ya no se vacía antes de enviar (R-5a8d3f72, ciclo 315)
+## 2026-12-20 — La cola de reportes ya no se vacía antes de enviar (R-5a8d3f72, issue #144, ciclo 315)
 
 Corrección **R-5a8d3f72** (auditoría de la cola de reportes, ciclo 315). No
 cambia el motor, el formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`,
@@ -30,7 +30,7 @@ la ley de nombres ni el método de compilación.
 - **Cierre.** Publicado en `main`; no requiere observación: el resultado es
   determinista y está cubierto por pruebas.
 
-## 2026-12-20 — MoonFix detecta el sufijo AlphaCube en la versión (R-8c1d4f63, ciclo 315)
+## 2026-12-20 — MoonFix detecta el sufijo AlphaCube en la versión (R-8c1d4f63, issue #145, ciclo 315)
 
 Corrección **R-8c1d4f63** (auditoría del diagnóstico de proyectos, ciclo 315).
 No cambia el motor, el formato `.iflapp`, la API
