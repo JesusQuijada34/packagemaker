@@ -22,8 +22,8 @@ nombres ni el método de compilación.
   después y compara la salida) y
   `test_obfuscate_skips_literal_annotation_with_several_values`; ambos fallan
   con el código anterior. Suite completa y `pyflakes` limpios.
-- **Cierre.** Publicado en `main`; no requiere observación: el resultado es
-  determinista y está cubierto por pruebas.
+- **Cierre.** Publicado en `main` (commit `f86117f`, issue #149); no requiere
+  observación: el resultado es determinista y está cubierto por pruebas.
 
 ## 2026-12-20 — El guardián anti-debug respeta el docstring, `__future__` y la codificación (R-9f4a2c71, issue #148, ciclo 317)
 

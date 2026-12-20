@@ -5526,7 +5526,7 @@ intercepta `ask_async` y comprueba que `app_version` es la versión resuelta y n
 la clave `app.version`; con el código anterior falla. Suite completa: 2761
 pasan, 1 omitida, 90 subtests; `pyflakes` y `py_compile` limpios.
 
-**Cierre.** Publicado en `main`; no requiere observación. No se prepara release:
+**Cierre.** Publicado en `main` (commit `f86117f`); no requiere observación. No se prepara release:
 siguen abiertos #136 por Q-046, #131/#134 y #133 sin evidencia, y Q-046/Q-047
 sin respuesta.
 
@@ -5561,7 +5561,7 @@ el interior de la tarjeta al ampliar el mensaje. Seis de los siete fallan con
 el código anterior (`68 < 158`). Suite completa: 2768 pasan, 1 omitida, 90
 subtests; `pyflakes` y `py_compile` limpios.
 
-**Cierre.** Publicado en `main`; no requiere observación. No se prepara release:
+**Cierre.** Publicado en `main` (commit `f86117f`); no requiere observación. No se prepara release:
 siguen abiertos #136 por Q-046, #131/#134 y #133 sin evidencia, y Q-046/Q-047
 sin respuesta.
 
@@ -5621,7 +5621,7 @@ carpeta y fallo inesperado como `Answer` de error). Los tres fallan con el
 código anterior. Suite completa: 2773 pasan, 1 omitida, 90 subtests; `pyflakes`
 y `py_compile` limpios.
 
-**Cierre.** Publicado en `main`; no requiere observación. No se prepara release:
+**Cierre.** Publicado en `main` (commit `f86117f`); no requiere observación. No se prepara release:
 siguen abiertos #136 por Q-046, #131/#134 y #133 sin evidencia, y Q-046/Q-047
 sin respuesta.
 
@@ -5661,7 +5661,7 @@ pasan, 1 omitida, 90 subtests; `pyflakes` y `py_compile` limpios. Build real de
 `patchelf` con código 1, FlatCube (PyInstaller) y `--compiler zipapp` generan
 `.iflapp` que pasan `--verify` (firma e integridad, 22 archivos) y `--inspect`.
 
-**Cierre.** Publicado en `main`; no requiere observación. No se prepara release:
+**Cierre.** Publicado en `main` (commit `f86117f`); no requiere observación. No se prepara release:
 siguen abiertos #136 por Q-046, #131/#134 y #133 sin evidencia, y Q-046/Q-047
 sin respuesta.
 
@@ -5688,7 +5688,7 @@ como «the token expired» se conservan.
 `tests/test_error_reporter.py` (1 caso); los seis fallan con el código
 anterior. Suite completa y `pyflakes` verdes.
 
-**Cierre.** Publicado en `main`; no requiere observación. No se prepara release:
+**Cierre.** Publicado en `main` (commit `f86117f`); no requiere observación. No se prepara release:
 siguen abiertos #136 por Q-046, #131/#134 y #133 sin evidencia, y Q-046/Q-047
 sin respuesta.
 
@@ -5718,7 +5718,7 @@ ejecutados, updater con ventana que no hace esperar, fallo real del punto de
 entrada todavía detectado). Los dos primeros fallan con el código anterior; el
 segundo tarda los 30 s completos del tope. Suite completa y `pyflakes` verdes.
 
-**Cierre.** Publicado en `main`; no requiere observación. No se prepara release:
+**Cierre.** Publicado en `main` (commit `f86117f`); no requiere observación. No se prepara release:
 siguen abiertos #136 por Q-046, #131/#134 y #133 sin evidencia, y Q-046/Q-047
 sin respuesta.
 
@@ -5749,7 +5749,7 @@ clave `build_log.err_output_is_project` se tradujo en los 14 catálogos.
 **Pruebas.** `tests/test_build_output_is_not_the_project.py` (5 casos). Los dos
 destructivos fallan con el código anterior. Suite completa y `pyflakes` verdes.
 
-**Cierre.** Publicado en `main`; no requiere observación. No se prepara release:
+**Cierre.** Publicado en `main` (commit `f86117f`); no requiere observación. No se prepara release:
 siguen abiertos #136 por Q-046, #131/#134 y #133 sin evidencia, y Q-046/Q-047
 sin respuesta.
 
@@ -5789,7 +5789,7 @@ envío, retirada sólo de la entrada enviada y huella ya registrada) y
 `tests/test_project_diagnostics.py` uno (`1.0.0-AlphaCube`). Todos fallan con el
 código anterior. Suite completa y `pyflakes` verdes.
 
-**Cierre.** Publicado en `main`; no requiere observación. No se prepara release:
+**Cierre.** Publicado en `main` (commit `f86117f`); no requiere observación. No se prepara release:
 siguen abiertos #136 por Q-046, #131/#134 y #133 sin evidencia, y Q-046/Q-047
 sin respuesta.
 
@@ -5903,6 +5903,6 @@ después y compara la salida) y
 el código anterior. Suite completa: 2870 pasan, 1 omitida, 90 subtests;
 `pyflakes` y `py_compile` limpios.
 
-**Cierre.** Publicado en `main`; no requiere observación. No se prepara release:
+**Cierre.** Publicado en `main` (commit `f86117f`); no requiere observación. No se prepara release:
 siguen abiertos #136 por Q-046, #131/#134 y #133 sin evidencia, y Q-046/Q-047
 sin respuesta.
