@@ -1,3 +1,58 @@
+## 2026-12-20 — La cola de reportes ya no se vacía antes de enviar (R-5a8d3f72, ciclo 315)
+
+Corrección **R-5a8d3f72** (auditoría de la cola de reportes, ciclo 315). No
+cambia el motor, el formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`,
+la ley de nombres ni el método de compilación.
+
+- **Síntoma.** Un reporte pendiente podía desaparecer sin publicarse. El
+  reintento del arranque corre en un hilo daemon: si el usuario cierra la
+  ventana (o el proceso muere) mientras se envía el primero de la cola, los
+  demás se perdían aunque nunca llegaron a enviarse.
+- **Causa.** `report_queue.drain()` llamaba primero a `take_all()`, que vaciaba
+  `data/report_queue.json`, y sólo después enviaba. Los fallos se reescribían al
+  final, así que una muerte a mitad dejaba el archivo vacío. Reproducido con un
+  `sender` que lanza `SystemExit`: la cola quedaba en cero con los dos reportes
+  sin publicar.
+- **Solución.** Cada entrada se retira de la cola **después** de su envío
+  (`_remove_entry()`), así que lo no enviado sigue en disco y lo que llega
+  durante el envío se conserva. Un `_DRAIN_LOCK` no bloqueante impide que dos
+  hilos (arranque y página de Reportes) publiquen el mismo issue; el segundo
+  devuelve `{sent: 0, failed: 0}`. Una entrada cuya huella ya está en
+  `report_sent.json` se retira sin reenviarse. `take_all()` desaparece: era el
+  único uso y su semántica era la causa del fallo.
+- **Pruebas.** `tests/test_report_flush.py`:
+  `test_crash_during_drain_keeps_the_pending_reports`,
+  `test_drain_only_removes_the_entry_it_sent` y
+  `test_drain_skips_an_entry_already_marked_as_sent`. Los tres fallan con el
+  código anterior; el de concurrencia ya existente sigue pasando. Suite
+  completa: 2862 pasan, 1 omitida, 90 subtests; `pyflakes` y `py_compile`
+  limpios.
+- **Cierre.** Publicado en `main`; no requiere observación: el resultado es
+  determinista y está cubierto por pruebas.
+
+## 2026-12-20 — MoonFix detecta el sufijo AlphaCube en la versión (R-8c1d4f63, ciclo 315)
+
+Corrección **R-8c1d4f63** (auditoría del diagnóstico de proyectos, ciclo 315).
+No cambia el motor, el formato `.iflapp`, la API
+`pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+compilación.
+
+- **Síntoma.** Un proyecto con `<version>1.0.0-AlphaCube</version>` pasaba el
+  diagnóstico como sano: MoonFix no abría el asistente y la versión se quedaba
+  con el sufijo de plataforma, que pertenece al nombre y no a la versión. Con
+  `-Danenone`, `-Knosthalij` o `-Windows` sí se detectaba.
+- **Causa.** `_PROHIBITED_VERSION_MARKERS` listaba `danenone`, `knosthalij`,
+  `keystone`, `windows`, `linux`, `darwin` y `macos`, pero no `alphacube`.
+- **Solución.** La lista toma las plataformas de
+  `ProjectNameFormatter.ALLOWED_PLATFORMS` (la autoridad de la ley de nombres),
+  así que una plataforma nueva no se queda sin detectar.
+- **Pruebas.** `tests/test_project_diagnostics.py::StructuralIssueTests::test_alphacube_suffix_is_a_dirty_version`.
+  Falla con el código anterior: `check_project_issues()` devolvía una lista
+  vacía para el proyecto. Suite completa: 2862 pasan, 1 omitida, 90 subtests;
+  `pyflakes` y `py_compile` limpios.
+- **Cierre.** Publicado en `main`; no requiere observación: el resultado es
+  determinista y está cubierto por pruebas.
+
 ## 2026-12-20 — Dos esperas que podían quedarse mudas (R-3e5a7c81, R-5d9b2f64, ciclo 314)
 
 Correcciones **R-3e5a7c81** y **R-5d9b2f64** (auditoría de robustez, ciclo 314).

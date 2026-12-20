@@ -218,6 +218,51 @@ def test_failed_send_stays_queued(queue_file, monkeypatch):
     assert report_queue.count() == 1
 
 
+# --- La cola no se vacía antes de enviar (R-5a8d3f72) ----------------------
+#
+# ``drain()`` llamaba a ``take_all()``: vaciaba ``report_queue.json`` y luego
+# enviaba. El reintento del arranque corre en un hilo daemon, así que cerrar la
+# ventana a mitad de un envío mata el hilo con la cola ya borrada y los
+# reportes pendientes se perdían sin publicarse. Ahora cada entrada se retira
+# sólo cuando su envío termina; las que fallan se quedan en el archivo.
+
+
+def test_crash_during_drain_keeps_the_pending_reports(queue_file):
+    report_queue.enqueue({"title": "a", "fingerprint": "a"})
+    report_queue.enqueue({"title": "b", "fingerprint": "b"})
+
+    def sender(entry):
+        raise SystemExit("proceso terminado a mitad del envío")
+
+    with pytest.raises(SystemExit):
+        report_queue.drain(sender)
+
+    assert [e["fingerprint"] for e in report_queue.pending()] == ["a", "b"]
+
+
+def test_drain_only_removes_the_entry_it_sent(queue_file):
+    report_queue.enqueue({"title": "a", "fingerprint": "a"})
+    report_queue.enqueue({"title": "b", "fingerprint": "b"})
+
+    def sender(entry):
+        report_queue.enqueue({"title": "c", "fingerprint": "c"})
+        return entry["fingerprint"] == "a"
+
+    assert report_queue.drain(sender) == {"sent": 1, "failed": 1}
+    assert [e["fingerprint"] for e in report_queue.pending()] == ["b", "c"]
+
+
+def test_drain_skips_an_entry_already_marked_as_sent(queue_file):
+    report_queue.enqueue({"title": "a", "fingerprint": "a"})
+    report_queue.record_sent("a")
+
+    def sender(entry):  # pragma: no cover - no debe ejecutarse
+        raise AssertionError("no debía reenviarse")
+
+    assert report_queue.drain(sender) == {"sent": 0, "failed": 0}
+    assert report_queue.count() == 0
+
+
 def test_flush_queued_reports_skips_without_session(queue_file, monkeypatch):
     import packagemaker as pm
 

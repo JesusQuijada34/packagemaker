@@ -16,6 +16,8 @@ import os
 import xml.etree.ElementTree as ET
 from typing import Dict, List
 
+from lib.makeselfEngine.naming import ProjectNameFormatter
+
 REQUIRED_DIRS = ["app", "assets", "config", "docs", "source", "lib"]
 
 # Incidencias que por sí solas obligan a abrir el wizard de reparación.
@@ -30,10 +32,12 @@ CRITICAL_STRUCTURAL = [
 ICON_ISSUES = ["missing_icon", "missing_icon_updater"]
 
 # El sufijo de plataforma pertenece al nombre, no a la versión: si aparece en
-# ``version`` el nombre se considera sucio y hay que normalizarlo.
+# ``version`` el nombre se considera sucio y hay que normalizarlo. Las
+# plataformas salen de la autoridad de la ley de nombres para que una nueva no
+# se quede sin detectar (``AlphaCube`` faltaba y MoonFix daba por sano un
+# proyecto con ``1.0.0-AlphaCube``).
 _PROHIBITED_VERSION_MARKERS = [
-    "danenone",
-    "knosthalij",
+    *(platform.lower() for platform in ProjectNameFormatter.ALLOWED_PLATFORMS),
     "keystone",
     "windows",
     "linux",

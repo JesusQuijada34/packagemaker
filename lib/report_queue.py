@@ -20,9 +20,13 @@ from lib.file_ops import replace_file, write_json_atomic
 
 _MAX_ENTRIES = 50
 _QUEUE_NAME = "report_queue.json"
-# El arranque vacía la cola en un hilo mientras la página de Reportes puede
-# reintentarla: sin este cerrojo dos drains tomarían las mismas entradas.
+# Serializa las lecturas-modificaciones-escrituras de la cola: el arranque la
+# vacía en un hilo mientras la página de Reportes puede encolar o reintentar.
 _LOCK = threading.Lock()
+# Cerrojo del vaciado completo: dos drains a la vez publicarían el mismo issue.
+# No se usa ``_LOCK`` para esto porque las llamadas de red son lentas y
+# bloquearían ``enqueue`` durante todo el envío.
+_DRAIN_LOCK = threading.Lock()
 
 
 def _queue_path() -> Path:
@@ -132,44 +136,53 @@ def remove(index: int) -> None:
         _write(entries)
 
 
-def take_all() -> List[Dict[str, Any]]:
-    """Vacía la cola y devuelve lo que había (para reintentar el envío)."""
+def _remove_entry(entry: Dict[str, Any]) -> None:
+    """Retira *entry* de la cola sin tocar las que llegaron mientras tanto."""
     with _LOCK:
         entries = _read()
-        if entries:
-            _write([])
-        return entries
+        for index, item in enumerate(entries):
+            if item == entry:
+                del entries[index]
+                _write(entries)
+                return
 
 
 def drain(sender) -> Dict[str, int]:
     """Reintenta cada pendiente con ``sender(entry) -> bool``.
 
-    Los que fallan se vuelven a encolar, así que un corte de red a mitad no
-    pierde nada. Una entrada enviada con huella se marca como reportada:
-    sin eso el siguiente arranque volvía a encolar el mismo tirón o la misma
-    excepción y el issue recibía un comentario nuevo cada vez. Devuelve el
-    recuento de enviados y fallidos.
+    Cada entrada se retira de la cola **después** de su envío: vaciarla antes
+    perdía los pendientes si el proceso moría a mitad del envío —el reintento
+    del arranque corre en un hilo daemon—. Las que fallan se quedan donde
+    estaban y las que llegan durante el envío se conservan. Una entrada enviada
+    con huella se marca como reportada: sin eso el siguiente arranque volvía a
+    encolar el mismo tirón o la misma excepción y el issue recibía un comentario
+    nuevo cada vez. Una huella ya marcada no se reenvía. Devuelve el recuento de
+    enviados y fallidos.
     """
-    entries = take_all()
-    sent = failed = 0
-    remaining: List[Dict[str, Any]] = []
-    for entry in entries:
-        try:
-            ok = bool(sender(entry))
-        except Exception:
-            ok = False
-        if ok:
-            sent += 1
+    if not _DRAIN_LOCK.acquire(blocking=False):
+        # Otro hilo (arranque o página de Reportes) ya está vaciando la cola.
+        return {"sent": 0, "failed": 0}
+    try:
+        sent = failed = 0
+        for entry in _read():
             fingerprint = str(entry.get("fingerprint", "") or "")
+            if fingerprint and already_sent(fingerprint):
+                _remove_entry(entry)
+                continue
+            try:
+                ok = bool(sender(entry))
+            except Exception:
+                ok = False
+            if not ok:
+                failed += 1
+                continue
+            sent += 1
             if fingerprint:
                 record_sent(fingerprint)
-        else:
-            failed += 1
-            remaining.append(entry)
-    if remaining:
-        with _LOCK:
-            _write(_read() + remaining)
-    return {"sent": sent, "failed": failed}
+            _remove_entry(entry)
+        return {"sent": sent, "failed": failed}
+    finally:
+        _DRAIN_LOCK.release()
 
 
 def record_sent(fingerprint: str) -> None:

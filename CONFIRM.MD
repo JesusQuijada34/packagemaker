@@ -1,8 +1,8 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-20 (ciclo 313).
-Último commit procesado: `af56462` (no hay respuestas nuevas; Q-046 y Q-047
-siguen pendientes).
+Última revisión: 2026-12-20 (ciclo 315).
+Último commit procesado: `f35209f` (ciclo 314; no hay respuestas nuevas, Q-046
+y Q-047 siguen pendientes).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
 irreversibles fuera de `main` que necesitan la respuesta del propietario. Los
@@ -62,6 +62,13 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 315 (2026-12-20).** Sin preguntas nuevas ni autoaprobaciones.
+  R-5a8d3f72 hace que la cola de reportes no se vacíe antes de enviar (un cierre
+  a mitad del reintento del arranque perdía los pendientes) y R-8c1d4f63 hace
+  que MoonFix detecte el sufijo `-AlphaCube` en la versión. Ninguno cambia el
+  motor, el formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley
+  de nombres ni el método de compilación. Q-046 y Q-047 siguen pendientes.
 
 - **Ciclo 313 (2026-12-20).** Sin preguntas nuevas ni autoaprobaciones.
   R-7a4d2c96 corrige la sustitución de marcadores en las plantillas de proyecto:

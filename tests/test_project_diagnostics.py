@@ -95,6 +95,24 @@ class StructuralIssueTests(unittest.TestCase):
             issues = check_project_issues(str(root))
             self.assertIn("dirty_version", [i["type"] for i in issues])
 
+    def test_alphacube_suffix_is_a_dirty_version(self):
+        """``AlphaCube`` es una plataforma válida y también ensucia la versión.
+
+        La lista de marcadores omitía ``alphacube``, así que un proyecto con
+        ``<version>1.0.0-AlphaCube</version>`` pasaba el diagnóstico como sano y
+        MoonFix nunca normalizaba el nombre.
+        """
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for d in ("app", "assets", "config", "docs", "source", "lib"):
+                (root / d).mkdir()
+            _write_details_xml(root, version="1.0.0-AlphaCube")
+            (root / "myapp.py").write_text("print('hi')\n", encoding="utf-8")
+            (root / "app" / "app-icon.ico").write_bytes(b"ico")
+
+            issues = check_project_issues(str(root))
+            self.assertIn("dirty_version", [i["type"] for i in issues])
+
     def test_version_without_platform_suffix_is_clean(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

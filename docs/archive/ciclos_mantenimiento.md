@@ -5752,3 +5752,43 @@ destructivos fallan con el código anterior. Suite completa y `pyflakes` verdes.
 **Cierre.** Publicado en `main`; no requiere observación. No se prepara release:
 siguen abiertos #136 por Q-046, #131/#134 y #133 sin evidencia, y Q-046/Q-047
 sin respuesta.
+
+## Ciclo 315 — La cola de reportes no se vacía antes de enviar (R-5a8d3f72, R-8c1d4f63)
+
+**Triaje.** Sin reportes nuevos ni pull requests abiertos. Siguen bloqueados #86,
+#87, #88 y el `WIN32: ACCESO DENEGADO` de #133; #131/#134 esperan perfilado en
+el equipo del reporte. Q-046 y Q-047 siguen pendientes de la decisión del
+propietario porque no cumplen las restricciones duras de la sección 21. Se
+auditaron la cola de reportes y el diagnóstico de proyectos.
+
+**Síntoma 1.** Un reporte pendiente podía desaparecer sin publicarse. El
+reintento del arranque corre en un hilo daemon; si la ventana se cierra mientras
+se envía el primero, los demás se pierden.
+
+**Causa 1.** `report_queue.drain()` vaciaba `data/report_queue.json` con
+`take_all()` antes de enviar y sólo reescribía los fallos al final. Reproducido
+con un `sender` que lanza `SystemExit`: la cola quedaba vacía.
+
+**Cambio 1.** Cada entrada se retira después de su envío (`_remove_entry()`);
+lo que falla se queda y lo que llega durante el envío se conserva. Un
+`_DRAIN_LOCK` no bloqueante impide dos drains simultáneos y una huella ya
+marcada se retira sin reenviarse. `take_all()` se elimina.
+
+**Síntoma 2.** Un proyecto con `<version>1.0.0-AlphaCube</version>` pasaba el
+diagnóstico como sano y MoonFix no normalizaba la versión, aunque el sufijo de
+plataforma pertenece al nombre.
+
+**Causa 2.** `_PROHIBITED_VERSION_MARKERS` no incluía `alphacube`, a diferencia
+de `danenone` y `knosthalij`.
+
+**Cambio 2.** La lista sale de `ProjectNameFormatter.ALLOWED_PLATFORMS`, la
+autoridad de la ley de nombres.
+
+**Pruebas.** `tests/test_report_flush.py` gana tres casos (cierre a mitad del
+envío, retirada sólo de la entrada enviada y huella ya registrada) y
+`tests/test_project_diagnostics.py` uno (`1.0.0-AlphaCube`). Todos fallan con el
+código anterior. Suite completa y `pyflakes` verdes.
+
+**Cierre.** Publicado en `main`; no requiere observación. No se prepara release:
+siguen abiertos #136 por Q-046, #131/#134 y #133 sin evidencia, y Q-046/Q-047
+sin respuesta.

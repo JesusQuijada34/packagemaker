@@ -1,12 +1,31 @@
 # Bugs en observación
 
-Última revisión: 2026-12-20 (ciclo 314).
+Última revisión: 2026-12-20 (ciclo 315).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-5a8d3f72** (auditoría de la cola de reportes, ciclo 315) hace que
+`report_queue.drain()` no vacíe la cola antes de enviar. Vaciaba
+`data/report_queue.json` con `take_all()` y sólo reescribía los fallos al
+final, así que un cierre de la ventana a mitad del reintento del arranque
+(hilo daemon) perdía los reportes pendientes sin publicarlos. Ahora cada entrada
+se retira tras su envío, las que fallan se quedan donde estaban y las que
+llegan durante el envío se conservan; un `_DRAIN_LOCK` no bloqueante evita que
+dos hilos publiquen el mismo issue y una huella ya marcada no se reenvía. No
+requiere observación: el resultado es determinista y los tres casos nuevos
+fallan con el código anterior (`tests/test_report_flush.py`).
+
+**R-8c1d4f63** (auditoría del diagnóstico de proyectos, ciclo 315) hace que
+MoonFix detecte el sufijo `-AlphaCube` en la versión. La lista de marcadores
+prohibidos omitía esa plataforma, así que un proyecto con
+`<version>1.0.0-AlphaCube</version>` pasaba el diagnóstico como sano y no se
+normalizaba. La lista sale ahora de `ProjectNameFormatter.ALLOWED_PLATFORMS`.
+No requiere observación: el caso nuevo falla con el código anterior
+(`tests/test_project_diagnostics.py`).
 
 **R-3e5a7c81** (auditoría de AIDE, ciclo 314) hace que una espera de AIDE nunca
 se quede sin respuesta cuando el sistema no puede crear el hilo. En un equipo
