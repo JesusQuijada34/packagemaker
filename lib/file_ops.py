@@ -172,20 +172,46 @@ def copy_file(source: PathLike, destination: PathLike) -> Path:
     return dst
 
 
-def _copytree(source: Path, destination: Path, ignore, dirs_exist_ok: bool) -> None:
-    """``shutil.copytree`` que convierte un bloqueo agrupado en reintentable.
+class _LockedCopy(Exception):
+    """Fallo de copia que ``copytree`` convertiría en texto y perdería."""
 
-    ``copytree`` acumula los fallos por entrada y lanza ``shutil.Error`` (que no
-    lleva ``errno``); si alguno de esos fallos es un fichero en uso hay que
-    volver a intentarlo en vez de rendirse en la primera pasada.
+    def __init__(self, error: OSError) -> None:
+        super().__init__(str(error))
+        self.error = error
+
+
+def _copy_preserving_lock(source, destination) -> None:
+    """``shutil.copy2`` que deja escapar el bloqueo para poder reintentarlo.
+
+    ``copytree`` guarda cada fallo como ``str(why)`` dentro de ``shutil.Error``,
+    así que un ``WinError 32`` dejaba de ser reconocible y ``_retry`` no lo
+    reintentaba. Los errores que no son bloqueos se agrupan como antes.
     """
     try:
+        shutil.copy2(source, destination)
+    except OSError as exc:
+        if is_file_lock_error(exc):
+            raise _LockedCopy(exc) from exc
+        raise
+
+
+def _copytree(source: Path, destination: Path, ignore, dirs_exist_ok: bool) -> None:
+    """``shutil.copytree`` que convierte un bloqueo agrupado en reintentable."""
+    try:
         shutil.copytree(
-            source, destination, ignore=ignore, dirs_exist_ok=dirs_exist_ok
+            source,
+            destination,
+            ignore=ignore,
+            dirs_exist_ok=dirs_exist_ok,
+            copy_function=_copy_preserving_lock,
         )
+    except _LockedCopy as exc:
+        raise exc.error from None
     except shutil.Error as exc:
+        # Algunos dobles y versiones antiguas conservan el ``OSError`` original
+        # en lugar de su texto; se sigue aceptando esa forma.
         for _src, _dst, why in exc.args[0]:
-            if is_file_lock_error(why):
+            if isinstance(why, BaseException) and is_file_lock_error(why):
                 raise why
         raise
 

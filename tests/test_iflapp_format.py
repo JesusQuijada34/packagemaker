@@ -396,3 +396,46 @@ class LargeHeaderTests(unittest.TestCase):
             self.assertGreaterEqual(len(header.manifest), 120)
             (header_len,) = struct.unpack("<I", out.read_bytes()[8:12])
             self.assertGreater(header_len, iflapp_format.HEADER_ALIGN)
+
+
+class RedundantTrailerTests(unittest.TestCase):
+    """La cabecera de cola recupera un contenedor con la delantera dañada."""
+
+    def _packed(self, root: Path, *extra: str) -> Path:
+        package = root / "pkg"
+        package.mkdir()
+        (package / "details.xml").write_text(
+            "<app><publisher>Acme</publisher><app>demo</app><name>Demo</name>"
+            "<version>v1.0</version><author>me</author><platform>Danenone</platform></app>",
+            encoding="utf-8",
+        )
+        for name in extra:
+            (package / name).write_text("x", encoding="utf-8")
+        out = root / "demo.iflapp"
+        iflapp_format.pack_iflapp(package, out)
+        return out
+
+    def _damage_front(self, path: Path) -> None:
+        data = bytearray(path.read_bytes())
+        data[: len(iflapp_format.MAGIC)] = b"X" * len(iflapp_format.MAGIC)
+        path.write_bytes(data)
+
+    def test_header_recovers_from_the_redundant_trailer(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = self._packed(Path(tmp))
+            self._damage_front(out)
+
+            header = iflapp_format.read_iflapp_header(out)
+
+            self.assertEqual(header.identity()["app"], "demo")
+            self.assertTrue(header.manifest)
+
+    def test_trailer_search_ignores_the_magic_inside_the_header(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = self._packed(Path(tmp), "IFLAPPTR.txt")
+            self._damage_front(out)
+
+            header = iflapp_format.read_iflapp_header(out)
+
+            self.assertEqual(header.identity()["app"], "demo")
+            self.assertIn("IFLAPPTR.txt", {entry["path"] for entry in header.manifest})

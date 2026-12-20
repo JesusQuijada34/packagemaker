@@ -1,6 +1,6 @@
 # Cola de trabajo — PackageMaker
 
-Última revisión: 2026-12-20 (ciclo 315).
+Última revisión: 2026-12-20 (ciclo 316).
 
 La fuente de verdad es GitHub Issues; este archivo mantiene sólo el índice de
 lo pendiente. El historial de lo cerrado vive en `CHANGELOG.md`, en

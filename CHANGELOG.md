@@ -1,3 +1,55 @@
+## 2026-12-20 — `copy_tree` vuelve a reintentar los bloqueos al copiar (R-6f2b8d94, issue #146, ciclo 316)
+
+Corrección **R-6f2b8d94** (auditoría de `lib/file_ops.py`, ciclo 316). No cambia
+el motor, el formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley
+de nombres ni el método de compilación.
+
+- **Síntoma.** Una copia de árbol con un archivo bloqueado por otro proceso
+  (antivirus, indexador o el compilador) se rendía en el primer intento aunque
+  `copy_tree()` promete ocho. `BuildThread` sólo registraba un `[WARN]` y
+  continuaba, así que el `.iflapp` salía sin esa carpeta; el actualizador
+  tampoco podía aplicar la plantilla.
+- **Causa.** `shutil.copytree()` no propaga el `OSError`: lo guarda como texto
+  (`errors.append((src, dst, str(why)))`) dentro de `shutil.Error`. `_copytree()`
+  comprobaba `is_file_lock_error(why)` sobre ese texto, que nunca es un
+  `OSError`; `_retry` recibía un error sin `errno`/`winerror` y no reintentaba.
+  El test anterior no lo detectaba porque fabricaba el `shutil.Error` con el
+  `OSError` original en lugar de su texto.
+- **Solución.** `_copytree()` pasa `copy_function=_copy_preserving_lock`, que
+  envuelve el bloqueo en `_LockedCopy`; `_copytree()` lo desenvuelve y relanza
+  el `OSError` original para que `_retry` lo reconozca. Los errores que no son
+  bloqueos se siguen agrupando como antes.
+- **Pruebas.** `tests/test_engine_isolation.py::test_copy_tree_retries_a_lock_that_copytree_would_stringify`
+  falla con el código anterior y pasa con el arreglo. Suite completa: 2865
+  pasan, 1 omitida, 90 subtests; `pyflakes` y `py_compile` limpios.
+- **Cierre.** Publicado en `main`; no requiere observación: el resultado es
+  determinista y está cubierto por pruebas.
+
+## 2026-12-20 — El `.iflapp` recupera la cabecera de cola dañada (R-8e4a1c73, issue #147, ciclo 316)
+
+Corrección **R-8e4a1c73** (auditoría del contenedor `.iflapp`, ciclo 316). No
+cambia el motor, el formato `.iflapp`, la API
+`pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+compilación: el trailer ya se escribía; sólo no se sabía encontrar.
+
+- **Síntoma.** Un paquete con la cabecera delantera dañada no se podía
+  inspeccionar aunque su cabecera redundante del final estuviera intacta:
+  `read_iflapp_header()` respondía «El archivo no es un contenedor .iflapp v2».
+- **Causa.** El trailer es `MAGIC + longitud + cabecera + firma`. Con
+  `HEADER_ALIGN = 4096` el magic queda a más de 4 KiB del final, pero
+  `_read_trailer()` sólo buscaba en los últimos 256 bytes, así que la
+  recuperación nunca encontraba el bloque.
+- **Solución.** `_read_trailer()` busca el magic hacia atrás por bloques de
+  64 KiB y acepta una coincidencia sólo si
+  `magic + 4 + cabecera + 64 == tamaño del archivo`. Así también ignora un
+  `IFLAPPTR` que aparezca dentro del manifiesto.
+- **Pruebas.** `tests/test_iflapp_format.py::RedundantTrailerTests` añade dos
+  casos (recuperación y magic falso en el manifiesto); ambos fallan con el
+  código anterior. Suite completa: 2865 pasan, 1 omitida, 90 subtests;
+  `pyflakes` y `py_compile` limpios.
+- **Cierre.** Publicado en `main`; no requiere observación: el resultado es
+  determinista y está cubierto por pruebas.
+
 ## 2026-12-20 — La cola de reportes ya no se vacía antes de enviar (R-5a8d3f72, issue #144, ciclo 315)
 
 Corrección **R-5a8d3f72** (auditoría de la cola de reportes, ciclo 315). No

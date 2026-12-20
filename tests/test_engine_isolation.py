@@ -201,6 +201,46 @@ def test_copy_tree_retries_when_copytree_groups_a_lock(tmp_path, monkeypatch):
     assert (destination / "a.txt").read_text(encoding="utf-8") == "x"
 
 
+def test_copy_tree_retries_a_lock_that_copytree_would_stringify(tmp_path, monkeypatch):
+    """``copytree`` guarda el fallo como texto; el bloqueo debe seguir viéndose."""
+    import errno
+    import shutil
+
+    import lib.file_ops as file_ops
+
+    source = tmp_path / "src"
+    source.mkdir()
+    (source / "a.txt").write_text("x", encoding="utf-8")
+    destination = tmp_path / "dst"
+
+    real_copytree = file_ops.shutil.copytree
+    real_copy2 = shutil.copy2
+    calls = {"n": 0}
+
+    def flaky_copy2(src, dst, *args, **kwargs):
+        calls["n"] += 1
+        if calls["n"] == 1:
+            error = OSError(errno.EACCES, "sharing violation")
+            error.winerror = 32
+            raise error
+        return real_copy2(src, dst, *args, **kwargs)
+
+    def copytree(src, dst, **kwargs):
+        # ``copytree`` sin ``copy_function`` propia usa ``copy2``; se conserva
+        # ese comportamiento para reproducir el fallo real.
+        kwargs.setdefault("copy_function", file_ops.shutil.copy2)
+        return real_copytree(src, dst, **kwargs)
+
+    monkeypatch.setattr(file_ops.shutil, "copy2", flaky_copy2)
+    monkeypatch.setattr(file_ops.shutil, "copytree", copytree)
+    monkeypatch.setattr(file_ops.time, "sleep", lambda _s: None)
+
+    file_ops.copy_tree(source, destination)
+
+    assert calls["n"] == 2
+    assert (destination / "a.txt").read_text(encoding="utf-8") == "x"
+
+
 def _make_package_project(tmp_path: Path) -> Path:
     project = tmp_path / "project"
     project.mkdir()

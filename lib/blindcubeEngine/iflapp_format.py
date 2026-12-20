@@ -42,6 +42,10 @@ TRAILER_MAGIC = b"IFLAPPTR"
 FORMAT_NAME = "iflapp"
 FORMAT_VERSION = 2
 HEADER_ALIGN = 4096
+# Tope de la cabecera y tamaño de la firma hex que cierra la cola redundante.
+_HEADER_LIMIT = 64 * 1024 * 1024
+_TRAILER_SIGNATURE_LEN = 64
+_TRAILER_SCAN_CHUNK = 64 * 1024
 _FLAG_COMPRESSED = 0x01
 _FLAG_ENCRYPTED = 0x02
 _FLAG_SIGNED = 0x04
@@ -599,7 +603,7 @@ def read_iflapp_header(path: Path | str, *, include_blobs: bool = True) -> Iflap
             if len(raw_len) != 4:
                 raise IflappError("Cabecera .iflapp truncada.")
             (header_len,) = struct.unpack("<I", raw_len)
-            if header_len <= 0 or header_len > 64 * 1024 * 1024:
+            if header_len <= 0 or header_len > _HEADER_LIMIT:
                 raise IflappError("Longitud de cabecera inválida.")
             blob = handle.read(header_len)
             if len(blob) != header_len:
@@ -626,26 +630,46 @@ def read_iflapp_header(path: Path | str, *, include_blobs: bool = True) -> Iflap
 
 
 def _read_trailer(handle) -> Optional[Tuple[int, bytes]]:
-    """Localiza la cabecera redundante al final del contenedor."""
+    """Localiza la cabecera redundante al final del contenedor.
+
+    El bloque es ``MAGIC + longitud + cabecera + firma``, así que el magic queda
+    a ``longitud + 76`` bytes del final: con la cabecera alineada a 4 KiB nunca
+    entra en una ventana fija de 256 bytes. Se busca hacia atrás y se valida que
+    la longitud declarada encaje con el final del archivo, de modo que un
+    ``IFLAPPTR`` dentro del manifiesto no se confunda con el marcador.
+    """
     handle.seek(0, os.SEEK_END)
     total = handle.tell()
-    handle.seek(max(0, total - 256))
-    tail = handle.read()
-    index = tail.rfind(TRAILER_MAGIC)
-    if index < 0:
+    overhead = len(TRAILER_MAGIC) + 4 + _TRAILER_SIGNATURE_LEN
+    if total < overhead:
         return None
-    start = total - len(tail) + index + len(TRAILER_MAGIC)
-    handle.seek(start)
-    raw_len = handle.read(4)
-    if len(raw_len) != 4:
-        return None
-    (header_len,) = struct.unpack("<I", raw_len)
-    if header_len <= 0 or header_len > 64 * 1024 * 1024:
-        return None
-    blob = handle.read(header_len)
-    if len(blob) != header_len:
-        return None
-    return header_len, blob
+    lowest = max(0, total - _HEADER_LIMIT - overhead)
+    end = total
+    while end > lowest:
+        start = max(lowest, end - _TRAILER_SCAN_CHUNK)
+        handle.seek(start)
+        window = handle.read(end - start)
+        index = window.rfind(TRAILER_MAGIC)
+        while index >= 0:
+            length_at = start + index + len(TRAILER_MAGIC)
+            if length_at + 4 + _TRAILER_SIGNATURE_LEN <= total:
+                handle.seek(length_at)
+                raw_len = handle.read(4)
+                if len(raw_len) == 4:
+                    (header_len,) = struct.unpack("<I", raw_len)
+                    if (
+                        0 < header_len <= _HEADER_LIMIT
+                        and length_at + 4 + header_len + _TRAILER_SIGNATURE_LEN
+                        == total
+                    ):
+                        blob = handle.read(header_len)
+                        if len(blob) == header_len:
+                            return header_len, blob
+            index = window.rfind(TRAILER_MAGIC, 0, index)
+        if start <= lowest:
+            break
+        end = start + len(TRAILER_MAGIC) - 1
+    return None
 
 
 def _read_section(handle, header: Dict, key: str) -> bytes:

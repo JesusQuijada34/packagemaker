@@ -1,12 +1,29 @@
 # Bugs en observación
 
-Última revisión: 2026-12-20 (ciclo 315).
+Última revisión: 2026-12-20 (ciclo 316).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-6f2b8d94** (auditoría de `lib/file_ops.py`, issue #146, ciclo 316) hace que
+`copy_tree()` vuelva a reintentar los bloqueos transitorios. `shutil.copytree()`
+guarda cada fallo como texto dentro de `shutil.Error`, así que
+`is_file_lock_error(why)` nunca reconocía el bloqueo y `_retry` se rendía en el
+primer intento; en Windows, `BuildThread` sólo registraba un `[WARN]` y el
+paquete salía sin la carpeta. Ahora la copia usa una `copy_function` propia que
+conserva el `OSError` original. No requiere observación: el caso nuevo falla con
+el código anterior (`tests/test_engine_isolation.py`).
+
+**R-8e4a1c73** (auditoría del contenedor `.iflapp`, issue #147, ciclo 316) hace
+que la cabecera redundante del final se encuentre de verdad. `_read_trailer()`
+sólo miraba los últimos 256 bytes, pero con `HEADER_ALIGN = 4096` el magic queda
+a más de 4 KiB del final, así que un paquete con la cabecera delantera dañada
+no se podía recuperar. Ahora busca hacia atrás por bloques y valida que la
+longitud encaje con el final del archivo. No requiere observación: los dos casos
+nuevos fallan con el código anterior (`tests/test_iflapp_format.py`).
 
 **R-5a8d3f72** (auditoría de la cola de reportes, issue #144, ciclo 315) hace que
 `report_queue.drain()` no vacíe la cola antes de enviar. Vaciaba
