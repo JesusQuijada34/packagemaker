@@ -5973,3 +5973,38 @@ el patrón anterior (verificado retirando la línea). Suite completa: 2876 pasan
 observación. No se prepara release: siguen abiertos #136 por Q-046, #131/#134 y
 #133 sin evidencia, y Q-046/Q-047 sin respuesta.
 
+
+## Ciclo 322 — El texto que llega de GitHub y AIDE se pinta literal (R-5e7c2b94)
+
+**Triaje.** Sin reportes nuevos ni pull requests abiertos. Siguen bloqueados
+#86, #87 y el `WIN32: ACCESO DENEGADO` de #133; #88, #131 y #134 esperan
+evidencia del equipo del reporte. Q-046 y Q-047 siguen pendientes de la decisión
+del propietario. La suite de partida estaba en verde (2876 pasan, 1 omitida, 90
+subtests).
+
+**Reproducción.** Auditoría de los widgets que muestran datos de la red. El
+nombre, el login, la biografía y la descripción de los repositorios vienen de la
+API de GitHub; el estado de AIDE puede mostrar el mensaje del proveedor. Todos
+usaban el formato automático de `QLabel`: un nombre `The <b>Octocat</b>` se
+pintaba en negrita, una descripción `a < b & c` se cortaba en el `<` y la fila
+del repositorio (que ya lleva una negrita propia) se rompía con un `<` en el
+nombre.
+
+**Causa.** `Qt.TextFormat.AutoText` es el valor por defecto de `QLabel` y Qt
+interpreta el texto como HTML cuando «parece» HTML. El dato remoto no se
+escapaba.
+
+**Cambio.** `PlainText` en las etiquetas de datos remotos de `ProfilePage` y
+`GitHubProfileCard`, y en el estado de `AidePage`; `html.escape` en el nombre y
+la descripción de cada fila de repositorio, conservando la negrita propia. Las
+respuestas de AIDE siguen en `MarkdownText` por diseño. No cambia el motor, el
+formato `.iflapp`, la API, la ley de nombres ni la compilación.
+
+**Pruebas.** Cinco pruebas nuevas en `tests/test_profile_page.py`,
+`tests/test_github_landing_ui.py` y `tests/test_aide_chat.py`; las cinco fallan
+con el código anterior. Suite completa: 2881 pasan, 1 omitida, 90 subtests;
+`pyflakes` y `py_compile` limpios.
+
+**Cierre.** Publicado en `main` (commit `6ad9076`, ciclo 322); no requiere
+observación. No se prepara release: siguen abiertos #136 por Q-046, #131/#134 y
+#133 sin evidencia, y Q-046/Q-047 sin respuesta.

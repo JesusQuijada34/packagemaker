@@ -1,3 +1,41 @@
+## 2026-12-20 — El texto que llega de GitHub y AIDE se pinta literal (R-5e7c2b94, ciclo 322)
+
+Corrección **R-5e7c2b94** (auditoría de `lib/profile_page.py`,
+`lib/github_profile_card.py` y `lib/aide_page.py`, ciclo 322). No cambia el
+motor, el formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de
+nombres ni el método de compilación: corrige cómo se pinta el texto que viene de
+la red.
+
+- **Síntoma.** El nombre visible de GitHub, la biografía, el login, la
+  descripción de un repositorio y el estado de AIDE se pintaban con el formato
+  automático de `QLabel`. Un nombre como `The <b>Octocat</b>` salía en negrita
+  (y no como texto), una descripción con `a < b & c` perdía todo lo que seguía
+  al `<`, y un mensaje de error del proveedor con etiquetas HTML se
+  interpretaba en vez de mostrarse. El nombre del repositorio se construye con
+  una negrita propia, así que un `<` en el nombre rompía la fila entera.
+- **Causa.** `QLabel` usa `Qt.TextFormat.AutoText` por defecto: cuando el texto
+  «parece» HTML, Qt lo interpreta. Los datos vienen de la API de GitHub
+  (`lib/github_identity.py`) y del proveedor de AIDE, no de la aplicación.
+- **Solución.** `ProfilePage` fija `PlainText` en el nombre, el login, la
+  biografía, las estadísticas y el estado de los repositorios; la fila de cada
+  repositorio escapa el nombre y la descripción con `html.escape` y conserva su
+  `<b>`. `GitHubProfileCard` fija `PlainText` en el nombre y el login. La página
+  de AIDE fija `PlainText` en su estado, que puede mostrar el error del
+  proveedor. Las respuestas del modelo siguen en `MarkdownText`: es una
+  decisión de diseño, no un descuido.
+- **Pruebas.** `tests/test_profile_page.py` gana
+  `test_profile_page_renders_remote_text_literally`,
+  `test_repository_rows_escape_the_remote_markup` y
+  `test_repository_error_is_not_interpreted_as_html`;
+  `tests/test_github_landing_ui.py` gana
+  `test_github_profile_card_shows_the_name_literally` y
+  `tests/test_aide_chat.py` gana `test_provider_error_is_not_interpreted_as_html`.
+  Las cinco fallan con el código anterior (`AutoText` en vez de `PlainText` y la
+  fila sin escapar). Suite completa: 2881 pasan, 1 omitida, 90 subtests;
+  `pyflakes` y `py_compile` limpios.
+- **Cierre.** Publicado en `main` (commit `6ad9076`, ciclo 322); no requiere
+  observación: el resultado es determinista y está cubierto por pruebas.
+
 ## 2026-12-20 — El saneador de reportes oculta las claves de acceso de AWS (R-9a4c2e71, ciclo 321)
 
 Corrección **R-9a4c2e71** (auditoría de `lib/report_telemetry.py`, ciclo 321).
