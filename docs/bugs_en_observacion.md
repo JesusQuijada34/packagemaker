@@ -1,12 +1,28 @@
 # Bugs en observación
 
-Última revisión: 2026-12-19 (ciclo 305).
+Última revisión: 2026-12-20 (ciclo 311).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-2f8c6d14** (auditoría de MoonFix, ciclo 311) hace que la reparación use el
+nombre canónico de la carpeta cuando `details.xml` no se puede leer. El CLI sólo
+consultaba `parse_project_folder()` si el archivo **no existía**: con un
+`details.xml` truncado avisaba del `ParseError` y abortaba con «falta
+details.xml y la carpeta no sigue la ley de nombres», aunque la carpeta fuese
+canónica y el archivo fuese el que la reparación reconstruye. El asistente de la
+GUI reparaba con los valores por defecto (`publisher="influent"`, `app` = nombre
+completo de la carpeta, plataforma `Knosthalij`), y un proyecto Linux sin
+`<platform>` también acababa marcado como Windows porque
+`normalize_platform("")` devuelve `Knosthalij`. Ahora la identidad de la carpeta
+se usa cuando el archivo falta o no se puede leer, un `details.xml` legible
+manda, y sin plataforma declarada decide el sistema. No requiere observación: el
+resultado es determinista y los tres casos de identidad nuevos fallan con el
+código anterior (`tests/test_moonfix_corrupt_details.py`,
+`tests/test_gui_moonfix_corrupt_details.py`).
 
 **R-7c4a1e93** (auditoría interna del saneado, a partir de los issues #88 y
 #136, ciclo 305) hace que los tokens de otros proveedores y los JWT se oculten

@@ -1,3 +1,48 @@
+## 2026-12-20 — MoonFix repara un `details.xml` ilegible usando el nombre canónico (R-2f8c6d14, ciclo 311)
+
+Corrección **R-2f8c6d14** (auditoría de MoonFix, ciclo 311). No cambia el
+motor, el formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de
+nombres ni el método de compilación.
+
+- **Síntoma.** `moonfix --project <carpeta canónica>` abortaba con «No se pudo
+  deducir la identidad de …: falta details.xml y la carpeta no sigue la ley de
+  nombres» cuando `details.xml` existía pero estaba truncado, que es justo el
+  caso que la reparación debe resolver. En la GUI, el mismo archivo ilegible
+  hacía que MoonFix reescribiera `details.xml` con `publisher` «influent»,
+  `app` igual al nombre completo de la carpeta (`Acme.demo.v1.0-…`) y la
+  plataforma `Knosthalij` (Windows) aunque la carpeta fuese `-Danenone` o
+  `-AlphaCube`. Reproducido con la carpeta
+  `Acme.demo.v1.0-26.12-16.00-AlphaCube` y `details.xml` =
+  `<app><publisher>Acme</publisher><app>demo` (XML sin cerrar): el CLI salía
+  con código 1 y la GUI reparaba con la identidad equivocada.
+- **Causa.** El CLI sólo consultaba `ProjectNameFormatter.parse_project_folder()`
+  cuando `path_exists(details_path)` era falso. Con el archivo presente, el
+  `ParseError` se avisaba pero la identidad quedaba vacía. El asistente de la
+  GUI (`_ejecutarMoonFix`) no consultaba el nombre de la carpeta en ningún
+  caso: usaba los valores por defecto del diccionario (`"influent"`, el nombre
+  de carpeta como `app`, `"Knosthalij"` como plataforma) y
+  `normalize_platform("")` devuelve `Knosthalij`, así que un proyecto Linux sin
+  `<platform>` también se reparaba como Windows.
+- **Solución.** `lib/cliHandler.py` calcula la identidad de la carpeta una sola
+  vez y la usa cuando `details.xml` falta **o no se puede leer**; con un archivo
+  legible, éste manda y la carpeta sólo completa lo que falte (`publisher`,
+  `app` y, si no hay `<platform>`, la plataforma del sufijo). El nombre visible
+  deja de ser el nombre completo de la carpeta cuando el archivo no lo declara.
+  `packagemaker.py::_ejecutarMoonFix` aplica la misma resolución y, sin
+  plataforma declarada, usa la del sistema (`canonical_platform()`) en lugar de
+  asumir Windows.
+- **Pruebas.** `tests/test_moonfix_corrupt_details.py` (6 casos: archivo
+  truncado en carpeta canónica, XML válido sin identidad, carpeta no canónica
+  con y sin argumentos, valores del autor conservados y etiquetas antiguas
+  `<with>` respetadas) y `tests/test_gui_moonfix_corrupt_details.py` (el
+  asistente repara con la identidad de la carpeta). Los tres casos nuevos de
+  identidad fallan con el código anterior; el de la GUI fallaba con
+  `ParseError` porque `details.xml` no se reconstruía. Suite completa: 2843
+  pasan, 1 omitida, 90 subtests; `pyflakes` y `py_compile` limpios.
+- **Cierre.** Publicado en `main`; el issue de la auditoría se cierra con la
+  verificación. No requiere observación: el resultado es determinista y está
+  cubierto por pruebas.
+
 ## 2026-12-19 — El actualizador ya no espera sin fin a una descarga que no responde (R-3f9a1c72, ciclo 310)
 
 Corrección **R-3f9a1c72** (auditoría del actualizador, issue #140). No cambia el

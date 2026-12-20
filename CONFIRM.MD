@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-19 (ciclo 310).
-Último commit procesado: `f373947` (no hay respuestas nuevas; Q-046 y Q-047
+Última revisión: 2026-12-20 (ciclo 311).
+Último commit procesado: `c1283a0` (no hay respuestas nuevas; Q-046 y Q-047
 siguen pendientes).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
@@ -62,6 +62,13 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 311 (2026-12-20).** Sin preguntas nuevas ni autoaprobaciones.
+  R-2f8c6d14 hace que MoonFix (CLI y GUI) use el nombre canónico de la carpeta
+  cuando `details.xml` no se puede leer y que, sin `<platform>`, decida el
+  sistema en lugar de asumir Windows. No cambia el motor, el formato `.iflapp`,
+  la API `pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+  compilación: es un bug de la reparación. Q-046 y Q-047 siguen pendientes.
 
 - **Ciclo 310 (2026-12-19).** Sin preguntas nuevas ni autoaprobaciones.
   R-3f9a1c72 acota con `timeout` la descarga del actualizador

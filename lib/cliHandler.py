@@ -2302,19 +2302,15 @@ def handle_cli_action(action, data, gui_class, compact=False, shell_mode=False, 
         # explícita, la reparación conserva la del propio ``details.xml``.
         description = ''
 
-        if not path_exists(details_path):
-            # MoonFix reconstruye ``details.xml``: sin él, la identidad sale del
-            # nombre canónico de la carpeta y, como respaldo, de los argumentos.
-            folder_identity = (
-                ProjectNameFormatter.parse_project_folder(project_path.name) or {}
-            )
-            publisher = folder_identity.get('publisher') or publisher
-            app_id = folder_identity.get('app') or app_id
-            version_base = folder_identity.get('version') or version_base
-            if folder_identity.get('platform'):
-                platform_value = folder_identity['platform']
-            if not project_source.get('name'):
-                name = app_id
+        # La carpeta canónica es la fuente de identidad cuando ``details.xml``
+        # falta **o no se puede leer**: es justo el archivo que la reparación
+        # reconstruye, así que un ``ParseError`` no puede dejar la identidad
+        # vacía mientras el nombre sí la declara.
+        folder_identity = (
+            ProjectNameFormatter.parse_project_folder(project_path.name) or {}
+        )
+        details_readable = False
+        details_name = ''
 
         if path_exists(details_path):
             try:
@@ -2322,7 +2318,8 @@ def handle_cli_action(action, data, gui_class, compact=False, shell_mode=False, 
                 root = tree.getroot()
                 publisher = root.findtext('publisher') or root.findtext('empresa') or publisher
                 app_id = root.findtext('app') or root.findtext('name') or app_id
-                name = root.findtext('name') or name
+                details_name = (root.findtext('name') or '').strip()
+                name = details_name or name
                 author = root.findtext('author') or root.findtext('autor') or author
                 description = (root.findtext('description') or '').strip()
                 version_raw = (root.findtext('version') or version_raw_input).strip()
@@ -2343,8 +2340,12 @@ def handle_cli_action(action, data, gui_class, compact=False, shell_mode=False, 
                     or root.findtext('with')
                     or root.findtext('target')
                     or ''
-                )
-                platform_value = normalize_platform(platform_text)
+                ).strip()
+                # Sin plataforma declarada no se asume Windows: la carpeta
+                # canónica la lleva en el sufijo y, si tampoco, decide el SO.
+                if platform_text:
+                    platform_value = normalize_platform(platform_text)
+                details_readable = True
             except Exception as e:
                 # _safe_print degrada el símbolo en consolas cp1252; sin él el
                 # aviso lanzaba UnicodeEncodeError y abortaba MoonFix.
@@ -2352,6 +2353,27 @@ def handle_cli_action(action, data, gui_class, compact=False, shell_mode=False, 
                     tr("cli.warn_details_unreadable").format(error=e),
                     stream=sys.stderr,
                 )
+
+        if details_readable:
+            # Un ``details.xml`` legible manda; la carpeta sólo completa lo que
+            # falte (proyectos antiguos sin ``<publisher>`` o ``<app>``).
+            publisher = publisher or folder_identity.get('publisher')
+            app_id = app_id or folder_identity.get('app')
+            if not platform_value:
+                platform_value = folder_identity.get('platform')
+            if not project_source.get('name') and not details_name:
+                name = app_id or name
+        else:
+            # MoonFix reconstruye ``details.xml``: sin identidad legible, ésta
+            # sale del nombre canónico de la carpeta y, como respaldo, de los
+            # argumentos del CLI.
+            publisher = folder_identity.get('publisher') or publisher
+            app_id = folder_identity.get('app') or app_id
+            version_base = folder_identity.get('version') or version_base
+            if folder_identity.get('platform'):
+                platform_value = folder_identity['platform']
+            if not project_source.get('name'):
+                name = app_id or name
 
         if not app_id:
             # Sin ``details.xml`` y con una carpeta no canónica no hay de dónde

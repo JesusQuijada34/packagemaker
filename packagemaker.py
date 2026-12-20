@@ -5209,15 +5209,31 @@ class PackageTodoGUI(QMainWindow):
                     txtLog.append("  ⚠ details.xml ilegible; se regenerará desde plantillas")
 
             basename = os.path.basename(projectPath)
-            publisher = xml_data.get("publisher", "influent")
-            app_id = xml_data.get("app", basename)
-            name = xml_data.get("name", app_id)
-            author = xml_data.get("author", "Unknown")
-            target_platform = normalize_platform(xml_data.get("platform", "Knosthalij"))
             from lib.projectNameFormatter import ProjectNameFormatter
 
+            # Con ``details.xml`` ilegible la identidad sale del nombre canónico
+            # de la carpeta, igual que en el CLI: es el archivo que se regenera.
+            folder_identity = ProjectNameFormatter.parse_project_folder(basename) or {}
+            publisher = (
+                xml_data.get("publisher")
+                or folder_identity.get("publisher")
+                or "influent"
+            )
+            app_id = xml_data.get("app") or folder_identity.get("app") or basename
+            name = xml_data.get("name") or app_id
+            author = xml_data.get("author") or "Unknown"
+            platform_hint = xml_data.get("platform") or folder_identity.get("platform")
+            if platform_hint:
+                target_platform = normalize_platform(platform_hint)
+            else:
+                from lib.platform_detect import canonical_platform
+
+                target_platform = canonical_platform()
+
             version_raw = ProjectNameFormatter.normalize_version_base(
-                xml_data.get("version", "1.0.0")
+                xml_data.get("version")
+                or folder_identity.get("version")
+                or "1.0.0"
             )
 
             progressBar.setValue(40)
