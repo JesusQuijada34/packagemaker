@@ -1,12 +1,33 @@
 # Bugs en observación
 
-Última revisión: 2026-12-20 (ciclo 312).
+Última revisión: 2026-12-20 (ciclo 314).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-3e5a7c81** (auditoría de AIDE, ciclo 314) hace que una espera de AIDE nunca
+se quede sin respuesta cuando el sistema no puede crear el hilo. En un equipo
+con poca memoria `Thread.start()` puede fallar con `RuntimeError: can't start
+new thread`; la excepción salía del slot de la GUI, `AidePage._busy` seguía en
+`True` y el botón mostraba «Cancelar» sin consulta en vuelo. Ahora `ask_async()`
+entrega un `Answer` de error por `on_done`, `models_async()` se queda sin
+catálogo sin romper la página, y `_ask_copilot()` cierra el cliente del SDK
+aunque `client.start()` agote su tiempo límite. No requiere observación: el
+resultado es determinista y los tres casos nuevos fallan con el código anterior
+(`tests/test_aide_backend.py`).
+
+**R-5d9b2f64** (auditoría del IDE, ciclo 314) hace que una carpeta de proyecto
+ilegible sea un error y no un proyecto vacío. `scan_project()` comprobaba
+`is_dir()` pero nunca abría la raíz; una carpeta con `chmod 000` o una unidad de
+red caída se describía con código 0 y «Faltan details.xml,
+config/settings.json», y el IDE cargaba ese proyecto fantasma. Ahora abre la
+raíz con `os.scandir()` y convierte el `OSError` en `FileNotFoundError` con el
+motivo; los subdirectorios ilegibles siguen siendo tolerantes. No requiere
+observación: el resultado es determinista y el caso nuevo falla con el código
+anterior (`tests/test_iflapp_ide.py`).
 
 **R-4b8c1e72** (auditoría de AIDE, ciclo 312) hace que el historial de AIDE
 siga a la cuenta activa. La página se construye una sola vez y cargaba el

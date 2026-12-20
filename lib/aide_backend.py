@@ -26,6 +26,7 @@ from __future__ import annotations
 import asyncio
 import importlib.util
 import json
+import threading
 import urllib.error
 import urllib.request
 from dataclasses import dataclass, field
@@ -655,10 +656,12 @@ def _ask_copilot(
 
     async def _run() -> tuple:
         client = _new_copilot_client(CopilotClient)
-        await asyncio.wait_for(client.start(), timeout=timeout)
         try:
+            await asyncio.wait_for(client.start(), timeout=timeout)
             return await _send_with_copilot(client, requested, prompt, timeout)
         finally:
+            # También cuando el arranque agota su tiempo: el cliente pudo
+            # quedar vivo y su proceso no debe sobrevivir a la consulta.
             await _stop_client(client)
 
     try:
@@ -831,15 +834,17 @@ def _list_copilot_models(timeout: float = 20.0) -> list:
 
 def models_async(on_done: Callable[[list], None], *, timeout: float = 20.0) -> None:
     """Consulta el catálogo de Copilot en un hilo y entrega la lista a *on_done*."""
-    import threading
-
     def _worker() -> None:
         try:
             on_done(_list_copilot_models(timeout=timeout))
         except Exception:
             pass
 
-    threading.Thread(target=_worker, name="pm-aide-models", daemon=True).start()
+    try:
+        threading.Thread(target=_worker, name="pm-aide-models", daemon=True).start()
+    except Exception:
+        # El catálogo es opcional: sin hilo se queda el modelo configurado.
+        pass
 
 
 def ask_async(
@@ -858,8 +863,6 @@ def ask_async(
     ficheros en el hilo de la GUI congelaba la ventana al enviar (issues #79 y
     #80). ``context_root`` sólo se usa cuando no llega ``files`` ya resuelto.
     """
-    import threading
-
     def _worker() -> None:
         # Ningún fallo debe dejar la espera sin respuesta: la interfaz mantiene
         # el botón en «Cancelar» y el aviso «pensando» hasta que llega el
@@ -891,4 +894,20 @@ def ask_async(
         except Exception:
             pass
 
-    threading.Thread(target=_worker, name="pm-aide", daemon=True).start()
+    try:
+        threading.Thread(target=_worker, name="pm-aide", daemon=True).start()
+    except Exception as exc:
+        # Sin hilo no hay respuesta: la página se quedaría en «Pensando…».
+        # Un equipo con poca memoria puede fallar al crear el hilo.
+        short = _short_error(exc)
+        answer = Answer(
+            False,
+            error=short,
+            provider="copilot",
+            error_key=_error_key(exc),
+            error_params={"error": short},
+        )
+        try:
+            on_done(answer)
+        except Exception:
+            pass

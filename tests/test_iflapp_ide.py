@@ -269,6 +269,14 @@ class IdeUnreadablePathTests(unittest.TestCase):
         self.assertIsNone(project.icon)
         self.assertEqual(project.metadata["app"], "demo")
 
+    @_UNREADABLE_SKIP
+    def test_scan_rejects_unreadable_project_folder(self):
+        """R-5d9b2f64: una raíz ilegible es un error, no un proyecto vacío."""
+        self.root.chmod(0o000)
+        with self.assertRaises(FileNotFoundError) as caught:
+            scan_project(self.root)
+        self.assertIn("No se puede leer la carpeta de proyecto", str(caught.exception))
+
 
 if __name__ == "__main__":
     unittest.main()

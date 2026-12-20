@@ -604,11 +604,13 @@ class SendPathTimeoutTest(unittest.TestCase):
             async def start(self):
                 await asyncio.sleep(2)
 
+        client = Client()
         started = time.monotonic()
-        answer = self._ask(Client())
+        answer = self._ask(client)
         self.assertFalse(answer.ok)
         self.assertLess(time.monotonic() - started, 1.0)
         self.assertEqual(answer.error_key, "aide.error_connection")
+        self.assertTrue(client.stopped, "el cliente debe cerrarse aunque falle el arranque")
 
     def test_hung_session_creation_is_reported_as_a_connection_error(self):
         class Client(_FakeCopilotClient):
@@ -988,6 +990,38 @@ class AskAsyncNeverLeavesTheWaitUnansweredTest(unittest.TestCase):
             self._wait(received)
         self.assertFalse(received[0].ok)
         self.assertIn("fallo interno", received[0].error)
+
+
+class AskAsyncThreadStartFailureTest(unittest.TestCase):
+    """R-3e5a7c81 (issue #88): sin hilo, la espera recibe un error.
+
+    El equipo del reporte tiene 1.9 GB de RAM: ``Thread.start()`` puede fallar
+    con ``RuntimeError: can't start new thread``. La excepción escapaba del
+    slot de la GUI, ``AidePage._busy`` seguía en ``True`` y AIDE mostraba
+    «Pensando…» para siempre, sin forma de reintentar salvo cancelar.
+    """
+
+    def test_thread_start_failure_is_delivered_as_an_error(self):
+        received = []
+        with mock.patch.object(
+            threading,
+            "Thread",
+            side_effect=RuntimeError("can't start new thread"),
+        ):
+            aide_backend.ask_async("hola", received.append)
+        self.assertEqual(len(received), 1)
+        self.assertFalse(received[0].ok)
+        self.assertIn("can't start new thread", received[0].error)
+
+    def test_models_thread_start_failure_does_not_raise(self):
+        called = []
+        with mock.patch.object(
+            threading,
+            "Thread",
+            side_effect=RuntimeError("can't start new thread"),
+        ):
+            aide_backend.models_async(called.append)
+        self.assertEqual(called, [])
 
 
 if __name__ == "__main__":

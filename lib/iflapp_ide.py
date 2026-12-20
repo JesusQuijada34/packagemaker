@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import ast
 import json
+import os
 import sys
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
@@ -134,6 +135,17 @@ def scan_project(root: Path | str) -> IfappProject:
     root = Path(root).expanduser().resolve()
     if not path_is_dir(root):
         raise FileNotFoundError(f"No es una carpeta de proyecto: {root}")
+    try:
+        # Abrir el directorio comprueba el permiso de lectura. Sin esto una
+        # carpeta ilegible (unidad de red caída, permisos denegados) se
+        # presentaba como un proyecto vacío al que «le faltan» details.xml y
+        # config/settings.json, en vez de como un error de acceso.
+        with os.scandir(root):
+            pass
+    except OSError as exc:
+        raise FileNotFoundError(
+            f"No se puede leer la carpeta de proyecto: {root}: {exc}"
+        ) from exc
     metadata = read_details(root)
     scripts = find_scripts(root)
     entry = scripts[0] if scripts else (f"{metadata.get('app', 'app')}.py")

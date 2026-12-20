@@ -1,3 +1,51 @@
+## 2026-12-20 — Dos esperas que podían quedarse mudas (R-3e5a7c81, R-5d9b2f64, ciclo 314)
+
+Correcciones **R-3e5a7c81** y **R-5d9b2f64** (auditoría de robustez, ciclo 314).
+No cambian el motor, el formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`,
+la ley de nombres ni el método de compilación.
+
+- **Síntoma 1 (R-3e5a7c81, issue #88).** AIDE podía quedarse en «Pensando…»
+  para siempre. El equipo del reporte tiene 1.9 GB de RAM y `Thread.start()`
+  puede fallar con `RuntimeError: can't start new thread`; la excepción salía
+  del slot de la GUI, `AidePage._busy` seguía en `True` y el botón mostraba
+  «Cancelar» sin que hubiera ninguna consulta. En el mismo camino,
+  `_ask_copilot()` no cerraba el cliente si `client.start()` agotaba su tiempo
+  límite: el proceso del SDK podía quedar vivo tras el error.
+- **Causa 1.** `ask_async()` lanzaba el hilo sin protección y sólo el cuerpo del
+  trabajador tenía `try/except`. `models_async()` tenía el mismo hueco (sin
+  catálogo, pero sin aviso). En `_ask_copilot()` el `try/finally` empezaba
+  después del arranque del cliente.
+- **Solución 1.** Si el sistema no puede crear el hilo, `ask_async()` entrega un
+  `Answer` de error por `on_done` en vez de propagar la excepción; `models_async()`
+  se queda sin catálogo sin romper la página; y el `try/finally` de
+  `_ask_copilot()` envuelve también `client.start()` para cerrar el cliente
+  siempre. `threading` pasa a importarse una sola vez en el módulo.
+- **Síntoma 2 (R-5d9b2f64).** `--ide-scan` sobre una carpeta sin permiso de
+  lectura devolvía código 0 y describía un «proyecto» vacío con
+  `[WARN] Faltan: details.xml, config/settings.json`, como si la carpeta
+  existiera y estuviera incompleta. En la GUI, el IDE cargaba ese proyecto
+  fantasma. Reproducido con una carpeta `chmod 000`.
+- **Causa 2.** `scan_project()` comprobaba `is_dir()` pero nunca abría el
+  directorio; `read_details()` y `find_scripts()` toleran los `OSError` de sus
+  rutas hijas (correcto para `details.xml` o `config/` bloqueados), así que el
+  fallo de la raíz se perdía.
+- **Solución 2.** `scan_project()` abre la raíz con `os.scandir()` antes de
+  leerla y convierte el `OSError` en `FileNotFoundError` con el motivo. El CLI
+  (`--ide-scan`, `--ide-scan-json`, `--ide-compile`) y el diálogo del IDE ya
+  capturaban esa excepción y ahora muestran el error real; los subdirectorios
+  ilegibles siguen siendo tolerantes.
+- **Pruebas.** `tests/test_aide_backend.py`:
+  `AskAsyncThreadStartFailureTest` (2 casos) y la comprobación de que el cliente
+  se cierra cuando falla el arranque. `tests/test_iflapp_ide.py`:
+  `test_scan_rejects_unreadable_project_folder`. Los tres casos nuevos fallan
+  con el código anterior (el de AIDE con el `RuntimeError` propagado y el
+  cliente sin cerrar; el del IDE con «FileNotFoundError not raised»). Suite
+  completa: 2858 pasan, 1 omitida, 90 subtests; `pyflakes` y `py_compile`
+  limpios.
+- **Cierre.** Publicado en `main`; el issue #88 queda abierto para el cambio de
+  actualizaciones del motor, que sigue pendiente de Q-046. Estas correcciones no
+  requieren observación: son deterministas y están cubiertas por pruebas.
+
 ## 2026-12-20 — Los metadatos con marcadores ya no se reinterpretan (R-7a4d2c96, ciclo 313)
 
 Corrección **R-7a4d2c96** (auditoría de la creación de proyectos, ciclo 313). No
