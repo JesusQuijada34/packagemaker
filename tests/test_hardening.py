@@ -58,6 +58,55 @@ class HardeningTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertIn("guarded", result.stdout)
 
+    def test_anti_debug_keeps_future_imports_at_the_top(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            script = Path(tmp) / "app.py"
+            script.write_text(
+                '"""Demo."""\n'
+                "from __future__ import annotations\n"
+                "import sys\n"
+                "\n"
+                "def main():\n"
+                "    print('guarded future')\n"
+                "\n"
+                "if __name__ == '__main__':\n"
+                "    main()\n",
+                encoding="utf-8",
+            )
+            report = hardening.inject_anti_debug(script)
+            self.assertTrue(report.applied, report.detail)
+            text = script.read_text(encoding="utf-8")
+            self.assertLess(text.index("from __future__ import annotations"), text.index("_iflapp_guard"))
+            result = subprocess.run([sys.executable, str(script)], capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("guarded future", result.stdout)
+
+    def test_anti_debug_keeps_the_coding_cookie_in_the_first_two_lines(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            script = Path(tmp) / "app.py"
+            script.write_bytes(
+                "# -*- coding: cp1252 -*-\n# Año\nprint('codificación')\n".encode("cp1252")
+            )
+            report = hardening.inject_anti_debug(script)
+            self.assertTrue(report.applied, report.detail)
+            lines = script.read_bytes().decode("cp1252").splitlines()
+            self.assertIn("coding: cp1252", lines[0])
+            result = subprocess.run([sys.executable, str(script)], capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("codificación", result.stdout)
+
+    def test_anti_debug_works_with_an_ascii_declared_source(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            script = Path(tmp) / "app.py"
+            script.write_text(
+                "# -*- coding: ascii -*-\nprint('ascii guarded')\n", encoding="ascii"
+            )
+            report = hardening.inject_anti_debug(script)
+            self.assertTrue(report.applied, report.detail)
+            result = subprocess.run([sys.executable, str(script)], capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("ascii guarded", result.stdout)
+
     def test_obfuscate_preserves_semantics(self):
         with tempfile.TemporaryDirectory() as tmp:
             script = Path(tmp) / "app.py"

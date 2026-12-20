@@ -34,12 +34,15 @@ from lib.blindcubeEngine.source_io import SourceEncodingError, read_python_sourc
 HARDENING_VERSION = 1
 
 # Guardián de depuración mínimo, inyectable en el arranque del paquete.
+# El guardián se escribe dentro del guion del usuario con su codificación
+# declarada (puede ser ascii): todos sus textos son ASCII para no romper la
+# escritura de una fuente que no admite acentos.
 ANTI_DEBUG_GUARD = '''\
-# --- Influent Package Maker: guardián de depuración ---
+# --- Influent Package Maker: guardian de depuracion ---
 def _iflapp_guard():
     import sys
     if sys.gettrace() is not None:
-        raise SystemExit("Ejecución bajo depurador no permitida.")
+        raise SystemExit("Ejecucion bajo depurador no permitida.")
     try:
         import ctypes
         if sys.platform.startswith("win"):
@@ -193,8 +196,43 @@ def write_checksum_manifest(
     )
 
 
+def _anti_debug_insert_index(text: str, tree: ast.AST) -> int:
+    """Índice de línea donde va el guardián sin romper el arranque del módulo.
+
+    El guardián no puede quedar antes del docstring, de un
+    ``from __future__ import`` ni de la cookie de codificación: lo primero
+    desplaza el docstring y hace ilegal el futuro, y lo último saca la
+    declaración de codificación de las dos primeras líneas, así que una fuente
+    cp1252 deja de decodificarse. Se salta el bloque de comentarios inicial y,
+    después, el docstring y los imports de ``__future__``.
+    """
+    lines = text.splitlines(keepends=True)
+    leading = 0
+    while leading < len(lines):
+        stripped = lines[leading].strip()
+        if stripped and not stripped.startswith("#"):
+            break
+        leading += 1
+
+    after_statements = 0
+    for node in tree.body:
+        if (
+            after_statements == 0
+            and isinstance(node, ast.Expr)
+            and isinstance(node.value, ast.Constant)
+            and isinstance(node.value.value, str)
+        ):
+            after_statements = getattr(node, "end_lineno", node.lineno)
+            continue
+        if isinstance(node, ast.ImportFrom) and node.module == "__future__":
+            after_statements = getattr(node, "end_lineno", node.lineno)
+            continue
+        break
+    return max(leading, after_statements)
+
+
 def inject_anti_debug(script: Path | str) -> HardeningReport:
-    """Inyecta el guardián de depuración al inicio de un script Python."""
+    """Inyecta el guardián de depuración al inicio del código del script."""
     script = Path(script)
     if not script.is_file():
         return HardeningReport("anti-debug", False, f"no existe el script: {script}")
@@ -206,7 +244,29 @@ def inject_anti_debug(script: Path | str) -> HardeningReport:
         return HardeningReport("anti-debug", False, f"fuente no analizable: {exc}")
     if "_iflapp_guard()" in text:
         return HardeningReport("anti-debug", True, "guardián ya presente", [str(script)])
-    script.write_text(ANTI_DEBUG_GUARD + "\n" + text, encoding=encoding)
+    try:
+        tree = ast.parse(text)
+    except (SyntaxError, ValueError) as exc:
+        return HardeningReport("anti-debug", False, f"fuente no analizable: {exc}")
+
+    newline = "\r\n" if "\r\n" in text else "\n"
+    guard = ANTI_DEBUG_GUARD.replace("\n", newline)
+    if not guard.endswith(newline):
+        guard += newline
+    lines = text.splitlines(keepends=True)
+    index = _anti_debug_insert_index(text, tree)
+    if index and not lines[index - 1].endswith(("\n", "\r")):
+        lines[index - 1] += newline
+    lines.insert(index, guard + newline)
+    try:
+        payload = "".join(lines).encode(encoding)
+    except (UnicodeEncodeError, LookupError) as exc:
+        return HardeningReport(
+            "anti-debug",
+            False,
+            f"no se pudo codificar el guion como {encoding}: {exc}",
+        )
+    script.write_bytes(payload)
     return HardeningReport("anti-debug", True, "guardián inyectado", [str(script)])
 
 
