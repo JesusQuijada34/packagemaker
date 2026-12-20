@@ -1,3 +1,30 @@
+## 2026-12-20 — El ofuscador de cadenas respeta los patrones `match` y `Literal` (R-4b7e2d91, issue #149, ciclo 318)
+
+Corrección **R-4b7e2d91** (auditoría del blindaje, ciclo 318). No cambia el
+motor, el formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de
+nombres ni el método de compilación.
+
+- **Síntoma.** Con el blindaje `obfuscate` activo, un guion con un patrón
+  mapping (`case {"kind": "deploy", "environment": env}:`) dejaba de compilar:
+  `SyntaxError: invalid syntax`. Además, en `Literal["production", "staging"]`
+  los valores se sustituían por llamadas a `b64decode`, aunque la anotación
+  declara literales (PEP 586).
+- **Causa.** `_string_literal_spans()` omitía el literal sólo cuando su **padre
+  directo** era un `Subscript`. `Literal["a"]` cuelga del `Subscript` y se
+  salvaba; `Literal["a", "b"]` cuelga de una `Tuple` y se ofuscaba. Las claves
+  de un patrón mapping no se miraban, y la gramática de `match` sólo admite
+  literales ahí, así que el módulo quedaba roto.
+- **Solución.** `_needs_literal()` sube por los padres del literal y lo omite si
+  es clave de un `ast.MatchMapping` o si cuelga del `slice` de un
+  `Literal`/`Annotated`.
+- **Pruebas.** `tests/test_hardening.py` gana
+  `test_obfuscate_keeps_match_mapping_patterns_valid` (ejecuta el guion antes y
+  después y compara la salida) y
+  `test_obfuscate_skips_literal_annotation_with_several_values`; ambos fallan
+  con el código anterior. Suite completa y `pyflakes` limpios.
+- **Cierre.** Publicado en `main`; no requiere observación: el resultado es
+  determinista y está cubierto por pruebas.
+
 ## 2026-12-20 — El guardián anti-debug respeta el docstring, `__future__` y la codificación (R-9f4a2c71, issue #148, ciclo 317)
 
 Corrección **R-9f4a2c71** (auditoría del blindaje, ciclo 317). No cambia el

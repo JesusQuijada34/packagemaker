@@ -281,10 +281,10 @@ def _string_literal_spans(text: str, tree: ast.AST) -> List[Tuple[int, int, str]
     """Devuelve ``(inicio, fin, valor)`` de los literales de texto ofuscables.
 
     Se omiten los docstrings, las partes literales de un f-string, los patrones
-    de ``match`` y los valores de ``Literal``/``Annotated``: sustituirlos
-    rompería el código o cambiaría su semántica. Los literales concatenados de
-    forma implícita se tratan como uno solo, porque ``ast`` los une en un único
-    ``Constant``.
+    de ``match`` (incluidas las claves de un patrón mapping) y los valores de
+    ``Literal``/``Annotated``: sustituirlos rompería el código o cambiaría su
+    semántica. Los literales concatenados de forma implícita se tratan como uno
+    solo, porque ``ast`` los une en un único ``Constant``.
     """
     lines = text.split("\n")
     starts: List[int] = []
@@ -307,13 +307,33 @@ def _string_literal_spans(text: str, tree: ast.AST) -> List[Tuple[int, int, str]
             return bool(container.body) and container.body[0] is statement
         return False
 
-    def _is_literal_annotation(node: ast.Constant) -> bool:
-        parent = parents.get(node)
-        if not isinstance(parent, ast.Subscript) or parent.slice is not node:
-            return False
-        value = parent.value
-        name = value.attr if isinstance(value, ast.Attribute) else getattr(value, "id", "")
-        return name in ("Literal", "Annotated")
+    def _needs_literal(node: ast.Constant) -> bool:
+        """¿El literal debe quedarse literal por gramática o por tipado?
+
+        La clave de un patrón mapping (``case {"clave": valor}``) sólo admite
+        literales: sustituirla por una llamada deja el módulo con un
+        ``SyntaxError``. Los argumentos de ``Literal``/``Annotated`` también se
+        declaran como literales, y en ``Literal["a", "b"]`` el nodo cuelga de
+        una tupla, no del ``Subscript``, así que hay que subir por los padres.
+        """
+        child: ast.AST = node
+        parent = parents.get(child)
+        while parent is not None and not isinstance(parent, (ast.stmt, ast.Module)):
+            if isinstance(parent, ast.MatchMapping) and any(
+                key is child for key in parent.keys
+            ):
+                return True
+            if isinstance(parent, ast.Subscript) and child is parent.slice:
+                value = parent.value
+                name = (
+                    value.attr
+                    if isinstance(value, ast.Attribute)
+                    else getattr(value, "id", "")
+                )
+                if name in ("Literal", "Annotated"):
+                    return True
+            child, parent = parent, parents.get(parent)
+        return False
 
     spans: List[Tuple[int, int, str]] = []
     for node in ast.walk(tree):
@@ -324,7 +344,7 @@ def _string_literal_spans(text: str, tree: ast.AST) -> List[Tuple[int, int, str]
         parent = parents.get(node)
         if isinstance(parent, (ast.JoinedStr, ast.MatchValue)):
             continue
-        if _is_docstring(node) or _is_literal_annotation(node):
+        if _is_docstring(node) or _needs_literal(node):
             continue
         start = starts[node.lineno - 1] + _char_index(lines[node.lineno - 1], node.col_offset)
         end = starts[node.end_lineno - 1] + _char_index(

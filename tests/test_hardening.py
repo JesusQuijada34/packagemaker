@@ -226,6 +226,55 @@ print(anotado)
             self.assertIn('Literal["literal largo"]', text)
             self.assertIn("b64decode", text)
 
+    PATTERNS_SCRIPT = '''from typing import Literal
+
+Modo = Literal["production", "staging", "development"]
+
+
+def entorno(evento):
+    match evento:
+        case {"kind": "deploy", "environment": entorno}:
+            return entorno
+        case {"kind": "rollback"}:
+            return "rollback"
+        case _:
+            return None
+
+
+print(entorno({"kind": "deploy", "environment": "prod"}))
+print(entorno({"kind": "rollback"}))
+print(entorno({}))
+'''
+
+    def test_obfuscate_keeps_match_mapping_patterns_valid(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            script = Path(tmp) / "app.py"
+            script.write_text(self.PATTERNS_SCRIPT, encoding="utf-8")
+            expected = subprocess.run(
+                [sys.executable, str(script)], capture_output=True, text=True
+            )
+            self.assertEqual(expected.returncode, 0, expected.stderr)
+
+            report = hardening.obfuscate_strings(script)
+            self.assertTrue(report.applied, report.detail)
+            text = script.read_text(encoding="utf-8")
+            self.assertIn('case {"kind": "deploy", "environment": entorno}:', text)
+            result = subprocess.run(
+                [sys.executable, str(script)], capture_output=True, text=True
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(result.stdout, expected.stdout)
+
+    def test_obfuscate_skips_literal_annotation_with_several_values(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            script = Path(tmp) / "app.py"
+            script.write_text(self.PATTERNS_SCRIPT, encoding="utf-8")
+            hardening.obfuscate_strings(script)
+            text = script.read_text(encoding="utf-8")
+            self.assertIn(
+                'Literal["production", "staging", "development"]', text
+            )
+
     def test_obfuscate_refuses_unparsable_source_without_touching_it(self):
         with tempfile.TemporaryDirectory() as tmp:
             script = Path(tmp) / "app.py"

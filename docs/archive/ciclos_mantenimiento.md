@@ -5869,3 +5869,40 @@ limpios.
 **Cierre.** Publicado en `main` (commit `eb84d45`); no requiere observación. No
 se prepara release: siguen abiertos #136 por Q-046, #131/#134 y #133 sin
 evidencia, y Q-046/Q-047 sin respuesta.
+
+## Ciclo 318 — El ofuscador de cadenas respeta `match` y `Literal` (R-4b7e2d91)
+
+**Triaje.** Sin reportes nuevos ni pull requests abiertos. Siguen bloqueados
+#86, #87 y el `WIN32: ACCESO DENEGADO` de #133; #88, #131 y #134 esperan
+evidencia del equipo del reporte. Q-046 y Q-047 siguen pendientes de la decisión
+del propietario porque no cumplen las restricciones duras de la sección 21. La
+suite de partida estaba en verde (2868 pasan, 1 omitida, 90 subtests).
+
+**Reproducción.** Auditoría de `lib/blindcubeEngine/hardening.py`. Un guion con
+un patrón mapping de `match` (`case {"kind": "deploy", "environment": env}:`)
+dejaba de compilar tras `obfuscate_strings()`: `SyntaxError: invalid syntax`.
+Reproducido con el código real: el ofuscador escribía
+`case {"kind": "deploy", __import__('base64')...: env}:`. En
+`Literal["production", "staging", "development"]` sustituía los valores por
+llamadas, aunque la anotación declara literales (PEP 586).
+
+**Causa.** `_string_literal_spans()` omitía el literal sólo cuando su padre
+directo era un `Subscript`: `Literal["a"]` cuelga del `Subscript` y se salvaba,
+pero `Literal["a", "b"]` cuelga de una `Tuple` y se ofuscaba. Las claves de un
+patrón mapping no se miraban, y la gramática de `match` sólo admite literales
+ahí.
+
+**Cambio.** `_needs_literal()` sube por los padres del literal y lo omite si es
+clave de un `ast.MatchMapping` o si cuelga del `slice` de un
+`Literal`/`Annotated`.
+
+**Pruebas.** `tests/test_hardening.py` gana
+`test_obfuscate_keeps_match_mapping_patterns_valid` (ejecuta el guion antes y
+después y compara la salida) y
+`test_obfuscate_skips_literal_annotation_with_several_values`; ambos fallan con
+el código anterior. Suite completa: 2870 pasan, 1 omitida, 90 subtests;
+`pyflakes` y `py_compile` limpios.
+
+**Cierre.** Publicado en `main`; no requiere observación. No se prepara release:
+siguen abiertos #136 por Q-046, #131/#134 y #133 sin evidencia, y Q-046/Q-047
+sin respuesta.

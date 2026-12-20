@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-20 (ciclo 317).
-Último commit procesado: `a910059` (ciclo 316; no hay respuestas nuevas, Q-046
+Última revisión: 2026-12-20 (ciclo 318).
+Último commit procesado: `820fabd` (ciclo 317; no hay respuestas nuevas, Q-046
 y Q-047 siguen pendientes).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
@@ -62,6 +62,14 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 318 (2026-12-20).** Sin preguntas nuevas ni autoaprobaciones.
+  R-4b7e2d91 corrige el ofuscador de cadenas: ya no sustituye las claves de un
+  patrón mapping de `match` (la gramática sólo admite literales ahí y el módulo
+  quedaba con `SyntaxError`) ni los valores de `Literal[...]`/`Annotated[...]`
+  con varios argumentos. No cambia el motor, el formato `.iflapp`, la API
+  `pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+  compilación: es un bug del blindaje. Q-046 y Q-047 siguen pendientes.
 
 - **Ciclo 317 (2026-12-20).** Sin preguntas nuevas ni autoaprobaciones.
   R-9f4a2c71 corrige la inyección del guardián `anti-debug`: ahora va después
