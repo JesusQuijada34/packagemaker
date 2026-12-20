@@ -129,6 +129,7 @@ def test_sanitize_redacts_bare_provider_tokens_and_jwts():
     cleaned = errorReporter.sanitize(
         "slack xoxb-" "fakefakefake-fakefakefake-AbCdEfGhIjKlMnOpQrStUvWx\n"
         "google AIza" "SyD-fakefakefakefakefakefakefakefakefake\n"
+        "aws AKIA" "FAKEFAKEFAKEFAKE\n"
         "sesión eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9."
         "eyJzdWIiOiIxMjM0NTY3ODkwIn0."
         "dozjgNryP4J3jVmNHl0w5N_XgL0n3I9PlFUP0THsR8U",
@@ -137,10 +138,11 @@ def test_sanitize_redacts_bare_provider_tokens_and_jwts():
     for secret in (
         "xoxb-fakefakefake-fakefakefake-AbCdEfGhIjKlMnOpQrStUvWx",
         "AIzaSyD-fakefakefakefakefakefakefakefakefake",
+        "AKIA" "FAKEFAKEFAKEFAKE",
         "dozjgNryP4J3jVmNHl0w5N_XgL0n3I9PlFUP0THsR8U",
     ):
         assert secret not in cleaned
-    assert cleaned.count("<redacted>") == 3
+    assert cleaned.count("<redacted>") == 4
 
 
 def test_sanitize_redacts_compound_keys_and_embedded_credentials():

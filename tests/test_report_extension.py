@@ -94,6 +94,8 @@ class TelemetrySanitizeTest(unittest.TestCase):
             # credenciales reales; en tiempo de ejecución son una sola cadena.
             "xoxb-" "fakefakefake-fakefakefake-AbCdEfGhIjKlMnOpQrStUvWx",
             "AIza" "SyD-fakefakefakefakefakefakefakefakefake",
+            "AKIA" "FAKEFAKEFAKEFAKE",
+            "ASIA" "FAKEFAKEFAKEFAKE",
             "glpat-" "fakefakefakefakefake",
             "npm_" "fakefakefakefakefakefakefakefakefake",
             "hf_" "fakefakefakefakefakefakefakefakefake",
@@ -127,7 +129,7 @@ class TelemetrySanitizeTest(unittest.TestCase):
     def test_token_like_words_are_preserved(self):
         text = (
             "scikit-learn y sk-learn son librerías; npm install express; "
-            "AIza no es una clave; tokenizer: 42 y key: value"
+            "AIza y AKIA no son claves; tokenizer: 42 y key: value"
         )
         self.assertEqual(report_telemetry.sanitize(text), text)
 

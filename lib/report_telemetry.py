@@ -74,7 +74,7 @@ _PRIVATE_KEY_RE = re.compile(
 )
 # Tokens con prefijo propio que aparecen sin nombre de clave en un log o en un
 # archivo de configuración. Los de GitHub ya se cubrían; el resto de proveedores
-# (Slack, Google, GitLab, npm, Hugging Face, OpenAI, Anthropic y Stripe) se
+# (Slack, Google, AWS, GitLab, npm, Hugging Face, OpenAI, Anthropic y Stripe) se
 # publicaban intactos en el issue, en la telemetría y en el contexto de AIDE.
 _BARE_TOKEN_RE = re.compile(
     r"(?<![A-Za-z0-9_-])(?:"
@@ -85,6 +85,7 @@ _BARE_TOKEN_RE = re.compile(
     r"|hf_[A-Za-z0-9]{30,}"
     r"|xox[abposr]-[A-Za-z0-9-]{10,}"
     r"|AIza[0-9A-Za-z_-]{30,}"
+    r"|(?:AKIA|ASIA)[0-9A-Z]{16}"
     r"|sk-(?:ant-|proj-|svcacct-)?[A-Za-z0-9_-]{20,}"
     r"|[sr]k_(?:live|test)_[A-Za-z0-9]{20,}"
     r")(?![A-Za-z0-9_-])"
