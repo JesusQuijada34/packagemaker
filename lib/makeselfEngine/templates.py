@@ -54,12 +54,22 @@ def getversion() -> str:
     return time.strftime("%y.%m-%H.%M")
 
 
+_PLACEHOLDER_RE = re.compile(r"__([A-Za-z0-9_]+)__")
+
+
 def _safe_substitute(content: str, variables: Dict[str, str]) -> str:
-    """Sustituye __CLAVE__ en el texto."""
-    result = content
-    for key, value in variables.items():
-        result = result.replace(f"__{key}__", str(value))
-    return result
+    """Sustituye __CLAVE__ en una sola pasada.
+
+    Sustituir clave por clave volvía a procesar los marcadores que aparecían
+    dentro de un valor ya insertado: un proyecto llamado «Demo __AUTHOR__»
+    acababa llamándose «Demo Tester». Los marcadores desconocidos se conservan.
+    """
+
+    def _replace(match: "re.Match[str]") -> str:
+        key = match.group(1)
+        return str(variables[key]) if key in variables else match.group(0)
+
+    return _PLACEHOLDER_RE.sub(_replace, content)
 
 
 def load_template(relative_path: str) -> str:
