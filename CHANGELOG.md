@@ -1,3 +1,41 @@
+## 2026-12-20 — El historial de AIDE sigue a la cuenta activa (R-4b8c1e72, ciclo 312)
+
+Corrección **R-4b8c1e72** (auditoría de AIDE, ciclo 312). No cambia el motor, el
+formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni
+el método de compilación.
+
+- **Síntoma.** La conversación de AIDE se guarda por cuenta en
+  `data/aide_history.json`, pero al cerrar sesión o entrar con otra cuenta la
+  página seguía mostrando la conversación anterior y el siguiente turno la
+  escribía bajo la clave del usuario nuevo. Reproducido con la página real en
+  offscreen: con la sesión de `alice`, la transcripción mostraba «pregunta de
+  alice / respuesta de alice»; tras cambiar la sesión a `bob`, la página seguía
+  mostrando esos dos mensajes y, al añadir un turno, `load_history("bob")`
+  devolvía `[('pregunta de alice', 'respuesta de alice'), ('nueva', 'nueva')]`.
+  Un usuario veía la conversación de otro y la heredaba al escribir.
+- **Causa.** `AidePage._restore_history()` sólo se ejecutaba en el constructor
+  (la página se construye bajo demanda y no se reconstruye), y
+  `save_history()`/`clear_history()` resolvían la clave con `user_key()` en el
+  momento de guardar. Nada comparaba la cuenta con la que se cargó el historial
+  con la activa, y `_refresh_github_card()` (la ruta que corre al entrar y salir)
+  sólo refrescaba la página Perfil y la tarjeta de Configuración.
+- **Solución.** `AidePage` recuerda la cuenta con la que cargó el historial
+  (`_history_user`) y `sync_identity()` recarga la conversación cuando cambia,
+  sin tocar nada si hay una consulta en vuelo. Se llama al mostrar la página
+  (`showEvent`), antes de enviar (`_on_send`) y desde
+  `PackageTodoGUI._refresh_github_card()`. `_on_answer()` sólo persiste si la
+  cuenta no cambió a mitad de la consulta, y «Nueva conversación» borra la
+  cuenta que está en pantalla, no la que tenga la sesión en ese instante.
+- **Pruebas.** `tests/test_aide_history_identity.py` (6 casos: recarga al
+  cambiar de cuenta, `showEvent`, turnos de la cuenta anterior que no acaban en
+  la nueva, espera mientras hay una consulta en vuelo, «Nueva conversación» y la
+  ruta de entrada/salida de sesión). Los seis fallan con el código anterior.
+  Suite completa: 2849 pasan, 1 omitida, 90 subtests; `pyflakes` y `py_compile`
+  limpios.
+- **Cierre.** Publicado en `main`; el issue de la auditoría se cierra con la
+  verificación. No requiere observación: el resultado es determinista y está
+  cubierto por pruebas.
+
 ## 2026-12-20 — MoonFix repara un `details.xml` ilegible usando el nombre canónico (R-2f8c6d14, ciclo 311)
 
 Corrección **R-2f8c6d14** (auditoría de MoonFix, ciclo 311). No cambia el

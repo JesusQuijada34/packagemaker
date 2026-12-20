@@ -1,12 +1,25 @@
 # Bugs en observación
 
-Última revisión: 2026-12-20 (ciclo 311).
+Última revisión: 2026-12-20 (ciclo 312).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-4b8c1e72** (auditoría de AIDE, ciclo 312) hace que el historial de AIDE
+siga a la cuenta activa. La página se construye una sola vez y cargaba el
+historial en el constructor; tras cerrar sesión o entrar con otra cuenta seguía
+mostrando la conversación anterior y el siguiente turno la guardaba bajo la
+clave del usuario nuevo (`load_history("bob")` devolvía los turnos de `alice`).
+Ahora `AidePage` recuerda la cuenta con la que cargó el historial y
+`sync_identity()` recarga la conversación al mostrar la página, antes de enviar
+y desde `_refresh_github_card()`; con una consulta en vuelo no toca nada, un
+turno que termina después de cambiar de sesión no se persiste, y «Nueva
+conversación» borra la cuenta que está en pantalla. No requiere observación: el
+resultado es determinista y los seis casos nuevos fallan con el código anterior
+(`tests/test_aide_history_identity.py`).
 
 **R-2f8c6d14** (auditoría de MoonFix, ciclo 311) hace que la reparación use el
 nombre canónico de la carpeta cuando `details.xml` no se puede leer. El CLI sólo

@@ -1977,6 +1977,12 @@ class PackageTodoGUI(QMainWindow):
         panel = getattr(self, "settings_panel", None)
         if panel is not None and hasattr(panel, "refresh_account"):
             panel.refresh_account()
+        # El historial de AIDE es por cuenta: al entrar o salir de una sesión
+        # con la página abierta hay que recargarlo (R-4b8c1e72).
+        aide = self.__dict__.get("page_aide")
+        sync = getattr(aide, "sync_identity", None)
+        if callable(sync):
+            sync()
 
     def _github_login(self) -> None:
         """Pide el token y resuelve el perfil de GitHub."""

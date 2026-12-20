@@ -427,19 +427,43 @@ class AidePage(QWidget):
     # --- conversación ---------------------------------------------------
     def _restore_history(self) -> None:
         """Recupera la conversación guardada del usuario activo."""
-        self.history = aide_history.load_history()
+        self._history_user = aide_history.user_key()
+        self.history = aide_history.load_history(self._history_user)
         for question, reply in self.history:
             self.transcript.add("user", question)
             self.transcript.add("assistant", reply, markdown=True)
         if self.history:
             self._scroll_to_bottom()
 
+    def sync_identity(self) -> None:
+        """Recarga la conversación si cambió el usuario activo.
+
+        El historial se guarda por cuenta, pero la página se construye una sola
+        vez: tras cerrar sesión o entrar con otra cuenta seguía mostrando la
+        conversación anterior y la escribía bajo la clave del usuario nuevo.
+        """
+        if self._busy:
+            return
+        if aide_history.user_key() == getattr(self, "_history_user", ""):
+            return
+        self.transcript.clear()
+        self.history = []
+        self._pending_question = ""
+        self._pending_bubble = None
+        self._restore_history()
+
+    def showEvent(self, event) -> None:  # noqa: N802 - API de Qt
+        super().showEvent(event)
+        self.sync_identity()
+
     def clear_conversation(self) -> None:
         """Vacía la transcripción, el hilo y el historial guardado."""
         self.transcript.clear()
         self.history.clear()
         try:
-            aide_history.clear_history()
+            # Se borra la cuenta cuya conversación está en pantalla, no la que
+            # tenga la sesión en este instante.
+            aide_history.clear_history(getattr(self, "_history_user", ""))
         except Exception:
             pass
         self._pending_question = ""
@@ -458,6 +482,7 @@ class AidePage(QWidget):
         if self._busy:
             self._cancel_pending()
             return
+        self.sync_identity()
         message = self.prompt_input.toPlainText().strip()
         if not message:
             self.status.setText(_t("aide.empty_prompt"))
@@ -534,7 +559,12 @@ class AidePage(QWidget):
             if self._pending_question:
                 self.history.append((self._pending_question, answer.text))
                 try:
-                    aide_history.save_history(self.history)
+                    # Una sesión que cambia a mitad de la consulta no puede
+                    # llevarse los turnos de la cuenta anterior a la nueva.
+                    if aide_history.user_key() == getattr(self, "_history_user", ""):
+                        aide_history.save_history(
+                            self.history, getattr(self, "_history_user", "")
+                        )
                 except Exception:
                     pass
             self.status.setText(

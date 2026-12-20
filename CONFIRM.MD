@@ -1,6 +1,6 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-20 (ciclo 311).
+Última revisión: 2026-12-20 (ciclo 312).
 Último commit procesado: `c1283a0` (no hay respuestas nuevas; Q-046 y Q-047
 siguen pendientes).
 
@@ -62,6 +62,15 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 312 (2026-12-20).** Sin preguntas nuevas ni autoaprobaciones.
+  R-4b8c1e72 hace que el historial de AIDE siga a la cuenta activa: la página se
+  construye una sola vez y, tras cerrar sesión o entrar con otra cuenta, seguía
+  mostrando la conversación anterior y la guardaba bajo la clave del usuario
+  nuevo. No cambia el motor, el formato `.iflapp`, la API
+  `pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+  compilación: es un bug del historial de la página AIDE. Q-046 y Q-047 siguen
+  pendientes.
 
 - **Ciclo 311 (2026-12-20).** Sin preguntas nuevas ni autoaprobaciones.
   R-2f8c6d14 hace que MoonFix (CLI y GUI) use el nombre canónico de la carpeta
