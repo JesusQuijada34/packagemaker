@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-20 (ciclo 312).
-Último commit procesado: `c1283a0` (no hay respuestas nuevas; Q-046 y Q-047
+Última revisión: 2026-12-20 (ciclo 313).
+Último commit procesado: `af56462` (no hay respuestas nuevas; Q-046 y Q-047
 siguen pendientes).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
@@ -62,6 +62,14 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 313 (2026-12-20).** Sin preguntas nuevas ni autoaprobaciones.
+  R-7a4d2c96 corrige la sustitución de marcadores en las plantillas de proyecto:
+  un nombre, una descripción o un autor con `__AUTHOR__`/`__VERSION__` se
+  guardaba con el valor de esa variable. No cambia el motor, el formato
+  `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el
+  método de compilación: es un bug de la creación de proyectos. Q-046 y Q-047
+  siguen pendientes.
 
 - **Ciclo 312 (2026-12-20).** Sin preguntas nuevas ni autoaprobaciones.
   R-4b8c1e72 hace que el historial de AIDE siga a la cuenta activa: la página se

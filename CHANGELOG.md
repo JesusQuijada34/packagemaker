@@ -1,3 +1,37 @@
+## 2026-12-20 — Los metadatos con marcadores ya no se reinterpretan (R-7a4d2c96, ciclo 313)
+
+Corrección **R-7a4d2c96** (auditoría de la creación de proyectos, ciclo 313). No
+cambia el motor, el formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`,
+la ley de nombres ni el método de compilación.
+
+- **Síntoma.** Un proyecto creado con un nombre, una descripción o un autor que
+  contiene un marcador de plantilla (`__AUTHOR__`, `__VERSION__`, `__FOLDER__`…)
+  se guardaba con el valor de esa variable en su lugar. Reproducido con el CLI
+  real: `create --name "Demo __AUTHOR__" --author Tester …` generaba
+  `details.xml` con `<name>Demo Tester</name>` y el README con
+  `# Demo Tester`; el usuario veía en el gestor un nombre que no escribió y el
+  `correlationid` se calculaba sobre el nombre original, así que los metadatos
+  dejaban de describir el proyecto.
+- **Causa.** `_safe_substitute()` recorría el diccionario de variables y hacía
+  `str.replace` de cada `__CLAVE__`. Los valores se sustituían en cadena: al
+  insertar el nombre «Demo __AUTHOR__» quedaba en el texto y la pasada
+  siguiente lo reemplazaba por el autor. El mismo camino afecta a
+  `description`, `author`, `publisher` y a cualquier campo que llegue a una
+  plantilla (README, `version.res`, docs y los marcadores `.container`).
+- **Solución.** La sustitución es de una sola pasada con `re.sub` y una función
+  de reemplazo: cada marcador se resuelve contra las variables originales y el
+  texto insertado no se vuelve a analizar. Los marcadores desconocidos se
+  conservan tal cual.
+- **Pruebas.** `tests/test_template_placeholder_substitution.py` (6 casos:
+  valor insertado que no se reanaliza, marcador desconocido conservado,
+  marcador repetido, nombre con `__AUTHOR__` en `details.xml` y README,
+  descripción con `__VERSION__` y marcadores `.container` reales). Los dos casos
+  de metadatos fallan con el código anterior. Suite completa: 2855 pasan, 1
+  omitida, 90 subtests; `pyflakes` y `py_compile` limpios.
+- **Cierre.** Publicado en `main` (commit `22edebb`); issue #143 cerrado con la
+  verificación. No requiere observación: el resultado es determinista y está
+  cubierto por pruebas.
+
 ## 2026-12-20 — El historial de AIDE sigue a la cuenta activa (R-4b8c1e72, ciclo 312)
 
 Corrección **R-4b8c1e72** (auditoría de AIDE, ciclo 312). No cambia el motor, el
