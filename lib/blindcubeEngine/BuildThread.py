@@ -1334,6 +1334,35 @@ class FlangCompiler:
             self.log("[WARN] " + tr("build_log.dropper_failed").format(error=e))
             return None
 
+    def _hardening_target_names(self) -> List[str]:
+        """Nombres del artefacto de la aplicación (el guion principal)."""
+        main = next((script for script in self.scripts if script.get("is_main")), None)
+        name = (main or {}).get("name") or str(self.metadata.get("app") or "").strip()
+        return [name] if name else []
+
+    def _package_artifact(
+        self, package_path: Path, suffixes: Sequence[str]
+    ) -> Optional[Path]:
+        """Archivo del paquete que corresponde a la aplicación.
+
+        El paquete trae ``autorun``, ``LICENSE``, ``updater.py`` e
+        ``iflapp_format.py`` junto al artefacto compilado. Elegir "el primer
+        archivo" aplicaba el sello, ``strip`` o el guardián anti-debug a un
+        auxiliar y dejaba la aplicación sin blindar.
+        """
+        package_path = Path(package_path)
+        for name in self._hardening_target_names():
+            for suffix in suffixes:
+                for location in (
+                    package_path,
+                    package_path / "bin",
+                    package_path / "app",
+                ):
+                    candidate = location / f"{name}{suffix}"
+                    if candidate.is_file():
+                        return candidate
+        return None
+
     def apply_hardening(self, package_path: Path) -> List:
         """Aplica los métodos de blindaje solicitados sobre el paquete.
 
@@ -1345,23 +1374,13 @@ class FlangCompiler:
         if not self.hardening_methods:
             return []
 
-        binaries = [
-            candidate
-            for candidate in Path(package_path).rglob("*")
-            if candidate.is_file()
-            and candidate.suffix.lower() in (".exe", "")
-            and candidate.parent.name in ("bin", package_path.name)
-        ]
-        binary = binaries[0] if binaries else None
+        binary = self._package_artifact(package_path, (".exe", ".pyz", ""))
         icon = None
         for candidate in (Path(package_path) / "app" / "app-icon.ico", Path(package_path) / "app-icon.ico"):
             if candidate.is_file():
                 icon = candidate
                 break
-        script = next(
-            (candidate for candidate in Path(package_path).rglob("*.py") if candidate.is_file()),
-            None,
-        )
+        script = self._package_artifact(package_path, (".py",))
         # `compile-only` retira los `.py` del paquete, salvo en zipapp, que
         # empaqueta módulos fuente por definición (Q-004/F-001).
         remove_source = getattr(self._backend, "name", None) != "zipapp"

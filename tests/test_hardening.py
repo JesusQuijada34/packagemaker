@@ -396,3 +396,88 @@ class CompileOnlySourceRemovalTests(unittest.TestCase):
             checksum_paths = {entry["path"] for entry in checksum["files"]}
             self.assertNotIn("app.py", checksum_paths)
             self.assertIn("app.pyc", checksum_paths)
+
+
+class HardeningTargetSelectionTests(unittest.TestCase):
+    """El blindaje se aplica al artefacto de la aplicación, no a un auxiliar.
+
+    El paquete trae ``autorun``, ``LICENSE``, ``updater.py`` e
+    ``iflapp_format.py`` junto al artefacto compilado. Elegir "el primer
+    archivo" dejaba el guardián anti-debug dentro del lector que importa el
+    updater, saltaba la ofuscación (el lector ya usa ``b64decode``) y sellaba
+    ``autorun`` en vez del binario.
+    """
+
+    def _package(self, tmp: str) -> Path:
+        root = Path(tmp) / "pkg"
+        root.mkdir()
+        (root / "iflapp_format.py").write_text(
+            "DATA = __import__('base64').b64decode('aGVsbG8=')\nprint(DATA)\n",
+            encoding="utf-8",
+        )
+        (root / "updater.py").write_text("print('updater')\n", encoding="utf-8")
+        (root / "autorun").write_text("#!/bin/sh\npython3 demo.pyz\n", encoding="utf-8")
+        (root / "LICENSE").write_text("MIT\n", encoding="utf-8")
+        return root
+
+    def _thread(self, tmp: str, *, app: str = "demo", methods=None):
+        import types
+
+        from lib.blindcubeEngine.BuildThread import FlangCompiler
+
+        thread = FlangCompiler(
+            Path(tmp) / "repo",
+            output_path=Path(tmp) / "out",
+            sandbox=False,
+            hardening=methods or ["anti-debug", "obfuscate", "sign"],
+        )
+        thread._backend = types.SimpleNamespace(name="zipapp")
+        thread.metadata = {"app": app}
+        return thread
+
+    def test_helper_modules_are_not_hardened_as_the_app(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._package(tmp)
+            (root / "demo.pyz").write_bytes(b"PK\x03\x04")
+            helper_before = (root / "iflapp_format.py").read_text(encoding="utf-8")
+            reports = {report.method: report for report in self._thread(tmp).apply_hardening(root)}
+
+            self.assertFalse(reports["anti-debug"].applied, reports["anti-debug"].detail)
+            self.assertFalse(reports["obfuscate"].applied, reports["obfuscate"].detail)
+            self.assertEqual(
+                (root / "iflapp_format.py").read_text(encoding="utf-8"), helper_before
+            )
+            self.assertNotIn(
+                "_iflapp_guard", (root / "updater.py").read_text(encoding="utf-8")
+            )
+            self.assertFalse((root / "autorun.sig").exists())
+
+    def test_main_script_is_the_source_hardening_target(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._package(tmp)
+            (root / "demo.py").write_text('print("hola mundo cruel")\n', encoding="utf-8")
+            helper_before = (root / "iflapp_format.py").read_text(encoding="utf-8")
+            reports = {report.method: report for report in self._thread(tmp).apply_hardening(root)}
+
+            self.assertTrue(reports["anti-debug"].applied, reports["anti-debug"].detail)
+            self.assertIn(
+                "_iflapp_guard", (root / "demo.py").read_text(encoding="utf-8")
+            )
+            self.assertEqual(
+                (root / "iflapp_format.py").read_text(encoding="utf-8"), helper_before
+            )
+
+    def test_signature_covers_the_compiled_artifact(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._package(tmp)
+            (root / "demo.pyz").write_bytes(b"PK\x03\x04payload")
+            reports = {
+                report.method: report
+                for report in self._thread(tmp, methods=["sign"]).apply_hardening(root)
+            }
+
+            self.assertTrue(reports["sign"].applied, reports["sign"].detail)
+            self.assertTrue((root / "demo.pyz.sig").is_file())
+            self.assertFalse((root / "autorun.sig").exists())
+            self.assertFalse((root / "LICENSE.sig").exists())
+
