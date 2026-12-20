@@ -161,6 +161,21 @@ def test_failed_answer_leaves_the_history_clean(qt_app, isolated_store):
         page.deleteLater()
 
 
+def test_provider_error_is_not_interpreted_as_html(qt_app, isolated_store):
+    from PyQt6.QtCore import Qt
+
+    page = _make_page()
+    try:
+        page.prompt_input.setPlainText("hola")
+        page._on_send()
+        page._on_answer(_answer(ok=False, error="fallo <b>del proveedor</b>"))
+
+        assert page.status.textFormat() == Qt.TextFormat.PlainText
+        assert "<b>del proveedor</b>" in page.status.text()
+    finally:
+        page.deleteLater()
+
+
 def test_model_failure_explains_how_to_fix_it(qt_app, isolated_store):
     """R-6f2a9d17: el usuario debe saber qué modelo elegir (issues #71/#77)."""
     page = _make_page()

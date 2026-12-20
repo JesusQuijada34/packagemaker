@@ -65,13 +65,17 @@ class GitHubProfileCard(QWidget):
         text_col = QVBoxLayout()
         text_col.setContentsMargins(0, 0, 0, 0)
         text_col.setSpacing(1)
+        # El nombre y el login vienen de GitHub: en ``AutoText`` un ``<`` en el
+        # nombre se interpreta como HTML y se pierde parte del texto.
         self.lbl_name = QLabel()
         self.lbl_name.setObjectName("GitHubProfileName")
         self.lbl_name.setMinimumWidth(0)
+        self.lbl_name.setTextFormat(Qt.TextFormat.PlainText)
         self.lbl_name.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
         self.lbl_login = QLabel()
         self.lbl_login.setObjectName("GitHubProfileLogin")
         self.lbl_login.setMinimumWidth(0)
+        self.lbl_login.setTextFormat(Qt.TextFormat.PlainText)
         self.lbl_login.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
         text_col.addWidget(self.lbl_name)
         text_col.addWidget(self.lbl_login)

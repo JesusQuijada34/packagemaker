@@ -130,6 +130,26 @@ def test_github_landing_error_reenables_form(qapp):
         qapp.processEvents()
 
 
+def test_github_profile_card_shows_the_name_literally(qapp):
+    """El nombre visible viene de GitHub: no puede interpretarse como HTML."""
+    from PyQt6.QtCore import Qt
+
+    from lib.github_identity import GitHubProfile
+    from lib.github_profile_card import GitHubProfileCard
+
+    card = GitHubProfileCard()
+    try:
+        card.set_profile(
+            GitHubProfile(login="octocat", name="The <b>Octocat</b>")
+        )
+        assert card.lbl_name.textFormat() == Qt.TextFormat.PlainText
+        assert card.lbl_login.textFormat() == Qt.TextFormat.PlainText
+        assert card.lbl_name.text() == "The <b>Octocat</b>"
+    finally:
+        card.close()
+        qapp.processEvents()
+
+
 def test_github_profile_action_has_its_own_sidebar_row(qapp):
     from PyQt6.QtWidgets import QHBoxLayout, QVBoxLayout
     from lib.github_profile_card import GitHubProfileCard

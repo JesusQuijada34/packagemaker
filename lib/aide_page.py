@@ -228,6 +228,9 @@ class AidePage(QWidget):
 
         self.status = QLabel("")
         self.status.setWordWrap(True)
+        # El estado puede mostrar el mensaje de error del proveedor, que no es
+        # HTML: con ``AutoText`` un ``<`` se comía parte del texto.
+        self.status.setTextFormat(Qt.TextFormat.PlainText)
         layout.addWidget(self.status)
 
         self.settings_panel = QFrame()

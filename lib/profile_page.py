@@ -14,6 +14,7 @@ Todo el color sale de ``lib/design_tokens``.
 
 from __future__ import annotations
 
+from html import escape as _escape_html
 from typing import Any, Callable, Dict, List, Optional
 
 try:
@@ -211,27 +212,34 @@ class ProfilePage(QWidget):
         column.setContentsMargins(0, 0, 0, 0)
         column.setSpacing(4)
 
+        # El nombre, el login y la biografía vienen de GitHub: con ``AutoText``
+        # Qt interpreta como HTML un nombre o una bio con ``<`` y el texto
+        # visible deja de ser el que devolvió la API.
         self.name_label = QLabel("")
         self.name_label.setObjectName("ProfileName")
         self.name_label.setWordWrap(True)
+        self.name_label.setTextFormat(Qt.TextFormat.PlainText)
         self.name_label.setStyleSheet("font-size:18px;font-weight:600;")
         column.addWidget(self.name_label)
 
         self.login_label = QLabel("")
         self.login_label.setObjectName("ProfileLogin")
         self.login_label.setWordWrap(True)
+        self.login_label.setTextFormat(Qt.TextFormat.PlainText)
         apply_widget_style(self.login_label, _dim_qss)
         column.addWidget(self.login_label)
 
         self.bio_label = QLabel("")
         self.bio_label.setObjectName("ProfileBio")
         self.bio_label.setWordWrap(True)
+        self.bio_label.setTextFormat(Qt.TextFormat.PlainText)
         apply_widget_style(self.bio_label, _soft_qss)
         column.addWidget(self.bio_label)
 
         self.stats_label = QLabel("")
         self.stats_label.setObjectName("ProfileStats")
         self.stats_label.setWordWrap(True)
+        self.stats_label.setTextFormat(Qt.TextFormat.PlainText)
         apply_widget_style(self.stats_label, _dim_qss)
         column.addWidget(self.stats_label)
 
@@ -270,6 +278,8 @@ class ProfilePage(QWidget):
         self.status_label = QLabel("")
         self.status_label.setObjectName("ProfileRepositoriesStatus")
         self.status_label.setWordWrap(True)
+        # El mensaje de error puede traer el texto de una excepción de red.
+        self.status_label.setTextFormat(Qt.TextFormat.PlainText)
         apply_widget_style(self.status_label, _dim_qss)
         layout.addWidget(self.status_label)
 
@@ -415,7 +425,12 @@ class ProfilePage(QWidget):
         name = str(repository.get("name", "") or "")
         description = str(repository.get("description", "") or "")
         language = str(repository.get("language", "") or "")
-        text = QLabel(f"<b>{name}</b>" + (f" — {description}" if description else ""))
+        # La negrita es nuestra; el nombre y la descripción de GitHub se
+        # escapan para que un ``<`` no se coma el resto de la fila.
+        text = QLabel(
+            f"<b>{_escape_html(name)}</b>"
+            + (f" — {_escape_html(description)}" if description else "")
+        )
         text.setObjectName(f"ProfileRepository_{name}")
         text.setWordWrap(True)
         apply_widget_style(text, _soft_qss)

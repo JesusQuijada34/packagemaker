@@ -247,6 +247,65 @@ def test_repositories_fetch_runs_out_of_the_interface_thread(qt_app):
     assert page._repository_rows.count() == 1
 
 
+def test_profile_page_renders_remote_text_literally(qt_app):
+    """El nombre y la biografía llegan de GitHub: no se interpretan como HTML."""
+    from PyQt6.QtCore import Qt
+
+    from lib.github_identity import GitHubProfile
+
+    profile = GitHubProfile(
+        login="octocat",
+        name="The <b>Octocat</b>",
+        extras={
+            "bio": "a < b & c",
+            "public_repos": 1,
+            "followers": 2,
+            "following": 3,
+        },
+    )
+    page = _page(profile_loader=lambda: profile, avatar_loader=lambda login: None)
+
+    assert page.name_label.textFormat() == Qt.TextFormat.PlainText
+    assert page.login_label.textFormat() == Qt.TextFormat.PlainText
+    assert page.bio_label.textFormat() == Qt.TextFormat.PlainText
+    assert page.name_label.text() == "The <b>Octocat</b>"
+    assert page.bio_label.text() == "a < b & c"
+
+
+def test_repository_rows_escape_the_remote_markup(qt_app):
+    """El nombre y la descripción de un repositorio se pintan tal cual."""
+    from PyQt6.QtGui import QTextDocument
+    from PyQt6.QtWidgets import QLabel
+
+    from lib.github_identity import GitHubProfile
+
+    page = _page(profile_loader=lambda: GitHubProfile(login="octocat"))
+    name = "demo<b>x</b>"
+    description = "a < b & c"
+    page._apply_repositories(
+        [{"name": name, "description": description, "html_url": ""}]
+    )
+
+    label = page._repository_rows.itemAt(0).widget().findChildren(QLabel)[0]
+    document = QTextDocument()
+    document.setHtml(label.text())
+    assert document.toPlainText() == f"{name} — {description}"
+
+
+def test_repository_error_is_not_interpreted_as_html(qt_app):
+    from PyQt6.QtCore import Qt
+
+    from lib.github_identity import GitHubProfile
+
+    page = _page(profile_loader=lambda: GitHubProfile(login="octocat"))
+    page._apply_repositories_error("fallo <b>de red</b>")
+
+    assert page.status_label.textFormat() == Qt.TextFormat.PlainText
+    assert page.status_label.text() == i18n.tr("profile.repositories_error").format(
+        error="fallo <b>de red</b>"
+    )
+
+
 def test_profile_page_retranslates(qt_app):
     from lib.github_identity import GitHubProfile
 
