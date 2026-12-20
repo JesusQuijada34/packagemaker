@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-20 (ciclo 316).
-Último commit procesado: `f35209f` (ciclo 314; no hay respuestas nuevas, Q-046
+Última revisión: 2026-12-20 (ciclo 317).
+Último commit procesado: `a910059` (ciclo 316; no hay respuestas nuevas, Q-046
 y Q-047 siguen pendientes).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
@@ -62,6 +62,14 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 317 (2026-12-20).** Sin preguntas nuevas ni autoaprobaciones.
+  R-9f4a2c71 corrige la inyección del guardián `anti-debug`: ahora va después
+  del bloque de comentarios inicial, del docstring y de los imports de
+  `from __future__`, así que no rompe los futuros ni la cookie de codificación
+  de una fuente cp1252. No cambia el motor, el formato `.iflapp`, la API
+  `pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+  compilación: es un bug del blindaje. Q-046 y Q-047 siguen pendientes.
 
 - **Ciclo 315 (2026-12-20).** Sin preguntas nuevas ni autoaprobaciones.
   R-5a8d3f72 hace que la cola de reportes no se vacíe antes de enviar (un cierre

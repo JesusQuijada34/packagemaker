@@ -1,12 +1,23 @@
 # Bugs en observación
 
-Última revisión: 2026-12-20 (ciclo 316).
+Última revisión: 2026-12-20 (ciclo 317).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-9f4a2c71** (auditoría del blindaje, issue #148, ciclo 317) hace que el
+guardián `anti-debug` se inserte después del docstring, de los imports de
+`from __future__` y del bloque de comentarios inicial. Antes se anteponía al
+archivo entero, así que un guion con `from __future__ import annotations` dejaba
+de compilar y una fuente cp1252 perdía su cookie de codificación en las dos
+primeras líneas. Ahora la cookie, el docstring y los futuros conservan su
+posición; el guardián es ASCII y el guion se codifica antes de escribirlo, así
+que una fuente `ascii` tampoco se corrompe; una fuente no analizable se informa
+sin escribir el archivo. No requiere observación: los casos nuevos fallan con
+el código anterior (`tests/test_hardening.py`).
 
 **R-6f2b8d94** (auditoría de `lib/file_ops.py`, issue #146, ciclo 316) hace que
 `copy_tree()` vuelva a reintentar los bloqueos transitorios. `shutil.copytree()`

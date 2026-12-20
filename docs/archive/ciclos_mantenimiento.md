@@ -5832,3 +5832,40 @@ código anterior. Suite completa: 2865 pasan, 1 omitida, 90 subtests;
 **Cierre.** Publicado en `main` (commit `6f7b0ae`); no requiere observación. No
 se prepara release: siguen abiertos #136 por Q-046, #131/#134 y #133 sin
 evidencia, y Q-046/Q-047 sin respuesta.
+
+## Ciclo 317 — El guardián anti-debug respeta el docstring, `__future__` y la codificación (R-9f4a2c71/#148)
+
+**Triaje.** Sin reportes nuevos ni pull requests abiertos. Siguen bloqueados
+#86, #87, #88 y el `WIN32: ACCESO DENEGADO` de #133; #131/#134 esperan perfilado
+en el equipo del reporte. Q-046 y Q-047 siguen pendientes de la decisión del
+propietario porque no cumplen las restricciones duras de la sección 21. Se
+auditó el blindaje (`lib/blindcubeEngine/hardening.py`).
+
+**Síntoma.** Con `anti-debug` activo, un guion que empieza por
+`from __future__ import annotations` dejaba de compilar
+(`SyntaxError: from __future__ imports must occur at the beginning of the
+file`). Una fuente con cookie PEP 263 (`# -*- coding: cp1252 -*-`) perdía la
+declaración de las dos primeras líneas y Python ya no podía decodificarla.
+
+**Causa.** `inject_anti_debug()` escribía `ANTI_DEBUG_GUARD + "\n" + text`, es
+decir, anteponía código de nivel superior al docstring, a los imports de
+`__future__` y a la cookie de codificación.
+
+**Cambio.** El guardián se inserta después del bloque de comentarios inicial,
+del docstring y de los imports de `from __future__`; así la cookie sigue en las
+dos primeras líneas y los futuros siguen siendo las primeras sentencias. El
+guardián usa sólo ASCII y el guion se codifica antes de escribirlo, así que una
+fuente `ascii` tampoco se corrompe. Si la fuente no se puede analizar, el método
+informa `fuente no analizable` en vez de escribir un archivo roto. El detector
+de guardián ya presente no cambia.
+
+**Pruebas.** `tests/test_hardening.py` gana
+`test_anti_debug_keeps_future_imports_at_the_top`,
+`test_anti_debug_keeps_the_coding_cookie_in_the_first_two_lines` y
+`test_anti_debug_works_with_an_ascii_declared_source`; los tres ejecutan el
+guion resultante y fallan con el código anterior. Suite completa y `pyflakes`
+limpios.
+
+**Cierre.** Publicado en `main` (commit `eb84d45`); no requiere observación. No
+se prepara release: siguen abiertos #136 por Q-046, #131/#134 y #133 sin
+evidencia, y Q-046/Q-047 sin respuesta.

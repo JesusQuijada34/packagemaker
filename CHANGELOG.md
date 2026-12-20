@@ -1,3 +1,33 @@
+## 2026-12-20 — El guardián anti-debug respeta el docstring, `__future__` y la codificación (R-9f4a2c71, issue #148, ciclo 317)
+
+Corrección **R-9f4a2c71** (auditoría del blindaje, ciclo 317). No cambia el
+motor, el formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de
+nombres ni el método de compilación.
+
+- **Síntoma.** Con el blindaje `anti-debug` activo, un proyecto cuyo guion
+  empieza por `from __future__ import annotations` dejaba de compilar
+  (`SyntaxError: from __future__ imports must occur at the beginning of the
+  file`). Una fuente con cookie PEP 263 (`# -*- coding: cp1252 -*-`) perdía la
+  declaración de las dos primeras líneas y Python ya no podía decodificarla.
+- **Causa.** `inject_anti_debug()` escribía `ANTI_DEBUG_GUARD + "\n" + text`:
+  anteponía código de nivel superior al docstring, a los imports de
+  `__future__` y a la cookie de codificación.
+- **Solución.** El guardián se inserta después del bloque de comentarios
+  inicial, del docstring del módulo y de los imports de `from __future__`, de
+  modo que la cookie sigue en las dos primeras líneas y los futuros siguen
+  siendo las primeras sentencias. El guardián usa sólo ASCII y el guion se
+  codifica antes de escribirlo, así que una fuente con `# -*- coding: ascii -*-`
+  tampoco se corrompe. Si la fuente no se puede analizar, el método informa
+  `fuente no analizable` en vez de escribir un archivo roto.
+- **Pruebas.** `tests/test_hardening.py` gana
+  `test_anti_debug_keeps_future_imports_at_the_top`,
+  `test_anti_debug_keeps_the_coding_cookie_in_the_first_two_lines` y
+  `test_anti_debug_works_with_an_ascii_declared_source`; los tres ejecutan el
+  guion resultante y fallan con el código anterior. Suite completa y `pyflakes`
+  limpios.
+- **Cierre.** Publicado en `main` (commit `eb84d45`); no requiere observación:
+  el resultado es determinista y está cubierto por pruebas.
+
 ## 2026-12-20 — `copy_tree` vuelve a reintentar los bloqueos al copiar (R-6f2b8d94, issue #146, ciclo 316)
 
 Corrección **R-6f2b8d94** (auditoría de `lib/file_ops.py`, ciclo 316). No cambia
