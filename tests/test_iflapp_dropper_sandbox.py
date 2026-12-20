@@ -283,6 +283,33 @@ class HardwareSandboxTests(unittest.TestCase):
             finally:
                 sandbox.cleanup(workspace)
 
+    def test_cpu_prefix_avoids_a_cpu_the_process_cannot_use(self):
+        """El núcleo por defecto sale de la afinidad permitida, no de «0»."""
+        from lib.blindcubeEngine import hardware_sandbox
+
+        sandbox = HardwareSandbox(backend="local")
+        with patch.object(
+            hardware_sandbox.os, "sched_getaffinity", return_value={4, 5}, create=True
+        ), patch.object(
+            hardware_sandbox.shutil,
+            "which",
+            side_effect=lambda name: "/usr/bin/taskset" if name == "taskset" else None,
+        ):
+            prefix = sandbox._cpu_prefix()
+        self.assertEqual(prefix, ["/usr/bin/taskset", "-c", "4"])
+
+    def test_run_does_not_pin_the_caller_process(self):
+        """El límite de CPU es para el huésped; el proceso de la app no se toca."""
+        from lib.blindcubeEngine import hardware_sandbox
+
+        sandbox = HardwareSandbox(backend="local")
+        with tempfile.TemporaryDirectory() as tmp, patch.object(
+            hardware_sandbox.os, "sched_setaffinity", create=True
+        ) as set_affinity:
+            result = sandbox.run([sys.executable, "-c", "print('ok')"], Path(tmp))
+        self.assertTrue(result.ok, result.stderr)
+        set_affinity.assert_not_called()
+
     def test_qemu_not_advertised_without_guest_assets(self):
         """Sin kernel/initrd no se puede arrancar un huésped: no debe anunciarse."""
         from lib.blindcubeEngine import hardware_sandbox

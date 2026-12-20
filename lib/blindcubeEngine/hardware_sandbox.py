@@ -11,8 +11,9 @@ mecanismo es jerárquica:
 4. ``bwrap``/``firejail`` — sandbox de espacio de nombres de usuario.
 5. ``unshare``       — namespaces crudos (mount/pid/net/user) del kernel.
 
-Además aplica control a nivel de CPU (afinidad con ``taskset``/``sched_setaffinity``
-y prioridad con ``nice``/``ionice``) para acotar el consumo del huésped.
+Además aplica control a nivel de CPU (afinidad con ``taskset`` y prioridad con
+``nice``) para acotar el consumo del huésped. El límite se aplica al comando
+aislado; el proceso de PackageMaker conserva su afinidad.
 
 Todo el módulo usa sólo la biblioteca estándar y degrada con elegancia cuando
 no hay ningún backend disponible (modo ``local`` restringido).
@@ -113,6 +114,17 @@ def _unshare_supported() -> bool:
     return probe.returncode == 0
 
 
+def _allowed_cpus() -> Optional[List[int]]:
+    """CPUs que este proceso puede usar, o ``None`` si el sistema no lo dice."""
+    getter = getattr(os, "sched_getaffinity", None)
+    if getter is None:
+        return None
+    try:
+        return sorted(getter(0))
+    except OSError:
+        return None
+
+
 def _qemu_guest_assets() -> Optional[tuple]:
     """Assets de arranque para la microVM (kernel + initrd), si existen.
 
@@ -189,25 +201,16 @@ class HardwareSandbox:
         prefix: List[str] = []
         taskset = shutil.which("taskset")
         if taskset:
-            if cpus:
-                mask = ",".join(str(c) for c in cpus)
-            else:
-                mask = "0"
-            prefix.extend([taskset, "-c", mask])
+            target = list(cpus) if cpus else (_allowed_cpus() or [])[:1]
+            if target:
+                mask = ",".join(str(c) for c in target)
+                prefix.extend([taskset, "-c", mask])
+            # Sin afinidad conocida no se adivina un núcleo: ``taskset -c 0``
+            # falla si el cgroup del proceso no incluye la CPU 0.
         nice = shutil.which("nice")
         if nice:
             prefix.extend([nice, "-n", "10"])
         return prefix
-
-    def _pin_current_process(self, cpus: Optional[Sequence[int]] = None) -> None:
-        """Fija la afinidad del proceso actual al primer núcleo disponible."""
-        if not hasattr(os, "sched_setaffinity"):
-            return
-        target = list(cpus) if cpus else [0]
-        try:
-            os.sched_setaffinity(0, set(target))
-        except OSError:
-            pass
 
     # -- espacio de trabajo ----------------------------------------------- #
     def prepare_workspace(self, project_path: Path | str, *, writable: bool = True) -> Path:
@@ -346,7 +349,6 @@ class HardwareSandbox:
         if env:
             run_env.update(env)
 
-        self._pin_current_process(cpus)
         try:
             process = subprocess.run(
                 command,
