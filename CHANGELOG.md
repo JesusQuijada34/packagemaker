@@ -1,3 +1,33 @@
+## 2026-12-20 — El saneador de reportes oculta las claves de acceso de AWS (R-9a4c2e71, ciclo 321)
+
+Corrección **R-9a4c2e71** (auditoría de `lib/report_telemetry.py`, ciclo 321).
+No cambia el motor, el formato `.iflapp`, la API
+`pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+compilación: cierra un hueco del saneado de credenciales que viajan en los
+reportes.
+
+- **Síntoma.** Un reporte, una traza, el contexto de AIDE o la telemetría que
+  incluyeran un identificador de clave de acceso de AWS (`AKIA…` o `ASIA…`, 20
+  caracteres) lo publicaban intacto en el issue. El saneador ya ocultaba
+  `aws_secret_access_key=…` por el nombre de la clave, pero no el identificador
+  cuando aparecía solo en un log o en un archivo de configuración.
+- **Causa.** `_BARE_TOKEN_RE` cubría los prefijos de GitHub, Slack, Google,
+  GitLab, npm, Hugging Face, OpenAI, Anthropic y Stripe, pero no los de AWS.
+  `sanitize()` devolvía intacto un `AKIA…` de 20 caracteres.
+- **Solución.** Se añade `(?:AKIA|ASIA)[0-9A-Z]{16}` al patrón de tokens sin
+  nombre de clave, con los mismos límites de palabra que el resto: `AKIA` suelto
+  o dentro de otra palabra no se toca.
+- **Pruebas.** `tests/test_report_extension.py::TelemetrySanitizeTest` incluye
+  `AKIA…` y `ASIA…` sintéticos en `test_bare_provider_tokens_are_redacted` y
+  conserva `AKIA` suelto en `test_token_like_words_are_preserved`;
+  `tests/test_error_reporter.py::test_sanitize_redacts_bare_provider_tokens_and_jwts`
+  comprueba el mismo camino en `errorReporter.sanitize()`. Las dos pruebas
+  fallan con el patrón anterior. Las muestras se escriben como literales
+  adyacentes para que el escáner de secretos de GitHub no las confunda con una
+  credencial real.
+- **Cierre.** Publicado en `main` (commit `1e673ff`, ciclo 321); no requiere
+  observación: el resultado es determinista y está cubierto por pruebas.
+
 ## 2026-12-20 — El sandbox ya no fija la aplicación a un núcleo ajeno (R-3d9f2a64, issue #152, ciclo 320)
 
 Corrección **R-3d9f2a64** (auditoría de `lib/blindcubeEngine/hardware_sandbox.py`,

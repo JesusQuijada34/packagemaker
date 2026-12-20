@@ -5938,3 +5938,38 @@ limpios.
 **Cierre.** Publicado en `main` (commit `d62e3eb`, issue #152); no requiere
 observación. No se prepara release: siguen abiertos #136 por Q-046, #131/#134 y
 #133 sin evidencia, y Q-046/Q-047 sin respuesta.
+
+## Ciclo 321 — El saneador de reportes oculta las claves de acceso de AWS (R-9a4c2e71)
+
+**Triaje.** Sin reportes nuevos ni pull requests abiertos. Siguen bloqueados
+#86, #87 y el `WIN32: ACCESO DENEGADO` de #133; #88, #131 y #134 esperan
+evidencia del equipo del reporte. Q-046 y Q-047 siguen pendientes de la decisión
+del propietario. La suite de partida estaba en verde (2876 pasan, 1 omitida, 90
+subtests).
+
+**Reproducción.** Auditoría del saneado de credenciales que acompaña a los
+reportes (`lib/report_telemetry.py`). `sanitize()` devolvía intacto un `AKIA…`
+de 20 caracteres: el identificador de clave de acceso de AWS salía tal cual en
+el issue, en la telemetría, en la traza y en el contexto de AIDE.
+`sanitize("aws_secret_access_key=…")` sí lo ocultaba, así que el hueco era el
+token sin nombre de clave.
+
+**Causa.** `_BARE_TOKEN_RE` cubría GitHub, Slack, Google, GitLab, npm, Hugging
+Face, OpenAI, Anthropic y Stripe, pero no los prefijos de AWS.
+
+**Cambio.** Se añade `(?:AKIA|ASIA)[0-9A-Z]{16}` al patrón, con los límites de
+palabra existentes. No cambia el motor, el formato `.iflapp`, la API, la ley de
+nombres ni la compilación.
+
+**Pruebas.** `tests/test_report_extension.py::TelemetrySanitizeTest` gana
+`AKIA…` y `ASIA…` sintéticos en `test_bare_provider_tokens_are_redacted` y
+conserva `AKIA` suelto en `test_token_like_words_are_preserved`;
+`tests/test_error_reporter.py::test_sanitize_redacts_bare_provider_tokens_and_jwts`
+cubre el mismo camino en `errorReporter.sanitize()`. Las dos pruebas fallan con
+el patrón anterior (verificado retirando la línea). Suite completa: 2876 pasan,
+1 omitida, 90 subtests; `pyflakes` y `py_compile` limpios.
+
+**Cierre.** Publicado en `main` (commit `1e673ff`, ciclo 321); no requiere
+observación. No se prepara release: siguen abiertos #136 por Q-046, #131/#134 y
+#133 sin evidencia, y Q-046/Q-047 sin respuesta.
+
