@@ -5906,3 +5906,35 @@ el código anterior. Suite completa: 2870 pasan, 1 omitida, 90 subtests;
 **Cierre.** Publicado en `main` (commit `f86117f`); no requiere observación. No se prepara release:
 siguen abiertos #136 por Q-046, #131/#134 y #133 sin evidencia, y Q-046/Q-047
 sin respuesta.
+
+## Ciclo 320 — El sandbox no fija la app a un núcleo ajeno (R-3d9f2a64)
+
+**Triaje.** Sin reportes nuevos ni pull requests abiertos. Siguen bloqueados
+#86, #87 y el `WIN32: ACCESO DENEGADO` de #133; #88, #131 y #134 esperan
+evidencia del equipo del reporte. Q-046 y Q-047 siguen pendientes de la decisión
+del propietario. La suite de partida estaba en verde.
+
+**Reproducción.** Auditoría de `lib/blindcubeEngine/hardware_sandbox.py`. Con el
+proceso limitado a la CPU 2 (`taskset -c 2 python …`), `HardwareSandbox.run()`
+ejecutaba `taskset -c 0 …` y, al terminar, `os.sched_getaffinity(0)` era `[0]`:
+la afinidad del proceso de PackageMaker quedaba fijada al núcleo 0. En un cgroup
+sin la CPU 0, `taskset` falla y el sandbox informa un fallo falso.
+
+**Causa.** `_cpu_prefix()` usaba la máscara literal `"0"` cuando no se pedían
+CPUs, y `run()` llamaba a `_pin_current_process()`, que hacía
+`os.sched_setaffinity(0, {0})` sobre el propio proceso sin restaurar el valor
+anterior.
+
+**Cambio.** El núcleo por defecto sale de `os.sched_getaffinity(0)` y, si no se
+conoce la afinidad, no se añade `taskset` en vez de adivinar. Se retira
+`_pin_current_process()`: el límite lo recibe el comando aislado.
+
+**Pruebas.** `tests/test_iflapp_dropper_sandbox.py::HardwareSandboxTests` gana
+`test_cpu_prefix_avoids_a_cpu_the_process_cannot_use` y
+`test_run_does_not_pin_the_caller_process`; ambos fallan con el código anterior.
+Suite completa: 2876 pasan, 1 omitida, 90 subtests; `pyflakes` y `py_compile`
+limpios.
+
+**Cierre.** Publicado en `main` (commit `d62e3eb`, issue #152); no requiere
+observación. No se prepara release: siguen abiertos #136 por Q-046, #131/#134 y
+#133 sin evidencia, y Q-046/Q-047 sin respuesta.

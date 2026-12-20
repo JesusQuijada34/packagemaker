@@ -1,3 +1,32 @@
+## 2026-12-20 — El sandbox ya no fija la aplicación a un núcleo ajeno (R-3d9f2a64, issue #152, ciclo 320)
+
+Corrección **R-3d9f2a64** (auditoría de `lib/blindcubeEngine/hardware_sandbox.py`,
+ciclo 320). No cambia el motor, el formato `.iflapp`, la API
+`pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+compilación: corrige el control de CPU del sandbox.
+
+- **Síntoma.** Cada `HardwareSandbox.run()` —lo llama
+  `FlangCompiler.verify_in_sandbox()` después de cada build— fijaba la afinidad
+  del **proceso de PackageMaker** al núcleo 0 y no la restauraba. Con el proceso
+  limitado a la CPU 2, el comando salía como `taskset -c 0 …` y, al terminar, la
+  afinidad del proceso era `[0]`: la GUI y el hilo de build quedaban en un solo
+  núcleo. Si el cgroup no incluía la CPU 0, `taskset` fallaba y el sandbox
+  informaba un fallo falso (`sandbox_incomplete`).
+- **Causa.** `_cpu_prefix()` usaba la máscara literal `"0"` cuando no se pedían
+  CPUs, y `run()` llamaba a `_pin_current_process()`, que hacía
+  `os.sched_setaffinity(0, {0})` sobre el propio proceso.
+- **Solución.** El núcleo por defecto sale de `os.sched_getaffinity(0)`; si el
+  sistema no informa la afinidad, no se añade `taskset` en vez de adivinar. Se
+  retira `_pin_current_process()`: el límite lo recibe el comando aislado, que
+  ya se ejecuta bajo `taskset`.
+- **Pruebas.** `tests/test_iflapp_dropper_sandbox.py::HardwareSandboxTests` gana
+  `test_cpu_prefix_avoids_a_cpu_the_process_cannot_use` y
+  `test_run_does_not_pin_the_caller_process`; ambos fallan con el código
+  anterior. Verificado además con el proceso limitado a la CPU 2: el comando usa
+  `taskset -c 2` y la afinidad sigue en `[2]` al terminar.
+- **Cierre.** Publicado en `main` (commit `d62e3eb`, issue #152); no requiere
+  observación: el resultado es determinista y está cubierto por pruebas.
+
 ## 2026-12-20 — El blindaje se aplica al artefacto de la aplicación, no a un auxiliar (R-2a9d5e71, issue #150, ciclo 319)
 
 Corrección **R-2a9d5e71** (auditoría de `BuildThread.apply_hardening`, ciclo

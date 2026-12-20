@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-20 (ciclo 319).
-Último commit procesado: `35cd59f` (cierre del ciclo 318; no hay respuestas
+Última revisión: 2026-12-20 (ciclo 320).
+Último commit procesado: `63f1db3` (cierre del ciclo 319; no hay respuestas
 nuevas, Q-046 y Q-047 siguen pendientes).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
@@ -62,6 +62,14 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 320 (2026-12-20).** Sin preguntas nuevas ni autoaprobaciones.
+  R-3d9f2a64 corrige el control de CPU del sandbox: `HardwareSandbox.run()` ya
+  no fija el proceso de PackageMaker al núcleo 0 y el `taskset` por defecto usa
+  un núcleo de `os.sched_getaffinity(0)`. No cambia el motor, el formato
+  `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()` ni el método de
+  compilación: es un bug de un helper de recursos. Q-046 y Q-047 siguen
+  pendientes.
 
 - **Ciclo 319 (2026-12-20).** Sin preguntas nuevas ni autoaprobaciones.
   R-2a9d5e71 corrige el objetivo del blindaje: `apply_hardening()` ya no elige
