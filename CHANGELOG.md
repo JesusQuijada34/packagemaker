@@ -1,3 +1,67 @@
+## 2026-12-20 — El blindaje se aplica al artefacto de la aplicación, no a un auxiliar (R-2a9d5e71, issue #150, ciclo 319)
+
+Corrección **R-2a9d5e71** (auditoría de `BuildThread.apply_hardening`, ciclo
+319). No cambia el motor, el formato `.iflapp`, la API
+`pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+compilación: corrige a qué archivo se aplican los métodos de blindaje.
+
+- **Síntoma.** Con `--harden all` (o el checkbox de blindaje de la GUI), un
+  build `zipapp` registraba `[harden:anti-debug] OK — guardián inyectado` y
+  `[harden:sign] OK`, pero el guardián quedaba dentro de `iflapp_format.py` (el
+  lector que importa el updater), la ofuscación se saltaba con «el fuente ya
+  está ofuscado» y el sello cubría `autorun`, no el artefacto compilado. El
+  paquete contenía `autorun.sig` y ningún sello del `.pyz`.
+- **Causa.** `apply_hardening()` elegía «el primer `.py`» y «el primer archivo
+  sin sufijo» del árbol del paquete. En un paquete real esos son
+  `iflapp_format.py` y `autorun` (o `LICENSE`), y el orden depende del sistema
+  de archivos: el resultado del blindaje no era determinista.
+- **Evidencia.** Build de plantilla `Acme.demo-uno.v1.0-26.12-16.04-Danenone`
+  con `--compiler zipapp --harden all`: `iflapp_format.py` pasó de 34840 a
+  35650 bytes (+810 del guardián) y el manifiesto incluía `autorun.sig`.
+- **Solución.** El objetivo se elige por el nombre del guion principal
+  (`self.scripts`/`metadata['app']`): `<app>.exe`, `<app>.pyz` o `<app>` para
+  el binario y `<app>.py` para los métodos de fuente, en la raíz, `bin/` o
+  `app/`. Si el paquete no trae ese archivo, el método se informa como
+  «artefacto no aplicable» en vez de tocar un auxiliar. El guardián
+  anti-debug y la ofuscación sólo actúan cuando el paquete incluye el fuente
+  de la aplicación; aplicarlos al artefacto compilado exigiría cambiar el
+  flujo de compilación y queda fuera de este arreglo.
+- **Pruebas.** `tests/test_hardening.py::HardeningTargetSelectionTests` gana
+  `test_helper_modules_are_not_hardened_as_the_app`,
+  `test_main_script_is_the_source_hardening_target` y
+  `test_signature_covers_the_compiled_artifact`; los dos primeros escenarios
+  del defecto fallan con el código anterior. Verificado además con un build
+  real: `iflapp_format.py` conserva sus 34840 bytes, no hay `autorun.sig` y el
+  sello es `demo-uno.pyz.sig`; el dropper `.run` sigue ejecutando la app.
+  Suite completa y `pyflakes` limpios.
+- **Cierre.** Publicado en `main` (issue #150); no requiere observación: el
+  resultado es determinista y está cubierto por pruebas.
+
+## 2026-12-20 — La ayuda de `--harden` ya no promete blindaje por defecto (R-6c4b8d92, issue #151, ciclo 319)
+
+Corrección **R-6c4b8d92** (auditoría de la ayuda del CLI, ciclo 319). No cambia
+el motor, el formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()` ni el
+método de compilación.
+
+- **Síntoma.** `python packagemaker.py compile --help` mostraba «Métodos de
+  blindaje separados por comas: … (por defecto: todos)», pero `--harden` nace
+  en `None`: un build sin esa opción no aplica ningún método. Un usuario que
+  leyera la ayuda creía que el paquete salía blindado.
+- **Causa.** El texto de `cli.help_harden` prometía un valor por defecto que el
+  parser no tiene. Además, `tools/generate_lang_files.py` dejaba la capa
+  existente por encima de `HELP_ENGLISH`, así que el texto antiguo quedaba
+  congelado en los doce idiomas y corregir la ayuda no se propagaba.
+- **Solución.** El texto indica que sin la opción no se aplica ningún método y
+  que `all` los activa. El generador vuelve a aplicar `HELP_ENGLISH` antes de
+  las traducciones curadas, de modo que un cambio de ayuda llega a todos los
+  catálogos.
+- **Pruebas.** `tests/test_cli_help_i18n.py` gana
+  `test_harden_help_matches_the_disabled_default`, que comprueba el valor por
+  defecto real (`None`) y que la ayuda no promete «default: all». Los catorce
+  catálogos quedan con el texto nuevo.
+- **Cierre.** Publicado en `main` (issue #151); no requiere observación: es un
+  texto determinista cubierto por pruebas.
+
 ## 2026-12-20 — El ofuscador de cadenas respeta los patrones `match` y `Literal` (R-4b7e2d91, issue #149, ciclo 318)
 
 Corrección **R-4b7e2d91** (auditoría del blindaje, ciclo 318). No cambia el

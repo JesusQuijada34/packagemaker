@@ -1,8 +1,8 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-20 (ciclo 318).
-Último commit procesado: `820fabd` (ciclo 317; no hay respuestas nuevas, Q-046
-y Q-047 siguen pendientes).
+Última revisión: 2026-12-20 (ciclo 319).
+Último commit procesado: `35cd59f` (cierre del ciclo 318; no hay respuestas
+nuevas, Q-046 y Q-047 siguen pendientes).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
 irreversibles fuera de `main` que necesitan la respuesta del propietario. Los
@@ -62,6 +62,18 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 319 (2026-12-20).** Sin preguntas nuevas ni autoaprobaciones.
+  R-2a9d5e71 corrige el objetivo del blindaje: `apply_hardening()` ya no elige
+  «el primer `.py`» ni «el primer archivo sin sufijo» del paquete (que eran
+  `iflapp_format.py` y `autorun`), sino el artefacto del guion principal
+  (`<app>.exe`/`<app>.pyz`/`<app>` y `<app>.py`). R-6c4b8d92 alinea la ayuda de
+  `--harden` con su valor por defecto real (`None`) y hace que
+  `tools/generate_lang_files.py` propague los cambios de `HELP_ENGLISH`. No
+  cambian el motor, el formato `.iflapp`, la API
+  `pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+  compilación: son bugs del blindaje y de la ayuda del CLI. Q-046 y Q-047
+  siguen pendientes.
 
 - **Ciclo 318 (2026-12-20).** Sin preguntas nuevas ni autoaprobaciones.
   R-4b7e2d91 corrige el ofuscador de cadenas: ya no sustituye las claves de un

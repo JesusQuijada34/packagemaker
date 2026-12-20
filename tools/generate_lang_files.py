@@ -430,6 +430,11 @@ def main() -> None:
 
     for code, overlay in TRANSLATIONS.items():
         merged = _deep_merge(_deep_merge(source, fallback), _existing_overlay(code))
+        # La ayuda de ``--help`` no tiene traducción propia en estos idiomas:
+        # su texto canónico es ``HELP_ENGLISH``. Si el catálogo existente
+        # tuviera la última palabra, cada cambio de la ayuda quedaría congelado
+        # con el texto anterior (le pasó a ``cli.help_harden``).
+        merged = _deep_merge(merged, _nest(HELP_ENGLISH))
         merged = _deep_merge(merged, overlay)
         # Las traducciones curadas tienen la última palabra: cubren las claves
         # que de otro modo caerían al inglés.

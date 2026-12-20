@@ -1506,7 +1506,7 @@
     "help_password": "Encrypt the .iflapp payload with this password",
     "help_no_sandbox": "Disable verification in a virtualized sandbox",
     "help_dropper": "Also generate a self-extracting dropper (.run)",
-    "help_harden": "Hardening methods separated by commas: strip,upx,checksum,anti-debug,obfuscate,resource,sign,integrity,compile-only,rename-symbols (default: all)",
+    "help_harden": "Hardening methods separated by commas; without this option none is applied (use 'all' for every method): strip,upx,checksum,anti-debug,obfuscate,resource,sign,integrity,compile-only,rename-symbols",
     "help_compact": "Run in compact mode for shell invocations",
     "help_shell_mode": "Run in integrated shell mode",
     "help_headless": "Run in headless mode (no GUI)",

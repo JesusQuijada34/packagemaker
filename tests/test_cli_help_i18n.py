@@ -192,3 +192,25 @@ def test_constructor_initializes_the_saved_language_before_parsing(monkeypatch):
         assert "External directory for the" in _help_text(handler)
     finally:
         i18n_module.i18n.initialize_headless("es")
+
+
+def test_harden_help_matches_the_disabled_default(language):
+    """La ayuda no puede prometer blindaje por defecto si está desactivado.
+
+    ``--harden`` nace en ``None`` (sin métodos) y sólo ``all``/``todos`` o una
+    lista los activa. La ayuda decía «por defecto: todos», así que un build sin
+    la opción se quedaba sin blindar aunque el usuario creyera lo contrario.
+    """
+    import argparse
+
+    from lib.cliHandler import CLIHandler
+
+    language("en")
+    handler = CLIHandler()
+    action = next(
+        action for action in handler.parser._actions
+        if "--harden" in action.option_strings
+    )
+    assert action.default in (None, argparse.SUPPRESS)
+    assert "default: all" not in action.help
+    assert "none is applied" in action.help
