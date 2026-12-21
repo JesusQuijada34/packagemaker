@@ -39,7 +39,7 @@ compilación: corrige los dos manifiestos que escribe el blindaje (`checksum` e
   `test_digest_manifests_are_reproducible_across_runs`. Los cuatro fallan con el
   código anterior. Suite completa: 2885 pasan, 1 omitida, 90 subtests; `pyflakes` y `py_compile`
   limpios.
-- **Cierre.** Publicado en `main` (commit COMMIT_SHA, ciclo 323); no requiere
+- **Cierre.** Publicado en `main` (commit `fa2a830`, ciclo 323); no requiere
   observación: el resultado es determinista y está cubierto por pruebas.
 
 ## 2026-12-20 — El texto que llega de GitHub y AIDE se pinta literal (R-5e7c2b94, ciclo 322)
