@@ -6008,3 +6008,52 @@ con el código anterior. Suite completa: 2881 pasan, 1 omitida, 90 subtests;
 **Cierre.** Publicado en `main` (commit `6ad9076`, ciclo 322); no requiere
 observación. No se prepara release: siguen abiertos #136 por Q-046, #131/#134 y
 #133 sin evidencia, y Q-046/Q-047 sin respuesta.
+
+## Ciclo 323 — Los manifiestos de blindaje ya no se describen a sí mismos (R-3c7b9e42)
+
+**Triaje.** Sin reportes nuevos ni pull requests abiertos. Se comprobó la
+sanidad del árbol antes de tocar nada: CLI headless completa (`--list-compilers`,
+`--list-engines`, `--list-hardening`, `--list-fonts`, `--list-addons`,
+`--app-version`, `--ide-scan`, `--shell-plan`, `--shell-info`, `--debug-mexf`,
+`--tui` con stdin por tubería) y un recorrido de extremo a extremo del motor
+(crear → compilar con `zipapp` → `--verify` → extraer → ejecutar `.pyz` y
+`autorun` → `updater.py --install` en un destino): todo correcto. El arranque
+medido en este equipo es de 0,067 s para la ventana completa, así que el tirón de
+17,5 s de #134 es del equipo del reporte y no hay punto caliente aquí. #86, #87
+y el `WIN32: ACCESO DENEGADO` de #133 siguen bloqueados; #88, #131 y #134 esperan
+evidencia; Q-046 y Q-047 siguen pendientes de la decisión del propietario. La
+suite de partida estaba en verde (2881 pasan, 1 omitida, 90 subtests).
+
+**Reproducción.** Auditoría de `lib/blindcubeEngine/hardening.py`. Aplicar
+`integrity` dos veces sobre la misma carpeta deja un manifiesto que se describe a
+sí mismo: la segunda pasada añade una entrada `.iflapp.integrity` con el digest
+que el archivo tenía antes de reescribirse, así que esa entrada nunca coincide
+con el archivo y la raíz Merkle cambia sin que cambie nada. `checksum` hace lo
+mismo cuando su salida cae dentro del árbol. Además, al reutilizar la carpeta del
+paquete, `--harden checksum,integrity` produce un manifiesto de digests distinto
+entre dos builds idénticos, porque `checksum` se ejecuta antes que `integrity`.
+
+**Causa.** Los dos manifiestos recorrían el árbol sin excluir el archivo que
+estaban escribiendo y `apply_all()` daba a `checksum` e `integrity` la misma
+prioridad. `integrity` además leía cada archivo entero con `read_bytes()`: con un
+archivo grande reservaba su tamaño completo en memoria (el equipo del reporte de
+arranque tiene 1,9 GB) y, sin memoria, `apply_all()` sólo anotaba «error: …».
+
+**Cambio.** `_same_path()` (con `os.path.samefile` y respaldo de ruta absoluta
+cuando el archivo aún no existe) excluye el manifiesto que se escribe; el nombre
+vive en `INTEGRITY_FILE`. `integrity` hashea con `_sha256_file()` por bloques de
+1 MiB y toma el tamaño de `stat()`, informando el archivo ilegible en vez de
+abortar. `apply_all()` ejecuta `integrity` antes que `checksum`, así el manifiesto
+de digests cubre el de integridad y dos pasadas dejan los mismos archivos. No
+cambia el motor, el formato `.iflapp`, la API, la ley de nombres ni la
+compilación.
+
+**Pruebas.** Cuatro pruebas nuevas en `tests/test_hardening.py`
+(idempotencia y autodescripción de `integrity`, hasheo por bloques con
+`Path.read_bytes` prohibido, `checksum` dentro del árbol y reproducibilidad de
+los dos manifiestos); las cuatro fallan con el código anterior. Suite completa:
+2885 pasan, 1 omitida, 90 subtests; `pyflakes` y `py_compile` limpios.
+
+**Cierre.** Publicado en `main` (commits `fa2a830` y `8a40f14`, ciclo 323); no
+requiere observación. No se prepara release: siguen abiertos #136 por Q-046,
+#131/#134 y #133 sin evidencia, y Q-046/Q-047 sin respuesta.
