@@ -6181,3 +6181,51 @@ Las dos fallan con el código anterior. Suite completa: 2895 pasan, 1 omitida,
 **Cierre.** Publicado en `main` (ciclo 326); no requiere observación. No se
 prepara release: siguen abiertos #136 por Q-046, #131/#134 y #133 sin evidencia,
 y Q-046/Q-047 sin respuesta.
+
+## Ciclo 327 — Desinstalar el shell retira el generador de miniaturas (R-7b3e2d58, R-2c9f4a17)
+
+**Triaje.** Sin reportes nuevos ni pull requests abiertos: los últimos
+comentarios de los issues abiertos son respuestas del propio bot y #86/#87
+siguen bloqueados por falta de evidencia del equipo del reporte. La suite de
+partida estaba en verde (2895 pasan, 1 omitida, 90 subtests) y `pyflakes`
+limpio. Q-046 y Q-047 siguen pendientes de la decisión del propietario, así que
+el ciclo audita `lib/mexf_shell.py` y `lib/native_shell.py`, la integración de
+shell que declara un `.mexf`.
+
+**Reproducción.** Se instaló un plan en un directorio temporal y se desinstaló:
+`uninstall_plan()` retiraba la asociación MIME y el `.desktop`, pero dejaba
+`thumbnailers/packagemaker.thumbnailer` y su lanzador
+`thumbnailers/packagemaker-thumbnailer`. Además, `install_plan()` sólo
+anunciaba la entrada `.thumbnailer` en `written`, no el lanzador que también
+escribía. En el mismo módulo, dos asociaciones con `prog_id: Editor` producían
+un solo `.desktop` y dos menús con la etiqueta `Abrir` un solo `servicemenu`:
+la segunda entrada desaparecía.
+
+**Causa.** `write_thumbnailer()` escribe dos archivos pero devuelve sólo la
+ruta de la entrada, y la lista de objetivos de `uninstall_plan()` se construía
+únicamente con los renderizadores, sin la carpeta `thumbnailers/`.
+`render_desktop_entries()` y `render_servicemenus()` usaban
+`_slug(prog_id)`/`_slug(label)` como clave del diccionario, así que dos valores
+distintos con el mismo slug se pisaban.
+
+**Cambio.** `native_shell` expone `THUMBNAILER_ENTRY_NAME`,
+`THUMBNAILER_RUNNER_NAME` y `thumbnailer_files()`; los dos instaladores
+informan de ambas rutas y `uninstall_plan()` las retira (con el parámetro
+`thumbnailer` espejo del de `install_plan()`). `mexf_shell._unique_key()`
+desambigua las claves repetidas con un sufijo determinista (`-2`, `-3`…), de
+modo que el orden no cambia y la desinstalación recalcula los mismos nombres.
+
+**Pruebas.** `tests/test_mexf_shell.py` gana
+`test_install_plan_reports_every_file_it_writes`,
+`test_uninstall_plan_removes_the_thumbnailer_files`,
+`test_renderers_keep_entries_whose_key_would_collide` y
+`test_colliding_keys_still_round_trip_on_uninstall`; el ida y vuelta exige que
+desaparezca todo lo escrito y
+`tests/test_native_shell.py::test_install_shell_integration_freedesktop` exige
+el lanzador en `written`. Los cuatro casos nuevos fallan con el código
+anterior. Suite completa: 2899 pasan, 1 omitida, 90 subtests (678 s);
+`pyflakes` y `py_compile` limpios.
+
+**Cierre.** Publicado en `main` (ciclo 327); no requiere observación. No se
+prepara release: siguen abiertos #136 por Q-046, #131/#134 y #133 sin evidencia,
+y Q-046/Q-047 sin respuesta.
