@@ -1,3 +1,36 @@
+## 2026-12-21 — Desinstalar un Python portable ya no borra una carpeta que no gestiona (R-9c4f1a76, ciclo 328)
+
+Corrección **R-9c4f1a76** (auditoría de `lib/python_portable_manager.py`,
+ciclo 328, issue #153). No cambia el motor, el formato `.iflapp`, la API
+`pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+compilación: corrige un borrado recursivo que dirigía una ruta de datos.
+
+- **Síntoma.** Con un `data/pmCodeEditor/config.json` cuya entrada `3.12`
+  apuntaba a una carpeta ajena (por ejemplo `documentos/`), el gestor de
+  intérpretes del editor mostraba ese Python como instalado y, al desinstalarlo,
+  respondía «Python 3.12 desinstalado» tras borrar la carpeta del usuario con
+  todo su contenido.
+- **Causa.** `_load_config()` cargaba cada entrada del JSON sin mirar la ruta y
+  `uninstall_version()` ejecutaba `remove_tree(install.path)`. `config.json`
+  vive en `data/`, se edita a mano y se copia entre equipos, así que una ruta
+  absoluta de otra máquina, una entrada obsoleta o un valor retocado dirigían
+  un borrado recursivo fuera de `python/`. Es la misma clase de fallo que
+  R-1c7e4a92 en el build: una ruta de datos decidiendo un borrado destructivo.
+- **Solución.** `_is_managed_path()` exige que la ruta resuelta esté dentro de
+  `python_dir` y que no sea la propia raíz gestionada. `_load_config()`
+  descarta las entradas que no cumplen la condición, de modo que tampoco
+  aparecen en la lista de intérpretes, y `uninstall_version()` vuelve a
+  comprobarlo antes de borrar, así que una ruta inyectada en memoria tampoco se
+  elimina: descarta el registro, lo guarda y avisa por `status_message`. La
+  desinstalación legítima no cambia.
+- **Pruebas.** `tests/test_python_portable_uninstall.py::UnmanagedRecordTests`
+  (5 casos): ruta ajena no listada, no borrada al desinstalar, no borrada al
+  inyectarla en memoria, raíz `python/` protegida y entrada legítima que sí se
+  elimina. Los cuatro casos de la fuga fallan con el código anterior.
+- **Cierre.** Publicado en `main` (ciclo 328); no requiere observación. El
+  aviso de fallo ya existente en `interpreter_config_dialog` es el que ve el
+  usuario cuando la desinstalación se rechaza.
+
 ## 2026-12-21 — Desinstalar la integración de shell retira el generador de miniaturas (R-7b3e2d58, ciclo 327)
 
 Corrección **R-7b3e2d58** (auditoría de `lib/mexf_shell.py`, ciclo 327). No cambia

@@ -142,6 +142,15 @@ class PythonPortableManager(QObject):
     def _version_dir_name(self, version: str) -> str:
         return f"python{version.replace('.', '')}"
 
+    def _is_managed_path(self, path: Path) -> bool:
+        """Sólo una carpeta de instalación estrictamente dentro de ``python/``."""
+        try:
+            resolved = Path(path).resolve()
+            root = self.python_dir.resolve()
+        except (OSError, RuntimeError):
+            return False
+        return resolved != root and resolved.is_relative_to(root)
+
     def _load_config(self):
         try:
             if not self.config_file.is_file():
@@ -157,7 +166,7 @@ class PythonPortableManager(QObject):
             if not isinstance(data, dict):
                 continue
             try:
-                self.installations[ver] = PythonInstallation(
+                install = PythonInstallation(
                     version=ver,
                     path=Path(data["path"]),
                     python_exe=Path(data["python_exe"]),
@@ -167,6 +176,9 @@ class PythonPortableManager(QObject):
                 )
             except (KeyError, TypeError, ValueError):
                 continue
+            if not self._is_managed_path(install.path):
+                continue
+            self.installations[ver] = install
 
     def _save_config(self):
         config = {
@@ -430,6 +442,13 @@ class PythonPortableManager(QObject):
         if version not in self.installations:
             return False
         install = self.installations[version]
+        if not self._is_managed_path(install.path):
+            del self.installations[version]
+            self._save_config()
+            self.status_message.emit(
+                f"Se ignora {install.path}: no está dentro de {self.python_dir}"
+            )
+            return False
         # ``shutil.rmtree(ignore_errors=True)`` informaba de una desinstalación
         # aunque el árbol sobreviviera; ``remove_tree`` confirma el borrado.
         if not remove_tree(install.path):

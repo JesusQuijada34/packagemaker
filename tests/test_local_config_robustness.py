@@ -79,14 +79,15 @@ class TestPortableManagerConfigShapes:
         pytest.importorskip("PyQt6.QtWidgets")
         from lib.python_portable_manager import PythonPortableManager
 
+        folder = tmp_path / "python" / "python312"
         (tmp_path / "config.json").write_text(
             json.dumps(
                 {
                     "installations": {
                         "3.12": {
-                            "path": str(tmp_path / "python312"),
-                            "python_exe": str(tmp_path / "python312" / "python.exe"),
-                            "pip_exe": str(tmp_path / "python312" / "pip.exe"),
+                            "path": str(folder),
+                            "python_exe": str(folder / "python.exe"),
+                            "pip_exe": str(folder / "pip.exe"),
                             "is_installed": True,
                             "size_mb": 12,
                         }
