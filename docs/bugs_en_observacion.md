@@ -1,12 +1,27 @@
 # Bugs en observación
 
-Última revisión: 2026-12-21 (ciclo 330).
+Última revisión: 2026-12-21 (ciclo 331).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-4c9d2e71** (auditoría de `lib/coreUpdater/installer.py`, ciclo 331) impide
+que instalar un paquete aplique su contenido fuera de Fluthin Apps. El destino
+salía del nombre del archivo sin comprobarlo: `Path("...iflapp").stem` es `".."`
+y `Path("..iflapp").stem` es `"."`, así que el paquete se aplicaba sobre la
+carpeta padre de Fluthin Apps (`Documents`) o sobre la propia carpeta de apps, y
+`apply_tree()` —que elimina los archivos ausentes en el paquete— borraba los
+documentos del usuario o los archivos de otras apps mientras informaba
+«Instalación completada». Ahora `_destination_name()` sólo acepta un componente
+de ruta seguro y `install_iflapp_to_apps()` rechaza el paquete con un motivo
+claro sin tocar nada; `install_folder_to_apps()` usa el nombre resuelto de la
+carpeta. Observación por ser una pérdida de datos del usuario: vigilar que
+instalar un `.iflapp` canónico y una carpeta de proyecto sigan creando su carpeta
+en Fluthin Apps (`tests/test_install_destination_name.py`, 5 casos; los dos del
+nombre del paquete dejan al usuario sin datos con el código anterior).
 
 **R-4b8e2f61** (auditoría de `lib/file_ops.py::replace_tree`, issue #155,
 ciclo 330) hace que un intercambio fallido al instalar una app no borre la

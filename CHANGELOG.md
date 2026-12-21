@@ -1,3 +1,41 @@
+## 2026-12-21 — Instalar un paquete ya no puede aplicar su contenido fuera de Fluthin Apps (R-4c9d2e71, ciclo 331)
+
+Corrección **R-4c9d2e71** (auditoría de `lib/coreUpdater/installer.py`, ciclo
+331). No cambia el motor, el formato `.iflapp`, la API
+`pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+compilación: corrige el nombre de la carpeta destino de una instalación.
+
+- **Síntoma.** Instalar un `.iflapp` cuyo nombre de archivo es `...iflapp`
+  aplicaba el paquete sobre la carpeta **padre** de Fluthin Apps y borraba los
+  archivos que el paquete no traía (los documentos del usuario), y aun así
+  informaba «Instalación completada». Con `..iflapp` el destino era la propia
+  carpeta de apps, así que el paquete se aplicaba encima de las apps ya
+  instaladas. Con una carpeta de origen terminada en `..`
+  (`install_folder_to_apps`) el destino también quedaba fuera de Fluthin Apps;
+  ahí el intercambio fallaba, pero con un mensaje que no explicaba nada.
+- **Causa.** El destino se derivaba del nombre sin comprobarlo:
+  `Path("...iflapp").stem` es `".."` y `Path("carpeta/..").name` también, así que
+  `<apps> / ".."` resolvía a la carpeta padre. `install_iflapp` aplica el
+  contenido por diferencias (`update_supervisor.apply_tree`), que **elimina los
+  archivos del destino ausentes en el paquete**: es la misma clase de fallo que
+  R-1c7e4a92 y R-9c4f1a76, un nombre de datos dirigiendo un borrado destructivo.
+- **Solución.** `_destination_name()` acepta sólo un componente de ruta seguro
+  (rechaza `""`, `.`, `..` y cualquier separador). `install_iflapp_to_apps()`
+  rechaza el paquete con un motivo claro y no toca nada; `install_folder_to_apps()`
+  usa el nombre real de la carpeta (resuelto) y, si tampoco sirve, se niega. Los
+  nombres normales (paquete canónico y carpeta de proyecto) se instalan igual
+  que antes.
+- **Pruebas.** `tests/test_install_destination_name.py` (5 casos): `...iflapp`
+  no toca `Documents`, `..iflapp` no pisa las apps instaladas, el paquete
+  canónico sigue instalándose en su carpeta, `carpeta/..` instala la carpeta
+  resuelta sin sustituir `Documents`, y la tabla de nombres aceptados/rechazados.
+  Los dos primeros dejan al usuario sin datos con el código anterior; el
+  cuarto apuntaba el destino a `Documents` y no instalaba nada.
+- **Cierre.** Publicado en `main` (ciclo 331); queda en
+  `docs/bugs_en_observacion.md` por ser una pérdida de datos del usuario: vigilar
+  que instalar un `.iflapp` normal y una carpeta de proyecto sigan creando su
+  carpeta en Fluthin Apps.
+
 ## 2026-12-21 — Un intercambio fallido al instalar una app ya no borra la instalación anterior (R-4b8e2f61, ciclo 330)
 
 Corrección **R-4b8e2f61** (auditoría de `lib/file_ops.py::replace_tree`, issue

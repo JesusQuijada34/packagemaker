@@ -222,6 +222,20 @@ def install_iflapp(iflapp_path, target_dir=None, silent=False):
         return False, tr("updater.install_cancelled")
 
 
+def _destination_name(name) -> str:
+    """Nombre de carpeta válido derivado del paquete o de la carpeta de origen.
+
+    ``Path("...iflapp").stem`` es ``".."`` y ``Path("carpeta/..").name`` también:
+    el destino pasaba a ser la carpeta padre (o la propia carpeta de apps) y el
+    aplicado por diferencias borraba los archivos que el paquete no traía.
+    Devuelve ``""`` si el nombre no sirve como un único componente de ruta.
+    """
+    text = str(name or "").strip()
+    if text in ("", ".", "..") or "/" in text or "\\" in text:
+        return ""
+    return text
+
+
 def install_iflapp_to_apps(iflapp_path, apps_dir, *, progress=None):
     """Instala un ``.iflapp`` en la carpeta de apps: ``(ok, detalle, destino)``.
 
@@ -234,7 +248,14 @@ def install_iflapp_to_apps(iflapp_path, apps_dir, *, progress=None):
         return False, f"Archivo no encontrado: {source}", ""
     if source.suffix.lower() != ".iflapp":
         return False, f"No es un paquete .iflapp: {source.name}", ""
-    target = Path(str(apps_dir or "").strip()).expanduser() / source.stem
+    folder = _destination_name(source.stem)
+    if not folder:
+        return (
+            False,
+            f"El nombre del paquete no puede usarse como carpeta de la app: {source.name}",
+            "",
+        )
+    target = Path(str(apps_dir or "").strip()).expanduser() / folder
     if progress is not None:
         progress(tr("updater.status_unpacking"))
     existed = path_exists(target)
@@ -289,7 +310,21 @@ def install_folder_to_apps(folder_path, apps_dir, *, progress=None):
     source = Path(str(folder_path or "").strip()).expanduser()
     if not path_is_dir(source):
         return False, f"Carpeta no encontrada: {source}", ""
-    target = Path(str(apps_dir or "").strip()).expanduser() / source.name
+    folder = _destination_name(source.name)
+    if not folder:
+        # ``carpeta/..`` deja el nombre en ``..``: copiar ahí sustituiría la
+        # carpeta padre de Fluthin Apps por el proyecto.
+        try:
+            folder = _destination_name(source.resolve().name)
+        except OSError:
+            folder = ""
+    if not folder:
+        return (
+            False,
+            f"El nombre de la carpeta no puede usarse como nombre de la app: {source}",
+            "",
+        )
+    target = Path(str(apps_dir or "").strip()).expanduser() / folder
     try:
         # Copiar la carpeta de apps (o un ancestro suyo) dentro de sí misma
         # haría que la copia temporal se recursara sin fin.

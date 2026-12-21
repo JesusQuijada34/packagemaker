@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-21 (ciclo 330).
-Último commit procesado: `f2a01ac` (cierre del ciclo 329; no hay respuestas
+Última revisión: 2026-12-21 (ciclo 331).
+Último commit procesado: `579cd9e` (cierre del ciclo 330; no hay respuestas
 nuevas, Q-046 y Q-047 siguen pendientes).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
@@ -62,6 +62,15 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 331 (2026-12-21).** Sin preguntas nuevas ni autoaprobaciones.
+  R-4c9d2e71 hace que el destino de una instalación salga de un nombre validado:
+  `_destination_name()` rechaza `""`, `.`, `..` y los separadores, así que un
+  paquete llamado `...iflapp`/`..iflapp` ya no aplica su contenido sobre
+  `Documents` ni sobre la carpeta de apps (issue #156). No cambia el motor, el
+  formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de nombres
+  ni el método de compilación: es un bug del nombre de la carpeta destino de una
+  instalación. Q-046 y Q-047 siguen pendientes.
 
 - **Ciclo 330 (2026-12-21).** Sin preguntas nuevas ni autoaprobaciones.
   R-4b8e2f61 hace que `replace_tree()` aparte la instalación anterior con un
