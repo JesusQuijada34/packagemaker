@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-21 (ciclo 325).
-Último commit procesado: `64c4fe2` (cierre del ciclo 324; no hay respuestas
+Última revisión: 2026-12-21 (ciclo 326).
+Último commit procesado: `2d223c9` (cierre del ciclo 325; no hay respuestas
 nuevas, Q-046 y Q-047 siguen pendientes).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
@@ -62,6 +62,18 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 326 (2026-12-21).** Sin preguntas nuevas ni autoaprobaciones.
+  R-5f1c8a42 hace que `sniff_format()` reconozca un `.iflapp` con la cabecera
+  delantera dañada usando `_read_trailer()`, la misma búsqueda validada que
+  emplea `read_iflapp_header()`; antes miraba una ventana fija de 256 bytes que
+  el marcador de cola nunca alcanza (queda `header_len + 68` bytes antes del
+  final con la cabecera alineada a 4 KiB) y, en el otro sentido, aceptaba
+  cualquier archivo con esos bytes cerca del final. No cambia el motor, el
+  formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de nombres
+  ni el método de compilación: es un bug del detector de formato que comparten
+  el build, el actualizador, el dropper y la ficha del proyecto. Q-046 y Q-047
+  siguen pendientes.
 
 - **Ciclo 324 (2026-12-21).** Sin preguntas nuevas ni autoaprobaciones.
   R-8d4e2a15 alinea `safe_extract_zip()` con la extracción del contenedor v2:

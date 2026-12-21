@@ -274,11 +274,12 @@ def sniff_format(path: Path | str) -> str:
                 return "iflapp2"
             if head[:2] == b"PK":
                 return "zip"
-            # La cabecera delantera puede estar dañada; comprobar la cola.
-            handle.seek(0, os.SEEK_END)
-            total = handle.tell()
-            handle.seek(max(0, total - 256))
-            if TRAILER_MAGIC in handle.read():
+            # La cabecera delantera puede estar dañada; la cola redundante
+            # identifica el contenedor igual que ``read_iflapp_header()``.
+            # Una ventana fija junto al final no la ve: el marcador queda
+            # ``header_len + 68`` bytes antes del final y la cabecera está
+            # alineada a 4 KiB.
+            if _read_trailer(handle) is not None:
                 return "iflapp2"
     except OSError:
         return "unknown"

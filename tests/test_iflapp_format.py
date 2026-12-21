@@ -439,3 +439,32 @@ class RedundantTrailerTests(unittest.TestCase):
 
             self.assertEqual(header.identity()["app"], "demo")
             self.assertIn("IFLAPPTR.txt", {entry["path"] for entry in header.manifest})
+
+    def test_the_format_is_still_detected_after_the_damage(self):
+        """``sniff_format`` reconocía la cola en una ventana fija de 256 bytes.
+
+        El marcador queda ``header_len + 68`` bytes antes del final y la
+        cabecera está alineada a 4 KiB, así que nunca entraba en esa ventana:
+        el contenedor se daba por desconocido aunque ``read_iflapp_header()``
+        lo recuperaba y ``verify_iflapp()`` lo daba por válido. Los llamadores
+        que preguntan primero el formato (build, actualizador, dropper y ficha
+        del proyecto) rechazaban un paquete perfectamente legible.
+        """
+        with tempfile.TemporaryDirectory() as tmp:
+            out = self._packed(Path(tmp))
+            self._damage_front(out)
+
+            self.assertEqual(iflapp_format.sniff_format(out), "iflapp2")
+            self.assertTrue(iflapp_format.is_iflapp_v2(out))
+            self.assertTrue(iflapp_format.is_valid_container(out))
+            self.assertTrue(iflapp_format.verify_iflapp(out)["valid"])
+            self.assertEqual(IflappReader(out).format, "iflapp2")
+            self.assertEqual(IflappReader(out).info().format, "iflapp2")
+
+    def test_a_file_with_only_the_marker_is_not_a_container(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            fake = Path(tmp) / "fake.iflapp"
+            fake.write_bytes(b"not an iflapp" + iflapp_format.TRAILER_MAGIC + b"\x00" * 80)
+
+            self.assertEqual(iflapp_format.sniff_format(fake), "unknown")
+            self.assertFalse(iflapp_format.is_valid_container(fake))

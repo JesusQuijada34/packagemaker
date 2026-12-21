@@ -1,12 +1,24 @@
 # Bugs en observación
 
-Última revisión: 2026-12-21 (ciclo 323).
+Última revisión: 2026-12-21 (ciclo 326).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-5f1c8a42** (auditoría de `lib/blindcubeEngine/iflapp_format.py`, ciclo 326)
+hace que `sniff_format()` reconozca un `.iflapp` con la cabecera delantera
+dañada. Buscaba la cola redundante en una ventana fija de los últimos 256 bytes,
+pero el marcador `IFLAPPTR` queda `header_len + 68` bytes antes del final y la
+cabecera está alineada a 4 KiB, así que nunca entraba: el build, el actualizador,
+el dropper y la ficha del proyecto daban el paquete por desconocido mientras
+`read_iflapp_header()` y `verify_iflapp()` lo leían y aprobaban. Además, un
+archivo cualquiera con esos bytes cerca del final se anunciaba como contenedor
+v2. Ahora usa `_read_trailer()`, la búsqueda validada del lector. No requiere
+observación: los dos casos nuevos fallan con el código anterior
+(`tests/test_iflapp_format.py`).
 
 **R-3c7b9e42** (auditoría del blindaje, ciclo 323) hace que los manifiestos de
 `checksum` e `integrity` no se describan a sí mismos. `integrity` escribía

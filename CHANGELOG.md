@@ -1,3 +1,37 @@
+## 2026-12-21 — Un `.iflapp` con la cabecera delantera dañada sigue siendo un `.iflapp` (R-5f1c8a42, ciclo 326)
+
+Corrección **R-5f1c8a42** (auditoría de
+`lib/blindcubeEngine/iflapp_format.py`, ciclo 326). No cambia el motor, el
+formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de nombres
+ni el método de compilación: corrige la detección de formato, que no veía la
+cabecera de cola que el propio lector ya recuperaba.
+
+- **Síntoma.** Un `.iflapp` con los ocho primeros bytes dañados (una copia a
+  medias, un sector corrupto, un editor que toca el encabezado) se daba por
+  «desconocido» en las rutas que preguntan primero el formato: el build
+  (`is_valid_container()`), el actualizador (`lib/coreUpdater/workers.py`), el
+  dropper y la ficha del proyecto. A la vez, `read_iflapp_header()` leía ese
+  mismo archivo sin problema y `verify_iflapp()` lo daba por válido, así que el
+  usuario veía un paquete «inválido» que la herramienta de verificación
+  aprobaba. En el otro sentido, un archivo cualquiera que llevara los bytes
+  `IFLAPPTR` cerca del final se anunciaba como contenedor v2.
+- **Causa.** `sniff_format()` buscaba la cola redundante en una ventana fija de
+  los últimos 256 bytes. El marcador `IFLAPPTR` queda `header_len + 68` bytes
+  antes del final y la cabecera está alineada a 4 KiB, así que nunca entraba en
+  esa ventana: `_read_trailer()`, que sí lo encuentra y valida que la longitud
+  declarada encaje con el final del archivo, no se consultaba desde el detector.
+- **Solución.** `sniff_format()` usa `_read_trailer()`, la misma búsqueda
+  validada que emplea `read_iflapp_header()`, de modo que el formato, la
+  lectura y la verificación coinciden. Un archivo sin cola válida sigue siendo
+  «desconocido» y un ZIP sigue siendo «zip».
+- **Pruebas.** `tests/test_iflapp_format.py::RedundantTrailerTests` gana
+  `test_the_format_is_still_detected_after_the_damage` (formato, `IflappReader`
+  y verificación sobre el contenedor dañado) y
+  `test_a_file_with_only_the_marker_is_not_a_container` (sin falsos positivos).
+  Las dos fallan con el código anterior.
+- **Cierre.** Publicado en `main` (ciclo 326); no requiere observación: el
+  resultado es determinista y está cubierto por pruebas.
+
 ## 2026-12-21 — Un venv recreado vuelve a instalar sus dependencias (R-2f7c8d51, ciclo 325)
 
 Corrección **R-2f7c8d51** (auditoría de
