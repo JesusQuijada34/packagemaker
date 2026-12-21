@@ -1,3 +1,73 @@
+## 2026-12-21 — Un venv recreado vuelve a instalar sus dependencias (R-2f7c8d51, ciclo 325)
+
+Corrección **R-2f7c8d51** (auditoría de
+`lib/blindcubeEngine/build_sandbox.py`, ciclo 325). No cambia el motor, el
+formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de nombres
+ni el método de compilación: corrige el marcador que decide si el entorno
+aislado ya tiene sus dependencias.
+
+- **Síntoma.** Tras borrar a mano la carpeta del venv para liberar espacio
+  (`<proyecto>/build/pm-sandbox/<backend>/venv`), el build siguiente recreaba el
+  entorno pero **no instalaba nada**: compilaba sin las dependencias del
+  proyecto o fallaba al importarlas, y el aviso hablaba de un backend que «no se
+  importa». El usuario tenía que borrar `build/pm-sandbox` completo o esperar a
+  que otro cambio de dependencias forzara la instalación.
+- **Causa.** `BuildSandbox` guarda la lista de paquetes instalados en
+  `<backend>/installed.json`, junto al venv y no dentro. `prepare()` recreaba el
+  venv cuando faltaba, pero después comparaba esa lista con la pedida: al
+  coincidir, se saltaba el `pip install` aunque el entorno recién creado
+  estuviera vacío.
+- **Solución.** Al crear un venv nuevo, `prepare()` invalida el marcador
+  (`_write_marker(())`), así que la comprobación siguiente instala las
+  dependencias. Si el `pip install` falla, el marcador queda vacío y el build
+  siguiente lo vuelve a intentar.
+- **Pruebas.** `tests/test_build_sandbox_network.py` gana
+  `test_a_recreated_venv_installs_the_dependencies_again`: prepara el entorno,
+  borra el venv, vuelve a prepararlo y exige que `pip install` se ejecute. La
+  prueba falla con el código anterior (`pip` no se lanzaba).
+- **Cierre.** Publicado en `main` (ciclo 325); no requiere observación: el
+  resultado es determinista y está cubierto por pruebas.
+
+## 2026-12-21 — Un paquete inexistente ya no cambia la red a «uso medido» (R-5a9c3e17, ciclo 325)
+
+Corrección **R-5a9c3e17** (auditoría de
+`lib/blindcubeEngine/build_sandbox.py`, ciclo 325). No cambia el motor, el
+formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de nombres
+ni el método de compilación: corrige qué fallos de `pip` pueden cambiar la
+preferencia de red del usuario.
+
+- **Síntoma.** Un `requirements.txt` con un paquete mal escrito o inexistente
+  dejaba la aplicación en «uso medido» **para siempre** y avisaba de «sin
+  conexión a internet» aunque la conexión funcionara. El build siguiente ya no
+  descargaba nada: compilaba con el backend embebido y las dependencias
+  locales, y el usuario tenía que volver a «sin restricción» a mano en
+  Configuración → Red.
+- **Causa.** `BuildSandbox.prepare()` marcaba `network_error` con
+  `is_network_failure()`, cuyos marcadores incluyen `could not find a version`
+  y `connection reset`, y escribía el mensaje «sin conexión a internet para
+  instalar las dependencias: …». `IsolatedBackend._open_sandbox()` decidía
+  después con `is_offline_failure(sandbox.last_error)`, y ese prefijo ya
+  contenía «sin conexión»: la comprobación estricta se evaluaba sobre su propio
+  texto, así que cualquier fallo de red pasaba por falta de conexión y
+  `switch_to_metered_mode()` guardaba la preferencia.
+- **Solución.** `BuildSandbox` guarda `offline_error` (sólo `True` cuando
+  `is_offline_failure(detail)` lo demuestra) y sólo ese caso escribe el mensaje
+  de «sin conexión»; un fallo de red que no prueba la falta de conexión se
+  informa con el mensaje normal de `pip install` y no toca la preferencia.
+  `IsolatedBackend` decide con `offline_error` y avisa con `[WARN]` de que la
+  preferencia no cambia; si el objeto no expone el atributo se conserva la
+  comprobación anterior sobre el mensaje.
+- **Pruebas.** `tests/test_build_sandbox_network.py` gana
+  `test_prepare_does_not_claim_offline_for_a_missing_package`,
+  `test_prepare_marks_a_real_offline_failure`,
+  `test_missing_package_does_not_switch_the_stored_preference` y
+  `test_real_offline_sandbox_switches_the_preference_once`, que usan el
+  `BuildSandbox` real con un `pip` simulado. Los dos que comprueban el paquete
+  inexistente fallan con el código anterior: el mensaje decía «sin conexión» y
+  la preferencia quedaba en «uso medido».
+- **Cierre.** Publicado en `main` (ciclo 325); no requiere observación: el
+  resultado es determinista y está cubierto por pruebas.
+
 ## 2026-12-21 — Un ZIP extraído conserva los permisos de sus archivos (R-8d4e2a15, ciclo 324)
 
 Corrección **R-8d4e2a15** (auditoría de `lib/safe_zip.py`, ciclo 324). No cambia

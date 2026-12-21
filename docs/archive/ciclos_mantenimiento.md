@@ -6094,3 +6094,48 @@ primeras fallan con el código anterior. Suite completa: 2888 pasan, 1 omitida,
 **Cierre.** Publicado en `main` (ciclo 324); no requiere observación. No se
 prepara release: siguen abiertos #136 por Q-046, #131/#134 y #133 sin evidencia,
 y Q-046/Q-047 sin respuesta.
+
+## Ciclo 325 — El entorno aislado deja de culpar a la red y de saltarse el pip install (R-5a9c3e17, R-2f7c8d51)
+
+**Triaje.** Sin reportes nuevos ni pull requests abiertos: los últimos
+comentarios de #136, #133, #134, #131 y #88 son respuestas del propio bot, y
+#86/#87 siguen bloqueados por falta de evidencia del equipo del reporte. La
+suite de partida estaba en verde (2888 pasan, 1 omitida, 90 subtests, 670 s) y
+`pyflakes`/`py_compile` limpios. Q-046 y Q-047 siguen pendientes de la decisión
+del propietario, así que el ciclo audita `lib/blindcubeEngine/build_sandbox.py`.
+
+**Reproducción 1 (R-5a9c3e17).** Con el `BuildSandbox` real y un `pip` simulado
+que devuelve «ERROR: Could not find a version that satisfies the requirement
+paquete-inexistente==9.9», `prepare()` marcaba el fallo como de red y escribía
+«sin conexión a internet…»; `IsolatedBackend` volvía a evaluar
+`is_offline_failure()` sobre ese mismo mensaje, encontraba «sin conexión» y
+llamaba a `switch_to_metered_mode()`. La preferencia de red quedaba en «uso
+medido» para siempre y los builds siguientes no descargaban nada, aunque el
+equipo tuviera internet.
+
+**Cambio 1.** `BuildSandbox` guarda `offline_error` (sólo cuando
+`is_offline_failure(detail)` lo demuestra) y sólo ese caso escribe el mensaje de
+«sin conexión»; `IsolatedBackend` decide con ese atributo y, si falta, con la
+comprobación anterior sobre el mensaje. Un fallo de red que no prueba la falta
+de conexión se informa como `[WARN]` y la preferencia no cambia.
+
+**Reproducción 2 (R-2f7c8d51).** El marcador de paquetes vive en
+`<backend>/installed.json`, junto al venv y no dentro. Tras preparar el entorno y
+borrar sólo `venv/`, `prepare()` recreaba el venv pero se saltaba el
+`pip install` porque la lista del marcador seguía coincidiendo: el entorno
+quedaba vacío y el build compilaba sin las dependencias del proyecto.
+
+**Cambio 2.** Al crear un venv nuevo, `prepare()` invalida el marcador
+(`_write_marker(())`), así que el `pip install` se repite.
+
+**Pruebas.** Cinco pruebas nuevas en `tests/test_build_sandbox_network.py` con
+el `BuildSandbox` real y un `pip` simulado: paquete inexistente sin mensaje de
+«sin conexión», falta de conexión real marcada como tal, preferencia intacta con
+un paquete inexistente, preferencia guardada con un fallo de conexión real y
+venv recreado que vuelve a instalar. Las dos del paquete inexistente y la del
+venv fallan con el código anterior. Suite completa: 2893 pasan, 1 omitida, 90
+subtests; `pyflakes` y `py_compile` limpios.
+
+**Cierre.** Publicado en `main` (ciclo 325); no requiere observación. No se
+prepara release: siguen abiertos #136 por Q-046, #131/#134 y #133 sin evidencia,
+y Q-046/Q-047 sin respuesta.

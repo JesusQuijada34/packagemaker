@@ -230,6 +230,9 @@ class BuildSandbox:
         self.plan = plan
         self.last_error = ""
         self.network_error = False
+        # ``True`` sólo si el fallo prueba que no hay conexión; es lo único que
+        # autoriza a guardar «uso medido» en las preferencias.
+        self.offline_error = False
         self._log = log or (lambda _message: None)
         self._runner = runner or subprocess.run
         self._prepared = False
@@ -296,6 +299,9 @@ class BuildSandbox:
             if not ok:
                 self.last_error = f"no se pudo crear el venv: {detail}"
                 return False
+            # El marcador vive junto al venv, no dentro: al recrear el entorno
+            # describe paquetes que ya no están y el pip install se saltaba.
+            self._write_marker(())
 
         packages = self._packages()
         if packages and self._installed_packages() != packages:
@@ -313,7 +319,12 @@ class BuildSandbox:
             )
             if not ok:
                 self.network_error = is_network_failure(detail)
-                if self.network_error:
+                # Un fallo de red no demuestra que el equipo esté sin conexión:
+                # «Could not find a version» también aparece con internet y un
+                # paquete mal escrito. Sólo el segundo caso puede cambiar la
+                # preferencia de red, y el mensaje no debe anunciar lo primero.
+                self.offline_error = self.network_error and is_offline_failure(detail)
+                if self.offline_error:
                     self.last_error = (
                         "sin conexión a internet para instalar las "
                         f"dependencias: {detail}"
@@ -522,19 +533,29 @@ class IsolatedBackend:
         if not sandbox.prepare():
             self._sandbox_failed = True
             if getattr(sandbox, "network_error", False):
-                switched = is_offline_failure(sandbox.last_error) and self._switch_mode()
-                self._log(
-                    f"[ERROR] {sandbox.last_error}. Se corta la instalación "
-                    "remota y se compila con el backend embebido y las "
-                    "dependencias locales (modo de red de uso medido)."
-                    + (
-                        " La preferencia de red queda en «uso medido» para no "
-                        "reintentar la descarga; puedes volver a «sin "
-                        "restricción» en Configuración → Red."
-                        if switched
-                        else ""
+                offline = getattr(sandbox, "offline_error", None)
+                if offline is None:
+                    offline = is_offline_failure(sandbox.last_error)
+                switched = offline and self._switch_mode()
+                if offline:
+                    self._log(
+                        f"[ERROR] {sandbox.last_error}. Se corta la instalación "
+                        "remota y se compila con el backend embebido y las "
+                        "dependencias locales (modo de red de uso medido)."
+                        + (
+                            " La preferencia de red queda en «uso medido» para no "
+                            "reintentar la descarga; puedes volver a «sin "
+                            "restricción» en Configuración → Red."
+                            if switched
+                            else ""
+                        )
                     )
-                )
+                else:
+                    self._log(
+                        f"[WARN] {sandbox.last_error}. Se compila con el backend "
+                        "embebido y las dependencias locales; la preferencia de "
+                        "red no cambia."
+                    )
             else:
                 self._log(
                     f"[WARN] Entorno aislado no disponible ({sandbox.last_error}); "
