@@ -312,8 +312,8 @@ def install_folder_to_apps(folder_path, apps_dir, *, progress=None):
         return False, f"Carpeta no encontrada: {source}", ""
     folder = _destination_name(source.name)
     if not folder:
-        # ``carpeta/..`` deja el nombre en ``..``: copiar ahí sustituiría la
-        # carpeta padre de Fluthin Apps por el proyecto.
+        # ``carpeta/..`` deja el nombre en ``..``: el destino quedaba en la
+        # carpeta padre de Fluthin Apps en vez de en la carpeta del proyecto.
         try:
             folder = _destination_name(source.resolve().name)
         except OSError:
