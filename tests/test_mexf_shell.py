@@ -116,8 +116,79 @@ def test_install_and_uninstall_plan_round_trip(tmp_path):
         assert Path(path).exists()
     removed = uninstall_plan(plan, base_dir=base, platform_name="linux")["removed"]
     assert removed
-    for path in removed:
+    for path in written:
         assert not Path(path).exists()
+
+
+def test_install_plan_reports_every_file_it_writes(tmp_path):
+    plan = _plan(tmp_path)
+    base = tmp_path / "share"
+    written = [Path(p) for p in install_plan(plan, base_dir=base, platform_name="linux")["written"]]
+    assert any(path.name == "packagemaker-thumbnailer" for path in written)
+    assert all(path.is_file() for path in written)
+
+
+def test_uninstall_plan_removes_the_thumbnailer_files(tmp_path):
+    plan = _plan(tmp_path)
+    base = tmp_path / "share"
+    install_plan(plan, base_dir=base, platform_name="linux")
+    thumbnails = base / "thumbnailers"
+    assert (thumbnails / "packagemaker.thumbnailer").is_file()
+    assert (thumbnails / "packagemaker-thumbnailer").is_file()
+
+    removed = uninstall_plan(plan, base_dir=base, platform_name="linux")["removed"]
+    assert str(thumbnails / "packagemaker.thumbnailer") in removed
+    assert str(thumbnails / "packagemaker-thumbnailer") in removed
+    assert not (thumbnails / "packagemaker.thumbnailer").exists()
+    assert not (thumbnails / "packagemaker-thumbnailer").exists()
+
+
+def test_renderers_keep_entries_whose_key_would_collide(tmp_path):
+    plan = plan_from_document(
+        {
+            "metadata": {"id": "demo.app", "name": "Demo", "version": "1.0"},
+            "file_associations": [
+                {"extension": ".txt", "prog_id": "Editor", "open_command": "demo %1"},
+                {"extension": ".md", "prog_id": "Editor", "open_command": "demo %1"},
+            ],
+            "context_menus": [
+                {"target": "file", "label": "Abrir", "command": "demo --file %1"},
+                {"target": "folder", "label": "Abrir", "command": "demo --folder %1"},
+            ],
+        }
+    )
+    entries = render_desktop_entries(plan)
+    assert len(entries) == 2
+    joined = "\n".join(entries.values())
+    assert "MimeType=application/x-txt;" in joined
+    assert "MimeType=application/x-md;" in joined
+
+    menus = render_servicemenus(plan)
+    assert len(menus) == 2
+    joined_menus = "\n".join(menus.values())
+    assert "demo --file" in joined_menus and "demo --folder" in joined_menus
+
+
+def test_colliding_keys_still_round_trip_on_uninstall(tmp_path):
+    plan = plan_from_document(
+        {
+            "metadata": {"id": "demo.app", "name": "Demo", "version": "1.0"},
+            "file_associations": [
+                {"extension": ".txt", "prog_id": "Editor", "open_command": "demo %1"},
+                {"extension": ".md", "prog_id": "Editor", "open_command": "demo %1"},
+            ],
+            "context_menus": [
+                {"target": "file", "label": "Abrir", "command": "demo --file %1"},
+                {"target": "folder", "label": "Abrir", "command": "demo --folder %1"},
+            ],
+        }
+    )
+    base = tmp_path / "share"
+    written = install_plan(plan, base_dir=base, platform_name="linux")["written"]
+    uninstall_plan(plan, base_dir=base, platform_name="linux")
+    for path in written:
+        assert not Path(path).exists()
+    assert not any(path.is_file() for path in base.rglob("*"))
 
 
 def test_install_plan_windows_writes_utf16_reg(tmp_path):

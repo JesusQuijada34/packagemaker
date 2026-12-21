@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-21 (ciclo 326).
-Último commit procesado: `2d223c9` (cierre del ciclo 325; no hay respuestas
+Última revisión: 2026-12-21 (ciclo 327).
+Último commit procesado: `53649d8` (cierre del ciclo 326; no hay respuestas
 nuevas, Q-046 y Q-047 siguen pendientes).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
@@ -62,6 +62,16 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 327 (2026-12-21).** Sin preguntas nuevas ni autoaprobaciones.
+  R-7b3e2d58 hace que `uninstall_plan()` retire también
+  `packagemaker.thumbnailer` y su lanzador `packagemaker-thumbnailer`, y que
+  los dos instaladores informen de ambas rutas; R-2c9f4a17 evita que dos
+  asociaciones con el mismo `prog_id` o dos menús con la misma etiqueta se
+  pisen al generar los `.desktop`. No cambian el motor, el formato `.iflapp`,
+  la API `pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+  compilación: son bugs de la integración de shell declarada en un `.mexf`.
+  Q-046 y Q-047 siguen pendientes.
 
 - **Ciclo 326 (2026-12-21).** Sin preguntas nuevas ni autoaprobaciones.
   R-5f1c8a42 hace que `sniff_format()` reconozca un `.iflapp` con la cabecera

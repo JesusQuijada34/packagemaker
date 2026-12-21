@@ -24,6 +24,9 @@ IFLAPP_MIME = "application/x-iflapp"
 ASKSOME_MIME = "application/x-asksome"
 MIME_TYPES = (IFLAPP_MIME, ASKSOME_MIME)
 
+THUMBNAILER_ENTRY_NAME = "packagemaker.thumbnailer"
+THUMBNAILER_RUNNER_NAME = "packagemaker-thumbnailer"
+
 
 def _read_head(path: Path, size: int = 16) -> bytes:
     """Lee sólo el principio del archivo.
@@ -182,6 +185,15 @@ def _runner_script(python: str, root: Path) -> str:
     )
 
 
+def thumbnailer_files(directory: Path | str) -> List[Path]:
+    """Las dos rutas que escribe :func:`write_thumbnailer` (entrada y lanzador)."""
+    directory = Path(directory)
+    return [
+        directory / THUMBNAILER_ENTRY_NAME,
+        directory / THUMBNAILER_RUNNER_NAME,
+    ]
+
+
 def write_thumbnailer(
     directory: Path | str,
     *,
@@ -193,10 +205,10 @@ def write_thumbnailer(
     directory.mkdir(parents=True, exist_ok=True)
     root = Path(root) if root else Path(__file__).resolve().parent.parent
     python = python or sys.executable
-    runner = directory / "packagemaker-thumbnailer"
+    runner = directory / THUMBNAILER_RUNNER_NAME
     runner.write_text(_runner_script(python, root), encoding="utf-8")
     runner.chmod(0o755)
-    thumbnailer = directory / "packagemaker.thumbnailer"
+    thumbnailer = directory / THUMBNAILER_ENTRY_NAME
     thumbnailer.write_text(
         "[Thumbnailer Entry]\n"
         f"TryExec={python}\n"
@@ -275,8 +287,8 @@ def install_shell_integration(
 
     base = Path(target_dir) if target_dir else Path.home() / ".local" / "share"
     try:
-        thumbnailer = write_thumbnailer(base / "thumbnailers")
-        written.append(str(thumbnailer))
+        write_thumbnailer(base / "thumbnailers")
+        written.extend(str(path) for path in thumbnailer_files(base / "thumbnailers"))
         desktop = write_desktop_entry(
             base / "applications",
             exec_cmd="packagemaker",

@@ -240,14 +240,26 @@ def _desktop_entry(*, name: str, exec_cmd: str, mime_types: List[str], icon: str
     )
 
 
+def _unique_key(used: set[str], base: str) -> str:
+    """Clave de fichero única: dos entradas con el mismo slug no se pisan."""
+    key = base
+    suffix = 2
+    while key in used:
+        key = f"{base}-{suffix}"
+        suffix += 1
+    used.add(key)
+    return key
+
+
 def render_desktop_entries(plan: ShellPlan) -> Dict[str, str]:
     """Un ``.desktop`` por asociación con comando de apertura."""
     entries: Dict[str, str] = {}
+    used: set[str] = set()
     stem = _file_stem(plan.identifier)
     for assoc in plan.associations:
         if not assoc.open_command:
             continue
-        key = _slug(assoc.prog_id or assoc.extension.lstrip("."))
+        key = _unique_key(used, _slug(assoc.prog_id or assoc.extension.lstrip(".")))
         entries[f"{stem}--{key}.desktop"] = _desktop_entry(
             name=f"{plan.name} ({assoc.description or assoc.extension})",
             exec_cmd=_freedesktop_exec(assoc.open_command),
@@ -260,6 +272,7 @@ def render_desktop_entries(plan: ShellPlan) -> Dict[str, str]:
 def render_servicemenus(plan: ShellPlan) -> Dict[str, str]:
     """``servicemenus`` de KDE a partir de los menús contextuales declarados."""
     menus: Dict[str, str] = {}
+    used: set[str] = set()
     stem = _file_stem(plan.identifier)
     for index, menu in enumerate(plan.context_menus):
         action = _slug(menu.label, f"action{index}")
@@ -269,7 +282,8 @@ def render_servicemenus(plan: ShellPlan) -> Dict[str, str]:
             else ["inode/directory"]
         )
         mime = "".join(f"{_flat_value(value)};" for value in mime_types)
-        menus[f"{stem}--{_slug(menu.label, str(index))}.desktop"] = (
+        key = _unique_key(used, _slug(menu.label, str(index)))
+        menus[f"{stem}--{key}.desktop"] = (
             "[Desktop Entry]\n"
             "Type=Service\n"
             "ServiceTypes=KonqPopupMenu/Plugin\n"
@@ -413,9 +427,10 @@ def install_plan(
                 written,
             )
         if thumbnailer:
-            from lib.native_shell import write_thumbnailer
+            from lib.native_shell import thumbnailer_files, write_thumbnailer
 
-            written.append(str(write_thumbnailer(base / "thumbnailers")))
+            write_thumbnailer(base / "thumbnailers")
+            written.extend(str(path) for path in thumbnailer_files(base / "thumbnailers"))
         for name, content in render_shortcuts(plan).items():
             _write(base / "applications" / name, content, written)
     except OSError as exc:
@@ -428,6 +443,7 @@ def uninstall_plan(
     *,
     base_dir: Optional[Path | str] = None,
     platform_name: Optional[str] = None,
+    thumbnailer: bool = True,
 ) -> Dict[str, List[str]]:
     """Retira los ficheros escritos por :func:`install_plan`."""
     platform_name = platform_name or sys.platform
@@ -445,12 +461,16 @@ def uninstall_plan(
             skipped.append(f"{reg}: {exc}")
         return {"removed": removed, "skipped": skipped}
 
+    from lib.native_shell import thumbnailer_files
+
     base = Path(base_dir) if base_dir else Path.home() / ".local" / "share"
     stem = _file_stem(plan.identifier)
     targets = [base / "mime" / "packages" / f"{stem}.xml"]
     targets += [base / "applications" / name for name in render_desktop_entries(plan)]
     targets += [base / "kio" / "servicemenus" / name for name in render_servicemenus(plan)]
     targets += [base / "applications" / name for name in render_shortcuts(plan)]
+    if thumbnailer:
+        targets += thumbnailer_files(base / "thumbnailers")
     targets.append(Path.home() / ".config" / "environment.d" / f"{stem}.conf")
     for target in targets:
         try:

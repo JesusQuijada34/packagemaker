@@ -143,6 +143,7 @@ def test_install_shell_integration_freedesktop(tmp_path):
     assert result["skipped"] == []
     written = [Path(p) for p in result["written"]]
     assert any(p.name == "packagemaker.thumbnailer" for p in written)
+    assert any(p.name == "packagemaker-thumbnailer" for p in written)
     assert any(p.name == "packagemaker-package.desktop" for p in written)
     assert all(p.is_file() for p in written)
 

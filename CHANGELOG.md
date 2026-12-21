@@ -1,3 +1,69 @@
+## 2026-12-21 — Desinstalar la integración de shell retira el generador de miniaturas (R-7b3e2d58, ciclo 327)
+
+Corrección **R-7b3e2d58** (auditoría de `lib/mexf_shell.py`, ciclo 327). No cambia
+el motor, el formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley
+de nombres ni el método de compilación: corrige la desinstalación de la
+integración de shell declarada en un `.mexf`.
+
+- **Síntoma.** Tras `--uninstall-shell` (o `uninstall_plan()`), el escritorio
+  seguía intentando generar miniaturas de los paquetes: quedaban en
+  `~/.local/share/thumbnailers/` tanto `packagemaker.thumbnailer` como su
+  lanzador `packagemaker-thumbnailer`. El lanzador apunta con `PYTHONPATH` a la
+  instalación de PackageMaker, así que el sistema ejecutaba un script huérfano
+  cada vez que mostraba una carpeta con `.iflapp`. Además, `install_plan()` y
+  `install_shell_integration()` sólo anunciaban la entrada `.thumbnailer` y
+  ocultaban el lanzador que también escribían, de modo que ni la CLI ni el
+  usuario podían saber qué archivos se habían creado.
+- **Causa.** `write_thumbnailer()` escribe dos archivos, pero devuelve sólo la
+  ruta de la entrada. `install_plan()` guardaba esa única ruta y
+  `uninstall_plan()` construía su lista de objetivos a partir de los
+  renderizadores (asociaciones, menús, accesos directos y `environment.d`), sin
+  incluir nunca la carpeta `thumbnailers/`.
+- **Solución.** `lib/native_shell.py` expone `THUMBNAILER_ENTRY_NAME`,
+  `THUMBNAILER_RUNNER_NAME` y `thumbnailer_files()`, y los dos instaladores
+  informan de ambas rutas en `written`. `uninstall_plan()` añade las dos a sus
+  objetivos y gana el parámetro `thumbnailer` (por defecto `True`) para reflejar
+  el de `install_plan()`.
+- **Pruebas.** `tests/test_mexf_shell.py` gana
+  `test_install_plan_reports_every_file_it_writes` y
+  `test_uninstall_plan_removes_the_thumbnailer_files`, y el ida y vuelta ahora
+  exige que desaparezca **todo** lo escrito;
+  `tests/test_native_shell.py::test_install_shell_integration_freedesktop`
+  exige el lanzador en `written`. Los cuatro casos fallan con el código
+  anterior.
+- **Cierre.** Publicado en `main` (ciclo 327). El generador es compartido por
+  toda la instalación de PackageMaker, así que desinstalar cualquier
+  integración lo retira; el siguiente `install` lo vuelve a escribir.
+
+## 2026-12-21 — Dos entradas con la misma clave ya no se pisan al instalar el shell (R-2c9f4a17, ciclo 327)
+
+Corrección **R-2c9f4a17** (auditoría de `lib/mexf_shell.py`, ciclo 327). No
+cambia el motor, el formato `.iflapp`, la API
+`pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+compilación: corrige los nombres de los ficheros `.desktop` que genera la
+integración de shell.
+
+- **Síntoma.** Un `.mexf` con dos asociaciones que comparten `prog_id` (por
+  ejemplo `.txt` y `.md` con `prog_id: Editor`) instalaba **una sola** entrada
+  de escritorio, y dos menús contextuales con la misma etiqueta (`Abrir` para
+  archivo y para carpeta) instalaban **un solo** `servicemenu`. La segunda
+  entrada se perdía en silencio: el escritorio no ofrecía abrir el `.md` ni el
+  menú de carpeta.
+- **Causa.** `render_desktop_entries()` y `render_servicemenus()` construían la
+  clave del diccionario con `_slug(prog_id)` o `_slug(label)`; dos valores
+  distintos podían producir el mismo slug y el segundo asignaba sobre el
+  primero.
+- **Solución.** `_unique_key()` añade un sufijo numérico determinista (`-2`,
+  `-3`…) cuando la clave ya está ocupada. El orden de las entradas no cambia,
+  así que `uninstall_plan()` recalcula exactamente los mismos nombres y retira
+  todos los ficheros.
+- **Pruebas.** `tests/test_mexf_shell.py` gana
+  `test_renderers_keep_entries_whose_key_would_collide` (dos entradas y dos
+  menús, cada uno con su MIME y su comando) y
+  `test_colliding_keys_still_round_trip_on_uninstall` (no queda ningún archivo
+  tras desinstalar). El primero falla con el código anterior.
+- **Cierre.** Publicado en `main` (ciclo 327).
+
 ## 2026-12-21 — Un `.iflapp` con la cabecera delantera dañada sigue siendo un `.iflapp` (R-5f1c8a42, ciclo 326)
 
 Corrección **R-5f1c8a42** (auditoría de
