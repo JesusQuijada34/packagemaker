@@ -1,12 +1,24 @@
 # Bugs en observación
 
-Última revisión: 2026-12-21 (ciclo 326).
+Última revisión: 2026-12-21 (ciclo 328).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-9c4f1a76** (auditoría de `lib/python_portable_manager.py`, issue #153, ciclo
+328) impide que una ruta de `data/pmCodeEditor/config.json` dirija un borrado
+recursivo fuera de `python/`. `uninstall_version()` borraba `install.path` sin
+comprobar su origen, así que una entrada apuntada a una carpeta del usuario la
+eliminaba con todo su contenido y anunciaba «Python X desinstalado». Ahora
+`_is_managed_path()` exige que la ruta resuelta esté dentro de `python_dir` y no
+sea la raíz gestionada; `_load_config()` descarta esas entradas y
+`uninstall_version()` vuelve a comprobarlo antes de borrar. Observación por ser
+una pérdida de datos del usuario: vigilar que ninguna instalación legítima deje
+de listarse (`tests/test_python_portable_uninstall.py::UnmanagedRecordTests`,
+5 casos; los 4 de la fuga fallan con el código anterior).
 
 **R-5f1c8a42** (auditoría de `lib/blindcubeEngine/iflapp_format.py`, ciclo 326)
 hace que `sniff_format()` reconozca un `.iflapp` con la cabecera delantera

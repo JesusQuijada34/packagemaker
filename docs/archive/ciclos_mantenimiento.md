@@ -6229,3 +6229,42 @@ anterior. Suite completa: 2899 pasan, 1 omitida, 90 subtests (678 s);
 **Cierre.** Publicado en `main` (ciclo 327); no requiere observación. No se
 prepara release: siguen abiertos #136 por Q-046, #131/#134 y #133 sin evidencia,
 y Q-046/Q-047 sin respuesta.
+
+## Ciclo 328 — Desinstalar un Python portable sólo borra dentro de `python/` (R-9c4f1a76)
+
+**Triaje.** El único reporte nuevo es la auditoría de `lib/python_portable_manager.py`
+abierta como issue #153 (etiqueta `bug`, `openhands-created`): desinstalar un
+Python portable borra la carpeta que diga `config.json`. Los demás issues siguen
+bloqueados por falta de evidencia del equipo del reporte (#86, #87, #88, #131,
+#133, #134) o pendientes de la decisión del propietario (Q-046 en #136, Q-047 en
+#133), así que el ciclo se dedica a ese bug.
+
+**Reproducción.** Con un `data/pmCodeEditor/config.json` cuya entrada `3.12`
+apuntaba a `<tmp>/documentos`, `PythonPortableManager.uninstall_version("3.12")`
+devolvía `True` («Python 3.12 desinstalado») y la carpeta del usuario
+desaparecía con su contenido. Los cuatro casos de la fuga escritos en
+`UnmanagedRecordTests` fallaban con el código anterior.
+
+**Causa.** `_load_config()` cargaba cada entrada del JSON sin mirar la ruta y
+`uninstall_version()` ejecutaba `remove_tree(install.path)`. `config.json` vive
+en `data/`, se edita a mano y se copia entre equipos: una ruta absoluta de otra
+máquina, una entrada obsoleta o un valor retocado dirigían un borrado recursivo
+fuera de `python/`.
+
+**Cambio.** `_is_managed_path()` exige que la ruta resuelta esté dentro de
+`python_dir` y que no sea la propia raíz gestionada. `_load_config()` descarta
+las entradas que no cumplen la condición (tampoco aparecen en la lista de
+intérpretes) y `uninstall_version()` vuelve a comprobarlo antes de borrar: una
+ruta inyectada en memoria se descarta del registro, se guarda y se avisa por
+`status_message`. La desinstalación legítima no cambia.
+
+**Pruebas.** `tests/test_python_portable_uninstall.py::UnmanagedRecordTests`
+(5 casos); `tests/test_local_config_robustness.py::test_valid_installation_is_loaded`
+pasa a usar una ruta dentro de `python/`, que es la que el gestor acepta. Suite
+completa: 2904 pasan, 1 omitida, 90 subtests (674 s); `pyflakes` y `py_compile`
+limpios.
+
+**Cierre.** Publicado en `main` (ciclo 328, commit `05e6cc6`); el issue #153 se
+cierra con la verificación. Queda en `docs/bugs_en_observacion.md` por ser una
+pérdida de datos del usuario. No se prepara release: siguen abiertos #136 por
+Q-046, #131/#134 y #133 sin evidencia, y Q-046/Q-047 sin respuesta.
