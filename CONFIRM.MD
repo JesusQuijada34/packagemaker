@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-21 (ciclo 328).
-Último commit procesado: `312da2d` (cierre del ciclo 327; no hay respuestas
+Última revisión: 2026-12-21 (ciclo 329).
+Último commit procesado: `e2e6852` (cierre del ciclo 328; no hay respuestas
 nuevas, Q-046 y Q-047 siguen pendientes).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
@@ -62,6 +62,16 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 329 (2026-12-21).** Sin preguntas nuevas ni autoaprobaciones.
+  R-6a9c2e54 hace que una copia del removedor de un `.asksome` no borre la
+  carpeta desde la que se ejecuta: `_is_install_dir()` exige `install.json` en
+  la carpeta, `app_id` coincidente e `install_dir` resolviendo a esa misma
+  carpeta, y `--force` cubre una instalación movida o con el registro perdido
+  (issue #154). No cambia el motor, el formato `.iflapp` ni `.asksome`, la API
+  `pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+  compilación: es un bug de un borrado recursivo decidido por la ruta desde la
+  que se lanza el removedor. Q-046 y Q-047 siguen pendientes.
 
 - **Ciclo 328 (2026-12-21).** Sin preguntas nuevas ni autoaprobaciones.
   R-9c4f1a76 hace que el gestor de Python portables sólo acepte y borre rutas

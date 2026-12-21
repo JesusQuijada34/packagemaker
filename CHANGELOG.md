@@ -1,3 +1,41 @@
+## 2026-12-21 — Una copia del removedor de un `.asksome` ya no borra la carpeta desde la que se ejecuta (R-6a9c2e54, ciclo 329)
+
+Corrección **R-6a9c2e54** (auditoría de
+`lib/blindcubeEngine/asksome_installer.py`, issue #154, reportado por
+JesusQuijada34). No cambia el motor, el formato `.iflapp` ni `.asksome`, la API
+`pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de compilación:
+corrige el alcance de un borrado recursivo decidido por la ruta desde la que se
+lanza el removedor.
+
+- **Síntoma.** El removedor que el instalador escribe junto a cada app
+  (`removeme.py`) borraba la carpeta **desde la que se ejecuta**, no la que
+  registró la instalación. Copiarlo a una carpeta con archivos del usuario y
+  ejecutarlo eliminaba esa carpeta entera, con todo su contenido, y salía con
+  código 0 (en silencio con `--silent`).
+- **Causa.** `_install_dir()` devolvía el directorio del script (o del
+  ejecutable congelado) y `_remove()` borraba ese árbol sin comprobar que fuera
+  la instalación de esta app. El removedor es un script suelto, con nombre
+  genérico y ejecutable, así que cualquier carpeta era un destino válido para el
+  borrado recursivo.
+- **Solución.** `_read_record()` e `_is_install_dir()` exigen que la carpeta
+  contenga `install.json`, que su `app_id` coincida con el de este removedor y
+  que su `install_dir` resuelva a la misma carpeta. Si no se cumple, no borra
+  nada, explica el motivo por consola y sale con código 2; la opción `--force`
+  (documentada en `removeme --help` y en el mensaje de rechazo) permite
+  desinstalar una instalación movida o con el registro perdido. La
+  desinstalación normal, `uninstall_asksome()` y `--build-removeme` no cambian.
+- **Pruebas.** `tests/test_mexf_asksome.py` gana
+  `test_generated_removeme_refuses_foreign_folder`,
+  `test_generated_removeme_explains_why_it_refuses`,
+  `test_generated_removeme_refuses_other_app_record` y
+  `test_generated_removeme_accepts_moved_install_with_force` (los cuatro fallan
+  con el código anterior: carpeta borrada y código 0 en vez de 2).
+  `tests/test_config_and_removeme_robustness.py` actualiza el caso del registro
+  corrupto: se niega sin `--force` y desinstala con él.
+- **Cierre.** Publicado en `main` (ciclo 329); queda en observación por ser una
+  pérdida de datos del usuario. Sin la comprobación, una copia del removedor en
+  `documentos/` borraba `documentos/` con todo su contenido.
+
 ## 2026-12-21 — Desinstalar un Python portable ya no borra una carpeta que no gestiona (R-9c4f1a76, ciclo 328)
 
 Corrección **R-9c4f1a76** (auditoría de `lib/python_portable_manager.py`,

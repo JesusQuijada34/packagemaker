@@ -646,6 +646,145 @@ def test_generated_removeme_runs_silently(tmp_path):
     assert not Path(record.install_dir).exists()
 
 
+def _copy_removeme_to_foreign_folder(tmp_path, record, name="documentos"):
+    import shutil
+
+    foreign = tmp_path / name
+    (foreign / "fotos").mkdir(parents=True)
+    (foreign / "tesis.docx").write_text("contenido del usuario", encoding="utf-8")
+    (foreign / "fotos" / "playa.jpg").write_bytes(b"\xff\xd8\xff")
+    shutil.copy2(Path(record.install_dir) / "removeme.py", foreign / "removeme.py")
+    return foreign
+
+
+def test_generated_removeme_refuses_foreign_folder(tmp_path):
+    """Una copia del removedor fuera de la instalación no borra su carpeta (R-6a9c2e54)."""
+    import subprocess
+    import sys as _sys
+
+    from lib.blindcubeEngine.asksome_installer import install_asksome
+
+    artifact, install_root, shortcuts = _install_fixture(tmp_path)
+    record = install_asksome(artifact, install_root, shortcut_dirs=[shortcuts])
+    foreign = _copy_removeme_to_foreign_folder(tmp_path, record)
+
+    result = subprocess.run(
+        [_sys.executable, str(foreign / "removeme.py"), "--silent"],
+        capture_output=True,
+        text=True,
+    )
+
+    assert result.returncode == 2
+    assert (foreign / "tesis.docx").is_file()
+    assert (foreign / "fotos" / "playa.jpg").is_file()
+    assert Path(record.install_dir).is_dir()
+
+
+def test_generated_removeme_explains_why_it_refuses(tmp_path):
+    """El rechazo dice el motivo y cómo forzar una instalación movida (R-6a9c2e54)."""
+    import subprocess
+    import sys as _sys
+
+    from lib.blindcubeEngine.asksome_installer import install_asksome
+
+    artifact, install_root, shortcuts = _install_fixture(tmp_path)
+    record = install_asksome(artifact, install_root, shortcut_dirs=[shortcuts])
+    foreign = _copy_removeme_to_foreign_folder(tmp_path, record)
+
+    result = subprocess.run(
+        [_sys.executable, str(foreign / "removeme.py"), "--console"],
+        capture_output=True,
+        text=True,
+    )
+
+    assert result.returncode == 2
+    assert "registro de instalación" in result.stderr
+    assert "--force" in result.stderr
+    assert (foreign / "tesis.docx").is_file()
+
+
+def test_generated_removeme_refuses_other_app_record(tmp_path):
+    """Un ``install.json`` de otra app (o con otra carpeta) no autoriza el borrado."""
+    import subprocess
+    import sys as _sys
+
+    from lib.blindcubeEngine.asksome_installer import install_asksome
+
+    artifact, install_root, shortcuts = _install_fixture(tmp_path)
+    record = install_asksome(artifact, install_root, shortcut_dirs=[shortcuts])
+    foreign = _copy_removeme_to_foreign_folder(tmp_path, record)
+    record_path = foreign / "install.json"
+    record_path.write_text(
+        json.dumps(
+            {
+                "app_id": "influent.otra",
+                "name": "Otra",
+                "version": "v1.0",
+                "install_dir": str(foreign),
+                "artifact": "otra.asksome",
+                "artifact_sha256": "0" * 64,
+                "launcher": "launcher.py",
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    result = subprocess.run(
+        [_sys.executable, str(foreign / "removeme.py"), "--silent"],
+        capture_output=True,
+        text=True,
+    )
+
+    assert result.returncode == 2
+    assert (foreign / "tesis.docx").is_file()
+    assert Path(record.install_dir).is_dir()
+
+    data = json.loads(record_path.read_text(encoding="utf-8"))
+    data["app_id"] = record.app_id
+    data["install_dir"] = str(tmp_path / "otro-sitio")
+    record_path.write_text(json.dumps(data), encoding="utf-8")
+    result = subprocess.run(
+        [_sys.executable, str(foreign / "removeme.py"), "--silent"],
+        capture_output=True,
+        text=True,
+    )
+
+    assert result.returncode == 2
+    assert (foreign / "tesis.docx").is_file()
+
+
+def test_generated_removeme_accepts_moved_install_with_force(tmp_path):
+    """Una instalación movida se desinstala con ``--force`` (R-6a9c2e54)."""
+    import shutil
+    import subprocess
+    import sys as _sys
+
+    from lib.blindcubeEngine.asksome_installer import install_asksome
+
+    artifact, install_root, shortcuts = _install_fixture(tmp_path)
+    record = install_asksome(artifact, install_root, shortcut_dirs=[shortcuts])
+    moved = tmp_path / "moved" / record.app_id
+    moved.parent.mkdir()
+    shutil.move(record.install_dir, moved)
+
+    script = moved / "removeme.py"
+    refused = subprocess.run(
+        [_sys.executable, str(script), "--silent"],
+        capture_output=True,
+        text=True,
+    )
+    assert refused.returncode == 2
+    assert moved.is_dir()
+
+    result = subprocess.run(
+        [_sys.executable, str(script), "--silent", "--force"],
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 0
+    assert not moved.exists()
+
+
 @_UNREADABLE_SKIP
 def test_generated_removeme_tolerates_blocked_shortcut(tmp_path):
     """Un acceso directo ilegible no rompe el removedor (R-8e1f6a24)."""

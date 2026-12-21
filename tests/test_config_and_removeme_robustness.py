@@ -6,8 +6,8 @@ Cubre con código real:
 - la preferencia de editor vive en ``config/settings.json`` de la raíz (o junto
   al ejecutable congelado), no dentro de ``lib/config``;
 - un ``settings.json`` que no sea objeto no rompe ``Abrir con``;
-- el removedor generado sobrevive a un ``install.json`` corrupto y sigue
-  desinstalando;
+- el removedor generado se niega a borrar con un ``install.json`` corrupto y
+  desinstala con ``--force``;
 - la vista previa del instalador ``.mexf`` tolera metadatos ilegibles.
 """
 
@@ -88,7 +88,8 @@ def _render_removeme(target: Path) -> Path:
 @pytest.mark.parametrize(
     "payload", ["[]", '"texto"', "5", '{"shortcuts": 5}', '{"shortcuts": "x"}', "no-json"]
 )
-def test_generated_removeme_survives_corrupt_record(tmp_path, payload):
+def test_generated_removeme_refuses_corrupt_record_without_force(tmp_path, payload):
+    """Un registro ilegible no autoriza un borrado recursivo (R-6a9c2e54)."""
     from lib.blindcubeEngine.asksome_installer import RECORD_NAME
 
     target = tmp_path / "demo"
@@ -99,7 +100,16 @@ def test_generated_removeme_survives_corrupt_record(tmp_path, payload):
         [sys.executable, str(script), "--silent"], capture_output=True, text=True
     )
 
-    assert result.returncode == 0, result.stderr
+    assert result.returncode == 2, result.stderr
+    assert target.exists()
+
+    forced = subprocess.run(
+        [sys.executable, str(script), "--silent", "--force"],
+        capture_output=True,
+        text=True,
+    )
+
+    assert forced.returncode == 0, forced.stderr
     assert not target.exists()
 
 
@@ -111,7 +121,19 @@ def test_generated_removeme_still_deletes_recorded_shortcut(tmp_path):
     shortcut = tmp_path / "demo.desktop"
     shortcut.write_text("[Desktop Entry]\n", encoding="utf-8")
     (target / RECORD_NAME).write_text(
-        json.dumps({"shortcuts": [str(shortcut)]}), encoding="utf-8"
+        json.dumps(
+            {
+                "app_id": "demo",
+                "name": "Demo",
+                "version": "v1.0",
+                "install_dir": str(target.resolve()),
+                "artifact": "demo.asksome",
+                "artifact_sha256": "0" * 64,
+                "launcher": "launcher.py",
+                "shortcuts": [str(shortcut)],
+            }
+        ),
+        encoding="utf-8",
     )
 
     result = subprocess.run(

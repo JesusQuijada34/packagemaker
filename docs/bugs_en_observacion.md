@@ -1,12 +1,27 @@
 # Bugs en observación
 
-Última revisión: 2026-12-21 (ciclo 328).
+Última revisión: 2026-12-21 (ciclo 329).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-6a9c2e54** (auditoría de `lib/blindcubeEngine/asksome_installer.py`, issue
+#154, ciclo 329) impide que una copia del removedor `removeme.py` borre la
+carpeta desde la que se ejecuta. `_install_dir()` devolvía el directorio del
+script y `_remove()` borraba ese árbol sin comprobar que fuera la instalación de
+esta app, así que copiar el removedor a `documentos/` y ejecutarlo eliminaba
+`documentos/` con todo su contenido y salía con código 0. Ahora
+`_is_install_dir()` exige `install.json` en la carpeta, `app_id` coincidente e
+`install_dir` resolviendo a esa misma carpeta; si no se cumple no borra, explica
+el motivo y sale con 2, y `--force` cubre una instalación movida o con el
+registro perdido. Observación por ser una pérdida de datos del usuario: vigilar
+que la desinstalación normal y el removedor nativo sigan funcionando
+(`tests/test_mexf_asksome.py`, cuatro casos nuevos que fallan con el código
+anterior; `tests/test_config_and_removeme_robustness.py` cubre el registro
+corrupto).
 
 **R-9c4f1a76** (auditoría de `lib/python_portable_manager.py`, issue #153, ciclo
 328) impide que una ruta de `data/pmCodeEditor/config.json` dirija un borrado

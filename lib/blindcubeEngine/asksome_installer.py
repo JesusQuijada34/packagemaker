@@ -452,7 +452,10 @@ _REMOVEME_TEMPLATE = '''#!/usr/bin/env python3
 
 Es autónomo: no necesita el repositorio de PackageMaker ni importar ``lib``.
 Lee su propio ``install.json`` cuando existe y, si no, usa los accesos directos
-incrustados en el momento de la instalación.
+incrustados en el momento de la instalación. Sólo borra la carpeta que registró
+esta instalación: exige ``install.json`` ahí, con este mismo ``app_id`` y con
+``install_dir`` apuntando a esa carpeta. ``--force`` omite esa comprobación para
+una instalación movida o con el registro perdido.
 
 Uso:
     removeme                   # desinstala; usa GUI si hay entorno gráfico
@@ -460,6 +463,7 @@ Uso:
     removeme --console         # fuerza la salida por consola
     removeme --gui             # fuerza la interfaz gráfica (si PyQt6 está disponible)
     removeme --keep-shortcuts  # conserva los accesos directos
+    removeme --force           # desinstala aunque la carpeta no sea la registrada
 """
 import argparse
 import errno
@@ -506,21 +510,52 @@ def _install_dir():
     return _self_file().parent
 
 
-def _shortcuts(target):
+def _read_record(target):
+    """Contenido de ``install.json`` en *target*, o ``None`` si falta o no sirve."""
     record = target / {record_name!r}
     try:
         present = record.is_file()
     except OSError:
         present = False
-    if present:
-        try:
-            data = json.loads(record.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
-            data = None
-        if isinstance(data, dict):
-            shortcuts = data.get("shortcuts")
-            if isinstance(shortcuts, list):
-                return list(shortcuts) or list(EMBEDDED_SHORTCUTS)
+    if not present:
+        return None
+    try:
+        data = json.loads(record.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    return data if isinstance(data, dict) else None
+
+
+def _is_install_dir(target):
+    """Comprueba que *target* es la carpeta que registró esta instalación.
+
+    El removedor es un script suelto y copiable, así que no puede fiarse del
+    directorio desde el que se ejecuta: sólo borra si el registro está ahí, es
+    de esta app y apunta a esta misma carpeta. Devuelve ``(ok, motivo)``.
+    """
+    data = _read_record(target)
+    if data is None:
+        return False, "no contiene un registro de instalación válido (" + {record_name!r} + ")"
+    if data.get("app_id") != APP_ID:
+        return False, "el registro de instalación pertenece a otra app"
+    recorded = data.get("install_dir")
+    if not isinstance(recorded, str):
+        return False, "el registro de instalación no indica la carpeta"
+    try:
+        same = Path(recorded).resolve() == Path(target).resolve()
+    except OSError:
+        same = False
+    if not same:
+        return False, "la instalación registrada está en " + recorded
+    return True, ""
+
+
+def _shortcuts(target):
+    data = _read_record(target)
+    if data is not None:
+        shortcuts = data.get("shortcuts")
+        if isinstance(shortcuts, list):
+            return list(shortcuts) or list(EMBEDDED_SHORTCUTS)
     return list(EMBEDDED_SHORTCUTS)
 
 
@@ -663,6 +698,7 @@ def main(argv=None):
     parser.add_argument("--console", action="store_true", help="Forzar la salida por consola")
     parser.add_argument("--gui", action="store_true", help="Forzar la interfaz gráfica")
     parser.add_argument("--keep-shortcuts", action="store_true", help="No retirar accesos directos")
+    parser.add_argument("--force", action="store_true", help="Desinstalar aunque la carpeta no sea la registrada (instalación movida)")
     args = parser.parse_args(argv)
 
     try:
@@ -677,6 +713,16 @@ def main(argv=None):
             return 0
         print("no existe: " + str(target), file=sys.stderr)
         return 1
+
+    if not args.force:
+        identidad, motivo = _is_install_dir(target)
+        if not identidad:
+            # Copiar el removedor a otra carpeta no puede convertirla en la
+            # instalación: sin el registro de esta app no se borra nada.
+            if not args.silent:
+                print("se niega a desinstalar: " + str(target) + " " + motivo, file=sys.stderr)
+                print("usa --force si moviste la instalación de sitio", file=sys.stderr)
+            return 2
 
     try:
         _remove(target, args.keep_shortcuts, _make_reporter(args))
