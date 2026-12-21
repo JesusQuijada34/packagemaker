@@ -1,3 +1,38 @@
+## 2026-12-21 — Un intercambio fallido al instalar una app ya no borra la instalación anterior (R-4b8e2f61, ciclo 330)
+
+Corrección **R-4b8e2f61** (auditoría de `lib/file_ops.py::replace_tree`, issue
+#155, reportado por JesusQuijada34). No cambia el motor, el formato `.iflapp`,
+la API `pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+compilación: corrige el orden de operaciones de un intercambio de carpetas que
+podía dejar al usuario sin ninguna versión instalada.
+
+- **Síntoma.** `lib.coreUpdater.installer.install_folder_to_apps()` copia una
+  carpeta de app sobre la instalación existente y promete que «un fallo no deja
+  la instalación anterior a medias». Si el intercambio fallaba (destino
+  bloqueado por otro proceso o el antivirus, permisos de la carpeta padre, corte
+  del proceso entre el borrado y el renombrado), la app instalada ya no existía
+  y no quedaba ninguna de las dos versiones: `replace_tree()` devolvía `False`
+  con el destino vacío.
+- **Causa.** El orden era `copiar a staging` → `remove_tree(destino)` →
+  `os.replace(staging, destino)`. El borrado previo es irreversible y abre una
+  ventana en la que el destino no existe; además, un `os.replace` que falla
+  después ya no tiene nada que restaurar.
+- **Solución.** La instalación anterior se aparta con un **renombrado**
+  (`.<nombre>.pm-old-<token>`), se intercambia la copia y sólo entonces se borra
+  el respaldo. Si el intercambio falla, el respaldo vuelve a su sitio; si ni el
+  renombrado de vuelta funciona, el árbol anterior se conserva en el respaldo en
+  vez de perderse. La copia a staging y la limpieza de temporales no cambian.
+- **Pruebas.** `tests/test_file_ops_replace_tree.py` (6 casos): intercambio
+  normal, destino inexistente, fallo del intercambio (la instalación anterior
+  sigue completa y no quedan temporales), fallo al apartar el destino (no se
+  toca nada), último recurso (el árbol anterior queda en el respaldo) y origen
+  inexistente. Los dos casos de fallo dejan el destino borrado con el código
+  anterior.
+- **Cierre.** Publicado en `main` (ciclo 330). Queda en
+  `docs/bugs_en_observacion.md` por ser una pérdida de datos del usuario: vigilar
+  que la instalación de una carpeta de app y la actualización sigan sustituyendo
+  la versión anterior y no dejen respaldos `.<nombre>.pm-old-*`.
+
 ## 2026-12-21 — Una copia del removedor de un `.asksome` ya no borra la carpeta desde la que se ejecuta (R-6a9c2e54, ciclo 329)
 
 Corrección **R-6a9c2e54** (auditoría de

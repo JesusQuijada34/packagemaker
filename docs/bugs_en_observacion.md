@@ -1,12 +1,27 @@
 # Bugs en observación
 
-Última revisión: 2026-12-21 (ciclo 329).
+Última revisión: 2026-12-21 (ciclo 330).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-4b8e2f61** (auditoría de `lib/file_ops.py::replace_tree`, issue #155,
+ciclo 330) hace que un intercambio fallido al instalar una app no borre la
+instalación anterior. `replace_tree()` copiaba a un directorio hermano, borraba
+el destino y sólo después renombraba la copia: si el intercambio fallaba
+(destino bloqueado, permisos del padre, corte del proceso), la app instalada ya
+no existía y `install_folder_to_apps()` devolvía `False` sin ninguna versión
+disponible. Ahora la instalación anterior se aparta con un renombrado
+(`.<nombre>.pm-old-<token>`), se intercambia la copia y sólo entonces se borra el
+respaldo; si el intercambio falla, el respaldo vuelve a su sitio y, si tampoco se
+puede devolver, se conserva en el respaldo en vez de perderse. Observación por
+ser una pérdida de datos del usuario: vigilar que instalar una carpeta de app y
+actualizar sigan sustituyendo la versión anterior sin dejar respaldos
+(`tests/test_file_ops_replace_tree.py`, 6 casos; los dos de fallo dejan el
+destino borrado con el código anterior).
 
 **R-6a9c2e54** (auditoría de `lib/blindcubeEngine/asksome_installer.py`, issue
 #154, ciclo 329) impide que una copia del removedor `removeme.py` borre la

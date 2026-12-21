@@ -6268,3 +6268,43 @@ limpios.
 cierra con la verificación. Queda en `docs/bugs_en_observacion.md` por ser una
 pérdida de datos del usuario. No se prepara release: siguen abiertos #136 por
 Q-046, #131/#134 y #133 sin evidencia, y Q-046/Q-047 sin respuesta.
+
+## Ciclo 330 — Un intercambio fallido al instalar una app ya no borra la instalación (R-4b8e2f61)
+
+**Triaje.** Sin reportes nuevos ni pull requests abiertos. Siguen bloqueados #86,
+#87, #88 y el `WIN32: ACCESO DENEGADO` de #133; #131/#134 esperan el perfilado en
+el equipo del reporte. Q-046 y Q-047 siguen pendientes de la decisión del
+propietario porque no cumplen las restricciones duras de la sección 21. La suite
+de partida estaba en verde (2908 pasan, 1 omitida, 90 subtests). El ciclo audita
+`lib/file_ops.py::replace_tree`, el intercambio de carpetas que usa el instalador
+de apps.
+
+**Reproducción.** `replace_tree(source, destino)` con un `os.replace` que falla
+al intercambiar devolvía `False` y el destino ya no existía: la instalación
+anterior se había borrado antes de intentar el intercambio. El caso del
+renombrado fallido era peor: `remove_tree(destino)` se ejecutaba primero, así que
+un fallo inmediato del intercambio dejaba la carpeta de apps sin la app.
+
+**Causa.** El orden era `copiar a staging` → `remove_tree(destino)` →
+`os.replace(staging, destino)`. El borrado previo es irreversible y abre una
+ventana (bloqueo del destino, antivirus, permisos del padre, corte del proceso)
+en la que no existe ninguna versión. El docstring prometía justo lo contrario:
+«un fallo no deja la instalación anterior a medias».
+
+**Cambio.** La instalación anterior se aparta con un **renombrado**
+(`.<nombre>.pm-old-<token>`), se intercambia la copia y sólo entonces se borra el
+respaldo. Si el intercambio falla, el respaldo vuelve a su sitio; si ni el
+renombrado de vuelta funciona, el árbol anterior se conserva en el respaldo en
+vez de perderse. `install_folder_to_apps()` no cambia.
+
+**Pruebas.** `tests/test_file_ops_replace_tree.py` (6 casos): intercambio normal,
+destino inexistente, fallo del intercambio (la instalación anterior sigue
+completa y no quedan temporales), fallo al apartar el destino (no se toca nada),
+último recurso (el árbol anterior queda en el respaldo) y origen inexistente. Los
+dos casos de fallo dejan el destino borrado con el código anterior. Suite
+completa: 2914 pasan, 1 omitida, 90 subtests; `pyflakes` y `py_compile` limpios.
+
+**Cierre.** Publicado en `main` (ciclo 330); el issue #155 se cierra con la
+verificación. Queda en `docs/bugs_en_observacion.md` por ser una pérdida de datos
+del usuario. No se prepara release: siguen abiertos #136 por Q-046, #131/#134 y
+#133 sin evidencia, y Q-046/Q-047 sin respuesta.

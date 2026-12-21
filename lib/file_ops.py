@@ -258,9 +258,17 @@ def replace_tree(
     terminó. Así un fallo de lectura, un fichero bloqueado o un destino de sólo
     lectura no destruye la instalación anterior. Devuelve ``True`` si el
     destino contiene ya la copia completa.
+
+    La instalación anterior se **aparta con un renombrado** y sólo se borra
+    cuando la copia ya ocupa su sitio. Borrarla antes dejaba el destino vacío si
+    el intercambio fallaba: la app instalada desaparecía y no quedaba ninguna de
+    las dos versiones. Si el renombrado de vuelta tampoco funciona, el árbol
+    anterior se conserva en ``.<nombre>.pm-old-<token>`` en vez de perderse.
     """
     src, dst = Path(source), Path(destination)
-    staging = dst.with_name(f".{dst.name}.pm-copy-{secrets.token_hex(4)}")
+    token = secrets.token_hex(4)
+    staging = dst.with_name(f".{dst.name}.pm-copy-{token}")
+    backup = dst.with_name(f".{dst.name}.pm-old-{token}")
     try:
         copy_tree(
             src,
@@ -273,14 +281,25 @@ def replace_tree(
     except OSError:
         remove_tree(staging)
         return False
-    if path_exists(dst) and not remove_tree(dst, attempts=attempts, delay=delay):
-        remove_tree(staging)
-        return False
+    previous = path_exists(dst)
+    if previous:
+        try:
+            _retry(os.replace, dst, backup, attempts=attempts, delay=delay)
+        except OSError:
+            remove_tree(staging)
+            return False
     try:
         _retry(os.replace, staging, dst, attempts=attempts, delay=delay)
     except OSError:
         remove_tree(staging)
+        if previous:
+            try:
+                _retry(os.replace, backup, dst, attempts=attempts, delay=delay)
+            except OSError:
+                pass
         return False
+    if previous:
+        remove_tree(backup, attempts=attempts, delay=delay)
     return True
 
 

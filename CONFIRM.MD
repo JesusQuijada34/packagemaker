@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-21 (ciclo 329).
-Último commit procesado: `e2e6852` (cierre del ciclo 328; no hay respuestas
+Última revisión: 2026-12-21 (ciclo 330).
+Último commit procesado: `f2a01ac` (cierre del ciclo 329; no hay respuestas
 nuevas, Q-046 y Q-047 siguen pendientes).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
@@ -62,6 +62,14 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 330 (2026-12-21).** Sin preguntas nuevas ni autoaprobaciones.
+  R-4b8e2f61 hace que `replace_tree()` aparte la instalación anterior con un
+  renombrado antes de intercambiar la copia, así que un fallo del intercambio ya
+  no deja al usuario sin ninguna versión instalada (issue #155). No cambia el
+  motor, el formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley
+  de nombres ni el método de compilación: es un bug del helper de copia que usa
+  el instalador de carpetas de app. Q-046 y Q-047 siguen pendientes.
 
 - **Ciclo 329 (2026-12-21).** Sin preguntas nuevas ni autoaprobaciones.
   R-6a9c2e54 hace que una copia del removedor de un `.asksome` no borre la
