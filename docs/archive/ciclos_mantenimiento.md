@@ -6139,3 +6139,45 @@ subtests; `pyflakes` y `py_compile` limpios.
 **Cierre.** Publicado en `main` (ciclo 325); no requiere observación. No se
 prepara release: siguen abiertos #136 por Q-046, #131/#134 y #133 sin evidencia,
 y Q-046/Q-047 sin respuesta.
+
+## Ciclo 326 — El detector de formato ve la cabecera de cola (R-5f1c8a42)
+
+**Triaje.** Sin reportes nuevos ni pull requests abiertos: los últimos
+comentarios de #136, #133, #134, #131 y #88 son respuestas del propio bot, y
+#86/#87 siguen bloqueados por falta de evidencia del equipo del reporte. La
+suite de partida estaba en verde (2895 pasan, 1 omitida, 90 subtests, 670 s) y
+`pyflakes`/`py_compile` limpios. Q-046 y Q-047 siguen pendientes de la decisión
+del propietario, así que el ciclo audita
+`lib/blindcubeEngine/iflapp_format.py`.
+
+**Reproducción.** Se empaquetó un `.iflapp` real con `pack_iflapp()`, se
+dañaron sus ocho primeros bytes (`MAGIC`) y se preguntó por el formato:
+`sniff_format()` devolvía `unknown` e `is_valid_container()` `False`, mientras
+`read_iflapp_header()` leía el contenedor por la cola redundante y
+`verify_iflapp()` devolvía `valid=True`. En el otro sentido, un archivo
+cualquiera con los bytes `IFLAPPTR` cerca del final se anunciaba como
+`iflapp2`.
+
+**Causa.** `sniff_format()` buscaba la cola en una ventana fija de los últimos
+256 bytes. El bloque de cola es `MAGIC + longitud + cabecera + firma`, así que
+el marcador queda `header_len + 68` bytes antes del final y la cabecera está
+alineada a 4 KiB (mínimo 4096): nunca entraba en esa ventana. `_read_trailer()`,
+que sí lo encuentra y comprueba que la longitud declarada encaje con el final
+del archivo, no se consultaba desde el detector.
+
+**Cambio.** `sniff_format()` usa `_read_trailer()`: el formato, la lectura y la
+verificación coinciden. Un archivo sin cola válida sigue siendo `unknown` y un
+ZIP sigue siendo `zip`. El coste sólo aparece cuando el magic delantero no es
+reconocible: 24 ms en un archivo de 64 MiB sin cola, y la primera ventana de
+64 KiB basta para un contenedor real.
+
+**Pruebas.** `tests/test_iflapp_format.py::RedundantTrailerTests` gana
+`test_the_format_is_still_detected_after_the_damage` (formato, `IflappReader` y
+verificación sobre el contenedor dañado) y
+`test_a_file_with_only_the_marker_is_not_a_container` (sin falsos positivos).
+Las dos fallan con el código anterior. Suite completa: 2895 pasan, 1 omitida,
+90 subtests; `pyflakes` y `py_compile` limpios.
+
+**Cierre.** Publicado en `main` (ciclo 326); no requiere observación. No se
+prepara release: siguen abiertos #136 por Q-046, #131/#134 y #133 sin evidencia,
+y Q-046/Q-047 sin respuesta.
