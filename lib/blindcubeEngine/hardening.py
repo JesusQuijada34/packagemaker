@@ -23,6 +23,7 @@ import base64
 import hashlib
 import hmac
 import json
+import os
 import shutil
 import subprocess
 from dataclasses import dataclass, field
@@ -32,6 +33,9 @@ from typing import Dict, List, Optional, Sequence, Tuple
 from lib.blindcubeEngine.source_io import SourceEncodingError, read_python_source
 
 HARDENING_VERSION = 1
+
+#: Manifiesto que escribe ``integrity`` dentro de la carpeta del paquete.
+INTEGRITY_FILE = ".iflapp.integrity"
 
 # Guardián de depuración mínimo, inyectable en el arranque del paquete.
 # El guardián se escribe dentro del guion del usuario con su codificación
@@ -152,6 +156,16 @@ def _sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
+def _same_path(first: Path, second: Path) -> bool:
+    """``True`` si ambas rutas designan el mismo archivo (exista o no)."""
+    try:
+        return os.path.samefile(first, second)
+    except OSError:
+        return os.path.normcase(os.path.abspath(first)) == os.path.normcase(
+            os.path.abspath(second)
+        )
+
+
 def write_checksum_manifest(
     target: Path | str,
     output: Optional[Path | str] = None,
@@ -166,10 +180,16 @@ def write_checksum_manifest(
     if not target.exists():
         return HardeningReport("checksum", False, f"no existe: {target}")
 
+    output = Path(output) if output else target.with_suffix(target.suffix + ".manifest.json")
+
     entries: List[Dict[str, str]] = []
     if target.is_dir():
         for path in sorted(target.rglob("*")):
-            if path.is_file():
+            # El manifiesto no se describe a sí mismo: si se escribe dentro del
+            # árbol, la segunda pasada registraba el manifiesto anterior con un
+            # digest ya caducado y el digest global cambiaba sin que hubiera
+            # cambiado ningún archivo del paquete.
+            if path.is_file() and not _same_path(path, output):
                 entries.append(
                     {"path": path.relative_to(target).as_posix(), "sha256": _sha256_file(path)}
                 )
@@ -186,7 +206,6 @@ def write_checksum_manifest(
         "global": global_digest,
         "files": entries,
     }
-    output = Path(output) if output else target.with_suffix(target.suffix + ".manifest.json")
     output.write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8")
     return HardeningReport(
         "checksum",
@@ -471,15 +490,24 @@ def embed_integrity_manifest(package_dir: Path | str) -> HardeningReport:
     package_dir = Path(package_dir)
     if not package_dir.is_dir():
         return HardeningReport("integrity", False, f"no existe el directorio: {package_dir}")
+    manifest_path = package_dir / INTEGRITY_FILE
     entries: List[Dict[str, object]] = []
     leaves: List[str] = []
     for path in sorted(package_dir.rglob("*")):
         if not path.is_file():
             continue
+        # El manifiesto no se describe a sí mismo: al volver a aplicarlo, su
+        # entrada anterior quedaba con un digest caducado y la raíz cambiaba
+        # aunque ningún archivo del paquete hubiera cambiado.
+        if _same_path(path, manifest_path):
+            continue
         rel = path.relative_to(package_dir).as_posix()
-        data = path.read_bytes()
-        digest = hashlib.sha256(data).hexdigest()
-        entries.append({"path": rel, "size": len(data), "sha256": digest})
+        try:
+            size = path.stat().st_size
+            digest = _sha256_file(path)
+        except OSError as exc:
+            return HardeningReport("integrity", False, f"no se pudo leer {rel}: {exc}")
+        entries.append({"path": rel, "size": size, "sha256": digest})
         leaves.append(digest)
     root = hashlib.sha256("".join(sorted(leaves)).encode("ascii")).hexdigest()
     manifest = {
@@ -488,9 +516,8 @@ def embed_integrity_manifest(package_dir: Path | str) -> HardeningReport:
         "count": len(entries),
         "files": entries,
     }
-    out = package_dir / ".iflapp.integrity"
-    out.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
-    return HardeningReport("integrity", True, f"raíz Merkle {root[:16]}…", [str(out)])
+    manifest_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    return HardeningReport("integrity", True, f"raíz Merkle {root[:16]}…", [str(manifest_path)])
 
 
 # El `updater.py` forma parte del contrato de estructura del paquete, así que
@@ -606,12 +633,17 @@ def apply_all(
 
     # Los manifiestos de digests deben describir el árbol final, así que
     # `compile-only` se ejecuta después de las transformaciones de fuente y
-    # antes de `checksum`/`integrity`, aunque se hayan pedido en otro orden.
+    # antes de `integrity`/`checksum`, aunque se hayan pedido en otro orden.
+    # `integrity` va antes que `checksum` para que este último cubra también el
+    # manifiesto de integridad: al reutilizar la carpeta del paquete, el orden
+    # inverso hacía que el manifiesto de digests cambiara entre builds idénticos.
     def _priority(method: str) -> int:
         if method == "compile-only":
             return 2
-        if method in ("checksum", "integrity"):
+        if method == "integrity":
             return 3
+        if method == "checksum":
+            return 4
         return 1
 
     for index in sorted(range(len(selected)), key=lambda i: (_priority(selected[i]), i)):

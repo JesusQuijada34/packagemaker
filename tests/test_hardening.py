@@ -1,6 +1,7 @@
+import hashlib
+import json
 import subprocess
 import sys
-import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -160,6 +161,86 @@ class NewHardeningMethodTests(unittest.TestCase):
             manifest = json.loads((root / ".iflapp.integrity").read_text(encoding="utf-8"))
             self.assertEqual(manifest["count"], 2)
             self.assertEqual(len(manifest["root_sha256"]), 64)
+
+    def test_integrity_manifest_is_idempotent_and_skips_itself(self):
+        """Volver a aplicar ``integrity`` no debe describir el manifiesto anterior.
+
+        Se escribía dentro del paquete, así que la segunda pasada lo registraba
+        con el digest que tenía antes de reescribirse: la raíz cambiaba sin que
+        hubiera cambiado ningún archivo y la entrada del propio manifiesto
+        nunca coincidía con su contenido.
+        """
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "a.txt").write_text("uno", encoding="utf-8")
+            self.assertTrue(hardening.embed_integrity_manifest(root).applied)
+            first = json.loads((root / ".iflapp.integrity").read_text(encoding="utf-8"))
+            self.assertTrue(hardening.embed_integrity_manifest(root).applied)
+            second = json.loads((root / ".iflapp.integrity").read_text(encoding="utf-8"))
+            self.assertEqual([entry["path"] for entry in second["files"]], ["a.txt"])
+            self.assertEqual(first["root_sha256"], second["root_sha256"])
+            self.assertEqual(first, second)
+
+    def test_integrity_manifest_streams_the_files_it_hashes(self):
+        """Un archivo grande se hashea por bloques, no se carga entero en memoria.
+
+        El equipo del reporte tiene 1,9 GB de RAM; ``read_bytes()`` reservaba el
+        tamaño del archivo más grande del paquete en cada build.
+        """
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            payload = "x" * (3 * 1024 * 1024)
+            (root / "big.bin").write_text(payload, encoding="utf-8")
+            original = Path.read_bytes
+
+            def _explode(path):
+                raise AssertionError(f"se cargó el archivo entero: {path}")
+
+            Path.read_bytes = _explode
+            try:
+                report = hardening.embed_integrity_manifest(root)
+            finally:
+                Path.read_bytes = original
+            self.assertTrue(report.applied, report.detail)
+            manifest = json.loads((root / ".iflapp.integrity").read_text(encoding="utf-8"))
+            self.assertEqual(manifest["files"][0]["size"], len(payload))
+            self.assertEqual(
+                manifest["files"][0]["sha256"],
+                hashlib.sha256(payload.encode("utf-8")).hexdigest(),
+            )
+
+    def test_checksum_manifest_inside_the_tree_skips_itself(self):
+        """Un manifiesto de digests escrito dentro del árbol no se registra a sí mismo."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "a.txt").write_text("alpha", encoding="utf-8")
+            output = root / "checksums.json"
+            self.assertTrue(hardening.write_checksum_manifest(root, output=output).applied)
+            first = json.loads(output.read_text(encoding="utf-8"))
+            self.assertTrue(hardening.write_checksum_manifest(root, output=output).applied)
+            second = json.loads(output.read_text(encoding="utf-8"))
+            self.assertEqual([entry["path"] for entry in second["files"]], ["a.txt"])
+            self.assertEqual(first["global"], second["global"])
+            self.assertEqual(first, second)
+
+    def test_digest_manifests_are_reproducible_across_runs(self):
+        """Dos pasadas de blindaje sobre la misma carpeta dejan los mismos manifiestos."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "paquete"
+            (root / "sub").mkdir(parents=True)
+            (root / "a.txt").write_text("alpha", encoding="utf-8")
+            (root / "sub" / "b.txt").write_text("beta", encoding="utf-8")
+            checksum_path = root.with_suffix(root.suffix + ".manifest.json")
+
+            hardening.apply_all(package_dir=root, methods=["checksum", "integrity"])
+            first_integrity = (root / ".iflapp.integrity").read_text(encoding="utf-8")
+            first_checksum = checksum_path.read_text(encoding="utf-8")
+
+            hardening.apply_all(package_dir=root, methods=["checksum", "integrity"])
+            self.assertEqual(
+                first_integrity, (root / ".iflapp.integrity").read_text(encoding="utf-8")
+            )
+            self.assertEqual(first_checksum, checksum_path.read_text(encoding="utf-8"))
 
     def test_compile_only_emits_optimized_bytecode(self):
         with tempfile.TemporaryDirectory() as tmp:

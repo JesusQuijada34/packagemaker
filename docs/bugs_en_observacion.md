@@ -1,12 +1,25 @@
 # Bugs en observación
 
-Última revisión: 2026-12-20 (ciclo 317).
+Última revisión: 2026-12-21 (ciclo 323).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-3c7b9e42** (auditoría del blindaje, ciclo 323) hace que los manifiestos de
+`checksum` e `integrity` no se describan a sí mismos. `integrity` escribía
+`.iflapp.integrity` dentro de la carpeta del paquete y lo incluía en la
+enumeración, así que al volver a aplicarlo su entrada llevaba el digest que el
+archivo tenía antes de reescribirse y la raíz Merkle cambiaba sin que cambiara
+ningún archivo; `checksum` hacía lo mismo con una salida dentro del árbol.
+Además `apply_all()` ejecuta ahora `integrity` antes que `checksum`, de modo que
+el manifiesto de digests cubre también el de integridad y dos builds idénticos
+sobre la misma carpeta dejan los mismos manifiestos. `integrity` hashea por
+bloques de 1 MiB en vez de cargar cada archivo entero en memoria. No requiere
+observación: los casos nuevos fallan con el código anterior
+(`tests/test_hardening.py`).
 
 **R-9f4a2c71** (auditoría del blindaje, issue #148, ciclo 317) hace que el
 guardián `anti-debug` se inserte después del docstring, de los imports de

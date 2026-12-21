@@ -1,3 +1,47 @@
+## 2026-12-21 — Los manifiestos de blindaje ya no se describen a sí mismos (R-3c7b9e42, ciclo 323)
+
+Corrección **R-3c7b9e42** (auditoría de `lib/blindcubeEngine/hardening.py`, ciclo
+323). No cambia el motor, el formato `.iflapp`, la API
+`pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+compilación: corrige los dos manifiestos que escribe el blindaje (`checksum` e
+`integrity`).
+
+- **Síntoma.** Aplicar `integrity` dos veces sobre la misma carpeta de paquete
+  dejaba un manifiesto que se describía a sí mismo: la segunda pasada añadía una
+  entrada `.iflapp.integrity` con el digest que el archivo tenía **antes** de
+  reescribirse, así que esa entrada nunca coincidía con el archivo y la raíz
+  Merkle cambiaba aunque no hubiera cambiado nada del paquete. `checksum`
+  hacía lo mismo cuando su salida caía dentro del árbol. Además, al reutilizar
+  la carpeta del paquete, `--harden checksum,integrity` producía un manifiesto
+  de digests distinto entre dos builds idénticos: `checksum` se ejecutaba antes
+  que `integrity`, así que la primera vez no veía `.iflapp.integrity` y la
+  segunda sí.
+- **Causa.** `embed_integrity_manifest()` y `write_checksum_manifest()`
+  recorrían el árbol sin excluir el archivo que estaban escribiendo, y
+  `apply_all()` daba a `checksum` e `integrity` la misma prioridad. Además
+  `integrity` leía cada archivo entero con `read_bytes()`: en un paquete con un
+  archivo grande reservaba su tamaño completo en memoria (el equipo del reporte
+  de arranque tiene 1,9 GB) y, si no había memoria, `apply_all()` sólo anotaba
+  «error: …» y el método quedaba sin aplicar.
+- **Solución.** `_same_path()` (comparación con `os.path.samefile` y respaldo de
+  ruta absoluta cuando el archivo aún no existe) excluye el manifiesto que se
+  está escribiendo; el nombre `.iflapp.integrity` vive en la constante
+  `INTEGRITY_FILE`. `integrity` hashea con `_sha256_file()` por bloques de 1 MiB
+  y toma el tamaño de `stat()`, e informa el archivo ilegible en lugar de
+  abortar. `apply_all()` ejecuta `integrity` antes que `checksum`, de modo que
+  el manifiesto de digests cubre también el de integridad y dos pasadas sobre la
+  misma carpeta dejan los mismos archivos.
+- **Pruebas.** `tests/test_hardening.py` gana
+  `test_integrity_manifest_is_idempotent_and_skips_itself`,
+  `test_integrity_manifest_streams_the_files_it_hashes` (prohíbe
+  `Path.read_bytes` y comprueba el digest),
+  `test_checksum_manifest_inside_the_tree_skips_itself` y
+  `test_digest_manifests_are_reproducible_across_runs`. Los cuatro fallan con el
+  código anterior. Suite completa: 2885 pasan, 1 omitida, 90 subtests; `pyflakes` y `py_compile`
+  limpios.
+- **Cierre.** Publicado en `main` (commit COMMIT_SHA, ciclo 323); no requiere
+  observación: el resultado es determinista y está cubierto por pruebas.
+
 ## 2026-12-20 — El texto que llega de GitHub y AIDE se pinta literal (R-5e7c2b94, ciclo 322)
 
 Corrección **R-5e7c2b94** (auditoría de `lib/profile_page.py`,
