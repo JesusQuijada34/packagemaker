@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import stat
 import zipfile
 from pathlib import Path, PurePosixPath
@@ -44,6 +45,16 @@ def _is_symlink(info: zipfile.ZipInfo) -> bool:
     return stat.S_ISLNK(mode)
 
 
+def _member_mode(info: zipfile.ZipInfo) -> int:
+    """Modo POSIX declarado por el miembro, sin bits especiales.
+
+    ``0`` cuando el ZIP no trae permisos (los creados en Windows guardan ahí
+    atributos DOS). Se recorta a ``0o777`` para no reproducir setuid/setgid ni
+    el bit sticky de un archivo ajeno.
+    """
+    return (info.external_attr >> 16) & 0o777
+
+
 def safe_extract_zip(archive: zipfile.ZipFile, destination: Path | str) -> list[Path]:
     """Extract *archive* below *destination* after validating every member.
 
@@ -80,6 +91,17 @@ def safe_extract_zip(archive: zipfile.ZipFile, destination: Path | str) -> list[
             )
         with archive.open(info, "r") as source, target.open("wb") as output:
             output.write(source.read())
+        mode = _member_mode(info)
+        if mode:
+            # Igual que la extracción del contenedor v2: un ``autorun`` o un
+            # binario con permiso de ejecución en el ZIP no lo pierde al
+            # extraerlo. Sin esto, la actualización aplicada con
+            # ``update_supervisor.apply_tree`` (que copia los permisos) dejaba
+            # el lanzador instalado sin permiso de ejecución.
+            try:
+                os.chmod(target, mode)
+            except OSError:
+                pass
         extracted.append(target)
 
     return extracted

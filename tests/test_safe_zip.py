@@ -1,3 +1,5 @@
+import shutil
+import stat
 import os
 import tempfile
 import unittest
@@ -54,6 +56,36 @@ class SafeZipTests(unittest.TestCase):
                 self.assertRaises(UnsafeZipMemberError),
             ):
                 safe_extract_zip(archive, Path(temp) / "destination")
+
+    def _extract_member(self, info: zipfile.ZipInfo, payload: bytes = b"data"):
+        """Extrae un único miembro y devuelve su modo POSIX."""
+        temp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, temp, True)
+        archive_path = Path(temp) / "package.zip"
+        with zipfile.ZipFile(archive_path, "w") as archive:
+            archive.writestr(info, payload)
+        destination = Path(temp) / "destination"
+        with zipfile.ZipFile(archive_path, "r") as archive:
+            safe_extract_zip(archive, destination)
+        return stat.S_IMODE((destination / info.filename).stat().st_mode)
+
+    def test_preserves_executable_mode_of_posix_members(self):
+        info = zipfile.ZipInfo("autorun")
+        info.create_system = 3
+        info.external_attr = 0o100755 << 16
+        self.assertEqual(self._extract_member(info), 0o755)
+
+    def test_drops_special_bits_from_posix_members(self):
+        info = zipfile.ZipInfo("tool")
+        info.create_system = 3
+        info.external_attr = (0o100000 | 0o4755) << 16
+        self.assertEqual(self._extract_member(info), 0o755)
+
+    def test_windows_members_keep_the_default_mode(self):
+        info = zipfile.ZipInfo("readme.txt")
+        info.create_system = 0
+        info.external_attr = 0x20
+        self.assertFalse(self._extract_member(info) & 0o111)
 
 
 if __name__ == "__main__":

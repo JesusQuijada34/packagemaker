@@ -1,3 +1,42 @@
+## 2026-12-21 — Un ZIP extraído conserva los permisos de sus archivos (R-8d4e2a15, ciclo 324)
+
+Corrección **R-8d4e2a15** (auditoría de `lib/safe_zip.py`, ciclo 324). No cambia
+el motor, el formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley
+de nombres ni el método de compilación: alinea la extracción de ZIP con la del
+contenedor v2.
+
+- **Síntoma.** Extraer un ZIP dejaba todos los archivos con el modo por defecto
+  (`0o644`), así que un miembro que en el ZIP era ejecutable —`autorun`,
+  `packagemaker.py`, un binario del paquete— se instalaba **sin** permiso de
+  ejecución. El síntoma se ve tras una actualización: `updater.py` descarga el
+  ZIP, lo extrae con `safe_extract_zip()` y aplica el árbol con
+  `update_supervisor.apply_tree()`, que copia los permisos con `shutil.copy2`;
+  en Linux el lanzador instalado quedaba sin `+x` y `restart_command()` ya no
+  podía usarlo (caía al respaldo `packagemaker.py`, que no existe en una
+  instalación empaquetada). El mismo camino usa `self_update` con el zipball de
+  GitHub (`api.github.com/.../zipball/<sha>`), que sí declara los modos
+  POSIX.
+- **Causa.** `safe_extract_zip()` escribía cada miembro con `target.open("wb")`
+  y nunca aplicaba el modo que el ZIP declara en `external_attr`, mientras que
+  `extract_iflapp()` sí lo hacía con `os.chmod(target, member.mode & 0o777)`
+  para los contenedores TAR. Los dos caminos de instalación no coincidían.
+- **Solución.** `_member_mode()` lee `(external_attr >> 16) & 0o777` y el archivo
+  extraído recibe ese modo cuando el ZIP lo declara. Se recorta a `0o777` para
+  no reproducir setuid/setgid ni el bit sticky de un archivo ajeno, y un ZIP
+  creado en Windows (sin permisos POSIX) sigue quedando con el modo por defecto
+  del sistema. Los ZIP siguen validándose enteros antes de escribir y se
+  rechazan igual los enlaces simbólicos y el traversal.
+- **Pruebas.** `tests/test_safe_zip.py` gana
+  `test_preserves_executable_mode_of_posix_members`,
+  `test_drops_special_bits_from_posix_members` y
+  `test_windows_members_keep_the_default_mode`; los dos primeros fallan con el
+  código anterior. Comprobado además con un ZIP real de `git archive`
+  (`packagemaker.py` declaraba `0o755` y se extraía como `0o644`).
+  Suite completa: 2888 pasan, 1 omitida, 90 subtests; `pyflakes` y `py_compile`
+  limpios.
+- **Cierre.** Publicado en `main` (ciclo 324); no requiere observación: el
+  resultado es determinista y está cubierto por pruebas.
+
 ## 2026-12-21 — Los manifiestos de blindaje ya no se describen a sí mismos (R-3c7b9e42, ciclo 323)
 
 Corrección **R-3c7b9e42** (auditoría de `lib/blindcubeEngine/hardening.py`, ciclo

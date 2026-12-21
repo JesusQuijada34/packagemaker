@@ -6057,3 +6057,40 @@ los dos manifiestos); las cuatro fallan con el código anterior. Suite completa:
 **Cierre.** Publicado en `main` (commits `fa2a830` y `8a40f14`, ciclo 323); no
 requiere observación. No se prepara release: siguen abiertos #136 por Q-046,
 #131/#134 y #133 sin evidencia, y Q-046/Q-047 sin respuesta.
+
+## Ciclo 324 — Un ZIP extraído conserva los permisos de sus archivos (R-8d4e2a15)
+
+**Triaje.** Sin reportes nuevos ni pull requests abiertos: los últimos
+comentarios de #136, #133, #134, #131 y #88 son respuestas del propio bot, y
+#86/#87 siguen bloqueados por falta de evidencia del equipo del reporte. La
+suite de partida estaba en verde (2885 pasan, 1 omitida, 90 subtests, 688 s) y
+`pyflakes`/`py_compile` limpios. Q-046 y Q-047 siguen pendientes de la decisión
+del propietario, así que el ciclo se dedica a auditar un camino reproducible.
+
+**Reproducción.** `safe_extract_zip()` dejaba todos los miembros con el modo por
+defecto: un ZIP con `autorun` en `0o755` se extraía como `0o644`. Comprobado con
+un miembro sintético y con un ZIP real de `git archive`, donde `packagemaker.py`
+declara `0o755` y se extraía sin permiso de ejecución. El contenedor v2 no tiene
+ese problema porque `extract_iflapp()` aplica `member.mode & 0o777`.
+
+**Impacto.** `updater.py` descarga el ZIP del parche, lo extrae con
+`safe_extract_zip()` y aplica el árbol con `update_supervisor.apply_tree()`, que
+copia los permisos con `shutil.copy2`: el lanzador instalado quedaba sin `+x` y
+`restart_command()` ya no podía usarlo (caía a `packagemaker.py`, que no existe
+en una instalación empaquetada). `self_update` usa el mismo camino con el
+zipball de GitHub, que sí declara modos POSIX.
+
+**Cambio.** `_member_mode()` lee `(external_attr >> 16) & 0o777` y el archivo
+extraído recibe ese modo cuando el ZIP lo declara; se recorta a `0o777` para no
+reproducir setuid/setgid/sticky. Un ZIP creado en Windows (sin permisos POSIX)
+conserva el modo por defecto. No cambia la validación previa: el archivo se
+valida entero antes de escribir y se siguen rechazando enlaces y traversal.
+
+**Pruebas.** Tres pruebas nuevas en `tests/test_safe_zip.py` (modo ejecutable
+conservado, bits especiales descartados y ZIP de Windows sin cambios); las dos
+primeras fallan con el código anterior. Suite completa: 2888 pasan, 1 omitida,
+90 subtests; `pyflakes` y `py_compile` limpios.
+
+**Cierre.** Publicado en `main` (ciclo 324); no requiere observación. No se
+prepara release: siguen abiertos #136 por Q-046, #131/#134 y #133 sin evidencia,
+y Q-046/Q-047 sin respuesta.
