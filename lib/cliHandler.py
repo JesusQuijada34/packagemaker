@@ -437,6 +437,20 @@ class CLIHandler:
         shell_group.add_argument('--install-mexf-shell', metavar='MEXF', help=tr("cli.help_install_mexf_shell"))
         shell_group.add_argument('--uninstall-mexf-shell', metavar='MEXF', help=tr("cli.help_uninstall_mexf_shell"))
 
+        # Acciones que la integración de shell declara en su ``.mexf``. Sin
+        # estos flags, los menús contextuales del ``example.mexf`` abrían una
+        # ventana de uso en vez del diálogo, y ``--install-mexf`` caía por
+        # prefijo en ``--install-mexf-shell`` (R-4d1f8a62).
+        actions_group = self.parser.add_argument_group(tr("cli.help_group_actions"))
+        actions_group.add_argument('--open-package', metavar='FILE', help=tr("cli.help_open_package"))
+        actions_group.add_argument('--install-package', metavar='FILE', help=tr("cli.help_install_package"))
+        actions_group.add_argument('--install-folder', metavar='DIR', help=tr("cli.help_install_folder"))
+        actions_group.add_argument('--create-project', metavar='DIR', help=tr("cli.help_create_project"))
+        actions_group.add_argument('--repair-project', metavar='DIR', help=tr("cli.help_repair_project"))
+        actions_group.add_argument('--edit-mexf', metavar='FILE', help=tr("cli.help_edit_mexf"))
+        actions_group.add_argument('--create-mexf', metavar='DIR', help=tr("cli.help_create_mexf"))
+        actions_group.add_argument('--install-mexf', metavar='FILE', help=tr("cli.help_install_mexf"))
+
         # === Compatibilidad legacy ===
         legacy_group = self.parser.add_argument_group(tr("cli.help_group_legacy"))
         legacy_group.add_argument(
@@ -622,6 +636,20 @@ class CLIHandler:
             return 'AlphaCube'
         return platform_value
 
+    #: Flags que la integración de shell declara y la acción que los atiende.
+    #: Los de diálogo llevan nombre propio (``*_dialog``) porque ``main()``
+    #: ejecuta ``create_project``/``repair_project`` en headless.
+    SHELL_ACTION_FLAGS = (
+        ("open_package", "open_package"),
+        ("install_package", "install_package"),
+        ("install_folder", "install_folder"),
+        ("create_project", "create_project_dialog"),
+        ("repair_project", "repair_project_dialog"),
+        ("edit_mexf", "edit_mexf"),
+        ("create_mexf", "create_mexf"),
+        ("install_mexf", "install_mexf"),
+    )
+
     def get_action(self, args):
         """
         Determina la acción a ejecutar basada en los argumentos.
@@ -629,7 +657,13 @@ class CLIHandler:
         """
         # Opciones para acciones shell (sin GUI)
         shell_options = {'compact': False, 'shell_mode': False}
-        
+
+        # === Acciones de shell declaradas en el .mexf ===
+        for flag, action_name in self.SHELL_ACTION_FLAGS:
+            path = getattr(args, flag, None)
+            if path:
+                return (action_name, path, shell_options)
+
         # === Subparsers modernos ===
         if getattr(args, 'command', None) == 'create':
             # Sin `--platform` el proyecto se crea para Windows, como antes de
@@ -1839,6 +1873,10 @@ def _handle_gui_actions(window, action, data):
     """Maneja acciones que requieren GUI."""
     action_map = {
         'create_project': (0, 'showCreateProjectDialog'),
+        # Acciones de shell: abren el diálogo con la ruta recibida, no el flujo
+        # headless que ``main()`` fuerza para ``create_project``/``repair_project``.
+        'create_project_dialog': (0, 'showCreateProjectDialog'),
+        'repair_project_dialog': (3, 'showRepairDialog'),
         'install_folder': (None, 'showInstallFolderDialog'),
         'compile_project': (1, 'showCompileDialog'),
         'repair_project': (3, 'showRepairDialog'),

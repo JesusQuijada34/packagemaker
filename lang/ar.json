@@ -1584,6 +1584,15 @@
     "help_verify": "Check the integrity and signature of an .iflapp without unpacking it",
     "help_verify_json": "JSON output for --verify",
     "err_moonfix_identity": "[خطأ] حدد المجلد باستخدام --project أو المشروع باستخدام --shortname: يحتاج MoonFix إلى معرفة ما يجب إصلاحه.",
-    "err_moonfix_unknown_identity": "[خطأ] تعذر استنتاج هوية {path}: details.xml مفقود والمجلد لا يتبع قاعدة التسمية. حدد --publisher و--shortname."
+    "err_moonfix_unknown_identity": "[خطأ] تعذر استنتاج هوية {path}: details.xml مفقود والمجلد لا يتبع قاعدة التسمية. حدد --publisher و--shortname.",
+    "help_group_actions": "إجراءات الصدفة (المعلنة في .mexf)",
+    "help_open_package": "فتح حزمة .iflapp في الواجهة",
+    "help_install_package": "تثبيت حزمة .iflapp في مجلد التطبيقات",
+    "help_install_folder": "تثبيت مجلد كحزمة تطبيق",
+    "help_create_project": "فتح مربع الإنشاء بالمجلد المحدد",
+    "help_repair_project": "فتح MoonFix بالمشروع المحدد",
+    "help_edit_mexf": "فتح ملف إضافات .mexf في المحرر",
+    "help_create_mexf": "فتح مربع إنشاء .mexf في المجلد المحدد",
+    "help_install_mexf": "تثبيت الإضافات المعلنة في ملف .mexf"
   }
 }

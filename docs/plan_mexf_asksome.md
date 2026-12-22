@@ -53,7 +53,12 @@ el estado actual del repositorio como punto de partida.
 2. Registrar en `details.xml` la sección de instalación y reutilizar
    `updater.py`/`updater.exe`/`updater.elf` para el ciclo de vida.
 3. Entrada headless nueva en `main()` (`--install-package`, ...) y acciones de
-   shell correspondientes.
+   shell correspondientes. Ciclo 337 (R-4d1f8a62): los flags que declara
+   `example.mexf` (`--open-package`, `--install-package`, `--install-folder`,
+   `--create-project`, `--repair-project`, `--edit-mexf`, `--create-mexf`,
+   `--install-mexf`) ya existen en el parser y abren su diálogo con la ruta
+   recibida; falta la variante sin interfaz para instalar en un equipo sin
+   pantalla.
 
 ## Fase 4 — `removeme.py` (desinstalador)
 

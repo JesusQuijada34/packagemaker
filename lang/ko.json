@@ -1584,6 +1584,15 @@
     "help_verify": "Check the integrity and signature of an .iflapp without unpacking it",
     "help_verify_json": "JSON output for --verify",
     "err_moonfix_identity": "[오류] 폴더는 --project, 프로젝트는 --shortname으로 지정하세요. MoonFix는 무엇을 복구할지 알아야 합니다.",
-    "err_moonfix_unknown_identity": "[오류] {path}의 식별 정보를 확인할 수 없습니다. details.xml이 없고 폴더가 이름 규칙을 따르지 않습니다. --publisher와 --shortname을 지정하세요."
+    "err_moonfix_unknown_identity": "[오류] {path}의 식별 정보를 확인할 수 없습니다. details.xml이 없고 폴더가 이름 규칙을 따르지 않습니다. --publisher와 --shortname을 지정하세요.",
+    "help_group_actions": "셸 작업(.mexf에 선언됨)",
+    "help_open_package": ".iflapp 패키지를 화면에서 열기",
+    "help_install_package": ".iflapp 패키지를 앱 폴더에 설치",
+    "help_install_folder": "폴더를 앱 패키지로 설치",
+    "help_create_project": "지정한 폴더로 만들기 대화상자 열기",
+    "help_repair_project": "지정한 프로젝트로 MoonFix 열기",
+    "help_edit_mexf": ".mexf 확장 파일을 편집기에서 열기",
+    "help_create_mexf": "지정한 폴더에서 .mexf 만들기 대화상자 열기",
+    "help_install_mexf": ".mexf 파일에 선언된 확장 설치"
   }
 }

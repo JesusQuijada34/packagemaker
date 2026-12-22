@@ -1584,6 +1584,15 @@
     "help_verify": "Check the integrity and signature of an .iflapp without unpacking it",
     "help_verify_json": "JSON output for --verify",
     "err_moonfix_identity": "[ОШИБКА] Укажите папку через --project или проект через --shortname: MoonFix должен знать, что исправлять.",
-    "err_moonfix_unknown_identity": "[ОШИБКА] Не удалось определить идентичность {path}: отсутствует details.xml, а папка не следует правилу имён. Укажите --publisher и --shortname."
+    "err_moonfix_unknown_identity": "[ОШИБКА] Не удалось определить идентичность {path}: отсутствует details.xml, а папка не следует правилу имён. Укажите --publisher и --shortname.",
+    "help_group_actions": "Действия оболочки (объявлены в .mexf)",
+    "help_open_package": "Открыть пакет .iflapp в интерфейсе",
+    "help_install_package": "Установить пакет .iflapp в папку приложений",
+    "help_install_folder": "Установить папку как пакет приложения",
+    "help_create_project": "Открыть окно создания с указанной папкой",
+    "help_repair_project": "Открыть MoonFix с указанным проектом",
+    "help_edit_mexf": "Открыть файл расширений .mexf в редакторе",
+    "help_create_mexf": "Открыть окно создания .mexf в указанной папке",
+    "help_install_mexf": "Установить расширения, объявленные в файле .mexf"
   }
 }

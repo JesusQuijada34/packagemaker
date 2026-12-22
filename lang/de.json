@@ -1584,6 +1584,15 @@
     "help_verify": "Check the integrity and signature of an .iflapp without unpacking it",
     "help_verify_json": "JSON output for --verify",
     "err_moonfix_identity": "[FEHLER] Gib den Ordner mit --project oder das Projekt mit --shortname an: MoonFix muss wissen, was zu reparieren ist.",
-    "err_moonfix_unknown_identity": "[FEHLER] Die Identität von {path} konnte nicht ermittelt werden: details.xml fehlt und der Ordner folgt nicht der Namensregel. Gib --publisher und --shortname an."
+    "err_moonfix_unknown_identity": "[FEHLER] Die Identität von {path} konnte nicht ermittelt werden: details.xml fehlt und der Ordner folgt nicht der Namensregel. Gib --publisher und --shortname an.",
+    "help_group_actions": "Shell-Aktionen (in der .mexf deklariert)",
+    "help_open_package": "Ein .iflapp-Paket in der Oberfläche öffnen",
+    "help_install_package": "Ein .iflapp-Paket im App-Ordner installieren",
+    "help_install_folder": "Einen Ordner als App-Paket installieren",
+    "help_create_project": "Den Erstellungsdialog mit dem angegebenen Ordner öffnen",
+    "help_repair_project": "MoonFix mit dem angegebenen Projekt öffnen",
+    "help_edit_mexf": "Eine .mexf-Erweiterungsdatei im Editor öffnen",
+    "help_create_mexf": "Den .mexf-Erstellungsdialog im angegebenen Ordner öffnen",
+    "help_install_mexf": "Die in einer .mexf-Datei deklarierten Erweiterungen installieren"
   }
 }

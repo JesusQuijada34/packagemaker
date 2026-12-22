@@ -32,6 +32,9 @@ DEFAULT_MIME_PREFIX = "application/x-"
 # Comandos declarados en el .mexf usan marcadores de shell de Windows; en
 # freedesktop el fichero a abrir se pasa con ``%f``.
 _EXEC_MARKER_RE = re.compile(r"%[1V]")
+# El mismo ``.mexf`` declara el ejecutable de Windows (``packagemaker.exe``)
+# porque también genera el registro; en freedesktop ese nombre no existe.
+_WINDOWS_EXE_RE = re.compile(r"^(?P<name>[^\s\"]+)\.exe(?=\s|$)", re.IGNORECASE)
 
 
 def _slug(value: str, fallback: str = "item") -> str:
@@ -56,7 +59,15 @@ def _default_mime(extension: str) -> str:
 
 
 def _freedesktop_exec(command: str) -> str:
-    return _EXEC_MARKER_RE.sub("%f", command)
+    """Comando para ``Exec=``: marcador ``%f`` y sin el ``.exe`` de Windows.
+
+    El ``.mexf`` es el mismo en las dos plataformas, así que declara el
+    ejecutable de Windows (``packagemaker.exe --open-package "%1"``). En
+    freedesktop ese archivo no existe y el lanzador fallaba; el primer token
+    pierde la extensión y queda ``packagemaker``.
+    """
+    translated = _EXEC_MARKER_RE.sub("%f", str(command or "")).strip()
+    return _WINDOWS_EXE_RE.sub(r"\g<name>", translated)
 
 
 @dataclass

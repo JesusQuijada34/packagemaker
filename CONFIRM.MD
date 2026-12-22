@@ -1,9 +1,10 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-22 (ciclo 336).
+Última revisión: 2026-12-22 (ciclo 337).
 Último commit procesado: `fcae92d` (cierre del ciclo 335; no hay respuestas
-nuevas, Q-046 y Q-047 siguen pendientes). El ciclo 336 sólo corrigió un bug
-reproducible del backend `zipapp` (R-3f7c1a92), que no pasa por aquí.
+nuevas, Q-046 y Q-047 siguen pendientes). Los ciclos 336 y 337 sólo corrigieron
+bugs reproducibles —el backend `zipapp` (R-3f7c1a92) y los menús del shell
+(R-4d1f8a62)—, que no pasan por aquí.
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
 irreversibles fuera de `main` que necesitan la respuesta del propietario. Los

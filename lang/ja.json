@@ -1584,6 +1584,15 @@
     "help_verify": "Check the integrity and signature of an .iflapp without unpacking it",
     "help_verify_json": "JSON output for --verify",
     "err_moonfix_identity": "[エラー] フォルダーは --project、プロジェクトは --shortname で指定してください。MoonFix は修復対象を特定する必要があります。",
-    "err_moonfix_unknown_identity": "[エラー] {path} の識別情報を特定できませんでした。details.xml がなく、フォルダーが命名規則に従っていません。--publisher と --shortname を指定してください。"
+    "err_moonfix_unknown_identity": "[エラー] {path} の識別情報を特定できませんでした。details.xml がなく、フォルダーが命名規則に従っていません。--publisher と --shortname を指定してください。",
+    "help_group_actions": "シェルアクション（.mexf で宣言）",
+    "help_open_package": ".iflapp パッケージを画面で開く",
+    "help_install_package": ".iflapp パッケージをアプリフォルダーにインストール",
+    "help_install_folder": "フォルダーをアプリパッケージとしてインストール",
+    "help_create_project": "指定したフォルダーで作成ダイアログを開く",
+    "help_repair_project": "指定したプロジェクトで MoonFix を開く",
+    "help_edit_mexf": ".mexf 拡張ファイルをエディターで開く",
+    "help_create_mexf": "指定したフォルダーで .mexf 作成ダイアログを開く",
+    "help_install_mexf": ".mexf ファイルで宣言された拡張をインストール"
   }
 }

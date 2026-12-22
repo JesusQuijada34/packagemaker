@@ -1584,6 +1584,15 @@
     "help_verify": "Check the integrity and signature of an .iflapp without unpacking it",
     "help_verify_json": "JSON output for --verify",
     "err_moonfix_identity": "[FOUT] Geef de map op met --project of het project met --shortname: MoonFix moet weten wat het moet repareren.",
-    "err_moonfix_unknown_identity": "[FOUT] Kan de identiteit van {path} niet afleiden: details.xml ontbreekt en de map volgt de naamgevingsregel niet. Geef --publisher en --shortname op."
+    "err_moonfix_unknown_identity": "[FOUT] Kan de identiteit van {path} niet afleiden: details.xml ontbreekt en de map volgt de naamgevingsregel niet. Geef --publisher en --shortname op.",
+    "help_group_actions": "Shell-acties (gedeclareerd in de .mexf)",
+    "help_open_package": "Een .iflapp-pakket in de interface openen",
+    "help_install_package": "Een .iflapp-pakket in de app-map installeren",
+    "help_install_folder": "Een map als app-pakket installeren",
+    "help_create_project": "Het aanmaakvenster openen met de opgegeven map",
+    "help_repair_project": "MoonFix openen met het opgegeven project",
+    "help_edit_mexf": "Een .mexf-extensiebestand in de editor openen",
+    "help_create_mexf": "Het .mexf-aanmaakvenster in de opgegeven map openen",
+    "help_install_mexf": "De in een .mexf-bestand gedeclareerde extensies installeren"
   }
 }

@@ -1584,6 +1584,15 @@
     "help_verify": "Check the integrity and signature of an .iflapp without unpacking it",
     "help_verify_json": "JSON output for --verify",
     "err_moonfix_identity": "[HATA] Klasörü --project ile veya projeyi --shortname ile belirtin: MoonFix neyi onaracağını bilmeli.",
-    "err_moonfix_unknown_identity": "[HATA] {path} kimliği çıkarılamadı: details.xml yok ve klasör adlandırma kuralına uymuyor. --publisher ve --shortname belirtin."
+    "err_moonfix_unknown_identity": "[HATA] {path} kimliği çıkarılamadı: details.xml yok ve klasör adlandırma kuralına uymuyor. --publisher ve --shortname belirtin.",
+    "help_group_actions": "Kabuk eylemleri (.mexf içinde tanımlı)",
+    "help_open_package": "Bir .iflapp paketini arayüzde aç",
+    "help_install_package": "Bir .iflapp paketini uygulama klasörüne kur",
+    "help_install_folder": "Bir klasörü uygulama paketi olarak kur",
+    "help_create_project": "Oluşturma penceresini belirtilen klasörle aç",
+    "help_repair_project": "MoonFix'i belirtilen projeyle aç",
+    "help_edit_mexf": "Bir .mexf uzantı dosyasını düzenleyicide aç",
+    "help_create_mexf": ".mexf oluşturma penceresini belirtilen klasörde aç",
+    "help_install_mexf": "Bir .mexf dosyasında tanımlı uzantıları kur"
   }
 }

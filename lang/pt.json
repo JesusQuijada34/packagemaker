@@ -1584,6 +1584,15 @@
     "help_verify": "Check the integrity and signature of an .iflapp without unpacking it",
     "help_verify_json": "JSON output for --verify",
     "err_moonfix_identity": "[ERRO] Indique a pasta com --project ou o projeto com --shortname: o MoonFix precisa saber o que reparar.",
-    "err_moonfix_unknown_identity": "[ERRO] Não foi possível deduzir a identidade de {path}: falta o details.xml e a pasta não segue a lei de nomes. Indique --publisher e --shortname."
+    "err_moonfix_unknown_identity": "[ERRO] Não foi possível deduzir a identidade de {path}: falta o details.xml e a pasta não segue a lei de nomes. Indique --publisher e --shortname.",
+    "help_group_actions": "Ações do shell (declaradas no .mexf)",
+    "help_open_package": "Abrir um pacote .iflapp na interface",
+    "help_install_package": "Instalar um pacote .iflapp na pasta de apps",
+    "help_install_folder": "Instalar uma pasta como pacote de app",
+    "help_create_project": "Abrir a janela de criação com a pasta indicada",
+    "help_repair_project": "Abrir o MoonFix com o projeto indicado",
+    "help_edit_mexf": "Abrir um arquivo de extensões .mexf no editor",
+    "help_create_mexf": "Abrir a janela de criação de .mexf na pasta indicada",
+    "help_install_mexf": "Instalar as extensões declaradas num arquivo .mexf"
   }
 }

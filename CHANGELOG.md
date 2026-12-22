@@ -1,3 +1,57 @@
+## 2026-12-22 — Los menús del shell ya ejecutan la acción que declaran (R-4d1f8a62, ciclo 337)
+
+Corrección **R-4d1f8a62** (auditoría de la integración de shell, ciclo 337). No
+cambia el motor, el formato `.iflapp`, la API pública, la ley de nombres ni el
+método de compilación: el CLI pasa a aceptar las acciones que su propio
+`example.mexf` declara y los `.desktop` dejan de invocar un ejecutable de
+Windows.
+
+- **Síntoma.** Instalar la integración con `--install-mexf-shell example.mexf`
+  generaba menús que no hacían nada. Reproducido con el parser y el renderizador
+  reales:
+  - `--open-package`, `--install-package`, `--install-folder`,
+    `--create-project`, `--repair-project`, `--edit-mexf` y `--create-mexf`
+    terminaban en `packagemaker.py: error: unrecognized arguments` (la ventana
+    de uso de `argparse`), así que «Abrir paquete», «Instalar Paquete»,
+    «Crear Proyecto Aquí», «Instalar como Fluthin Package», «Reparar Proyecto
+    (MoonFix)», «Marcar archivo de extensiones» y «Crear Archivo de
+    Extensiones (.mexf)» no abrían nada;
+  - `--install-mexf "%1"` no existía y caía por coincidencia de prefijo en
+    `--install-mexf-shell`, de modo que «Instalar Extensiones» intentaba
+    instalar la integración de shell del propio archivo en vez de sus
+    extensiones;
+  - en freedesktop los once lanzadores escribían `Exec=packagemaker.exe …`, un
+    binario que no existe en Linux, así que ni siquiera las entradas con flags
+    válidos llegaban a arrancar.
+- **Causa.** Las acciones estaban mapeadas en `_handle_gui_actions()`
+  (`open_package`, `install_package`, `install_folder`, `edit_mexf`,
+  `create_mexf`, `install_mexf`) pero nadie las producía: faltaban los flags en
+  `CLIHandler._setup_arguments()` y en `get_action()`. El plan
+  `docs/plan_mexf_asksome.md` (fase 3, punto 3) ya pedía añadirlos. En el
+  renderizador, `_freedesktop_exec()` sólo traducía los marcadores `%1`/`%V` a
+  `%f` y dejaba intacto el nombre del ejecutable, que el `.mexf` escribe para
+  el registro de Windows.
+- **Solución.** Nuevo grupo «Acciones de shell» en el parser con los ocho flags
+  y la tabla `SHELL_ACTION_FLAGS` en `get_action()`; los de diálogo usan nombres
+  propios (`create_project_dialog`, `repair_project_dialog`) porque `main()`
+  ejecuta `create_project`/`repair_project` en headless, y se añaden a
+  `_handle_gui_actions()` para que abran el diálogo con la ruta recibida.
+  `_freedesktop_exec()` quita el `.exe` del primer token. `--compile-project`
+  conserva su significado (alias headless de `--buildthis`). Nueve claves
+  `cli.help_*` en los catorce catálogos (`tools/translations_cli.py` y
+  `python -m tools.generate_lang_files`).
+- **Pruebas.** `tests/test_cli_shell_actions.py` (12 casos: cada flag con su
+  acción y su ruta, `--install-mexf` que ya no se confunde con
+  `--install-mexf-shell`, `--install-mexf-shell` intacto, el alias headless de
+  `--compile-project`, todos los comandos del `example.mexf` aceptados por el
+  parser y los dos diálogos invocados con la ruta) y
+  `tests/test_mexf_shell.py::test_render_desktop_entries_drop_the_windows_extension`.
+  Los casos nuevos fallan con el código anterior. Pasan los 64 de la selección
+  de CLI/i18n/mexf y `pyflakes` sale limpio.
+- **Cierre.** Publicado en `main` (ciclo 337). No hay issue de usuario: es una
+  auditoría de la integración que el propio repositorio instala. La suite de
+  partida estaba en verde (2942 pasan, 1 omitida, 90 subtests).
+
 ## 2026-12-22 — Un guion llamado `__main__.py` ya no rompe el backend zipapp (R-3f7c1a92, ciclo 336)
 
 Corrección **R-3f7c1a92** (auditoría de `lib/blindcubeEngine/compilers.py`,

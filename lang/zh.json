@@ -1584,6 +1584,15 @@
     "help_verify": "Check the integrity and signature of an .iflapp without unpacking it",
     "help_verify_json": "JSON output for --verify",
     "err_moonfix_identity": "[错误] 请用 --project 指定文件夹或用 --shortname 指定项目：MoonFix 需要知道要修复什么。",
-    "err_moonfix_unknown_identity": "[错误] 无法确定 {path} 的身份：缺少 details.xml，且文件夹不符合命名规则。请指定 --publisher 和 --shortname。"
+    "err_moonfix_unknown_identity": "[错误] 无法确定 {path} 的身份：缺少 details.xml，且文件夹不符合命名规则。请指定 --publisher 和 --shortname。",
+    "help_group_actions": "Shell 操作（在 .mexf 中声明）",
+    "help_open_package": "在界面中打开 .iflapp 包",
+    "help_install_package": "将 .iflapp 包安装到应用文件夹",
+    "help_install_folder": "将文件夹安装为应用包",
+    "help_create_project": "使用指定文件夹打开创建对话框",
+    "help_repair_project": "使用指定项目打开 MoonFix",
+    "help_edit_mexf": "在编辑器中打开 .mexf 扩展文件",
+    "help_create_mexf": "在指定文件夹中打开 .mexf 创建对话框",
+    "help_install_mexf": "安装 .mexf 文件中声明的扩展"
   }
 }

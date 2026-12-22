@@ -92,6 +92,19 @@ def test_render_desktop_entries_translate_exec_markers(tmp_path):
     assert "%f" in body and "%1" not in body
 
 
+def test_render_desktop_entries_drop_the_windows_extension(tmp_path):
+    """El ``.mexf`` declara ``app.exe``; en freedesktop ese archivo no existe."""
+    path = tmp_path / "main.mexf"
+    path.write_text(
+        MEXF.replace('packagemaker --open-package "%1"', 'packagemaker.exe --open-package "%1"'),
+        encoding="utf-8",
+    )
+    entries = render_desktop_entries(load_shell_plan(path))
+    body = next(iter(entries.values()))
+    assert 'Exec=packagemaker --open-package "%f"' in body
+    assert "packagemaker.exe" not in body
+
+
 def test_render_servicemenus_uses_directory_for_folder_targets(tmp_path):
     menus = render_servicemenus(_plan(tmp_path))
     joined = "\n".join(menus.values())
