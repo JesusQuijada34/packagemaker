@@ -937,6 +937,7 @@
     "help_welcome": "Influent Package Maker TUI'ye hos geldiniz",
     "icon_col": "Simge",
     "icon_opt": "Simge (.ico) [istege bagli]",
+    "icon_not_applied": "Seçilen dosya geçerli bir görüntü değil; şablon simgesi korunuyor.",
     "initial_version": "Baslangic surumu",
     "internal_name": "Ic ad",
     "interrupted": "Kullanici tarafindan kesildi.",

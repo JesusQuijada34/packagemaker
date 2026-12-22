@@ -10,7 +10,11 @@ import zipfile
 from pathlib import Path
 from lib.safe_zip import safe_extract_zip
 from lib.file_ops import expand_user_path
-from lib.project_icon import apply_project_icon, apply_project_logo
+from lib.project_icon import (
+    apply_project_icon,
+    apply_project_logo,
+    apply_updater_icon,
+)
 from lib.i18n import tr
 from lib.platform_detect import detect_platform_info
 import tempfile
@@ -900,7 +904,8 @@ class MoonFixWizard(QDialog):
         # Updater Icon
         upd_icon_src = asset_path("extra_icon_updater")
         if upd_icon_src and os.path.exists(upd_icon_src):
-            shutil.copy(upd_icon_src, os.path.join(path, "app", "updater-icon.ico"))
+            # Normaliza a ICO real por contenido, igual que el icono principal.
+            apply_updater_icon(path, upd_icon_src)
         
         splash_src = asset_path("extra_splash")
         if splash_src and os.path.exists(splash_src):

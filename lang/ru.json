@@ -937,6 +937,7 @@
     "help_welcome": "Добро пожаловать в Influent Package Maker TUI",
     "icon_col": "Значок",
     "icon_opt": "Значок (.ico) [необязательно]",
+    "icon_not_applied": "Выбранный файл не является допустимым изображением; значок шаблона сохраняется.",
     "initial_version": "Начальная версия",
     "internal_name": "Внутреннее имя",
     "interrupted": "Прервано пользователем.",

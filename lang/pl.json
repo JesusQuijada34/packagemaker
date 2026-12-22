@@ -937,6 +937,7 @@
     "help_welcome": "Witamy w Influent Package Maker TUI",
     "icon_col": "Ikona",
     "icon_opt": "Ikona (.ico) [opcjonalne]",
+    "icon_not_applied": "Wybrany plik nie jest prawidłowym obrazem; ikona szablonu zostaje zachowana.",
     "initial_version": "Wersja poczatkowa",
     "internal_name": "Nazwa wewnetrzna",
     "interrupted": "Przerwano przez uzytkownika.",

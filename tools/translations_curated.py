@@ -9555,3 +9555,22 @@ for _code, (_done, _done_message) in _COPY_DONE.items():
             "notifications.copy_done_message": _done_message,
         }
     )
+
+# R-3d7e5a94: el TUI avisa cuando el archivo elegido como icono no es una
+# imagen y el proyecto conserva el icono de la plantilla.
+_ICON_NOT_APPLIED = {
+    "fr": "Le fichier choisi n'est pas une image valide ; l'icône du modèle est conservée.",
+    "de": "Die gewählte Datei ist kein gültiges Bild; das Symbol der Vorlage bleibt erhalten.",
+    "it": "Il file scelto non è un'immagine valida; l'icona del modello viene mantenuta.",
+    "pt": "O ficheiro escolhido não é uma imagem válida; o ícone do modelo é mantido.",
+    "nl": "Het gekozen bestand is geen geldige afbeelding; het pictogram van de sjabloon blijft behouden.",
+    "pl": "Wybrany plik nie jest prawidłowym obrazem; ikona szablonu zostaje zachowana.",
+    "tr": "Seçilen dosya geçerli bir görüntü değil; şablon simgesi korunuyor.",
+    "ru": "Выбранный файл не является допустимым изображением; значок шаблона сохраняется.",
+    "ja": "選択したファイルは有効な画像ではありません。テンプレートのアイコンを保持します。",
+    "ko": "선택한 파일이 올바른 이미지가 아닙니다. 템플릿 아이콘을 유지합니다.",
+    "zh": "所选文件不是有效的图片；将保留模板图标。",
+    "ar": "الملف المختار ليس صورة صالحة؛ يتم الاحتفاظ بأيقونة القالب.",
+}
+for _code, _text in _ICON_NOT_APPLIED.items():
+    CURATED[_code].update({"tui.icon_not_applied": _text})

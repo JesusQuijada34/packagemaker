@@ -937,6 +937,7 @@
     "help_welcome": "Welcome to Influent Package Maker TUI",
     "icon_col": "Icon",
     "icon_opt": "Icon (.ico) [optional]",
+    "icon_not_applied": "The chosen file is not a valid image; the template icon is kept.",
     "initial_version": "Initial Version",
     "internal_name": "Internal name",
     "interrupted": "Interrupted by the user.",

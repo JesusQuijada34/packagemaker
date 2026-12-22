@@ -294,6 +294,15 @@ Repo: `https://github.com/JesusQuijada34/packagemaker.git`, rama de trabajo `mai
   (`_safe`/`_inside`, rechazo de enlaces simbólicos). `tests/test_safe_zip.py`,
   `tests/test_iflapp_dropper_sandbox.py` y `tests/test_template_updater_iflapp.py`
   cubren el traversal.
+- **Iconos del proyecto por contenido** (R-3d7e5a94, ciclo 338): `lib/project_icon.py`
+  decide por los bytes, nunca por la extensión. Un ICO se detecta por su
+  cabecera (`is_ico_bytes`) y se copia intacto; cualquier otra cosa se convierte
+  con Pillow (`_png_bytes`/`_ico_bytes`) y, si no se puede abrir, no se escribe
+  nada. Todas las escrituras pasan por `_atomic_write` (temporal + `os.replace`),
+  así que un fallo no deja `app-icon.png` a medias ni pisa el icono de la
+  plantilla. `apply_updater_icon()` cubre el icono del actualizador de MoonFix;
+  no vuelvas a `shutil.copy` ni a decidir por sufijo. El TUI avisa con
+  `tui.icon_not_applied`.
 - **Instalar un `.iflapp`** (R-6f8a3d15): `IFLAPPInstallerWorker` aplica el
   paquete con `update_supervisor.apply_tree`, que **elimina** los archivos del
   destino ausentes en el paquete. Antes de crear el destino exige

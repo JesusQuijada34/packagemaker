@@ -937,6 +937,7 @@
     "help_welcome": "Welkom bij Influent Package Maker TUI",
     "icon_col": "Pictogram",
     "icon_opt": "Pictogram (.ico) [optioneel]",
+    "icon_not_applied": "Het gekozen bestand is geen geldige afbeelding; het pictogram van de sjabloon blijft behouden.",
     "initial_version": "Beginversie",
     "internal_name": "Interne naam",
     "interrupted": "Onderbroken door de gebruiker.",

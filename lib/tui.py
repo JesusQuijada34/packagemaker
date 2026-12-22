@@ -561,7 +561,9 @@ def _screen_create() -> None:
         if project_path is not None:
             _ok(tr("tui.project_created").format(path=project_path))
             if icon_path and not _apply_project_icon(project_path, icon_path):
-                _warn(tr("tui.invalid_path"))
+                # La ruta existe pero el contenido no es una imagen: el
+                # proyecto conserva el icono de la plantilla.
+                _warn(tr("tui.icon_not_applied"))
         elif folder_name:
             _ok(tr("tui.project_created").format(path=_base_dir() / folder_name))
     else:

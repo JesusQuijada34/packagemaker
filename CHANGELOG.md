@@ -1,3 +1,54 @@
+## 2026-12-22 — Un icono o un logo que no es una imagen ya no se guarda como tal (R-3d7e5a94, ciclo 338)
+
+Corrección **R-3d7e5a94** (auditoría de `lib/project_icon.py`, issue #159). No
+cambia el motor, el formato `.iflapp`, la API pública, la ley de nombres ni el
+método de compilación: la elección de icono/logo pasa a decidirse por el
+contenido del archivo y no por su extensión.
+
+- **Síntoma.** Elegir como icono (o logo) un archivo que no es una imagen
+  devolvía éxito y escribía esos bytes tal cual. Reproducido con las funciones
+  reales:
+  - `apply_project_icon(proyecto, "icona.txt")` → `True` y
+    `app/app-icon.ico = b'no soy un icono'`;
+  - `apply_project_icon(proyecto, "icona.svg")` → `True` y el ICO contenía
+    `<svg xmlns=…`;
+  - `apply_project_logo(proyecto, "icona.txt")` → `True` y
+    `product_logo.png = b'no soy un icono'`;
+  - con un `.png` corrupto la función devolvía `False` —correcto— pero dejaba
+    un `app/app-icon.png` con la basura dentro, y en Linux
+    `project_icon_path()` prefiere ese PNG, así que el proyecto pasaba del ICO
+    de la plantilla a un icono roto;
+  - MoonFix copiaba el icono del actualizador con `shutil.copy`, de modo que un
+    PNG acababa como `app/updater-icon.ico`.
+
+  El `.iflapp` embebía esos bytes como icono y Windows mostraba el icono
+  genérico.
+- **Causa.** `_write_png()` caía a `shutil.copyfile` cuando Pillow no podía
+  abrir el archivo, sin comprobar el contenido. `apply_project_icon()` decidía
+  por la extensión: cualquier sufijo fuera de `IMAGE_SUFFIXES` se copiaba
+  directo como ICO sin mirar la cabecera (`is_ico_bytes` existía y sólo se
+  usaba para nombrar descargas). `apply_project_logo()` copiaba sin mirar el
+  contenido cuando el sufijo era `.png`, y `moonFixWizard` copiaba el icono del
+  actualizador sin normalizar.
+- **Solución.** `lib/project_icon.py` decide por contenido: un ICO se detecta
+  por su cabecera y se copia intacto; cualquier otra cosa se convierte con
+  Pillow (`_png_bytes`/`_ico_bytes`) y, si no se puede abrir, no se escribe
+  nada. Todas las escrituras pasan por un temporal con `os.replace`
+  (`_atomic_write`), así que un fallo no deja restos ni pisa el icono de la
+  plantilla. Nuevo `apply_updater_icon()` con el mismo criterio, usado por
+  `moonFixWizard`. El TUI avisa con la clave nueva `tui.icon_not_applied`
+  («el archivo elegido no es una imagen válida; se conserva el icono de la
+  plantilla») en vez de decir que la ruta no existe.
+- **Pruebas.** `tests/test_project_icon.py` (texto, SVG, PNG corrupto sin
+  residuos, imagen y ICO con sufijo equivocado, logo con sufijo `.png` y
+  contenido JPEG, logo no-imagen, icono del actualizador) y
+  `tests/test_tui_create_flow.py` (icono real copiado intacto y archivo que no
+  es imagen avisado sin escribir nada). Nueve de los casos nuevos fallan con el
+  código anterior. `tests/test_moonfix_assets.py` pasa a usar imágenes reales
+  en vez de bytes ficticios, que era justo lo que el código aceptaba.
+- **Cierre.** Publicado en `main` (ciclo 338, issue #159, creado por la
+  auditoría del propio repositorio). Sin cambios de engine ni de formato.
+
 ## 2026-12-22 — Los menús del shell ya ejecutan la acción que declaran (R-4d1f8a62, ciclo 337)
 
 Corrección **R-4d1f8a62** (auditoría de la integración de shell, ciclo 337). No

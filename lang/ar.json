@@ -937,6 +937,7 @@
     "help_welcome": "مرحبًا بك في Influent Package Maker TUI",
     "icon_col": "الأيقونة",
     "icon_opt": "الأيقونة (.ico) [اختياري]",
+    "icon_not_applied": "الملف المختار ليس صورة صالحة؛ يتم الاحتفاظ بأيقونة القالب.",
     "initial_version": "الإصدار الأولي",
     "internal_name": "الاسم الداخلي",
     "interrupted": "تم المقاطعة من قبل المستخدم.",

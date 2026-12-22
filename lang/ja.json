@@ -937,6 +937,7 @@
     "help_welcome": "Influent Package Maker TUI へようこそ",
     "icon_col": "アイコン",
     "icon_opt": "アイコン (.ico) [任意]",
+    "icon_not_applied": "選択したファイルは有効な画像ではありません。テンプレートのアイコンを保持します。",
     "initial_version": "初期バージョン",
     "internal_name": "内部名",
     "interrupted": "ユーザーにより中断されました。",

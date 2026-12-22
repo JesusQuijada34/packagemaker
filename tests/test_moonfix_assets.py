@@ -86,14 +86,16 @@ def test_apply_expands_tilde_in_asset_fields(tmp_path, monkeypatch, no_temp_leak
     _app()
     project = _project(tmp_path)
     home = _home(monkeypatch, tmp_path)
-    assets = {
-        "elegido.ico": (b"ICO-DATA", "app/app-icon.ico"),
-        "logo.png": (b"LOGO-DATA", "app/product_logo.png"),
-        "updater.ico": (b"UPD-DATA", "app/updater-icon.ico"),
-        "splash.png": (b"SPLASH-DATA", "assets/splash.png"),
-        "setup.png": (b"SETUP-DATA", "assets/splash_Setup.png"),
+    icons = {
+        "elegido.ico": _ico(home / "elegido.ico", (10, 20, 30, 255)),
+        "logo.png": _png(home / "logo.png", (40, 50, 60, 255)),
+        "updater.ico": _ico(home / "updater.ico", (70, 80, 90, 255)),
     }
-    for name, (data, _) in assets.items():
+    splashes = {
+        "splash.png": b"SPLASH-DATA",
+        "setup.png": b"SETUP-DATA",
+    }
+    for name, data in splashes.items():
         (home / name).write_bytes(data)
 
     wizard = _wizard(project)
@@ -109,20 +111,28 @@ def test_apply_expands_tilde_in_asset_fields(tmp_path, monkeypatch, no_temp_leak
 
     _apply(wizard)
 
-    for name, (data, target) in assets.items():
+    for name, target in (
+        ("elegido.ico", "app/app-icon.ico"),
+        ("logo.png", "app/product_logo.png"),
+        ("updater.ico", "app/updater-icon.ico"),
+    ):
         copied = project / target
         assert copied.is_file(), f"{name} no se copió a {target}"
-        assert copied.read_bytes() == data
+        assert copied.read_bytes() == icons[name].read_bytes()
+    assert (project / "assets/splash.png").read_bytes() == splashes["splash.png"]
+    assert (project / "assets/splash_Setup.png").read_bytes() == splashes["setup.png"]
 
 
 def test_icon_pack_keeps_app_icon_and_fills_logo(tmp_path, no_temp_leak):
     _app()
     project = _project(tmp_path)
+    icon = _ico(tmp_path / "app-icon.ico", (10, 20, 30, 255))
+    logo = _png(tmp_path / "product_logo.png", (40, 50, 60, 255))
+    updater = _ico(tmp_path / "updater-icon.ico", (70, 80, 90, 255))
     pack = tmp_path / "pack.ipm-iconpck"
     with zipfile.ZipFile(pack, "w") as archive:
-        archive.writestr("app-icon.ico", b"ICO-DATA")
-        archive.writestr("product_logo.png", b"LOGO-DATA")
-        archive.writestr("updater-icon.ico", b"UPD-DATA")
+        for source in (icon, logo, updater):
+            archive.write(source, source.name)
 
     wizard = _wizard(project)
     wizard.stack.setCurrentIndex(1)
@@ -134,8 +144,9 @@ def test_icon_pack_keeps_app_icon_and_fills_logo(tmp_path, no_temp_leak):
     assert inputs["extra_icon_updater"].text().endswith("updater-icon.ico")
 
     _apply(wizard)
-    assert (project / "app/app-icon.ico").read_bytes() == b"ICO-DATA"
-    assert (project / "app/product_logo.png").read_bytes() == b"LOGO-DATA"
+    assert (project / "app/app-icon.ico").read_bytes() == icon.read_bytes()
+    assert (project / "app/product_logo.png").read_bytes() == logo.read_bytes()
+    assert (project / "app/updater-icon.ico").read_bytes() == updater.read_bytes()
 
 
 def test_icon_pack_without_icon_uses_logo(tmp_path, no_temp_leak):
@@ -156,6 +167,13 @@ def _png(path: Path, color) -> Path:
     from PIL import Image
 
     Image.new("RGBA", (64, 64), color).save(path, format="PNG")
+    return path
+
+
+def _ico(path: Path, color=(10, 20, 30, 255)) -> Path:
+    from PIL import Image
+
+    Image.new("RGBA", (64, 64), color).save(path, format="ICO")
     return path
 
 

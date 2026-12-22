@@ -937,6 +937,7 @@
     "help_welcome": "欢迎使用 Influent Package Maker TUI",
     "icon_col": "图标",
     "icon_opt": "图标 (.ico) [可选]",
+    "icon_not_applied": "所选文件不是有效的图片；将保留模板图标。",
     "initial_version": "初始版本",
     "internal_name": "内部名称",
     "interrupted": "已被用户中断。",

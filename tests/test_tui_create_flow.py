@@ -11,6 +11,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+from PIL import Image
+
 from lib import tui
 
 
@@ -81,15 +83,33 @@ class TuiCreateFlowTests(unittest.TestCase):
                 base, "Influent.demo-app.v1.0-01.01-00.00-Knosthalij"
             )
             icon = base / "chosen.ico"
-            icon.write_bytes(b"ICON-BYTES")
+            Image.new("RGBA", (32, 32), (0, 120, 212, 255)).save(icon, format="ICO")
 
             _, ok_calls, warn_calls, _ = self._run_create(base, str(icon))
 
             copied = (real / "app" / "app-icon.ico").read_bytes()
+            expected = icon.read_bytes()
 
         self.assertFalse(warn_calls, warn_calls)
         self.assertEqual(len(ok_calls), 1, ok_calls)
-        self.assertEqual(copied, b"ICON-BYTES")
+        self.assertEqual(copied, expected)
+
+    def test_icon_that_is_not_an_image_is_reported_and_keeps_the_template(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            real = _write_project(
+                base, "Influent.demo-app.v1.0-01.01-00.00-Knosthalij"
+            )
+            icon = base / "chosen.ico"
+            icon.write_bytes(b"ICON-BYTES")
+
+            _, ok_calls, warn_calls, _ = self._run_create(base, str(icon))
+
+            copied = (real / "app" / "app-icon.ico")
+
+        self.assertIn(tui.tr("tui.icon_not_applied"), warn_calls)
+        self.assertEqual(len(ok_calls), 1, ok_calls)
+        self.assertFalse(copied.exists())
 
     def test_missing_icon_is_reported_and_creation_continues(self):
         with tempfile.TemporaryDirectory() as tmp:
