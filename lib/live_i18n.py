@@ -252,7 +252,10 @@ def bind_key(widget, key: str, slot: object = "text") -> None:
 
 
 def _bound_keys(widget) -> Dict[object, str]:
-    keys = getattr(widget, _BOUND_ATTR, None)
+    try:
+        keys = getattr(widget, _BOUND_ATTR, None)
+    except RuntimeError:
+        return {}
     if not isinstance(keys, dict):
         keys = {}
         try:
