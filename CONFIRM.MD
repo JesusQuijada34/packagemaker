@@ -1,9 +1,9 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-22 (ciclo 333).
-Último commit procesado: `02f8c2c` (cierre del ciclo 331; no hay respuestas
-nuevas, Q-046 y Q-047 siguen pendientes). El ciclo 333 sólo corrigió un bug
-reproducible del updater (R-4b7e1d92), que no pasa por aquí.
+Última revisión: 2026-12-22 (ciclo 334).
+Último commit procesado: `966add0` (cierre del ciclo 333; no hay respuestas
+nuevas, Q-046 y Q-047 siguen pendientes). El ciclo 334 sólo corrigió un bug
+reproducible de la instancia única (R-8c4e2f17), que no pasa por aquí.
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
 irreversibles fuera de `main` que necesitan la respuesta del propietario. Los
@@ -63,6 +63,14 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 334 (2026-12-22).** Sin preguntas nuevas ni autoaprobaciones.
+  R-8c4e2f17 deja de borrar el archivo del cerrojo de instancia única: al
+  desaparecer el nombre, otra instancia podía bloquear el inodo borrado y una
+  tercera crear uno nuevo con el mismo nombre, con dos ventanas dueñas a la vez
+  (issue #25). No cambia el motor, el formato `.iflapp`, la API pública, la ley
+  de nombres ni el método de compilación: es la corrección interna del bloqueo
+  del sistema operativo. Q-046 y Q-047 siguen pendientes.
 
 - **Ciclo 332 (2026-12-22).** Sin preguntas nuevas ni autoaprobaciones.
   R-6f8a3d15 exige que un `.iflapp` contenga al menos un archivo propio de una

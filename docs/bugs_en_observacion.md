@@ -1,12 +1,25 @@
 # Bugs en observación
 
-Última revisión: 2026-12-22 (ciclo 333).
+Última revisión: 2026-12-22 (ciclo 334).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-8c4e2f17** (auditoría de `lib/single_instance.py`, ciclo 334) impide que la
+guarda de instancia única se parta en dos al liberar el cerrojo. `release()`
+cerraba el descriptor y borraba el archivo; otra instancia que ya lo hubiera
+abierto podía bloquear el inodo borrado y una tercera creaba un archivo nuevo
+con el mismo nombre y también se consideraba dueña (reproducido con el código
+real: dos `acquired=True`). Ahora el archivo se conserva y sólo cambia el
+bloqueo, así que el kernel sigue siendo la única autoridad. Observación por
+afectar a los datos del usuario (dos ventanas comparten `data/pm.data` y la
+carpeta de build): vigilar que un segundo arranque siga trayendo al frente la
+ventana viva y que no queden cerrojos que impidan abrir la app
+(`tests/test_single_instance.py`, 12 casos incluido el nuevo; el caso del
+archivo abierto antes del cierre falla con el código anterior).
 
 **R-4b7e1d92** (auditoría de `lib/coreUpdater/`, ciclo 333) hace que el
 updater aplique la actualización sobre la instalación y no sobre el directorio

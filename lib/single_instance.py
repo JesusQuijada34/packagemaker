@@ -11,7 +11,9 @@ en POSIX, ``msvcrt.locking`` en Windows). El kernel lo libera al terminar el
 proceso, incluso si muere de golpe: no hay cerrojos huérfanos que bloqueen el
 programa para siempre ni PIDs reciclados que se confundan con una instancia
 viva. Dentro del archivo se guarda el PID del dueño, sólo para poder decir cuál
-es la instancia que ya está abierta.
+es la instancia que ya está abierta. El archivo no se borra al liberar: un
+cerrojo borrado deja de identificar el recurso y dos procesos pueden acabar
+bloqueando inodos distintos con el mismo nombre.
 
 El segundo arranque avisa a la instancia viva por un canal local (Q-039 B) para
 que su ventana venga al frente, en vez de quedarse en silencio cuando el
@@ -137,7 +139,14 @@ class InstanceLock:
     fd: Optional[int] = field(default=None, repr=False, compare=False)
 
     def release(self) -> None:
-        """Cierra el descriptor (el kernel suelta el bloqueo) y retira el archivo."""
+        """Cierra el descriptor; el archivo se queda y el kernel suelta el bloqueo.
+
+        Borrar el cerrojo abría una carrera: otra instancia que ya hubiera
+        abierto el archivo antes del cierre podía bloquear el inodo borrado y,
+        al crear la siguiente un archivo nuevo con el mismo nombre, las dos se
+        consideraban dueñas. Un archivo que siempre existe y nunca se borra
+        mantiene una única identidad para el bloqueo.
+        """
         if not self.holds_file:
             return
         self.holds_file = False
@@ -148,10 +157,6 @@ class InstanceLock:
             except OSError:
                 pass
             self.fd = None
-        try:
-            self.path.unlink()
-        except OSError:
-            pass
 
     def __enter__(self) -> "InstanceLock":
         return self

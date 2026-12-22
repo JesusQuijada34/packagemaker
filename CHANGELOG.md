@@ -1,3 +1,35 @@
+## 2026-12-22 — La instancia única ya no puede partirse en dos al liberar el cerrojo (R-8c4e2f17, ciclo 334)
+
+Corrección **R-8c4e2f17** (auditoría de `lib/single_instance.py`, ciclo 334). No
+cambia el motor, el formato `.iflapp`, la API pública ni la compilación: el
+archivo del cerrojo conserva su identidad.
+
+- **Síntoma.** Dos ventanas de PackageMaker podían quedar abiertas a la vez y
+  compartir `data/pm.data` y la carpeta de build del proyecto, que es
+  exactamente lo que la guarda existe para impedir. Reproducido con el código
+  real: la instancia dueña libera el cerrojo, otra que ya había abierto el
+  archivo antes del cierre bloquea el inodo borrado y una tercera crea un
+  archivo nuevo con el mismo nombre y también se considera dueña; las dos
+  devuelven `acquired=True`.
+- **Causa.** `InstanceLock.release()` cerraba el descriptor y **borraba** el
+  archivo del cerrojo. Un bloqueo identifica al recurso por su inodo, no por su
+  nombre: al desaparecer el nombre, la siguiente instancia crea otro archivo y
+  puede bloquearlo aunque alguien siga bloqueando el anterior.
+- **Solución.** `release()` cierra el descriptor y deja el archivo; el kernel
+  suelta el bloqueo al cerrar (o al morir el proceso), que es la propiedad en
+  la que se apoya el módulo. El PID que queda escrito sólo se lee cuando otra
+  instancia viva retiene el bloqueo, así que un valor viejo no se usa para
+  decidir nada.
+- **Pruebas.** `tests/test_single_instance.py`: nuevo caso
+  `test_release_keeps_the_file_so_an_opened_claim_cannot_split` (una instancia
+  que abrió antes del cierre bloquea el mismo inodo y la siguiente queda
+  rechazada con su PID) y el caso del PID ahora comprueba que el archivo
+  permanece. Los 18 casos de `test_single_instance.py` y
+  `test_single_instance_activation.py` pasan.
+- **Cierre.** Publicado en `main` (ciclo 334). No se prepara release: siguen
+  abiertos #136 por Q-046, #131/#134 y #133 sin evidencia, y Q-046/Q-047 sin
+  respuesta.
+
 ## 2026-12-22 — Cambiar de idioma ya no confunde etiquetas que comparten texto (R-2f7c4a19, ciclo 333)
 
 Corrección **R-2f7c4a19** (auditoría de i18n, ciclo 333). No cambia el motor,

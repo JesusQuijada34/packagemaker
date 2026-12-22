@@ -71,7 +71,32 @@ def test_claim_writes_the_owner_pid():
         assert single_instance.read_pid(lock.path) == os.getpid()
     finally:
         lock.release()
-    assert not lock.path.exists()
+    # El archivo se conserva: borrarlo permitía que dos procesos bloquearan
+    # inodos distintos con el mismo nombre.
+    assert lock.path.exists()
+
+
+def test_release_keeps_the_file_so_an_opened_claim_cannot_split(tmp_path):
+    """Una instancia que abrió antes del cierre no puede partir el cerrojo."""
+    path = tmp_path / "race.lock"
+    first = single_instance.claim(path)
+    assert first.holds_file is True
+    # La segunda instancia ya abrió el archivo, pero aún no lo ha bloqueado.
+    fd = os.open(path, os.O_RDWR)
+    try:
+        first.release()
+        assert path.exists()
+        assert single_instance._try_lock(fd) is True
+        single_instance._write_pid(fd, 4242)
+
+        third = single_instance.claim(path)
+        try:
+            assert third.acquired is False
+            assert third.owner_pid == 4242
+        finally:
+            third.release()
+    finally:
+        os.close(fd)
 
 
 def test_a_live_instance_blocks_the_second_claim(holder):
