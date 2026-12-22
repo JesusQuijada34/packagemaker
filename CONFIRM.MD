@@ -1,8 +1,9 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-22 (ciclo 332).
+Última revisión: 2026-12-22 (ciclo 333).
 Último commit procesado: `02f8c2c` (cierre del ciclo 331; no hay respuestas
-nuevas, Q-046 y Q-047 siguen pendientes).
+nuevas, Q-046 y Q-047 siguen pendientes). El ciclo 333 sólo corrigió un bug
+reproducible del updater (R-4b7e1d92), que no pasa por aquí.
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
 irreversibles fuera de `main` que necesitan la respuesta del propietario. Los

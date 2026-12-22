@@ -103,12 +103,14 @@ height = 200
 SPLASH_DURATION_MS = 5000
 
 
+#: Los iconos viven en la instalación, no en la carpeta desde la que se lance.
+_ICON_ROOT = install_root()
 if sys.platform.startswith("linux"):
-    _ico_fallback = os.path.join("app", "updater-icon.ico")
-    _png_path = os.path.join("app", "updater-icon.png")
+    _ico_fallback = str(_ICON_ROOT / "app" / "updater-icon.ico")
+    _png_path = str(_ICON_ROOT / "app" / "updater-icon.png")
     iconPath = _png_path if os.path.exists(_png_path) else _ico_fallback
 else:
-    iconPath = os.path.join("app", "updater-icon.ico")
+    iconPath = str(_ICON_ROOT / "app" / "updater-icon.ico")
 
 class UpdaterInfoWindow(QMainWindow):
     """Main GUI window that shows updater details when opened."""

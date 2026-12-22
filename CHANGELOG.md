@@ -1,3 +1,61 @@
+## 2026-12-22 — El updater aplica la actualización sobre la instalación, no sobre el directorio de trabajo (R-4b7e1d92, ciclo 333)
+
+Corrección **R-4b7e1d92** (auditoría de `lib/coreUpdater/`, ciclo 333). No
+cambia el motor, el formato `.iflapp`, la API
+`pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+compilación: fija la raíz de la instalación y deja de depender del directorio
+de trabajo.
+
+- **Síntoma.** Lanzar el updater desde otra carpeta —un acceso directo con
+  «Iniciar en» distinto, una consola abierta en el escritorio, un `--silent`
+  desde una tarea programada— leía `details.xml` del directorio de trabajo y
+  aplicaba el paquete sobre él. Reproducido con el worker real desde una
+  carpeta con un `details.xml` ajeno: la actualización informó `+2 ~0 -3`,
+  borró `notas.txt` y el `details.xml` de esa carpeta, dejó la app instalada en
+  la versión vieja y devolvió éxito. Sin un `details.xml` ajeno el resultado era
+  «No se pudo leer details.xml» y la actualización no se aplicaba nunca.
+- **Causa.** `InstallerWorker.run()` aplicaba con
+  `update_supervisor.apply_tree(ext_dir, os.getcwd())`, descargaba y extraía en
+  `pending_update.zip`/`update_temp_extracted` dentro del directorio de trabajo,
+  y `update_app()` leía `_rXml("details.xml")`; el respaldo `.iflapp` instalaba
+  en `os.getcwd()`. `apply_tree` **elimina** los archivos del destino ausentes
+  en el paquete, así que apuntar al directorio equivocado destruye lo que haya
+  en él. Misma clase de fallo que R-6f8a3d15 y R-4c9d2e71: una ruta implícita
+  decidiendo un borrado destructivo.
+- **Solución.** `lib/coreUpdater/core.py` expone `install_root()` (carpeta del
+  ejecutable en un build congelado de PyInstaller o Nuitka y raíz del
+  repositorio al correr desde el código; `PM_INSTALL_ROOT` la fija en
+  instalaciones portátiles) y `details_xml_path()`; `XML_PATH` y `LOG_PATH`
+  pasan a ser absolutos dentro de esa raíz. `InstallerWorker` recibe `target`
+  (por defecto `install_root()`), descarga y extrae en un directorio temporal
+  único (`tempfile.mkdtemp`) que borra en un `finally` con
+  `lib.file_ops.remove_tree`, y escribe el informe en `<target>/data/`.
+  `update_app()` lee `<install_root>/details.xml`, el respaldo `.iflapp` instala
+  en `install_root()`, `sync_templates_to_local(source_dir)` recibe la carpeta
+  extraída —buscar en `./update_temp_extracted` sólo funcionaba desde la
+  instalación— y el reinicio posterior (`ModernUpdaterWindow`,
+  `updater.py --apply-update`/`--restart`) relanza la instalación, no el
+  directorio de trabajo.
+- **Pruebas.** `tests/test_updater_install_root.py` (8 casos): `install_root()`
+  en código fuente, en build congelado, en build de Nuitka y con
+  `PM_INSTALL_ROOT`; el worker aplica sobre la instalación y no toca una carpeta
+  ajena usada como directorio de trabajo (falla con el código anterior: la
+  carpeta quedaba con `data/`, `main.py`, `nuevo.py` y sin `notas.txt`);
+  `update_app()` lee el `details.xml` de la instalación y no el del directorio
+  de trabajo; el respaldo `.iflapp` instala en la raíz de la instalación; la
+  sincronización de plantillas lee la carpeta extraída que se le pasa. Se
+  actualizaron `tests/test_updater_apply_update.py`,
+  `tests/test_updater_download_guard.py` (el temporal bloqueado ahora se cubre
+  con `mkdtemp` y ya no quedan restos en el destino),
+  `tests/test_updater_silent_iflapp_update.py`,
+  `tests/test_updater_template_sync.py`,
+  `tests/test_updater_optional_dependencies.py` y
+  `tests/test_updater_noncanonical_metadata.py`.
+- **Cierre.** Publicado en `main` (ciclo 333); queda en
+  `docs/bugs_en_observacion.md` por ser una pérdida de datos del usuario:
+  vigilar que una actualización lanzada desde otro directorio de trabajo siga
+  aplicándose sobre la instalación y que `data/` se conserve.
+
 ## 2026-12-22 — Instalar un archivo que no es una app ya no vacía la instalación existente (R-6f8a3d15, ciclo 332)
 
 Corrección **R-6f8a3d15** (auditoría de `lib/coreUpdater/workers.py`, ciclo

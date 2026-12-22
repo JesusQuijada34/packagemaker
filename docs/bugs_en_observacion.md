@@ -1,12 +1,32 @@
 # Bugs en observación
 
-Última revisión: 2026-12-22 (ciclo 332).
+Última revisión: 2026-12-22 (ciclo 333).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-4b7e1d92** (auditoría de `lib/coreUpdater/`, ciclo 333) hace que el
+updater aplique la actualización sobre la instalación y no sobre el directorio
+de trabajo. `InstallerWorker` aplicaba con
+`update_supervisor.apply_tree(ext_dir, os.getcwd())`, descargaba en
+`pending_update.zip`/`update_temp_extracted` dentro de esa carpeta y
+`update_app()` leía `details.xml` relativo; el respaldo `.iflapp` instalaba en
+`os.getcwd()`. Lanzado desde otra carpeta, el paquete se aplicaba encima de los
+archivos del usuario (en la reproducción desaparecieron `notas.txt` y el
+`details.xml` ajeno, la app siguió con la versión vieja y el updater informó
+`+2 ~0 -3`) y sin un `details.xml` ajeno la actualización no se aplicaba nunca.
+Ahora `install_root()` fija la raíz (carpeta del ejecutable en PyInstaller y
+Nuitka, raíz del repositorio desde el código, `PM_INSTALL_ROOT` para
+instalaciones portátiles), `XML_PATH`/`LOG_PATH` son absolutos, el worker
+recibe `target` y usa un temporal único que borra en un `finally`, y el reinicio
+relanza la instalación. Observación por ser una pérdida de datos del usuario:
+vigilar que una actualización lanzada desde otro directorio de trabajo siga
+aplicándose sobre la instalación y que `data/` se conserve
+(`tests/test_updater_install_root.py`, 8 casos; el del worker deja la carpeta
+del usuario vacía de sus archivos con el código anterior).
 
 **R-6f8a3d15** (auditoría de `lib/coreUpdater/workers.py`, ciclo 332) impide que
 instalar un archivo que no es una app vacíe la instalación existente. El worker
