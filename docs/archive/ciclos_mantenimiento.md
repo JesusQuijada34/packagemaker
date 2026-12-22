@@ -6347,3 +6347,38 @@ devuelve éxito. Suite completa: 2924 pasan, 1 omitida, 90 subtests; `pyflakes` 
 verificación. Queda en `docs/bugs_en_observacion.md` por ser una pérdida de datos
 del usuario. No se prepara release: siguen abiertos #136 por Q-046, #131/#134 y
 #133 sin evidencia, y Q-046/Q-047 sin respuesta.
+
+## Ciclo 338 — Un icono que no es una imagen ya no se guarda como tal (R-3d7e5a94)
+
+**Triaje.** Sin pull requests abiertos. El único reporte nuevo es el issue #159,
+una auditoría del propio repositorio sobre `lib/project_icon.py`. Siguen
+bloqueados #86, #87, #88 y el `WIN32: ACCESO DENEGADO` de #133; #131/#134 esperan
+el perfilado en el equipo del reporte; Q-046 y Q-047 siguen sin respuesta en
+`CONFIRM.MD`. La suite de partida estaba en verde (2966 pasan, 1 omitida, 90
+subtests).
+
+**Reproducción.** Con las funciones reales: `apply_project_icon` devolvía `True`
+y escribía el texto o el SVG elegido como `app/app-icon.ico`;
+`apply_project_logo` hacía lo mismo con `app/product_logo.png`; un `.png`
+corrupto devolvía `False` pero dejaba `app/app-icon.png` con la basura, que en
+Linux es el icono que prefiere `project_icon_path()`; MoonFix copiaba el icono
+del actualizador con `shutil.copy`, así que un PNG quedaba como
+`updater-icon.ico`.
+
+**Causa.** `_write_png()` caía a `shutil.copyfile` cuando Pillow no podía abrir
+el archivo y `apply_project_icon()` decidía por la extensión: todo sufijo fuera
+de `IMAGE_SUFFIXES` se copiaba como ICO sin mirar la cabecera.
+
+**Cambio.** Decisión por contenido (cabecera ICO o conversión con Pillow), nada
+se escribe si el archivo no se puede abrir y todas las escrituras usan un
+temporal con `os.replace`. Nuevo `apply_updater_icon()` para MoonFix y aviso
+`tui.icon_not_applied` en el TUI.
+
+**Pruebas.** `tests/test_project_icon.py` (9 casos nuevos fallan con el código
+anterior), `tests/test_tui_create_flow.py` y `tests/test_moonfix_assets.py` con
+imágenes reales. Suite completa: 2968 pasan, 1 omitida, 90 subtests; `pyflakes`
+y `py_compile` limpios.
+
+**Cierre.** Publicado en `main` (`6f94478`, ciclo 338); el issue #159 se cierra
+con la verificación. No se prepara release: siguen abiertos #136 por Q-046,
+#131/#134 y #133 sin evidencia, y Q-046/Q-047 sin respuesta.
