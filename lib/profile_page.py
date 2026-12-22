@@ -50,6 +50,7 @@ from lib.design_tokens import (
     uwp_button_qss,
 )
 from lib.i18n import tr
+from lib.live_i18n import bind_key
 from lib.fluent_theme import apply_widget_style
 from lib.page_action_bar import (
     install_page_action_bar,
@@ -144,6 +145,7 @@ class ProfilePage(QWidget):
         # Cerrar sesión vive en la barra de acciones de la página (issue #34),
         # junto a actualizar, y no dentro de la tarjeta de identidad.
         self.logout_button = make_action_button(tr("github.logout"), "secondary")
+        bind_key(self.logout_button, "github.logout")
         self.logout_button.clicked.connect(self._logout)
         self.action_bar, self.bar_title = install_page_action_bar(
             outer,

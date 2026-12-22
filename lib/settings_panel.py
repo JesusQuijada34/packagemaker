@@ -78,6 +78,7 @@ from lib.design_tokens import (
 from lib import design_tokens
 from lib.fluent_theme import apply_widget_style, conf_field_stylesheet
 from lib.i18n import tr
+from lib.live_i18n import bind_key
 from lib.pm_data import coerce_float, coerce_int, is_compiled_build
 from lib.pushbox import DEFAULT_STYLE, STYLE_IOS, STYLE_PUSHBOX, normalize_style
 from lib.settings_cards import (
@@ -642,6 +643,7 @@ class SettingsPanel(QWidget):
 
         self.widgets["conf_patch_update"] = QPushButton(tr("updates.self_update"))
         update_btn = self.widgets["conf_patch_update"]
+        bind_key(update_btn, "updates.self_update")
         update_btn.setFixedHeight(36)
         update_btn.setCursor(Qt.CursorShape.PointingHandCursor)
         update_btn.setStyleSheet(uwp_button_qss())
@@ -727,6 +729,7 @@ class SettingsPanel(QWidget):
             ("conf_account_logout", "github.logout", "_github_logout"),
         ):
             button = QPushButton(tr(label))
+            bind_key(button, label)
             button.setFixedHeight(36)
             button.setCursor(Qt.CursorShape.PointingHandCursor)
             apply_widget_style(button, uwp_button_qss)

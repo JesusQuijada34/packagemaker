@@ -31,6 +31,8 @@ except ImportError:  # pragma: no cover - entorno sin GUI
     Qt = pyqtSignal = QPixmap = _QtStub
     QHBoxLayout = QLabel = QPushButton = QSizePolicy = QVBoxLayout = QWidget = _QtStub
 
+from lib.live_i18n import bind_key
+
 _AVATAR_SIZE = 34
 
 
@@ -112,11 +114,13 @@ class GitHubProfileCard(QWidget):
             self.lbl_name.setText(profile.display_name())
             self.lbl_login.setText(f"@{profile.login}")
             self.btn_action.setText(tr("github.logout"))
+            bind_key(self.btn_action, "github.logout")
             self.setToolTip(profile.html_url or "")
         else:
             self.lbl_name.setText(tr("github.sign_in_prompt"))
             self.lbl_login.setText(tr("github.no_session"))
             self.btn_action.setText(tr("github.sign_in"))
+            bind_key(self.btn_action, "github.sign_in")
             self.setToolTip("")
 
     def set_avatar_bytes(self, data: bytes | None) -> None:

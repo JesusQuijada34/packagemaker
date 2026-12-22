@@ -60,6 +60,7 @@ from lib.design_tokens import (
 )
 from lib.i18n import tr
 from lib.landing_assistant import ANIMATION_MS, PANEL_WIDTH, LandingAssistant, detect_default_browser
+from lib.live_i18n import bind_key
 
 CARD_WIDTH = 460
 CARD_EXPAND = 48
@@ -222,6 +223,7 @@ class GitHubLoginLanding(QWidget):
         self.username_input = QLineEdit(self.card)
         self.username_input.setObjectName("GitHubUsernameInput")
         self.username_input.setPlaceholderText(tr("github.landing_username_placeholder"))
+        bind_key(self.username_input, "github.landing_username_placeholder", "placeholder")
         self.username_input.setClearButtonEnabled(True)
         self.username_input.setMinimumHeight(INPUT_HEIGHT)
         card_layout.addWidget(self.username_input)

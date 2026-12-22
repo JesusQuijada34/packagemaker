@@ -63,6 +63,7 @@ from lib.design_tokens import (
 )
 from lib.fluent_theme import apply_widget_style
 from lib.i18n import tr
+from lib.live_i18n import bind_key
 
 
 def _t(key: str, **kwargs) -> str:
@@ -216,6 +217,7 @@ class AidePage(QWidget):
         from lib.page_action_bar import install_page_action_bar, make_action_button
 
         self.settings_button = make_action_button(_t("aide.settings"), "secondary")
+        bind_key(self.settings_button, "aide.settings")
         self.settings_button.setCheckable(True)
         self.settings_button.toggled.connect(self._toggle_settings)
         self.clear_button = make_action_button(_t("aide.new_chat"), "secondary")

@@ -380,6 +380,7 @@ LeviathanDialog = AlertDialog
 from lib.moonFixWizard import MoonFixWizard
 from lib.github_login_landing import GitHubLoginLanding
 from lib.i18n import i18n, tr, system_default_language
+from lib.live_i18n import bind_key
 from lib.linux_icon_handler import ensure_linux_icon_support
 from lib.pm_data import get_pm_data, legacy_settings_path, load_merged_app_config
 from lib.fluent_theme import (
@@ -2558,6 +2559,7 @@ class PackageTodoGUI(QMainWindow):
         self.btn_create_action = make_action_button(
             tr("create.action"), "primary", get_icon("crear", 16)
         )
+        bind_key(self.btn_create_action, "create.action")
         self.btn_create_action.clicked.connect(self.open_create_project_dialog)
         self.create_action_bar, self.create_bar_title = install_page_action_bar(
             layout,
@@ -2610,6 +2612,7 @@ class PackageTodoGUI(QMainWindow):
         # Fila 4: Autor = username de GitHub autenticado (no editable).
         form_layout.addWidget(uwp_label(tr("create.form.author")), 4, 0)
         self.input_autor = uwp_input(tr("create.form.placeholder_author"))
+        bind_key(self.input_autor, "create.form.placeholder_author", "placeholder")
         self.input_autor.setReadOnly(True)
         self.input_autor.setEnabled(False)
         form_layout.addWidget(self.input_autor, 4, 1)

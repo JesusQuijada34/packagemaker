@@ -31,6 +31,11 @@ _TEMPLATE_CACHE: Optional[
     List[Tuple[str, str, str, str, str, Tuple[str, ...]]]
 ] = None
 _COMPILED_TEMPLATES: Dict[str, "re.Pattern[str]"] = {}
+#: ``clave -> {textos que la representan en cualquier idioma}``. Sirve para
+#: comprobar que una clave fijada con ``bind_key()`` sigue describiendo el texto
+#: actual antes de aplicarla.
+_KEY_TEXTS_CACHE: Optional[Dict[str, set]] = None
+_BOUND_ATTR = "_pm_i18n_keys"
 
 
 def _lang_dir() -> Path:
@@ -97,9 +102,10 @@ def reverse_index() -> Dict[str, str]:
 
 
 def invalidate_cache() -> None:
-    global _INDEX_CACHE, _TEMPLATE_CACHE
+    global _INDEX_CACHE, _TEMPLATE_CACHE, _KEY_TEXTS_CACHE
     _INDEX_CACHE = None
     _TEMPLATE_CACHE = None
+    _KEY_TEXTS_CACHE = None
     _COMPILED_TEMPLATES.clear()
 
 
@@ -201,6 +207,86 @@ def key_for(text: str) -> Optional[str]:
         return found
     key, _values = _template_match(text)
     return key
+
+
+def _key_texts() -> Dict[str, set]:
+    """``clave -> textos`` de todos los catálogos, para validar una clave fijada."""
+    global _KEY_TEXTS_CACHE
+    if _KEY_TEXTS_CACHE is not None:
+        return _KEY_TEXTS_CACHE
+
+    canonical = _canonical_keys()
+    texts: Dict[str, set] = {}
+    for path in sorted(_lang_dir().glob("*.json")):
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        data.pop("_meta", None)
+        for key, text in _flatten(data):
+            if canonical is not None and key not in canonical:
+                continue
+            if not text.strip():
+                continue
+            values = texts.setdefault(key, set())
+            values.add(text)
+            collapsed = " ".join(text.split())
+            if collapsed != text:
+                values.add(collapsed)
+    _KEY_TEXTS_CACHE = texts
+    return texts
+
+
+def bind_key(widget, key: str, slot: object = "text") -> None:
+    """Fija la clave de traducción del texto ``slot`` de ``widget``.
+
+    La resolución por valor es ambigua cuando dos claves comparten el mismo
+    texto en un idioma pero no en otro: «Salir» es ``github.logout`` («Sign
+    out») y también ``updater.exit`` («Exit»). Sin la clave, retraducir el
+    botón de cierre de sesión elegía la clave hermana. ``slot`` es ``"text"``,
+    ``"placeholder"``, ``"tooltip"``, ``("item", índice)`` o ``("tab", índice)``.
+    """
+    if not key:
+        return
+    _bound_keys(widget)[slot] = str(key)
+
+
+def _bound_keys(widget) -> Dict[object, str]:
+    keys = getattr(widget, _BOUND_ATTR, None)
+    if not isinstance(keys, dict):
+        keys = {}
+        try:
+            setattr(widget, _BOUND_ATTR, keys)
+        except (AttributeError, RuntimeError):
+            return {}
+    return keys
+
+
+def _bound_translation(widget, slot: object, current: str) -> Optional[str]:
+    """Traducción del texto actual según la clave fijada, si sigue encajando.
+
+    La clave sólo se aplica cuando el texto actual es una traducción conocida
+    de ella (o una plantilla con los mismos marcadores). Así una etiqueta que
+    cambia de contenido (estado de compilación, mensaje de error) no queda
+    clavada en la clave que tenía al crearse.
+    """
+    key = _bound_keys(widget).get(slot)
+    if not key or not current:
+        return None
+    target = tr(key)
+    if not target:
+        return None
+    texts = _key_texts().get(key, ())
+    if current in texts or " ".join(current.split()) in texts:
+        return target
+    _matched, values = _template_match(current)
+    names = set(_PLACEHOLDER.findall(target))
+    if values and names and names == set(values):
+        try:
+            return target.format(**values)
+        except (KeyError, IndexError, ValueError):
+            return None
+    return None
 
 
 def translated_text(text: str) -> Optional[str]:
@@ -310,12 +396,14 @@ def _tab_items(widget) -> List[Tuple[int, str]]:
 def retranslate_widget(widget) -> int:
     """Retraduce un widget. Devuelve cuántos textos cambiaron."""
     changed = 0
-    for _name, getter, setter in _text_slots(widget):
+    for name, getter, setter in _text_slots(widget):
         try:
             current = getter()
         except (RuntimeError, AttributeError):
             return changed  # widget C++ destruido o atributo falso
-        target = translated_text(current)
+        target = _bound_translation(widget, name, current)
+        if target is None:
+            target = translated_text(current)
         if target is None or target == current:
             continue
         setter(target)
@@ -325,14 +413,18 @@ def retranslate_widget(widget) -> int:
 
     if isinstance(widget, QComboBox):
         for i, current in _combo_items(widget):
-            target = translated_text(current)
+            target = _bound_translation(widget, ("item", i), current)
+            if target is None:
+                target = translated_text(current)
             if target is None or target == current:
                 continue
             widget.setItemText(i, target)
             changed += 1
 
     for i, current in _tab_items(widget):
-        target = translated_text(current)
+        target = _bound_translation(widget, ("tab", i), current)
+        if target is None:
+            target = translated_text(current)
         if target is None or target == current:
             continue
         widget.setTabText(i, target)

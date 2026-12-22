@@ -224,3 +224,89 @@ def test_templates_are_resolved_not_left_in_spanish():
     live_i18n.invalidate_cache()
     assert live_i18n.key_for("Versión 3.2.7-26.05-20.13") == "about.version"
     assert live_i18n.key_for("Version 3.2.7-26.05-20.13") == "about.version"
+
+
+def _use_language(code: str):
+    """Deja el catálogo en ``code`` con una QApplication viva."""
+    import lib.i18n as i18n
+
+    _app()
+    i18n.i18n.initialize(QApplication.instance(), code, auto_translate=False)
+
+
+def test_bound_key_wins_over_an_ambiguous_translation():
+    """Dos claves con el mismo texto no pueden robarse la traducción.
+
+    «Salir» es ``github.logout`` («Sign out») y también ``updater.exit``
+    («Exit»). Sin la clave, retraducir el botón de cerrar sesión mostraba
+    «Exit», y «Ajustes» volvía como «Configuración» tras pasar por inglés.
+    """
+    from lib.i18n import i18n, tr
+    from lib.live_i18n import bind_key, retranslate_widget
+
+    previous = i18n.get_current_lang()
+    try:
+        _use_language("es")
+        label = QLabel(tr("github.logout"))
+        bind_key(label, "github.logout")
+        button = QPushButton(tr("aide.settings"))
+        bind_key(button, "aide.settings")
+
+        i18n.load_translation("en")
+        retranslate_widget(label)
+        retranslate_widget(button)
+        assert label.text() == "Sign out"
+        assert button.text() == "Settings"
+
+        i18n.load_translation("es")
+        retranslate_widget(label)
+        retranslate_widget(button)
+        assert label.text() == "Salir"
+        assert button.text() == "Ajustes"
+    finally:
+        i18n.load_translation(previous)
+
+
+def test_bound_key_yields_when_the_label_changes():
+    """Una etiqueta de estado no queda clavada en la clave con la que nació."""
+    from lib.i18n import i18n, tr
+    from lib.live_i18n import bind_key, retranslate_widget
+
+    previous = i18n.get_current_lang()
+    try:
+        _use_language("es")
+        status = QLabel(tr("manager.compiling_status"))
+        bind_key(status, "manager.compiling_status")
+        status.setText(tr("common.ok"))
+
+        i18n.load_translation("en")
+        retranslate_widget(status)
+        assert status.text() == "OK"
+    finally:
+        i18n.load_translation(previous)
+
+
+def test_landing_assistant_shows_done_not_ready():
+    """El botón final del asistente decía «Ready» por la clave hermana."""
+    from lib.i18n import i18n
+    from lib.landing_assistant import LandingAssistant
+    from lib.live_i18n import retranslate_tree
+
+    previous = i18n.get_current_lang()
+    panel = None
+    try:
+        _use_language("es")
+        panel = LandingAssistant(browser_name="Firefox")
+        panel.start_flow("token")
+        while panel._step < len(panel._steps) - 1:
+            panel._next_step()
+        assert panel.next_button.text() == "Listo"
+
+        i18n.load_translation("en")
+        retranslate_tree(panel)
+        assert panel.next_button.text() == "Done"
+        assert panel.back_button.text() == "Back"
+    finally:
+        i18n.load_translation(previous)
+        if panel is not None:
+            panel.close()

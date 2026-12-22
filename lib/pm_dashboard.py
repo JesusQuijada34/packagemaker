@@ -148,6 +148,7 @@ class DashboardCard(QPushButton):
 
 
 from lib.i18n import tr
+from lib.live_i18n import bind_key
 
 
 class NewProjectWizard(QDialog):
@@ -190,6 +191,7 @@ class NewProjectWizard(QDialog):
 
         self.input_author = QLineEdit()
         self.input_author.setPlaceholderText(tr("dashboard.ph_author"))
+        bind_key(self.input_author, "dashboard.ph_author", "placeholder")
         form.addRow(tr("dialog.author_name"), self.input_author)
 
         self.input_platform = QComboBox()
@@ -223,6 +225,7 @@ class NewProjectWizard(QDialog):
         btn_cancel = QPushButton(tr("common.cancel"))
         btn_cancel.clicked.connect(self.reject)
         btn_create = QPushButton(tr("dialog.create_button"))
+        bind_key(btn_create, "dialog.create_button")
         btn_create.clicked.connect(self.create_project)
         btn_row.addWidget(btn_cancel)
         btn_row.addWidget(btn_create)

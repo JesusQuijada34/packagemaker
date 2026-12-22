@@ -1,3 +1,39 @@
+## 2026-12-22 — Cambiar de idioma ya no confunde etiquetas que comparten texto (R-2f7c4a19, ciclo 333)
+
+Corrección **R-2f7c4a19** (auditoría de i18n, ciclo 333). No cambia el motor,
+el formato `.iflapp`, la API pública ni la compilación: la retraducción en vivo
+recuerda la clave de los textos ambiguos.
+
+- **Síntoma.** Al cambiar de idioma, algunas etiquetas se traducían con la
+  clave de otro control. En el landing de GitHub, el botón final del asistente
+  («Listo») aparecía como **«Ready»** en inglés en vez de «Done», y el
+  marcador del usuario como «GitHub Username» en vez de «GitHub username».
+  Al volver a español, «Ajustes» podía reaparecer como «Configuración» y
+  «Salir» como «Exit» en inglés en lugar de «Sign out».
+- **Causa.** `lib/live_i18n.py` resuelve el texto por valor: indexa todas las
+  traducciones y devuelve la **primera** clave que coincide. Varias claves
+  comparten texto en un idioma pero no en otro («Salir» es `github.logout` y
+  `updater.exit`; «Settings» es `sidebar.config` y `aide.settings`), así que la
+  clave elegida dependía del orden del catálogo y no del control.
+- **Solución.** `bind_key(widget, key, slot)` fija la clave del texto, el
+  marcador o el elemento de un control; `retranslate_widget()` la usa cuando el
+  texto actual sigue siendo una traducción conocida de esa clave (o una
+  plantilla con los mismos marcadores) y, si no, vuelve a la resolución por
+  valor. Así una etiqueta de estado que cambia de contenido no queda clavada en
+  la clave con la que nació. Se anotaron los controles ambiguos del landing
+  (botones Atrás/Siguiente/Listo, marcador de usuario), del cierre de sesión
+  (perfil, tarjeta y panel de ajustes), del botón de ajustes de AIDE, de la
+  actualización propia y del asistente de creación de proyecto.
+- **Pruebas.** `tests/test_live_language_switch.py`: ida y vuelta
+  es→en→es de `github.logout`/`aide.settings`, una etiqueta de estado que
+  cambia de texto, y el botón «Listo» del asistente del landing, que ahora dice
+  «Done» y no «Ready». Comprobado también con la ventana real
+  (`PackageTodoGUI` + `apply_ui_language()`): `Listo` → `Done` → `Listo` y
+  `Usuario de GitHub` → `GitHub username` → `Usuario de GitHub`.
+- **Cierre.** Publicado en `main` (ciclo 333). No se prepara release: siguen
+  abiertos #136 por Q-046, #131/#134 y #133 sin evidencia, y Q-046/Q-047 sin
+  respuesta.
+
 ## 2026-12-22 — El updater aplica la actualización sobre la instalación, no sobre el directorio de trabajo (R-4b7e1d92, ciclo 333)
 
 Corrección **R-4b7e1d92** (auditoría de `lib/coreUpdater/`, ciclo 333). No

@@ -32,6 +32,7 @@ except ImportError:  # pragma: no cover
     QWidget = object
 
 from lib.i18n import tr
+from lib.live_i18n import bind_key
 
 PANEL_WIDTH = 360
 ANIMATION_MS = 320
@@ -145,10 +146,12 @@ class LandingAssistant(QWidget):
 
         nav = QHBoxLayout()
         self.back_button = QPushButton(tr("github.assistant_back"), self)
+        bind_key(self.back_button, "github.assistant_back")
         self.back_button.setObjectName("GitHubAssistantBack")
         self.back_button.clicked.connect(self._previous_step)
         nav.addWidget(self.back_button)
         self.next_button = QPushButton(tr("github.assistant_next"), self)
+        bind_key(self.next_button, "github.assistant_next")
         self.next_button.setObjectName("GitHubAssistantNext")
         self.next_button.clicked.connect(self._next_step)
         nav.addWidget(self.next_button)
@@ -191,10 +194,13 @@ class LandingAssistant(QWidget):
             return
         self.body.setText(self._steps[self._step])
         self.back_button.setEnabled(self._step > 0)
+        done = self._step >= len(self._steps) - 1
         self.next_button.setText(
-            tr("github.assistant_done")
-            if self._step >= len(self._steps) - 1
-            else tr("github.assistant_next")
+            tr("github.assistant_done") if done else tr("github.assistant_next")
+        )
+        bind_key(
+            self.next_button,
+            "github.assistant_done" if done else "github.assistant_next",
         )
 
     def _next_step(self) -> None:
