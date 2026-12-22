@@ -1,9 +1,9 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-22 (ciclo 334).
-Último commit procesado: `966add0` (cierre del ciclo 333; no hay respuestas
-nuevas, Q-046 y Q-047 siguen pendientes). El ciclo 334 sólo corrigió un bug
-reproducible de la instancia única (R-8c4e2f17), que no pasa por aquí.
+Última revisión: 2026-12-22 (ciclo 335).
+Último commit procesado: `c7c7b64` (cierre del ciclo 334; no hay respuestas
+nuevas, Q-046 y Q-047 siguen pendientes). El ciclo 335 sólo corrigió un bug
+reproducible del envío de AIDE (R-4c1f9e27), que no pasa por aquí.
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
 irreversibles fuera de `main` que necesitan la respuesta del propietario. Los
@@ -63,6 +63,14 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 335 (2026-12-22).** Sin preguntas nuevas ni autoaprobaciones.
+  R-4c1f9e27 acota el envío de AIDE a un único presupuesto de tiempo: los
+  tramos (arranque del SDK, catálogo, sesión y envío por modelo) sumaban el
+  `timeout` completo cada uno y con reintentos podían superar los veinte
+  minutos de espera (issue #88). No cambia el motor, el formato `.iflapp`, la
+  API pública, la ley de nombres ni el método de compilación. Q-046 y Q-047
+  siguen pendientes.
 
 - **Ciclo 334 (2026-12-22).** Sin preguntas nuevas ni autoaprobaciones.
   R-8c4e2f17 deja de borrar el archivo del cerrojo de instancia única: al

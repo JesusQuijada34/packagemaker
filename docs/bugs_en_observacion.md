@@ -1,12 +1,27 @@
 # Bugs en observación
 
-Última revisión: 2026-12-22 (ciclo 334).
+Última revisión: 2026-12-22 (ciclo 335).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-4c1f9e27** (auditoría del envío de AIDE, ciclo 335) acota la espera del
+envío a lo que promete su `timeout`. El `timeout` se aplicaba a cada tramo por
+separado (arranque del SDK, catálogo de modelos, creación de sesión y envío) y
+el bucle de reintento repite sesión y envío por cada modelo candidato, así que
+la espera visible era la suma: con un SDK que tarda 0,18 s en cada paso y
+`timeout=0,2` el envío tardaba 0,72 s (3,6 veces) y con los tres modelos de
+respaldo podía pasar de los veinte minutos. Ahora `_ask_copilot()` calcula un
+único `deadline` y cada paso espera sólo lo que queda (`_budget()`); el
+catálogo tiene un tope propio de 5 s y nunca más de la mitad del presupuesto.
+Observación por ser el síntoma «congelación al enviar» del issue #88: vigilar
+que un envío normal (respuesta en decenas de segundos) siga llegando completo y
+que un servicio que no responde corte dentro del tiempo configurado
+(`tests/test_aide_backend.py::SendPathTimeoutTest`, 6 casos; el del presupuesto
+compartido falla con el código anterior).
 
 **R-8c4e2f17** (auditoría de `lib/single_instance.py`, ciclo 334) impide que la
 guarda de instancia única se parta en dos al liberar el cerrojo. `release()`

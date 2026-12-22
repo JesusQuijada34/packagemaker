@@ -27,6 +27,7 @@ import asyncio
 import importlib.util
 import json
 import threading
+import time
 import urllib.error
 import urllib.request
 from dataclasses import dataclass, field
@@ -52,6 +53,10 @@ LEGACY_MODELS = frozenset({"gpt-5.4"})
 #: Modelos que el SDK de Copilot publica habitualmente, por si la versión
 #: instalada no ofrece ``list_models()``.
 FALLBACK_MODELS = ("gpt-4.1", "gpt-5", "claude-sonnet-4.5")
+
+#: Tope absoluto de la consulta del catálogo de modelos. Es opcional y no debe
+#: consumir el presupuesto de la respuesta (issue #88).
+CATALOG_TIMEOUT_SECONDS = 5.0
 
 #: Modelos «enrutadores»: no nombran un modelo concreto, sino que piden al
 #: servicio de routing que elija uno. Si ese servicio no responde, el envío
@@ -599,15 +604,46 @@ async def _stop_client(client, timeout: float = 5.0) -> None:
         pass
 
 
-async def _send_with_copilot(client, requested: str, prompt: str, timeout: float):
+def _budget(deadline: float) -> float:
+    """Segundos que quedan del presupuesto del envío.
+
+    ``timeout`` acota cada espera por separado, así que la suma podía
+    multiplicarlo: arranque + catálogo + una sesión y un envío por cada modelo
+    candidato. Con un servicio que responde justo antes del límite, AIDE se
+    quedaba «Pensando…» hasta diez veces el tiempo configurado (issue #88).
+    """
+    remaining = deadline - time.monotonic()
+    if remaining <= 0:
+        raise asyncio.TimeoutError("el envío agotó su tiempo límite")
+    return remaining
+
+
+def _catalog_timeout(deadline: float, timeout: float) -> float:
+    """Espera del catálogo: corta y sin comerse el presupuesto de la respuesta.
+
+    El catálogo es opcional, así que se le deja como mucho ``CATALOG_TIMEOUT``
+    y nunca más de la mitad del presupuesto: un catálogo colgado no debe dejar
+    el envío sin tiempo para responder.
+    """
+    try:
+        available = _budget(deadline)
+    except asyncio.TimeoutError:
+        return 0.0
+    return max(0.0, min(CATALOG_TIMEOUT_SECONDS, available - float(timeout) / 2))
+
+
+async def _send_with_copilot(
+    client, requested: str, prompt: str, deadline: float, timeout: float
+):
     """Abre sesión y envía el mensaje, cambiando de modelo si hace falta.
 
     La disponibilidad del modelo puede rechazarse al crear la sesión o al
     enviar el mensaje; se reintenta con el siguiente candidato en ambos casos.
+    Todos los pasos comparten un único presupuesto (``deadline``).
     """
     try:
         available = await asyncio.wait_for(
-            _available_models(client), timeout=timeout
+            _available_models(client), timeout=_catalog_timeout(deadline, timeout)
         )
     except asyncio.TimeoutError:
         # El catálogo es opcional: si no responde se sigue con el modelo pedido
@@ -617,9 +653,10 @@ async def _send_with_copilot(client, requested: str, prompt: str, timeout: float
 
     last_error: Optional[BaseException] = None
     for model in candidates:
+        remaining = _budget(deadline)
         try:
             session = await asyncio.wait_for(
-                client.create_session(model=model), timeout=timeout
+                client.create_session(model=model), timeout=remaining
             )
         except Exception as exc:
             if _is_routing_failure(exc) or not _is_model_unavailable(exc):
@@ -627,9 +664,10 @@ async def _send_with_copilot(client, requested: str, prompt: str, timeout: float
             _rejected_models.add(model)
             last_error = exc
             continue
+        remaining = _budget(deadline)
         try:
             response = await asyncio.wait_for(
-                session.send_and_wait(prompt), timeout=timeout
+                session.send_and_wait(prompt), timeout=remaining
             )
         except Exception as exc:
             # El routing no se arregla cambiando de modelo: se explica.
@@ -656,9 +694,14 @@ def _ask_copilot(
 
     async def _run() -> tuple:
         client = _new_copilot_client(CopilotClient)
+        # Un solo presupuesto para todo el envío: cada paso por separado podía
+        # sumar el ``timeout`` completo y la espera visible se multiplicaba.
+        deadline = time.monotonic() + float(timeout)
         try:
-            await asyncio.wait_for(client.start(), timeout=timeout)
-            return await _send_with_copilot(client, requested, prompt, timeout)
+            await asyncio.wait_for(client.start(), timeout=_budget(deadline))
+            return await _send_with_copilot(
+                client, requested, prompt, deadline, float(timeout)
+            )
         finally:
             # También cuando el arranque agota su tiempo: el cliente pudo
             # quedar vivo y su proceso no debe sobrevivir a la consulta.

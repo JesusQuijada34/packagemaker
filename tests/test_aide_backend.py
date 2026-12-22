@@ -340,6 +340,35 @@ class _FakeCopilotClient:
         return _FakeSession()
 
 
+def _slow_client(step: float) -> "_FakeCopilotClient":
+    """Cliente que tarda ``step`` segundos en cada paso del envío."""
+
+    class Session:
+        async def send_and_wait(self, _prompt):
+            await asyncio.sleep(step)
+
+            class Response:
+                data = type("Data", (), {"content": "hola"})()
+
+            return Response()
+
+    class Client(_FakeCopilotClient):
+        async def start(self):
+            await asyncio.sleep(step)
+            self.started = True
+
+        async def list_models(self):
+            await asyncio.sleep(step)
+            return list(self.models)
+
+        async def create_session(self, model):
+            self.created.append(model)
+            await asyncio.sleep(step)
+            return Session()
+
+    return Client()
+
+
 class CopilotModelResolutionTest(unittest.TestCase):
     """R-6f2a9d17 (issues #71 y #77): «gpt-5.4» no existe en Copilot."""
 
@@ -625,6 +654,27 @@ class SendPathTimeoutTest(unittest.TestCase):
 
     def test_timeout_is_classified_as_connection(self):
         self.assertEqual(aide_backend.classify_error(TimeoutError()), "connection")
+
+    def test_the_whole_send_shares_a_single_time_budget(self):
+        """R-4c1f9e27 (issue #88): los tramos sumaban el ``timeout`` cada uno.
+
+        Con un servicio que responde justo antes del límite, el arranque, el
+        catálogo, la creación de sesión y el envío encadenaban cuatro esperas
+        completas: medido con el código anterior, ``timeout=0.2`` tardaba
+        0,72 s (3,6 veces) y con el valor por defecto podía superar los veinte
+        minutos contando los reintentos por modelo.
+        """
+        started = time.monotonic()
+        answer = self._ask(_slow_client(0.18), timeout=0.2)
+        elapsed = time.monotonic() - started
+        self.assertFalse(answer.ok)
+        self.assertEqual(answer.error_key, "aide.error_connection")
+        self.assertLess(elapsed, 0.35, "el envío superó su presupuesto")
+
+    def test_a_slow_but_successful_send_still_fits_the_budget(self):
+        answer = self._ask(_slow_client(0.05), timeout=1.0)
+        self.assertTrue(answer.ok)
+        self.assertEqual(answer.text, "hola")
 
 
 class ModelSettingsTest(unittest.TestCase):

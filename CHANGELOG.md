@@ -1,3 +1,37 @@
+## 2026-12-22 — El envío de AIDE ya no puede esperar diez veces su tiempo límite (R-4c1f9e27, ciclo 335)
+
+Corrección **R-4c1f9e27** (auditoría del envío de AIDE, ciclo 335, issue #88).
+No cambia el motor, el formato `.iflapp`, la API pública, la ley de nombres ni
+el método de compilación: acota la espera del envío a lo que promete su
+`timeout`.
+
+- **Síntoma.** Al enviar un mensaje, AIDE podía quedarse en «Pensando…» mucho
+  más tiempo del que declara el tiempo límite del envío (120 s por defecto).
+  Reproducido con el código anterior y un SDK falso que tarda 0,18 s en cada
+  paso con `timeout=0,2`: el envío tardaba **0,72 s**, 3,6 veces el límite, y
+  aun así respondía. Con los tres modelos de respaldo y un servicio que
+  responde justo antes del límite, la suma podía pasar de los veinte minutos.
+- **Causa.** El `timeout` se aplicaba **a cada espera por separado**
+  (`client.start()`, catálogo de modelos, `create_session()` y
+  `send_and_wait()`), y el bucle de reintento repite sesión y envío por cada
+  modelo candidato. Nada acotaba el total, así que la espera visible era la
+  suma de todos los tramos.
+- **Solución.** Un único presupuesto por envío: `_ask_copilot()` calcula un
+  `deadline` y cada paso espera sólo lo que queda (`_budget()`); al agotarse se
+  levanta `TimeoutError`, que el diagnóstico ya clasifica como fallo de
+  conexión. El catálogo de modelos es opcional y tiene su propio tope
+  (`CATALOG_TIMEOUT_SECONDS = 5 s`, nunca más de la mitad del presupuesto) para
+  que un catálogo colgado no deje la respuesta sin tiempo.
+- **Pruebas.** `tests/test_aide_backend.py::SendPathTimeoutTest`:
+  `test_the_whole_send_shares_a_single_time_budget` (falla con el código
+  anterior: el envío terminaba «bien» tras 0,72 s con `timeout=0,2`) y
+  `test_a_slow_but_successful_send_still_fits_the_budget` (un envío lento pero
+  válido sigue respondiendo). Los 92 casos de `test_aide_backend.py` y
+  `test_aide_chat.py` pasan.
+- **Cierre.** Publicado en `main` (ciclo 335). El issue #88 sigue abierto: la
+  congelación en el equipo del reporte aún necesita su log o una grabación, y
+  este arreglo elimina otra vía reproducible de espera desmedida.
+
 ## 2026-12-22 — La instancia única ya no puede partirse en dos al liberar el cerrojo (R-8c4e2f17, ciclo 334)
 
 Corrección **R-8c4e2f17** (auditoría de `lib/single_instance.py`, ciclo 334). No
