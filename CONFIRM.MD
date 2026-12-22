@@ -1,9 +1,9 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-22 (ciclo 335).
-Último commit procesado: `c7c7b64` (cierre del ciclo 334; no hay respuestas
-nuevas, Q-046 y Q-047 siguen pendientes). El ciclo 335 sólo corrigió un bug
-reproducible del envío de AIDE (R-4c1f9e27), que no pasa por aquí.
+Última revisión: 2026-12-22 (ciclo 336).
+Último commit procesado: `fcae92d` (cierre del ciclo 335; no hay respuestas
+nuevas, Q-046 y Q-047 siguen pendientes). El ciclo 336 sólo corrigió un bug
+reproducible del backend `zipapp` (R-3f7c1a92), que no pasa por aquí.
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
 irreversibles fuera de `main` que necesitan la respuesta del propietario. Los
@@ -63,6 +63,15 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 336 (2026-12-22).** Sin preguntas nuevas ni autoaprobaciones.
+  R-3f7c1a92 hace que el backend `zipapp` pueda empaquetar un guion llamado
+  `__main__.py`: el lanzador reemplazaba al guion y el módulo se importaba a sí
+  mismo (`RecursionError`), o `zipapp` rechazaba el punto de entrada; además un
+  guion con `main()` sin guard no lo ejecutaba. No cambia el motor, el formato
+  `.iflapp`, la API pública, la ley de nombres ni el método de compilación: es
+  el nombre del módulo de arranque dentro del `.pyz`. Q-046 y Q-047 siguen
+  pendientes.
 
 - **Ciclo 335 (2026-12-22).** Sin preguntas nuevas ni autoaprobaciones.
   R-4c1f9e27 acota el envío de AIDE a un único presupuesto de tiempo: los

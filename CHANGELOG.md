@@ -1,3 +1,42 @@
+## 2026-12-22 — Un guion llamado `__main__.py` ya no rompe el backend zipapp (R-3f7c1a92, ciclo 336)
+
+Corrección **R-3f7c1a92** (auditoría de `lib/blindcubeEngine/compilers.py`,
+ciclo 336). No cambia el motor, el formato `.iflapp`, la API pública, la ley de
+nombres ni el método de compilación: sólo evita que el lanzador que genera el
+backend `zipapp` pise al guion del usuario.
+
+- **Síntoma.** Compilar con `zipapp` un guion llamado `__main__.py` producía un
+  `.pyz` que no arrancaba. Reproducido con el backend real y `subprocess`:
+  - `__main__.py` sin `main()` terminaba con `RecursionError: maximum recursion
+    depth exceeded` (el lanzador se importaba a sí mismo);
+  - `__main__.py` con `main()` ni siquiera generaba archivo: `zipapp` respondía
+    «Cannot specify entry point if the source has __main__.py»;
+  - un guion con guion (`demo-app.py`) que define `main()` sin el guard
+    `if __name__ == '__main__'` generaba un `.pyz` que no ejecutaba `main` y
+    terminaba en silencio;
+  - una carpeta con su propio `__main__.py` auxiliar impedía compilar cualquier
+    otro guion con `main()` por la misma restricción de `zipapp`.
+- **Causa.** `ZipappBackend.compile()` escribía siempre un `__main__.py` de
+  lanzamiento sobre la copia temporal. Si el guion ya se llamaba `__main__.py`,
+  el lanzador reemplazaba al guion (o `zipapp` se negaba a añadir un punto de
+  entrada). Además, el lanzador usaba `runpy.run_module(...)`, que define
+  `main` pero no lo llama.
+- **Solución.** `__main__.py` se aparta siempre a un módulo seguro
+  (`_pm_entry`, o `_pm_entry2`… si ya existe) y el lanzador replica el punto de
+  entrada de `zipapp`: `from <módulo> import main; main()` cuando el guion
+  define `main()`, y `runpy.run_module(...)` cuando no. La copia temporal
+  también se usa si la carpeta ya trae un `__main__.py`, para que `zipapp` no
+  rechace el punto de entrada.
+- **Pruebas.** `tests/test_zipapp_packaging.py::ZipappEntryNameTests` (4 casos:
+  los tres síntomas y el `__main__.py` auxiliar); los cuatro fallan con el
+  código anterior. Pasan los 7 casos del archivo, los 95 de la selección
+  relacionada (`test_hardening`, `test_build_icon_artifact`,
+  `test_build_output_inside_project`, `test_non_utf8_sources`,
+  `test_metadata_version_repair`, `test_iflapp_ide`) y `pyflakes` sale limpio.
+- **Cierre.** Publicado en `main` (ciclo 336). No hay issue de usuario: es una
+  auditoría del backend de reserva. La suite completa de partida estaba en
+  verde (2938 pasan, 1 omitida, 90 subtests).
+
 ## 2026-12-22 — El envío de AIDE ya no puede esperar diez veces su tiempo límite (R-4c1f9e27, ciclo 335)
 
 Corrección **R-4c1f9e27** (auditoría del envío de AIDE, ciclo 335, issue #88).

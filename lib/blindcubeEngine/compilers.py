@@ -255,12 +255,23 @@ class ZipappBackend(CompilerBackend):
         source_root = script_path.parent
         main = script_path.name
         module = main[:-3] if main.endswith(".py") else main
+        has_main = _defines_main(script_path)
         # ``zipapp`` exige que el punto de entrada sea ``modulo:funcion`` con
         # identificadores válidos; nombres con guion (``demo-vida.py``) lo
         # rompen, así que se archiva una copia con un nombre seguro y un
         # ``__main__.py`` que reejecuta el guion como principal.
-        safe_module = module if module.isidentifier() else "_pm_entry"
-        needs_staging = not (module.isidentifier() and _defines_main(script_path))
+        # Un guion llamado ``__main__.py`` choca con el lanzador que añade
+        # ``zipapp``: archivar el original y añadir otro ``__main__.py`` dejaba
+        # al módulo importándose a sí mismo (``RecursionError``) o hacía que
+        # ``zipapp`` rechazara el punto de entrada. Siempre se aparta.
+        collides_with_entry = module == "__main__"
+        # ``zipapp`` tampoco admite un punto de entrada si la carpeta ya trae
+        # un ``__main__.py`` (p. ej. un auxiliar del proyecto), así que en ese
+        # caso también se archiva una copia con su propio lanzador.
+        source_has_entry = (source_root / "__main__.py").exists()
+        needs_staging = source_has_entry or not (
+            module.isidentifier() and has_main
+        )
         staging: Optional[tempfile.TemporaryDirectory] = None
         entry: Optional[str] = None
         if not needs_staging:
@@ -269,13 +280,24 @@ class ZipappBackend(CompilerBackend):
             staging = tempfile.TemporaryDirectory(prefix="pm_zipapp_")
             stage_root = Path(staging.name)
             shutil.copytree(source_root, stage_root, dirs_exist_ok=True)
+            safe_module = (
+                module
+                if module.isidentifier() and not collides_with_entry
+                else _staged_module_name(stage_root)
+            )
             if safe_module != module:
                 (stage_root / main).replace(stage_root / f"{safe_module}.py")
-            (stage_root / "__main__.py").write_text(
-                "import runpy\n"
-                f"runpy.run_module({safe_module!r}, run_name='__main__')\n",
-                encoding="utf-8",
-            )
+            # Un guion con ``main()`` sin el guard ``if __name__ == '__main__'``
+            # no lo ejecutaba ``run_module``: se replica lo que hace el punto de
+            # entrada ``modulo:main`` de ``zipapp``.
+            if has_main:
+                launcher = f"from {safe_module} import main\nmain()\n"
+            else:
+                launcher = (
+                    "import runpy\n"
+                    f"runpy.run_module({safe_module!r}, run_name='__main__')\n"
+                )
+            (stage_root / "__main__.py").write_text(launcher, encoding="utf-8")
             source_root = stage_root
         try:
             zipapp.create_archive(
@@ -295,6 +317,20 @@ class ZipappBackend(CompilerBackend):
             self.last_error = "zipapp no generó el archivo esperado"
             return None
         return str(target)
+
+
+def _staged_module_name(stage_root: Path) -> str:
+    """Nombre de módulo libre para archivar un guion que no puede serlo.
+
+    Evita pisar un módulo del proyecto que ya se llame ``_pm_entry``.
+    """
+    base = "_pm_entry"
+    candidate = base
+    index = 2
+    while (stage_root / f"{candidate}.py").exists():
+        candidate = f"{base}{index}"
+        index += 1
+    return candidate
 
 
 def _defines_main(script_path: Path) -> bool:

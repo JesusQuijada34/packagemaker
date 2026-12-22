@@ -1,12 +1,26 @@
 # Bugs en observación
 
-Última revisión: 2026-12-22 (ciclo 335).
+Última revisión: 2026-12-22 (ciclo 336).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-3f7c1a92** (auditoría de `lib/blindcubeEngine/compilers.py`, ciclo 336)
+hace que el backend `zipapp` pueda empaquetar un guion llamado `__main__.py`.
+El lanzador que añadía `zipapp` reemplazaba al guion y el módulo se importaba a
+sí mismo (`RecursionError`), o `zipapp` rechazaba el punto de entrada
+(«Cannot specify entry point if the source has __main__.py»); además, un guion
+con `main()` sin el guard `if __name__ == '__main__'` no lo ejecutaba porque el
+lanzador usaba sólo `runpy.run_module(...)`. Ahora el guion se aparta a un
+módulo seguro (`_pm_entry`) y el lanzador llama a `main()` cuando existe. Es el
+backend de reserva, siempre disponible, así que conviene vigilar que un build
+`zipapp` normal siga arrancando y que un proyecto con su propio `__main__.py`
+auxiliar no pierda ese archivo del `.pyz`
+(`tests/test_zipapp_packaging.py::ZipappEntryNameTests`, 4 casos; los cuatro
+fallan con el código anterior).
 
 **R-4c1f9e27** (auditoría del envío de AIDE, ciclo 335) acota la espera del
 envío a lo que promete su `timeout`. El `timeout` se aplicaba a cada tramo por

@@ -7,12 +7,14 @@ compilación terminaba con "binarios faltantes" y nunca producía paquete: el
 backend de reserva (siempre disponible) quedaba inservible.
 """
 
+import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
 
 from lib.blindcubeEngine.BuildThread import FlangCompiler
+from lib.blindcubeEngine.compilers import ZipappBackend
 from lib.blindcubeEngine.iflapp_format import read_iflapp_header, verify_iflapp
 
 TARGET = "Windows" if sys.platform.startswith("win") else "Linux"
@@ -76,6 +78,63 @@ class ZipappPackagingTests(unittest.TestCase):
             # Sin ejecutar compile_binaries no hay `dist`: el contrato del
             # paquete debe seguir rechazando la compilación.
             self.assertFalse(compiler.create_package(TARGET))
+
+
+class ZipappEntryNameTests(unittest.TestCase):
+    """El lanzador generado no puede pisar el guion del usuario.
+
+    ``zipapp`` añade un ``__main__.py``; si el guion ya se llama así, archivar
+    el original y añadir el lanzador dejaba el módulo importándose a sí mismo
+    (``RecursionError``). Además, un guion con ``main()`` sin el guard
+    ``if __name__ == '__main__'`` no lo ejecutaba al pasar por el lanzador.
+    """
+
+    def _run_archive(self, source_name: str, source: str, extra=None):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            project = root / "project"
+            project.mkdir()
+            (project / source_name).write_text(source, encoding="utf-8")
+            for name, content in (extra or {}).items():
+                (project / name).write_text(content, encoding="utf-8")
+            backend = ZipappBackend()
+            result = backend.compile(
+                script_path=str(project / source_name),
+                output_name=Path(source_name).stem,
+                output_dir=str(root / "out"),
+            )
+            self.assertIsNotNone(result, backend.last_error)
+            completed = subprocess.run(
+                [sys.executable, result],
+                capture_output=True,
+                text=True,
+                timeout=30,
+            )
+            self.assertEqual(completed.returncode, 0, completed.stderr)
+            return completed.stdout
+
+    def test_script_named_main_runs_instead_of_recursing(self):
+        stdout = self._run_archive("__main__.py", "print('hola desde main')\n")
+        self.assertIn("hola desde main", stdout)
+
+    def test_script_named_main_with_main_function_calls_it(self):
+        stdout = self._run_archive("__main__.py", "def main():\n    print('main llamado')\n")
+        self.assertIn("main llamado", stdout)
+
+    def test_dashed_script_with_main_function_calls_it(self):
+        stdout = self._run_archive(
+            "demo-app.py", "def main():\n    print('guion con guion')\n"
+        )
+        self.assertIn("guion con guion", stdout)
+
+    def test_project_with_its_own_main_file_still_builds(self):
+        """Un ``__main__.py`` ajeno en la carpeta no impide compilar otro guion."""
+        stdout = self._run_archive(
+            "app.py",
+            "def main():\n    print('app principal')\n",
+            extra={"__main__.py": "print('no soy el punto de entrada')\n"},
+        )
+        self.assertIn("app principal", stdout)
 
 
 if __name__ == "__main__":
