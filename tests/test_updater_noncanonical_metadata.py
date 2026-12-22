@@ -111,6 +111,13 @@ class CheckCommandTests(unittest.TestCase):
         self._cwd = os.getcwd()
         os.chdir(self.base)
         self.addCleanup(os.chdir, self._cwd)
+        # El updater lee el details.xml de la instalación, no del directorio de
+        # trabajo (R-4b7e1d92): aquí la instalación es la carpeta temporal.
+        patcher = mock.patch.object(
+            self.updater, "XML_PATH", str(self.base / "details.xml")
+        )
+        patcher.start()
+        self.addCleanup(patcher.stop)
 
     def test_check_with_noncanonical_remote_version_exits_cleanly(self):
         with mock.patch.object(self.updater, "_rXml_r", return_value="1.0 beta"), \

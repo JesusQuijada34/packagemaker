@@ -103,7 +103,16 @@ def _make_worker(tmp_path, monkeypatch, url="https://example.invalid/demo.zip"):
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(workers.KillerLogic, "kill_target", lambda app: None)
     monkeypatch.setattr(workers.time, "sleep", lambda seconds: None)
-    return workers, workers.InstallerWorker(url, {"app": "Demo"})
+    return workers, workers.InstallerWorker(
+        url, {"app": "Demo"}, target=str(tmp_path)
+    )
+
+
+def _stray_entries(root):
+    """Archivos que el worker dejó fuera de lo que traía el paquete."""
+    return sorted(
+        path.name for path in Path(root).iterdir() if path.name != "main.py"
+    )
 
 
 def _run_with_deadline(worker, seconds=10.0):
@@ -162,7 +171,7 @@ def test_an_http_error_is_reported_instead_of_unzipped(tmp_path, monkeypatch):
 
     assert worker.error.startswith(tr("updater.error_download").split("{")[0].strip())
     assert (tmp_path / "main.py").read_text(encoding="utf-8") == "viejo\n"
-    assert not (tmp_path / "update_temp_extracted").exists()
+    assert _stray_entries(tmp_path) == [], "el worker dejó restos en el destino"
 
 
 def test_cancelling_the_download_does_not_unzip_a_partial_file(tmp_path, monkeypatch):
@@ -178,7 +187,7 @@ def test_cancelling_the_download_does_not_unzip_a_partial_file(tmp_path, monkeyp
     monkeypatch.setattr(workers, "requests", fake)
 
     assert worker.run() is False
-    assert not (tmp_path / "update_temp_extracted").exists()
+    assert _stray_entries(tmp_path) == [], "el worker dejó restos en el destino"
     assert (tmp_path / "main.py").read_text(encoding="utf-8") == "viejo\n"
 
 
@@ -205,35 +214,37 @@ def test_the_urllib_fallback_also_stops_on_cancel(tmp_path, monkeypatch):
     monkeypatch.setattr(urllib.request, "urlopen", lambda url, timeout=None: _CancellingResponse())
 
     assert worker.run() is False
-    assert not (tmp_path / "update_temp_extracted").exists()
+    assert _stray_entries(tmp_path) == [], "el worker dejó restos en el destino"
     assert (tmp_path / "main.py").read_text(encoding="utf-8") == "viejo\n"
 
 
-def test_a_locked_extract_folder_does_not_abort_the_update(tmp_path, monkeypatch):
+def test_a_locked_temporary_folder_does_not_abort_the_update(tmp_path, monkeypatch):
+    """Un temporal bloqueado al borrarlo no puede tumbar una actualización ya aplicada."""
     import shutil
 
     workers, worker = _make_worker(tmp_path, monkeypatch)
     (tmp_path / "main.py").write_text("viejo\n", encoding="utf-8")
-    stale = tmp_path / "update_temp_extracted"
-    stale.mkdir()
-    (stale / "viejo.txt").write_text("resto de un intento anterior\n", encoding="utf-8")
+    temp_root = tmp_path / "temporal"
+    temp_root.mkdir()
 
     real_rmtree = shutil.rmtree
     failures = []
 
     def _flaky_rmtree(path, *args, **kwargs):
-        if not failures and Path(path).resolve() == stale.resolve():
+        if not failures and Path(path).resolve() == temp_root.resolve():
             failures.append(path)
             raise PermissionError(13, "acceso denegado", str(path))
         return real_rmtree(path, *args, **kwargs)
 
     payload = _zip_bytes({"main.py": "nuevo\n"})
     monkeypatch.setattr(workers, "requests", _FakeRequests(_FakeResponse([payload])))
+    monkeypatch.setattr(workers.tempfile, "mkdtemp", lambda **kwargs: str(temp_root))
     monkeypatch.setattr(shutil, "rmtree", _flaky_rmtree)
 
     assert worker.run() is True
     assert failures, "el caso debe provocar el bloqueo que se quiere cubrir"
     assert (tmp_path / "main.py").read_text(encoding="utf-8") == "nuevo\n"
+    assert not temp_root.exists(), "el temporal se borra al reintentar"
 
 
 def test_every_catalog_translates_the_download_errors():

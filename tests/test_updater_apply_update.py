@@ -106,7 +106,9 @@ def test_installer_worker_applies_differences_instead_of_overwriting(
     monkeypatch.setattr(workers, "requests", FakeRequests)
     monkeypatch.setattr(workers.KillerLogic, "kill_target", lambda app: None)
 
-    worker = workers.InstallerWorker("https://example.invalid/demo.zip", {"app": "Demo"})
+    worker = workers.InstallerWorker(
+        "https://example.invalid/demo.zip", {"app": "Demo"}, target=str(target)
+    )
     assert worker.run() is True
 
     assert (target / "main.py").read_text(encoding="utf-8") == "nuevo\n"

@@ -37,7 +37,9 @@ def sync_dirs(tmp_path, monkeypatch):
     target = tmp_path / "app" / "src" / "templates"
     source.mkdir(parents=True)
     target.mkdir(parents=True)
-    monkeypatch.setattr(installer, "get_templates_source_dir", lambda: source)
+    monkeypatch.setattr(
+        installer, "get_templates_source_dir", lambda source_dir=None: source
+    )
     monkeypatch.setattr(installer, "get_templates_target_dir", lambda: target)
     return source, target
 
@@ -124,7 +126,9 @@ def test_new_template_keeps_its_relative_path(sync_dirs):
 
 
 def test_missing_templates_directory_is_reported(tmp_path, monkeypatch):
-    monkeypatch.setattr(installer, "get_templates_source_dir", lambda: tmp_path / "nope")
+    monkeypatch.setattr(
+        installer, "get_templates_source_dir", lambda source_dir=None: tmp_path / "nope"
+    )
     monkeypatch.setattr(installer, "get_templates_target_dir", lambda: tmp_path / "out")
 
     ok, message, synced = installer.sync_templates_to_local()

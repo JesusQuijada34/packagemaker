@@ -4,9 +4,9 @@
 ``_update_from_iflapp`` ignoraba ``silent``: creaba una ``QApplication``, una
 ``ModernUpdaterWindow`` y bloqueaba en ``app.exec()``. En una máquina sin
 pantalla la actualización desatendida no instalaba nada y aun así devolvía
-``True``. El modo silencioso debe descargar el paquete, instalarlo con
-``install_iflapp(..., silent=True)`` sobre el directorio actual y devolver el
-resultado real.
+``True``. El modo silencioso descarga el paquete, lo instala con
+``install_iflapp(..., silent=True)`` sobre la **instalación** (nunca sobre el
+directorio de trabajo, R-4b7e1d92) y devuelve el resultado real.
 """
 import sys
 from pathlib import Path
@@ -29,9 +29,12 @@ def _forbid_qt(monkeypatch):
 def test_silent_iflapp_update_installs_without_qt(monkeypatch, tmp_path):
     package = tmp_path / "update.iflapp"
     package.write_bytes(b"PK\x05\x06" + b"\x00" * 18)
+    instalacion = tmp_path / "app"
+    instalacion.mkdir()
     calls = {}
 
     monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(installer, "install_root", lambda: instalacion)
     monkeypatch.setattr(
         installer, "_download_iflapp_package", lambda url: str(package)
     )
@@ -50,7 +53,7 @@ def test_silent_iflapp_update_installs_without_qt(monkeypatch, tmp_path):
     assert ok is True
     assert calls == {
         "path": str(package),
-        "target": str(tmp_path),
+        "target": str(instalacion),
         "silent": True,
     }
     assert not package.exists(), "el paquete temporal debe borrarse al terminar"
@@ -61,6 +64,7 @@ def test_silent_iflapp_update_reports_install_failure(monkeypatch, tmp_path):
     package.write_bytes(b"PK\x05\x06" + b"\x00" * 18)
 
     monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(installer, "install_root", lambda: tmp_path / "app")
     monkeypatch.setattr(
         installer, "_download_iflapp_package", lambda url: str(package)
     )

@@ -32,11 +32,14 @@ def blocked_leviathan(tmp_path: Path) -> Path:
     return tmp_path
 
 
-def _run(args, pythonpath: Path, cwd: Path = REPO_ROOT) -> subprocess.CompletedProcess:
+def _run(
+    args, pythonpath: Path, cwd: Path = REPO_ROOT, **env_extra
+) -> subprocess.CompletedProcess:
     env = dict(os.environ)
     env["PYTHONPATH"] = os.pathsep.join(
         [str(pythonpath), str(REPO_ROOT), env.get("PYTHONPATH", "")]
     ).strip(os.pathsep)
+    env.update(env_extra)
     return subprocess.run(
         [sys.executable, str(UPDATER), *args],
         cwd=str(cwd),
@@ -110,7 +113,10 @@ def test_argument_validation_works_without_pyqt6(blocked_pyqt6: Path):
 
 
 def test_headless_check_without_pyqt6(blocked_pyqt6: Path, tmp_path: Path):
-    result = _run(["--check"], blocked_pyqt6, cwd=tmp_path)
+    """``--check`` lee el ``details.xml`` de la instalación (``PM_INSTALL_ROOT``)."""
+    result = _run(
+        ["--check"], blocked_pyqt6, cwd=tmp_path, PM_INSTALL_ROOT=str(tmp_path)
+    )
     assert result.returncode == 1
     assert "ERROR: No se pudo leer details.xml" in result.stdout
     assert "Traceback" not in result.stderr
