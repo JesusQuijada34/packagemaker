@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-21 (ciclo 331).
-Último commit procesado: `579cd9e` (cierre del ciclo 330; no hay respuestas
+Última revisión: 2026-12-22 (ciclo 332).
+Último commit procesado: `02f8c2c` (cierre del ciclo 331; no hay respuestas
 nuevas, Q-046 y Q-047 siguen pendientes).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
@@ -62,6 +62,17 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 332 (2026-12-22).** Sin preguntas nuevas ni autoaprobaciones.
+  R-6f8a3d15 exige que un `.iflapp` contenga al menos un archivo propio de una
+  app (`details.xml`, `version.res`, `autorun`, `autorun.bat`, `.storedetail`,
+  `updater.py` o `config/settings.json`) antes de aplicarlo por diferencias, y
+  crea el destino sólo después de validarlo: un ZIP legible renombrado ya no
+  vacía la instalación existente ni deja una carpeta con un archivo suelto
+  (issue #157). No cambia el motor, el formato `.iflapp`, la API
+  `pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+  compilación: es una comprobación de contenido en el instalador. Q-046 y Q-047
+  siguen pendientes.
 
 - **Ciclo 331 (2026-12-21).** Sin preguntas nuevas ni autoaprobaciones.
   R-4c9d2e71 hace que el destino de una instalación salga de un nombre validado:

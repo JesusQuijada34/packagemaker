@@ -12,6 +12,7 @@ import urllib.error
 import zipfile
 import time
 import traceback
+from pathlib import Path
 
 try:
     from PyQt6.QtCore import QObject, pyqtSignal
@@ -33,9 +34,30 @@ except ImportError:
             pass
 
 from .core import log, KillerLogic, cache_get, cache_set
-from lib.file_ops import remove_tree
+from lib.file_ops import path_is_file, remove_tree
 from lib.safe_zip import safe_extract_zip
 from lib.i18n import tr
+
+#: Archivos que identifican una aplicación de PackageMaker. ``apply_tree``
+#: aplica por diferencias y elimina lo que el paquete no trae, así que un ZIP
+#: legible que no sea un paquete (un archivo renombrado, un proyecto vacío)
+#: borraba la instalación existente y aun así informaba de éxito.
+PACKAGE_MARKERS = (
+    "details.xml",
+    "version.res",
+    "autorun",
+    "autorun.bat",
+    ".storedetail",
+    "updater.py",
+    os.path.join("config", "settings.json"),
+)
+
+
+def looks_like_package(root) -> bool:
+    """``True`` si *root* contiene al menos un archivo propio de una app."""
+    base = Path(root)
+    return any(path_is_file(base / marker) for marker in PACKAGE_MARKERS)
+
 
 # requests con fallback a urllib
 try:
@@ -225,9 +247,6 @@ class IFLAPPInstallerWorker(QObject):
         try:
             self.status.emit(tr("updater.status_unpacking"))
 
-            # Crear directorio destino si no existe
-            os.makedirs(self.target_dir, exist_ok=True)
-
             # Extraer a un directorio temporal y aplicar sólo las diferencias:
             # así se eliminan los archivos obsoletos, se conserva ``data/`` y
             # todo cambio queda respaldado para poder revertirlo (R-5b7c2e19).
@@ -245,6 +264,20 @@ class IFLAPPInstallerWorker(QObject):
                     safe_extract_zip(zf, staging)
 
             self.progress.emit(60)
+
+            # El destino sólo se crea cuando el paquete ya se validó: antes un
+            # paquete ilegible dejaba una carpeta vacía en Fluthin Apps.
+            if not looks_like_package(staging):
+                self.error = (
+                    f"{os.path.basename(str(self.iflapp_path))} no contiene una "
+                    "aplicación de PackageMaker (faltan details.xml, autorun, "
+                    "version.res y el resto de la estructura). No se ha "
+                    "modificado nada."
+                )
+                self.finished.emit(False, self.error)
+                return False
+
+            os.makedirs(self.target_dir, exist_ok=True)
             self.status.emit(tr("updater.status_overwriting"))
 
             from lib import update_supervisor

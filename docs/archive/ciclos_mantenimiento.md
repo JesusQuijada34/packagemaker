@@ -6308,3 +6308,42 @@ completa: 2914 pasan, 1 omitida, 90 subtests; `pyflakes` y `py_compile` limpios.
 verificación. Queda en `docs/bugs_en_observacion.md` por ser una pérdida de datos
 del usuario. No se prepara release: siguen abiertos #136 por Q-046, #131/#134 y
 #133 sin evidencia, y Q-046/Q-047 sin respuesta.
+
+## Ciclo 332 — Un archivo que no es una app ya no vacía la instalación (R-6f8a3d15)
+
+**Triaje.** Sin reportes nuevos ni pull requests abiertos. Siguen bloqueados #86,
+#87, #88 y el `WIN32: ACCESO DENEGADO` de #133; #131/#134 esperan el perfilado en
+el equipo del reporte. Q-046 y Q-047 siguen pendientes de la decisión del
+propietario porque no cumplen las restricciones duras de la sección 21. La suite
+de partida estaba en verde (2919 pasan, 1 omitida, 90 subtests). El ciclo audita
+`lib/coreUpdater/workers.py`, la ruta que usan la instalación silenciosa
+(`updater.py --install`), la ventana gráfica y la página del gestor.
+
+**Reproducción.** Instalar sobre una app existente un ZIP legible renombrado a
+`.iflapp` (sólo un `readme.txt`) borraba `details.xml`, el lanzador y un
+`notas.txt` del usuario en la raíz de la app, creaba `data/update-backup` y
+devolvía `(True, "", destino)`. En un destino nuevo creaba una carpeta con el
+archivo suelto y también devolvía éxito.
+
+**Causa.** `IFLAPPInstallerWorker` extraía el paquete a un temporal y lo aplicaba
+con `update_supervisor.apply_tree`, que elimina los archivos del destino ausentes
+en el paquete. `extract_iflapp` y `safe_extract_zip` validan el contenedor y las
+rutas, no que el contenido sea una aplicación, así que cualquier archivo legible
+podía dirigir el borrado por diferencias.
+
+**Cambio.** `looks_like_package()` exige al menos un archivo propio de una app
+(`details.xml`, `version.res`, `autorun`, `autorun.bat`, `.storedetail`,
+`updater.py` o `config/settings.json`). El worker valida el temporal **antes** de
+crear el destino y, si no es un paquete, se niega con un motivo claro sin tocar
+nada. Un paquete mínimo con `details.xml` sigue instalándose y una actualización
+legítima sigue eliminando los obsoletos y conservando `data/`.
+
+**Pruebas.** `tests/test_install_package_validation.py` (5 casos). Con el código
+anterior fallan los dos del archivo ajeno: la instalación se vacía y la función
+devuelve éxito. Suite completa: 2924 pasan, 1 omitida, 90 subtests; `pyflakes` y
+`py_compile` limpios.
+
+**Cierre.** Publicado en `main` (ciclo 332); el issue #157 se cierra con la
+verificación. Queda en `docs/bugs_en_observacion.md` por ser una pérdida de datos
+del usuario. No se prepara release: siguen abiertos #136 por Q-046, #131/#134 y
+#133 sin evidencia, y Q-046/Q-047 sin respuesta.

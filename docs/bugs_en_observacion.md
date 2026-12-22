@@ -1,12 +1,28 @@
 # Bugs en observación
 
-Última revisión: 2026-12-21 (ciclo 331).
+Última revisión: 2026-12-22 (ciclo 332).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-6f8a3d15** (auditoría de `lib/coreUpdater/workers.py`, ciclo 332) impide que
+instalar un archivo que no es una app vacíe la instalación existente. El worker
+extraía el paquete y lo aplicaba con `update_supervisor.apply_tree`, que elimina
+los archivos del destino ausentes en el paquete, sin comprobar que lo extraído
+fuera una aplicación: un ZIP legible renombrado a `.iflapp` borraba el lanzador,
+`details.xml` y los archivos del usuario en la raíz de la app, y aun así
+informaba «Instalación completada»; en un destino nuevo dejaba una carpeta con
+un archivo suelto. Ahora `looks_like_package()` exige al menos un archivo propio
+de una app (`details.xml`, `version.res`, `autorun`, `autorun.bat`,
+`.storedetail`, `updater.py` o `config/settings.json`), la validación ocurre
+antes de crear el destino y, si no es un paquete, no se toca nada. Observación
+por ser una pérdida de datos del usuario: vigilar que instalar y actualizar un
+`.iflapp` canónico siga sustituyendo la versión anterior y conservando `data/`
+(`tests/test_install_package_validation.py`, 5 casos; los dos del archivo ajeno
+dejan la app sin archivos con el código anterior).
 
 **R-4c9d2e71** (auditoría de `lib/coreUpdater/installer.py`, ciclo 331) impide
 que instalar un paquete aplique su contenido fuera de Fluthin Apps. El destino

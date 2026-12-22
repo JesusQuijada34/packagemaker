@@ -294,6 +294,14 @@ Repo: `https://github.com/JesusQuijada34/packagemaker.git`, rama de trabajo `mai
   (`_safe`/`_inside`, rechazo de enlaces simbólicos). `tests/test_safe_zip.py`,
   `tests/test_iflapp_dropper_sandbox.py` y `tests/test_template_updater_iflapp.py`
   cubren el traversal.
+- **Instalar un `.iflapp`** (R-6f8a3d15): `IFLAPPInstallerWorker` aplica el
+  paquete con `update_supervisor.apply_tree`, que **elimina** los archivos del
+  destino ausentes en el paquete. Antes de crear el destino exige
+  `looks_like_package(staging)` (al menos un marcador de app: `details.xml`,
+  `version.res`, `autorun`, `autorun.bat`, `.storedetail`, `updater.py` o
+  `config/settings.json`). Sin esa comprobación un ZIP legible renombrado a
+  `.iflapp` vaciaba la app instalada y devolvía éxito
+  (`tests/test_install_package_validation.py`).
 - **Doble clic de la titlebar** (Q-038 B, R-6c2e4d91):
   `WindowManagerBridge.schedule_maximize()` difiere el maximizado
   `DOUBLE_CLICK_MAXIMIZE_DELAY_MS` (300 ms) y `ImmersiveTitleBar.enter()` lo

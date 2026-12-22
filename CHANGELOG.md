@@ -1,3 +1,44 @@
+## 2026-12-22 — Instalar un archivo que no es una app ya no vacía la instalación existente (R-6f8a3d15, ciclo 332)
+
+Corrección **R-6f8a3d15** (auditoría de `lib/coreUpdater/workers.py`, ciclo
+332). No cambia el motor, el formato `.iflapp`, la API
+`pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+compilación: exige que el paquete instalado contenga una aplicación antes de
+aplicarlo por diferencias.
+
+- **Síntoma.** Instalar sobre una app ya instalada un `.iflapp` que en realidad
+  no es un paquete —un ZIP legible renombrado, un paquete empaquetado desde una
+  carpeta equivocada— borraba su contenido y aun así informaba «Instalación
+  completada». Medido con el worker real: la instalación pasó de 4 archivos a 1,
+  desaparecieron el lanzador, `details.xml` y un `notas.txt` del usuario que
+  vivía en la raíz de la app, y se creó `data/update-backup` como si fuera una
+  actualización legítima. En un destino nuevo, el mismo archivo dejaba una
+  carpeta con un `readme.txt` suelto y devolvía éxito.
+- **Causa.** `IFLAPPInstallerWorker` extraía el paquete a un directorio temporal
+  y lo aplicaba con `update_supervisor.apply_tree`, que **elimina** los archivos
+  del destino ausentes en el paquete. Nada comprobaba que lo extraído fuera una
+  aplicación: `extract_iflapp`/`safe_extract_zip` sólo validan el contenedor y
+  las rutas, no su contenido. Es la misma clase de fallo que R-4c9d2e71 y
+  R-4b8e2f61: un archivo de datos decidiendo un borrado destructivo.
+- **Solución.** `looks_like_package()` acepta el contenido si trae al menos un
+  archivo propio de una app (`details.xml`, `version.res`, `autorun`,
+  `autorun.bat`, `.storedetail`, `updater.py` o `config/settings.json`). El
+  worker valida el temporal **antes** de crear el destino y, si no es un
+  paquete, se niega con un motivo claro y no toca nada. Un paquete mínimo con
+  `details.xml` sigue instalándose y una actualización legítima sigue
+  eliminando los archivos obsoletos y conservando `data/`.
+- **Pruebas.** `tests/test_install_package_validation.py` (5 casos): un archivo
+  ajeno no toca una instalación existente (conserva `main.py`, `details.xml`,
+  `notas.txt` y `data/usuario.db`, sin respaldo), no crea el destino cuando no
+  existe, un paquete mínimo con `details.xml` se instala, una actualización
+  válida elimina lo obsoleto y conserva los datos, y la tabla de marcadores.
+  Los dos primeros fallan con el código anterior (la instalación se vaciaba y
+  la función devolvía `True`); la tabla documenta los marcadores aceptados.
+- **Cierre.** Publicado en `main` (ciclo 332); queda en
+  `docs/bugs_en_observacion.md` por ser una pérdida de datos del usuario:
+  vigilar que instalar y actualizar un `.iflapp` canónico siga sustituyendo la
+  versión anterior y conservando `data/`.
+
 ## 2026-12-21 — Instalar un paquete ya no puede aplicar su contenido fuera de Fluthin Apps (R-4c9d2e71, ciclo 331)
 
 Corrección **R-4c9d2e71** (auditoría de `lib/coreUpdater/installer.py`, ciclo
