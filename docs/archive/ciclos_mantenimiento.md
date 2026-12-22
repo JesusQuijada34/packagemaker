@@ -6382,3 +6382,47 @@ y `py_compile` limpios.
 **Cierre.** Publicado en `main` (`6f94478`, ciclo 338); el issue #159 se cierra
 con la verificación. No se prepara release: siguen abiertos #136 por Q-046,
 #131/#134 y #133 sin evidencia, y Q-046/Q-047 sin respuesta.
+
+## Ciclo 339 — El editor no anuncia dependencias resueltas cuando pip falla (R-7b5c9e21)
+
+**Triaje.** Sin issues ni pull requests nuevos desde el issue #159 (ciclo 338).
+Siguen bloqueados #86, #87, #88 y el `WIN32: ACCESO DENEGADO` de #133; #131/#134
+esperan el perfilado en el equipo del reporte; Q-046 y Q-047 siguen sin
+respuesta en `CONFIRM.MD`. El índice de `bugs.md` daba Q-014 por «aprobado,
+pendiente de implementación», pero el propietario lo aplazó en el issue #97
+(«no se implementa hasta que lo reactive»); se corrigió esa fila. La suite de
+partida estaba en verde (2968 pasan, 1 omitida, 90 subtests). El ciclo audita
+`lib/dependency_manager.py`, la ruta que usa «Verificar dependencias» del
+editor.
+
+**Reproducción.** Con el `DependencyChecker` real, un guion que importa un
+módulo ausente y un intérprete cuyo `pip` rechaza todo, el resultado emitido era
+`(True, "Instalados 0/1 paquetes")`: `pmCodeEditor._on_dependency_check_finished()`
+escribía `[DEP] [OK] Instalados 0/1 paquetes` y ponía la etiqueta «Dependencias
+OK». Al ejecutar, la app moría con `ModuleNotFoundError` y el usuario no tenía
+pista de qué paquete faltaba. Una instalación parcial (`1/3`) también se
+informaba como éxito.
+
+**Causa.** `DependencyChecker.run()` emitía `finished.emit(True, …)` de forma
+fija tras `_install_missing_packages()`; sólo se informaba de fallo si algo
+lanzaba una excepción. El recuento de `missing_packages` frente a
+`installed_packages` existía, pero no decidía el resultado.
+
+**Cambio.** Nuevo `_install_outcome()`: el éxito exige que no quede ningún
+paquete sin instalar y, cuando falta alguno, el mensaje nombra los paquetes de
+PyPI que fallaron (`Instalados 1/2 paquetes; fallaron: beta_pkg`). El editor ya
+escribía `[DEP] [ERR]` y «Dependencias pendientes» ante un resultado falso, así
+que el aviso llega sin tocar la interfaz.
+
+**Pruebas.** `tests/test_dependency_install_reporting.py` (5 casos: pip rechaza
+todo, instalación parcial, instalación completa, dependencias ya presentes y
+traducción del import al nombre de PyPI); los tres de fallo fallan con el código
+anterior. El intérprete se sustituye por un doble porque es el límite con un
+proceso externo (`pip`/red) y lo que se prueba es la agregación del resultado.
+Suite completa: 2973 pasan, 1 omitida, 90 subtests; `pyflakes` y `py_compile`
+limpios.
+
+**Cierre.** Publicado en `main` (ciclo 339, issue #160). No requiere
+observación: no toca datos del usuario y los casos nuevos fallan con el código
+anterior. No se prepara release: siguen abiertos #136 por Q-046, #131/#134 y
+#133 sin evidencia, #86/#87/#88 bloqueados, y Q-046/Q-047 sin respuesta.

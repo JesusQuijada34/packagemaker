@@ -1,10 +1,10 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-22 (ciclo 338).
-Último commit procesado: `e8fd8b9` (cierre del ciclo 337; no hay respuestas
-nuevas, Q-046 y Q-047 siguen pendientes). El ciclo 338 sólo corrigió un bug
-reproducible —el icono/logo que no es una imagen (R-3d7e5a94, issue #159)—, que
-no pasa por aquí.
+Última revisión: 2026-12-22 (ciclo 339).
+Último commit procesado: `e320b46` (cierre del ciclo 338; no hay respuestas
+nuevas, Q-046 y Q-047 siguen pendientes). El ciclo 339 sólo corrigió un bug
+reproducible —el editor que anunciaba dependencias resueltas cuando `pip`
+falló (R-7b5c9e21)—, que no pasa por aquí.
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
 irreversibles fuera de `main` que necesitan la respuesta del propietario. Los

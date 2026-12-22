@@ -1,3 +1,40 @@
+## 2026-12-22 — El editor ya no anuncia dependencias resueltas cuando pip falló (R-7b5c9e21, ciclo 339)
+
+Corrección **R-7b5c9e21** (auditoría de `lib/dependency_manager.py`). No cambia
+el motor, el formato `.iflapp`, la API pública, la ley de nombres ni el método
+de compilación: el resultado del tramo de instalación de dependencias del
+editor refleja lo que realmente ocurrió.
+
+- **Síntoma.** Con un intérprete cuyo `pip` no instala nada, «Verificar
+  dependencias» del editor anunciaba éxito. Reproducido con el código real
+  (`DependencyChecker` con un guion que importa un módulo ausente y un
+  intérprete que rechaza todo):
+  - el resultado emitido era `(True, "Instalados 0/1 paquetes")`;
+  - `pmCodeEditor._on_dependency_check_finished()` escribía
+    `[DEP] [OK] Instalados 0/1 paquetes` y ponía la etiqueta «Dependencias OK»;
+  - al ejecutar el guion, la app moría con `ModuleNotFoundError` y el usuario
+    no tenía pista de qué paquete faltaba.
+
+  Con instalación parcial ocurría lo mismo: `1/3` también se informaba como
+  éxito.
+- **Causa.** `DependencyChecker.run()` emitía `finished.emit(True, …)` de forma
+  fija tras `_install_missing_packages()`; sólo se informaba de fallo si algo
+  lanzaba una excepción. El recuento de `missing_packages` frente a
+  `installed_packages` existía, pero no se usaba para decidir el resultado.
+- **Solución.** Nuevo `_install_outcome()`: el éxito exige que no quede ningún
+  paquete sin instalar y, cuando falta alguno, el mensaje nombra los paquetes
+  de PyPI que fallaron (`Instalados 1/2 paquetes; fallaron: beta_pkg`). El
+  editor ya escribía `[DEP] [ERR]` y «Dependencias pendientes» cuando el
+  resultado era falso, así que el aviso llega sin tocar la interfaz.
+- **Pruebas.** `tests/test_dependency_install_reporting.py` (5 casos: pip
+  rechaza todo, instalación parcial, instalación completa, dependencias ya
+  presentes y traducción del import al nombre de PyPI). Los tres casos de fallo
+  fallan con el código anterior. El intérprete se sustituye por un doble porque
+  es el límite con un proceso externo (`pip`/red) y lo que se prueba es la
+  agregación del resultado.
+- **Cierre.** Publicado en `main` (ciclo 339, issue #160, creado por la
+  auditoría del propio repositorio). Sin cambios de engine ni de formato.
+
 ## 2026-12-22 — Un icono o un logo que no es una imagen ya no se guarda como tal (R-3d7e5a94, ciclo 338)
 
 Corrección **R-3d7e5a94** (auditoría de `lib/project_icon.py`, issue #159). No

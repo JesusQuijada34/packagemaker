@@ -8,7 +8,7 @@ import re
 import subprocess
 import sys
 from pathlib import Path
-from typing import Callable, Iterable, List, Optional, Set
+from typing import Callable, Iterable, List, Optional, Set, Tuple
 
 from lib.file_ops import write_text_atomic
 
@@ -274,12 +274,33 @@ class DependencyChecker(QThread):
             self.progress.emit("Instalando dependencias", 50)
             self._install_missing_packages()
             self.progress.emit("Completado", 100)
-            self.finished.emit(
-                True,
-                f"Instalados {len(self.installed_packages)}/{len(self.missing_packages)} paquetes",
-            )
+            self.finished.emit(*self._install_outcome())
         except Exception as e:
             self.finished.emit(False, str(e))
+
+    def _install_outcome(self) -> Tuple[bool, str]:
+        """Resultado del tramo de instalación: ``(éxito, mensaje)``.
+
+        El editor marcaba las dependencias como resueltas aunque ``pip`` no
+        hubiera instalado nada: el mensaje decía «Instalados 0/1 paquetes» pero
+        llegaba con éxito y la barra anunciaba «Dependencias OK». Al ejecutar,
+        el guion moría con ``ModuleNotFoundError`` y el usuario no sabía por
+        qué. El éxito exige que no quede ningún paquete sin instalar, y el
+        mensaje nombra los que fallaron.
+        """
+        total = len(self.missing_packages)
+        installed = len(self.installed_packages)
+        failed = sorted(
+            pip_package_name(name)
+            for name in self.missing_packages - self.installed_packages
+        )
+        if failed:
+            return (
+                False,
+                f"Instalados {installed}/{total} paquetes; fallaron: "
+                + ", ".join(failed),
+            )
+        return True, f"Instalados {installed}/{total} paquetes"
 
     def _detect_imports(self):
         from lib.blindcubeEngine.source_io import SourceEncodingError, read_python_source
