@@ -9,6 +9,7 @@ import http.client
 import subprocess
 import xml.etree.ElementTree as ET
 from datetime import datetime
+from pathlib import Path
 
 # requests con fallback a urllib
 try:
@@ -16,9 +17,39 @@ try:
 except ImportError:
     requests = None
 
+
+def install_root() -> Path:
+    """Carpeta de la instalación: la del ejecutable, o la raíz del repositorio.
+
+    ``details.xml`` y el destino de una actualización no pueden salir del
+    directorio de trabajo: un acceso directo con otro «Iniciar en», una consola
+    abierta en el escritorio o un ``--silent`` desde una tarea programada
+    apuntaban a una carpeta ajena y ``apply_tree`` borraba lo que hubiera en
+    ella (R-4b7e1d92). ``PM_INSTALL_ROOT`` permite fijarla en instalaciones
+    portátiles.
+    """
+    override = os.environ.get("PM_INSTALL_ROOT", "").strip()
+    if override:
+        return Path(override).expanduser()
+    compiled = globals().get("__compiled__")
+    if compiled is not None:
+        containing = str(getattr(compiled, "containing_dir", "") or "")
+        if containing:
+            return Path(containing)
+    if getattr(sys, "frozen", False) or hasattr(sys, "_MEIPASS"):
+        return Path(sys.executable).resolve().parent
+    return Path(__file__).resolve().parents[2]
+
+
+def details_xml_path() -> Path:
+    """Ruta absoluta del ``details.xml`` de la instalación."""
+    return install_root() / "details.xml"
+
+
 # --- CONFIG ---
-XML_PATH = "details.xml"
-LOG_PATH = "updater_log.txt"
+XML_PATH = str(details_xml_path())
+#: El log vive junto a la instalación, no en la carpeta desde la que se lance.
+LOG_PATH = str(install_root() / "updater_log.txt")
 CHECK_INTERVAL = 60
 GITHUB_API = "https://api.github.com"
 

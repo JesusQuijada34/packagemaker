@@ -94,6 +94,7 @@ from lib.coreUpdater import (
     _fR_exe,
     XML_PATH,
     install_iflapp,
+    install_root,
     update_app,
 )
 
@@ -461,7 +462,7 @@ Modos de actualización:
     if args.apply_update:
         from lib import update_supervisor
 
-        target = args.target or os.getcwd()
+        target = args.target or str(install_root())
         result = update_supervisor.apply_tree(args.apply_update, target)
         if result.ok:
             update_supervisor.write_report(
@@ -490,7 +491,7 @@ Modos de actualización:
         if success and args.restart:
             from lib import update_supervisor
 
-            update_supervisor.spawn_restart(args.target or os.getcwd())
+            update_supervisor.spawn_restart(args.target or install_root())
         if args.silent:
             print(f"{'OK' if success else 'ERROR'}: {msg}")
         sys.exit(0 if success else 1)

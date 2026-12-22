@@ -10,6 +10,8 @@ including GUI windows, workers, system tray integration, and installation logic.
 # Core utilities - these work without PyQt6
 from .core import (
     log,
+    install_root,
+    details_xml_path,
     _rXml,
     _rXml_r,
     _fR,
@@ -102,6 +104,8 @@ except ImportError:
 __all__ = [
     # Core
     'log',
+    'install_root',
+    'details_xml_path',
     '_rXml',
     '_rXml_r',
     '_fR',

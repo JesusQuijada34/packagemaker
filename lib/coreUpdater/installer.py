@@ -18,7 +18,7 @@ except ImportError:
     PYQT6_AVAILABLE = False
     QApplication = None
 
-from .core import log, _rXml, _rXml_r, _fR, _fR_exe
+from .core import log, _rXml, _rXml_r, _fR, _fR_exe, install_root
 from lib import leviathan_bridge
 from lib.file_ops import (
     path_exists,
@@ -48,17 +48,23 @@ except ImportError:
     HAS_LEVIATHAN = False
 
 
-def get_templates_source_dir():
-    """Obtiene el directorio fuente de plantillas (en la actualización extraída)."""
-    # Buscar en el directorio temporal de extracción
-    candidates = [
-        Path("update_temp_extracted/src/templates"),
-        Path("update_temp_extracted/templates"),
-        Path("src/templates"),
-    ]
-    for cand in candidates:
-        if cand.is_dir():
-            return cand
+def get_templates_source_dir(source_dir=None):
+    """Obtiene el directorio fuente de plantillas.
+
+    Con *source_dir* busca sólo dentro de la carpeta extraída que le pasa el
+    worker; sin él mantiene el respaldo histórico (``update_temp_extracted`` y
+    el directorio de trabajo), que sólo servía cuando el updater se lanzaba
+    desde la instalación.
+    """
+    if source_dir is not None:
+        roots = [Path(source_dir)]
+    else:
+        roots = [Path("update_temp_extracted"), Path(".")]
+    for root in roots:
+        for relative in (Path("src") / "templates", Path("templates")):
+            candidate = root / relative
+            if candidate.is_dir():
+                return candidate
     return None
 
 
@@ -86,7 +92,7 @@ def _same_content(first: Path, second: Path) -> bool:
         return False
 
 
-def sync_templates_to_local():
+def sync_templates_to_local(source_dir=None):
     """Sincroniza plantillas desde el directorio de actualización al directorio local.
 
     La actualización es la fuente de verdad: se copia lo que no existe y lo que
@@ -97,7 +103,7 @@ def sync_templates_to_local():
     Returns:
         tuple: (success: bool, message: str, files_synced: list)
     """
-    source = get_templates_source_dir()
+    source = get_templates_source_dir(source_dir)
     target = get_templates_target_dir()
     files_synced = []
     
@@ -355,9 +361,9 @@ def update_app(silent=False, accept_license=False, cache_in_memory=True):
     Returns:
         bool: True si se actualizó correctamente
     """
-    app_data = _rXml("details.xml")
+    app_data = _rXml(install_root() / "details.xml")
     if not app_data:
-        log("[ERROR] No se pudo leer details.xml")
+        log(f"[ERROR] No se pudo leer details.xml en {install_root()}")
         return False
     
     remote_version = _rXml_r(app_data["author"], app_data["app"])
@@ -482,7 +488,7 @@ def _update_from_iflapp(app_data, url, silent=False):
         package = None
         try:
             package = _download_iflapp_package(url)
-            ok, message = install_iflapp(package, os.getcwd(), silent=True)
+            ok, message = install_iflapp(package, str(install_root()), silent=True)
         except Exception as e:
             log(f"[IFLAPP ERROR] {e}")
             return False

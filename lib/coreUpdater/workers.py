@@ -33,7 +33,7 @@ except ImportError:
         def emit(self, *args, **kwargs):
             pass
 
-from .core import log, KillerLogic, cache_get, cache_set
+from .core import log, KillerLogic, cache_get, cache_set, install_root
 from lib.file_ops import path_is_file, remove_tree
 from lib.safe_zip import safe_extract_zip
 from lib.i18n import tr
@@ -97,10 +97,14 @@ class InstallerWorker(QObject):
     progress = pyqtSignal(int)
     status = pyqtSignal(str)
 
-    def __init__(self, url, app_data):
+    def __init__(self, url, app_data, target=None):
         super().__init__()
         self.url = url
         self.app = app_data["app"]
+        #: Destino del aplicado por diferencias. Por defecto la instalación
+        #: (carpeta del ejecutable o raíz del repositorio), nunca el directorio
+        #: de trabajo: un «Iniciar en» distinto destruía la carpeta del usuario.
+        self.target = Path(target) if target is not None else install_root()
         self._running = True
         self.error = ""
 
@@ -158,29 +162,30 @@ class InstallerWorker(QObject):
             return False
 
     def run(self):
-        temp_zip = "pending_update.zip"
-        ext_dir = "update_temp_extracted"
         self.error = ""
+        temp_dir = None
         try:
             self.status.emit(tr("updater.status_connecting"))
 
+            # Descarga y extracción en un directorio temporal único: antes se
+            # escribían ``pending_update.zip`` y ``update_temp_extracted`` en el
+            # directorio de trabajo, que podía ser cualquier carpeta.
+            temp_dir = tempfile.mkdtemp(prefix="pm_update_")
+            temp_zip = os.path.join(temp_dir, "pending_update.zip")
+            ext_dir = os.path.join(temp_dir, "extracted")
+
             if not self._download(temp_zip):
-                try:
-                    os.remove(temp_zip)
-                except OSError:
-                    pass
                 if self.error:
                     self.finished.emit(False, self.error)
                 return False
 
             self.status.emit(tr("updater.status_extracting"))
-            remove_tree(ext_dir)
             with zipfile.ZipFile(temp_zip, "r") as z:
                 safe_extract_zip(z, ext_dir)
 
             self.status.emit(tr("updater.status_closing"))
             KillerLogic.kill_target(self.app)
-            time.sleep(2) 
+            time.sleep(2)
 
             self.status.emit(tr("updater.status_overwriting"))
             # Aplicar por diferencias conserva ``data/``, elimina los archivos
@@ -188,24 +193,24 @@ class InstallerWorker(QObject):
             from lib import update_supervisor
 
             result = update_supervisor.apply_tree(
-                ext_dir, os.getcwd(), skip=(sys.argv[0],)
+                ext_dir, self.target, skip=(sys.argv[0],)
             )
             if not result.ok:
                 self.error = result.detail or "No se pudo aplicar la actualización"
                 self.finished.emit(False, self.error)
                 return False
             update_supervisor.write_report(
-                os.path.join("data", update_supervisor.REPORT_FILE),
+                os.path.join(self.target, "data", update_supervisor.REPORT_FILE),
                 result.changes,
-                target=os.getcwd(),
+                target=str(self.target),
             )
-            log(f"[UPDATE] Aplicado {result.summary()} en {os.getcwd()}")
+            log(f"[UPDATE] Aplicado {result.summary()} en {self.target}")
 
-            # Sincronizar plantillas antes de borrar
+            # Sincronizar plantillas antes de borrar el árbol extraído
             try:
                 from .installer import sync_templates_to_local
                 self.status.emit(tr("updater.status_syncing"))
-                sync_ok, sync_msg, sync_files = sync_templates_to_local()
+                sync_ok, sync_msg, sync_files = sync_templates_to_local(ext_dir)
                 if sync_ok and sync_files:
                     log(f"[UPDATE] Plantillas sincronizadas: {len(sync_files)} archivos")
                 elif not sync_ok:
@@ -213,10 +218,6 @@ class InstallerWorker(QObject):
             except Exception as sync_err:
                 log(f"[UPDATE] Error sincronizando plantillas: {sync_err}")
 
-            remove_tree(ext_dir)
-            try: os.remove(temp_zip)
-            except OSError: pass
-            
             self.status.emit(tr("updater.status_finishing"))
             self.finished.emit(True, "OK")
             return True
@@ -226,6 +227,9 @@ class InstallerWorker(QObject):
             self.error = str(e)
             self.finished.emit(False, str(e))
             return False
+        finally:
+            if temp_dir:
+                remove_tree(temp_dir)
 
 
 class IFLAPPInstallerWorker(QObject):

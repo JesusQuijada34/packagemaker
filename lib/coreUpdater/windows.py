@@ -39,6 +39,7 @@ except ImportError:
         def emit(self, *args): pass
     QTimer = object
 
+from .core import install_root
 from .workers import InstallerWorker, IFLAPPInstallerWorker, EXEInstallerWorker
 from .system_tray import get_tray_icon, set_tray_icon, set_updater_window
 from lib.i18n import tr
@@ -198,7 +199,7 @@ class ModernUpdaterWindow(QMainWindow):
             # duplicar la lógica de arranque de cada plataforma.
             from lib import update_supervisor
 
-            if update_supervisor.spawn_restart(os.getcwd()) is None:
+            if update_supervisor.spawn_restart(install_root()) is None:
                 exe = f"{self.app_data['app']}.exe"
                 if os.path.exists(exe):
                     subprocess.Popen(exe)
