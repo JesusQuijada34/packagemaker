@@ -132,3 +132,100 @@ def test_offline_validation_keeps_the_cached_session(
     finally:
         window.deleteLater()
         qt_app.processEvents()
+
+
+class _ValidationHost:
+    """Sólo lo que usa la validación: el aviso al llamante y la muralla."""
+
+    def __init__(self):
+        self.landing = []
+
+    def show_github_landing(self):
+        self.landing.append(True)
+
+
+def test_transient_validation_error_keeps_the_cached_session(
+    isolated_session, monkeypatch
+):
+    """Un 403/429, un 5xx o un portal cautivo no deben cerrar la sesión."""
+    from lib import github_identity
+
+    import packagemaker as pm
+
+    github_identity.save_token("ghp_valid")
+    github_identity.save_profile(github_identity.GitHubProfile(login="octocat"))
+    cleared = []
+    monkeypatch.setattr(github_identity, "clear_identity", lambda: cleared.append(True))
+
+    host = _ValidationHost()
+    pm.PackageTodoGUI._on_session_validated(
+        host,
+        {
+            "token": "ghp_valid",
+            "profile": None,
+            "offline": False,
+            "invalid_token": False,
+            "error": "GitHub no atendió la petición (límite alcanzado)",
+        },
+    )
+
+    assert not cleared, "un fallo temporal no invalida el token guardado"
+    assert not host.landing, "no se debe mostrar la muralla de login"
+    assert github_identity.load_token() == "ghp_valid"
+
+
+def test_rejected_token_validation_clears_the_session(isolated_session, monkeypatch):
+    """Un 401 sí demuestra que el token ya no sirve: se descarta."""
+    from lib import github_identity
+
+    import packagemaker as pm
+
+    github_identity.save_token("ghp_caducado")
+    github_identity.save_profile(github_identity.GitHubProfile(login="octocat"))
+
+    host = _ValidationHost()
+    pm.PackageTodoGUI._on_session_validated(
+        host,
+        {
+            "token": "ghp_caducado",
+            "profile": None,
+            "offline": False,
+            "invalid_token": True,
+            "error": "Token de GitHub inválido o caducado",
+        },
+    )
+
+    assert host.landing, "con el token rechazado hay que pedir uno nuevo"
+    assert github_identity.load_token() == ""
+
+
+def test_validation_worker_does_not_mark_a_transient_error_as_invalid(
+    isolated_session, monkeypatch
+):
+    """El hilo de validación distingue el rechazo del token del fallo temporal."""
+    from lib import github_identity
+
+    import packagemaker as pm
+
+    class _Signal:
+        def __init__(self):
+            self.results = []
+
+        def emit(self, result):
+            self.results.append(result)
+
+    class _Host:
+        sessionValidated = _Signal()
+
+    def boom(*_args, **_kwargs):
+        raise github_identity.GitHubTransientError("límite alcanzado")
+
+    monkeypatch.setattr(github_identity, "fetch_profile", boom)
+
+    host = _Host()
+    pm.PackageTodoGUI._session_validation_worker(host, "ghp_token")
+
+    result = host.sessionValidated.results[0]
+    assert result["profile"] is None
+    assert result["offline"] is False
+    assert result["invalid_token"] is False

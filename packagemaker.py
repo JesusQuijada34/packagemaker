@@ -2155,7 +2155,14 @@ class PackageTodoGUI(QMainWindow):
     def _session_validation_worker(self, token: str) -> None:
         from lib import github_identity
 
-        result = {"token": token, "profile": None, "avatar": None, "offline": False, "error": ""}
+        result = {
+            "token": token,
+            "profile": None,
+            "avatar": None,
+            "offline": False,
+            "invalid_token": False,
+            "error": "",
+        }
         try:
             profile = github_identity.fetch_profile(token, persist=False)
             result["profile"] = profile
@@ -2164,6 +2171,9 @@ class PackageTodoGUI(QMainWindow):
             result["offline"] = True
             result["error"] = str(exc)
         except github_identity.GitHubIdentityError as exc:
+            # Sólo un rechazo explícito del token autoriza a borrar la sesión:
+            # un límite de peticiones o un 5xx no demuestran que sea inválido.
+            result["invalid_token"] = bool(getattr(exc, "invalid_token", False))
             result["error"] = str(exc)
         except Exception as exc:  # un fallo de red nunca debe tumbar la interfaz
             result["error"] = str(exc)
@@ -2180,6 +2190,10 @@ class PackageTodoGUI(QMainWindow):
         if profile is None:
             if result.get("offline"):
                 # Sin red la sesión cacheada sigue siendo válida: no se borra.
+                return
+            if not result.get("invalid_token"):
+                # Un 403/429, un 5xx o un portal cautivo no invalidan el token:
+                # se conserva la sesión en vez de cerrar la sesión del usuario.
                 return
             github_identity.clear_identity()
             self.show_github_landing()
@@ -2258,9 +2272,11 @@ class PackageTodoGUI(QMainWindow):
                 self.github_landing.show_error(tr("github.landing_offline"))
         except github_identity.GitHubIdentityError as exc:
             if quiet:
-                # Token guardado inválido: descártalo y deja el formulario listo.
-                github_identity.clear_identity()
-                self.show_github_landing()
+                # Sólo un token rechazado se descarta; un límite de peticiones
+                # o un 5xx no deben cerrar la sesión guardada.
+                if getattr(exc, "invalid_token", False):
+                    github_identity.clear_identity()
+                    self.show_github_landing()
             else:
                 self.github_landing.show_error(str(exc))
 

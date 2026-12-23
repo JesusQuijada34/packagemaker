@@ -44,7 +44,17 @@ def sanitize_token(token: str) -> str:
 
 
 class GitHubIdentityError(RuntimeError):
-    """Error al resolver o validar la identidad de GitHub."""
+    """Error al resolver o validar la identidad de GitHub.
+
+    ``invalid_token`` sólo es ``True`` cuando GitHub rechazó el token (401 o una
+    cabecera imposible). El resto de fallos —límite de peticiones, servicio
+    caído, portal cautivo— no demuestran que la credencial sea mala, así que los
+    llamantes no deben borrar la sesión cacheada.
+    """
+
+    def __init__(self, message: str, *, invalid_token: bool = False) -> None:
+        super().__init__(message)
+        self.invalid_token = invalid_token
 
 
 class GitHubOfflineError(GitHubIdentityError):
@@ -53,6 +63,14 @@ class GitHubOfflineError(GitHubIdentityError):
     Se distingue del error de credencial inválida para no borrar una sesión
     válida cuando lo único que falta es conexión: el arranque debe entrar con el
     perfil cacheado en vez de mostrar la muralla de login.
+    """
+
+
+class GitHubTransientError(GitHubIdentityError):
+    """GitHub no pudo atender la petición por un motivo temporal.
+
+    Cubre el límite de peticiones (403/429), los errores 5xx y una respuesta que
+    no es JSON (portal cautivo). La sesión sigue siendo válida y se conserva.
     """
 
 
@@ -207,13 +225,20 @@ def _request(url: str, token: str = "", *, timeout: float = 10.0) -> Any:
             raw = response.read()
     except urllib.error.HTTPError as exc:
         if exc.code == 401:
-            raise GitHubIdentityError("Token de GitHub inválido o caducado") from exc
-        if exc.code == 403:
             raise GitHubIdentityError(
-                "GitHub rechazó el token (403): sin permisos o límite alcanzado"
+                "Token de GitHub inválido o caducado", invalid_token=True
+            ) from exc
+        if exc.code in (403, 429):
+            raise GitHubTransientError(
+                "GitHub no atendió la petición (límite alcanzado o servicio "
+                "ocupado); la sesión guardada se conserva"
             ) from exc
         if exc.code == 404:
             raise GitHubIdentityError("Recurso de GitHub no encontrado") from exc
+        if 500 <= exc.code < 600:
+            raise GitHubTransientError(
+                f"GitHub no está disponible ({exc.code}); la sesión guardada se conserva"
+            ) from exc
         raise GitHubIdentityError(f"GitHub respondió {exc.code}") from exc
     except (urllib.error.URLError, TimeoutError, OSError) as exc:
         raise GitHubOfflineError("Sin conexión con GitHub") from exc
@@ -221,13 +246,16 @@ def _request(url: str, token: str = "", *, timeout: float = 10.0) -> Any:
         # ``http.client`` lanza ValueError/UnicodeEncodeError si la cabecera
         # lleva caracteres no ASCII (p. ej. un token pegado con un espacio duro).
         raise GitHubIdentityError(
-            "El token contiene caracteres no válidos; vuelve a copiarlo sin espacios"
+            "El token contiene caracteres no válidos; vuelve a copiarlo sin espacios",
+            invalid_token=True,
         ) from exc
     try:
         return json.loads(raw.decode("utf-8"))
     except ValueError as exc:
         # Un portal cautivo o un proxy devuelve HTML con código 200.
-        raise GitHubIdentityError("GitHub devolvió una respuesta que no es JSON") from exc
+        raise GitHubTransientError(
+            "GitHub devolvió una respuesta que no es JSON"
+        ) from exc
 
 
 def _profile_from_payload(payload: Dict[str, Any], *, authenticated: bool) -> GitHubProfile:

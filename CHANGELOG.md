@@ -1,3 +1,38 @@
+## 2026-12-23 — Un fallo temporal de GitHub ya no cierra la sesión del usuario (R-5d8b3f17, ciclo 343)
+
+Corrección **R-5d8b3f17** (auditoría de `lib/github_identity.py`, issue #164). No
+cambia el motor, el formato `.iflapp`, la API pública, la ley de nombres ni el
+método de compilación: sólo distingue «el token es inválido» de «GitHub no pudo
+atender la petición».
+
+- **Síntoma.** Al arrancar con la sesión guardada, si la validación de fondo
+  recibía un `403` (límite de peticiones), un `429`, un `5xx` o el HTML de un
+  portal cautivo, la aplicación borraba el token y el perfil y mostraba la
+  muralla de login. Reproducido con el código real: con `ghp_valid` guardado,
+  `_on_session_validated()` ante un `403` dejaba `load_token() == ""` y la
+  landing visible. El usuario tenía que volver a pegar el token por un fallo
+  ajeno a su credencial.
+- **Causa.** `_request()` lanzaba `GitHubIdentityError` para cualquier respuesta
+  de error, y los llamantes interpretaban esa clase como «token inválido»:
+  `_on_session_validated()` sólo respetaba el caso `offline` y
+  `_resolve_landing_github(quiet=True)` borraba la identidad ante cualquier
+  error. La distinción entre «sin red» y «credencial mala» existía
+  (`GitHubOfflineError`), pero no cubría los rechazos temporales del servicio.
+- **Solución.** `GitHubIdentityError` lleva `invalid_token` (falso por defecto)
+  y sólo el `401` —o una cabecera imposible— lo marca verdadero. Nuevo
+  `GitHubTransientError` (subclase, así los `except` existentes siguen
+  funcionando) para `403`/`429`, `5xx` y respuestas que no son JSON. El hilo de
+  validación propaga `invalid_token` en su resultado y la interfaz sólo borra la
+  sesión cuando es verdadero; el resto de fallos conserva la sesión cacheada.
+- **Pruebas.** `tests/test_github_identity.py` (7 casos nuevos: `401` inválido,
+  `403`/`429`/`500`/`502`/`503` y portal cautivo transitorios) y
+  `tests/test_session_validation_async.py` (3 casos: fallo temporal conserva el
+  token y no muestra la muralla, `401` sí lo descarta, y el hilo no marca un
+  fallo temporal como token inválido). Con el código anterior fallan 9 de los 10
+  casos nuevos.
+- **Cierre.** Publicado en `main` (ciclo 343, issue #164, creado por la auditoría
+  del propio repositorio). Sin cambios de engine ni de formato.
+
 ## 2026-12-23 — El icono de carpeta de MoonFix ya no desaparece en el tema claro (R-4a7d2f86, ciclo 342)
 
 Corrección **R-4a7d2f86** (auditoría de los iconos de `packagemaker.py`, issue

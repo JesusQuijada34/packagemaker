@@ -235,9 +235,48 @@ def test_request_non_json_body_reports_friendly_error(monkeypatch):
             return False
 
     monkeypatch.setattr(urllib.request, "urlopen", lambda *_a, **_k: _Response())
-    with pytest.raises(github_identity.GitHubIdentityError) as exc:
+    with pytest.raises(github_identity.GitHubTransientError) as exc:
         github_identity._request("https://api.github.com/user", "ghp_token")
     assert "JSON" in str(exc.value)
+    assert exc.value.invalid_token is False
+
+
+def _http_error(code: int):
+    import urllib.error
+
+    return urllib.error.HTTPError("https://api.github.com/user", code, "x", {}, None)
+
+
+def test_request_401_marks_the_token_as_invalid(monkeypatch):
+    """Sólo el 401 demuestra que el token guardado ya no sirve."""
+    import urllib.request
+
+    from lib import github_identity
+
+    monkeypatch.setattr(
+        urllib.request, "urlopen", lambda *_a, **_k: (_ for _ in ()).throw(_http_error(401))
+    )
+    with pytest.raises(github_identity.GitHubIdentityError) as exc:
+        github_identity._request("https://api.github.com/user", "ghp_token")
+    assert exc.value.invalid_token is True
+
+
+@pytest.mark.parametrize("code", [403, 429, 500, 502, 503])
+def test_request_rate_limit_and_server_errors_are_transient(monkeypatch, code):
+    """Un límite de peticiones o un 5xx no invalidan la credencial."""
+    import urllib.request
+
+    from lib import github_identity
+
+    monkeypatch.setattr(
+        urllib.request,
+        "urlopen",
+        lambda *_a, **_k: (_ for _ in ()).throw(_http_error(code)),
+    )
+    with pytest.raises(github_identity.GitHubTransientError) as exc:
+        github_identity._request("https://api.github.com/user", "ghp_token")
+    assert exc.value.invalid_token is False
+    assert isinstance(exc.value, github_identity.GitHubIdentityError)
 
 
 def test_fetch_profile_rejects_non_object_payload(store, monkeypatch):
