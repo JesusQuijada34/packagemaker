@@ -353,6 +353,7 @@ from lib.design_tokens import (
     WINDOW_RADIUS,
     normalize_accent,
     scrollbar_qss,
+    theme_is_dark,
 )
 from lib.SidebarItem import SidebarItem
 from lib.sidebar_resize import SidebarResizeHandle
@@ -4195,8 +4196,10 @@ class PackageTodoGUI(QMainWindow):
         self.mf_input.setMinimumHeight(INPUT_HEIGHT)
         set_qss(self.mf_input, 'packagemaker_056', append=False)
         # Icono de carpeta dentro del propio input (estilo UWP), sin botón externo.
+        # ``dark=None`` deja el blanco original del SVG, invisible sobre el
+        # campo claro: se pide el gris de los iconos, como ``icon_button``.
         self.mf_browse_action = self.mf_input.addAction(
-            get_icon("folder", 16),
+            get_icon("folder", 16, dark=theme_is_dark()),
             QLineEdit.ActionPosition.TrailingPosition,
         )
         self.mf_browse_action.setToolTip(tr("moonfix.browse_folder"))

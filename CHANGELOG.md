@@ -1,3 +1,33 @@
+## 2026-12-23 — El icono de carpeta de MoonFix ya no desaparece en el tema claro (R-4a7d2f86, ciclo 342)
+
+Corrección **R-4a7d2f86** (auditoría de los iconos de `packagemaker.py`, issue
+#163). No cambia el motor, el formato `.iflapp`, la API pública, la ley de
+nombres ni el método de compilación: es el mismo arreglo del issue #47 aplicado
+al único control que quedó fuera.
+
+- **Síntoma.** En tema claro, el icono de carpeta del campo de ruta de MoonFix
+  no se veía. Reproducido con la ventana real y el campo de 16 px del `QAction`:
+  todos los píxeles opacos eran `(255, 255, 255)`.
+- **Causa.** `init_moonfix_tab()` pedía `get_icon("folder", 16)`, y
+  `get_sidebar_icon(key, size, dark=None)` **conserva el blanco original del
+  SVG**: sólo tiñe cuando recibe el tema. El `QLineEdit` de la página es
+  `#FFFFFF` en tema claro (y `#2D2D2D` en oscuro), así que un icono blanco
+  desaparecía. El resto de iconos de la aplicación pasan por `icon_button()` o
+  `make_action_button()`, que sí pasan el tema; este `addAction()` quedó fuera
+  del cambio del issue #47.
+- **Solución.** Pedir el icono con `dark=theme_is_dark()`, igual que
+  `lib/app_icons.icon_button()`. Queda el gris `#6E6E73` en ambos temas
+  (5.07:1 sobre blanco), que es el color de icono de la casa. Auditoría del
+  resto de llamadas: las que siguen con `dark=None` son botones primarios
+  azules (`create.action`, `build.button`, `moonfix.scan`), donde el blanco es
+  el color correcto, y los iconos del sidebar, que ya reciben su tema por
+  `SidebarItem.set_dark()`.
+- **Pruebas.** `tests/test_moonfix_browse_icon_theme.py` (2 casos, tema claro y
+  oscuro, sobre `PackageTodoGUI` y `mf_browse_action`); con el código anterior
+  los dos fallan con píxeles blancos.
+- **Cierre.** Publicado en `main` (ciclo 342, issue #163, creado por la auditoría
+  del propio repositorio). Sin cambios de engine ni de formato.
+
 ## 2026-12-23 — MoonFix ya no guarda un splash que no se puede pintar ni oculta los recursos que no aplicó (R-6f3d8a24, ciclo 341)
 
 Corrección **R-6f3d8a24** (auditoría de `lib/moonFixWizard.py`, issue #162). No
