@@ -145,11 +145,15 @@ def apply_project_icon(project_path, icon_path) -> bool:
         if not _atomic_write(png, png_data) or not _atomic_write(ico, ico_data):
             return False
 
-    if sys.platform.startswith("linux") and not path_is_file(png):
+    if sys.platform.startswith("linux"):
         try:
-            from lib.linux_icon_handler import convert_ico_to_png
+            from lib.linux_icon_handler import convert_ico_to_png, is_png_file
 
-            convert_ico_to_png(str(ico), str(png))
+            # También repara un ``app-icon.png`` que no es un PNG: en Linux ese
+            # archivo gana sobre el ``.ico`` y dejaría el icono sin pintar
+            # (R-9c2f4a18).
+            if not is_png_file(png):
+                convert_ico_to_png(str(ico), str(png))
         except Exception:
             pass
     return True

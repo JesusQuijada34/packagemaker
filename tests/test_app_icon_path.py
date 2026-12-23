@@ -20,11 +20,18 @@ from lib import platform_detect
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
 
+PNG_HEADER = b"\x89PNG\r\n\x1a\n"
+ICO_HEADER = b"\x00\x00\x01\x00"
+
+
 def _make_icon_tree(root: Path, *names: str) -> Path:
     app = root / "app"
     app.mkdir(parents=True, exist_ok=True)
     for name in names:
-        (app / name).write_bytes(b"\x00icon")
+        # El formato se decide por el contenido: un ``.png`` con bytes que no
+        # son de PNG no se puede pintar y se ignora (R-9c2f4a18).
+        header = PNG_HEADER if name.endswith(".png") else ICO_HEADER
+        (app / name).write_bytes(header + b"\x00" * 16)
     return app
 
 
@@ -39,6 +46,14 @@ def test_linux_prefers_png(tmp_path):
     app = _make_icon_tree(tmp_path, "app-icon.png", "app-icon.ico")
     assert platform_detect._icon_path("linux", roots=[tmp_path]) == str(
         app / "app-icon.png"
+    )
+
+
+def test_linux_ignores_a_png_that_is_not_a_png(tmp_path):
+    app = _make_icon_tree(tmp_path, "app-icon.ico")
+    (app / "app-icon.png").write_bytes(ICO_HEADER + b"\x00" * 16)
+    assert platform_detect._icon_path("linux", roots=[tmp_path]) == str(
+        app / "app-icon.ico"
     )
 
 

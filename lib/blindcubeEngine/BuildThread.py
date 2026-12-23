@@ -37,6 +37,7 @@ from lib.blindcubeEngine.compilers import (
     resolve_backend,
 )
 from lib.file_ops import copy_file, copy_tree, list_directory, remove_tree
+from lib.linux_icon_handler import convert_ico_to_png, discard_invalid_png, is_png_file
 from lib.blindcubeEngine.hardware_sandbox import HardwareSandbox
 from lib.blindcubeEngine.source_io import SourceEncodingError, read_python_source
 from lib.mexf_compiler import MexfCompiler
@@ -490,8 +491,8 @@ class FlangCompiler:
     def _prepare_linux_icon(self, icon_path, build_dir, script_name: str):
         """Devuelve el icono a pasar al compilador sin tocar el proyecto.
 
-        Si ya hay un ``.png`` junto al ``.ico`` se usa tal cual (es el que creó
-        la página Crear y puede ser el que subió el usuario). Si no, la
+        Si ya hay un ``.png`` de verdad junto al ``.ico`` se usa tal cual (es el
+        que creó la página Crear y puede ser el que subió el usuario). Si no, la
         conversión se escribe en ``build_dir``, que el compilador borra al
         terminar. Antes se escribía en ``app/app-icon.png`` del proyecto: un
         build dejaba un archivo nuevo en la fuente y, si ya existía, lo
@@ -499,11 +500,9 @@ class FlangCompiler:
         """
         icon = Path(icon_path)
         sibling = icon.with_suffix(".png")
-        if sibling.is_file():
+        if is_png_file(sibling):
             return sibling
         try:
-            from lib.linux_icon_handler import convert_ico_to_png
-
             icon_dir = Path(build_dir) / "pm-icon"
             icon_dir.mkdir(parents=True, exist_ok=True)
             target = icon_dir / f"{script_name}.png"
@@ -526,13 +525,16 @@ class FlangCompiler:
         app_dir = package_path / "app"
         ico = app_dir / "app-icon.ico"
         png = app_dir / "app-icon.png"
-        if png.is_file() or not ico.is_file():
+        if is_png_file(png) or not ico.is_file():
             return
         try:
-            from lib.linux_icon_handler import convert_ico_to_png
-
             if convert_ico_to_png(str(ico), str(png)):
                 self.log(f"[INFO] Icono PNG generado en el paquete: {png}")
+            else:
+                # Sin un PNG real, el lanzador usa el ``.ico``; dejar el resto
+                # de una conversión anterior rota lo dejaba sin icono
+                # (R-9c2f4a18).
+                discard_invalid_png(png)
         except Exception as exc:
             self.log("[WARNING] " + tr("build_log.icon_png_error").format(error=exc))
 

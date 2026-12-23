@@ -26,6 +26,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Dict, Iterable, Optional, Tuple
 
+from lib.linux_icon_handler import is_png_file
+
 CANONICAL_PLATFORMS: Tuple[str, ...] = ("Danenone", "Knosthalij", "AlphaCube")
 
 # Alias aceptados (minúsculas) -> plataforma canónica.
@@ -231,8 +233,14 @@ def _icon_path(os_name: str, roots: Optional[Iterable[Path]] = None) -> str:
         for relative in candidates:
             candidate = root / relative
             try:
-                if candidate.is_file():
-                    return str(candidate)
+                if not candidate.is_file():
+                    continue
+                # Un ``.png`` con bytes que no son de PNG (resto de una
+                # conversión fallida de un ICO) no se puede pintar y además
+                # gana al ``.ico`` por orden: se ignora (R-9c2f4a18).
+                if relative.endswith(".png") and not is_png_file(candidate):
+                    continue
+                return str(candidate)
             except OSError:
                 continue
     base = search_roots[0] if search_roots else Path(__file__).resolve().parent.parent

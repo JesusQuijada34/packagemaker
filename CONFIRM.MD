@@ -1,10 +1,10 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-22 (ciclo 339).
-Último commit procesado: `e320b46` (cierre del ciclo 338; no hay respuestas
-nuevas, Q-046 y Q-047 siguen pendientes). El ciclo 339 sólo corrigió un bug
-reproducible —el editor que anunciaba dependencias resueltas cuando `pip`
-falló (R-7b5c9e21)—, que no pasa por aquí.
+Última revisión: 2026-12-23 (ciclo 340).
+Último commit procesado: `3d2c875` (cierre del ciclo 339; no hay respuestas
+nuevas, Q-046 y Q-047 siguen pendientes). El ciclo 340 sólo corrigió un bug
+reproducible —la conversión de icono ICO→PNG que dejaba un `.png` con bytes de
+ICO (R-9c2f4a18, issue #161)—, que no pasa por aquí.
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
 irreversibles fuera de `main` que necesitan la respuesta del propietario. Los

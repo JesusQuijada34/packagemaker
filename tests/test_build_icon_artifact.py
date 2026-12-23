@@ -14,6 +14,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import pytest
+
 from lib.blindcubeEngine.BuildThread import FlangCompiler
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -35,6 +37,13 @@ def _make_project(root: Path) -> Path:
     (project / "portableapp.py").write_text("print('portable')\n", encoding="utf-8")
     shutil.copy(SOURCE_ICON, project / "app" / "app-icon.ico")
     return project
+
+
+def _custom_png(path: Path) -> bytes:
+    """PNG real y distinto del de la plantilla, para detectar sobrescrituras."""
+    Image = pytest.importorskip("PIL.Image")
+    Image.new("RGBA", (128, 128), (10, 200, 90, 255)).save(path, format="PNG")
+    return path.read_bytes()
 
 
 def _build_and_package(project: Path, output: Path):
@@ -70,13 +79,26 @@ class BuildIconArtifactTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp_dir:
             root = Path(temp_dir)
             project = _make_project(root)
-            custom = b"png-del-usuario"
+            custom = _custom_png(root / "usuario.png")
             (project / "app" / "app-icon.png").write_bytes(custom)
 
             package_dir = _build_and_package(project, root / "output")
 
             self.assertEqual((project / "app" / "app-icon.png").read_bytes(), custom)
             self.assertEqual((package_dir / "app" / "app-icon.png").read_bytes(), custom)
+
+    @LINUX_ONLY
+    def test_build_regenerates_a_png_that_is_not_a_png(self):
+        """Un ``.png`` con bytes que no son de PNG no se puede pintar (R-9c2f4a18)."""
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            project = _make_project(root)
+            (project / "app" / "app-icon.png").write_bytes(b"png-del-usuario")
+
+            package_dir = _build_and_package(project, root / "output")
+
+            packaged = (package_dir / "app" / "app-icon.png").read_bytes()
+            self.assertTrue(packaged.startswith(b"\x89PNG\r\n\x1a\n"))
 
 
 if __name__ == "__main__":

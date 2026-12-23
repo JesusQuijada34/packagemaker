@@ -1,3 +1,48 @@
+## 2026-12-23 — Un icono ICO ilegible ya no deja un `.png` que no se puede pintar (R-9c2f4a18, ciclo 340)
+
+Corrección **R-9c2f4a18** (auditoría de `lib/linux_icon_handler.py`, issue #161).
+No cambia el motor, el formato `.iflapp`, la API pública, la ley de nombres ni el
+método de compilación: la conversión de iconos deja de producir un archivo que
+ninguna vista puede pintar.
+
+- **Síntoma.** Con un ICO que ni ImageMagick ni Pillow podían leer (cabecera
+  válida y cuerpo truncado, o un equipo sin Pillow), la conversión copiaba el
+  `.ico` sobre el destino `.png`. Reproducido con las funciones reales:
+  - `project_icon.apply_project_icon(proyecto, "bad.ico")` devolvía `True` y
+    dejaba `app/app-icon.png` = `b'\x00\x00\x01\x00…'` (bytes de ICO);
+  - en Linux `platform_detect._icon_path()` devuelve ese PNG antes que el
+    `.ico`, así que la ventana, la titlebar y el aviso de error de arranque se
+    quedaban sin icono aunque el `.ico` fuese válido;
+  - `get_linux_icon_path()` lo devolvía e `install_icon_to_system()` lo
+    instalaba en `~/.local/share/icons/hicolor/…/apps/<app>.png`: el menú de
+    aplicaciones mostraba el icono genérico;
+  - `BuildThread._ensure_package_icon()` lo copiaba al paquete Linux y
+    `_prepare_linux_icon()` se lo pasaba a PyInstaller como icono.
+- **Causa.** El último respaldo de `convert_ico_to_png()` era
+  `shutil.copy(ico_path, png_path)`: cambiaba la extensión, no el formato, y
+  devolvía `True`. Quien llamaba interpretaba «hay un PNG listo» y dejaba de
+  mirar el `.ico`. Reintroducía por otra vía lo que corrigió R-3d7e5a94.
+- **Solución.** `convert_ico_to_png()` sólo devuelve `True` si el destino es un
+  PNG de verdad (`is_png_file()`, por contenido); se elimina la copia del
+  `.ico` y cualquier resto parcial se borra con `discard_invalid_png()`, que
+  nunca elimina un PNG válido. `get_linux_icon_path()` no devuelve un
+  `app-icon.png` que no sea PNG y lo regenera desde el `.ico`;
+  `platform_detect._icon_path()` ignora un `.png` que no se puede pintar (los
+  proyectos ya dañados vuelven a usar su `.ico`); `apply_project_icon()`,
+  `_ensure_package_icon()` y `_prepare_linux_icon()` dejan de fiarse de un PNG
+  inválido y lo regeneran.
+- **Pruebas.** `tests/test_linux_icon_png_conversion.py` (10 casos con las
+  funciones reales: ICO truncado sin resto de PNG, ICO válido convertido a PNG,
+  regeneración del PNG roto, PNG roto sin `.ico`, `apply_project_icon` sobre un
+  ICO ilegible y sobre un PNG rancio, `_icon_path`, icono del paquete y
+  `_prepare_linux_icon`). `tests/test_app_icon_path.py` y
+  `tests/test_build_icon_artifact.py` usan ahora PNG reales en sus fixtures
+  —antes escribían `b"\x00icon"`/`b"png-del-usuario"`— y el segundo añade el
+  caso de que el paquete se regenere cuando el PNG no lo es. Con el código
+  anterior, `apply_project_icon` deja el `.png` con bytes de ICO.
+- **Cierre.** Publicado en `main` (ciclo 340, issue #161, creado por la
+  auditoría del propio repositorio). Sin cambios de engine ni de formato.
+
 ## 2026-12-22 — El editor ya no anuncia dependencias resueltas cuando pip falló (R-7b5c9e21, ciclo 339)
 
 Corrección **R-7b5c9e21** (auditoría de `lib/dependency_manager.py`). No cambia

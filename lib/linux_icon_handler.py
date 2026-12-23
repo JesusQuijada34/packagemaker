@@ -9,45 +9,82 @@ import subprocess
 from pathlib import Path
 from typing import Optional
 
+PNG_MAGIC = b"\x89PNG\r\n\x1a\n"
+
+
+def is_png_file(path) -> bool:
+    """``True`` si *path* contiene un PNG de verdad (se decide por el contenido)."""
+    try:
+        with open(path, "rb") as handle:
+            return handle.read(len(PNG_MAGIC)) == PNG_MAGIC
+    except OSError:
+        return False
+
+
+def discard_invalid_png(path) -> None:
+    """Retira un ``.png`` que no es un PNG; nunca borra un PNG válido."""
+    if is_png_file(path):
+        return
+    try:
+        os.unlink(path)
+    except OSError:
+        pass
+
 
 def convert_ico_to_png(ico_path: str, png_path: str, size: int = 64) -> bool:
-    """Convierte ICO a PNG usando ImageMagick o pillow."""
+    """Convierte ICO a PNG usando ImageMagick o Pillow.
+
+    Devuelve ``True`` sólo si el destino es un PNG que se puede pintar. El
+    respaldo anterior copiaba el ``.ico`` con nombre ``.png`` cuando ninguna
+    herramienta podía leerlo; en Linux ese archivo pasa a ser el icono
+    preferido (``platform_detect``, ``get_linux_icon_path``, el lanzador del
+    paquete) y la ventana y el menú de aplicaciones mostraban el icono
+    genérico aunque el ``.ico`` fuese válido (R-9c2f4a18).
+    """
+    same_file = False
     try:
-        # Intentar con ImageMagick (convert command)
-        if shutil.which("convert"):
+        same_file = os.path.abspath(ico_path) == os.path.abspath(png_path)
+    except (TypeError, ValueError):
+        same_file = False
+
+    if shutil.which("convert"):
+        try:
             subprocess.run(
                 ["convert", f"{ico_path}[0]", "-resize", f"{size}x{size}", png_path],
                 check=True,
                 capture_output=True,
                 timeout=10
             )
-            return os.path.exists(png_path)
-    except Exception:
-        pass
+        except Exception:
+            pass
+        if is_png_file(png_path):
+            return True
 
     try:
-        # Intentar con Pillow
         from PIL import Image
         with Image.open(ico_path) as img:
             img.thumbnail((size, size), Image.Resampling.LANCZOS)
             img = img.convert("RGBA")
             img.save(png_path, "PNG")
-        return os.path.exists(png_path)
+        if is_png_file(png_path):
+            return True
     except Exception:
         pass
 
-    # Si ambas fallan, simplemente copiar el .ico (fallback)
-    try:
-        shutil.copy(ico_path, png_path)
-        return os.path.exists(png_path)
-    except Exception:
-        return False
+    if not same_file:
+        discard_invalid_png(png_path)
+    return False
 
 
 def get_linux_icon_path(project_path: str, app_name: str) -> Optional[str]:
     """
     Obtiene la ruta del icono PNG para Linux.
     Convierte ICO a PNG si es necesario.
+    
+    Un ``app-icon.png`` que no es un PNG no se devuelve: en Linux ese archivo
+    gana sobre el ``.ico`` en ``platform_detect``, así que el resto de una
+    conversión fallida dejaba la ventana y el menú de aplicaciones sin icono
+    (R-9c2f4a18).
     """
     project_path = Path(project_path)
     app_dir = project_path / "app"
@@ -56,21 +93,20 @@ def get_linux_icon_path(project_path: str, app_name: str) -> Optional[str]:
     ico_path = app_dir / "app-icon.ico"
     png_path = app_dir / "app-icon.png"
     
+    if is_png_file(png_path):
+        return str(png_path)
+    
     if not ico_path.exists():
         return None
     
-    # Si ya existe PNG, devolverlo
-    if png_path.exists():
-        return str(png_path)
-    
-    # Convertir ICO a PNG
+    # Convertir ICO a PNG (regenera el archivo si el que había no era un PNG)
     if convert_ico_to_png(str(ico_path), str(png_path)):
         return str(png_path)
     
     # Fallback: devolver el ICO (aunque no sea ideal en Linux)
     return str(ico_path)
-
-
+    
+    
 def install_icon_to_system(ico_path: str, app_name: str, size: int = 64) -> bool:
     """
     Instala el icono en ~/.local/share/icons/ (sin necesidad de sudo).
