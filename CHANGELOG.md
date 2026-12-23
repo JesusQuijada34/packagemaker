@@ -1,3 +1,36 @@
+## 2026-12-23 — La forma documentada `--inspect-json` / `--verify-json <paquete>` vuelve a funcionar (R-4b7e2a93, ciclo 350)
+
+Corrección **R-4b7e2a93** (auditoría del CLI, issue #171). No cambia el motor, el
+formato `.iflapp`, la API pública, la ley de nombres ni el método de
+compilación: sólo la lectura de dos flags del CLI.
+
+- **Síntoma.** El README y tres skills documentan
+  `python packagemaker.py --verify-json dist/<archivo>.iflapp` (y lo mismo con
+  `--inspect-json`). Esa forma abortaba con `argument command: invalid choice:
+  '…/paquete.iflapp' (choose from 'create', 'compile', 'moonfix', 'repair')` y
+  código 2, porque el flag era `store_true` y la ruta caía en el subcomando
+  posicional. La única forma válida era `--verify <archivo> --verify-json`, que
+  no aparecía en la documentación.
+- **Causa.** `--inspect-json` y `--verify-json` se declararon como modificadores
+  sin valor (`action="store_true"`), así que no podían llevar la ruta que la
+  documentación les pone detrás.
+- **Solución.** Ambos flags pasan a `nargs="?"` con `const=True`: aceptan la
+  ruta (`--verify-json paquete.iflapp`) y siguen valiendo como modificador
+  (`--verify paquete.iflapp --verify-json`). `get_action()` toma la ruta del
+  propio flag cuando no hay `--inspect`/`--verify`, y `PATH_MODIFIERS` evita que
+  un flag con ruta se trate como modificador huérfano; suelto sigue avisando con
+  `--verify-json requiere --verify`. El ejemplo de `--inspect-extract` se
+  corrige en el README y en la skill del CLI: recibe el directorio y necesita
+  `--inspect <archivo>`.
+- **Pruebas.** `tests/test_cli_verify.py::VerifyDispatchTests` gana
+  `test_verify_json_accepts_the_package_path_as_documented` y
+  `test_inspect_json_accepts_the_package_path_as_documented`; ambos fallan con
+  el código anterior (argparse sale con código 2). Verificado además con el
+  paquete real: `--verify-json <archivo>` devuelve el JSON completo y
+  `--inspect-extract <dir> --inspect <archivo>` exporta icono y detalles.
+- **Cierre.** Publicado en `main` (ciclo 350, issue #171) y en observación en
+  `docs/bugs_en_observacion.md`.
+
 ## 2026-12-23 — El saneador de reportes oculta ya las credenciales sin nombre de clave (R-3a9f6d21, ciclo 350)
 
 Corrección **R-3a9f6d21** (auditoría del saneado de reportes, issue #170). No

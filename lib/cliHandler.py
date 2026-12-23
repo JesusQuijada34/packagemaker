@@ -466,10 +466,16 @@ class CLIHandler:
         # === Inspección de paquetes ===
         inspect_group = self.parser.add_argument_group(tr("cli.help_group_inspect"))
         inspect_group.add_argument('--inspect', metavar='IFLAPP', help=tr("cli.help_inspect"))
-        inspect_group.add_argument('--inspect-json', action='store_true', help=tr("cli.help_inspect_json"))
+        inspect_group.add_argument(
+            '--inspect-json', nargs='?', const=True, metavar='IFLAPP',
+            help=tr("cli.help_inspect_json"),
+        )
         inspect_group.add_argument('--inspect-extract', metavar='DIR', help=tr("cli.help_inspect_extract"))
         inspect_group.add_argument('--verify', metavar='IFLAPP', help=tr("cli.help_verify"))
-        inspect_group.add_argument('--verify-json', action='store_true', help=tr("cli.help_verify_json"))
+        inspect_group.add_argument(
+            '--verify-json', nargs='?', const=True, metavar='IFLAPP',
+            help=tr("cli.help_verify_json"),
+        )
         inspect_group.add_argument('--shell-info', metavar='FILE', help=tr("cli.help_shell_info"))
         inspect_group.add_argument('--shell-info-json', action='store_true', help=tr("cli.help_shell_info_json"))
         inspect_group.add_argument('--shell-preview', metavar='DIR', help=tr("cli.help_shell_preview"))
@@ -584,10 +590,17 @@ class CLIHandler:
         ("harden", "--buildthis / compile / --compile-project"),
     )
 
+    #: Modificadores que además aceptan la ruta del paquete como valor, la forma
+    #: documentada en el README (``--verify-json paquete.iflapp``). Cuando llega
+    #: una ruta, el propio flag trae su acción y no es un modificador huérfano.
+    PATH_MODIFIERS = frozenset({"inspect_json", "verify_json"})
+
     def _orphan_modifier(self, args):
         """Primer modificador pasado sin su acción, como ``(flag, requires)``."""
         for dest, requires in self.MODIFIER_ACTIONS:
             value = getattr(args, dest, None)
+            if dest in self.PATH_MODIFIERS and isinstance(value, str):
+                continue
             if value not in (None, False, ""):
                 return f"--{dest.replace('_', '-')}", requires
         return None
@@ -765,23 +778,27 @@ class CLIHandler:
             return ('show_version', None, shell_options)
 
         # === Inspección de paquetes ===
-        elif getattr(args, 'inspect', None):
+        elif getattr(args, 'inspect', None) or isinstance(
+            getattr(args, 'inspect_json', None), str
+        ):
             return (
                 'inspect_iflapp',
                 {
-                    'path': args.inspect,
-                    'json': getattr(args, 'inspect_json', False),
+                    'path': args.inspect or args.inspect_json,
+                    'json': bool(getattr(args, 'inspect_json', False)),
                     'extract': getattr(args, 'inspect_extract', None),
                 },
                 shell_options,
             )
 
-        elif getattr(args, 'verify', None):
+        elif getattr(args, 'verify', None) or isinstance(
+            getattr(args, 'verify_json', None), str
+        ):
             return (
                 'verify_iflapp',
                 {
-                    'path': args.verify,
-                    'json': getattr(args, 'verify_json', False),
+                    'path': args.verify or args.verify_json,
+                    'json': bool(getattr(args, 'verify_json', False)),
                 },
                 shell_options,
             )

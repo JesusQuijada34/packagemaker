@@ -55,7 +55,7 @@ y versión.
 ```bash
 python packagemaker.py --inspect dist/<archivo>.iflapp
 python packagemaker.py --inspect-json dist/<archivo>.iflapp
-python packagemaker.py --inspect-extract dist/<archivo>.iflapp /tmp/salida
+python packagemaker.py --inspect-extract /tmp/salida --inspect dist/<archivo>.iflapp
 python packagemaker.py --verify dist/<archivo>.iflapp
 python packagemaker.py --verify-json dist/<archivo>.iflapp
 ```

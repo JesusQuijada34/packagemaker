@@ -173,7 +173,7 @@ python packagemaker.py --list-compilers
 | `python packagemaker.py --list-fonts` | Fuentes detectadas. |
 | `python packagemaker.py --inspect <archivo>.iflapp` | Cabecera y metadatos del paquete. |
 | `python packagemaker.py --inspect-json <archivo>` | Lo mismo, en JSON. |
-| `python packagemaker.py --inspect-extract <archivo> <dir>` | Extrae el contenido de forma segura. |
+| `python packagemaker.py --inspect-extract <dir> --inspect <archivo>` | Extrae icono y detalles de la cabecera a `<dir>`. |
 | `python packagemaker.py --verify <archivo>.iflapp` | Comprueba integridad y firma del contenedor. |
 | `python packagemaker.py --verify-json <archivo>` | Lo mismo, en JSON. |
 | `python packagemaker.py --tui` | Interfaz de texto. |

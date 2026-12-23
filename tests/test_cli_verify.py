@@ -198,6 +198,23 @@ class VerifyDispatchTests(unittest.TestCase):
         self.assertEqual(data["flag"], "--verify-json")
         self.assertEqual(data["requires"], "--verify")
 
+    def test_verify_json_accepts_the_package_path_as_documented(self):
+        """``--verify-json paquete.iflapp`` es la forma que muestra el README.
+
+        Antes el flag era un ``store_true``: la ruta caía en el subcomando
+        posicional y argparse abortaba con ``invalid choice`` (código 2).
+        """
+        action, data, _ = self._resolve(["--verify-json", "/tmp/demo.iflapp"])
+        self.assertEqual(action, "verify_iflapp")
+        self.assertEqual(data["path"], "/tmp/demo.iflapp")
+        self.assertTrue(data["json"])
+
+    def test_inspect_json_accepts_the_package_path_as_documented(self):
+        action, data, _ = self._resolve(["--inspect-json", "/tmp/demo.iflapp"])
+        self.assertEqual(action, "inspect_iflapp")
+        self.assertEqual(data["path"], "/tmp/demo.iflapp")
+        self.assertTrue(data["json"])
+
     def test_help_lists_the_option_in_the_active_language(self):
         from lib import cliHandler
         from lib import i18n as i18n_module
