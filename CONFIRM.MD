@@ -1,11 +1,10 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-23 (ciclo 344).
-Último commit procesado: `cae2f19` (cierre del ciclo 343; no hay respuestas
-nuevas, Q-046 y Q-047 siguen pendientes). El ciclo 344 sólo corrigió un bug
-reproducible —el cuerpo del issue rompía la cerca Markdown con un adjunto o una
-traza que llevan ` ``` ` y podía superar el límite de GitHub (R-2b4c8e61, issue
-#165)—, que no pasa por aquí.
+Última revisión: 2026-12-23 (ciclo 345).
+Último commit procesado: `e19a8c5` (cierre del ciclo 344; no hay respuestas
+nuevas, Q-046 y Q-047 siguen pendientes). El ciclo 345 sólo corrigió un bug
+reproducible —un PNG truncado se aceptaba como logo del producto
+(R-6a7d2f41, issue #166)—, que no pasa por aquí.
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
 irreversibles fuera de `main` que necesitan la respuesta del propietario. Los

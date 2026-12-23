@@ -1,11 +1,10 @@
 # Cola de trabajo — PackageMaker
 
-Última revisión: 2026-12-23 (ciclo 344).
+Última revisión: 2026-12-23 (ciclo 345).
 
-El ciclo 344 corrigió R-2b4c8e61 (el cuerpo del reporte rompía la cerca Markdown
-y podía superar el límite de GitHub, issue #165): corregido, probado y
-publicado. No queda ninguna entrada resuelta en este índice; el detalle vive en
-`CHANGELOG.md` y en el issue.
+El ciclo 345 corrigió R-6a7d2f41 (un PNG truncado se aceptaba como logo del
+producto, issue #166): corregido, probado y publicado. No queda ninguna entrada
+resuelta en este índice; el detalle vive en `CHANGELOG.md` y en el issue.
 
 La fuente de verdad es GitHub Issues; este archivo mantiene sólo el índice de
 lo pendiente. El historial de lo cerrado vive en `CHANGELOG.md`, en

@@ -222,6 +222,28 @@ class ProjectLogoTests(unittest.TestCase):
             self.assertFalse(apply_project_logo(project, source))
             self.assertFalse((project / "app" / "product_logo.png").exists())
 
+    def test_truncated_png_with_magic_is_not_written_as_logo(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            project = _project(base)
+            source = base / "logo.png"
+            source.write_bytes(PNG_MAGIC + b"cuerpo truncado")
+
+            self.assertFalse(apply_project_logo(project, source))
+            self.assertFalse((project / "app" / "product_logo.png").exists())
+
+    def test_truncated_png_does_not_replace_the_existing_logo(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            project = _project(base)
+            target = project / "app" / "product_logo.png"
+            target.write_bytes(b"LOGO DE LA PLANTILLA")
+            source = base / "logo.png"
+            source.write_bytes(PNG_MAGIC + b"cuerpo truncado")
+
+            self.assertFalse(apply_project_logo(project, source))
+            self.assertEqual(target.read_bytes(), b"LOGO DE LA PLANTILLA")
+
 
 class UpdaterIconTests(unittest.TestCase):
     def test_png_becomes_a_real_ico(self):

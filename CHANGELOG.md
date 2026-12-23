@@ -1,3 +1,33 @@
+## 2026-12-23 — Un PNG truncado ya no sustituye el logo del producto (R-6a7d2f41, ciclo 345)
+
+Corrección **R-6a7d2f41** (auditoría de `lib/project_icon.py`, issue #166). No
+cambia el motor, el formato `.iflapp`, la API pública, la ley de nombres ni el
+método de compilación: sólo valida el contenido antes de escribir el logo.
+
+- **Síntoma.** MoonFix aceptaba como logo un archivo que sólo tenía la cabecera
+  PNG (`\x89PNG\r\n\x1a\n`) y el cuerpo truncado. `apply_project_logo()`
+  devolvía `True`, escribía esos bytes en `app/product_logo.png` y sustituía el
+  logo que traía la plantilla. La vista no puede pintarlo, así que el proyecto
+  quedaba sin logo aunque la interfaz dijera que se había aplicado.
+- **Causa.** `apply_project_logo()` decidía por `is_png_bytes()`, que sólo
+  compara los ocho bytes mágicos. `apply_project_splash()` ya usaba
+  `_verified_png_bytes()` para el mismo problema; el logo se quedó con la
+  comprobación superficial.
+- **Solución.** `apply_project_logo()` pasa los bytes por
+  `_verified_png_bytes()`: un PNG se abre y se verifica con Pillow; cualquier
+  otra imagen se convierte a PNG real; si no se puede abrir no se escribe nada.
+  La escritura sigue siendo atómica, así que un fallo tampoco deja el logo a
+  medias.
+- **Pruebas.** `tests/test_project_icon.py` gana dos casos: un PNG con cabecera
+  y cuerpo truncado no se escribe, y tampoco reemplaza un logo existente. Con
+  el código anterior el primero devuelve `True` y el segundo pisa
+  `product_logo.png`. Suite completa (3012 pasan, 1 omitida, 90 subtests) y
+  `pyflakes`/`py_compile` limpios.
+- **Cierre.** Publicado en `main` (ciclo 345, issue #166, creado por la
+  auditoría del propio repositorio). No cambia el motor. Siguen pendientes
+  Q-046/Q-047, los bloqueos de #86/#87/#88/#133 y el perfilado de #131/#134.
+
+
 ## 2026-12-23 — El cuerpo del reporte no rompe la cerca y cabe en el límite de GitHub (R-2b4c8e61, ciclo 344)
 
 Corrección **R-2b4c8e61** (auditoría de `lib/github_issue_reporter.py`, issue

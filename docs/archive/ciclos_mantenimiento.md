@@ -6543,3 +6543,39 @@ limpios.
 del propio repositorio). No se prepara release: siguen abiertos #136 por Q-046,
 #131/#134 y #133 sin evidencia, #86/#87/#88 bloqueados, y Q-046/Q-047 sin
 respuesta.
+
+## Ciclo 345 — Un PNG truncado ya no sustituye el logo del producto (R-6a7d2f41)
+
+**Triaje.** Sin issues ni pull requests nuevos; siguen bloqueados #86, #87, #88
+y el `WIN32: ACCESO DENEGADO` de #133; #131/#134 esperan el perfilado en el
+equipo del reporte; Q-046 y Q-047 siguen sin respuesta en `CONFIRM.MD`. El
+ciclo audita la aplicación de imágenes en `lib/project_icon.py`, donde el splash
+ya tenía validación de contenido pero el logo del producto no.
+
+**Reproducción.** Con el código real y un proyecto con
+`app/product_logo.png` ya escrito:
+`apply_project_logo(proyecto, "logo.png")` con
+`logo.png = PNG_MAGIC + b"cuerpo truncado"` devolvía `True` y dejaba
+`product_logo.png` con esos bytes ilegibles. Sin logo previo, el archivo se
+creaba igualmente.
+
+**Causa.** `apply_project_logo()` usaba `is_png_bytes()`, que sólo compara los
+ocho bytes mágicos. `apply_project_splash()` ya usaba `_verified_png_bytes()`
+para el mismo problema (R-6f3d8a24), pero el logo se quedó con la comprobación
+superficial.
+
+**Cambio.** `apply_project_logo()` pasa los bytes por `_verified_png_bytes()`:
+un PNG se abre y se verifica con Pillow; cualquier otra imagen se convierte a
+PNG real; si no se puede abrir no se escribe nada. La escritura sigue siendo
+atómica.
+
+**Pruebas.** `tests/test_project_icon.py` gana
+`test_truncated_png_with_magic_is_not_written_as_logo` y
+`test_truncated_png_does_not_replace_the_existing_logo`; con el código anterior
+el primero devuelve `True` y el segundo pisa el logo existente. Suite completa
+(3012 pasan, 1 omitida, 90 subtests) y `pyflakes`/`py_compile` limpios.
+
+**Cierre.** Publicado en `main` (ciclo 345, issue #166, creado por la auditoría
+del propio repositorio). No se prepara release: siguen abiertos #136 por Q-046,
+#131/#134 y #133 sin evidencia, #86/#87/#88 bloqueados, y Q-046/Q-047 sin
+respuesta.

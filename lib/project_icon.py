@@ -172,10 +172,9 @@ def apply_project_logo(project_path, logo_path) -> bool:
     data = _read_bytes(source)
     if data is None:
         return False
-    if not is_png_bytes(data):
-        data = _png_bytes(source)
-        if data is None:
-            return False
+    data = _verified_png_bytes(source, data)
+    if data is None:
+        return False
     return _atomic_write(Path(project_path) / "app" / "product_logo.png", data)
 
 
