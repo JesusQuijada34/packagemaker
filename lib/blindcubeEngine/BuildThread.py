@@ -41,7 +41,7 @@ from lib.linux_icon_handler import convert_ico_to_png, discard_invalid_png, is_p
 from lib.blindcubeEngine.hardware_sandbox import HardwareSandbox
 from lib.blindcubeEngine.source_io import SourceEncodingError, read_python_source
 from lib.mexf_compiler import MexfCompiler
-from lib.package_scripts import INFRA_SCRIPTS
+from lib.package_scripts import is_generated_script, is_infra_script
 from lib.project_locator import describe_available, locate_project
 
 
@@ -374,6 +374,8 @@ class FlangCompiler:
                 return False
             app_dir = self.repo_path / "app"
             for script_name in self.scripts_to_compile:
+                if is_generated_script(script_name):
+                    continue
                 script_path = self.repo_path / f"{script_name}.py"
                 if not script_path.exists() and app_dir.exists():
                     script_path = app_dir / f"{script_name}.py"
@@ -412,7 +414,11 @@ class FlangCompiler:
             search_paths.append(app_dir)
         for search_path in search_paths:
             for file in search_path.glob("*.py"):
-                if file.name != main_script and not file.name.startswith("_") and file.name not in INFRA_SCRIPTS:
+                if (
+                    file.name != main_script
+                    and not file.name.startswith("_")
+                    and not is_infra_script(file.name)
+                ):
                     # Avoid duplicates if same file found in both locations
                     if any(s['path'] == file for s in self.scripts):
                         continue

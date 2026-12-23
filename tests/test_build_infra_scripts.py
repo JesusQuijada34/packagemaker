@@ -4,11 +4,14 @@
 ``find_scripts`` recorría todos los ``.py`` de la raíz, así que compilaba
 ``updater.py`` y ``iflapp_format.py`` como binarios propios. Al inyectar el
 bootloader en ``updater.py`` quedaba un ``updater_pmboot.py`` y el paquete se
-llenaba de artefactos que no son la aplicación.
+llenaba de artefactos que no son la aplicación. Las copias ``*_pmboot.py`` que
+deja un build interrumpido tampoco pueden compilarse.
 """
 from pathlib import Path
 
 from lib.blindcubeEngine.BuildThread import FlangCompiler
+from lib.iflapp_ide import find_scripts
+from lib.package_scripts import is_generated_script, is_infra_script
 
 
 def _compiler(project: Path, output: Path) -> FlangCompiler:
@@ -38,6 +41,41 @@ def test_find_scripts_skips_project_infrastructure(tmp_path):
     assert compiler.parse_details_xml()
     assert compiler.find_scripts()
     assert [script["name"] for script in compiler.scripts] == ["demo", "helper"]
+
+
+def test_leftover_bootloader_copy_is_not_compiled(tmp_path):
+    """Un build interrumpido deja ``*_pmboot.py``; no son aplicaciones (#133)."""
+    project = tmp_path / "project"
+    project.mkdir()
+    _details(project)
+    (project / "demo.py").write_text("print('demo')\n", encoding="utf-8")
+    (project / "demo_pmboot.py").write_text("# copia inyectada\n", encoding="utf-8")
+    (project / "updater_pmboot.py").write_text("# copia inyectada\n", encoding="utf-8")
+
+    compiler = _compiler(project, tmp_path / "out")
+
+    assert compiler.parse_details_xml()
+    assert compiler.find_scripts()
+    assert [script["name"] for script in compiler.scripts] == ["demo"]
+
+
+def test_ide_scan_skips_leftover_bootloader_copy(tmp_path):
+    project = tmp_path / "project"
+    project.mkdir()
+    _details(project)
+    (project / "demo.py").write_text("print('demo')\n", encoding="utf-8")
+    (project / "demo_pmboot.py").write_text("# copia inyectada\n", encoding="utf-8")
+
+    assert find_scripts(project) == ["demo.py"]
+
+
+def test_bootloader_copies_count_as_infra_scripts():
+    assert is_generated_script("demo_pmboot.py")
+    assert is_generated_script("sub/demo_pmboot.py")
+    assert not is_generated_script("demo.py")
+    assert is_infra_script("updater_pmboot.py")
+    assert is_infra_script("iflapp_format.py")
+    assert not is_infra_script("demo.py")
 
 
 def test_package_keeps_the_reader_used_by_the_updater(tmp_path):

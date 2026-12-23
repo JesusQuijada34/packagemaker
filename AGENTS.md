@@ -236,7 +236,10 @@ Repo: `https://github.com/JesusQuijada34/packagemaker.git`, rama de trabajo `mai
   cuenta y volver al área disponible al salir.
 - **Inyección bootloader**: el guion inyectado se compila como copia
   `<guion>_pmboot.py` junto al original (nunca se edita in situ) y se borra en el
-  `finally` de `_compile_binary`. Los bloques deben indentarse al nivel de la
+  `finally` de `_compile_binary`. Un build interrumpido puede dejar esa copia en
+  el proyecto; `lib/package_scripts.is_generated_script()` la excluye de
+  `find_scripts` (GUI e IDE) para que no se compile como aplicación
+  (R-6b8f1c93, issue #133). Los bloques deben indentarse al nivel de la
   línea de referencia o el cuerpo de las funciones se rompe (los inserts AST
   caían a columna 0). El módulo copiado a `lib/` sólo puede usar stdlib + PyQt6:
   un import de PackageMaker rompe el proyecto compilado (test

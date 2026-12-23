@@ -1,3 +1,51 @@
+## 2026-12-23 — Las copias `*_pmboot.py` de un build interrumpido ya no se compilan como apps (R-6b8f1c93, ciclo 349)
+
+Corrección **R-6b8f1c93** (auditoría del descubrimiento de guiones, issue #133,
+reportado por JesusQuijada34). No cambia el motor, el formato `.iflapp`, la API
+pública, la ley de nombres ni el método de compilación: sólo qué archivos del
+proyecto se consideran aplicaciones.
+
+- **Síntoma.** El reporte del issue #133 menciona un `updater_pmboot.py` que
+  aparecía dentro del proyecto y acababa empaquetado. Con un proyecto que
+  conserve esa copia de un build anterior, la compilación la trataba como una
+  aplicación más: `find_scripts()` la añadía a `dist/` y el `.iflapp` llevaba
+  un `updater_pmboot.pyz` que nadie ejecuta. Reproducido con las funciones
+  reales: `demo.py`, `demo_pmboot.py` y `updater_pmboot.py` daban
+  `['demo', 'demo_pmboot', 'updater_pmboot']` en `FlangCompiler.scripts` y
+  `['demo.py', 'demo_pmboot.py', 'updater_pmboot.py']` en `scan_project()`.
+- **Causa.** `lib/package_scripts.py` sólo reservaba los auxiliares de
+  plantilla (`updater.py`, `iflapp_format.py`, `removeme.py`,
+  `packagemaker.py`). La inyección del bootloader escribe
+  `<guion>_pmboot.py` junto al original y `cleanup_injected_copy()` los borra
+  al terminar, pero un build interrumpido (cierre de la app, corte de energía)
+  deja la copia en el proyecto. En versiones anteriores `updater.py` sí se
+  compilaba, así que el `updater_pmboot.py` del reporte es un resto que
+  sobrevive a la actualización.
+- **Solución.** `is_generated_script()` reconoce el sufijo reservado
+  (`GENERATED_SCRIPT_SUFFIXES = ("_pmboot.py",)`) e `is_infra_script()` lo
+  incluye, de modo que el IDE/CLI y la GUI comparten el mismo criterio. La
+  compilación de la GUI (`FlangCompiler.find_scripts`) usa ahora
+  `is_infra_script()` en lugar de comparar contra `INFRA_SCRIPTS`, y la lista
+  explícita de `--scripts` descarta también esas copias. El archivo no se
+  borra del proyecto: sólo se ignora, para no tocar archivos del usuario.
+- **Pruebas.** `tests/test_build_infra_scripts.py` gana
+  `test_leftover_bootloader_copy_is_not_compiled` (la GUI compila sólo
+  `demo`), `test_ide_scan_skips_leftover_bootloader_copy` (el IDE devuelve sólo
+  `demo.py`) y `test_bootloader_copies_count_as_infra_scripts` (el sufijo
+  reservado y los auxiliares siguen fuera). Los tres fallan con el código
+  anterior. Verificado además con el build real: un proyecto con
+  `updater_pmboot.py` produjo `dist` con sólo `demo-app.pyz`, el `.iflapp`
+  verificó firma e integridad (21 archivos) y no contiene ninguna ruta
+  `pmboot`. Suite completa (3028 pasan, 1 omitida, 90 subtests) y
+  `pyflakes`/`py_compile` limpios.
+- **Cierre.** Publicado en `main` (ciclo 349, issue #133) y en observación en
+  `docs/bugs_en_observacion.md`. El issue #133 sigue abierto por el
+  `WIN32: ACCESO DENEGADO` de Windows, que necesita evidencia del equipo del
+  reporte. No se prepara release: siguen abiertos #136 por Q-046, #131/#134 y
+  #133 sin evidencia de Windows, #86/#87/#88 bloqueados, y Q-046/Q-047 sin
+  respuesta.
+
+
 ## 2026-12-23 — La conversación de AIDE que se envía ya tiene tope (R-7f2a9c41, ciclo 348)
 
 Corrección **R-7f2a9c41** (auditoría de la ruta de envío de AIDE, issue #169,

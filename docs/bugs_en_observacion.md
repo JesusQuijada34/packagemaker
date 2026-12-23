@@ -1,12 +1,28 @@
 # Bugs en observación
 
-Última revisión: 2026-12-23 (ciclo 348).
+Última revisión: 2026-12-23 (ciclo 349).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-6b8f1c93** (auditoría del descubrimiento de guiones, ciclo 349) deja fuera
+de la compilación las copias `<guion>_pmboot.py` que escribe la inyección del
+bootloader. Son temporales que `cleanup_injected_copy()` borra al terminar, pero
+un build interrumpido las deja en el proyecto; hasta ahora se compilaban como
+aplicaciones y el `.iflapp` llevaba un `updater_pmboot.pyz` inútil (el reporte
+del issue #133 menciona ese archivo). `is_generated_script()` reconoce el
+sufijo reservado e `is_infra_script()` lo incluye, así que la GUI
+(`FlangCompiler.find_scripts`), el IDE/CLI y la lista explícita de `--scripts`
+comparten el criterio. Observación: comprobar con un proyecto que conserve un
+`updater_pmboot.py` que el build produce sólo el binario de la aplicación y que
+el `.iflapp` no contiene rutas `pmboot`
+(`tests/test_build_infra_scripts.py::test_leftover_bootloader_copy_is_not_compiled`,
+`::test_ide_scan_skips_leftover_bootloader_copy`,
+`::test_bootloader_copies_count_as_infra_scripts`; los tres fallan con el
+código anterior).
 
 **R-7f2a9c41** (auditoría de la ruta de envío de AIDE, ciclo 348) acota la
 conversación que viaja en cada consulta con `aide_backend.trim_history()`
