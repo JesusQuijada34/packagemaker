@@ -25,7 +25,8 @@ la aplicación.
   dentro del bloque, traza con cerca, cuerpo con cinco adjuntos de 50 000
   caracteres dentro del límite y con los cinco avisos de recorte, adjunto corto
   sin recortar y cuerpo sin adjuntos con su forma habitual). Cinco de los ocho
-  fallan con el código anterior. Suite completa y `pyflakes` limpios.
+  fallan con el código anterior. Suite completa (3010 pasan, 1 omitida, 90
+  subtests) y `pyflakes`/`py_compile` limpios.
 
 ## 2026-12-23 — Un fallo temporal de GitHub ya no cierra la sesión del usuario (R-5d8b3f17, ciclo 343)
 

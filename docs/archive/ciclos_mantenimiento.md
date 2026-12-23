@@ -6535,8 +6535,9 @@ espacio (`MAX_BODY_CHARS = 65536`) antes de añadir los adjuntos; lo que no cabe
 se recorta con `… [contenido truncado]`. El pie del issue se conserva.
 
 **Pruebas.** `tests/test_report_body_fences.py` (8 casos; 5 fallan con el
-código anterior). `tests/test_report_extension.py` y la suite de reportes
-siguen pasando.
+código anterior). `tests/test_report_extension.py` sigue pasando y la suite
+completa da 3010 pasan, 1 omitida y 90 subtests; `pyflakes` y `py_compile`
+limpios.
 
 **Cierre.** Publicado en `main` (ciclo 344, issue #165, creado por la auditoría
 del propio repositorio). No se prepara release: siguen abiertos #136 por Q-046,
