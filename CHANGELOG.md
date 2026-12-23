@@ -1,3 +1,40 @@
+## 2026-12-23 — MoonFix ya no marca como dañado un proyecto Linux que sólo tiene `app-icon.png` (R-5b9c3e74, ciclo 347)
+
+Corrección **R-5b9c3e74** (auditoría de `lib/project_diagnostics.py`, issue
+#168). No cambia el motor, el formato `.iflapp`, la API pública, la ley de
+nombres ni el método de compilación: sólo el diagnóstico previo de MoonFix.
+
+- **Síntoma.** `check_project_issues()` devolvía `missing_icon` en un proyecto
+  sano cuyo icono era `app/app-icon.png`. `missing_icon` está en `ICON_ISSUES`,
+  así que MoonFix abría el asistente de reparación y ofrecía «reparar» un
+  proyecto que no estaba dañado; el aviso `moonfix.optimized` («el proyecto ya
+  está optimizado») nunca aparecía para esos proyectos.
+- **Causa.** El diagnóstico comprobaba únicamente `app/app-icon.ico`. El resto
+  del programa ya acepta el PNG: `lib/moonFixWizard.py` (`PROJECT_ICON_NAMES`,
+  R-8c4e2a17), `lib/platform_detect.py` (`app-icon.ico` → `app-icon.png`) y
+  `lib/linux_icon_handler.py`. Es el mismo caso que R-9c2f4a18, que se corrigió
+  en la cabecera del asistente pero no en el diagnóstico.
+- **Solución.** Los nombres válidos viven en una sola fuente,
+  `lib.project_icon.PROJECT_ICON_NAMES`, con el nuevo `find_project_icon()` que
+  devuelve el primer icono existente (ICO y luego PNG). `project_diagnostics`
+  acepta cualquiera de los dos y exige que sea un archivo: una carpeta llamada
+  `app-icon.ico` ya no cuenta como icono. `moonFixWizard.project_icon_path()`
+  usa el mismo buscador en vez de repetir el bucle.
+- **Pruebas.** `tests/test_project_diagnostics.py`:
+  `test_png_icon_only_is_a_healthy_project` (devuelve `missing_icon` con el
+  código anterior), `test_icon_directory_does_not_count_as_icon`, y el caso
+  existente `test_missing_icon_triggers_wizard` garantiza que un proyecto sin
+  icono sigue abriendo el asistente. `tests/test_project_icon.py` gana
+  `FindProjectIconTests` (PNG, prioridad del ICO y proyecto sin icono). Suite
+  completa (3020 pasan, 1 omitida, 90 subtests) y `pyflakes`/`py_compile`
+  limpios.
+- **Cierre.** Publicado en `main` (ciclo 347, issue #168, creado por la
+  auditoría del propio repositorio) y en observación en
+  `docs/bugs_en_observacion.md`. No se prepara release: siguen abiertos #136 por
+  Q-046, #131/#134 y #133 sin evidencia, #86/#87/#88 bloqueados, y
+  Q-046/Q-047 sin respuesta.
+
+
 ## 2026-12-23 — Los envoltorios de `--mexf-wrappers` arrancan fuera del árbol de PackageMaker (R-2f5b8d71, ciclo 346)
 
 Corrección **R-2f5b8d71** (auditoría de `lib/mexf_compiler.py`, issue #167). No

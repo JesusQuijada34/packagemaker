@@ -1,10 +1,10 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-23 (ciclo 346).
-Último commit procesado: `8b7a693` (cierre del ciclo 345; no hay respuestas
-nuevas, Q-046 y Q-047 siguen pendientes). El ciclo 346 sólo corrigió un bug
-reproducible —los envoltorios de `--mexf-wrappers` no arrancaban fuera del árbol
-de PackageMaker (R-2f5b8d71, issue #167)—, que no pasa por aquí.
+Última revisión: 2026-12-23 (ciclo 347).
+Último commit procesado: `ff9b867` (cierre del ciclo 346; no hay respuestas
+nuevas, Q-046 y Q-047 siguen pendientes). El ciclo 347 sólo corrigió un bug
+reproducible —MoonFix marcaba como dañado un proyecto Linux con sólo
+`app/app-icon.png` (R-5b9c3e74, issue #168)—, que no pasa por aquí.
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
 irreversibles fuera de `main` que necesitan la respuesta del propietario. Los
@@ -64,6 +64,13 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 347 (2026-12-23).** Sin preguntas nuevas ni autoaprobaciones.
+  R-5b9c3e74 acepta el icono `app/app-icon.png` en el diagnóstico de MoonFix
+  (`check_project_issues`), que sólo miraba `app/app-icon.ico` y abría el
+  asistente en un proyecto Linux sano. No cambia el motor, el formato
+  `.iflapp`, la API pública, la ley de nombres ni el método de compilación: es
+  el diagnóstico previo del asistente. Q-046 y Q-047 siguen pendientes.
 
 - **Ciclo 344 (2026-12-23).** Sin preguntas nuevas ni autoaprobaciones.
   R-2b4c8e61 elige la cerca de los bloques del issue (adjuntos y traza) más

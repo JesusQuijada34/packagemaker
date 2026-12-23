@@ -36,6 +36,23 @@ ICON_SIZES: Tuple[Tuple[int, int], ...] = (
 ICO_MAGIC = b"\x00\x00\x01\x00"
 PNG_MAGIC = b"\x89PNG\r\n\x1a\n"
 
+#: Iconos que un proyecto puede traer en ``app/``: ICO en Windows, PNG en Linux.
+PROJECT_ICON_NAMES = ("app-icon.ico", "app-icon.png")
+
+
+def find_project_icon(project_path) -> Optional[Path]:
+    """Primer icono del proyecto que exista, ICO y luego PNG.
+
+    Un proyecto Linux puede tener sólo ``app/app-icon.png``; darlo por dañado
+    abría el asistente de MoonFix aunque el icono estuviera ahí.
+    """
+    app_dir = Path(project_path) / "app"
+    for name in PROJECT_ICON_NAMES:
+        candidate = app_dir / name
+        if path_is_file(candidate):
+            return candidate
+    return None
+
 
 def is_ico_bytes(data: bytes) -> bool:
     """¿Los bytes empiezan como un ICO? (cabecera 00 00 01 00)."""

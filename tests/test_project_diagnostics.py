@@ -156,6 +156,41 @@ class StructuralIssueTests(unittest.TestCase):
             issues = check_project_issues(str(root))
             self.assertIn("missing_icon", [i["type"] for i in issues])
 
+    def test_png_icon_only_is_a_healthy_project(self):
+        """Un proyecto Linux trae ``app/app-icon.png`` y no tiene por qué llevar ICO.
+
+        El diagnóstico sólo miraba ``app/app-icon.ico``, así que marcaba
+        ``missing_icon`` —que abre el asistente de MoonFix— en un proyecto sano
+        con el icono PNG que el paquete usa en Linux (mismo caso que
+        R-8c4e2a17 en la cabecera del asistente).
+        """
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for d in ("app", "assets", "config", "docs", "source", "lib"):
+                (root / d).mkdir()
+            _write_details_xml(root)
+            (root / "myapp.py").write_text("print('hi')\n", encoding="utf-8")
+            (root / "README.md").write_text("readme\n", encoding="utf-8")
+            (root / "LICENSE").write_text("MIT\n", encoding="utf-8")
+            (root / "app" / "app-icon.png").write_bytes(b"png")
+            (root / "app" / "product_logo.png").write_bytes(b"png")
+            (root / "assets" / "splash.png").write_bytes(b"png")
+            (root / "assets" / "splash_Setup.png").write_bytes(b"png")
+
+            self.assertEqual(check_project_issues(str(root)), [])
+
+    def test_icon_directory_does_not_count_as_icon(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for d in ("app", "assets", "config", "docs", "source", "lib"):
+                (root / d).mkdir()
+            _write_details_xml(root)
+            (root / "myapp.py").write_text("print('hi')\n", encoding="utf-8")
+            (root / "app" / "app-icon.ico").mkdir()
+
+            issues = check_project_issues(str(root))
+            self.assertIn("missing_icon", [i["type"] for i in issues])
+
 
 class DelegationTests(unittest.TestCase):
     def test_monolith_delegates_to_module(self):

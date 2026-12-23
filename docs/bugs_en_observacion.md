@@ -1,12 +1,28 @@
 # Bugs en observación
 
-Última revisión: 2026-12-23 (ciclo 346).
+Última revisión: 2026-12-23 (ciclo 347).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-5b9c3e74** (auditoría de `lib/project_diagnostics.py`, ciclo 347) hace que
+el diagnóstico previo de MoonFix acepte el icono `app/app-icon.png`. Antes sólo
+miraba `app/app-icon.ico`, así que un proyecto Linux sano —el PNG es el icono
+que usa el paquete en esa plataforma— recibía la incidencia `missing_icon`, que
+obliga a abrir el asistente, y el aviso «el proyecto ya está optimizado» nunca
+aparecía. Los nombres válidos viven ahora en
+`lib.project_icon.PROJECT_ICON_NAMES` con el buscador `find_project_icon()`; una
+carpeta llamada `app-icon.ico` ya no cuenta como icono. Observación: comprobar
+que un proyecto con sólo `app/app-icon.png` sale como sano en MoonFix y que uno
+sin ningún icono sigue ofreciendo repararlo
+(`tests/test_project_diagnostics.py::test_png_icon_only_is_a_healthy_project`,
+`::test_icon_directory_does_not_count_as_icon`,
+`::test_missing_icon_triggers_wizard`,
+`tests/test_project_icon.py::FindProjectIconTests`; el primero falla con el
+código anterior).
 
 **R-2f5b8d71** (auditoría de `lib/mexf_compiler.py`, ciclo 346) hace que los
 envoltorios de `--mexf-wrappers` (`*.check-syntax.py` y `*.check-env.py`) se

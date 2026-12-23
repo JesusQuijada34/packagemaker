@@ -17,6 +17,7 @@ import xml.etree.ElementTree as ET
 from typing import Dict, List
 
 from lib.makeselfEngine.naming import ProjectNameFormatter
+from lib.project_icon import PROJECT_ICON_NAMES
 
 REQUIRED_DIRS = ["app", "assets", "config", "docs", "source", "lib"]
 
@@ -30,6 +31,20 @@ CRITICAL_STRUCTURAL = [
 ]
 
 ICON_ISSUES = ["missing_icon", "missing_icon_updater"]
+
+
+def _has_project_icon(project_path: str) -> bool:
+    """¿El proyecto trae icono? Vale el ICO de Windows y el PNG de Linux.
+
+    El diagnóstico sólo miraba ``app/app-icon.ico``, así que un proyecto Linux
+    con ``app/app-icon.png`` —el icono que usa el paquete en esa plataforma— se
+    marcaba como dañado y MoonFix abría el asistente para un proyecto sano.
+    """
+    return any(
+        os.path.isfile(os.path.join(project_path, "app", name))
+        for name in PROJECT_ICON_NAMES
+    )
+
 
 # El sufijo de plataforma pertenece al nombre, no a la versión: si aparece en
 # ``version`` el nombre se considera sucio y hay que normalizarlo. Las
@@ -94,7 +109,7 @@ def check_project_issues(project_path: str) -> List[Dict[str, str]]:
             if not os.path.exists(os.path.join(project_path, "LICENSE")):
                 issues.append({"type": "missing_license"})
 
-            if not os.path.exists(os.path.join(project_path, "app", "app-icon.ico")):
+            if not _has_project_icon(project_path):
                 issues.append({"type": "missing_icon"})
             if not os.path.exists(os.path.join(project_path, "app", "product_logo.png")):
                 issues.append({"type": "missing_logo"})

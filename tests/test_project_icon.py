@@ -22,6 +22,7 @@ from lib.project_icon import (
     apply_updater_icon,
     convert_image_to_ico,
     downloaded_icon_name,
+    find_project_icon,
     is_ico_bytes,
 )
 
@@ -291,6 +292,36 @@ class DownloadedIconNameTests(unittest.TestCase):
         png_bytes = b"\x89PNG\r\n\x1a\n" + b"rest"
         self.assertFalse(is_ico_bytes(png_bytes))
         self.assertEqual(downloaded_icon_name(png_bytes, Path("/tmp")).suffix, ".png")
+
+
+class FindProjectIconTests(unittest.TestCase):
+    def test_png_only_project_is_found(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            project = Path(tmp) / "project"
+            (project / "app").mkdir(parents=True)
+            (project / "app" / "app-icon.png").write_bytes(PNG_MAGIC + b"png")
+
+            self.assertEqual(
+                find_project_icon(project), project / "app" / "app-icon.png"
+            )
+
+    def test_ico_wins_over_png(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            project = Path(tmp) / "project"
+            (project / "app").mkdir(parents=True)
+            (project / "app" / "app-icon.ico").write_bytes(ICO_MAGIC + b"ico")
+            (project / "app" / "app-icon.png").write_bytes(PNG_MAGIC + b"png")
+
+            self.assertEqual(
+                find_project_icon(project), project / "app" / "app-icon.ico"
+            )
+
+    def test_project_without_icon_returns_none(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            project = Path(tmp) / "project"
+            (project / "app").mkdir(parents=True)
+
+            self.assertIsNone(find_project_icon(project))
 
 
 class PackedHeaderIconTests(unittest.TestCase):

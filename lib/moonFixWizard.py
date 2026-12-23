@@ -14,6 +14,7 @@ from lib.project_icon import (
     apply_project_logo,
     apply_project_splash,
     apply_updater_icon,
+    find_project_icon,
 )
 from lib.i18n import tr
 from lib.platform_detect import detect_platform_info
@@ -92,9 +93,6 @@ from lib.design_tokens import (
 ACCENT_COLOR = active_accent()
 _, ACCENT_HOVER, _ACCENT_PRESSED = accent_states(ACCENT_COLOR)
 
-#: Iconos que un proyecto puede traer en ``app/`` (ICO en Windows, PNG en Linux).
-PROJECT_ICON_NAMES = ("app-icon.ico", "app-icon.png")
-
 
 def project_icon_path(project_path) -> str:
     """Icono de la cabecera del proyecto, nunca resuelto desde el CWD.
@@ -105,14 +103,9 @@ def project_icon_path(project_path) -> str:
     carpeta, el respaldo tampoco existía (R-8c4e2a17). Se prueba el icono del
     proyecto (ICO y luego PNG) y, si no hay, el de la instalación.
     """
-    root = Path(project_path)
-    for name in PROJECT_ICON_NAMES:
-        candidate = root / "app" / name
-        try:
-            if candidate.is_file():
-                return str(candidate)
-        except OSError:
-            continue
+    found = find_project_icon(project_path)
+    if found is not None:
+        return str(found)
     return detect_platform_info().icon_path
 
 

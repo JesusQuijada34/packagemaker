@@ -1,10 +1,10 @@
 # Cola de trabajo — PackageMaker
 
-Última revisión: 2026-12-23 (ciclo 346).
+Última revisión: 2026-12-23 (ciclo 347).
 
-El ciclo 346 corrigió R-2f5b8d71 (los envoltorios de `--mexf-wrappers` no
-arrancaban fuera del árbol de PackageMaker, issue #167): corregido, probado y
-publicado. No queda ninguna entrada resuelta en este índice; el detalle vive en
+El ciclo 347 corrigió R-5b9c3e74 (MoonFix marcaba como dañado un proyecto Linux
+que sólo trae `app/app-icon.png`, issue #168): corregido, probado y publicado.
+No queda ninguna entrada resuelta en este índice; el detalle vive en
 `CHANGELOG.md` y en el issue.
 
 La fuente de verdad es GitHub Issues; este archivo mantiene sólo el índice de
