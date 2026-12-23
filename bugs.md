@@ -1,6 +1,10 @@
 # Cola de trabajo — PackageMaker
 
-Última revisión: 2026-12-23 (ciclo 341).
+Última revisión: 2026-12-23 (ciclo 342).
+
+El ciclo 342 cerró R-4a7d2f86 (icono de carpeta de MoonFix invisible en
+tema claro, issue #163): corregido, probado y publicado en `611e7d7`. No
+queda ninguna entrada resuelta en este índice.
 
 La fuente de verdad es GitHub Issues; este archivo mantiene sólo el índice de
 lo pendiente. El historial de lo cerrado vive en `CHANGELOG.md`, en

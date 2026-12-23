@@ -1,10 +1,11 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-23 (ciclo 340).
-Último commit procesado: `3d2c875` (cierre del ciclo 339; no hay respuestas
-nuevas, Q-046 y Q-047 siguen pendientes). El ciclo 340 sólo corrigió un bug
-reproducible —la conversión de icono ICO→PNG que dejaba un `.png` con bytes de
-ICO (R-9c2f4a18, issue #161)—, que no pasa por aquí.
+Última revisión: 2026-12-23 (ciclo 342).
+Último commit procesado: `611e7d7` (cierre del ciclo 342; no hay respuestas
+nuevas, Q-046 y Q-047 siguen pendientes). Los ciclos 340–342 sólo corrigieron
+bugs reproducibles —la conversión de icono ICO→PNG que dejaba un `.png` con
+bytes de ICO (R-9c2f4a18, issue #161) y el icono de carpeta de MoonFix invisible
+en tema claro (R-4a7d2f86, issue #163)—, que no pasan por aquí.
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
 irreversibles fuera de `main` que necesitan la respuesta del propietario. Los
