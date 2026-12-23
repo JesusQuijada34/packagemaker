@@ -6669,3 +6669,39 @@ que miden el prompt fallan con el código anterior por tamaño y los tres de
 
 **Cierre.** Publicado en `main` (issue #169, auditoría del repositorio) y en
 observación. El issue #88 sigue abierto.
+
+## Ciclo 350 — Credenciales sin nombre de clave y la forma documentada del CLI (R-3a9f6d21 y R-4b7e2a93, issues #170 y #171)
+
+**Síntoma.** Dos hallazgos de auditoría sin reporte de usuario previo. (1) El
+saneador que comparten los reportes, la telemetría y el contexto de AIDE
+publicaba intactas cinco credenciales: token de bot de Telegram, URL de webhook
+de Discord, clave de SendGrid, token de DigitalOcean y token OAuth de Google.
+(2) El README y tres skills documentan `--inspect-json` / `--verify-json`
+seguidos de la ruta del paquete; esa forma abortaba con
+`argument command: invalid choice` y código 2, porque los flags eran
+`store_true` y la ruta caía en el subcomando posicional.
+
+**Causa.** (1) `_BARE_TOKEN_RE` enumeraba sólo los prefijos ya conocidos; el
+token de Telegram y el webhook de Discord no llevan prefijo alfabético y los
+otros tres prefijos no estaban en la lista. (2) Los dos flags JSON se
+declararon como modificadores sin valor, así que no podían llevar la ruta que
+la documentación les pone detrás.
+
+**Cambio.** (1) Los cinco formatos entran en `_BARE_TOKEN_RE` con la misma
+frontera de palabra. (2) `--inspect-json` y `--verify-json` pasan a `nargs="?"`
+con `const=True`; `get_action()` toma la ruta del propio flag y `PATH_MODIFIERS`
+evita tratarlo como modificador huérfano. El ejemplo de `--inspect-extract` se
+corrige en el README y en la skill del CLI.
+
+**Pruebas.**
+`tests/test_error_reporter.py::test_sanitize_redacts_tokens_whose_format_has_no_key_name`
+(los cinco quedan en `<redacted>`; falla con el código anterior) y
+`::test_sanitize_preserves_identifiers_that_only_look_like_tokens`;
+`tests/test_cli_verify.py::VerifyDispatchTests::test_verify_json_accepts_the_package_path_as_documented`
+y `::test_inspect_json_accepts_the_package_path_as_documented`. Verificado con
+el paquete real: `--verify-json <archivo>` devuelve el JSON completo,
+`--inspect-extract <dir> --inspect <archivo>` exporta icono y detalles y
+`--verify-json` suelto sigue avisando de que necesita `--verify`.
+
+**Cierre.** Publicado en `main` (issues #170 y #171, auditoría del repositorio)
+y en observación.

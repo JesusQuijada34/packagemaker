@@ -1,12 +1,37 @@
 # Bugs en observación
 
-Última revisión: 2026-12-23 (ciclo 349).
+Última revisión: 2026-12-23 (ciclo 350).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-4b7e2a93** (auditoría del CLI, ciclo 350) hace que `--inspect-json` y
+`--verify-json` acepten la ruta del paquete, la forma que muestran el README y
+tres skills (`--verify-json dist/<archivo>.iflapp`). El flag era `store_true`,
+así que la ruta caía en el subcomando posicional y argparse abortaba con
+`invalid choice` y código 2; la única forma válida (`--verify <archivo>
+--verify-json`) no estaba documentada. Con `nargs="?"` y `const=True` funcionan
+las dos formas, y el flag suelto sigue avisando de que necesita su acción
+(`PATH_MODIFIERS`). Observación: probar los guiones de shell y los menús
+contextuales que llaman al CLI por si dependían del orden anterior
+(`tests/test_cli_verify.py::VerifyDispatchTests::test_verify_json_accepts_the_package_path_as_documented`,
+`::test_inspect_json_accepts_the_package_path_as_documented`; ambos fallan con
+el código anterior).
+
+**R-3a9f6d21** (auditoría del saneado de reportes, ciclo 350) añade a
+`_BARE_TOKEN_RE` cinco credenciales que se publicaban intactas en el issue, en
+la telemetría y en el contexto de AIDE: el token de un bot de Telegram
+(`<id>:<35 caracteres>`), una URL de webhook de Discord
+(`/api/webhooks/<id>/<token>`), una clave de SendGrid (`SG.…`), un token de
+DigitalOcean (`dop_v1_…`) y un token OAuth de Google (`ya29.…`). Observación:
+comprobar que un reporte real con un `config/settings.json` que contenga uno de
+esos valores sale con `<redacted>` y que no se redactan de más los
+identificadores que se parecen (`12:34:56`, `SKU-1234`,
+`discord.com/channels/…`) (`tests/test_error_reporter.py::test_sanitize_redacts_tokens_whose_format_has_no_key_name`,
+`::test_sanitize_preserves_identifiers_that_only_look_like_tokens`).
 
 **R-6b8f1c93** (auditoría del descubrimiento de guiones, ciclo 349) deja fuera
 de la compilación las copias `<guion>_pmboot.py` que escribe la inyección del

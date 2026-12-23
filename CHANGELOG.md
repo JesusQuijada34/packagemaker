@@ -28,6 +28,8 @@ compilación: sólo la lectura de dos flags del CLI.
   el código anterior (argparse sale con código 2). Verificado además con el
   paquete real: `--verify-json <archivo>` devuelve el JSON completo y
   `--inspect-extract <dir> --inspect <archivo>` exporta icono y detalles.
+  Suite completa (3032 pasan, 1 omitida, 90 subtests) y `pyflakes`/`py_compile`
+  limpios.
 - **Cierre.** Publicado en `main` (ciclo 350, issue #171) y en observación en
   `docs/bugs_en_observacion.md`.
 
@@ -61,7 +63,9 @@ método de compilación: sólo el texto que se oculta antes de publicarlo.
   en `<redacted>`) y `test_sanitize_preserves_identifiers_that_only_look_like_tokens`
   (`12:34:56`, `SKU-1234`, `discord.com/channels/…`, `ya29` sin punto,
   `SG.short`, `dop_v1_corto` y `1234567:abc` se conservan). El primero falla
-  con el código anterior; el segundo guarda contra la redacción de más.
+  con el código anterior; el segundo guarda contra la redacción de más. Suite
+  completa (3032 pasan, 1 omitida, 90 subtests) y `pyflakes`/`py_compile`
+  limpios.
 - **Cierre.** Publicado en `main` (ciclo 350, issue #170) y en observación en
   `docs/bugs_en_observacion.md`.
 

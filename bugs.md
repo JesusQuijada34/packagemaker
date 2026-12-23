@@ -1,14 +1,15 @@
 # Cola de trabajo — PackageMaker
 
-Última revisión: 2026-12-23 (ciclo 349).
+Última revisión: 2026-12-23 (ciclo 350).
 
-El ciclo 348 corrigió R-7f2a9c41 (la conversación de AIDE que se envía crecía
-sin tope: 300 turnos daban 913 715 caracteres, ~228 000 tokens; issue #169):
-corregido, probado y publicado. El ciclo 349 corrigió R-6b8f1c93 (las copias
-`*_pmboot.py` que deja un build interrumpido se compilaban como aplicaciones y
-acababan en el paquete; issue #133): corregido, probado y publicado. No queda
-ninguna entrada resuelta en este índice; el detalle vive en `CHANGELOG.md` y en
-el issue.
+El ciclo 349 corrigió R-6b8f1c93 (las copias `*_pmboot.py` que deja un build
+interrumpido se compilaban como aplicaciones y acababan en el paquete; issue
+#133): corregido, probado y publicado. El ciclo 350 corrigió R-3a9f6d21 (el
+saneador de reportes publicaba intactas las credenciales de Telegram, Discord,
+SendGrid, DigitalOcean y Google OAuth; issue #170) y R-4b7e2a93 (el CLI
+rechazaba la forma documentada `--inspect-json` / `--verify-json <paquete>`;
+issue #171): corregidos, probados y publicados. No queda ninguna entrada
+resuelta en este índice; el detalle vive en `CHANGELOG.md` y en el issue.
 
 La fuente de verdad es GitHub Issues; este archivo mantiene sólo el índice de
 lo pendiente. El historial de lo cerrado vive en `CHANGELOG.md`, en
