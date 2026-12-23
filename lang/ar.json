@@ -689,7 +689,8 @@
     "github_rate_limited": "تعذّر التحقق بسبب حد GitHub ({code})؛ يُسمح باسم المستخدم",
     "github_offline": "لا يوجد اتصال بالإنترنت؛ يُسمح باسم المستخدم",
     "github_check_failed": "فشل التحقق: {error}",
-    "github_unexpected": "خطأ غير متوقع: {error}"
+    "github_unexpected": "خطأ غير متوقع: {error}",
+    "assets_not_applied": "تعذّر تطبيق هذه الموارد: {items}. تم إصلاح بقية المشروع."
   },
   "dashboard": {
     "new_project_title": "مشروع PackageMaker جديد",

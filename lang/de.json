@@ -689,7 +689,8 @@
     "github_rate_limited": "Prüfung wegen des GitHub-Limits nicht möglich ({code}); der Benutzername wird akzeptiert",
     "github_offline": "Keine Internetverbindung; der Benutzername wird akzeptiert",
     "github_check_failed": "Prüfung fehlgeschlagen: {error}",
-    "github_unexpected": "Unerwarteter Fehler: {error}"
+    "github_unexpected": "Unerwarteter Fehler: {error}",
+    "assets_not_applied": "Diese Ressourcen konnten nicht angewendet werden: {items}. Der Rest des Projekts wurde repariert."
   },
   "dashboard": {
     "new_project_title": "Neues PackageMaker-Projekt",

@@ -5,7 +5,6 @@ MoonFix Wizard - Asistente de reparación para proyectos PackageMaker
 """
 
 import os
-import shutil
 import zipfile
 from pathlib import Path
 from lib.safe_zip import safe_extract_zip
@@ -13,6 +12,7 @@ from lib.file_ops import expand_user_path
 from lib.project_icon import (
     apply_project_icon,
     apply_project_logo,
+    apply_project_splash,
     apply_updater_icon,
 )
 from lib.i18n import tr
@@ -848,13 +848,24 @@ class MoonFixWizard(QDialog):
             self.btn_next.setText(tr("wizard.next"))
 
     def apply_project_fixes(self, idx) -> bool:
-        """Aplica la reparación; avisa si el proyecto no se puede escribir."""
+        """Aplica la reparación; avisa si no se pudo escribir o aplicar un recurso."""
         try:
-            self._apply_project_fixes(idx)
+            not_applied = self._apply_project_fixes(idx)
         except (OSError, ValueError) as exc:
             # Carpetas de solo lectura o metadatos inválidos no deben tumbar el slot.
             LeviathanDialog.launch(self, tr("common.error"), str(exc), mode="error")
             return False
+        if not_applied:
+            # El resto de la reparación sí se aplicó: se avisa y se continúa, en
+            # vez de anunciar un éxito que el usuario no puede ver.
+            LeviathanDialog.launch(
+                self,
+                tr("common.warning"),
+                tr("wizard.assets_not_applied").format(
+                    items=", ".join(not_applied)
+                ),
+                mode="warning",
+            )
         return True
 
     def _apply_project_fixes(self, idx):
@@ -890,30 +901,39 @@ class MoonFixWizard(QDialog):
 
         icon_src = asset_path("extra_icon")
         logo_src = asset_path("extra_logo")
-        
+        not_applied = []
+
         if icon_src and os.path.exists(icon_src):
             # Normaliza PNG/JPG a un ICO real (mismo criterio que la página Crear).
-            apply_project_icon(path, icon_src)
+            if not apply_project_icon(path, icon_src):
+                not_applied.append("app/app-icon.ico")
 
         if logo_src and os.path.exists(logo_src):
-            apply_project_logo(path, logo_src)
+            if not apply_project_logo(path, logo_src):
+                not_applied.append("app/product_logo.png")
         elif icon_src and os.path.exists(icon_src):
             # Sin logo, el icono hace de respaldo, convertido a PNG real.
-            apply_project_logo(path, icon_src)
+            if not apply_project_logo(path, icon_src):
+                not_applied.append("app/product_logo.png")
         
         # Updater Icon
         upd_icon_src = asset_path("extra_icon_updater")
         if upd_icon_src and os.path.exists(upd_icon_src):
             # Normaliza a ICO real por contenido, igual que el icono principal.
-            apply_updater_icon(path, upd_icon_src)
-        
+            if not apply_updater_icon(path, upd_icon_src):
+                not_applied.append("app/updater-icon.ico")
+
         splash_src = asset_path("extra_splash")
         if splash_src and os.path.exists(splash_src):
-            shutil.copy(splash_src, os.path.join(path, "assets", "splash.png"))
+            if not apply_project_splash(path, splash_src, "splash.png"):
+                not_applied.append("assets/splash.png")
 
         splash_setup_src = asset_path("extra_splash_setup")
         if splash_setup_src and os.path.exists(splash_setup_src):
-            shutil.copy(splash_setup_src, os.path.join(path, "assets", "splash_Setup.png"))
+            if not apply_project_splash(path, splash_setup_src, "splash_Setup.png"):
+                not_applied.append("assets/splash_Setup.png")
+
+        return not_applied
 
     def upload_icon_pack(self, index):
         f, _ = QFileDialog.getOpenFileName(self, tr("moonfix.select_icon_pack"), "", "Icon Pack (*.ipm-iconpck)")

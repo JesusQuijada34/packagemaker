@@ -689,7 +689,8 @@
     "github_rate_limited": "GitHub sınırı nedeniyle doğrulanamadı ({code}); kullanıcı adına izin veriliyor",
     "github_offline": "İnternet bağlantısı yok; kullanıcı adına izin veriliyor",
     "github_check_failed": "Doğrulama başarısız: {error}",
-    "github_unexpected": "Beklenmeyen hata: {error}"
+    "github_unexpected": "Beklenmeyen hata: {error}",
+    "assets_not_applied": "Bu kaynaklar uygulanamadı: {items}. Projenin geri kalanı onarıldı."
   },
   "dashboard": {
     "new_project_title": "Yeni PackageMaker projesi",

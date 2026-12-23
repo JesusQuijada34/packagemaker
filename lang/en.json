@@ -689,7 +689,8 @@
     "github_rate_limited": "Could not verify because of the GitHub rate limit ({code}); the username is allowed",
     "github_offline": "No internet connection; the username is allowed",
     "github_check_failed": "Verification failed: {error}",
-    "github_unexpected": "Unexpected error: {error}"
+    "github_unexpected": "Unexpected error: {error}",
+    "assets_not_applied": "These assets could not be applied: {items}. The rest of the project was repaired."
   },
   "dashboard": {
     "new_project_title": "New PackageMaker Project",

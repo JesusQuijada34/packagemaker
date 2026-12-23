@@ -689,7 +689,8 @@
     "github_rate_limited": "No se pudo verificar por límite de GitHub ({code}), se permite el username",
     "github_offline": "Conexión a internet no disponible, se permite el username",
     "github_check_failed": "Error al verificar: {error}",
-    "github_unexpected": "Error inesperado: {error}"
+    "github_unexpected": "Error inesperado: {error}",
+    "assets_not_applied": "No se pudieron aplicar estos recursos: {items}. El resto del proyecto se ha reparado."
   },
   "dashboard": {
     "new_project_title": "Nuevo Proyecto PackageMaker",

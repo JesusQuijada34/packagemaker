@@ -689,7 +689,8 @@
     "github_rate_limited": "Не удалось проверить из-за ограничения GitHub ({code}); имя разрешено",
     "github_offline": "Нет подключения к интернету; имя разрешено",
     "github_check_failed": "Ошибка проверки: {error}",
-    "github_unexpected": "Неожиданная ошибка: {error}"
+    "github_unexpected": "Неожиданная ошибка: {error}",
+    "assets_not_applied": "Не удалось применить эти ресурсы: {items}. Остальная часть проекта исправлена."
   },
   "dashboard": {
     "new_project_title": "Новый проект PackageMaker",

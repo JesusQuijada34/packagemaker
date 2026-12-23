@@ -45,6 +45,7 @@ WIZARD_CURATED["fr"] = {
     "wizard.github_offline": "Pas de connexion Internet ; le nom est accepté",
     "wizard.github_check_failed": "Échec de la vérification : {error}",
     "wizard.github_unexpected": "Erreur inattendue : {error}",
+    "wizard.assets_not_applied": "Ces ressources n'ont pas pu être appliquées : {items}. Le reste du projet a été réparé.",
 }
 
 WIZARD_CURATED["de"] = {
@@ -80,6 +81,7 @@ WIZARD_CURATED["de"] = {
     "wizard.github_offline": "Keine Internetverbindung; der Benutzername wird akzeptiert",
     "wizard.github_check_failed": "Prüfung fehlgeschlagen: {error}",
     "wizard.github_unexpected": "Unerwarteter Fehler: {error}",
+    "wizard.assets_not_applied": "Diese Ressourcen konnten nicht angewendet werden: {items}. Der Rest des Projekts wurde repariert.",
 }
 
 WIZARD_CURATED["it"] = {
@@ -115,6 +117,7 @@ WIZARD_CURATED["it"] = {
     "wizard.github_offline": "Nessuna connessione a Internet; il nome utente è consentito",
     "wizard.github_check_failed": "Verifica non riuscita: {error}",
     "wizard.github_unexpected": "Errore imprevisto: {error}",
+    "wizard.assets_not_applied": "Non è stato possibile applicare queste risorse: {items}. Il resto del progetto è stato riparato.",
 }
 
 WIZARD_CURATED["pt"] = {
@@ -150,6 +153,7 @@ WIZARD_CURATED["pt"] = {
     "wizard.github_offline": "Sem ligação à Internet; o nome é aceito",
     "wizard.github_check_failed": "Falha na verificação: {error}",
     "wizard.github_unexpected": "Erro inesperado: {error}",
+    "wizard.assets_not_applied": "Não foi possível aplicar estes recursos: {items}. O resto do projeto foi reparado.",
 }
 
 WIZARD_CURATED["nl"] = {
@@ -185,6 +189,7 @@ WIZARD_CURATED["nl"] = {
     "wizard.github_offline": "Geen internetverbinding; de naam wordt toegestaan",
     "wizard.github_check_failed": "Controle mislukt: {error}",
     "wizard.github_unexpected": "Onverwachte fout: {error}",
+    "wizard.assets_not_applied": "Deze bronnen konden niet worden toegepast: {items}. De rest van het project is gerepareerd.",
 }
 
 WIZARD_CURATED["pl"] = {
@@ -220,6 +225,7 @@ WIZARD_CURATED["pl"] = {
     "wizard.github_offline": "Brak połączenia z internetem; nazwa jest dozwolona",
     "wizard.github_check_failed": "Weryfikacja nie powiodła się: {error}",
     "wizard.github_unexpected": "Nieoczekiwany błąd: {error}",
+    "wizard.assets_not_applied": "Nie udało się zastosować tych zasobów: {items}. Reszta projektu została naprawiona.",
 }
 
 WIZARD_CURATED["tr"] = {
@@ -255,6 +261,7 @@ WIZARD_CURATED["tr"] = {
     "wizard.github_offline": "İnternet bağlantısı yok; kullanıcı adına izin veriliyor",
     "wizard.github_check_failed": "Doğrulama başarısız: {error}",
     "wizard.github_unexpected": "Beklenmeyen hata: {error}",
+    "wizard.assets_not_applied": "Bu kaynaklar uygulanamadı: {items}. Projenin geri kalanı onarıldı.",
 }
 
 WIZARD_CURATED["ru"] = {
@@ -290,6 +297,7 @@ WIZARD_CURATED["ru"] = {
     "wizard.github_offline": "Нет подключения к интернету; имя разрешено",
     "wizard.github_check_failed": "Ошибка проверки: {error}",
     "wizard.github_unexpected": "Неожиданная ошибка: {error}",
+    "wizard.assets_not_applied": "Не удалось применить эти ресурсы: {items}. Остальная часть проекта исправлена.",
 }
 
 WIZARD_CURATED["ja"] = {
@@ -325,6 +333,7 @@ WIZARD_CURATED["ja"] = {
     "wizard.github_offline": "インターネット接続がありません。このユーザー名を許可します",
     "wizard.github_check_failed": "確認に失敗しました: {error}",
     "wizard.github_unexpected": "予期しないエラー: {error}",
+    "wizard.assets_not_applied": "これらのリソースを適用できませんでした: {items}。プロジェクトの残りは修復されました。",
 }
 
 WIZARD_CURATED["ko"] = {
@@ -360,6 +369,7 @@ WIZARD_CURATED["ko"] = {
     "wizard.github_offline": "인터넷 연결이 없습니다. 사용자 이름을 허용합니다",
     "wizard.github_check_failed": "확인 실패: {error}",
     "wizard.github_unexpected": "예기치 않은 오류: {error}",
+    "wizard.assets_not_applied": "다음 리소스를 적용하지 못했습니다: {items}. 나머지 프로젝트는 복구되었습니다.",
 }
 
 WIZARD_CURATED["zh"] = {
@@ -395,6 +405,7 @@ WIZARD_CURATED["zh"] = {
     "wizard.github_offline": "没有网络连接，允许使用该用户名",
     "wizard.github_check_failed": "验证失败：{error}",
     "wizard.github_unexpected": "意外错误：{error}",
+    "wizard.assets_not_applied": "无法应用这些资源：{items}。项目其余部分已修复。",
 }
 
 WIZARD_CURATED["ar"] = {
@@ -430,4 +441,5 @@ WIZARD_CURATED["ar"] = {
     "wizard.github_offline": "لا يوجد اتصال بالإنترنت؛ يُسمح باسم المستخدم",
     "wizard.github_check_failed": "فشل التحقق: {error}",
     "wizard.github_unexpected": "خطأ غير متوقع: {error}",
+    "wizard.assets_not_applied": "تعذّر تطبيق هذه الموارد: {items}. تم إصلاح بقية المشروع.",
 }

@@ -92,11 +92,9 @@ def test_apply_expands_tilde_in_asset_fields(tmp_path, monkeypatch, no_temp_leak
         "updater.ico": _ico(home / "updater.ico", (70, 80, 90, 255)),
     }
     splashes = {
-        "splash.png": b"SPLASH-DATA",
-        "setup.png": b"SETUP-DATA",
+        "splash.png": _png(home / "splash.png", (0, 200, 0, 255)),
+        "setup.png": _png(home / "setup.png", (0, 0, 200, 255)),
     }
-    for name, data in splashes.items():
-        (home / name).write_bytes(data)
 
     wizard = _wizard(project)
     inputs = wizard.results[0]["inputs"]
@@ -119,8 +117,8 @@ def test_apply_expands_tilde_in_asset_fields(tmp_path, monkeypatch, no_temp_leak
         copied = project / target
         assert copied.is_file(), f"{name} no se copió a {target}"
         assert copied.read_bytes() == icons[name].read_bytes()
-    assert (project / "assets/splash.png").read_bytes() == splashes["splash.png"]
-    assert (project / "assets/splash_Setup.png").read_bytes() == splashes["setup.png"]
+    assert (project / "assets/splash.png").read_bytes() == splashes["splash.png"].read_bytes()
+    assert (project / "assets/splash_Setup.png").read_bytes() == splashes["setup.png"].read_bytes()
 
 
 def test_icon_pack_keeps_app_icon_and_fills_logo(tmp_path, no_temp_leak):

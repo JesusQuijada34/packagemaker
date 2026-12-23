@@ -689,7 +689,8 @@
     "github_rate_limited": "GitHub 제한으로 확인할 수 없습니다 ({code}). 사용자 이름을 허용합니다",
     "github_offline": "인터넷 연결이 없습니다. 사용자 이름을 허용합니다",
     "github_check_failed": "확인 실패: {error}",
-    "github_unexpected": "예기치 않은 오류: {error}"
+    "github_unexpected": "예기치 않은 오류: {error}",
+    "assets_not_applied": "다음 리소스를 적용하지 못했습니다: {items}. 나머지 프로젝트는 복구되었습니다."
   },
   "dashboard": {
     "new_project_title": "새 PackageMaker 프로젝트",

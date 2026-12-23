@@ -179,6 +179,52 @@ def apply_project_logo(project_path, logo_path) -> bool:
     return _atomic_write(Path(project_path) / "app" / "product_logo.png", data)
 
 
+def _verified_png_bytes(source: Path, data: bytes) -> Optional[bytes]:
+    """PNG que se puede pintar: tal cual si Pillow lo abre; sin Pillow, por cabecera.
+
+    Un archivo con la cabecera PNG y el cuerpo truncado pasaba el filtro de
+    ``is_png_bytes`` y se copiaba al proyecto; la vista lo descartaba y el splash
+    se quedaba en blanco (mismo criterio que R-9c2f4a18 con ``app-icon.png``).
+    """
+    if not is_png_bytes(data):
+        return _png_bytes(source)
+    try:
+        from PIL import Image
+    except Exception:
+        return data
+    try:
+        with Image.open(source) as image:
+            image.verify()
+    except Exception:
+        return None
+    return data
+
+
+def apply_project_splash(
+    project_path, splash_path, filename: str = "splash.png"
+) -> bool:
+    """Guarda *splash_path* como PNG real en ``<proyecto>/assets``.
+
+    MoonFix copiaba el archivo elegido con ``shutil.copy``: un `.txt`, un SVG o
+    un PNG truncado acababa como ``assets/splash.png`` y el arranque del paquete
+    no podía pintarlo. Se decide por contenido, se convierte con Pillow y la
+    escritura es atómica, igual que con los iconos.
+    """
+    name = str(filename or "")
+    if not name or Path(name).name != name:
+        return False
+    source = Path(splash_path).expanduser()
+    if not path_is_file(source):
+        return False
+    data = _read_bytes(source)
+    if data is None:
+        return False
+    png_data = _verified_png_bytes(source, data)
+    if png_data is None:
+        return False
+    return _atomic_write(Path(project_path) / "assets" / name, png_data)
+
+
 def apply_updater_icon(project_path, icon_path) -> bool:
     """Guarda el icono del actualizador como ICO real en ``<proyecto>/app``.
 

@@ -689,7 +689,8 @@
     "github_rate_limited": "Kan niet controleren door de GitHub-limiet ({code}); de naam wordt toegestaan",
     "github_offline": "Geen internetverbinding; de naam wordt toegestaan",
     "github_check_failed": "Controle mislukt: {error}",
-    "github_unexpected": "Onverwachte fout: {error}"
+    "github_unexpected": "Onverwachte fout: {error}",
+    "assets_not_applied": "Deze bronnen konden niet worden toegepast: {items}. De rest van het project is gerepareerd."
   },
   "dashboard": {
     "new_project_title": "Nieuw PackageMaker-project",

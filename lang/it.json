@@ -689,7 +689,8 @@
     "github_rate_limited": "Verifica impossibile per il limite di GitHub ({code}); il nome utente è consentito",
     "github_offline": "Nessuna connessione a Internet; il nome utente è consentito",
     "github_check_failed": "Verifica non riuscita: {error}",
-    "github_unexpected": "Errore imprevisto: {error}"
+    "github_unexpected": "Errore imprevisto: {error}",
+    "assets_not_applied": "Non è stato possibile applicare queste risorse: {items}. Il resto del progetto è stato riparato."
   },
   "dashboard": {
     "new_project_title": "Nuovo progetto PackageMaker",

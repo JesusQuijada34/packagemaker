@@ -689,7 +689,8 @@
     "github_rate_limited": "因 GitHub 限制无法验证（{code}），允许使用该用户名",
     "github_offline": "没有网络连接，允许使用该用户名",
     "github_check_failed": "验证失败：{error}",
-    "github_unexpected": "意外错误：{error}"
+    "github_unexpected": "意外错误：{error}",
+    "assets_not_applied": "无法应用这些资源：{items}。项目其余部分已修复。"
   },
   "dashboard": {
     "new_project_title": "新建 PackageMaker 项目",

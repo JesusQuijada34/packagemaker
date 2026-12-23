@@ -6426,3 +6426,42 @@ limpios.
 observación: no toca datos del usuario y los casos nuevos fallan con el código
 anterior. No se prepara release: siguen abiertos #136 por Q-046, #131/#134 y
 #133 sin evidencia, #86/#87/#88 bloqueados, y Q-046/Q-047 sin respuesta.
+
+## Ciclo 341 — MoonFix no guarda un splash ilegible y avisa de los recursos no aplicados (R-6f3d8a24)
+
+**Triaje.** Sin issues nuevos de usuarios ni pull requests; siguen bloqueados
+#86, #87, #88 y el `WIN32: ACCESO DENEGADO` de #133; #131/#134 esperan el
+perfilado en el equipo del reporte; Q-046 y Q-047 siguen sin respuesta en
+`CONFIRM.MD`. La suite de partida estaba en verde (2985 pasan, 1 omitida, 90
+subtests). El ciclo audita `lib/moonFixWizard.py`, la restauración de recursos
+del asistente.
+
+**Reproducción.** Con el `MoonFixWizard` real, un proyecto canónico sin icono
+ni splash y un archivo de texto en los campos `extra_icon` y `extra_splash`:
+`apply_project_fixes(0)` devolvía `True` sin mostrar ningún diálogo,
+`assets/splash.png` quedaba con `b"no soy una imagen"` y `app/app-icon.ico` no
+se creaba, pero el usuario no recibía ninguna pista.
+
+**Causa.** `_apply_project_fixes()` copiaba los splash con `shutil.copy`, sin
+la validación por contenido que los iconos usan desde R-3d7e5a94/R-9c2f4a18, e
+ignoraba el resultado booleano de `apply_project_icon()`, `apply_project_logo()`
+y `apply_updater_icon()`.
+
+**Cambio.** Nuevo `apply_project_splash()` en `lib/project_icon.py`: acepta un
+PNG sólo si Pillow lo abre (`verify()`), convierte otras imágenes a PNG y
+escribe con `_atomic_write`; rechaza un `filename` con separadores.
+`_apply_project_fixes()` devuelve la lista de recursos no aplicados y
+`apply_project_fixes()` los muestra en un aviso sin bloquear la reparación (los
+campos `extra_*` son ocultos y no se pueden limpiar a mano). Nueva clave
+`wizard.assets_not_applied` en los 14 idiomas.
+
+**Pruebas.** `tests/test_moonfix_asset_validation.py` (6 casos: PNG válido
+intacto, texto rechazado sin escribir, PNG truncado rechazado, JPG convertido a
+PNG, traversal en `filename` y aviso con los dos recursos) y
+`tests/test_moonfix_assets.py` con PNG reales en los splash. Suite completa:
+2991 pasan, 1 omitida, 90 subtests; `pyflakes` y `py_compile` limpios.
+
+**Cierre.** Publicado en `main` (ciclo 341, issue #162). No requiere
+observación: no toca datos del usuario y los casos nuevos fallan con el código
+anterior. No se prepara release: siguen abiertos #136 por Q-046, #131/#134 y
+#133 sin evidencia, #86/#87/#88 bloqueados, y Q-046/Q-047 sin respuesta.

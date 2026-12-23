@@ -1,3 +1,43 @@
+## 2026-12-23 — MoonFix ya no guarda un splash que no se puede pintar ni oculta los recursos que no aplicó (R-6f3d8a24, ciclo 341)
+
+Corrección **R-6f3d8a24** (auditoría de `lib/moonFixWizard.py`, issue #162). No
+cambia el motor, el formato `.iflapp`, la API pública, la ley de nombres ni el
+método de compilación: la restauración de recursos del asistente usa la misma
+validación por contenido que los iconos y deja de anunciar un éxito que el
+usuario no puede ver.
+
+- **Síntoma.** Al reparar un proyecto canónico sin icono ni splash y elegir un
+  archivo de texto para ambos, el asistente devolvía éxito y no avisaba nada.
+  Reproducido con `MoonFixWizard.apply_project_fixes`:
+  - `apply_project_fixes(0)` devolvía `True` y `LeviathanDialog.launch` no se
+    llamaba;
+  - `assets/splash.png` quedaba con `b"no soy una imagen"`, así que el arranque
+    del paquete se quedaba en blanco;
+  - `app/app-icon.ico` no se creaba —correcto— pero el fallo era invisible: el
+    proyecto se anunciaba reparado y el icono seguía ausente.
+- **Causa.** `_apply_project_fixes()` copiaba los splash con `shutil.copy`, sin
+  la validación por contenido que `lib/project_icon.py` aplica desde
+  R-3d7e5a94/R-9c2f4a18. Además, el resultado booleano de
+  `apply_project_icon()`, `apply_project_logo()` y `apply_updater_icon()` se
+  ignoraba.
+- **Solución.** Nuevo `apply_project_splash()` en `lib/project_icon.py`: acepta
+  un PNG sólo si Pillow lo puede abrir (`verify()`), convierte cualquier otra
+  imagen con Pillow, escribe de forma atómica y rechaza un `filename` con
+  separadores. `_apply_project_fixes()` devuelve la lista de recursos no
+  aplicados y `apply_project_fixes()` muestra una advertencia con esa lista,
+  sin bloquear el resto de la reparación (los campos `extra_*` son ocultos y no
+  se pueden limpiar a mano, así que detener el flujo dejaría al usuario sin
+  salida). Nueva clave `wizard.assets_not_applied` en los 14 idiomas.
+- **Pruebas.** `tests/test_moonfix_asset_validation.py` (6 casos: PNG válido
+  copiado intacto, texto rechazado sin escribir, PNG truncado rechazado, JPG
+  convertido a PNG, `filename` con traversal rechazado y aviso del asistente
+  con los dos recursos). `tests/test_moonfix_assets.py` usa ahora PNG reales en
+  sus fixtures de splash —antes escribía `b"SPLASH-DATA"`— y sigue comprobando
+  la copia byte a byte. Con el código anterior no se mostraba el aviso y el
+  splash basura se escribía.
+- **Cierre.** Publicado en `main` (ciclo 341, issue #162, creado por la
+  auditoría del propio repositorio). Sin cambios de engine ni de formato.
+
 ## 2026-12-23 — Un icono ICO ilegible ya no deja un `.png` que no se puede pintar (R-9c2f4a18, ciclo 340)
 
 Corrección **R-9c2f4a18** (auditoría de `lib/linux_icon_handler.py`, issue #161).

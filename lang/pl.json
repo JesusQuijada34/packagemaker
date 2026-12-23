@@ -689,7 +689,8 @@
     "github_rate_limited": "Nie można zweryfikować z powodu limitu GitHuba ({code}); nazwa jest dozwolona",
     "github_offline": "Brak połączenia z internetem; nazwa jest dozwolona",
     "github_check_failed": "Weryfikacja nie powiodła się: {error}",
-    "github_unexpected": "Nieoczekiwany błąd: {error}"
+    "github_unexpected": "Nieoczekiwany błąd: {error}",
+    "assets_not_applied": "Nie udało się zastosować tych zasobów: {items}. Reszta projektu została naprawiona."
   },
   "dashboard": {
     "new_project_title": "Nowy projekt PackageMaker",

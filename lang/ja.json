@@ -689,7 +689,8 @@
     "github_rate_limited": "GitHub の制限により確認できません ({code})。このユーザー名を許可します",
     "github_offline": "インターネット接続がありません。このユーザー名を許可します",
     "github_check_failed": "確認に失敗しました: {error}",
-    "github_unexpected": "予期しないエラー: {error}"
+    "github_unexpected": "予期しないエラー: {error}",
+    "assets_not_applied": "これらのリソースを適用できませんでした: {items}。プロジェクトの残りは修復されました。"
   },
   "dashboard": {
     "new_project_title": "新規 PackageMaker プロジェクト",
