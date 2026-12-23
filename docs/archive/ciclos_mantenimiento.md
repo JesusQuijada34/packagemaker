@@ -6495,9 +6495,9 @@ cubre `403`/`429`, `5xx` y respuestas que no son JSON. El hilo de validación
 propaga `invalid_token` y la interfaz sólo borra la sesión cuando es verdadero;
 el resto de fallos conserva la sesión cacheada.
 
-**Pruebas.** `tests/test_github_identity.py` (7 casos nuevos) y
-`tests/test_session_validation_async.py` (3 casos nuevos); 9 de los 10 fallan
-con el código anterior. Suite completa: 3002 pasan, 1 omitida, 90 subtests;
+**Pruebas.** `tests/test_github_identity.py` (6 casos nuevos y el del portal cautivo
+actualizado) y `tests/test_session_validation_async.py` (3 casos nuevos); los 9
+nuevos y el del portal cautivo fallan con el código anterior. Suite completa: 3002 pasan, 1 omitida, 90 subtests;
 `pyflakes` y `py_compile` limpios.
 
 **Cierre.** Publicado en `main` (`0794974`, ciclo 343); el issue #164 se cierra

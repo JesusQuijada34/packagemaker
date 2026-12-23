@@ -24,12 +24,12 @@ atender la petición».
   funcionando) para `403`/`429`, `5xx` y respuestas que no son JSON. El hilo de
   validación propaga `invalid_token` en su resultado y la interfaz sólo borra la
   sesión cuando es verdadero; el resto de fallos conserva la sesión cacheada.
-- **Pruebas.** `tests/test_github_identity.py` (7 casos nuevos: `401` inválido,
-  `403`/`429`/`500`/`502`/`503` y portal cautivo transitorios) y
-  `tests/test_session_validation_async.py` (3 casos: fallo temporal conserva el
-  token y no muestra la muralla, `401` sí lo descarta, y el hilo no marca un
-  fallo temporal como token inválido). Con el código anterior fallan 9 de los 10
-  casos nuevos.
+- **Pruebas.** `tests/test_github_identity.py` (6 casos nuevos: `401` inválido y
+  `403`/`429`/`500`/`502`/`503` transitorios, más el caso del portal cautivo
+  actualizado) y `tests/test_session_validation_async.py` (3 casos: fallo
+  temporal conserva el token y no muestra la muralla, `401` sí lo descarta, y el
+  hilo no marca un fallo temporal como token inválido). Con el código anterior
+  fallan los 9 casos nuevos y el del portal cautivo.
 - **Cierre.** Publicado en `main` (ciclo 343, issue #164, creado por la auditoría
   del propio repositorio). Sin cambios de engine ni de formato.
 
