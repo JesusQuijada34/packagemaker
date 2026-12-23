@@ -6504,3 +6504,41 @@ nuevos y el del portal cautivo fallan con el código anterior. Suite completa: 3
 con la verificación. No se prepara release: siguen abiertos #136 por Q-046,
 #131/#134 y #133 sin evidencia, #86/#87/#88 bloqueados, y Q-046/Q-047 sin
 respuesta.
+
+## Ciclo 344 — El cuerpo del reporte no rompe la cerca y cabe en el límite de GitHub (R-2b4c8e61)
+
+**Triaje.** Sin issues ni pull requests nuevos; siguen bloqueados #86, #87, #88
+y el `WIN32: ACCESO DENEGADO` de #133; #131/#134 esperan el perfilado en el
+equipo del reporte; Q-046 y Q-047 siguen sin respuesta en `CONFIRM.MD`. El
+ciclo audita el camino con el que la aplicación publica sus propios reportes
+(`lib/github_issue_reporter.py`), porque un fallo ahí silencia todos los
+reportes futuros.
+
+**Reproducción.** Con el código real:
+`Report(description="d", attachments=[("log.txt", "```python\nprint(1)\n```")])`
+→ `build_issue_body()` abría ```` ```txt ```` y la primera cerca del contenido
+la cerraba; el resto del cuerpo se pintaba como Markdown (un
+`<!-- openhands-reply -->` del log quedaba suelto como HTML). Y con cinco
+adjuntos de 50 000 caracteres (el tope de `sanitize()` es 20 000 por texto) el
+cuerpo medía más de 100 000: GitHub responde 422 «Body is too long» y el issue
+no se publica nunca.
+
+**Causa.** La cerca de los bloques (adjuntos y traza) era la constante
+` ``` ` y no miraba el contenido; `build_issue_body()` no medía el cuerpo.
+`sanitize()` recorta cada texto a 20 000, pero descripción, traza y cinco
+adjuntos suman hasta 140 000, por encima del máximo de 65 536 de GitHub.
+
+**Cambio.** `_fence_for()` devuelve una cerca más larga que cualquier tramo de
+acentos graves del contenido (tope de 32). `_attachment_block()` recibe el
+presupuesto que deja el resto del cuerpo y `build_issue_body()` calcula ese
+espacio (`MAX_BODY_CHARS = 65536`) antes de añadir los adjuntos; lo que no cabe
+se recorta con `… [contenido truncado]`. El pie del issue se conserva.
+
+**Pruebas.** `tests/test_report_body_fences.py` (8 casos; 5 fallan con el
+código anterior). `tests/test_report_extension.py` y la suite de reportes
+siguen pasando.
+
+**Cierre.** Publicado en `main` (ciclo 344, issue #165, creado por la auditoría
+del propio repositorio). No se prepara release: siguen abiertos #136 por Q-046,
+#131/#134 y #133 sin evidencia, #86/#87/#88 bloqueados, y Q-046/Q-047 sin
+respuesta.

@@ -1,3 +1,32 @@
+## 2026-12-23 — El cuerpo del reporte no rompe la cerca y cabe en el límite de GitHub (R-2b4c8e61, ciclo 344)
+
+Corrección **R-2b4c8e61** (auditoría de `lib/github_issue_reporter.py`, issue
+#165). No cambia el motor, el formato `.iflapp`, la API pública, la ley de
+nombres ni el método de compilación: es el cuerpo Markdown del issue que genera
+la aplicación.
+
+- **Síntoma.** Un reporte con un adjunto o una traza que llevan su propio bloque
+  cercado con ` ``` ` se publicaba partido: el bloque se cerraba en la primera
+  cerca del contenido y el resto se pintaba como Markdown. Con cinco adjuntos
+  largos el cuerpo superaba los 65 536 caracteres que admite GitHub, que
+  respondía 422 «Body is too long»: el issue no se creaba nunca y el reporte
+  quedaba en la cola reintentándose en cada arranque.
+- **Causa.** `_attachment_block()` y el bloque de la traza abrían siempre con
+  ` ``` ` sin mirar el contenido, y `build_issue_body()` no medía el cuerpo:
+  `sanitize()` recorta cada texto a 20 000 caracteres, pero descripción, traza y
+  cinco adjuntos suman hasta 140 000.
+- **Solución.** `_fence_for()` elige una cerca más larga que cualquier tramo de
+  acentos graves del contenido (con tope de 32 para no inflar el cuerpo) y
+  `build_issue_body()` calcula el espacio libre y reparte un presupuesto entre
+  los adjuntos con `MAX_BODY_CHARS = 65536`; lo que no cabe se recorta con
+  `… [contenido truncado]`. El pie del issue se conserva siempre.
+- **Pruebas.** `tests/test_report_body_fences.py` (8 casos: cerca corta intacta
+  sin acentos graves, adjunto con ` ``` ` y con ` ````` `, marcador del log
+  dentro del bloque, traza con cerca, cuerpo con cinco adjuntos de 50 000
+  caracteres dentro del límite y con los cinco avisos de recorte, adjunto corto
+  sin recortar y cuerpo sin adjuntos con su forma habitual). Cinco de los ocho
+  fallan con el código anterior. Suite completa y `pyflakes` limpios.
+
 ## 2026-12-23 — Un fallo temporal de GitHub ya no cierra la sesión del usuario (R-5d8b3f17, ciclo 343)
 
 Corrección **R-5d8b3f17** (auditoría de `lib/github_identity.py`, issue #164). No

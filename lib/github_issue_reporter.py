@@ -62,8 +62,15 @@ FALLBACK_LABEL = "bug"
 
 MAX_ATTACHMENT_BYTES = 2 * 1024 * 1024
 MAX_ATTACHMENTS = 5
-
-_FENCE = "```"
+# GitHub rechaza con 422 (``Body is too long``) un cuerpo de issue de más de
+# 65536 caracteres. ``sanitize`` recorta cada texto a 20000, pero descripción,
+# traza y cinco adjuntos suman hasta 140000, así que un reporte con varios
+# adjuntos largos no llegaba a publicarse y se reintentaba desde la cola.
+MAX_BODY_CHARS = 65536
+# Reserva por adjunto para el nombre, la cerca y las líneas en blanco.
+_ATTACHMENT_OVERHEAD = 256
+_TRUNCATION_NOTE = "\n… [contenido truncado]"
+_MIN_FENCE = 3
 
 
 @dataclass
@@ -178,27 +185,69 @@ def _label(key: str, fallback: str) -> str:
         return fallback
 
 
-def _attachment_block(attachments: List[Tuple[str, str]]) -> str:
-    """Adjuntos en un bloque plegable (GitHub no acepta ficheros por API)."""
+def _fence_for(text: str) -> str:
+    """Cerca más larga que cualquier tramo de acentos graves del texto.
+
+    Un bloque abierto con ``` se cierra en la primera línea del contenido que
+    empiece con ```; un log con ejemplos de Markdown terminaba el bloque antes
+    de tiempo y el resto del issue se pintaba como Markdown (incluido un
+    marcador de automatización que hiciera ignorar el reporte).
+    """
+    longest = max((len(run) for run in re.findall(r"`+", text)), default=0)
+    # El tope evita que un contenido patológico infle el cuerpo; ningún log
+    # real lleva 32 acentos graves seguidos.
+    return "`" * min(max(_MIN_FENCE, longest + 1), 32)
+
+
+def _truncate(text: str, limit: int) -> str:
+    """Recorta *text* a *limit* caracteres avisando de lo que se perdió."""
+    if limit <= 0:
+        return ""
+    if len(text) <= limit:
+        return text
+    if limit <= len(_TRUNCATION_NOTE):
+        return text[:limit]
+    return text[: limit - len(_TRUNCATION_NOTE)] + _TRUNCATION_NOTE
+
+
+def _attachment_block(attachments: List[Tuple[str, str]], budget: int) -> str:
+    """Adjuntos en un bloque plegable (GitHub no acepta ficheros por API).
+
+    El contenido se reparte en el espacio que deja el resto del cuerpo: sin ese
+    límite, varios adjuntos largos hacían superar el máximo de GitHub y el
+    issue no llegaba a publicarse.
+    """
     if not attachments:
+        return ""
+    selected = list(attachments[:MAX_ATTACHMENTS])
+    per_attachment = (budget - _ATTACHMENT_OVERHEAD * len(selected)) // max(
+        1, len(selected)
+    )
+    if per_attachment <= 0:
         return ""
     summary = _label("issue.attachments", "Archivos adjuntos")
     parts = [f"<details><summary>{summary}</summary>", ""]
-    for name, content in attachments[:MAX_ATTACHMENTS]:
+    for name, content in selected:
         safe_name = re.sub(r"[^\w.\-]", "_", name)[:80] or "adjunto.txt"
-        body = report_telemetry.sanitize(content)[:MAX_ATTACHMENT_BYTES]
+        body = _truncate(report_telemetry.sanitize(content), per_attachment)
+        fence = _fence_for(body)
         parts.append(f"**{safe_name}**")
         parts.append("")
-        parts.append(f"{_FENCE}{safe_name.rsplit('.', 1)[-1]}")
+        parts.append(f"{fence}{safe_name.rsplit('.', 1)[-1]}")
         parts.append(body)
-        parts.append(_FENCE)
+        parts.append(fence)
         parts.append("")
     parts.append("</details>")
     return "\n".join(parts)
 
 
 def build_issue_body(report: Report) -> str:
-    """Cuerpo del issue: descripción, entorno y adjuntos, todo saneado."""
+    """Cuerpo del issue: descripción, entorno y adjuntos, todo saneado.
+
+    El cuerpo nunca supera ``MAX_BODY_CHARS`` (el máximo de GitHub): lo que no
+    cabe se recorta avisando en el propio texto, en vez de dejar que GitHub
+    rechace el issue entero.
+    """
     environment = report.environment or report_telemetry.collect_environment()
     description_heading = _label("issue.description", "Descripción")
     trace_heading = _label("issue.trace", "Traza")
@@ -206,13 +255,15 @@ def build_issue_body(report: Report) -> str:
     sections = [f"## {description_heading}", "", report_telemetry.sanitize(report.description) or "—"]
 
     if report.traceback_text:
+        traceback_text = report_telemetry.sanitize(report.traceback_text)
+        fence = _fence_for(traceback_text)
         sections += [
             "",
             f"## {trace_heading}",
             "",
-            f"{_FENCE}python",
-            report_telemetry.sanitize(report.traceback_text),
-            _FENCE,
+            f"{fence}python",
+            traceback_text,
+            fence,
         ]
 
     sections += ["", f"## {environment_heading}", "", report_telemetry.environment_markdown(environment)]
@@ -220,16 +271,16 @@ def build_issue_body(report: Report) -> str:
     if report.fingerprint:
         sections += ["", f"<!-- pm-fingerprint: {report.fingerprint} -->"]
 
-    attachments = _attachment_block(report.attachments)
-    if attachments:
-        sections += ["", attachments]
-
     footer = _label(
         "issue.footer",
         "Reporte enviado desde la aplicación con la cuenta de GitHub del usuario.",
     )
-    sections += ["", "---", "", f"_{footer}_"]
-    return "\n".join(sections)
+    tail = ["", "---", "", f"_{footer}_"]
+    budget = MAX_BODY_CHARS - len("\n".join(sections + tail)) - 2
+    attachments = _attachment_block(report.attachments, budget)
+    if attachments:
+        sections += ["", attachments]
+    return "\n".join(sections + tail)
 
 
 def _labels_for(report: Report) -> List[str]:

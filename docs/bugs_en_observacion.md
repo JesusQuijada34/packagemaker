@@ -1,12 +1,24 @@
 # Bugs en observación
 
-Última revisión: 2026-12-23 (ciclo 341).
+Última revisión: 2026-12-23 (ciclo 344).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-2b4c8e61** (auditoría de `lib/github_issue_reporter.py`, ciclo 344) evita
+que el cuerpo del issue que publica la aplicación se rompa o supere el límite de
+GitHub. Un adjunto o una traza con su propio bloque ` ``` ` cerraban la cerca
+antes de tiempo (el resto se pintaba como Markdown) y cinco adjuntos largos
+pasaban de los 65 536 caracteres que admite GitHub, que respondía 422 «Body is
+too long»: el reporte no se creaba y se reintentaba desde la cola. Ahora la
+cerca es más larga que cualquier tramo de acentos graves del contenido y los
+adjuntos se recortan dentro del presupuesto del cuerpo. Observación: vigilar que
+un reporte normal se publique con su adjunto completo y que uno muy largo avise
+del recorte en vez de fallar (`tests/test_report_body_fences.py`, 8 casos; 5
+fallan con el código anterior).
 
 **R-3f7c1a92** (auditoría de `lib/blindcubeEngine/compilers.py`, ciclo 336)
 hace que el backend `zipapp` pueda empaquetar un guion llamado `__main__.py`.

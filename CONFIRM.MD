@@ -1,10 +1,11 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-23 (ciclo 343).
-Último commit procesado: `0794974` (cierre del ciclo 343; no hay respuestas
-nuevas, Q-046 y Q-047 siguen pendientes). El ciclo 343 sólo corrigió un bug
-reproducible —un fallo temporal de GitHub (403/429/5xx/portal cautivo) cerraba
-la sesión guardada (R-5d8b3f17, issue #164)—, que no pasa por aquí.
+Última revisión: 2026-12-23 (ciclo 344).
+Último commit procesado: `cae2f19` (cierre del ciclo 343; no hay respuestas
+nuevas, Q-046 y Q-047 siguen pendientes). El ciclo 344 sólo corrigió un bug
+reproducible —el cuerpo del issue rompía la cerca Markdown con un adjunto o una
+traza que llevan ` ``` ` y podía superar el límite de GitHub (R-2b4c8e61, issue
+#165)—, que no pasa por aquí.
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
 irreversibles fuera de `main` que necesitan la respuesta del propietario. Los
@@ -64,6 +65,15 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 344 (2026-12-23).** Sin preguntas nuevas ni autoaprobaciones.
+  R-2b4c8e61 elige la cerca de los bloques del issue (adjuntos y traza) más
+  larga que cualquier tramo de acentos graves del contenido y reparte el cuerpo
+  en el máximo de 65 536 caracteres de GitHub, así que un reporte con un log
+  cercado o con varios adjuntos largos vuelve a publicarse. No cambia el motor,
+  el formato `.iflapp`, la API pública, la ley de nombres ni el método de
+  compilación: es el Markdown del cuerpo del issue. Q-046 y Q-047 siguen
+  pendientes.
 
 - **Ciclo 343 (2026-12-23).** Sin preguntas nuevas ni autoaprobaciones.
   R-5d8b3f17 distingue el rechazo del token (`401`) de un fallo temporal de
