@@ -1,12 +1,24 @@
 # Bugs en observación
 
-Última revisión: 2026-12-23 (ciclo 347).
+Última revisión: 2026-12-23 (ciclo 348).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-7f2a9c41** (auditoría de la ruta de envío de AIDE, ciclo 348) acota la
+conversación que viaja en cada consulta con `aide_backend.trim_history()`
+(`MAX_HISTORY_TURNS = 20`, `MAX_HISTORY_CHARS = 24 000`). Antes el prompt
+incluía todos los turnos de la sesión: 300 turnos daban 913 715 caracteres
+(~228 000 tokens) y hasta el historial guardado al máximo llegaba a 800 000
+caracteres. Se conserva siempre el turno más nuevo. Pruebas:
+`tests/test_aide_backend.py::HistoryBudgetTest` (5 casos). Publicado en `main`
+en el ciclo 348 (issue #169); queda en observación por si aparece una
+conversación que necesitara más contexto del que ahora se envía. El issue #88
+(congelación de AIDE) sigue abierto: esto elimina una causa de peticiones
+desmedidas, no la congelación completa.
 
 **R-5b9c3e74** (auditoría de `lib/project_diagnostics.py`, ciclo 347) hace que
 el diagnóstico previo de MoonFix acepte el icono `app/app-icon.png`. Antes sólo

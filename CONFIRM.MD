@@ -1,10 +1,10 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-23 (ciclo 347).
+Última revisión: 2026-12-23 (ciclo 348).
 Último commit procesado: `ff9b867` (cierre del ciclo 346; no hay respuestas
-nuevas, Q-046 y Q-047 siguen pendientes). El ciclo 347 sólo corrigió un bug
-reproducible —MoonFix marcaba como dañado un proyecto Linux con sólo
-`app/app-icon.png` (R-5b9c3e74, issue #168)—, que no pasa por aquí.
+nuevas, Q-046 y Q-047 siguen pendientes). Los ciclos 347 (R-5b9c3e74, issue
+#168) y 348 (R-7f2a9c41, issue #169) sólo corrigieron bugs reproducibles que no
+pasan por aquí.
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
 irreversibles fuera de `main` que necesitan la respuesta del propietario. Los

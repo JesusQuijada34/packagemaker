@@ -6623,3 +6623,49 @@ Los cuatro fallan con el código anterior. Suite completa (3015 pasan, 1 omitida
 del propio repositorio). No se prepara release: siguen abiertos #136 por Q-046,
 #131/#134 y #133 sin evidencia, #86/#87/#88 bloqueados, y Q-046/Q-047 sin
 respuesta.
+
+## Ciclo 347 — MoonFix acepta `app/app-icon.png` en el diagnóstico (R-5b9c3e74, issue #168)
+
+**Síntoma.** `project_diagnostics.check_project_issues()` devolvía
+`missing_icon` en un proyecto sano con icono PNG, así que MoonFix ofrecía
+reparar un proyecto que no estaba dañado.
+
+**Causa.** El diagnóstico sólo miraba `app/app-icon.ico`, mientras el asistente,
+`platform_detect` y `linux_icon_handler` ya aceptaban el PNG (mismo patrón que
+R-9c2f4a18).
+
+**Cambio.** `lib.project_icon.find_project_icon()` centraliza los nombres
+válidos (`PROJECT_ICON_NAMES`, ICO y luego PNG) y exige que sea un archivo;
+`project_diagnostics` y `moonFixWizard.project_icon_path()` lo usan.
+
+**Pruebas.** `tests/test_project_diagnostics.py` y
+`tests/test_project_icon.py::FindProjectIconTests`. Suite completa (3020 pasan,
+1 omitida, 90 subtests) y `pyflakes`/`py_compile` limpios.
+
+**Cierre.** Publicado en `main` (issue #168, auditoría del repositorio) y en
+observación.
+
+## Ciclo 348 — La conversación de AIDE que se envía ya tiene tope (R-7f2a9c41, issue #169)
+
+**Síntoma.** Cada consulta a AIDE viajaba con toda la conversación de la
+sesión. 300 turnos de 1000/2000 caracteres producían un prompt de 913 715
+caracteres (~228 000 tokens) y 602 mensajes para el camino de OpenAI; un
+historial guardado al máximo (50 turnos × 8000 caracteres por campo) llegaba a
+800 000 caracteres.
+
+**Causa.** `aide_history` recorta lo que se guarda, pero `AidePage.history`
+crece sin tope durante la sesión y `aide_backend.build_history_block()` /
+`build_messages()` metían todos los turnos en la petición: no había presupuesto
+de tamaño, sólo de tiempo.
+
+**Cambio.** `aide_backend.trim_history()` (`MAX_HISTORY_TURNS = 20`,
+`MAX_HISTORY_CHARS = 24 000`) conserva siempre el turno más nuevo, añade los
+anteriores mientras quepan y descarta entradas mal formadas. Se aplica en los
+dos caminos (Copilot aplanado y OpenAI con roles).
+
+**Pruebas.** `tests/test_aide_backend.py::HistoryBudgetTest` (5 casos); los dos
+que miden el prompt fallan con el código anterior por tamaño y los tres de
+`trim_history` porque el ayudante no existía.
+
+**Cierre.** Publicado en `main` (issue #169, auditoría del repositorio) y en
+observación. El issue #88 sigue abierto.

@@ -108,6 +108,46 @@ class PromptTest(unittest.TestCase):
         self.assertLess(prompt.index("Contexto del proyecto"), prompt.index("pregunta"))
 
 
+class HistoryBudgetTest(unittest.TestCase):
+    """La conversación que viaja en cada consulta tiene un tope.
+
+    ``aide_history`` ya recorta lo que se guarda, pero la página acumula todos
+    los turnos de la sesión; sin este tope el prompt crecía sin límite.
+    """
+
+    def _turns(self, count, question_chars=1000, reply_chars=2000):
+        return [
+            (f"pregunta-{index} " + "a" * question_chars, f"respuesta-{index} " + "b" * reply_chars)
+            for index in range(count)
+        ]
+
+    def test_a_long_conversation_stays_within_the_budget(self):
+        block = aide_backend.build_history_block(self._turns(300))
+        self.assertLessEqual(len(block), aide_backend.MAX_HISTORY_CHARS + 1000)
+        self.assertIn("pregunta-299", block)
+        self.assertNotIn("pregunta-0 ", block)
+
+    def test_build_messages_keeps_only_the_recent_turns(self):
+        messages = aide_backend.build_messages("hola", None, "3.2.7", self._turns(300))
+        self.assertLessEqual(len(messages), 1 + 2 * aide_backend.MAX_HISTORY_TURNS + 1)
+        self.assertEqual(messages[-1]["content"], "hola")
+        self.assertIn("pregunta-299", messages[-3]["content"])
+        self.assertNotIn("pregunta-0 ", json.dumps(messages))
+
+    def test_the_newest_turn_always_travels(self):
+        huge = ("pregunta enorme " + "x" * 100000, "respuesta enorme " + "y" * 100000)
+        kept = aide_backend.trim_history([("vieja", "vieja"), huge])
+        self.assertEqual(kept, [huge])
+
+    def test_a_short_conversation_is_kept_whole(self):
+        turns = self._turns(3)
+        self.assertEqual(aide_backend.trim_history(turns), turns)
+
+    def test_malformed_entries_are_skipped(self):
+        kept = aide_backend.trim_history(["suelto", None, ("pregunta", "respuesta")])
+        self.assertEqual(kept, [("pregunta", "respuesta")])
+
+
 class CollectContextTest(unittest.TestCase):
     def test_collects_only_allowed_text_files(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -244,6 +244,41 @@ def build_context_block(files: Optional[Dict[str, str]] = None) -> str:
 #: Turno de la conversación: (pregunta del usuario, respuesta de AIDE).
 Turn = Tuple[str, str]
 
+#: Presupuesto de la conversación que viaja en cada consulta. El historial
+#: guardado ya se recorta a ``aide_history.MAX_TURNS`` y ``MAX_CHARS`` por turno,
+#: pero la página acumula todos los turnos de la sesión: sin tope, 300 turnos
+#: metían 913 KB (~228 000 tokens) en el prompt y ningún proveedor podía
+#: atender la petición. Los turnos son contiguos: se conservan los más recientes.
+MAX_HISTORY_TURNS = 20
+MAX_HISTORY_CHARS = 24000
+
+
+def trim_history(history: Optional[Sequence[Turn]] = None) -> list:
+    """Turnos recientes que caben en el presupuesto de una consulta.
+
+    El turno más nuevo se conserva siempre, aunque venga solo: es el que
+    responde a la pregunta que se está enviando. Se añaden los anteriores
+    mientras quepan, sin partir la conversación por el medio.
+    """
+    turns: list = []
+    for item in history or ():
+        try:
+            question, reply = item
+        except (TypeError, ValueError):
+            continue
+        turns.append((str(question), str(reply)))
+
+    kept: list = []
+    used = 0
+    for question, reply in reversed(turns[-MAX_HISTORY_TURNS:]):
+        cost = len(question) + len(reply)
+        if kept and used + cost > MAX_HISTORY_CHARS:
+            break
+        kept.append((question, reply))
+        used += cost
+    kept.reverse()
+    return kept
+
 
 def build_history_block(history: Optional[Sequence[Turn]] = None) -> str:
     """Convierte la conversación previa en texto para los proveedores sin roles.
@@ -254,9 +289,9 @@ def build_history_block(history: Optional[Sequence[Turn]] = None) -> str:
     if not history:
         return ""
     lines = ["Conversación anterior (más antigua primero):"]
-    for question, reply in history:
-        lines.append(f"Usuario: {sanitize(str(question))}")
-        lines.append(f"AIDE: {sanitize(str(reply))}")
+    for question, reply in trim_history(history):
+        lines.append(f"Usuario: {sanitize(question)}")
+        lines.append(f"AIDE: {sanitize(reply)}")
     return "\n".join(lines)
 
 
@@ -273,9 +308,9 @@ def build_messages(
         if block
     )
     messages = [{"role": "system", "content": system}]
-    for question, reply in history or ():
-        messages.append({"role": "user", "content": sanitize(str(question))})
-        messages.append({"role": "assistant", "content": sanitize(str(reply))})
+    for question, reply in trim_history(history):
+        messages.append({"role": "user", "content": sanitize(question)})
+        messages.append({"role": "assistant", "content": sanitize(reply)})
     messages.append({"role": "user", "content": message})
     return messages
 

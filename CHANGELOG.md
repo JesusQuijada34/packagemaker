@@ -1,3 +1,43 @@
+## 2026-12-23 — La conversación de AIDE que se envía ya tiene tope (R-7f2a9c41, ciclo 348)
+
+Corrección **R-7f2a9c41** (auditoría de la ruta de envío de AIDE, issue #169,
+ligada a la congelación que sigue abierta en el issue #88). No cambia el motor,
+el formato `.iflapp`, la API pública, la ley de nombres ni el método de
+compilación: sólo el tamaño de la petición que sale del equipo.
+
+- **Síntoma.** Cada consulta viajaba con toda la conversación de la sesión.
+  `lib/aide_history.py` ya recorta lo que se guarda en disco (`MAX_TURNS = 50` y
+  `MAX_CHARS = 8000` por turno), pero la página acumula los turnos en memoria
+  (`AidePage.history`) sin tope y el backend los metía completos en el prompt.
+  Medido con las funciones reales: 300 turnos de 1000/2000 caracteres daban un
+  prompt de **913 715 caracteres** (~228 000 tokens) y 602 mensajes para el
+  camino de OpenAI; un historial guardado al máximo (50 turnos × 8000
+  caracteres por campo) son **800 000 caracteres** (~200 000 tokens).
+- **Causa.** `build_history_block()` y `build_messages()` iteraban el historial
+  tal cual y no existía presupuesto por consulta: el `timeout` acota el tiempo,
+  no el tamaño. Con una conversación larga el proveedor rechaza la petición por
+  contexto excedido o tarda hasta agotar el presupuesto, y el usuario ve
+  «Pensando…» hasta el error, que es el síntoma de la congelación del issue
+  #88.
+- **Solución.** `aide_backend.trim_history()` aplica un presupuesto
+  (`MAX_HISTORY_TURNS = 20`, `MAX_HISTORY_CHARS = 24 000`): conserva siempre el
+  turno más nuevo —es el que responde a la pregunta que se envía— y añade los
+  anteriores mientras quepan, sin partir la conversación; las entradas mal
+  formadas se ignoran. Se aplica en los dos caminos (Copilot con prompt
+  aplanado y OpenAI con roles), así que cualquier llamador queda cubierto.
+- **Pruebas.** `tests/test_aide_backend.py::HistoryBudgetTest` (5 casos:
+  conversación de 300 turnos acotada, mensajes acotados y sin el turno más
+  antiguo, turno nuevo gigante conservado, conversación corta intacta y
+  entradas mal formadas ignoradas). Los dos que miden el prompt fallan con el
+  código anterior por tamaño y los tres de `trim_history` porque el ayudante no
+  existía. Suite completa (3025 pasan, 1 omitida, 90 subtests) y
+  `pyflakes`/`py_compile` limpios.
+- **Cierre.** Publicado en `main` (ciclo 348, issue #169) y en observación en
+  `docs/bugs_en_observacion.md`. No se prepara release: siguen abiertos #136 por
+  Q-046, #131/#134 y #133 sin evidencia, #86/#87/#88 bloqueados, y
+  Q-046/Q-047 sin respuesta.
+
+
 ## 2026-12-23 — MoonFix ya no marca como dañado un proyecto Linux que sólo tiene `app-icon.png` (R-5b9c3e74, ciclo 347)
 
 Corrección **R-5b9c3e74** (auditoría de `lib/project_diagnostics.py`, issue
