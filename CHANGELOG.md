@@ -1,3 +1,37 @@
+## 2026-12-23 — El saneador de reportes oculta ya las credenciales sin nombre de clave (R-3a9f6d21, ciclo 350)
+
+Corrección **R-3a9f6d21** (auditoría del saneado de reportes, issue #170). No
+cambia el motor, el formato `.iflapp`, la API pública, la ley de nombres ni el
+método de compilación: sólo el texto que se oculta antes de publicarlo.
+
+- **Síntoma.** Los reportes de la app se publican como issues de este
+  repositorio (públicos) y el contexto de AIDE viaja al proveedor del modelo.
+  `lib/report_telemetry.py` reconoce credenciales por el nombre de la clave y
+  por prefijos de proveedor, pero cinco formatos habituales se publicaban
+  intactos: el token de un bot de Telegram (`<id de 8-10 dígitos>:<35
+  caracteres>`), una URL de webhook de Discord (`/api/webhooks/<id>/<token>`),
+  una clave de SendGrid (`SG.…`), un token de DigitalOcean (`dop_v1_…`) y un
+  token OAuth de Google (`ya29.…`). Reproducido con `redact_secrets()`: los
+  cinco salían sin tocar.
+- **Causa.** `_BARE_TOKEN_RE` sólo enumeraba los prefijos de GitHub, GitLab,
+  Slack, npm, Hugging Face, Google API key, AWS, OpenAI, Anthropic y Stripe. El
+  token de Telegram y el webhook de Discord no llevan prefijo alfabético que los
+  distinga, y los otros tres prefijos simplemente no estaban en la lista.
+- **Solución.** Los cinco formatos entran en `_BARE_TOKEN_RE` con la misma
+  frontera de palabra que el resto. El token de Telegram se reconoce por su
+  forma (`\d{8,10}:[A-Za-z0-9_-]{30,}`), el webhook por la ruta
+  (`discord(app)?.com/api/webhooks/<id>/<token>`, con los subdominios `ptb` y
+  `canary`) y los demás por su prefijo. Ninguno de los formatos que ya se
+  cubrían cambia.
+- **Pruebas.** `tests/test_error_reporter.py` gana
+  `test_sanitize_redacts_tokens_whose_format_has_no_key_name` (los cinco quedan
+  en `<redacted>`) y `test_sanitize_preserves_identifiers_that_only_look_like_tokens`
+  (`12:34:56`, `SKU-1234`, `discord.com/channels/…`, `ya29` sin punto,
+  `SG.short`, `dop_v1_corto` y `1234567:abc` se conservan). El primero falla
+  con el código anterior; el segundo guarda contra la redacción de más.
+- **Cierre.** Publicado en `main` (ciclo 350, issue #170) y en observación en
+  `docs/bugs_en_observacion.md`.
+
 ## 2026-12-23 — Las copias `*_pmboot.py` de un build interrumpido ya no se compilan como apps (R-6b8f1c93, ciclo 349)
 
 Corrección **R-6b8f1c93** (auditoría del descubrimiento de guiones, issue #133,

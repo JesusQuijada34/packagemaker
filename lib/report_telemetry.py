@@ -76,6 +76,10 @@ _PRIVATE_KEY_RE = re.compile(
 # archivo de configuración. Los de GitHub ya se cubrían; el resto de proveedores
 # (Slack, Google, AWS, GitLab, npm, Hugging Face, OpenAI, Anthropic y Stripe) se
 # publicaban intactos en el issue, en la telemetría y en el contexto de AIDE.
+# Un token de bot de Telegram y una URL de webhook de Discord no llevan prefijo
+# que los distinga de un identificador: se reconocen por su forma (un bot de
+# Telegram es ``<id de 8-10 dígitos>:<35 caracteres>``). Los de SendGrid,
+# DigitalOcean y el flujo OAuth de Google sí llevan prefijo, pero no estaban.
 _BARE_TOKEN_RE = re.compile(
     r"(?<![A-Za-z0-9_-])(?:"
     r"gh[pousr]_[A-Za-z0-9]{16,}"
@@ -88,6 +92,11 @@ _BARE_TOKEN_RE = re.compile(
     r"|(?:AKIA|ASIA)[0-9A-Z]{16}"
     r"|sk-(?:ant-|proj-|svcacct-)?[A-Za-z0-9_-]{20,}"
     r"|[sr]k_(?:live|test)_[A-Za-z0-9]{20,}"
+    r"|\d{8,10}:[A-Za-z0-9_-]{30,}"
+    r"|(?:ptb\.|canary\.)?discord(?:app)?\.com/api/webhooks/\d+/[A-Za-z0-9_-]+"
+    r"|SG\.[A-Za-z0-9_-]{16,}\.[A-Za-z0-9_-]{16,}"
+    r"|dop_v1_[0-9a-f]{64}"
+    r"|ya29\.[A-Za-z0-9._-]{20,}"
     r")(?![A-Za-z0-9_-])"
 )
 # JSON Web Token: cabecera y carga en base64url separadas por puntos.

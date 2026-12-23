@@ -209,6 +209,38 @@ def test_sanitize_preserves_urls_and_relative_paths():
     assert errorReporter.sanitize(text) == text
 
 
+def test_sanitize_redacts_tokens_whose_format_has_no_key_name():
+    from lib import errorReporter
+
+    telegram = "123456789:" "AAHfakefakefakefakefakefakefakefake"
+    discord = (
+        "https://discord.com/api/webhooks/123456789012345678/"
+        "AbCdEfGhIjKlMnOpQrStUvWxYz012345"
+    )
+    sendgrid = "SG.fakefakefakefake.fakefakefakefakefakefakefakefakefakefake"
+    digitalocean = "dop_v1_" + "a" * 64
+    google = "ya29.fakefakefakefakefakefakefakefakefake"
+    cleaned = errorReporter.sanitize(
+        f"bot {telegram}\nwebhook {discord}\nsg {sendgrid}\n"
+        f"do {digitalocean}\ngo {google}",
+        home="/home/jesus",
+    )
+    for secret in (telegram, discord, sendgrid, digitalocean, google):
+        assert secret not in cleaned
+    assert cleaned.count("<redacted>") == 5
+
+
+def test_sanitize_preserves_identifiers_that_only_look_like_tokens():
+    from lib import errorReporter
+
+    text = (
+        "a las 12:34:56, SKU-1234, "
+        "https://discord.com/channels/123456789/987654321, "
+        "ya29 sin punto, SG.short, dop_v1_corto, 1234567:abc"
+    )
+    assert errorReporter.sanitize(text) == text
+
+
 def test_excepthook_chain_preserves_original(store):
     from lib import errorReporter
 
