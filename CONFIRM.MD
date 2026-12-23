@@ -1,11 +1,10 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-23 (ciclo 342).
-Último commit procesado: `611e7d7` (cierre del ciclo 342; no hay respuestas
-nuevas, Q-046 y Q-047 siguen pendientes). Los ciclos 340–342 sólo corrigieron
-bugs reproducibles —la conversión de icono ICO→PNG que dejaba un `.png` con
-bytes de ICO (R-9c2f4a18, issue #161) y el icono de carpeta de MoonFix invisible
-en tema claro (R-4a7d2f86, issue #163)—, que no pasan por aquí.
+Última revisión: 2026-12-23 (ciclo 343).
+Último commit procesado: `0794974` (cierre del ciclo 343; no hay respuestas
+nuevas, Q-046 y Q-047 siguen pendientes). El ciclo 343 sólo corrigió un bug
+reproducible —un fallo temporal de GitHub (403/429/5xx/portal cautivo) cerraba
+la sesión guardada (R-5d8b3f17, issue #164)—, que no pasa por aquí.
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
 irreversibles fuera de `main` que necesitan la respuesta del propietario. Los
@@ -65,6 +64,13 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 343 (2026-12-23).** Sin preguntas nuevas ni autoaprobaciones.
+  R-5d8b3f17 distingue el rechazo del token (`401`) de un fallo temporal de
+  GitHub (`403`/`429`, `5xx`, portal cautivo): antes cualquier
+  `GitHubIdentityError` borraba la sesión guardada y mostraba la muralla de
+  login. No cambia el motor, el formato `.iflapp`, la API pública, la ley de
+  nombres ni el método de compilación. Q-046 y Q-047 siguen pendientes.
 
 - **Ciclo 336 (2026-12-22).** Sin preguntas nuevas ni autoaprobaciones.
   R-3f7c1a92 hace que el backend `zipapp` pueda empaquetar un guion llamado

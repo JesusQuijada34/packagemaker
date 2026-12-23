@@ -6465,3 +6465,42 @@ PNG, traversal en `filename` y aviso con los dos recursos) y
 observación: no toca datos del usuario y los casos nuevos fallan con el código
 anterior. No se prepara release: siguen abiertos #136 por Q-046, #131/#134 y
 #133 sin evidencia, #86/#87/#88 bloqueados, y Q-046/Q-047 sin respuesta.
+
+## Ciclo 343 — Un fallo temporal de GitHub no cierra la sesión guardada (R-5d8b3f17)
+
+**Triaje.** Sin issues ni pull requests nuevos; siguen bloqueados #86, #87, #88
+y el `WIN32: ACCESO DENEGADO` de #133; #131/#134 esperan el perfilado en el
+equipo del reporte; Q-046 y Q-047 siguen sin respuesta en `CONFIRM.MD`. La
+suite de partida estaba en verde (2993 pasan, 1 omitida, 90 subtests). El ciclo
+audita `lib/github_identity.py` y la validación de la sesión en
+`packagemaker.py`.
+
+**Reproducción.** Con `ghp_valid` guardado en un `pm.data` temporal y el código
+real, `PackageTodoGUI._on_session_validated()` ante un resultado de `403`
+dejaba `github_identity.load_token() == ""`, borraba el perfil y llamaba a
+`show_github_landing()`. Lo mismo ocurría con `429`, `500`, `502`, `503` y con
+el HTML de un portal cautivo (respuesta 200 que no es JSON).
+
+**Causa.** `_request()` lanzaba `GitHubIdentityError` para cualquier respuesta
+de error, y los llamantes interpretaban esa clase como «token inválido»:
+`_on_session_validated()` sólo respetaba `offline` y
+`_resolve_landing_github(quiet=True)` borraba la identidad ante cualquier
+error. La distinción «sin red» / «credencial mala» existía
+(`GitHubOfflineError`), pero no cubría los rechazos temporales del servicio.
+
+**Cambio.** `GitHubIdentityError` lleva `invalid_token` (falso por defecto;
+sólo el `401` o una cabecera imposible lo marcan). Nuevo
+`GitHubTransientError` (subclase, para no romper los `except` existentes) que
+cubre `403`/`429`, `5xx` y respuestas que no son JSON. El hilo de validación
+propaga `invalid_token` y la interfaz sólo borra la sesión cuando es verdadero;
+el resto de fallos conserva la sesión cacheada.
+
+**Pruebas.** `tests/test_github_identity.py` (7 casos nuevos) y
+`tests/test_session_validation_async.py` (3 casos nuevos); 9 de los 10 fallan
+con el código anterior. Suite completa: 3002 pasan, 1 omitida, 90 subtests;
+`pyflakes` y `py_compile` limpios.
+
+**Cierre.** Publicado en `main` (`0794974`, ciclo 343); el issue #164 se cierra
+con la verificación. No se prepara release: siguen abiertos #136 por Q-046,
+#131/#134 y #133 sin evidencia, #86/#87/#88 bloqueados, y Q-046/Q-047 sin
+respuesta.
