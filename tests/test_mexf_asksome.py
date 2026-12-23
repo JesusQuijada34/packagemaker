@@ -1033,10 +1033,75 @@ def test_syntax_wrapper_runs_against_valid_artifact(tmp_path):
     root = _make_project(tmp_path)
     result = compile_mexf_project(root, tmp_path / "out.asksome", wrappers=True)
     wrapper = next(w for w in result.wrappers if w.name.endswith("check-syntax.py"))
-    env = {**os.environ, "PYTHONPATH": str(Path(__file__).resolve().parents[1])}
-    proc = subprocess.run([sys.executable, str(wrapper)], capture_output=True, text=True, env=env)
+    elsewhere = tmp_path / "elsewhere"
+    elsewhere.mkdir()
+    # Sin PYTHONPATH: el envoltorio viaja junto al .asksome, no dentro del
+    # árbol de PackageMaker, así que no puede depender de ``lib``.
+    env = {key: value for key, value in os.environ.items() if key != "PYTHONPATH"}
+    proc = subprocess.run(
+        [sys.executable, str(wrapper)],
+        capture_output=True,
+        text=True,
+        cwd=str(elsewhere),
+        env=env,
+    )
     assert proc.returncode == 0, proc.stderr
     assert "[syntax] OK" in proc.stdout
+
+
+def _run_wrapper(wrapper, cwd=None):
+    import subprocess
+    import sys
+
+    env = {key: value for key, value in os.environ.items() if key != "PYTHONPATH"}
+    return subprocess.run(
+        [sys.executable, str(wrapper)],
+        capture_output=True,
+        text=True,
+        cwd=str(cwd or wrapper.parent),
+        env=env,
+    )
+
+
+def test_env_wrapper_runs_next_to_the_artifact_without_package_maker(tmp_path):
+    from lib.mexf_compiler import compile_mexf_project
+
+    root = _make_project(tmp_path)
+    result = compile_mexf_project(root, tmp_path / "out.asksome", wrappers=True)
+    wrapper = next(w for w in result.wrappers if w.name.endswith("check-env.py"))
+    elsewhere = tmp_path / "elsewhere"
+    elsewhere.mkdir()
+
+    run = _run_wrapper(wrapper, elsewhere)
+    assert run.returncode == 0, run.stderr
+    assert "[env] OK platform AlphaCube" in run.stdout
+
+
+def test_wrappers_are_self_contained(tmp_path):
+    """Los envoltorios sólo pueden usar la biblioteca estándar."""
+    from lib.mexf_compiler import compile_mexf_project
+
+    root = _make_project(tmp_path)
+    result = compile_mexf_project(root, tmp_path / "out.asksome", wrappers=True)
+    for wrapper in result.wrappers:
+        body = wrapper.read_text(encoding="utf-8")
+        assert "from lib." not in body
+        assert "import lib" not in body
+
+
+def test_wrappers_reject_a_tampered_artifact(tmp_path):
+    from lib.mexf_compiler import compile_mexf_project
+
+    root = _make_project(tmp_path)
+    result = compile_mexf_project(root, tmp_path / "out.asksome", wrappers=True)
+    data = bytearray(result.output.read_bytes())
+    data[-1] ^= 1
+    result.output.write_bytes(bytes(data))
+
+    for wrapper in result.wrappers:
+        run = _run_wrapper(wrapper)
+        assert run.returncode == 1
+        assert "invalid artifact" in run.stderr
 
 
 def test_generated_removeme_is_autonomous_and_self_contained(tmp_path):

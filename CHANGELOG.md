@@ -1,3 +1,42 @@
+## 2026-12-23 — Los envoltorios de `--mexf-wrappers` arrancan fuera del árbol de PackageMaker (R-2f5b8d71, ciclo 346)
+
+Corrección **R-2f5b8d71** (auditoría de `lib/mexf_compiler.py`, issue #167). No
+cambia el motor, el formato `.asksome`, la API pública, la ley de nombres ni el
+método de compilación: sólo el código de los envoltorios que se entregan junto
+al artefacto.
+
+- **Síntoma.** `--compile-mexf ... --mexf-wrappers` (y
+  `compile_mexf_project(..., wrappers=True)`) escribía `out.check-syntax.py` y
+  `out.check-env.py` junto al `.asksome`. Los dos importaban
+  `lib.blindcubeEngine.asksome_format`, así que fuera del árbol de PackageMaker
+  fallaban siempre con `ModuleNotFoundError: No module named 'lib'` aunque el
+  artefacto fuese válido. El usuario solo podía usarlos si el `.asksome` se
+  generaba en la raíz del repositorio o si añadía su `lib` al `PYTHONPATH`.
+- **Causa.** Los envoltorios se escriben en la carpeta de salida del artefacto
+  (cualquier ruta del disco) y, al ejecutarse como guion, Python sólo añade su
+  propia carpeta a `sys.path`. La prueba existente
+  `test_syntax_wrapper_runs_against_valid_artifact` pasaba porque exportaba
+  `PYTHONPATH` con la raíz del repositorio, que es justo el entorno que no tiene
+  el usuario.
+- **Solución.** La verificación (magic `ASKSOME1\0`, longitud de cabecera, JSON,
+  SHA-256 del payload y HMAC-SHA256 de la firma) se incrusta en ambos
+  envoltorios con la biblioteca estándar, con el mismo formato y la misma clave
+  que `asksome_format.py`. Los ficheros siguen siendo independientes entre sí y
+  del repositorio. Un artefacto truncado, manipulado o ausente se rechaza con
+  `[syntax] invalid artifact: …` / `[env] invalid artifact: …` y código 1.
+- **Pruebas.** `tests/test_mexf_asksome.py`: el caso existente ya no exporta
+  `PYTHONPATH` y ejecuta el envoltorio desde otra carpeta; se añaden
+  `test_env_wrapper_runs_next_to_the_artifact_without_package_maker`,
+  `test_wrappers_are_self_contained` (sin `from lib.`) y
+  `test_wrappers_reject_a_tampered_artifact`. Los cuatro fallan con el código
+  anterior. Suite completa (3015 pasan, 1 omitida, 90 subtests) y
+  `pyflakes`/`py_compile` limpios.
+- **Cierre.** Publicado en `main` (ciclo 346, issue #167, creado por la
+  auditoría del propio repositorio). No se prepara release: siguen abiertos
+  #136 por Q-046, #131/#134 y #133 sin evidencia, #86/#87/#88 bloqueados, y
+  Q-046/Q-047 sin respuesta.
+
+
 ## 2026-12-23 — Un PNG truncado ya no sustituye el logo del producto (R-6a7d2f41, ciclo 345)
 
 Corrección **R-6a7d2f41** (auditoría de `lib/project_icon.py`, issue #166). No

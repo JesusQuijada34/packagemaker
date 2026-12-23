@@ -6579,3 +6579,47 @@ el primero devuelve `True` y el segundo pisa el logo existente. Suite completa
 del propio repositorio). No se prepara release: siguen abiertos #136 por Q-046,
 #131/#134 y #133 sin evidencia, #86/#87/#88 bloqueados, y Q-046/Q-047 sin
 respuesta.
+
+## Ciclo 346 — Los envoltorios de `--mexf-wrappers` arrancan fuera del árbol de PackageMaker (R-2f5b8d71)
+
+**Triaje.** Sin issues ni pull requests nuevos; siguen bloqueados #86, #87, #88
+y el `WIN32: ACCESO DENEGADO` de #133; #131/#134 esperan el perfilado en el
+equipo del reporte; Q-046 y Q-047 siguen sin respuesta en `CONFIRM.MD`. El
+ciclo audita la compilación `.mexf` (`lib/mexf_compiler.py`), en concreto los
+envoltorios que entrega `--mexf-wrappers` junto al `.asksome`.
+
+**Reproducción.** `python packagemaker.py --compile-mexf proyecto --mexf-wrappers`
+genera `demo.check-syntax.py` y `demo.check-env.py`. Ejecutados en la carpeta de
+salida con `PYTHONPATH` limpio:
+
+    env -u PYTHONPATH python demo.check-syntax.py
+    ModuleNotFoundError: No module named 'lib'
+
+Lo mismo ocurría desde la raíz del repositorio: al ser un guion, Python sólo
+añade su propia carpeta a `sys.path`, no el directorio de trabajo.
+
+**Causa.** Ambos envoltorios hacían
+`from lib.blindcubeEngine.asksome_format import verify_asksome`. El artefacto se
+escribe en la carpeta que elija el usuario, así que `lib` sólo está disponible
+si el `.asksome` cae dentro de PackageMaker o si se exporta `PYTHONPATH`. La
+prueba existente `test_syntax_wrapper_runs_against_valid_artifact` lo ocultaba
+porque añadía la raíz del repositorio al `PYTHONPATH`.
+
+**Cambio.** La verificación de cabecera, digest y firma se incrusta en los dos
+envoltorios con la biblioteca estándar (`hashlib`, `hmac`, `json`): magic
+`ASKSOME1\0`, longitud de cabecera, JSON del objeto, SHA-256 del payload y
+HMAC-SHA256 con la misma clave y el mismo JSON canónico que
+`asksome_format.py`. Un artefacto ausente, truncado o manipulado se informa con
+`[syntax] invalid artifact: …` o `[env] invalid artifact: …` y código 1.
+
+**Pruebas.** `tests/test_mexf_asksome.py`: el caso existente se ejecuta sin
+`PYTHONPATH` y desde otra carpeta; se añaden
+`test_env_wrapper_runs_next_to_the_artifact_without_package_maker`,
+`test_wrappers_are_self_contained` y `test_wrappers_reject_a_tampered_artifact`.
+Los cuatro fallan con el código anterior. Suite completa (3015 pasan, 1 omitida,
+90 subtests) y `pyflakes`/`py_compile` limpios.
+
+**Cierre.** Publicado en `main` (ciclo 346, issue #167, creado por la auditoría
+del propio repositorio). No se prepara release: siguen abiertos #136 por Q-046,
+#131/#134 y #133 sin evidencia, #86/#87/#88 bloqueados, y Q-046/Q-047 sin
+respuesta.

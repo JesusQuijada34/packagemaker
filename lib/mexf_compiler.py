@@ -180,28 +180,72 @@ def _stage_project(project_root: Path, staging: Path, merged: Dict[str, Any]) ->
     _stage_assets(project_root, staging, merged)
 
 
+# Los envoltorios se escriben **junto al artefacto**, que puede estar en
+# cualquier carpeta: no pueden importar ``lib`` (fuera del árbol de
+# PackageMaker fallaban siempre con ``ModuleNotFoundError: No module named
+# 'lib'``). Llevan su propia verificación, sólo con la biblioteca estándar, con
+# el mismo formato de cabecera, digest y firma que
+# ``lib/blindcubeEngine/asksome_format.py``.
+_VERIFY_HELPERS = '''
+ASKSOME_MAGIC = b"ASKSOME1\\x00"
+ASKSOME_KEY = b"Influent.asksome.local.integrity.key"
+
+
+def _canonical_header(header):
+    return json.dumps(
+        header, ensure_ascii=False, sort_keys=True, separators=(",", ":")
+    ).encode("utf-8")
+
+
+def verify_asksome(path):
+    """Comprueba cabecera, digest y firma del .asksome sin extraer el payload."""
+    data = Path(path).read_bytes()
+    start = len(ASKSOME_MAGIC) + 4
+    if not data.startswith(ASKSOME_MAGIC) or len(data) < start:
+        raise ValueError("cabecera .asksome inválida")
+    size = int.from_bytes(data[len(ASKSOME_MAGIC):start], "little")
+    end = start + size
+    if size <= 0 or end > len(data):
+        raise ValueError("cabecera .asksome truncada")
+    header = json.loads(data[start:end])
+    if not isinstance(header, dict):
+        raise ValueError("cabecera .asksome inválida: se esperaba un objeto")
+    payload = data[end:]
+    if hashlib.sha256(payload).hexdigest() != header.get("payload_sha256"):
+        raise ValueError("digest del payload no coincide")
+    unsigned = dict(header)
+    signature = unsigned.pop("signature", "")
+    expected = hmac.new(
+        ASKSOME_KEY, _canonical_header(unsigned) + payload, hashlib.sha256
+    ).hexdigest()
+    if not hmac.compare_digest(str(signature), expected):
+        raise ValueError("firma .asksome no válida")
+    return header
+'''
+
 _SYNTAX_WRAPPER = '''#!/usr/bin/env python3
 """Envoltorio de prueba de sintaxis para {name}.
 
 Verifica que el artefacto {artifact} tenga cabecera válida y firma correcta sin
 extraer ni ejecutar el payload.
 """
+import hashlib
+import hmac
+import json
 import sys
 from pathlib import Path
 
 ARTIFACT = Path(__file__).with_name({artifact!r})
-
+''' + _VERIFY_HELPERS + '''
 
 def main():
-    from lib.blindcubeEngine.asksome_format import AsksomeError, verify_asksome
-
     if not ARTIFACT.is_file():
         print(f"[syntax] missing artifact: {{ARTIFACT}}", file=sys.stderr)
         return 1
     try:
         header = verify_asksome(ARTIFACT)
-    except AsksomeError as exc:
-        print(f"[syntax] invalid header: {{exc}}", file=sys.stderr)
+    except (OSError, ValueError) as exc:
+        print(f"[syntax] invalid artifact: {{exc}}", file=sys.stderr)
         return 1
     modules = header.get("metadata", {{}}).get("modules", [])
     print(f"[syntax] OK {{len(modules)}} module(s): {{', '.join(modules)}}")
@@ -218,19 +262,27 @@ _ENV_WRAPPER = '''#!/usr/bin/env python3
 Comprueba que el intérprete y la plataforma declarada sean compatibles con el
 artefacto antes de instalarlo.
 """
+import hashlib
+import hmac
+import json
 import platform
 import sys
 from pathlib import Path
 
 ARTIFACT = Path(__file__).with_name({artifact!r})
 EXPECTED_PLATFORM = {platform!r}
-
+''' + _VERIFY_HELPERS + '''
 
 def main():
-    from lib.blindcubeEngine.asksome_format import verify_asksome
-
     print(f"[env] python {{sys.version.split()[0]}} on {{platform.system()}}")
-    header = verify_asksome(ARTIFACT)
+    if not ARTIFACT.is_file():
+        print(f"[env] missing artifact: {{ARTIFACT}}", file=sys.stderr)
+        return 1
+    try:
+        header = verify_asksome(ARTIFACT)
+    except (OSError, ValueError) as exc:
+        print(f"[env] invalid artifact: {{exc}}", file=sys.stderr)
+        return 1
     declared = header.get("metadata", {{}}).get("platform", "")
     if EXPECTED_PLATFORM and declared != EXPECTED_PLATFORM:
         print(f"[env] declared platform {{declared}} != {{EXPECTED_PLATFORM}}", file=sys.stderr)
@@ -272,7 +324,10 @@ def write_test_wrappers(
 ) -> List[Path]:
     """Escribe los envoltorios de prueba de sintaxis y entorno junto al artefacto.
 
-    Se ejecutan antes del build del ``.iflapp`` para detectar un ``.asksome``
+    Los envoltorios son autocontenidos (sólo biblioteca estándar) porque se
+    entregan junto al ``.asksome``, en cualquier carpeta, y deben verificar la
+    cabecera y la firma sin depender de la instalación de PackageMaker. Se
+    ejecutan antes del build del ``.iflapp`` para detectar un ``.asksome``
     corrupto o una plataforma incompatible sin instalar nada.
     """
     output = Path(output)

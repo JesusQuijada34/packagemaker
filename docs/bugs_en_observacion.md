@@ -1,12 +1,28 @@
 # Bugs en observación
 
-Última revisión: 2026-12-23 (ciclo 344).
+Última revisión: 2026-12-23 (ciclo 346).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-2f5b8d71** (auditoría de `lib/mexf_compiler.py`, ciclo 346) hace que los
+envoltorios de `--mexf-wrappers` (`*.check-syntax.py` y `*.check-env.py`) se
+puedan ejecutar junto al `.asksome`, en cualquier carpeta. Antes importaban
+`lib.blindcubeEngine.asksome_format` y fallaban con `ModuleNotFoundError: No
+module named 'lib'` fuera del árbol de PackageMaker; ahora llevan su propia
+verificación con la biblioteca estándar (magic, tamaño de cabecera, JSON,
+SHA-256 del payload y HMAC-SHA256 de la firma) y rechazan un artefacto
+manipulado con código 1. Observación: comprobar que un build con
+`--mexf-wrappers` produce envoltorios que arrancan en una carpeta limpia y que
+un `.asksome` alterado se rechaza
+(`tests/test_mexf_asksome.py::test_syntax_wrapper_runs_against_valid_artifact`,
+`::test_env_wrapper_runs_next_to_the_artifact_without_package_maker`,
+`::test_wrappers_are_self_contained`,
+`::test_wrappers_reject_a_tampered_artifact`; los cuatro fallan con el código
+anterior).
 
 **R-2b4c8e61** (auditoría de `lib/github_issue_reporter.py`, ciclo 344) evita
 que el cuerpo del issue que publica la aplicación se rompa o supere el límite de
