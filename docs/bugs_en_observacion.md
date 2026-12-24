@@ -1,12 +1,24 @@
 # Bugs en observación
 
-Última revisión: 2026-12-24 (ciclo 356).
+Última revisión: 2026-12-24 (ciclo 357).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-3f9c7a52** (auditoría interna de las dependencias del build, ciclo 357,
+issue #178) hace que `requirement_name()` deduzca el nombre de una referencia
+directa del fragmento `#egg=` o del archivo, en vez de devolver `https`/`git`.
+Antes, un `requirements.txt` que declaraba PyQt6 por URL de wheel hacía que
+`BuildSandbox._venv_has_pyqt6()` no lo reconociera y `_nuitka_arguments()`
+retirara `--enable-plugin=pyqt6`: el binario se compilaba sin los plugins de Qt
+y fallaba al arrancar con `could not find or load the Qt platform plugin
+"xcb"`. Observación: compilar un proyecto real que fije PyQt6 por URL y
+comprobar que el binario arranca con su interfaz. Pruebas:
+`tests/test_requirement_lines.py::test_requirement_name_reads_direct_references`
+y `tests/test_build_sandbox.py::test_pyqt6_declared_by_wheel_url_keeps_the_qt_plugin`.
 
 **R-4e7b9a13** (auditoría de la integración de shell, ciclo 356, issue #177)
 hace que el `.reg` de Windows y el XML de `shared-mime-info` del shell declarado

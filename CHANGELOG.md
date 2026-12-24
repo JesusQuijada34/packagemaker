@@ -1,3 +1,35 @@
+## 2026-12-24 — El nombre de una dependencia declarada por URL se deduce del archivo (R-3f9c7a52, ciclo 357)
+
+Corrección **R-3f9c7a52** (auditoría interna de las dependencias del build,
+issue #178; sin reporte externo). No cambia el motor, el formato `.iflapp`, la
+API pública, la ley de nombres ni el método de compilación: sólo cómo
+`lib/requirement_lines.py` nombra una referencia directa.
+
+- **Síntoma.** Un proyecto que declara PyQt6 con una URL de wheel en
+  `requirements.txt` compilaba sin `--enable-plugin=pyqt6`, así que el binario
+  se quedaba sin los plugins de Qt y la aplicación fallaba al arrancar con
+  `could not find or load the Qt platform plugin "xcb"`. El entorno aislado sí
+  instalaba PyQt6 desde la URL.
+- **Causa.** `requirement_name()` aplicaba `_NAME_PATTERN` al principio de la
+  línea, de modo que `https://…/PyQt6-6.7.0-…whl` devolvía `https` y
+  `git+https://…git#egg=myapp` devolvía `git`. `BuildSandbox._venv_has_pyqt6()`
+  compara ese nombre con `pyqt6`/`pyqt6-qt6`, no lo encontraba y
+  `_nuitka_arguments()` retiraba el plugin que `build_arguments()` había
+  añadido.
+- **Solución.** `_looks_like_reference()` reconoce URLs, VCS y rutas (absolutas,
+  relativas y con unidad de Windows); `_reference_name()` toma el nombre del
+  fragmento `#egg=` o del archivo antes del primer segmento que empieza por
+  dígito (`PyQt6-6.7.0-…whl` → `pyqt6`, `my-pkg-1.0.tar.gz` → `my-pkg`) y
+  devuelve `""` cuando no se puede deducir, en vez de inventar `https`/`git`.
+- **Pruebas.** `tests/test_requirement_lines.py::test_requirement_name_reads_direct_references`
+  y `tests/test_build_sandbox.py::test_pyqt6_declared_by_wheel_url_keeps_the_qt_plugin`;
+  ambos fallan con el código anterior (`https`/`git` y plugin ausente).
+- **Sin cambios en la salida normal.** Las líneas `nombre==versión`,
+  `nombre[extras]>=…`, `nombre @ url` y las opciones `-r`/`-e`/`--index-url`
+  devuelven el mismo nombre que antes; `requirement_lines()` no cambia.
+- **Cierre.** Publicado en `main` (ciclo 357) y en observación en
+  `docs/bugs_en_observacion.md`.
+
 ## 2026-12-24 — El `.reg` y el XML de tipos MIME del shell `.mexf` aplanan y escapan sus valores (R-4e7b9a13, ciclo 356)
 
 Corrección **R-4e7b9a13** (auditoría de la integración de shell tras R-2f5b8d71 y

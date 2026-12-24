@@ -270,6 +270,26 @@ def test_nuitka_arguments_drop_the_qt_plugin_when_the_venv_lacks_pyqt6(tmp_path)
     assert any(arg.startswith("--enable-plugin=pyqt6") for arg in with_qt._nuitka_arguments(**common))
 
 
+def test_pyqt6_declared_by_wheel_url_keeps_the_qt_plugin(tmp_path):
+    """Un pin por URL instala PyQt6 en el venv; el plugin no debe desaparecer."""
+    wheel = (
+        "https://files.pythonhosted.org/packages/aa/bb/"
+        "PyQt6-6.7.0-cp39-abi3-manylinux_2_28_x86_64.whl\n"
+    )
+    sandbox = BuildSandbox(plan_sandbox(_project(tmp_path, wheel)))
+    common = dict(
+        script_path=str(tmp_path / "app.py"),
+        output_name="demo",
+        output_dir=str(tmp_path / "dist"),
+    )
+
+    assert sandbox._venv_has_pyqt6() is True
+    assert any(
+        arg.startswith("--enable-plugin=pyqt6")
+        for arg in sandbox._nuitka_arguments(**common)
+    )
+
+
 def test_compile_without_artifact_reports_the_missing_binary(tmp_path):
     project = _project(tmp_path)
     plan = plan_sandbox(project, backend="nuitka")

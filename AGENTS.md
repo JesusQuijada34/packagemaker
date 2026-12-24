@@ -114,7 +114,11 @@ Repo: `https://github.com/JesusQuijada34/packagemaker.git`, rama de trabajo `mai
   `requirement_name()` da el nombre del paquete y `requirement_lines()` parte
   las opciones en sus argumentos (`-r`, `ruta`) y resuelve las rutas locales de
   `-r/--requirement`, `-c/--constraint`, `-e/--editable` y `-f/--find-links`
-  contra la carpeta del archivo. Lo usan `build_sandbox.project_requirements()`
+  contra la carpeta del archivo. Una referencia directa (URL de wheel o línea
+  VCS) se nombra por su `#egg=` o por el archivo (`PyQt6-6.7.0-…whl` →
+  `pyqt6`); devolver `https`/`git` hacía que `_venv_has_pyqt6()` no viera PyQt6
+  y Nuitka compilara sin `--enable-plugin=pyqt6` (R-3f9c7a52). Lo usan
+  `build_sandbox.project_requirements()`
   (con opciones), `engine_core.load_requirements()` (sin opciones) y
   `dependency_manager.requirement_name()`. Nunca pases una línea cruda a
   `pip install`: `PyQt6==6.7  # ventana` aborta con `Invalid requirement` y el

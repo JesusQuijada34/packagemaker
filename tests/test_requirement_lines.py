@@ -48,6 +48,20 @@ def test_requirement_name_ignores_comments_and_options():
     assert requirement_name("demo @ https://example.com/demo.whl#sha256=abc") == "demo"
 
 
+def test_requirement_name_reads_direct_references():
+    """Una URL o VCS no se llama ``https``/``git``: se deduce del archivo o egg."""
+    wheel = (
+        "https://files.pythonhosted.org/packages/aa/bb/"
+        "PyQt6-6.7.0-cp39-abi3-manylinux_2_28_x86_64.whl"
+    )
+    assert requirement_name(wheel) == "pyqt6"
+    assert requirement_name("git+https://example.com/app.git#egg=my-app") == "my-app"
+    assert requirement_name("./local-1.0.tar.gz") == "local"
+    assert requirement_name("../wheels/my-pkg-1.0-py3-none-any.whl") == "my-pkg"
+    assert requirement_name("/opt/wheels/requests-2.31.0-py3-none-any.whl") == "requests"
+    assert requirement_name("https://example.com/download") == ""
+
+
 def test_requirement_lines_returns_clean_packages(tmp_path):
     text = (
         "# dependencias\n"

@@ -38,6 +38,10 @@ _WITHOUT_SCHEME = re.compile(r"^[A-Za-z][A-Za-z0-9+.-]*://")
 _VCS_PREFIXES = ("git+", "hg+", "svn+", "bzr+")
 
 _NAME_PATTERN = re.compile(r"^([A-Za-z0-9][A-Za-z0-9._-]*)")
+_DRIVE_PATTERN = re.compile(r"^[A-Za-z]:[\\/]")
+_EGG_FRAGMENT = re.compile(r"[#&]egg=([A-Za-z0-9][A-Za-z0-9._-]*)", re.IGNORECASE)
+#: Extensiones de un artefacto cuyo nombre empieza por el del paquete.
+_ARCHIVE_SUFFIXES = (".whl", ".tar.gz", ".tar.bz2", ".tar.xz", ".tgz", ".zip")
 
 #: BOM reconocidos, del más largo al más corto: el de UTF-32 LE empieza igual
 #: que el de UTF-16 LE y hay que probarlo antes.
@@ -156,13 +160,57 @@ def requirement_name(line: str) -> str:
 
     Devuelve el nombre en minúsculas, sin extras ni versión:
     ``requests[security]==2.31`` → ``requests``. Los comentarios y las opciones
-    (``-r``, ``--index-url``…) no declaran paquete.
+    (``-r``, ``--index-url``…) no declaran paquete. Una referencia directa
+    (URL, VCS o ruta a un wheel/sdist) se nombra por su fragmento ``#egg=`` o
+    por el nombre del archivo; antes ``https://…/PyQt6-6.7.0-…whl`` devolvía
+    ``https`` y el entorno aislado no reconocía PyQt6 (R-3f9c7a52).
     """
     stripped = strip_comment(line).strip()
     if not stripped or stripped.startswith("-"):
         return ""
+    if _looks_like_reference(stripped):
+        return _reference_name(stripped)
     match = _NAME_PATTERN.match(stripped)
     return match.group(1).lower() if match else ""
+
+
+def _looks_like_reference(value: str) -> bool:
+    """``True`` si la línea es una URL, VCS o ruta, no ``nombre[extras]==…``."""
+    return (
+        value.lower().startswith(_VCS_PREFIXES)
+        or bool(_WITHOUT_SCHEME.match(value))
+        or bool(_DRIVE_PATTERN.match(value))
+        or value.startswith((".", "/", "\\", "~"))
+    )
+
+
+def _reference_name(value: str) -> str:
+    """Nombre de paquete de una referencia directa, o ``""`` si no se deduce.
+
+    ``#egg=`` es la forma en que pip nombra una referencia de VCS. Para un
+    archivo se usa el nombre anterior al primer segmento que empieza por dígito
+    (``PyQt6-6.7.0-…whl`` → ``pyqt6``, ``my-pkg-1.0.tar.gz`` → ``my-pkg``).
+    """
+    egg = _EGG_FRAGMENT.search(value)
+    if egg:
+        return egg.group(1).lower()
+    path = re.split(r"[#?]", value, maxsplit=1)[0]
+    filename = path.rstrip("/\\").replace("\\", "/").rsplit("/", 1)[-1]
+    lowered = filename.lower()
+    for suffix in _ARCHIVE_SUFFIXES:
+        if lowered.endswith(suffix):
+            stem = filename[: -len(suffix)]
+            break
+    else:
+        return ""
+    name_parts: List[str] = []
+    for part in (piece for piece in stem.split("-") if piece):
+        if part[:1].isdigit():
+            break
+        name_parts.append(part)
+    if not name_parts:
+        return ""
+    return "-".join(name_parts).lower()
 
 
 def _is_reference(value: str) -> bool:
