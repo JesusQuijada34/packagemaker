@@ -1,12 +1,30 @@
 # Bugs en observación
 
-Última revisión: 2026-12-24 (ciclo 353).
+Última revisión: 2026-12-24 (ciclo 354).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-4f8c2e91** (auditoría de las dependencias del build, ciclo 354) hace que
+el `requirements.txt` del proyecto se decodifique por su contenido
+(`decode_requirements_bytes()`: BOM de UTF-32/UTF-8/UTF-16, UTF-16/UTF-32 sin BOM
+por el patrón de NUL y, de respaldo, la codificación del sistema). Antes se leía
+siempre como UTF-8: un archivo del Bloc de notas en «Unicode» devolvía `()` con
+un `UnicodeDecodeError` silencioso y el build se quedaba sin las dependencias
+del proyecto; con BOM UTF-8 `pip` abortaba con `Invalid requirement`; y el
+editor reescribía el archivo UTF-16 como mojibake al añadir un import detectado.
+Observación: comprobar en Windows que un proyecto cuyo `requirements.txt` esté
+guardado como «Unicode»/UTF-16 crea el venv aislado, instala las dependencias y
+que, al abrir el guion en el editor, el archivo conserva sus líneas (contenido
+normalizado a UTF-8). Pruebas:
+`tests/test_requirement_lines.py::test_project_requirements_reads_utf16_and_bom_files`,
+`::test_decode_reads_what_notepad_saves_as_unicode`,
+`::test_decode_guesses_utf16_without_bom_by_the_nul_pattern` y
+`tests/test_requirements_merge.py::test_write_requirements_preserves_a_utf16_file`;
+los dos primeros fallan con el código anterior.
 
 **R-7c1e5b42** (auditoría de los iconos del proyecto, ciclo 353) hace que
 `apply_project_icon()` regenere `app/app-icon.png` en Linux cuando el icono

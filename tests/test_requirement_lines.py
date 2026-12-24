@@ -147,3 +147,81 @@ def test_backslashes_in_option_values_are_not_escapes(tmp_path):
         "-f",
         os.path.join(str(tmp_path), "wheels\\win64"),
     ]
+
+
+# --- Codificación del archivo (R-4f8c2e91) --------------------------------
+
+from lib.requirement_lines import decode_requirements_bytes  # noqa: E402
+from lib.blindcubeEngine.build_sandbox import project_requirements  # noqa: E402
+from lib.engine_core import load_requirements  # noqa: E402
+
+REQUIREMENTS_TEXT = "# dependencias\nPyQt6==6.7.0\nrequests>=2.31  # red\n"
+
+
+def test_decode_reads_what_notepad_saves_as_unicode(tmp_path):
+    assert decode_requirements_bytes(REQUIREMENTS_TEXT.encode("utf-16")) == (
+        REQUIREMENTS_TEXT
+    )
+
+
+def test_decode_removes_the_utf8_bom(tmp_path):
+    text = decode_requirements_bytes(REQUIREMENTS_TEXT.encode("utf-8-sig"))
+
+    assert text == REQUIREMENTS_TEXT
+    assert requirement_lines(text) == ["PyQt6==6.7.0", "requests>=2.31"]
+
+
+def test_decode_guesses_utf16_without_bom_by_the_nul_pattern():
+    for encoding in ("utf-16-le", "utf-16-be"):
+        assert decode_requirements_bytes(REQUIREMENTS_TEXT.encode(encoding)) == (
+            REQUIREMENTS_TEXT
+        ), encoding
+
+
+def test_decode_does_not_mistake_utf32_for_utf16():
+    for encoding in ("utf-32-le", "utf-32-be"):
+        assert decode_requirements_bytes(REQUIREMENTS_TEXT.encode(encoding)) == (
+            REQUIREMENTS_TEXT
+        ), encoding
+
+
+def test_decode_falls_back_to_the_system_encoding():
+    assert decode_requirements_bytes(b"# a\xf1os\n") == "# años\n"
+    assert decode_requirements_bytes(b"") == ""
+
+
+def test_stray_bom_never_reaches_pip():
+    assert requirement_lines("\ufeffrequests==2.31\n") == ["requests==2.31"]
+
+
+def test_project_requirements_reads_utf16_and_bom_files(tmp_path):
+    for encoding in ("utf-16", "utf-8-sig", "utf-16-le"):
+        project = tmp_path / encoding
+        project.mkdir()
+        (project / "requirements.txt").write_text(REQUIREMENTS_TEXT, encoding=encoding)
+
+        assert project_requirements(project) == (
+            "PyQt6==6.7.0",
+            "requests>=2.31",
+        ), encoding
+
+
+def test_project_requirements_still_resolves_option_paths_in_utf16(tmp_path):
+    (tmp_path / "requirements.txt").write_text(
+        "-r base.txt -c constraints.txt\nrequests==2.31\n", encoding="utf-16"
+    )
+
+    assert project_requirements(tmp_path) == (
+        "-r",
+        str(tmp_path / "base.txt"),
+        "-c",
+        str(tmp_path / "constraints.txt"),
+        "requests==2.31",
+    )
+
+
+def test_engine_load_requirements_reads_utf16(tmp_path):
+    path = tmp_path / "requirements.txt"
+    path.write_text(REQUIREMENTS_TEXT, encoding="utf-16")
+
+    assert load_requirements(path) == ["PyQt6==6.7.0", "requests>=2.31"]

@@ -21,7 +21,11 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable, Dict, List, Optional, Sequence, Tuple
 
-from lib.requirement_lines import requirement_lines, requirement_name
+from lib.requirement_lines import (
+    decode_requirements_bytes,
+    requirement_lines,
+    requirement_name,
+)
 
 NETWORK_UNRESTRICTED = "unrestricted"
 NETWORK_METERED = "metered"
@@ -84,7 +88,9 @@ def project_requirements(project_path: Path) -> Tuple[str, ...]:
     Las líneas se limpian con las reglas de ``pip``: se quitan los comentarios
     en línea y las rutas de ``-r``/``-e``/``--find-links`` se resuelven contra
     la carpeta del propio archivo. Sin eso, un ``PyQt6==6.7  # ventana`` llegaba
-    como requisito inválido y el entorno aislado se descartaba.
+    como requisito inválido y el entorno aislado se descartaba. La codificación
+    se deduce del propio archivo (BOM y UTF-16 sin BOM): leerlo como UTF-8 dejaba
+    el build sin las dependencias de un ``requirements.txt`` del Bloc de notas.
     """
     root = Path(project_path)
     for relative in _REQUIREMENT_FILES:
@@ -92,11 +98,15 @@ def project_requirements(project_path: Path) -> Tuple[str, ...]:
         if not candidate.is_file():
             continue
         try:
-            text = candidate.read_text(encoding="utf-8")
-        except (OSError, UnicodeDecodeError):
+            data = candidate.read_bytes()
+        except OSError:
             return ()
         return tuple(
-            requirement_lines(text, base_dir=candidate.parent, allow_options=True)
+            requirement_lines(
+                decode_requirements_bytes(data),
+                base_dir=candidate.parent,
+                allow_options=True,
+            )
         )
     return ()
 

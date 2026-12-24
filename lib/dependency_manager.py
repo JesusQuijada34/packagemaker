@@ -11,7 +11,10 @@ from pathlib import Path
 from typing import Callable, Iterable, List, Optional, Set, Tuple
 
 from lib.file_ops import write_text_atomic
-from lib.requirement_lines import requirement_name as _requirement_name
+from lib.requirement_lines import (
+    decode_requirements_bytes,
+    requirement_name as _requirement_name,
+)
 
 try:
     from PyQt6.QtCore import QThread, pyqtSignal
@@ -318,16 +321,11 @@ class DependencyChecker(QThread):
         if not packages:
             return
         try:
-            if req_path.exists():
-                try:
-                    existing = req_path.read_text(encoding="utf-8")
-                except UnicodeDecodeError:
-                    # Un archivo antiguo en otra codificación se conserva con
-                    # reemplazos y se reescribe en UTF-8: reemplazarlo entero
-                    # borraba las dependencias y los pines del usuario.
-                    existing = req_path.read_text(encoding="utf-8", errors="replace")
-            else:
-                existing = ""
+            existing = (
+                decode_requirements_bytes(req_path.read_bytes())
+                if req_path.exists()
+                else ""
+            )
         except OSError:
             # Sin poder leer lo que había no se toca.
             self.status.emit(f"No se pudo leer {req_path.name}; no se modifica")

@@ -1,3 +1,50 @@
+## 2026-12-24 — El build aislado lee el `requirements.txt` con la codificación real del archivo (R-4f8c2e91, ciclo 354)
+
+Corrección **R-4f8c2e91** (auditoría de las dependencias del build, issue #175).
+No cambia el motor, el formato `.iflapp`, la API pública, la ley de nombres ni
+el método de compilación: sólo cómo se decodifica el archivo de dependencias del
+proyecto y cómo lo reescribe el editor.
+
+- **Síntoma.** Un `requirements.txt` guardado por el Bloc de notas como
+  «Unicode» (UTF-16 LE con BOM) o con BOM UTF-8 dejaba el build sin las
+  dependencias del proyecto. Con UTF-16, `project_requirements()` devolvía `()`
+  por un `UnicodeDecodeError` silencioso y el build seguía con el backend
+  embebido sin instalar nada; con BOM UTF-8 llegaba a `pip` el requisito
+  `'\ufeffPyQt6==6.7.0'` (`Invalid requirement`), y un UTF-16 sin BOM mandaba
+  nombres llenos de `\x00`. Además, el editor reescribía el archivo UTF-16 como
+  texto mojibake en UTF-8 al añadir un import detectado y perdía las
+  dependencias que el usuario tenía escritas (`Read ''\ufffd\ufffdP\x00y\x00…'`).
+- **Causa.** `read_text(encoding="utf-8")` en los tres consumidores y
+  `errors="replace"` en `_write_requirements_txt()`. `pip` sí resuelve la
+  codificación al leer `-r archivo` (BOM + UTF-8), así que el mismo archivo
+  funcionaba en `pip install -r` y no en el entorno aislado del build.
+- **Solución.** `decode_requirements_bytes()` en `lib/requirement_lines.py`
+  decide por el contenido: BOM de UTF-32/UTF-8/UTF-16, patrón de NUL para deducir
+  UTF-16/UTF-32 sin BOM (la posición módulo 4 distingue `x 0 x 0` de
+  `x 0 0 0`), UTF-8 estricto y, de último respaldo, la codificación del sistema
+  con `latin-1` detrás. La usan `build_sandbox.project_requirements()`,
+  `engine_core.load_requirements()` y `dependency_manager._write_requirements_txt()`,
+  que ya no decodifica con reemplazos. `requirement_lines()` quita además un BOM
+  suelto al principio del texto, por si llega ya decodificado.
+- **Pruebas.** Nueve casos en `tests/test_requirement_lines.py`
+  (`test_decode_reads_what_notepad_saves_as_unicode`,
+  `::test_decode_removes_the_utf8_bom`,
+  `::test_decode_guesses_utf16_without_bom_by_the_nul_pattern`,
+  `::test_decode_does_not_mistake_utf32_for_utf16`,
+  `::test_decode_falls_back_to_the_system_encoding`,
+  `::test_stray_bom_never_reaches_pip`,
+  `::test_project_requirements_reads_utf16_and_bom_files`,
+  `::test_project_requirements_still_resolves_option_paths_in_utf16`,
+  `::test_engine_load_requirements_reads_utf16`) y dos en
+  `tests/test_requirements_merge.py`
+  (`::test_write_requirements_preserves_a_utf16_file`,
+  `::test_write_requirements_preserves_a_file_with_utf8_bom`). Los casos del
+  build fallan con el código anterior (devuelven `()` o el requisito con BOM).
+  Suite completa (3066 pasan, 1 omitida, 90 subtests) y `pyflakes`/`py_compile`
+  limpios.
+- **Cierre.** Publicado en `main` (ciclo 354, issue #175) y en observación en
+  `docs/bugs_en_observacion.md`.
+
 ## 2026-12-24 — Elegir un icono ICO refresca el `app-icon.png` del proyecto en Linux (R-7c1e5b42, ciclo 353)
 
 Corrección **R-7c1e5b42** (auditoría de los iconos del proyecto, issue #174).

@@ -22,7 +22,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, List, Optional, Sequence, Tuple
 
-from lib.requirement_lines import requirement_lines
+from lib.requirement_lines import decode_requirements_bytes, requirement_lines
 
 ENGINE_ROLE_GENERATOR = "generator"
 ENGINE_ROLE_COMPILER = "compiler"
@@ -46,16 +46,17 @@ def load_requirements(requirements_path: Optional[Path] = None) -> List[str]:
     (``-r``, ``--index-url``…), que no son paquetes instalables directos. Los
     comentarios en línea se quitan con las reglas de ``pip``: el archivo puede
     ser el ``requirements.txt`` de un proyecto, y ``requests==2.31  # red``
-    llegaba como requisito inválido a ``pip install``.
+    llegaba como requisito inválido a ``pip install``. La codificación se deduce
+    del contenido, así que un archivo UTF-16 con BOM también se lee.
     """
     path = Path(requirements_path) if requirements_path else _repo_root() / "lib" / "requirements.txt"
     if not path.is_file():
         return []
     try:
-        text = path.read_text(encoding="utf-8")
-    except (OSError, UnicodeDecodeError):
+        data = path.read_bytes()
+    except OSError:
         return []
-    return requirement_lines(text)
+    return requirement_lines(decode_requirements_bytes(data))
 
 
 @dataclass(frozen=True)

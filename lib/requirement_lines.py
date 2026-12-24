@@ -10,10 +10,17 @@ dependencias del proyecto sin que el archivo tuviera nada mal escrito. Lo mismo
 ocurría con las líneas unidas por ``\\`` y con varias opciones en la misma línea
 (``-r base.txt -c constraints.txt``): ``pip`` las entiende al leer el archivo y
 no al recibirlas como argumentos sueltos.
+
+La codificación también la resuelve ``pip`` al leer el archivo (BOM y UTF-8);
+aquí se hace igual con :func:`decode_requirements_bytes` para que un archivo
+guardado por el Bloc de notas como «Unicode» (UTF-16 con BOM) no deje el build
+sin dependencias ni mande a ``pip install`` requisitos con ``\\x00``.
 """
 
 from __future__ import annotations
 
+import codecs
+import locale
 import os
 import re
 from pathlib import Path
@@ -31,6 +38,93 @@ _WITHOUT_SCHEME = re.compile(r"^[A-Za-z][A-Za-z0-9+.-]*://")
 _VCS_PREFIXES = ("git+", "hg+", "svn+", "bzr+")
 
 _NAME_PATTERN = re.compile(r"^([A-Za-z0-9][A-Za-z0-9._-]*)")
+
+#: BOM reconocidos, del más largo al más corto: el de UTF-32 LE empieza igual
+#: que el de UTF-16 LE y hay que probarlo antes.
+_BOMS = (
+    (codecs.BOM_UTF32_LE, "utf-32-le"),
+    (codecs.BOM_UTF32_BE, "utf-32-be"),
+    (codecs.BOM_UTF8, "utf-8"),
+    (codecs.BOM_UTF16_LE, "utf-16-le"),
+    (codecs.BOM_UTF16_BE, "utf-16-be"),
+)
+
+
+def _guess_wide_encoding(data: bytes) -> str:
+    """UTF-16/UTF-32 sin BOM deducida de los NUL; ``""`` si no aplica.
+
+    Un archivo UTF-16 sin BOM se decodifica como UTF-8 sin error (``\\x00`` es
+    válido en UTF-8), así que el patrón se mira antes. En texto ASCII los bytes
+    altos de cada carácter son NUL, y su posición módulo 4 distingue UTF-16
+    (``x 0 x 0``) de UTF-32 (``x 0 0 0``) en cada endianness.
+    """
+    sample = data[:1024]
+    if len(sample) < 4:
+        return ""
+    counts = [0, 0, 0, 0]
+    nuls = [0, 0, 0, 0]
+    for index, byte in enumerate(sample):
+        slot = index % 4
+        counts[slot] += 1
+        if not byte:
+            nuls[slot] += 1
+    ratio = [nuls[slot] / counts[slot] for slot in range(4)]
+    high = [value >= 0.85 for value in ratio]
+    low = [value <= 0.15 for value in ratio]
+    if high[1] and high[3]:
+        if high[2] and low[0]:
+            return "utf-32-le"
+        if low[0] and low[2]:
+            return "utf-16-le"
+    if high[0] and high[2]:
+        if high[1] and low[3]:
+            return "utf-32-be"
+        if low[1] and low[3]:
+            return "utf-16-be"
+    return ""
+
+
+def decode_requirements_bytes(data: bytes) -> str:
+    """Texto de un ``requirements.txt`` deduciendo su codificación.
+
+    Como ``pip`` al leer ``-r archivo``: BOM de UTF-8/UTF-16/UTF-32, UTF-16 sin
+    BOM y, de último respaldo, la codificación del sistema. Leer siempre como
+    UTF-8 dejaba el build sin las dependencias del proyecto (un archivo UTF-16
+    lanzaba ``UnicodeDecodeError`` y se descartaba el entorno aislado) o mandaba
+    a ``pip install`` requisitos con BOM o con ``\\x00``, que abortan con
+    ``Invalid requirement``.
+    """
+    raw = bytes(data or b"")
+    if not raw:
+        return ""
+    for bom, encoding in _BOMS:
+        if raw.startswith(bom):
+            try:
+                return raw[len(bom) :].decode(encoding)
+            except UnicodeDecodeError:
+                break
+    wide = _guess_wide_encoding(raw)
+    if wide:
+        try:
+            return raw.decode(wide)
+        except UnicodeDecodeError:
+            pass
+    try:
+        return raw.decode("utf-8")
+    except UnicodeDecodeError:
+        pass
+    try:
+        preferred = locale.getpreferredencoding(False)
+    except (LookupError, ValueError):
+        preferred = ""
+    for candidate in (preferred, "latin-1"):
+        if not candidate:
+            continue
+        try:
+            return raw.decode(candidate)
+        except (UnicodeDecodeError, LookupError):
+            continue
+    return raw.decode("utf-8", errors="replace")
 
 
 def strip_comment(line: str) -> str:
@@ -198,7 +292,9 @@ def requirement_lines(
     """
     base = Path(base_dir).resolve() if base_dir is not None else None
     arguments: List[str] = []
-    for raw in join_continuations(text):
+    # El BOM sólo puede aparecer al principio; si el texto llegó decodificado
+    # sin quitarlo, se colaría dentro del primer requisito.
+    for raw in join_continuations(str(text or "").lstrip("\ufeff")):
         line = strip_comment(raw).strip()
         if not line:
             continue
@@ -214,4 +310,10 @@ def requirement_lines(
     return arguments
 
 
-__all__ = ["join_continuations", "requirement_lines", "requirement_name", "strip_comment"]
+__all__ = [
+    "decode_requirements_bytes",
+    "join_continuations",
+    "requirement_lines",
+    "requirement_name",
+    "strip_comment",
+]

@@ -142,3 +142,28 @@ def test_write_failure_keeps_the_previous_file(tmp_path, monkeypatch):
 
     assert req.read_text(encoding="utf-8") == original
     assert "No se pudo actualizar" in checker.status.messages[0]
+
+
+def test_write_requirements_preserves_a_utf16_file(tmp_path):
+    req = tmp_path / "requirements.txt"
+    req.write_text("# mis dependencias\nrequests==2.31.0\n", encoding="utf-16")
+    checker = _checker(tmp_path, ["flask"])
+
+    checker._write_requirements_txt()
+
+    assert req.read_text(encoding="utf-8") == (
+        "# mis dependencias\nrequests==2.31.0\nflask\n"
+    )
+    assert "requests" in dependency_manager.merge_requirements(
+        req.read_text(encoding="utf-8"), []
+    )
+
+
+def test_write_requirements_preserves_a_file_with_utf8_bom(tmp_path):
+    req = tmp_path / "requirements.txt"
+    req.write_text("# pin\nrequests==2.31.0\n", encoding="utf-8-sig")
+    checker = _checker(tmp_path, ["flask"])
+
+    checker._write_requirements_txt()
+
+    assert req.read_text(encoding="utf-8") == "# pin\nrequests==2.31.0\nflask\n"
