@@ -394,6 +394,19 @@ def test_flatcube_prefers_project_requirements(tmp_path):
     assert plan.packages == ["requests"]
 
 
+def test_project_requirements_with_inline_comments_reach_pip_clean(tmp_path):
+    """El entorno de los motores también recibe las líneas ya limpias."""
+    from lib.engine_isolation import plan_engine
+
+    project = tmp_path / "proj"
+    project.mkdir()
+    (project / "requirements.txt").write_text(
+        "requests==2.32.3  # red\n# comentario\n-u\n", encoding="utf-8"
+    )
+    plan = plan_engine("flatcube", tmp_path / "work", project)
+    assert plan.packages == ["requests==2.32.3"]
+
+
 def test_flatcube_falls_back_to_lib_requirements(tmp_path):
     from lib.engine_isolation import plan_engine
 

@@ -1,3 +1,51 @@
+## 2026-12-24 — El build aislado ya no pasa a `pip` los comentarios del `requirements.txt` (R-9a4c7b28, ciclo 351)
+
+Corrección **R-9a4c7b28** (auditoría de las dependencias del build, issue #172).
+No cambia el motor, el formato `.iflapp`, la API pública, la ley de nombres ni
+el método de compilación: sólo cómo se leen las líneas del `requirements.txt`
+del proyecto.
+
+- **Síntoma.** Un `requirements.txt` con un comentario al final de la línea
+  (`PyQt6==6.7.0  # ventana`) o con `-r requirements-dev.txt` hacía que el
+  `pip install` del entorno aislado abortara con `Invalid requirement` o con un
+  archivo inexistente. El build no fallaba: avisaba `Entorno aislado no
+  disponible` y compilaba con el backend embebido, sin las dependencias del
+  proyecto y sin reintentar el entorno en los builds siguientes. Reproducido
+  con el paquete real: `pip install --dry-run "requests==2.31  # comentario"`
+  responde `ERROR: Invalid requirement` y `project_requirements()` devolvía la
+  línea completa con su comentario.
+- **Causa.** `pip` sólo aplica las reglas de comentarios y de `-r`/`-e` cuando
+  lee el archivo con `-r`. Aquí el archivo se partía por líneas y cada línea
+  viajaba como argumento suelto de `pip install`:
+  `build_sandbox.project_requirements()` conservaba comentarios y opciones, y
+  `engine_core.load_requirements()` (que usa el entorno de los motores con el
+  `requirements.txt` del proyecto) descartaba las opciones pero no los
+  comentarios. Las rutas de `-r`/`-e` se resolvían además desde la carpeta de
+  PackageMaker. `BuildSandbox._venv_has_pyqt6()` reconocía el paquete cortando
+  por `=`/`>`/`<`, así que `PyQt6~=6.5`, `PyQt6[Qt6]` o
+  `PyQt6; python_version >= "3.10"` no se reconocían y el build perdía el
+  plugin de Qt de Nuitka.
+- **Solución.** Nuevo `lib/requirement_lines.py` con `strip_comment()` (reglas
+  de `pip`: `#` abre la línea o va tras un espacio, así que un fragmento de URL
+  como `...whl#sha256=…` se conserva, y `\#` escapa), `requirement_name()` y
+  `requirement_lines()`, que quita los comentarios en línea, parte cada opción
+  en sus argumentos (`-r`, `ruta`), resuelve las rutas locales de
+  `-r/--requirement`, `-c/--constraint`, `-e/--editable` y `-f/--find-links`
+  contra la carpeta del propio archivo y descarta las opciones cuando el
+  llamador no las admite. Lo usan `build_sandbox.project_requirements()` (con
+  opciones), `engine_core.load_requirements()` (sin opciones) y
+  `dependency_manager.requirement_name()`, que deja una sola implementación del
+  nombre del paquete. `_venv_has_pyqt6()` pasa a usar ese nombre.
+- **Pruebas.** `tests/test_requirement_lines.py` (9 casos) y
+  `tests/test_build_sandbox.py::test_project_requirements_cleans_inline_comments`,
+  `::test_project_requirements_resolves_option_paths_against_the_project`,
+  `::test_prepare_installs_requirements_with_inline_comments` y
+  `tests/test_engine_isolation.py::test_project_requirements_with_inline_comments_reach_pip_clean`;
+  los cuatro últimos fallan con el código anterior. Suite completa (3032 pasan,
+  1 omitida, 90 subtests) y `pyflakes`/`py_compile` limpios.
+- **Cierre.** Publicado en `main` (ciclo 351, issue #172) y en observación en
+  `docs/bugs_en_observacion.md`.
+
 ## 2026-12-23 — La forma documentada `--inspect-json` / `--verify-json <paquete>` vuelve a funcionar (R-4b7e2a93, ciclo 350)
 
 Corrección **R-4b7e2a93** (auditoría del CLI, issue #171). No cambia el motor, el

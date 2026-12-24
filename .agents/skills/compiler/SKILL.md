@@ -95,7 +95,9 @@ QT_QPA_PLATFORM=offscreen python -m pytest \
   zipapp; comprueba `--list-compilers`.
 - **Build aislado:** `lib/blindcubeEngine/build_sandbox.py` crea
   `<proyecto>/build/pm-sandbox/<backend>/venv`. `PM_BUILD_ISOLATION=0` lo
-  desactiva para pruebas.
+  desactiva para pruebas. Las líneas del `requirements.txt` del proyecto se
+  limpian en `lib/requirement_lines.py` (comentarios en línea y rutas de
+  `-r`/`-e` resueltas contra el proyecto): no las pases crudas a `pip`.
 - **`.env` del proyecto:** `lib/blindcubeEngine/build_preflight.py` lo detecta y
   pide confirmación; en headless usa las opciones documentadas.
 - **Sin salida:** revisa `dist/`, el `--output` pedido y el código de salida.

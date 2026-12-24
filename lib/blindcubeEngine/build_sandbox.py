@@ -21,6 +21,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable, Dict, List, Optional, Sequence, Tuple
 
+from lib.requirement_lines import requirement_lines, requirement_name
+
 NETWORK_UNRESTRICTED = "unrestricted"
 NETWORK_METERED = "metered"
 NETWORK_MODES = (NETWORK_UNRESTRICTED, NETWORK_METERED)
@@ -77,20 +79,24 @@ def network_mode_from_preferences() -> str:
 
 
 def project_requirements(project_path: Path) -> Tuple[str, ...]:
-    """Dependencias declaradas por el proyecto, sin comentarios ni líneas vacías."""
+    """Dependencias declaradas por el proyecto, listas para ``pip install``.
+
+    Las líneas se limpian con las reglas de ``pip``: se quitan los comentarios
+    en línea y las rutas de ``-r``/``-e``/``--find-links`` se resuelven contra
+    la carpeta del propio archivo. Sin eso, un ``PyQt6==6.7  # ventana`` llegaba
+    como requisito inválido y el entorno aislado se descartaba.
+    """
     root = Path(project_path)
     for relative in _REQUIREMENT_FILES:
         candidate = root / relative
         if not candidate.is_file():
             continue
         try:
-            lines = candidate.read_text(encoding="utf-8").splitlines()
+            text = candidate.read_text(encoding="utf-8")
         except (OSError, UnicodeDecodeError):
             return ()
         return tuple(
-            line.strip()
-            for line in lines
-            if line.strip() and not line.strip().startswith("#")
+            requirement_lines(text, base_dir=candidate.parent, allow_options=True)
         )
     return ()
 
@@ -348,8 +354,7 @@ class BuildSandbox:
     # -- compilación ------------------------------------------------------ #
     def _venv_has_pyqt6(self) -> bool:
         return any(
-            requirement.split("=")[0].split(">")[0].split("<")[0].strip().lower()
-            in {"pyqt6", "pyqt6-qt6"}
+            requirement_name(requirement) in {"pyqt6", "pyqt6-qt6"}
             for requirement in self.plan.requirements
         )
 

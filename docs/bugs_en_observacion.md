@@ -1,12 +1,30 @@
 # Bugs en observación
 
-Última revisión: 2026-12-23 (ciclo 350).
+Última revisión: 2026-12-24 (ciclo 351).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-9a4c7b28** (auditoría de las dependencias del build, ciclo 351) hace que el
+entorno aislado reciba las líneas del `requirements.txt` ya limpias. Antes, un
+comentario al final de la línea (`PyQt6==6.7.0  # ventana`) llegaba literal a
+`pip install`, que abortaba con `Invalid requirement`: el build avisaba
+`Entorno aislado no disponible` y seguía con el backend embebido y sin las
+dependencias del proyecto. Las rutas de `-r`/`-e` se resolvían desde la carpeta
+de PackageMaker en vez de la del proyecto, y `PyQt6~=…`, `PyQt6[Qt6]` o
+`PyQt6; python_version …` no se reconocían como PyQt6, así que se perdía el
+plugin de Qt de Nuitka. `lib/requirement_lines.py` centraliza la limpieza.
+Observación: comprobar con un proyecto real cuyo `requirements.txt` lleve
+comentarios en línea, `-r` y `-e` que el build crea el venv, instala las
+dependencias y no imprime el aviso del entorno aislado
+(`tests/test_requirement_lines.py`; `tests/test_build_sandbox.py::test_project_requirements_cleans_inline_comments`,
+`::test_project_requirements_resolves_option_paths_against_the_project`,
+`::test_prepare_installs_requirements_with_inline_comments`;
+`tests/test_engine_isolation.py::test_project_requirements_with_inline_comments_reach_pip_clean`;
+los cuatro últimos fallan con el código anterior).
 
 **R-4b7e2a93** (auditoría del CLI, ciclo 350) hace que `--inspect-json` y
 `--verify-json` acepten la ruta del paquete, la forma que muestran el README y

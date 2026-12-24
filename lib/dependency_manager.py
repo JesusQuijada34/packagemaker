@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Callable, Iterable, List, Optional, Set, Tuple
 
 from lib.file_ops import write_text_atomic
+from lib.requirement_lines import requirement_name as _requirement_name
 
 try:
     from PyQt6.QtCore import QThread, pyqtSignal
@@ -177,21 +178,14 @@ def pip_package_name(import_name: str) -> str:
     return IMPORT_TO_PIP.get(import_name, import_name)
 
 
-_REQUIREMENT_LINE = re.compile(r"^\s*([A-Za-z0-9][A-Za-z0-9._-]*)")
-
-
 def requirement_name(line: str) -> str:
     """Nombre del paquete declarado en una línea de ``requirements.txt``.
 
     Devuelve ``""`` para líneas vacías, comentarios y opciones (``-r``,
-    ``--index-url``). ``requests[security]==2.31`` y ``requests>=2`` cuentan
-    como ``requests``, que es lo que importa para no duplicar la dependencia.
+    ``--index-url``). Se comparte con el build para que el editor y el entorno
+    aislado lean igual un ``requests[security]==2.31`` con comentario al final.
     """
-    stripped = str(line or "").strip()
-    if not stripped or stripped.startswith(("#", "-")):
-        return ""
-    match = _REQUIREMENT_LINE.match(stripped)
-    return match.group(1).lower() if match else ""
+    return _requirement_name(line)
 
 
 def merge_requirements(existing: str, packages: Iterable[str]) -> str:

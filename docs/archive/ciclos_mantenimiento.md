@@ -6705,3 +6705,53 @@ el paquete real: `--verify-json <archivo>` devuelve el JSON completo,
 
 **Cierre.** Publicado en `main` (issues #170 y #171, auditoría del repositorio)
 y en observación.
+
+## Ciclo 351 — El entorno aislado lee el `requirements.txt` como lo lee `pip` (R-9a4c7b28, issue #172)
+
+**Síntoma.** Auditoría de las dependencias del build, sin reporte de usuario
+previo. El entorno aislado (Q-019) instala las dependencias del proyecto con
+`pip install <líneas del requirements.txt>`. Un comentario al final de la línea
+(`PyQt6==6.7.0  # ventana`) hacía abortar ese `pip install` con
+`ERROR: Invalid requirement`; una línea `-r requirements-dev.txt` o `-e .`
+buscaba el archivo desde la carpeta de PackageMaker. El build no fallaba:
+avisaba `[WARN] Entorno aislado no disponible` y compilaba con el backend
+embebido, sin las dependencias del proyecto y sin volver a preparar el entorno
+en los builds siguientes. `PyQt6~=6.5`, `PyQt6[Qt6]` y
+`PyQt6; python_version >= "3.10"` tampoco se reconocían como PyQt6, así que se
+perdía el plugin de Qt de Nuitka.
+
+**Causa.** `pip` sólo aplica las reglas de comentarios y de `-r`/`-e` cuando lee
+el archivo con `-r`; aquí el archivo se partía por líneas y cada línea viajaba
+como argumento suelto. `build_sandbox.project_requirements()` conservaba
+comentarios y opciones; `engine_core.load_requirements()` (que usa el entorno de
+los motores con el `requirements.txt` del proyecto) descartaba las opciones pero
+no los comentarios. `_venv_has_pyqt6()` deducía el nombre cortando por
+`=`/`>`/`<`.
+
+**Cambio.** Nuevo `lib/requirement_lines.py`: `strip_comment()` aplica las
+reglas de `pip` (`#` abre la línea o va tras un espacio, de modo que
+`...whl#sha256=…` se conserva; `\#` escapa), `requirement_name()` extrae el
+nombre del paquete y `requirement_lines()` quita los comentarios, parte cada
+opción en sus argumentos, resuelve las rutas locales de `-r/--requirement`,
+`-c/--constraint`, `-e/--editable` y `-f/--find-links` contra la carpeta del
+propio archivo y descarta las opciones cuando el llamador no las admite. Lo usan
+`build_sandbox.project_requirements()` (con opciones), `engine_core.load_requirements()`
+(sin opciones) y `dependency_manager.requirement_name()`, que deja una sola
+implementación del nombre. `_venv_has_pyqt6()` pasa a usar ese nombre. No cambia
+el motor, el formato `.iflapp`, la API pública, la ley de nombres ni el método
+de compilación.
+
+**Pruebas.** `tests/test_requirement_lines.py` (9 casos: comentarios en línea,
+fragmentos de URL, `\#`, opciones con y sin valor, rutas relativas, absolutas y
+de VCS) y `tests/test_build_sandbox.py::test_project_requirements_cleans_inline_comments`,
+`::test_project_requirements_resolves_option_paths_against_the_project`,
+`::test_prepare_installs_requirements_with_inline_comments` y
+`tests/test_engine_isolation.py::test_project_requirements_with_inline_comments_reach_pip_clean`;
+los cuatro últimos fallan con el código anterior. Reproducido antes del arreglo
+con `pip install --dry-run "requests==2.31  # comentario"` (Invalid requirement)
+y con `project_requirements()`/`load_requirements()` devolviendo la línea con su
+comentario. Suite completa en verde (3032 pasan, 1 omitida, 90 subtests) y
+`pyflakes`/`py_compile` limpios.
+
+**Cierre.** Publicado en `main` (issue #172, auditoría del repositorio) y en
+observación.

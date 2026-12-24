@@ -108,6 +108,17 @@ Repo: `https://github.com/JesusQuijada34/packagemaker.git`, rama de trabajo `mai
   `switch_to_metered_mode()` guarda «uso medido» para que los builds siguientes
   no repitan la descarga; un paquete inexistente no cambia la preferencia.
   `PM_BUILD_ISOLATION=0` lo desactiva (`tests/conftest.py`).
+- `lib/requirement_lines.py` — lectura de un `requirements.txt` como la hace
+  `pip -r`: `strip_comment()` quita el comentario en línea con sus reglas (un
+  `#` al principio o tras espacio; `...whl#sha256=…` se conserva y `\#` escapa),
+  `requirement_name()` da el nombre del paquete y `requirement_lines()` parte
+  las opciones en sus argumentos (`-r`, `ruta`) y resuelve las rutas locales de
+  `-r/--requirement`, `-c/--constraint`, `-e/--editable` y `-f/--find-links`
+  contra la carpeta del archivo. Lo usan `build_sandbox.project_requirements()`
+  (con opciones), `engine_core.load_requirements()` (sin opciones) y
+  `dependency_manager.requirement_name()`. Nunca pases una línea cruda a
+  `pip install`: `PyQt6==6.7  # ventana` aborta con `Invalid requirement` y el
+  build pierde el entorno aislado (R-9a4c7b28).
 - `packagemaker.py` — las páginas se construyen **bajo demanda**: al arrancar
   sólo se crea la primera y el resto ocupa un hueco `PagePlaceholder_<id>` en el
   `QStackedWidget`; `switch_page()` o el acceso a `page_<id>` la construyen y la

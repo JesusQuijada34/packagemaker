@@ -118,6 +118,44 @@ def test_project_requirements_ignores_comments_and_blank_lines(tmp_path):
     assert project_requirements(tmp_path / "vacio") == ()
 
 
+def test_project_requirements_cleans_inline_comments(tmp_path):
+    """``PyQt6==6.7  # ventana`` llegaba literal a ``pip`` y abortaba el venv."""
+    project = _project(
+        tmp_path,
+        "# dependencias\n"
+        "PyQt6==6.7.0  # ventana\n"
+        "requests>=2.31\t# red\n"
+        "demo @ https://example.com/demo.whl#sha256=abc\n",
+    )
+    assert project_requirements(project) == (
+        "PyQt6==6.7.0",
+        "requests>=2.31",
+        "demo @ https://example.com/demo.whl#sha256=abc",
+    )
+
+
+def test_project_requirements_resolves_option_paths_against_the_project(tmp_path):
+    """``-r``/``-e`` relativos se leían desde la carpeta de PackageMaker."""
+    project = _project(tmp_path, "-r requirements-dev.txt\n-e .\n")
+    assert project_requirements(project) == (
+        "-r",
+        str(project / "requirements-dev.txt"),
+        "-e",
+        str(project),
+    )
+
+
+def test_prepare_installs_requirements_with_inline_comments(tmp_path):
+    project = _project(tmp_path, "requests==2.32.3  # red\n")
+    plan = plan_sandbox(project, backend="nuitka", base_python="/usr/bin/python3")
+    runner = FakeRunner()
+
+    assert BuildSandbox(plan, runner=runner).prepare() is True
+    pip_call = runner.calls[1]
+    assert "requests==2.32.3" in pip_call
+    assert not any("#" in str(item) for item in pip_call)
+
+
 def test_prepare_creates_venv_installs_and_checks_the_backend(tmp_path):
     project = _project(tmp_path, "requests==2.32.3\n")
     plan = plan_sandbox(project, backend="nuitka", base_python="/usr/bin/python3")

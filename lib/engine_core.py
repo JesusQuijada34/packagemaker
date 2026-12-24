@@ -22,6 +22,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, List, Optional, Sequence, Tuple
 
+from lib.requirement_lines import requirement_lines
+
 ENGINE_ROLE_GENERATOR = "generator"
 ENGINE_ROLE_COMPILER = "compiler"
 
@@ -38,21 +40,22 @@ def _repo_root() -> Path:
 
 
 def load_requirements(requirements_path: Optional[Path] = None) -> List[str]:
-    """Lee las dependencias de ``lib/requirements.txt`` sin comentarios.
+    """Lee las dependencias de ``lib/requirements.txt`` listas para ``pip``.
 
-    Se ignoran las líneas vacías y las que empiezan por ``#`` (las directivas
-    ``-r`` también se descartan porque no son paquetes instalables directos).
+    Se ignoran las líneas vacías, las que empiezan por ``#`` y las directivas
+    (``-r``, ``--index-url``…), que no son paquetes instalables directos. Los
+    comentarios en línea se quitan con las reglas de ``pip``: el archivo puede
+    ser el ``requirements.txt`` de un proyecto, y ``requests==2.31  # red``
+    llegaba como requisito inválido a ``pip install``.
     """
     path = Path(requirements_path) if requirements_path else _repo_root() / "lib" / "requirements.txt"
     if not path.is_file():
         return []
-    packages: List[str] = []
-    for raw in path.read_text(encoding="utf-8").splitlines():
-        line = raw.strip()
-        if not line or line.startswith("#") or line.startswith("-"):
-            continue
-        packages.append(line)
-    return packages
+    try:
+        text = path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return []
+    return requirement_lines(text)
 
 
 @dataclass(frozen=True)
