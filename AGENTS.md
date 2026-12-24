@@ -118,7 +118,12 @@ Repo: `https://github.com/JesusQuijada34/packagemaker.git`, rama de trabajo `mai
   (con opciones), `engine_core.load_requirements()` (sin opciones) y
   `dependency_manager.requirement_name()`. Nunca pases una línea cruda a
   `pip install`: `PyQt6==6.7  # ventana` aborta con `Invalid requirement` y el
-  build pierde el entorno aislado (R-9a4c7b28).
+  build pierde el entorno aislado (R-9a4c7b28). La **codificación** la resuelve
+  `decode_requirements_bytes()` a partir del contenido (BOM de
+  UTF-32/UTF-8/UTF-16, UTF-16/UTF-32 sin BOM por el patrón de NUL por posición
+  módulo 4 y la codificación del sistema como respaldo): leer siempre con
+  `read_text(encoding="utf-8")` dejaba el build sin dependencias con un archivo
+  guardado por el Bloc de notas en UTF-16 (R-4f8c2e91).
 - `packagemaker.py` — las páginas se construyen **bajo demanda**: al arrancar
   sólo se crea la primera y el resto ocupa un hueco `PagePlaceholder_<id>` en el
   `QStackedWidget`; `switch_page()` o el acceso a `page_<id>` la construyen y la
