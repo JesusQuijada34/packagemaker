@@ -27,8 +27,8 @@ API pública, la ley de nombres ni el método de compilación: sólo cómo
 - **Sin cambios en la salida normal.** Las líneas `nombre==versión`,
   `nombre[extras]>=…`, `nombre @ url` y las opciones `-r`/`-e`/`--index-url`
   devuelven el mismo nombre que antes; `requirement_lines()` no cambia.
-- **Cierre.** Publicado en `main` (ciclo 357) y en observación en
-  `docs/bugs_en_observacion.md`.
+- **Cierre.** Publicado en `main` (ciclo 357, commit `18c3474`) y en
+  observación en `docs/bugs_en_observacion.md`.
 
 ## 2026-12-24 — El `.reg` y el XML de tipos MIME del shell `.mexf` aplanan y escapan sus valores (R-4e7b9a13, ciclo 356)
 
