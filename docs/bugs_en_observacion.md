@@ -1,12 +1,31 @@
 # Bugs en observación
 
-Última revisión: 2026-12-24 (ciclo 351).
+Última revisión: 2026-12-24 (ciclo 352).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-2a7f5c93** (auditoría de las dependencias del build, ciclo 352) hace que el
+entorno aislado entienda las dos reglas de `pip` que faltaban en
+`lib/requirement_lines.py`: una línea que acaba en `\` continúa en la siguiente
+(`join_continuations()`) y varias opciones pueden compartir línea, cada una con
+su valor (`_split_options()`). Antes, la barra invertida viajaba dentro del
+requisito (`Invalid requirement`) y `-r base.txt -c constraints.txt` dejaba la
+ruta como `base.txt -c constraints.txt` (`Could not open requirements file`), así
+que el build avisaba `Entorno aislado no disponible` y compilaba sin las
+dependencias del proyecto. Observación: comprobar con un proyecto real cuyo
+`requirements.txt` use líneas continuadas o agrupe opciones que el build crea el
+venv, instala las dependencias y no imprime el aviso del entorno aislado
+(`tests/test_requirement_lines.py::test_several_options_on_one_line_are_split_like_pip`,
+`::test_continued_option_line_is_joined_like_pip`,
+`::test_continued_requirement_line_is_joined_like_pip`,
+`::test_quoted_option_value_with_spaces_is_kept_whole`;
+`tests/test_build_sandbox.py::test_project_requirements_splits_several_options_on_one_line`,
+`::test_project_requirements_joins_continued_lines`; los seis fallan con el
+código anterior).
 
 **R-9a4c7b28** (auditoría de las dependencias del build, ciclo 351) hace que el
 entorno aislado reciba las líneas del `requirements.txt` ya limpias. Antes, un

@@ -1,3 +1,43 @@
+## 2026-12-24 — El build aislado entiende las continuaciones y las opciones agrupadas del `requirements.txt` (R-2a7f5c93, ciclo 352)
+
+Corrección **R-2a7f5c93** (auditoría de las dependencias del build, issue #173).
+No cambia el motor, el formato `.iflapp`, la API pública, la ley de nombres ni
+el método de compilación: sólo cómo se leen las líneas del `requirements.txt`
+del proyecto.
+
+- **Síntoma.** Un `requirements.txt` con una línea continuada por `\` o con dos
+  opciones en la misma línea (`-r base.txt -c constraints.txt`) hacía que el
+  `pip install` del entorno aislado abortara: `Invalid requirement:
+  'requests==2.31.0 \'` y `Could not open requirements file: [Errno 2] No such
+  file or directory: '…/base.txt -c constraints.txt'`. Como en R-9a4c7b28, el
+  build no falla: avisa `Entorno aislado no disponible` y compila con el backend
+  embebido y sin las dependencias del proyecto.
+- **Causa.** `lib/requirement_lines.py` reproducía los comentarios en línea y
+  las rutas de `-r`/`-e`, pero no las otras dos reglas que `pip` aplica al leer
+  el archivo con `-r`: unir la línea que acaba en `\` con la siguiente y partir
+  cada opción con su valor. La barra invertida viajaba dentro del requisito y
+  una línea con dos opciones se cortaba sólo por el primer espacio, así que el
+  resto se convertía en parte de la ruta.
+- **Solución.** `join_continuations()` une las líneas como `pip`
+  (`join_lines`): una línea que acaba en `\` continúa en la siguiente, salvo que
+  sea un comentario, que no arrastra a la línea de después. `_split_options()`
+  separa cada opción con su valor aunque compartan línea, respeta las comillas
+  de un valor con espacios y no trata la barra invertida como escape, así que
+  una ruta `wheels\win64` se conserva. Con una sola opción por línea se mantiene
+  el comportamiento anterior (`_split_option`), incluidas las formas pegadas
+  `-rbase.txt` y `--requirement=base.txt`.
+- **Pruebas.** `tests/test_requirement_lines.py` (7 casos nuevos: opciones
+  agrupadas, opciones sin valor, línea continuada de opciones, línea continuada
+  de requisito, comentario que acaba en `\` y valores con comillas o barras) y
+  `tests/test_build_sandbox.py::test_project_requirements_splits_several_options_on_one_line`,
+  `::test_project_requirements_joins_continued_lines`; cuatro de los siete casos
+  nuevos de `test_requirement_lines.py` y los dos del sandbox fallan con el
+  código anterior (los otros tres fijan el comportamiento que ya era correcto).
+  Suite completa (3054 pasan, 1 omitida, 90 subtests) y
+  `pyflakes`/`py_compile` limpios.
+- **Cierre.** Publicado en `main` (ciclo 352, issue #173) y en observación en
+  `docs/bugs_en_observacion.md`.
+
 ## 2026-12-24 — El build aislado ya no pasa a `pip` los comentarios del `requirements.txt` (R-9a4c7b28, ciclo 351)
 
 Corrección **R-9a4c7b28** (auditoría de las dependencias del build, issue #172).

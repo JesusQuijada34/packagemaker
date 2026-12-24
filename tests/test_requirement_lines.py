@@ -6,6 +6,7 @@ lista de líneas ya separada, así que la limpieza que hace ``pip`` con ``-r``
 tiene que ocurrir aquí.
 """
 
+import os
 import sys
 from pathlib import Path
 
@@ -90,3 +91,59 @@ def test_references_and_absolute_paths_are_left_untouched(tmp_path):
 def test_options_are_dropped_when_not_allowed(tmp_path):
     text = "requests\n-r dev.txt\n--index-url https://pypi.org/simple\n"
     assert requirement_lines(text, base_dir=tmp_path) == ["requests"]
+
+
+def test_several_options_on_one_line_are_split_like_pip(tmp_path):
+    text = "-r base.txt -c constraints.txt\n"
+    assert requirement_lines(text, base_dir=tmp_path, allow_options=True) == [
+        "-r",
+        str(tmp_path / "base.txt"),
+        "-c",
+        str(tmp_path / "constraints.txt"),
+    ]
+
+
+def test_flag_options_on_one_line_stay_flags(tmp_path):
+    text = "--no-index --pre\n"
+    assert requirement_lines(text, base_dir=tmp_path, allow_options=True) == [
+        "--no-index",
+        "--pre",
+    ]
+
+
+def test_continued_option_line_is_joined_like_pip(tmp_path):
+    text = "--find-links ./wheels \\\n    --trusted-host pypi.example.com\n"
+    assert requirement_lines(text, base_dir=tmp_path, allow_options=True) == [
+        "--find-links",
+        str(tmp_path / "wheels"),
+        "--trusted-host",
+        "pypi.example.com",
+    ]
+
+
+def test_continued_requirement_line_is_joined_like_pip(tmp_path):
+    text = "demo @ https://example.com/demo.whl \\\n    # comentario\n"
+    assert requirement_lines(text, base_dir=tmp_path) == [
+        "demo @ https://example.com/demo.whl",
+    ]
+
+
+def test_comment_line_ending_with_backslash_does_not_swallow_the_next_line(tmp_path):
+    text = "# nota \\\nrequests==2.31\n"
+    assert requirement_lines(text, base_dir=tmp_path) == ["requests==2.31"]
+
+
+def test_quoted_option_value_with_spaces_is_kept_whole(tmp_path):
+    text = '--find-links "./mis wheels"\n'
+    assert requirement_lines(text, base_dir=tmp_path, allow_options=True) == [
+        "--find-links",
+        str(tmp_path / "mis wheels"),
+    ]
+
+
+def test_backslashes_in_option_values_are_not_escapes(tmp_path):
+    text = "-f wheels\\win64\n"
+    assert requirement_lines(text, base_dir=tmp_path, allow_options=True) == [
+        "-f",
+        os.path.join(str(tmp_path), "wheels\\win64"),
+    ]

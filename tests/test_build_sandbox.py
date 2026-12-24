@@ -145,6 +145,34 @@ def test_project_requirements_resolves_option_paths_against_the_project(tmp_path
     )
 
 
+def test_project_requirements_splits_several_options_on_one_line(tmp_path):
+    """``-r base.txt -c constraints.txt`` daba una ruta con el resto de la línea."""
+    project = _project(tmp_path, "-r base.txt -c constraints.txt\n")
+    assert project_requirements(project) == (
+        "-r",
+        str(project / "base.txt"),
+        "-c",
+        str(project / "constraints.txt"),
+    )
+
+
+def test_project_requirements_joins_continued_lines(tmp_path):
+    """La barra invertida viajaba dentro del requisito y ``pip`` lo rechazaba."""
+    project = _project(
+        tmp_path,
+        "--find-links ./wheels \\\n"
+        "    --trusted-host pypi.example.com\n"
+        "requests==2.32.3\n",
+    )
+    assert project_requirements(project) == (
+        "--find-links",
+        str(project / "wheels"),
+        "--trusted-host",
+        "pypi.example.com",
+        "requests==2.32.3",
+    )
+
+
 def test_prepare_installs_requirements_with_inline_comments(tmp_path):
     project = _project(tmp_path, "requests==2.32.3  # red\n")
     plan = plan_sandbox(project, backend="nuitka", base_python="/usr/bin/python3")

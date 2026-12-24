@@ -6755,3 +6755,63 @@ comentario. Suite completa en verde (3032 pasan, 1 omitida, 90 subtests) y
 
 **Cierre.** Publicado en `main` (issue #172, auditoría del repositorio) y en
 observación.
+
+## Ciclo 352 — El entorno aislado entiende las continuaciones y las opciones agrupadas (R-2a7f5c93, issue #173)
+
+**Triaje.** Sin reportes nuevos ni pull requests abiertos. `bugs.md` sólo tenía
+las tres entradas bloqueadas por el propietario (R-7e3a1b95, R-9e4b1d72 y
+R-4d9e2a71); `CONFIRM.MD` no tenía respuestas nuevas que aplicar. La suite de
+partida estaba en verde (3045 pasan, 1 omitida, 90 subtests). Como no había nada
+reportado, el ciclo fue de auditoría: se recorrieron el CLI documentado
+(`--app-version`, `--list-*`, `--inspect`, `--inspect-json`, `--inspect-extract`,
+`--verify`, `--verify-json`), la creación de un proyecto con `create`, la
+compilación con `compile` y con `--buildthis --compiler zipapp`, y la limpieza de
+artefactos del build; todo funcionó. El fallo apareció al cotejar
+`lib/requirement_lines.py` con las reglas reales de `pip`.
+
+**Reproducción.** Con el paquete real:
+
+- `requirement_lines("-r base.txt -c constraints.txt", allow_options=True)`
+  devolvía `['-r', '<carpeta>/base.txt -c constraints.txt']` y
+  `pip install --dry-run --no-index -r "<carpeta>/base.txt -c constraints.txt"`
+  respondía `ERROR: Could not open requirements file: [Errno 2] No such file or
+  directory`.
+- `requirement_lines("requests==2.31.0 \\\n", ...)` devolvía
+  `['requests==2.31.0 \\']` y `pip install` respondía
+  `ERROR: Invalid requirement: 'requests==2.31.0 \'`.
+- `requirement_lines('--find-links "./mis wheels"', ...)` resolvía la ruta con
+  las comillas dentro (`<carpeta>/"./mis wheels"`).
+
+**Causa.** `requirement_lines()` partía el archivo por líneas físicas y cada
+línea de opciones por el primer espacio. `pip` lee el archivo con `-r` de otra
+forma: `join_lines()` une la línea que acaba en `\` con la siguiente (salvo los
+comentarios) y `break_args_options()`/`shlex` separan cada opción con su valor.
+Como el entorno aislado recibe la lista ya troceada, `pip` no podía aplicar esas
+reglas y abortaba; el build sólo avisaba `Entorno aislado no disponible` y
+seguía con el backend embebido y sin las dependencias del proyecto, el mismo
+síntoma silencioso de R-9a4c7b28.
+
+**Solución.** `join_continuations()` reproduce `join_lines()` de `pip` (una
+línea que acaba en `\` continúa en la siguiente; un comentario o una línea vacía
+no arrastra a la de después y, al unirse, se le antepone un espacio para que
+siga siendo comentario). `_split_options()` devuelve una lista `[nombre, valor]`
+por opción usando una expresión regular que localiza el comienzo de cada opción,
+quita un `=` pegado, descompone las formas cortas pegadas (`-rbase.txt`) y
+recorta las comillas del valor sin tratar la barra invertida como escape (una
+ruta `wheels\win64` se conserva). Con una sola opción por línea se sigue usando
+`_split_option()`, así que el comportamiento anterior no cambia. Sólo se toca
+`lib/requirement_lines.py`: no cambia el motor, el formato `.iflapp`, la API
+pública, la ley de nombres ni el método de compilación.
+
+**Pruebas.** `tests/test_requirement_lines.py` (7 casos nuevos: opciones
+agrupadas, opciones sin valor, línea continuada de opciones, línea continuada de
+requisito, comentario que acaba en `\`, valor entre comillas con espacios y
+barras invertidas que no son escapes) y
+`tests/test_build_sandbox.py::test_project_requirements_splits_several_options_on_one_line`,
+`::test_project_requirements_joins_continued_lines`; cuatro de los siete casos
+nuevos y los dos del sandbox fallan con el código anterior (los otros tres fijan
+comportamiento que ya era correcto). Suite completa en verde (3054 pasan, 1
+omitida, 90 subtests) y `pyflakes`/`py_compile` limpios.
+
+**Cierre.** Publicado en `main` (issue #173, auditoría del repositorio) y en
+observación en `docs/bugs_en_observacion.md`.
