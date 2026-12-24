@@ -24,8 +24,8 @@ la fusión de los documentos `.mexf`.
   real y lectura del `main.mexf` del `.asksome`); ambos fallan con el código
   anterior. Suite completa: 3083 pasan, 1 omitida, 90 subtests; `pyflakes` y
   `py_compile` limpios.
-- **Cierre.** Publicado en `main` (ciclo 358) y en observación en
-  `docs/bugs_en_observacion.md`.
+- **Cierre.** Publicado en `main` (ciclo 358, commit `bb8382c`) y en
+  observación en `docs/bugs_en_observacion.md`.
 
 ## 2026-12-24 — El nombre de una dependencia declarada por URL se deduce del archivo (R-3f9c7a52, ciclo 357)
 
