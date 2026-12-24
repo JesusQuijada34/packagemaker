@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-24 (ciclo 358).
-Último commit procesado: `75149b6` (cierre del ciclo 357; no hay respuestas
+Última revisión: 2026-12-24 (ciclo 359).
+Último commit procesado: `9224c40` (cierre del ciclo 359; no hay respuestas
 nuevas, Q-046 y Q-047 siguen pendientes). Los ciclos 347 (R-5b9c3e74, issue
 #168), 348 (R-7f2a9c41, issue #169), 349 (R-6b8f1c93, issue #133), 350
 (R-3a9f6d21, issue #170; R-4b7e2a93, issue #171), 351 (R-9a4c7b28, issue
@@ -68,6 +68,16 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 359 (2026-12-24).** Sin preguntas nuevas ni autoaprobaciones.
+  R-5d9b3e71 (issue #180) hace que el generador de miniaturas traduzca las URIs
+  `file://` que entrega el escritorio antes de leer el paquete, y R-1f7c4a28
+  (issue #181) hace que la línea `Exec=` de los `.desktop` quite el `.exe` del
+  ejecutable entrecomillado, emita `%f` como argumento propio y entrecomille y
+  escape los argumentos con caracteres reservados. Son dos bugs reproducibles de
+  la integración con el shell: no cambian el motor FlatCube/BlindCube, el
+  formato `.iflapp`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de nombres
+  ni el método de compilación. Q-046 y Q-047 siguen pendientes.
 
 - **Ciclo 358 (2026-12-24).** Sin preguntas nuevas ni autoaprobaciones.
   R-8c1d4f72 hace que `merge_documents()` respete la prioridad de `main.mexf`

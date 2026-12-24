@@ -1,6 +1,6 @@
 # Cola de trabajo — PackageMaker
 
-Última revisión: 2026-12-24 (ciclo 358).
+Última revisión: 2026-12-24 (ciclo 359).
 
 El ciclo 349 corrigió R-6b8f1c93 (las copias `*_pmboot.py` que deja un build
 interrumpido se compilaban como aplicaciones y acababan en el paquete; issue
@@ -32,8 +32,14 @@ de la auditoría interna de dependencias). El ciclo 358 corrigió R-8c1d4f72 (un
 submódulo `.mexf` sobrescribía los `shortcuts` y `environments` de `main.mexf`
 al fusionar los documentos y el `.asksome` se generaba con los valores del
 submódulo; issue #179, hallazgo de la auditoría interna del compilador
-`.mexf`). Todos corregidos, probados y publicados. No queda ninguna entrada
-resuelta en este índice; el detalle vive en `CHANGELOG.md` y en el issue.
+`.mexf`). El ciclo 359 corrigió R-5d9b3e71 (el generador de miniaturas recibía
+URIs `file://` del escritorio, las trataba como rutas y no generaba ninguna
+vista previa; issue #180) y R-1f7c4a28 (un ejecutable entrecomillado en el
+`.mexf` conservaba el `.exe` y dejaba el código de campo `%f` dentro de un
+argumento entrecomillado; issue #181), los dos hallazgos de la auditoría interna
+de la integración con el shell. Todos corregidos, probados y publicados. No
+queda ninguna entrada resuelta en este índice; el detalle vive en `CHANGELOG.md`
+y en el issue.
 
 La fuente de verdad es GitHub Issues; este archivo mantiene sólo el índice de
 lo pendiente. El historial de lo cerrado vive en `CHANGELOG.md`, en

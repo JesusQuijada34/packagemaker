@@ -1,3 +1,68 @@
+## 2026-12-24 — El generador de miniaturas entiende las URIs `file://` (R-5d9b3e71, ciclo 359)
+
+Corrección **R-5d9b3e71** (auditoría interna de la integración con el shell,
+issue #180; sin reporte externo). No cambia el motor FlatCube/BlindCube, el
+formato `.iflapp`, la API pública, la ley de nombres ni el método de
+compilación: sólo la entrada del generador de miniaturas.
+
+- **Síntoma.** Ningún `.iflapp` ni `.asksome` mostraba la vista previa de su
+  icono en el escritorio (al pasar el cursor, en el panel de propiedades o en
+  el selector de archivos) después de `--install-shell-integration` o
+  `--install-mexf-shell`, aunque el paquete llevara icono y el `.thumbnailer`
+  estuviera registrado.
+- **Causa.** El protocolo de miniaturas de freedesktop pasa `%i` y `%o` como
+  URIs (`file:///home/usuario/paquete.iflapp`), no como rutas.
+  `_thumbnail_main()` hacía `Path(argv[0])`, `Path("file:///…").is_file()` es
+  falso, `detect_kind()` devolvía `unknown` y el proceso salía con 1 antes de
+  exportar el icono. Las rutas con espacios llegaban además como `%20`.
+- **Solución.** `_local_path()` convierte las URIs `file://` en rutas locales
+  (descodificando `%XX` con `unquote`) y rechaza las remotas (`http://…`, o un
+  `file://` con un equipo distinto de `localhost`); una unidad de Windows
+  (`C:\…`) se sigue tratando como ruta. `_thumbnail_main()` usa ese traductor
+  para la entrada y la salida y devuelve 1 si el URI no es local.
+- **Pruebas.** `tests/test_native_shell.py::test_thumbnail_main_accepts_the_file_uris_of_the_protocol`
+  (paquete en una carpeta con espacios, entrada y salida como URIs; falla con el
+  código anterior) y `::test_thumbnail_main_refuses_a_remote_uri`. Suite
+  completa: 3088 pasan, 1 omitida, 90 subtests; `pyflakes` y `py_compile`
+  limpios.
+- **Cierre.** Publicado en `main` (ciclo 359, commit `b1c53b1`) y en observación
+  en `docs/bugs_en_observacion.md`.
+
+## 2026-12-24 — El ejecutable entrecomillado del `.mexf` pierde el `.exe` y `%f` va suelto (R-1f7c4a28, ciclo 359)
+
+Corrección **R-1f7c4a28** (auditoría interna de la integración con el shell,
+issue #181; sin reporte externo). No cambia el motor FlatCube/BlindCube, el
+formato `.iflapp`, la API pública, la ley de nombres ni el método de
+compilación: sólo cómo `lib/mexf_shell.py` escribe la línea `Exec=` de los
+`.desktop`.
+
+- **Síntoma.** Un `.mexf` que declara el ejecutable de Windows entrecomillado
+  —necesario cuando la ruta lleva espacios—
+  (`'"C:\Program Files\Demo\demo.exe" --open "%1"'`) generaba
+  `Exec="C:\Program Files\Demo\demo.exe" --open "%f"`. En freedesktop ese
+  `demo.exe` no existe, así que el lanzador fallaba; además el código de campo
+  quedaba dentro de un argumento entrecomillado, algo que la especificación de
+  `.desktop` deja indefinido, y los argumentos con caracteres reservados no se
+  escapaban.
+- **Causa.** `_WINDOWS_EXE_RE` estaba anclada al principio de la línea
+  (`^[^\s"]+\.exe(?=\s|$)`), de modo que no reconocía el ejecutable cuando iba
+  entre comillas; y el marcador `%1` se sustituía sobre el texto completo,
+  conservando las comillas del propio `.mexf`.
+- **Solución.** El comando se divide en argumentos como lo haría el shell
+  (`_exec_argv()`), el primer argumento pierde `.exe` (`_WINDOWS_EXE_RE` pasa a
+  ser un sufijo), los marcadores `%1`/`%V`/`%v`/`%L`/`%l` se emiten como el
+  argumento `%f` completo y cada argumento con caracteres reservados se
+  entrecomilla escapando `\`, `"`, `$` y la comilla invertida
+  (`_exec_argument()`).
+- **Pruebas.** `tests/test_mexf_shell.py::test_desktop_entries_quote_and_strip_a_quoted_windows_executable`
+  y `::test_desktop_entries_escape_reserved_characters_inside_quotes` fallan con
+  el código anterior; `::test_desktop_entries_quote_commands_whose_path_has_spaces`
+  y la prueba existente del `.exe` sin comillas siguen cubriendo el caso ya
+  conocido. Suite completa: 3088 pasan, 1 omitida, 90 subtests; `pyflakes` y
+  `py_compile` limpios.
+- **Cierre.** Publicado en `main` (ciclo 359, commit `9224c40`) y en observación
+  en `docs/bugs_en_observacion.md`.
+
 ## 2026-12-24 — Un submódulo `.mexf` ya no pisa los accesos ni el entorno de `main.mexf` (R-8c1d4f72, ciclo 358)
 
 Corrección **R-8c1d4f72** (auditoría interna del compilador `.mexf`, issue #179;

@@ -1,12 +1,35 @@
 # Bugs en observación
 
-Última revisión: 2026-12-24 (ciclo 358).
+Última revisión: 2026-12-24 (ciclo 359).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-5d9b3e71** (auditoría interna de la integración con el shell, ciclo 359,
+issue #180) hace que el generador de miniaturas traduzca las URIs `file://` que
+entrega el escritorio antes de leer el paquete. Antes, `_thumbnail_main()` hacía
+`Path()` con `%i` y `%o`, `Path("file:///…").is_file()` era falso y el proceso
+salía con 1: ningún `.iflapp`/`.asksome` mostraba la vista previa de su icono en
+el escritorio. Observación: instalar la integración en un escritorio GNOME o KDE
+y comprobar que un paquete con icono muestra su miniatura en el selector de
+archivos y en el panel de propiedades. Pruebas:
+`tests/test_native_shell.py::test_thumbnail_main_accepts_the_file_uris_of_the_protocol`
+y `::test_thumbnail_main_refuses_a_remote_uri`.
+
+**R-1f7c4a28** (auditoría interna de la integración con el shell, ciclo 359,
+issue #181) hace que la línea `Exec=` de los `.desktop` quite el `.exe` del
+ejecutable aunque vaya entrecomillado, emita `%f` como argumento propio y
+entrecomille y escape los argumentos con caracteres reservados. Antes, un
+`.mexf` con `'"C:\Program Files\Demo\demo.exe" --open "%1"'` generaba un
+lanzador que apuntaba a un archivo inexistente y dejaba el código de campo
+dentro de un argumento entrecomillado. Observación: generar el shell de un
+`.mexf` con el ejecutable entrecomillado y abrir un archivo asociado desde el
+escritorio. Pruebas:
+`tests/test_mexf_shell.py::test_desktop_entries_quote_and_strip_a_quoted_windows_executable`
+y `::test_desktop_entries_escape_reserved_characters_inside_quotes`.
 
 **R-8c1d4f72** (auditoría interna del compilador `.mexf`, ciclo 358, issue #179)
 hace que `merge_documents()` respete la prioridad de `main.mexf` en las

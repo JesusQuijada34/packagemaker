@@ -6895,3 +6895,35 @@ mismo build avisaba «Entorno aislado no disponible».
 
 **Cierre.** Publicado en `main` (commit `d3d6c10`) y en observación en
 `docs/bugs_en_observacion.md`.
+
+
+## Ciclo 359 — URIs `file://` del generador de miniaturas y `Exec=` del shell `.mexf` (R-5d9b3e71 y R-1f7c4a28, issues #180 y #181)
+
+**Síntoma.** (1) Ningún `.iflapp`/`.asksome` mostraba la vista previa de su
+icono en el escritorio tras `--install-shell-integration` o
+`--install-mexf-shell`, aunque el `.thumbnailer` estuviera registrado. (2) Un
+`.mexf` con el ejecutable entrecomillado generaba un `.desktop` cuyo `Exec=`
+apuntaba a `demo.exe` (inexistente en freedesktop) y dejaba `%f` dentro de un
+argumento entrecomillado.
+
+**Causa.** (1) El protocolo de miniaturas pasa `%i`/`%o` como URIs y
+`_thumbnail_main()` las trataba como rutas: `Path("file:///…").is_file()` es
+falso, `detect_kind()` devolvía `unknown` y el proceso salía con 1. (2)
+`_WINDOWS_EXE_RE` estaba anclada al principio de la línea y no reconocía el
+ejecutable entre comillas; el marcador `%1` se sustituía sobre el texto completo
+y conservaba las comillas del `.mexf`.
+
+**Solución.** `lib/native_shell.py`: `_local_path()` traduce las URIs `file://`
+(con `unquote`) y rechaza las remotas; `_thumbnail_main()` la usa para entrada y
+salida. `lib/mexf_shell.py`: `_exec_argv()` divide el comando, `_exec_argument()`
+emite `%f` como argumento propio y entrecomilla/escapa los caracteres
+reservados, y el `.exe` se quita del primer argumento aunque vaya entrecomillado.
+
+**Pruebas.** `tests/test_native_shell.py` (2 casos nuevos) y
+`tests/test_mexf_shell.py` (2 casos nuevos y la expectativa de `%f` suelto);
+las cuatro pruebas nuevas fallan con el código anterior. Suite completa (3088
+pasan, 1 omitida, 90 subtests) y `pyflakes`/`py_compile` limpios.
+
+**Cierre.** Publicado en `main` (commits `b1c53b1` y `9224c40`) y en
+observación en `docs/bugs_en_observacion.md`.
+
