@@ -1,3 +1,32 @@
+## 2026-12-24 — Un submódulo `.mexf` ya no pisa los accesos ni el entorno de `main.mexf` (R-8c1d4f72, ciclo 358)
+
+Corrección **R-8c1d4f72** (auditoría interna del compilador `.mexf`, issue #179;
+sin reporte externo). No cambia el motor FlatCube/BlindCube, el formato
+`.iflapp`, la API pública, la ley de nombres ni el método de compilación: sólo
+la fusión de los documentos `.mexf`.
+
+- **Síntoma.** Un proyecto `.mexf` repartido en módulos generaba el `.asksome`
+  con los accesos directos y las variables de entorno del submódulo en vez de
+  los de `main.mexf`. Si `main.mexf` pedía `shortcuts.desktop: true` y un
+  módulo declaraba `desktop: false`, el paquete se quedaba sin el acceso; si
+  ambos declaraban `APP_HOME`, se aplicaba el del módulo.
+- **Causa.** `merge_documents()` documenta que `main.mexf` tiene prioridad,
+  pero en las secciones de mapa (`shortcuts` y `environments`) hacía
+  `merged[section].update(extra)` por cada documento posterior. Ese `update`
+  reemplazaba las claves de `main.mexf`; las secciones de lista (`triggers`,
+  `commands`, `assets`, `file_associations`, `context_menus`) sí conservaban la
+  prioridad porque sólo se concatenan.
+- **Solución.** El submódulo rellena únicamente las claves que `main.mexf` no
+  declara (`setdefault`), así que los valores de `main.mexf` prevalecen y los
+  módulos siguen pudiendo añadir claves nuevas.
+- **Pruebas.** `tests/test_mexf_asksome.py::test_merge_documents_keeps_main_values_over_submodules`
+  y `::test_compile_mexf_project_keeps_main_values_over_submodule` (compilación
+  real y lectura del `main.mexf` del `.asksome`); ambos fallan con el código
+  anterior. Suite completa: 3083 pasan, 1 omitida, 90 subtests; `pyflakes` y
+  `py_compile` limpios.
+- **Cierre.** Publicado en `main` (ciclo 358) y en observación en
+  `docs/bugs_en_observacion.md`.
+
 ## 2026-12-24 — El nombre de una dependencia declarada por URL se deduce del archivo (R-3f9c7a52, ciclo 357)
 
 Corrección **R-3f9c7a52** (auditoría interna de las dependencias del build,

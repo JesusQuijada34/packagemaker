@@ -1,14 +1,14 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-24 (ciclo 357).
-Último commit procesado: `96bb631` (cierre del ciclo 353; no hay respuestas
+Última revisión: 2026-12-24 (ciclo 358).
+Último commit procesado: `75149b6` (cierre del ciclo 357; no hay respuestas
 nuevas, Q-046 y Q-047 siguen pendientes). Los ciclos 347 (R-5b9c3e74, issue
 #168), 348 (R-7f2a9c41, issue #169), 349 (R-6b8f1c93, issue #133), 350
 (R-3a9f6d21, issue #170; R-4b7e2a93, issue #171), 351 (R-9a4c7b28, issue
 #172), 352 (R-2a7f5c93, issue #173), 353 (R-7c1e5b42, issue #174), 354
-(R-4f8c2e91, issue #175), 355 (R-5c7e2b94, auditoría interna) y 356
-(R-4e7b9a13, issue #177) y 357 (R-3f9c7a52, issue #178) sólo corrigieron
-bugs reproducibles que no pasan por aquí.
+(R-4f8c2e91, issue #175), 355 (R-5c7e2b94, auditoría interna), 356
+(R-4e7b9a13, issue #177), 357 (R-3f9c7a52, issue #178) y 358 (R-8c1d4f72,
+issue #179) sólo corrigieron bugs reproducibles que no pasan por aquí.
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
 irreversibles fuera de `main` que necesitan la respuesta del propietario. Los
@@ -68,6 +68,16 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   sin migración y pruebas de compatibilidad.
 
 ## Historial
+
+- **Ciclo 358 (2026-12-24).** Sin preguntas nuevas ni autoaprobaciones.
+  R-8c1d4f72 hace que `merge_documents()` respete la prioridad de `main.mexf`
+  en las secciones de mapa (`shortcuts` y `environments`): antes un submódulo
+  `.mexf` pisaba sus claves y el `.asksome` se generaba con el valor del
+  submódulo (issue #179, auditoría interna del compilador `.mexf`). No cambia
+  el motor FlatCube/BlindCube, el formato `.iflapp`, la API
+  `pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+  compilación: es la fusión de documentos del compilador `.mexf`. Q-046 y
+  Q-047 siguen pendientes.
 
 - **Ciclo 347 (2026-12-23).** Sin preguntas nuevas ni autoaprobaciones.
   R-5b9c3e74 acepta el icono `app/app-icon.png` en el diagnóstico de MoonFix

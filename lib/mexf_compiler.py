@@ -139,7 +139,9 @@ def merge_documents(documents: List[MexfDocument]) -> Dict[str, Any]:
         for section in _DICT_SECTIONS:
             extra = data.get(section, {})
             if isinstance(extra, dict):
-                merged[section].update(extra)
+                # ``main.mexf`` manda: el submódulo sólo rellena claves nuevas.
+                for key, value in extra.items():
+                    merged[section].setdefault(key, value)
     return merged
 
 

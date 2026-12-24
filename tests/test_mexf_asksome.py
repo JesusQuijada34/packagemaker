@@ -1408,6 +1408,74 @@ def test_merge_documents_normalizes_unexpected_sections():
     assert merged["environments"] == {}
 
 
+def test_merge_documents_keeps_main_values_over_submodules():
+    """``main.mexf`` manda en los mapas; el submódulo sólo añade claves nuevas."""
+    from lib.mexf_compiler import merge_documents
+
+    main = MexfDocument(
+        {
+            "format": "mexf",
+            "version": 1,
+            "metadata": {"id": "a.b", "name": "A", "version": "1.0"},
+            "shortcuts": {"desktop": True, "start_menu": True},
+            "environments": {"APP_HOME": "/opt/app"},
+        },
+        "yaml-v1",
+    )
+    extra = MexfDocument(
+        {
+            "format": "mexf",
+            "version": 1,
+            "metadata": {"id": "a.b.extra", "name": "A extra", "version": "1.0"},
+            "shortcuts": {"desktop": False},
+            "environments": {"APP_HOME": "/sub/app", "EXTRA_HOME": "/opt/extra"},
+        },
+        "yaml-v1",
+    )
+    merged = merge_documents([main, extra])
+    assert merged["shortcuts"] == {"desktop": True, "start_menu": True}
+    assert merged["environments"] == {
+        "APP_HOME": "/opt/app",
+        "EXTRA_HOME": "/opt/extra",
+    }
+
+
+def test_compile_mexf_project_keeps_main_values_over_submodule(tmp_path):
+    """El ``.asksome`` aplica los accesos y el entorno de ``main.mexf``."""
+    from lib.mexf_compiler import compile_mexf_project
+
+    root = _make_project(tmp_path)
+    (root / ".mexf" / "main.mexf").write_text(
+        MAIN_MEXF
+        + "shortcuts:\n"
+        "  desktop: true\n"
+        "  start_menu: true\n"
+        "environments:\n"
+        "  APP_HOME: /opt/app\n",
+        encoding="utf-8",
+    )
+    (root / ".mexf" / "extra.mexf").write_text(
+        MODULE_MEXF
+        + "shortcuts:\n"
+        "  desktop: false\n"
+        "environments:\n"
+        "  APP_HOME: /sub/app\n"
+        "  EXTRA_HOME: /opt/extra\n",
+        encoding="utf-8",
+    )
+
+    result = compile_mexf_project(root, tmp_path / "out.asksome")
+    unpacked = tmp_path / "unpacked"
+    extract_asksome(result.output, unpacked)
+    merged = json.loads((unpacked / "main.mexf").read_text(encoding="utf-8"))
+
+    assert merged["shortcuts"] == {"desktop": True, "start_menu": True}
+    assert merged["environments"] == {
+        "APP_HOME": "/opt/app",
+        "EXTRA_HOME": "/opt/extra",
+    }
+
+
 def test_binary_mexf_is_reported_without_traceback(tmp_path):
     path = tmp_path / "binary.mexf"
     path.write_bytes(b"\xff\xfe\x00binario")

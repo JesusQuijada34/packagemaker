@@ -1,12 +1,25 @@
 # Bugs en observación
 
-Última revisión: 2026-12-24 (ciclo 357).
+Última revisión: 2026-12-24 (ciclo 358).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-8c1d4f72** (auditoría interna del compilador `.mexf`, ciclo 358, issue #179)
+hace que `merge_documents()` respete la prioridad de `main.mexf` en las
+secciones de mapa. Antes, un submódulo con `shortcuts` o `environments` pisaba
+las claves de `main.mexf` mediante `dict.update()`, así que el `.asksome` se
+generaba con el acceso directo desactivado o con un `APP_HOME` distinto al que
+declaraba el documento principal, sin ningún diagnóstico. Ahora el submódulo
+sólo rellena las claves nuevas (`setdefault`). Observación: compilar un
+proyecto `.mexf` con dos módulos que declaren la misma variable de entorno y
+comprobar en el `main.mexf` empaquetado que se aplica el valor de `main.mexf`.
+Pruebas:
+`tests/test_mexf_asksome.py::test_merge_documents_keeps_main_values_over_submodules`
+y `::test_compile_mexf_project_keeps_main_values_over_submodule`.
 
 **R-3f9c7a52** (auditoría interna de las dependencias del build, ciclo 357,
 issue #178) hace que `requirement_name()` deduzca el nombre de una referencia

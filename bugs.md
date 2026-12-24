@@ -1,6 +1,6 @@
 # Cola de trabajo — PackageMaker
 
-Última revisión: 2026-12-24 (ciclo 357).
+Última revisión: 2026-12-24 (ciclo 358).
 
 El ciclo 349 corrigió R-6b8f1c93 (las copias `*_pmboot.py` que deja un build
 interrumpido se compilaban como aplicaciones y acababan en el paquete; issue
@@ -28,9 +28,12 @@ auditoría de la integración de shell). El ciclo 357 corrigió R-3f9c7a52 (el
 nombre de una dependencia declarada por URL de wheel o por VCS se leía como
 `https`/`git`, así que PyQt6 fijado por URL no activaba el plugin de Qt de
 Nuitka y el binario se compilaba sin los plugins de Qt; issue #178, hallazgo
-de la auditoría interna de dependencias). Todos corregidos, probados y
-publicados. No queda ninguna entrada resuelta en este
-índice; el detalle vive en `CHANGELOG.md` y en el issue.
+de la auditoría interna de dependencias). El ciclo 358 corrigió R-8c1d4f72 (un
+submódulo `.mexf` sobrescribía los `shortcuts` y `environments` de `main.mexf`
+al fusionar los documentos y el `.asksome` se generaba con los valores del
+submódulo; issue #179, hallazgo de la auditoría interna del compilador
+`.mexf`). Todos corregidos, probados y publicados. No queda ninguna entrada
+resuelta en este índice; el detalle vive en `CHANGELOG.md` y en el issue.
 
 La fuente de verdad es GitHub Issues; este archivo mantiene sólo el índice de
 lo pendiente. El historial de lo cerrado vive en `CHANGELOG.md`, en
