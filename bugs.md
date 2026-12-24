@@ -1,6 +1,6 @@
 # Cola de trabajo — PackageMaker
 
-Última revisión: 2026-12-24 (ciclo 352).
+Última revisión: 2026-12-24 (ciclo 353).
 
 El ciclo 349 corrigió R-6b8f1c93 (las copias `*_pmboot.py` que deja un build
 interrumpido se compilaban como aplicaciones y acababan en el paquete; issue
@@ -12,7 +12,9 @@ R-9a4c7b28 (el entorno aislado pasaba a `pip` los comentarios en línea del
 `requirements.txt` del proyecto y las rutas de `-r`/`-e` se resolvían desde la
 carpeta equivocada; issue #172). El ciclo 352 corrigió R-2a7f5c93 (el entorno
 aislado no entendía las líneas continuadas con `\` ni varias opciones en la
-misma línea, y el build se quedaba sin dependencias; issue #173). Todos
+misma línea, y el build se quedaba sin dependencias; issue #173). El ciclo 353
+corrigió R-7c1e5b42 (en Linux, elegir un icono `.ico` no cambiaba el icono del
+proyecto si ya existía un `app/app-icon.png` válido; issue #174). Todos
 corregidos, probados y publicados. No queda ninguna entrada resuelta en este
 índice; el detalle vive en `CHANGELOG.md` y en el issue.
 

@@ -1,12 +1,26 @@
 # Bugs en observación
 
-Última revisión: 2026-12-24 (ciclo 352).
+Última revisión: 2026-12-24 (ciclo 353).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-7c1e5b42** (auditoría de los iconos del proyecto, ciclo 353) hace que
+`apply_project_icon()` regenere `app/app-icon.png` en Linux cuando el icono
+aplicado es un `.ico`, aunque el PNG que hubiera fuese válido. Antes sólo se
+regeneraba si el PNG no era un PNG de verdad, así que un proyecto con un
+`app-icon.png` válido del icono anterior (MoonFix aplicado antes con un PNG o un
+logo, proyecto creado en Windows y retomado en Linux) conservaba el PNG viejo:
+en Linux ese archivo gana sobre el `.ico` y la ventana, el menú de aplicaciones
+y el lanzador seguían mostrando el icono anterior aunque la operación devolviera
+`True`. Observación: comprobar en un equipo Linux que, al aplicar un `.ico`
+sobre un proyecto que ya tenía icono, la ventana y el menú de aplicaciones
+muestran el icono nuevo
+(`tests/test_linux_icon_png_conversion.py::test_apply_project_icon_refreshes_a_valid_but_stale_png`;
+falla con el código anterior).
 
 **R-2a7f5c93** (auditoría de las dependencias del build, ciclo 352) hace que el
 entorno aislado entienda las dos reglas de `pip` que faltaban en

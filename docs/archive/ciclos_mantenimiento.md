@@ -6815,3 +6815,46 @@ omitida, 90 subtests) y `pyflakes`/`py_compile` limpios.
 
 **Cierre.** Publicado en `main` (issue #173, auditoría del repositorio) y en
 observación en `docs/bugs_en_observacion.md`.
+
+## Ciclo 353 — Elegir un icono ICO refresca el `app-icon.png` en Linux (R-7c1e5b42, issue #174)
+
+**Triaje.** Sin reportes nuevos ni pull requests abiertos; `CONFIRM.MD` no tenía
+respuestas nuevas que aplicar (Q-046 y Q-047 siguen pendientes). `bugs.md` sólo
+tenía las entradas bloqueadas por el propietario y las dos mejoras de arranque
+que esperan el perfilado en su equipo. La suite de partida estaba en verde (3054
+pasan, 1 omitida, 90 subtests). El ciclo fue de auditoría: se recorrieron los
+comandos headless del CLI (`--list-compilers`, `--list-hardening`,
+`--list-engines`, `--list-addons`, `--list-fonts`, `--version`), todos correctos,
+y se revisó `lib/project_icon.py`, reescrito en los ciclos 338–347.
+
+**Reproducción.** Con imágenes reales de Pillow:
+
+1. Proyecto con `app/app-icon.png` rojo 32×32 y `app/app-icon.ico` rojo 32×32.
+2. `apply_project_icon(proyecto, "azul.ico")` con un ICO azul 64×64.
+3. `apply_project_icon()` devuelve `True` y el `.ico` es azul, pero
+   `app/app-icon.png` sigue rojo 32×32. `platform_detect._icon_path()` devuelve
+   el PNG, así que el icono elegido no se pinta.
+
+**Causa.** La regeneración del PNG en Linux estaba condicionada a
+`if not is_png_file(png)`. Cubría el PNG roto de R-9c2f4a18, pero no el PNG
+válido y obsoleto: un proyecto que ya tenía `app-icon.png` (MoonFix aplicado
+antes con un PNG o un logo, proyecto creado en Windows y retomado en Linux)
+conservaba el icono anterior. En Linux el PNG gana sobre el `.ico` en
+`platform_detect` y en `linux_icon_handler.get_linux_icon_path()`.
+
+**Solución.** `apply_project_icon()` recuerda si acaba de escribir un PNG nuevo
+(rama de imagen no ICO) y, si no, en Linux convierte el `.ico` recién escrito con
+`convert_ico_to_png()`, sin mirar cómo era el PNG anterior. La conversión es la
+misma, así que tampoco deja bytes de ICO con nombre `.png` (R-9c2f4a18); si
+falla, el PNG válido que había se conserva. Sólo se toca `lib/project_icon.py`:
+no cambia el motor, el formato `.iflapp`, la API pública, la ley de nombres ni el
+método de compilación.
+
+**Pruebas.** `tests/test_linux_icon_png_conversion.py::test_apply_project_icon_refreshes_a_valid_but_stale_png`
+(PNG rojo 32×32 + ICO azul 64×64: tras aplicar el ICO, el PNG es un PNG real y
+su píxel es azul). Falla con el código anterior (`assert (0 > 200)`) y pasa con
+la corrección. Suite completa en verde (3055 pasan, 1 omitida, 90 subtests) y
+`pyflakes`/`py_compile` limpios.
+
+**Cierre.** Publicado en `main` (issue #174) y en observación en
+`docs/bugs_en_observacion.md`.

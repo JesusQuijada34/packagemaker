@@ -121,6 +121,28 @@ def test_apply_project_icon_repairs_a_stale_broken_png(tmp_path, monkeypatch):
     assert is_png_file(project / "app" / "app-icon.png")
 
 
+@LINUX_ONLY
+def test_apply_project_icon_refreshes_a_valid_but_stale_png(tmp_path, monkeypatch):
+    """Un PNG válido del icono anterior no debe tapar el ICO recién elegido."""
+    _no_imagemagick(monkeypatch)
+    Image = pytest.importorskip("PIL.Image")
+    project = tmp_path / "proj"
+    (project / "app").mkdir(parents=True)
+    Image.new("RGBA", (32, 32), (255, 0, 0, 255)).save(
+        project / "app" / "app-icon.png", format="PNG"
+    )
+    source = tmp_path / "nuevo.ico"
+    Image.new("RGBA", (64, 64), (0, 0, 255, 255)).save(source, format="ICO")
+
+    assert project_icon.apply_project_icon(project, source) is True
+
+    png = project / "app" / "app-icon.png"
+    assert is_png_file(png)
+    with Image.open(png) as image:
+        red, _green, blue, _alpha = image.convert("RGBA").getpixel((0, 0))
+    assert blue > 200 and red < 60
+
+
 def test_platform_detect_ignores_a_png_that_cannot_be_painted(tmp_path):
     app = tmp_path / "app"
     app.mkdir()

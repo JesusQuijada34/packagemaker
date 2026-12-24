@@ -1,3 +1,34 @@
+## 2026-12-24 — Elegir un icono ICO refresca el `app-icon.png` del proyecto en Linux (R-7c1e5b42, ciclo 353)
+
+Corrección **R-7c1e5b42** (auditoría de los iconos del proyecto, issue #174).
+No cambia el motor, el formato `.iflapp`, la API pública, la ley de nombres ni
+el método de compilación: sólo cómo se aplica el icono elegido al proyecto.
+
+- **Síntoma.** Al aplicar un icono `.ico` a un proyecto que ya tenía un
+  `app/app-icon.png` válido (MoonFix ejecutado antes con un PNG o un logo, un
+  proyecto creado en Windows y retomado en Linux), `apply_project_icon()`
+  devolvía `True` y actualizaba el `.ico`, pero el PNG se quedaba con el icono
+  anterior. En Linux `platform_detect._icon_path()` y
+  `linux_icon_handler.get_linux_icon_path()` prefieren `app-icon.png` sobre el
+  `.ico`, así que la ventana, el menú de aplicaciones y el lanzador del paquete
+  seguían mostrando el icono viejo aunque la operación hubiera dicho que sí.
+- **Causa.** La regeneración del PNG en Linux estaba condicionada a
+  `if not is_png_file(png)`: cubría el PNG roto de R-9c2f4a18, pero no el PNG
+  válido y obsoleto.
+- **Solución.** `apply_project_icon()` recuerda si acaba de escribir un PNG
+  nuevo (rama de imagen no ICO) y, si no, en Linux convierte el `.ico` recién
+  escrito con `convert_ico_to_png()` sin mirar cómo era el PNG anterior. La
+  conversión sigue siendo la misma, así que tampoco deja bytes de ICO con
+  nombre `.png` (R-9c2f4a18); si la conversión falla, el PNG válido que había
+  se conserva.
+- **Pruebas.** `tests/test_linux_icon_png_conversion.py::test_apply_project_icon_refreshes_a_valid_but_stale_png`
+  (PNG rojo 32×32 + ICO azul 64×64: tras aplicar el ICO, el PNG es un PNG real
+  y su píxel es azul). Falla con el código anterior (`assert (0 > 200)`) y pasa
+  con la corrección. Suite completa (3055 pasan, 1 omitida, 90 subtests) y
+  `pyflakes`/`py_compile` limpios.
+- **Cierre.** Publicado en `main` (ciclo 353, issue #174) y en observación en
+  `docs/bugs_en_observacion.md`.
+
 ## 2026-12-24 — El build aislado entiende las continuaciones y las opciones agrupadas del `requirements.txt` (R-2a7f5c93, ciclo 352)
 
 Corrección **R-2a7f5c93** (auditoría de las dependencias del build, issue #173).
