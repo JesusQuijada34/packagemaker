@@ -103,8 +103,59 @@ def test_render_desktop_entries_drop_the_windows_extension(tmp_path):
     )
     entries = render_desktop_entries(load_shell_plan(path))
     body = next(iter(entries.values()))
-    assert 'Exec=packagemaker --open-package "%f"' in body
+    assert "Exec=packagemaker --open-package %f" in body
     assert "packagemaker.exe" not in body
+
+
+def test_desktop_entries_quote_commands_whose_path_has_spaces():
+    """Un ejecutable entrecomillado conserva sus comillas al pasar a ``Exec=``."""
+    plan = plan_from_document(
+        {
+            "metadata": {"id": "demo.app", "name": "Demo", "version": "1.0"},
+            "file_associations": [
+                {
+                    "extension": ".demo",
+                    "open_command": '"/opt/Mis Aplicaciones/demo" --open %1',
+                }
+            ],
+        }
+    )
+    body = next(iter(render_desktop_entries(plan).values()))
+    assert 'Exec="/opt/Mis Aplicaciones/demo" --open %f' in body
+
+
+def test_desktop_entries_escape_reserved_characters_inside_quotes():
+    """Dentro de comillas la especificación exige escapar ``$``, ``"`` y ``\\``."""
+    plan = plan_from_document(
+        {
+            "metadata": {"id": "demo.app", "name": "Demo", "version": "1.0"},
+            "file_associations": [
+                {
+                    "extension": ".demo",
+                    "open_command": 'demo "$HOME/demo" %1',
+                }
+            ],
+        }
+    )
+    body = next(iter(render_desktop_entries(plan).values()))
+    assert 'Exec=demo "\\$HOME/demo" %f' in body
+
+
+def test_desktop_entries_quote_and_strip_a_quoted_windows_executable():
+    """Un ejecutable con espacios entrecomillado conservaba el ``.exe``."""
+    plan = plan_from_document(
+        {
+            "metadata": {"id": "demo.app", "name": "Demo", "version": "1.0"},
+            "file_associations": [
+                {
+                    "extension": ".demo",
+                    "open_command": '"C:\\Program Files\\Demo\\demo.exe" --open "%1"',
+                }
+            ],
+        }
+    )
+    body = next(iter(render_desktop_entries(plan).values()))
+    assert 'Exec="C:\\\\Program Files\\\\Demo\\\\demo" --open %f' in body
 
 
 def test_render_servicemenus_uses_directory_for_folder_targets(tmp_path):

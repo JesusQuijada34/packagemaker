@@ -31,10 +31,76 @@ DEFAULT_MIME_PREFIX = "application/x-"
 
 # Comandos declarados en el .mexf usan marcadores de shell de Windows; en
 # freedesktop el fichero a abrir se pasa con ``%f``.
-_EXEC_MARKER_RE = re.compile(r"%[1V]")
+_EXEC_MARKER_RE = re.compile(r"%[1VvLl]")
 # El mismo ``.mexf`` declara el ejecutable de Windows (``packagemaker.exe``)
 # porque también genera el registro; en freedesktop ese nombre no existe.
-_WINDOWS_EXE_RE = re.compile(r"^(?P<name>[^\s\"]+)\.exe(?=\s|$)", re.IGNORECASE)
+_WINDOWS_EXE_RE = re.compile(r"\.exe$", re.IGNORECASE)
+# Caracteres reservados de ``Exec=``: un argumento que los contenga debe ir
+# entre comillas o el lanzador lo parte en varios argumentos.
+_EXEC_RESERVED = set(' \t\n"\'\\><~|&;$*?#()`')
+
+
+def _exec_argv(command: str) -> List[str]:
+    """Divide el comando en argumentos como lo haría el shell (comillas dobles)."""
+    argv: List[str] = []
+    current: List[str] = []
+    quoted = False
+    started = False
+    for char in str(command or ""):
+        if char == '"':
+            quoted = not quoted
+            started = True
+            continue
+        if char.isspace() and not quoted:
+            if started:
+                argv.append("".join(current))
+                current = []
+                started = False
+            continue
+        current.append(char)
+        started = True
+    if started:
+        argv.append("".join(current))
+    return argv
+
+
+def _exec_argument(argument: str) -> str:
+    """Argumento de ``Exec=``: marcador ``%f`` suelto y entrecomillado si hace falta.
+
+    Un código de campo dentro de un argumento entrecomillado no está definido
+    por la especificación, así que ``%1``/``%V`` se emiten como el argumento
+    ``%f`` completo. Los argumentos con caracteres reservados se entrecomillan
+    (escapando ``\\``, ``"``, ``$`` y la comilla invertida); sin ello una ruta
+    con espacios (``/opt/Mis Aplicaciones/demo``) se partía en dos argumentos y
+    el lanzador no arrancaba la aplicación.
+    """
+    translated = _EXEC_MARKER_RE.sub("%f", argument)
+    if translated == "%f":
+        return "%f"
+    if not set(translated) & _EXEC_RESERVED:
+        return translated
+    escaped = (
+        translated.replace("\\", "\\\\")
+        .replace('"', '\\"')
+        .replace("`", "\\`")
+        .replace("$", "\\$")
+    )
+    return f'"{escaped}"'
+
+
+def _freedesktop_exec(command: str) -> str:
+    """Comando para ``Exec=``: marcador ``%f`` y sin el ``.exe`` de Windows.
+
+    El ``.mexf`` es el mismo en las dos plataformas, así que declara el
+    ejecutable de Windows (``packagemaker.exe --open-package "%1"``). En
+    freedesktop ese archivo no existe y el lanzador fallaba; el ejecutable
+    pierde la extensión y queda ``packagemaker``.
+    """
+    argv = _exec_argv(command)
+    if not argv:
+        return ""
+    argv[0] = _WINDOWS_EXE_RE.sub("", argv[0])
+    return " ".join(_exec_argument(argument) for argument in argv)
 
 
 def _slug(value: str, fallback: str = "item") -> str:
@@ -61,18 +127,6 @@ def _xml_attribute(value: str) -> str:
 def _default_mime(extension: str) -> str:
     ext = extension.lstrip(".").lower()
     return f"{DEFAULT_MIME_PREFIX}{ext}" if ext else ""
-
-
-def _freedesktop_exec(command: str) -> str:
-    """Comando para ``Exec=``: marcador ``%f`` y sin el ``.exe`` de Windows.
-
-    El ``.mexf`` es el mismo en las dos plataformas, así que declara el
-    ejecutable de Windows (``packagemaker.exe --open-package "%1"``). En
-    freedesktop ese archivo no existe y el lanzador fallaba; el primer token
-    pierde la extensión y queda ``packagemaker``.
-    """
-    translated = _EXEC_MARKER_RE.sub("%f", str(command or "")).strip()
-    return _WINDOWS_EXE_RE.sub(r"\g<name>", translated)
 
 
 @dataclass
