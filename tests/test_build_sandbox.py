@@ -19,6 +19,7 @@ from lib.blindcubeEngine.build_sandbox import (
     isolation_enabled,
     plan_sandbox,
     project_requirements,
+    project_requirements_file,
     resolve_network_mode,
     wrap_backend,
 )
@@ -388,3 +389,77 @@ def test_isolated_backend_prepares_the_sandbox_only_once(tmp_path):
     venv_calls = [call for call in runner.calls if call[1:3] == ["-m", "venv"]]
     assert len(venv_calls) == 1
     assert inner.compiled == 0
+
+
+def test_project_requirements_keeps_requirement_names_with_per_requirement_options(tmp_path):
+    """``pkg==1.0 --hash=…`` ya no llega como requisito inválido."""
+    project = _project(
+        tmp_path,
+        "requests==2.32.3 \\\n    --hash=sha256:" + "a" * 64 + "\nPyQt6==6.7  # ventana\n",
+    )
+
+    assert project_requirements(project) == ("requests==2.32.3", "PyQt6==6.7")
+    assert project_requirements_file(project) == project / "requirements.txt"
+
+
+def test_project_requirements_file_is_none_without_per_requirement_options(tmp_path):
+    project = _project(tmp_path, "requests==2.32.3\n-r requirements-dev.txt\n")
+
+    assert project_requirements_file(project) is None
+    assert project_requirements_file(tmp_path / "vacio") is None
+
+
+def test_prepare_hands_a_hash_pinned_file_to_pip_with_r(tmp_path):
+    """``--hash`` no existe en la línea de órdenes de ``pip install``."""
+    project = _project(
+        tmp_path, "requests==2.32.3 \\\n    --hash=sha256:" + "a" * 64 + "\n"
+    )
+    plan = plan_sandbox(project, backend="nuitka", base_python="/usr/bin/python3")
+    runner = FakeRunner()
+
+    assert BuildSandbox(plan, runner=runner).prepare() is True
+    file_call, backend_call = runner.calls[1], runner.calls[2]
+    assert file_call[5:7] == ["-r", str(project / "requirements.txt")]
+    assert not any("--hash" in str(item) for item in file_call)
+    # El modo de huellas obligatorias exige versiones fijadas: los paquetes del
+    # backend van en una orden aparte o ``pip`` rechaza la instalación entera.
+    assert not any(item == "-r" for item in backend_call)
+    assert {"nuitka", "ordered-set", "zstandard"} <= set(backend_call)
+
+
+def test_plan_exposes_the_requirements_file_and_keeps_the_qt_plugin(tmp_path):
+    project = _project(
+        tmp_path,
+        "PyQt6==6.7.0 \\\n    --hash=sha256:" + "a" * 64 + "\n",
+    )
+    plan = plan_sandbox(project, backend="nuitka")
+
+    assert plan.as_dict()["requirements_file"] == str(project / "requirements.txt")
+    assert plan.requirements == ("PyQt6==6.7.0",)
+    assert BuildSandbox(plan)._venv_has_pyqt6() is True
+
+
+def test_hash_pinned_file_changes_invalidate_the_environment_marker(tmp_path):
+    """Con ``-r`` el marcador sólo veía la ruta; un cambio no reinstalaba nada."""
+    project = _project(
+        tmp_path, "requests==2.32.3 \\\n    --hash=sha256:" + "a" * 64 + "\n"
+    )
+    plan = plan_sandbox(project, backend="nuitka")
+    plan.interpreter.parent.mkdir(parents=True, exist_ok=True)
+    plan.interpreter.write_text("#!/bin/sh\n", encoding="utf-8")
+    runner = FakeRunner()
+
+    def installs(runner):
+        return [call for call in runner.calls if call[1:4] == ["-m", "pip", "install"]]
+
+    assert BuildSandbox(plan, runner=runner).prepare() is True
+    assert len(installs(runner)) == 2  # archivo con huellas + paquetes del backend
+
+    assert BuildSandbox(plan, runner=runner).prepare() is True
+    assert len(installs(runner)) == 2  # el marcador coincide: no se repite el pip
+
+    (project / "requirements.txt").write_text(
+        "requests==2.32.4 \\\n    --hash=sha256:" + "b" * 64 + "\n", encoding="utf-8"
+    )
+    assert BuildSandbox(plan, runner=runner).prepare() is True
+    assert len(installs(runner)) == 4  # el archivo cambió: vuelve a instalar

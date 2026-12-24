@@ -1,12 +1,28 @@
 # Bugs en observación
 
-Última revisión: 2026-12-24 (ciclo 354).
+Última revisión: 2026-12-24 (ciclo 355).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-5c7e2b94** (auditoría interna de las dependencias del build, ciclo 355) hace
+que un `requirements.txt` con opciones por requisito (`--hash`, el formato de
+`pip-compile --generate-hashes` y de `pip download --require-hashes`) llegue a
+`pip` como archivo (`-r`) en vez de como una línea aplanada. Antes,
+`project_requirements()` devolvía `pkg==1.0     --hash=sha256:…` como un solo
+argumento y `pip install` respondía `Invalid requirement`, así que el entorno
+aislado se descartaba y el build seguía sin las dependencias del proyecto.
+Observación: comprobar en un proyecto real con hashes que el entorno aislado se
+crea, instala las dependencias verificando las huellas y que el marcador
+`build/pm-sandbox/<backend>/installed.json` guarda la huella del archivo (un
+cambio en el archivo vuelve a instalar). Pruebas:
+`tests/test_requirement_lines.py::test_requirement_lines_drops_options_that_only_exist_in_a_file`,
+`::test_pip_rejects_the_flattened_hash_line_and_accepts_the_file`,
+`tests/test_build_sandbox.py::test_prepare_hands_a_hash_pinned_file_to_pip_with_r`,
+`::test_hash_pinned_file_changes_invalidate_the_environment_marker`.
 
 **R-4f8c2e91** (auditoría de las dependencias del build, ciclo 354) hace que
 el `requirements.txt` del proyecto se decodifique por su contenido

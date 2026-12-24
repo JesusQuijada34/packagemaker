@@ -1,3 +1,61 @@
+## 2026-12-24 — El build aislado entrega a `pip` el `requirements.txt` con `--hash` como archivo (R-5c7e2b94, ciclo 355)
+
+Corrección **R-5c7e2b94** (auditoría interna de las dependencias del build, sin
+reporte externo). No cambia el motor, el formato `.iflapp`, la API pública, la
+ley de nombres ni el método de compilación: sólo cómo el entorno aislado (Q-019)
+entrega a `pip` el archivo de dependencias del proyecto.
+
+- **Síntoma.** Un proyecto cuyo `requirements.txt` lleva opciones por requisito
+  —el `--hash=sha256:…` que generan `pip-compile --generate-hashes` y
+  `pip download --require-hashes`— compilaba con el backend embebido y sin las
+  dependencias del proyecto. El log del build lo decía:
+  `[WARN] Entorno aislado no disponible (pip install falló: ERROR: Invalid
+  requirement: 'six==1.16.0     --hash=sha256:…': Expected comma (within version
+  specifier)…); se compila con el backend embebido.`
+- **Causa.** `requirement_lines()` unía las continuaciones como `pip` y devolvía
+  la línea lógica entera como un solo argumento. `pip` sólo entiende `--hash`
+  al leer un archivo de requisitos: en la línea de órdenes responde
+  `Invalid requirement`, y como argumento suelto, `no such option: --hash`.
+- **Solución.** `split_requirement_options()` (la regla `break_args_options` de
+  `pip`: la opción empieza en el primer token que abre con `-`) y
+  `has_requirement_options()` en `lib/requirement_lines.py`; `requirement_lines()`
+  descarta esas opciones para que el requisito siga siendo válido y el nombre
+  del paquete se conserve. `build_sandbox.project_requirements_file()` devuelve
+  el archivo cuando lleva opciones por requisito, `SandboxPlan.requirements_file`
+  lo expone y `BuildSandbox._install_steps()` instala en dos órdenes: `-r
+  archivo` y, aparte, los paquetes del backend. El archivo activa en `pip` el
+  modo de huellas obligatorias, que exige que **todos** los requisitos lleven
+  versión fijada; con los paquetes del backend en la misma orden, `pip` abortaba
+  con `In --require-hashes mode, all requirements must have their versions
+  pinned with ==` (detectado al probar el arreglo con un venv real). El marcador
+  `build/pm-sandbox/<backend>/installed.json` guarda ahora la huella SHA-256 del
+  archivo, así que un cambio en el `requirements.txt` vuelve a instalar en vez
+  de dejar el entorno con las dependencias viejas.
+- **Pruebas.** Nueve casos: `tests/test_requirement_lines.py`
+  (`::test_split_requirement_options_follows_the_pip_rule`,
+  `::test_requirement_lines_drops_options_that_only_exist_in_a_file`,
+  `::test_has_requirement_options_ignores_plain_files_and_option_lines`,
+  `::test_pip_rejects_the_flattened_hash_line_and_accepts_the_file`, que ejecuta
+  el `pip` real con `--no-index` para comprobar que la forma aplanada se rechaza
+  y el archivo se acepta) y `tests/test_build_sandbox.py`
+  (`::test_project_requirements_keeps_requirement_names_with_per_requirement_options`,
+  `::test_project_requirements_file_is_none_without_per_requirement_options`,
+  `::test_prepare_hands_a_hash_pinned_file_to_pip_with_r`,
+  `::test_hash_pinned_file_changes_invalidate_the_environment_marker`,
+  `::test_plan_exposes_the_requirements_file_and_keeps_the_qt_plugin`). Suite
+  completa (3075 pasan, 1 omitida, 90 subtests) y `pyflakes`/`py_compile`
+  limpios.
+- **Verificación real.** Proyecto de prueba con `requirements.txt` de
+  `pip-compile --generate-hashes` (`six==1.16.0` con su huella): con el código
+  anterior el build avisaba `Entorno aislado no disponible` y compilaba con el
+  backend embebido; con el arreglo crea
+  `build/pm-sandbox/pyinstaller/venv`, instala `six` verificando la huella y el
+  backend en su orden aparte (`six 1.16.0`, `PyInstaller 6.22.3` importables en
+  el venv) y el build de PyInstaller termina con el `.iflapp` verificado en
+  sandbox.
+- **Cierre.** Publicado en `main` (ciclo 355) y en observación en
+  `docs/bugs_en_observacion.md`.
+
 ## 2026-12-24 — El build aislado lee el `requirements.txt` con la codificación real del archivo (R-4f8c2e91, ciclo 354)
 
 Corrección **R-4f8c2e91** (auditoría de las dependencias del build, issue #175).

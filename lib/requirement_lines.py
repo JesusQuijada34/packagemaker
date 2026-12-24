@@ -24,7 +24,7 @@ import locale
 import os
 import re
 from pathlib import Path
-from typing import List, Optional
+from typing import List, Optional, Tuple
 
 # Opciones de ``pip`` cuyo valor es un archivo o carpeta local.
 _LOCAL_PATH_OPTIONS = frozenset(
@@ -236,6 +236,38 @@ def _split_options(line: str) -> List[List[str]]:
     return options
 
 
+def split_requirement_options(line: str) -> Tuple[str, List[str]]:
+    """Separa un requisito de las opciones que van en su misma línea.
+
+    Es la regla de ``pip`` (``break_args_options``): la opción empieza en el
+    primer token que abre con ``-``. Así ``pkg==1.0 --hash=sha256:…`` da el
+    requisito limpio y su lista de opciones.
+    """
+    text = str(line or "").strip()
+    tokens = text.split()
+    for index, token in enumerate(tokens):
+        if token.startswith("-"):
+            return " ".join(tokens[:index]), tokens[index:]
+    return text, []
+
+
+def has_requirement_options(text: str) -> bool:
+    """``True`` si algún requisito lleva opciones propias (``--hash``).
+
+    Esas opciones no existen en la línea de órdenes de ``pip install`` (``--hash``
+    sólo vale dentro de un archivo de requisitos), así que el llamador que las
+    quiera respetar debe entregar el archivo a ``pip`` con ``-r`` en vez de la
+    lista de requisitos ya separada.
+    """
+    for raw in join_continuations(str(text or "").lstrip("\ufeff")):
+        line = strip_comment(raw).strip()
+        if not line or line.startswith("-"):
+            continue
+        if split_requirement_options(line)[1]:
+            return True
+    return False
+
+
 def _is_comment_line(line: str) -> bool:
     text = line.strip()
     return not text or text.startswith("#")
@@ -306,14 +338,21 @@ def requirement_lines(
                     option[1] = _resolve_path(option[1], base)
                 arguments.extend(option)
             continue
-        arguments.append(line)
+        # Las opciones de un requisito (``--hash``) no existen en la línea de
+        # órdenes de ``pip install``: se quitan aquí y el llamador entrega el
+        # archivo con ``-r`` si quiere conservarlas (``has_requirement_options``).
+        requirement, _options = split_requirement_options(line)
+        if requirement:
+            arguments.append(requirement)
     return arguments
 
 
 __all__ = [
     "decode_requirements_bytes",
+    "has_requirement_options",
     "join_continuations",
     "requirement_lines",
     "requirement_name",
+    "split_requirement_options",
     "strip_comment",
 ]

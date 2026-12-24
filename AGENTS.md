@@ -118,7 +118,15 @@ Repo: `https://github.com/JesusQuijada34/packagemaker.git`, rama de trabajo `mai
   (con opciones), `engine_core.load_requirements()` (sin opciones) y
   `dependency_manager.requirement_name()`. Nunca pases una línea cruda a
   `pip install`: `PyQt6==6.7  # ventana` aborta con `Invalid requirement` y el
-  build pierde el entorno aislado (R-9a4c7b28). La **codificación** la resuelve
+  build pierde el entorno aislado (R-9a4c7b28). Las opciones **por requisito**
+  (`--hash`, que genera `pip-compile --generate-hashes`) sólo existen dentro del
+  archivo, así que `requirement_lines()` las descarta y
+  `build_sandbox.project_requirements_file()` devuelve el archivo que el sandbox
+  entrega a `pip` con `-r` (`SandboxPlan.requirements_file`); aplanarlas dejaba
+  el build sin dependencias (R-5c7e2b94). El modo de huellas obligatorias que
+  activa ese archivo exige versiones fijadas, así que los paquetes del backend
+  van en una orden `pip install` aparte (`BuildSandbox._install_steps()`).
+  La **codificación** la resuelve
   `decode_requirements_bytes()` a partir del contenido (BOM de
   UTF-32/UTF-8/UTF-16, UTF-16/UTF-32 sin BOM por el patrón de NUL por posición
   módulo 4 y la codificación del sistema como respaldo): leer siempre con

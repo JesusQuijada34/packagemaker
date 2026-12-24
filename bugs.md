@@ -1,6 +1,6 @@
 # Cola de trabajo — PackageMaker
 
-Última revisión: 2026-12-24 (ciclo 354).
+Última revisión: 2026-12-24 (ciclo 355).
 
 El ciclo 349 corrigió R-6b8f1c93 (las copias `*_pmboot.py` que deja un build
 interrumpido se compilaban como aplicaciones y acababan en el paquete; issue
@@ -17,7 +17,11 @@ corrigió R-7c1e5b42 (en Linux, elegir un icono `.ico` no cambiaba el icono del
 proyecto si ya existía un `app/app-icon.png` válido; issue #174). El ciclo 354
 corrigió R-4f8c2e91 (un `requirements.txt` en UTF-16 o con BOM dejaba el build
 sin las dependencias del proyecto y el editor reescribía el archivo como
-mojibake; issue #175). Todos corregidos, probados y publicados. No queda ninguna entrada resuelta en este
+mojibake; issue #175). El ciclo 355 corrigió R-5c7e2b94 (un `requirements.txt`
+con opciones por requisito, como el `--hash` de `pip-compile
+--generate-hashes`, llegaba a `pip install` como una línea entera y el build
+perdía el entorno aislado; hallazgo de la auditoría interna de dependencias,
+sin reporte externo). Todos corregidos, probados y publicados. No queda ninguna entrada resuelta en este
 índice; el detalle vive en `CHANGELOG.md` y en el issue.
 
 La fuente de verdad es GitHub Issues; este archivo mantiene sólo el índice de

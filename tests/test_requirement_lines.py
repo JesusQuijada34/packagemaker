@@ -13,7 +13,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from lib.requirement_lines import requirement_lines, requirement_name, strip_comment
+from lib.requirement_lines import (
+    has_requirement_options,
+    join_continuations,
+    requirement_lines,
+    requirement_name,
+    split_requirement_options,
+    strip_comment,
+)
 
 
 def test_inline_comments_are_removed_like_pip_does():
@@ -225,3 +232,64 @@ def test_engine_load_requirements_reads_utf16(tmp_path):
     path.write_text(REQUIREMENTS_TEXT, encoding="utf-16")
 
     assert load_requirements(path) == ["PyQt6==6.7.0", "requests>=2.31"]
+
+
+def test_split_requirement_options_follows_the_pip_rule():
+    """La opción empieza en el primer token que abre con ``-``, como ``pip``."""
+    assert split_requirement_options("pkg==1.0 --hash=sha256:abc") == (
+        "pkg==1.0",
+        ["--hash=sha256:abc"],
+    )
+    assert split_requirement_options("pkg==1.0 --hash sha256:abc --hash sha256:def") == (
+        "pkg==1.0",
+        ["--hash", "sha256:abc", "--hash", "sha256:def"],
+    )
+    assert split_requirement_options("pkg==1.0") == ("pkg==1.0", [])
+    assert split_requirement_options('pkg; python_version >= "3.8"') == (
+        'pkg; python_version >= "3.8"',
+        [],
+    )
+    url = "demo @ https://example.com/demo.whl#sha256=abc"
+    assert split_requirement_options(url) == (url, [])
+
+
+def test_requirement_lines_drops_options_that_only_exist_in_a_file():
+    """``pip install`` no admite ``--hash``; el archivo se entrega con ``-r``."""
+    text = "requests==2.31.0 \\\n    --hash=sha256:" + "a" * 64 + "\nPyQt6==6.7  # ventana\n"
+
+    assert requirement_lines(text, allow_options=True) == ["requests==2.31.0", "PyQt6==6.7"]
+    assert has_requirement_options(text) is True
+
+
+def test_has_requirement_options_ignores_plain_files_and_option_lines():
+    assert has_requirement_options("requests==2.31\n# --hash=sha256:abc\n") is False
+    assert has_requirement_options("-r base.txt --trusted-host pypi.example.com\n") is False
+    assert has_requirement_options("") is False
+    assert has_requirement_options("pkg==1.0 --config-settings=--build-option=--fast\n") is True
+
+
+def test_pip_rejects_the_flattened_hash_line_and_accepts_the_file(tmp_path):
+    """La línea aplanada abortaba el ``pip install`` del entorno aislado.
+
+    ``pip`` sólo entiende ``--hash`` al leer un archivo de requisitos; con la
+    línea unida como argumento suelto responde ``Invalid requirement``.
+    """
+    import subprocess
+
+    requirements = tmp_path / "requirements.txt"
+    requirements.write_text(
+        "requests==2.31.0 \\\n    --hash=sha256:" + "a" * 64 + "\n", encoding="utf-8"
+    )
+    # La forma que devolvía la versión anterior: la línea lógica entera, con la
+    # opción pegada al requisito.
+    flattened = join_continuations(requirements.read_text(encoding="utf-8"))[0]
+    base = [sys.executable, "-m", "pip", "install", "--dry-run", "--no-deps", "--no-index"]
+    env = dict(os.environ, PIP_DISABLE_PIP_VERSION_CHECK="1")
+
+    rejected = subprocess.run([*base, flattened], capture_output=True, text=True, env=env)
+    accepted = subprocess.run(
+        [*base, "-r", str(requirements)], capture_output=True, text=True, env=env
+    )
+
+    assert "Invalid requirement" in rejected.stdout + rejected.stderr
+    assert "Invalid requirement" not in accepted.stdout + accepted.stderr
