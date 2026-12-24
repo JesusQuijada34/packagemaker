@@ -8,7 +8,8 @@ observación antes de darse por cerrado. Los pendientes activos viven en
 
 ## Entradas
 
-**R-5c7e2b94** (auditoría interna de las dependencias del build, ciclo 355) hace
+**R-5c7e2b94** (auditoría interna de las dependencias del build, ciclo 355,
+issue #176) hace
 que un `requirements.txt` con opciones por requisito (`--hash`, el formato de
 `pip-compile --generate-hashes` y de `pip download --require-hashes`) llegue a
 `pip` como archivo (`-r`) en vez de como una línea aplanada. Antes,

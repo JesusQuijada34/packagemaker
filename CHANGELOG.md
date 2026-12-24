@@ -1,7 +1,7 @@
 ## 2026-12-24 — El build aislado entrega a `pip` el `requirements.txt` con `--hash` como archivo (R-5c7e2b94, ciclo 355)
 
-Corrección **R-5c7e2b94** (auditoría interna de las dependencias del build, sin
-reporte externo). No cambia el motor, el formato `.iflapp`, la API pública, la
+Corrección **R-5c7e2b94** (auditoría interna de las dependencias del build,
+issue #176; sin reporte externo). No cambia el motor, el formato `.iflapp`, la API pública, la
 ley de nombres ni el método de compilación: sólo cómo el entorno aislado (Q-019)
 entrega a `pip` el archivo de dependencias del proyecto.
 

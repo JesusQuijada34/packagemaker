@@ -6858,3 +6858,40 @@ la corrección. Suite completa en verde (3055 pasan, 1 omitida, 90 subtests) y
 
 **Cierre.** Publicado en `main` (issue #174) y en observación en
 `docs/bugs_en_observacion.md`.
+
+
+## Ciclo 355 — `requirements.txt` con `--hash` en el entorno aislado (R-5c7e2b94, issue #176)
+
+**Síntoma.** Un proyecto cuyo `requirements.txt` lleva opciones por requisito
+(el `--hash=sha256:…` de `pip-compile --generate-hashes` y de
+`pip download --require-hashes`) compilaba con el backend embebido y sin las
+dependencias del proyecto: `[WARN] Entorno aislado no disponible (pip install
+falló: ERROR: Invalid requirement: 'six==1.16.0     --hash=sha256:…')`.
+
+**Causa.** `requirement_lines()` unía las continuaciones como `pip` y devolvía
+la línea lógica entera como un solo argumento. `pip` sólo entiende `--hash` al
+leer un archivo de requisitos; en la línea de órdenes responde `Invalid
+requirement` y, como argumento suelto, `no such option: --hash`.
+
+**Solución.** `split_requirement_options()` (regla `break_args_options` de
+`pip`) y `has_requirement_options()` en `lib/requirement_lines.py`;
+`requirement_lines()` descarta las opciones por requisito para conservar un
+requisito válido y su nombre de paquete. `project_requirements_file()` devuelve
+el archivo cuando lleva esas opciones, `SandboxPlan.requirements_file` lo expone
+y `BuildSandbox._install_steps()` instala con `-r` en una orden y los paquetes
+del backend en otra: el modo de huellas obligatorias que activa el archivo exige
+que todos los requisitos lleven versión fijada y, en la misma orden, `pip`
+abortaba con `In --require-hashes mode, all requirements must have their
+versions pinned with ==`. El marcador `installed.json` guarda la huella SHA-256
+del archivo para que un cambio vuelva a instalar.
+
+**Pruebas.** Nueve casos en `tests/test_requirement_lines.py` (incluido el `pip`
+real con `--no-index`) y `tests/test_build_sandbox.py`. Suite completa (3075
+pasan, 1 omitida, 90 subtests) y `pyflakes`/`py_compile` limpios. Build real de
+PyInstaller en entorno aislado con un `requirements.txt` de
+`pip-compile --generate-hashes`: instala `six` con su huella y el backend en su
+orden aparte, y el `.iflapp` se verifica en sandbox; con el código anterior el
+mismo build avisaba «Entorno aislado no disponible».
+
+**Cierre.** Publicado en `main` (commit `d3d6c10`) y en observación en
+`docs/bugs_en_observacion.md`.
