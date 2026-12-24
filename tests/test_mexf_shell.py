@@ -1,7 +1,9 @@
 # -*- coding: utf-8 -*-
 """Shell nuevo declarado en YAML ``.mexf`` (sustituye al shell antiguo)."""
 import json
+import re
 from pathlib import Path
+from xml.etree import ElementTree
 
 
 from lib.mexf_parser import parse_mexf
@@ -341,3 +343,91 @@ def test_environment_d_flattens_values():
         {"metadata": {"id": "demo.app"}, "environments": {"A": "1\nB=2"}}
     )
     assert render_environment_d(plan) == "A=1 B=2\n"
+
+
+def _reg_value_lines(reg: str):
+    return [
+        line
+        for line in reg.splitlines()
+        if line and not line.startswith("[") and line != "Windows Registry Editor Version 5.00"
+    ]
+
+
+def test_registry_flattens_multiline_values():
+    plan = plan_from_document(
+        {
+            "metadata": {"id": "demo.app", "name": "Demo", "version": "1.0"},
+            "file_associations": [
+                {
+                    "extension": ".txt",
+                    "prog_id": "DemoText",
+                    "description": "Fluthin Package\n",
+                    "open_command": 'demo --open "%1"\n"Injected"="x"',
+                }
+            ],
+        }
+    )
+    reg = render_registry(plan)
+    assert '@="Fluthin Package"' in reg.splitlines()
+    assert '@="demo --open \\"%1\\" \\"Injected\\"=\\"x\\""' in reg.splitlines()
+    for line in _reg_value_lines(reg):
+        assert re.fullmatch(r'(?:@|"[^"\n]*")="(?:[^"\\]|\\.)*"', line), line
+
+
+def test_registry_strips_section_break_from_path():
+    plan = plan_from_document(
+        {
+            "metadata": {"id": "demo.app"},
+            "registry": [
+                {
+                    "root": "HKEY_CLASSES_ROOT",
+                    "path": "Demo]\n[HKEY_CURRENT_USER\\Evil",
+                    "values": {"": "x"},
+                }
+            ],
+        }
+    )
+    reg = render_registry(plan)
+    headers = [line for line in reg.splitlines() if line.startswith("[")]
+    assert headers == [r"[HKEY_CLASSES_ROOT\Demo [HKEY_CURRENT_USER\Evil]"]
+
+
+def test_registry_flattens_value_names():
+    plan = plan_from_document(
+        {
+            "metadata": {"id": "demo.app"},
+            "registry": [
+                {
+                    "root": "HKEY_CLASSES_ROOT",
+                    "path": "Demo",
+                    "values": {"Nombre\nInyectado": "1"},
+                }
+            ],
+        }
+    )
+    lines = _reg_value_lines(render_registry(plan))
+    assert lines == ['"Nombre Inyectado"="1"']
+
+
+def test_mime_xml_flattens_and_quotes_attributes():
+    plan = plan_from_document(
+        {
+            "metadata": {"id": "demo.app", "name": "Demo"},
+            "file_associations": [
+                {
+                    "extension": '.d"emo\n<x>',
+                    "mime_type": 'application/x-demo"><foo',
+                    "description": "Valor\npartido",
+                    "default_icon": 'app/ico"no.svg',
+                }
+            ],
+        }
+    )
+    xml = render_mime_xml(plan)
+    root = ElementTree.fromstring(xml)
+    mime = root[0]
+    ns = "{http://www.freedesktop.org/standards/shared-mime-info}"
+    assert mime.get("type") == 'application/x-demo"><foo'
+    assert mime.find(f"{ns}comment").text == "Valor partido"
+    assert mime.find(f"{ns}glob").get("pattern") == '*.d"emo <x>'
+    assert mime.find(f"{ns}icon").get("name") == 'ico"no'

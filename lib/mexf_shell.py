@@ -23,7 +23,7 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, List, Optional
-from xml.sax.saxutils import escape
+from xml.sax.saxutils import escape, quoteattr
 
 from lib.mexf_parser import parse_mexf
 
@@ -51,6 +51,11 @@ def _file_stem(value: str, fallback: str = "mexf") -> str:
 def _flat_value(value: str) -> str:
     """Aplana saltos de línea para que un valor no inyecte claves ``.desktop``."""
     return " ".join(str(value or "").splitlines())
+
+
+def _xml_attribute(value: str) -> str:
+    """Atributo XML entrecomillado: aplana saltos y escapa comillas y ángulos."""
+    return quoteattr(_flat_value(value))
 
 
 def _default_mime(extension: str) -> str:
@@ -227,11 +232,11 @@ def render_mime_xml(plan: ShellPlan) -> str:
     for assoc in plan.associations:
         if not assoc.mime_type:
             continue
-        lines.append(f'  <mime-type type="{escape(assoc.mime_type)}">')
-        lines.append(f"    <comment>{escape(assoc.description or plan.name)}</comment>")
-        lines.append(f'    <glob pattern="*{escape(assoc.extension)}"/>')
+        lines.append(f"  <mime-type type={_xml_attribute(assoc.mime_type)}>")
+        lines.append(f"    <comment>{escape(_flat_value(assoc.description or plan.name))}</comment>")
+        lines.append(f'    <glob pattern={_xml_attribute("*" + assoc.extension)}/>')
         if assoc.icon:
-            lines.append(f'    <icon name="{escape(Path(assoc.icon).stem)}"/>')
+            lines.append(f"    <icon name={_xml_attribute(Path(assoc.icon).stem)}/>")
         lines.append("  </mime-type>")
     lines.append("</mime-info>")
     return "\n".join(lines) + "\n"
@@ -337,13 +342,19 @@ def render_environment_d(plan: ShellPlan) -> str:
 
 
 def _reg_escape(value: str) -> str:
-    return value.replace("\\", "\\\\").replace('"', '\\"')
+    return _flat_value(value).replace("\\", "\\\\").replace('"', '\\"')
+
+
+def _reg_path(path: str) -> str:
+    """Ruta de sección sin saltos ni ``]`` que cerrarían la cabecera."""
+    return _flat_value(path).replace("]", "")
 
 
 def _reg_section(lines: List[str], path: str, values: Dict[str, str]) -> None:
-    lines.append(f"[{path}]")
+    lines.append(f"[{_reg_path(path)}]")
     for key, value in values.items():
-        lines.append(f'"{key}"="{_reg_escape(str(value))}"' if key else f'@="{_reg_escape(str(value))}"')
+        literal = _reg_escape(str(value))
+        lines.append(f'"{_reg_escape(str(key))}"="{literal}"' if key else f'@="{literal}"')
     lines.append("")
 
 

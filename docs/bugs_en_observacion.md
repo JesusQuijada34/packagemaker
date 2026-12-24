@@ -1,12 +1,28 @@
 # Bugs en observación
 
-Última revisión: 2026-12-24 (ciclo 355).
+Última revisión: 2026-12-24 (ciclo 356).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-4e7b9a13** (auditoría de la integración de shell, ciclo 356, issue #177)
+hace que el `.reg` de Windows y el XML de `shared-mime-info` del shell declarado
+en `.mexf` aplanen los valores de varias líneas y escapen las comillas. Antes,
+`_reg_escape()` sólo escapaba `\` y `"` y `_reg_section()` no aplanaba: un
+`.mexf` con `description: |` generaba un `.reg` con el valor partido en dos
+líneas que `regedit` no podía importar (y con un valor manipulado, claves
+adicionales). `render_mime_xml()` usaba `xml.sax.saxutils.escape()`, que no
+escapa comillas dentro de atributos, así que `type="application/x-demo"><foo"`
+producía un XML mal formado. Observación: comprobar en Windows que
+`--install-mexf-shell` con una descripción multilínea genera un `.reg` que
+`regedit` importa y que el XML pasa `update-mime-database`. Pruebas:
+`tests/test_mexf_shell.py::test_registry_flattens_multiline_values`,
+`::test_registry_strips_section_break_from_path`,
+`::test_registry_flattens_value_names`,
+`::test_mime_xml_flattens_and_quotes_attributes`.
 
 **R-5c7e2b94** (auditoría interna de las dependencias del build, ciclo 355,
 issue #176) hace

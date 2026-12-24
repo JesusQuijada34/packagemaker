@@ -1,3 +1,44 @@
+## 2026-12-24 — El `.reg` y el XML de tipos MIME del shell `.mexf` aplanan y escapan sus valores (R-4e7b9a13, ciclo 356)
+
+Corrección **R-4e7b9a13** (auditoría de la integración de shell tras R-2f5b8d71 y
+R-4d1f8a62, issue #177; sin reporte externo). No cambia el motor, el formato
+`.iflapp`, la API pública, la ley de nombres ni el método de compilación: sólo
+cómo `lib/mexf_shell.py` serializa el registro de Windows y el XML de
+`shared-mime-info`.
+
+- **Síntoma.** Un `.mexf` que declara la descripción o un comando como bloque
+  YAML (`description: |`) genera un valor con salto de línea. En Windows,
+  `--install-mexf-shell` escribía un `.reg` con el valor partido en dos líneas,
+  `regedit` no podía importarlo y la integración no se aplicaba; con un valor
+  manipulado, las líneas nuevas se interpretaban como claves o valores
+  adicionales. En freedesktop, una comilla en el tipo MIME o en la extensión
+  cerraba el atributo del XML y `update-mime-database` recibía un documento mal
+  formado.
+- **Causa.** `_reg_section()` escribía la ruta, el nombre y el valor sin
+  aplanar y `_reg_escape()` sólo escapaba `\` y `"`. `render_mime_xml()` usaba
+  `xml.sax.saxutils.escape()`, que escapa `&`, `<` y `>` pero no las comillas
+  dentro de atributos entrecomillados. `.desktop` y `environment.d` ya
+  aplanaban con `_flat_value()`; el `.reg` y el XML no.
+- **Solución.** `_reg_escape()` aplana con `_flat_value()` antes de escapar;
+  `_reg_path()` aplana la ruta y quita `]`, que cerraría la cabecera de sección;
+  `_reg_section()` aplana y escapa también el nombre del valor.
+  `_xml_attribute()` aplana y entrecomilla con `quoteattr()` (escapa comillas y
+  ángulos) el tipo MIME, el patrón glob y el icono, y el comentario del MIME se
+  aplana igual.
+- **Pruebas.** Cuatro casos en `tests/test_mexf_shell.py`:
+  `::test_registry_flattens_multiline_values`,
+  `::test_registry_strips_section_break_from_path`,
+  `::test_registry_flattens_value_names` y
+  `::test_mime_xml_flattens_and_quotes_attributes`; los tres del registro y el
+  del MIME fallan con el código anterior (el XML, con `ParseError`). Suite
+  completa (3079 pasan, 1 omitida, 90 subtests) y `pyflakes`/`py_compile`
+  limpios.
+- **Sin cambios en la salida normal.** `example.mexf` renderiza el mismo
+  `.reg`, XML, `.desktop`, `servicemenus`, accesos directos y `environment.d`
+  que antes del cambio (comparado contra `HEAD`).
+- **Cierre.** Publicado en `main` (ciclo 356) y en observación en
+  `docs/bugs_en_observacion.md`.
+
 ## 2026-12-24 — El build aislado entrega a `pip` el `requirements.txt` con `--hash` como archivo (R-5c7e2b94, ciclo 355)
 
 Corrección **R-5c7e2b94** (auditoría interna de las dependencias del build,
