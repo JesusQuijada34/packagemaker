@@ -19,6 +19,7 @@ import binascii
 import sys
 from pathlib import Path
 from typing import Dict, List, Optional
+from urllib.parse import unquote, urlsplit
 
 IFLAPP_MIME = "application/x-iflapp"
 ASKSOME_MIME = "application/x-asksome"
@@ -299,17 +300,38 @@ def install_shell_integration(
     return {"written": written, "skipped": skipped}
 
 
+def _local_path(value: str) -> Optional[Path]:
+    """Ruta local de un argumento del generador de miniaturas.
+
+    El protocolo de freedesktop pasa ``%i`` y ``%o`` como URIs (``file://…``),
+    no como rutas. Tratarlas como rutas hacía que ``Path("file:///…").is_file()``
+    fuera falso y el generador devolviera 1 siempre, así que el escritorio no
+    mostraba ninguna vista previa. Un URI remoto no se puede leer en local.
+    """
+    parsed = urlsplit(str(value or ""))
+    if parsed.scheme == "file":
+        if parsed.netloc not in ("", "localhost"):
+            return None
+        return Path(unquote(parsed.path))
+    # Una unidad de Windows (``C:\…``) parece un esquema de una letra.
+    if len(parsed.scheme) > 1:
+        return None
+    return Path(str(value or ""))
+
+
 def _thumbnail_main(argv: List[str]) -> int:
     """Entrada del generador de miniaturas: ``--thumbnail IN OUT SIZE``."""
     if len(argv) < 3:
         print("uso: -m lib.native_shell --thumbnail IN OUT SIZE", file=sys.stderr)
         return 2
-    source = argv[0]
+    source = _local_path(argv[0])
     try:
         size = int(argv[2])
     except (IndexError, ValueError):
         size = 256
-    destination = Path(argv[1])
+    destination = _local_path(argv[1])
+    if source is None or destination is None:
+        return 1
     try:
         png = export_icon_preview(
             source, destination.parent, size=size, destination=destination

@@ -4,6 +4,7 @@ import hmac
 import json
 import subprocess
 import sys
+import urllib.parse
 from pathlib import Path
 from unittest.mock import patch
 
@@ -181,6 +182,30 @@ def test_thumbnail_main_leaves_only_the_requested_file(tmp_path):
     assert _thumbnail_main([str(artifact), str(destination), "128"]) == 0
     # Antes quedaba también <paquete>-<tamaño>.png en la caché de miniaturas.
     assert sorted(p.name for p in out_dir.iterdir()) == ["thumb.png"]
+
+
+def test_thumbnail_main_accepts_the_file_uris_of_the_protocol(tmp_path):
+    """El protocolo pasa URIs ``file://`` (``%i`` y ``%o``), no rutas."""
+    from lib.native_shell import _thumbnail_main
+
+    staging = _make_staging(tmp_path)
+    png = b"\x89PNG\r\n\x1a\n" + b"2" * 8
+    folder = tmp_path / "mis paquetes"
+    folder.mkdir()
+    artifact = pack_asksome(staging, folder / "a.asksome", metadata={"app": "x"}, icon=png)
+    destination = folder / "vista previa.png"
+    source_uri = "file://" + urllib.parse.quote(str(artifact))
+    out_uri = "file://" + urllib.parse.quote(str(destination))
+    assert _thumbnail_main([source_uri, out_uri, "128"]) == 0
+    assert destination.read_bytes().startswith(b"\x89PNG")
+
+
+def test_thumbnail_main_refuses_a_remote_uri(tmp_path):
+    from lib.native_shell import _thumbnail_main
+
+    destination = tmp_path / "out.png"
+    assert _thumbnail_main(["https://example.com/a.iflapp", str(destination), "128"]) == 1
+    assert not destination.exists()
 
 
 def test_export_preview_honours_explicit_destination(tmp_path):
