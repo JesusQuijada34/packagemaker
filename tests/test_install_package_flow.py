@@ -115,7 +115,7 @@ def test_install_folder_to_apps_completes_details_in_the_copy(tmp_path):
     assert "<app>demo</app>" in content
     assert "<publisher>Acme</publisher>" in content
     assert "<platform>Danenone</platform>" in content
-    assert "<version>v1.2</version>" in content
+    assert "<version>v1.2-26.12-06.03</version>" in content
     assert not (folder / "details.xml").exists(), "el proyecto de origen no se modifica"
 
 

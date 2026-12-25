@@ -1,3 +1,46 @@
+## 2026-12-25 — El `details.xml` fabricado al instalar una carpeta se escapa y lleva la versión canónica (R-7a2c9f53, ciclo 364)
+
+Corrección **R-7a2c9f53** (auditoría interna de los metadatos de instalación,
+issue #186; sin reporte externo). No cambia el motor FlatCube/BlindCube, el
+formato `.iflapp`/`.mexf`/`.asksome`, la API pública, la ley de nombres ni el
+método de compilación: sólo el XML de metadatos que se fabrica cuando falta.
+
+- **Síntoma.** Al instalar una carpeta en Fluthin Apps («instalar desde
+  carpeta»), si el nombre de la carpeta llevaba `&` o `<` la aplicación
+  instalada quedaba con un `details.xml` mal formado. El `updater.py` que viaja
+  con la aplicación hace `ET.parse("details.xml")`, así que registraba «No se
+  pudo leer details.xml» y no comprobaba actualizaciones; MoonFix y el
+  localizador de proyectos tampoco podían leer su identidad. Con una carpeta
+  canónica, además, el `details.xml` fabricado escribía `<version>v1.2</version>`
+  y perdía la marca temporal: como el actualizador da por al día cuando
+  `remoto == datos["version"]` y el `details.xml` del repositorio publica
+  `v1.2-26.12-06.03`, ofrecía y descargaba la misma actualización en cada
+  arranque. El editor `.mexf` tenía el mismo defecto: `compile_source()` con un
+  nombre que llevara `&` abortaba con `MexfCompileError: details.xml inválido`.
+- **Causa.** `write_missing_details_xml()` (`lib/coreUpdater/installer.py`) y
+  `compile_source()` (`lib/mexf_editor.py`) construían el XML interpolando las
+  cadenas en un f-string, sin escaparlas; el primero tomaba `version` de
+  `parse_project_folder()`, que separa la marca temporal en su propia clave, y
+  la descartaba. El resto de la aplicación no tiene el problema: los proyectos
+  se crean con `ElementTree` y `lib/mexf_shell.py` ya usa `escape()` y
+  `_xml_attribute()`.
+- **Solución.** Los dos caminos escapan cada valor con
+  `xml.sax.saxutils.escape`. La versión del `details.xml` instalado se compone
+  como `vX.x[.z]-YY.MM-HH.MM` cuando el nombre de la carpeta es canónico y
+  aporta la marca temporal; si el nombre no es canónico se conserva la versión
+  base `v1.0`, porque inventar la hora de instalación no es la del build. No se
+  sobrescribe un `details.xml` existente, como antes.
+- **Pruebas.** `tests/test_details_xml_escaping.py` (8 casos: `&`, `<`,
+  comillas, versión canónica con marca temporal, versión base sin nombre
+  canónico, carpeta con `details.xml` propio y los dos caminos del editor
+  `.mexf`); seis fallan con el código anterior. Se actualizó la aserción de
+  `tests/test_install_package_flow.py`, que fijaba la versión sin marca
+  temporal. Suite completa: 3128 pasan, 1 omitida, 90 subtests; `pyflakes` y
+  `py_compile` limpios.
+- **Cierre.** Publicado en `main` (ciclo 364, issue #186) y en observación en
+  `docs/bugs_en_observacion.md`.
+
+
 ## 2026-12-25 — La cola de reportes y el historial de AIDE leen la codificación real del archivo (R-3b8e5d14, ciclo 363)
 
 Corrección **R-3b8e5d14** (auditoría interna de los almacenes locales de

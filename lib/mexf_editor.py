@@ -12,6 +12,7 @@ import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Dict, List, Optional
+from xml.sax.saxutils import escape
 
 try:
     import yaml
@@ -118,17 +119,23 @@ def compile_source(
         raise MexfError(f"línea {first.line}: {first.message}")
 
     info = details or {"publisher": "Influent", "app": "mexf-editor", "name": "MEXF Editor", "version": "v1.0"}
+
+    def field(key: str, default: str) -> str:
+        # El valor se escapa: un nombre con ``&`` dejaba el XML mal formado y
+        # el compilador rechazaba el texto del editor (R-7a2c9f53).
+        return escape(str(info.get(key, default)))
+
     with tempfile.TemporaryDirectory(prefix="mexf-editor-") as tmp:
         root = Path(tmp)
         (root / ".mexf").mkdir(parents=True)
         (root / ".mexf" / "main.mexf").write_text(text, encoding="utf-8")
         (root / "details.xml").write_text(
             "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<app>\n"
-            f"  <publisher>{info.get('publisher', 'Influent')}</publisher>\n"
-            f"  <app>{info.get('app', 'mexf-editor')}</app>\n"
-            f"  <name>{info.get('name', 'MEXF Editor')}</name>\n"
-            f"  <version>{info.get('version', 'v1.0')}</version>\n"
-            f"  <platform>{info.get('platform', 'AlphaCube')}</platform>\n"
+            f"  <publisher>{field('publisher', 'Influent')}</publisher>\n"
+            f"  <app>{field('app', 'mexf-editor')}</app>\n"
+            f"  <name>{field('name', 'MEXF Editor')}</name>\n"
+            f"  <version>{field('version', 'v1.0')}</version>\n"
+            f"  <platform>{field('platform', 'AlphaCube')}</platform>\n"
             "</app>\n",
             encoding="utf-8",
         )

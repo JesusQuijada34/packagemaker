@@ -1,12 +1,27 @@
 # Bugs en observación
 
-Última revisión: 2026-12-25 (ciclo 363).
+Última revisión: 2026-12-25 (ciclo 364).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-7a2c9f53** (auditoría interna de los metadatos de instalación, ciclo 364,
+issue #186) hace que el `details.xml` que se fabrica al instalar una carpeta en
+Fluthin Apps escape sus valores y lleve la versión canónica. Antes se
+interpolaban las cadenas sin escapar, así que una carpeta `Tom & Jerry` o
+`A<B.app.…` dejaba el archivo mal formado: el `updater.py` instalado registraba
+«No se pudo leer details.xml» y no comprobaba actualizaciones, y MoonFix y el
+localizador de proyectos no podían leer su identidad. Además la versión perdía
+la marca temporal (`v1.2` en vez de `v1.2-26.12-06.03`), de modo que el
+actualizador —que da por al día cuando `remoto == datos["version"]`— ofrecía y
+descargaba la misma actualización en cada arranque. El editor `.mexf` tenía el
+mismo defecto en `compile_source()`. Observación: instalar desde carpeta un
+proyecto cuyo nombre lleve `&` y comprobar que la aplicación arranca, que su
+`updater.py` lee la identidad y que la versión coincide con la del repositorio,
+también tras actualizar. Pruebas: `tests/test_details_xml_escaping.py`.
 
 **R-3b8e5d14** (auditoría interna de los almacenes locales de usuario, ciclo
 363, issue #185) hace que la cola de reportes (`data/report_queue.json`), el

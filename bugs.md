@@ -1,6 +1,16 @@
 # Cola de trabajo — PackageMaker
 
-Última revisión: 2026-12-25 (ciclo 363).
+Última revisión: 2026-12-25 (ciclo 364).
+
+El ciclo 364 corrigió R-7a2c9f53 (el `details.xml` que se fabrica al instalar
+una carpeta en Fluthin Apps no escapaba los valores XML —una carpeta `Tom &
+Jerry` dejaba el archivo mal formado y el `updater.py` instalado no podía
+comprobar actualizaciones— y perdía la marca temporal de la versión, así que el
+actualizador ofrecía la misma actualización en cada arranque; el editor `.mexf`
+tenía el mismo defecto en `compile_source()`; issue #186, hallazgo de la
+auditoría interna de los metadatos de instalación). Corregido, probado y
+publicado; el detalle vive en `CHANGELOG.md`, en
+`docs/bugs_en_observacion.md` y en el issue.
 
 El ciclo 349 corrigió R-6b8f1c93 (las copias `*_pmboot.py` que deja un build
 interrumpido se compilaban como aplicaciones y acababan en el paquete; issue

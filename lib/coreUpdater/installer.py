@@ -9,6 +9,7 @@ import shutil
 import tempfile
 import urllib.request
 from pathlib import Path
+from xml.sax.saxutils import escape
 
 # PyQt6 imports con fallback
 try:
@@ -280,23 +281,33 @@ def write_missing_details_xml(destination):
 
     Los metadatos salen del nombre canónico de la carpeta cuando lo es; si no,
     se usa el nombre tal cual. El proyecto de origen nunca se modifica.
+
+    Los valores se escapan: el nombre de una carpeta puede llevar ``&`` o ``<``
+    (``Tom & Jerry``) y el XML quedaba mal formado, así que el ``updater.py``
+    instalado registraba «No se pudo leer details.xml» y no comprobaba
+    actualizaciones (R-7a2c9f53). La versión sale completa
+    (``vX.x[.z]-YY.MM-HH.MM``) cuando el nombre canónico aporta la marca
+    temporal: sin ella el actualizador nunca la igualaba con la del repositorio
+    y ofrecía la misma actualización en cada arranque.
     """
     root = Path(destination)
     path = root / "details.xml"
     if path_is_file(path):
         return False
     parsed = ProjectNameFormatter.parse_project_folder(root.name) or {}
-    app_id = parsed.get("app") or root.name
-    publisher = parsed.get("publisher") or "Unknown"
-    version = parsed.get("version") or "1.0"
-    platform = parsed.get("platform") or "Danenone"
+    app_id = escape(str(parsed.get("app") or root.name))
+    publisher = escape(str(parsed.get("publisher") or "Unknown"))
+    version = str(parsed.get("version") or "1.0")
+    timestamp = parsed.get("timestamp")
+    version_full = f"v{version}-{timestamp}" if timestamp else f"v{version}"
+    platform = escape(str(parsed.get("platform") or "Danenone"))
     content = (
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         "<app>\n"
         f"  <publisher>{publisher}</publisher>\n"
         f"  <app>{app_id}</app>\n"
         f"  <name>{app_id}</name>\n"
-        f"  <version>v{version}</version>\n"
+        f"  <version>{escape(version_full)}</version>\n"
         f"  <platform>{platform}</platform>\n"
         "  <author>Unknown</author>\n"
         "  <description>Paquete instalado desde carpeta</description>\n"
