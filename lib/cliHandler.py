@@ -14,7 +14,7 @@ from pathlib import Path
 # Constantes
 import xml.etree.ElementTree as ET
 
-from lib.file_ops import path_exists, path_is_dir, path_is_file
+from lib.file_ops import path_exists, path_is_dir, path_is_file, read_text_tolerant
 from lib.i18n import i18n, tr
 from lib.platform_detect import normalize_platform
 from lib.projectNameFormatter import ProjectNameFormatter
@@ -2369,8 +2369,12 @@ def handle_cli_action(action, data, gui_class, compact=False, shell_mode=False, 
 
         if path_exists(details_path):
             try:
-                tree = ET.parse(details_path)
-                root = tree.getroot()
+                # ``ET.parse`` resuelve la codificación por los bytes y un
+                # ``details.xml`` guardado como «Unicode» (UTF-16) conserva la
+                # declaración ``encoding="utf-8"``: el analizador abortaba con
+                # «encoding specified in the XML declaration is incorrect» y la
+                # reparación perdía la descripción y el nombre del autor.
+                root = ET.fromstring(read_text_tolerant(details_path))
                 publisher = root.findtext('publisher') or root.findtext('empresa') or publisher
                 app_id = root.findtext('app') or root.findtext('name') or app_id
                 details_name = (root.findtext('name') or '').strip()

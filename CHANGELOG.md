@@ -1,3 +1,45 @@
+## 2026-12-25 — MoonFix repara un `details.xml` guardado con BOM o en UTF-16 (R-4b8e1d37, ciclo 366)
+
+Corrección **R-4b8e1d37** (auditoría interna de los metadatos de proyecto,
+issue #188; sin reporte externo). No cambia el motor FlatCube/BlindCube, el
+formato `.iflapp`/`.mexf`/`.asksome`, la API pública, la ley de nombres ni el
+método de compilación: sólo la lectura del `details.xml` que escribe el autor.
+
+- **Síntoma.** Un `details.xml` guardado como «UTF-8 con BOM» o «Unicode»
+  (UTF-16) rompía la herramienta que existe para reconstruirlo. MoonFix
+  abortaba con `UnicodeDecodeError: 'utf-8' codec can't decode byte 0xff`
+  **después** de haber creado carpetas y marcadores, y el archivo quedaba como
+  estaba. El CLI imprimía `[WARN] no se pudo leer details.xml` y la reparación
+  perdía la descripción, el año, la marca temporal de `<version>` y las
+  etiquetas propias del autor (`homepage`, `email`…). La TUI mostraba el error
+  del códec en lugar del archivo.
+- **Causa.** `repair_project_from_templates()` comparaba el archivo actual con
+  el renderizado de la plantilla usando `read_text(encoding="utf-8")` dentro de
+  un `try/except OSError`; `UnicodeDecodeError` es `ValueError`, no `OSError`,
+  así que escapaba. Los demás lectores usaban `ET.parse(path)`, que resuelve la
+  codificación por los bytes y aborta con «encoding specified in the XML
+  declaration is incorrect» cuando el archivo conserva la declaración
+  `encoding="utf-8"` de la plantilla pero está guardado en UTF-16.
+- **Solución.** `lib/makeselfEngine/templates.py` añade `_details_root()`, que
+  decodifica con `read_text_tolerant()` y analiza el texto (la declaración deja
+  de importar), y lo usan `_preserve_details_extras`,
+  `_existing_details_fields` y `_existing_timestamp`. La comparación de la
+  reparación decodifica tolerante y reescribe el archivo en UTF-8 sin BOM
+  cuando venía con BOM o en UTF-16. `lib/cliHandler.py` lee el `details.xml` de
+  `--repair-project` de la misma forma, así que la identidad y la descripción
+  salen del propio archivo. `lib/tui.py` usa `read_text_tolerant()` en
+  `_show_details_xml`. Un `details.xml` idéntico sigue sin reescribirse: la
+  recencia del proyecto ordena por `mtime` en `locate_project()`.
+- **Pruebas.** `tests/test_details_xml_encoding.py` (7 casos: UTF-16 reparado a
+  UTF-8, metadatos del autor conservados, BOM normalizado, segunda reparación
+  que no toca el archivo, `details.xml` con CRLF intacto, la TUI mostrando el
+  archivo y `--repair-project` de extremo a extremo); los cinco principales
+  fallan con el código anterior. Suite completa: 3143 pruebas en verde (1
+  omisión esperada); `pyflakes` y `py_compile` limpios.
+- **Cierre.** Publicado en `main` (ciclo 366, issue #188) y en observación en
+  `docs/bugs_en_observacion.md`.
+
+
 ## 2026-12-25 — El diálogo de instalación de extensiones `.mexf` instala la integración de shell de verdad (R-8f4d2a71, ciclo 365)
 
 Corrección **R-8f4d2a71** (auditoría interna de la instalación de extensiones,

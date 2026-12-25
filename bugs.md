@@ -1,6 +1,16 @@
 # Cola de trabajo — PackageMaker
 
-Última revisión: 2026-12-25 (ciclo 365).
+Última revisión: 2026-12-25 (ciclo 366).
+
+El ciclo 366 corrigió R-4b8e1d37 (un `details.xml` guardado como «UTF-8 con
+BOM» o en UTF-16 rompía MoonFix: `read_text(encoding="utf-8")` lanzaba
+`UnicodeDecodeError` —que no es `OSError`— y la reparación abortaba justo en el
+archivo que reconstruye, mientras `ET.parse(path)` lo rechazaba por la
+declaración `encoding="utf-8"` y se perdían descripción, año, marca temporal y
+etiquetas propias; ahora se lee con `read_text_tolerant()` y se normaliza a
+UTF-8 sin BOM; issue #188, hallazgo de la auditoría interna de los metadatos de
+proyecto). Corregido, probado y publicado; el detalle vive en `CHANGELOG.md`,
+en `docs/bugs_en_observacion.md` y en el issue.
 
 El ciclo 365 corrigió R-8f4d2a71 (el diálogo «Instalar extensiones MEXF» leía el
 `.mexf` con `json.load`, así que el formato canónico —YAML v1— abortaba con

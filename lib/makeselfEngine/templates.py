@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional
 from xml.dom import minidom
 
+from lib.file_ops import read_text_tolerant
 from lib.makeselfEngine.naming import ProjectNameFormatter
 
 DEFAULT_FOLDERS = ("app", "assets", "config", "docs", "source", "lib")
@@ -323,6 +324,21 @@ def normalize_platform(platform_text: str) -> str:
         return platform_text.strip() if platform_text else "Knosthalij"
 
 
+def _details_root(path: Path) -> Optional[ET.Element]:
+    """Raíz de un ``details.xml`` escrito por el usuario, con su codificación.
+
+    ``ET.parse(path)`` resuelve la codificación por los bytes, pero un archivo
+    guardado por un editor como «UTF-8 con BOM» o «Unicode» (UTF-16) conserva la
+    declaración ``encoding="utf-8"`` de la plantilla y el analizador aborta con
+    «encoding specified in the XML declaration is incorrect». Decodificarlo con
+    ``read_text_tolerant`` y analizar el texto evita el desajuste.
+    """
+    try:
+        return ET.fromstring(read_text_tolerant(path))
+    except (ET.ParseError, OSError, ValueError):
+        return None
+
+
 def _preserve_details_extras(raw: str, existing_path: Path) -> str:
     """Añade a *raw* las etiquetas propias que ya tenía ``details.xml``.
 
@@ -333,9 +349,11 @@ def _preserve_details_extras(raw: str, existing_path: Path) -> str:
     try:
         if not existing_path.is_file():
             return raw
-        old_root = ET.parse(existing_path).getroot()
+        old_root = _details_root(existing_path)
         new_root = ET.fromstring(raw)
     except (ET.ParseError, OSError):
+        return raw
+    if old_root is None:
         return raw
     known = {child.tag for child in new_root}
     extras = [child for child in old_root if child.tag and child.tag not in known]
@@ -493,8 +511,10 @@ def _existing_timestamp(project_path: Path) -> Optional[str]:
     details_path = project_path / "details.xml"
     if not details_path.is_file():
         return None
+    root = _details_root(details_path)
+    if root is None:
+        return None
     try:
-        root = ET.parse(details_path).getroot()
         _, timestamp = ProjectNameFormatter.version_components(
             (root.findtext("version") or "").strip()
         )
@@ -513,9 +533,8 @@ def _existing_details_fields(project_path: Path) -> Dict[str, str]:
     details_path = Path(project_path) / "details.xml"
     if not details_path.is_file():
         return {}
-    try:
-        root = ET.parse(details_path).getroot()
-    except (ET.ParseError, OSError):
+    root = _details_root(details_path)
+    if root is None:
         return {}
     return {child.tag: (child.text or "").strip() for child in root if child.tag}
 
@@ -590,10 +609,22 @@ def repair_project_from_templates(
         raise OSError(
             f"No se pudo escribir details.xml en {project_path}"
         )
+    # Un ``details.xml`` guardado como «UTF-8 con BOM» o en UTF-16 se reescribe
+    # en la forma canónica: ``read_text(encoding="utf-8")`` lanzaba
+    # ``UnicodeDecodeError`` —que no es ``OSError``— y abortaba la reparación
+    # justo en el archivo que la reparación reconstruye.
+    current = None
     try:
-        current = details_path.read_text(encoding="utf-8")
+        raw = details_path.read_bytes()
     except OSError:
-        current = None
+        raw = None
+    if raw is not None:
+        try:
+            text = raw.decode("utf-8")
+        except UnicodeDecodeError:
+            text = None
+        if text is not None and not text.startswith("\ufeff"):
+            current = text.replace("\r\n", "\n").replace("\r", "\n")
     # Reescribir un details.xml idéntico marcaba el proyecto como reparado y
     # actualizaba su mtime, que es el que ordena la recencia en locate_project():
     # reparar un proyecto viejo lo convertía en el «más reciente».

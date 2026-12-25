@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Optional, List, Dict
 
 from lib.projectNameFormatter import ProjectNameFormatter
+from lib.file_ops import read_text_tolerant
 from lib.i18n import tr
 from lib.platform_detect import detect_platform_info
 from lib.project_locator import list_projects, locate_project, project_recency
@@ -867,7 +868,7 @@ def _show_details_xml(proj: Path) -> None:
         return
     print(_hr())
     try:
-        print(details.read_text(encoding="utf-8"))
+        print(read_text_tolerant(details).rstrip("\n"))
     except Exception as e:
         _err(str(e))
     print(_hr())

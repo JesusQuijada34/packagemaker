@@ -1,12 +1,27 @@
 # Bugs en observación
 
-Última revisión: 2026-12-25 (ciclo 365).
+Última revisión: 2026-12-25 (ciclo 366).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-4b8e1d37** (auditoría interna de los metadatos de proyecto, ciclo 366,
+issue #188) hace que MoonFix repare un `details.xml` guardado como «UTF-8 con
+BOM» o «Unicode» (UTF-16). Antes la comparación con la plantilla usaba
+`read_text(encoding="utf-8")` y el `UnicodeDecodeError` —que no es `OSError`—
+escapaba del `except`: la reparación moría después de crear carpetas y el
+archivo quedaba intacto; además `ET.parse(path)` rechazaba el archivo por la
+declaración `encoding="utf-8"` y se perdían descripción, año, marca temporal y
+etiquetas propias. Ahora el archivo se lee con `read_text_tolerant()` y se
+reescribe en UTF-8 sin BOM, y la TUI muestra su contenido. Observación: reparar
+con MoonFix (GUI, `--repair-project` y TUI) un proyecto cuyo `details.xml` se
+haya guardado con el Bloc de notas como «UTF-8 con BOM» y como «Unicode», y
+comprobar que el archivo queda en UTF-8, que conserva la descripción y las
+etiquetas propias, que la carpeta no cambia de marca temporal y que el build
+sigue leyendo la identidad. Pruebas: `tests/test_details_xml_encoding.py`.
 
 **R-8f4d2a71** (auditoría interna de la instalación de extensiones, ciclo 365,
 issue #187) hace que el diálogo «Instalar extensiones MEXF» instale de verdad
