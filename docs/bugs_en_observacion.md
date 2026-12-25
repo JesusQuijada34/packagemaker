@@ -1,12 +1,24 @@
 # Bugs en observación
 
-Última revisión: 2026-12-25 (ciclo 370).
+Última revisión: 2026-12-25 (ciclo 371).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-2b7e4c18** (auditoría interna de los packs de recursos de MoonFix, ciclo
+371, issue #193) hace que `process_ipm_assetpck()` lea el `metadata.json` del
+pack con la codificación real del archivo. Antes se abría con
+`open(..., encoding="utf-8")`: el BOM daba `Unexpected UTF-8 BOM (decode using
+utf-8-sig)` y UTF-16 `'utf-8' codec can't decode byte 0xff in position 0`, así
+que un pack válido mostraba «Error de Pack» y no rellenaba ningún campo. Ahora
+se lee con `read_json_tolerant()`. Observación: guardar el `metadata.json` de un
+`.ipm-assetpck` como «UTF-8 con BOM» y como «Unicode» con el Bloc de notas y
+cargarlo en MoonFix; debe rellenar los campos del splash, el logo y el splash
+del instalador sin diálogo de error, y un pack con JSON corrupto debe seguir
+avisando. Pruebas: `tests/test_moonfix_assets.py`.
 
 **R-4a8d2e93** (auditoría interna de la configuración de proyecto, ciclo 370,
 issue #192) hace que los cuatro lectores de `config/settings.json` usen la

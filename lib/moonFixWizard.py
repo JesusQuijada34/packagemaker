@@ -8,7 +8,7 @@ import os
 import zipfile
 from pathlib import Path
 from lib.safe_zip import safe_extract_zip
-from lib.file_ops import expand_user_path
+from lib.file_ops import expand_user_path, read_json_tolerant
 from lib.project_icon import (
     apply_project_icon,
     apply_project_logo,
@@ -19,7 +19,6 @@ from lib.project_icon import (
 from lib.i18n import tr
 from lib.platform_detect import detect_platform_info
 import tempfile
-import json
 import re
 import urllib.request
 import urllib.error
@@ -437,8 +436,9 @@ class MoonFixWizard(QDialog):
                 
                 safe_extract_zip(z, temp_dir)
                 meta_path = os.path.join(temp_dir, 'metadata.json')
-                with open(meta_path, 'r', encoding='utf-8') as f:
-                    meta = json.load(f)
+                # El pack lo genera otra herramienta (a menudo en Windows, donde
+                # PowerShell escribe UTF-16 y el Bloc de notas añade BOM).
+                meta = read_json_tolerant(meta_path)
                 
                 # El logo de la tienda es el logo del producto: llenaba el campo
                 # del icono y el PNG acababa guardado como ``app-icon.ico``.

@@ -1,6 +1,20 @@
 # Cola de trabajo — PackageMaker
 
-Última revisión: 2026-12-25 (ciclo 370).
+Última revisión: 2026-12-25 (ciclo 371).
+
+El ciclo 371 corrigió R-2b7e4c18 (un `.ipm-assetpck` de MoonFix con
+`metadata.json` guardado como «Unicode» (UTF-16) o como «UTF-8 con BOM» se
+rechazaba con «Error de Pack» y no aplicaba ningún recurso, aunque el pack y sus
+imágenes fueran correctos: el `JSONDecodeError` del BOM y el
+`UnicodeDecodeError` de UTF-16 caían en el diálogo de error; en Windows
+PowerShell escribe UTF-16 por omisión y el Bloc de notas añade BOM, así que es
+el caso normal de un pack hecho allí; ahora `metadata.json` se lee con
+`read_json_tolerant()`; issue #193, hallazgo de la auditoría interna de los
+packs de recursos). Corregido, probado y publicado; el detalle vive en
+`CHANGELOG.md`, en `docs/bugs_en_observacion.md` y en el issue. En el mismo
+ciclo no había reportes nuevos: siguen bloqueados #86, #87, #88 y el
+`WIN32: ACCESO DENEGADO` de #133, #131/#134 esperan perfilado en el equipo del
+reporte, y Q-046, Q-047 y Q-048 siguen pendientes de la decisión del propietario.
 
 El ciclo 370 corrigió R-4a8d2e93 (el `config/settings.json` del proyecto —el que
 declara `build.scripts` y guarda las claves propias del autor— se leía siempre

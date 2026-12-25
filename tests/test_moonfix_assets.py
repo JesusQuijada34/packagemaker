@@ -192,6 +192,38 @@ def _asset_pack(root: Path, logo: Path) -> Path:
     return pack
 
 
+def _asset_pack_with_encoding(root: Path, logo: Path, encoding: str) -> Path:
+    splash = _png(root / "splash.png", (0, 255, 0, 255))
+    pack = root / f"pack-{encoding}.ipm-assetpck"
+    payload = json.dumps({"splash": "splash.png", "storelogo": "logo.png"}).encode(encoding)
+    with zipfile.ZipFile(pack, "w") as archive:
+        archive.writestr("metadata.json", payload)
+        archive.write(splash, "splash.png")
+        archive.write(logo, "logo.png")
+    return pack
+
+
+@pytest.mark.parametrize("encoding", ["utf-8-sig", "utf-16"])
+def test_asset_pack_reads_metadata_with_bom_or_utf16(tmp_path, no_temp_leak, encoding):
+    """Un pack hecho en Windows (Bloc de notas, PowerShell) sigue siendo válido."""
+    _app()
+    project = _project(tmp_path)
+    logo = _png(tmp_path / "logo.png", (255, 0, 0, 255))
+    pack = _asset_pack_with_encoding(tmp_path, logo, encoding)
+
+    wizard = _wizard(project, issues=[{"type": "missing_logo"}])
+    wizard.stack.setCurrentIndex(1)
+    with patch("lib.moonFixWizard.LeviathanDialog.launch") as launch:
+        wizard.process_ipm_assetpck(str(pack))
+    assert not launch.called, launch.call_args
+
+    inputs = wizard.results[0]["inputs"]
+    assert inputs["extra_logo"].text().endswith("product_logo.png")
+
+    _apply(wizard)
+    assert (project / "app/product_logo.png").read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
+
+
 def test_asset_pack_fills_logo_field_not_icon(tmp_path, no_temp_leak):
     _app()
     project = _project(tmp_path)

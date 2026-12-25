@@ -7087,3 +7087,35 @@ en verde; `pyflakes` y `py_compile` limpios.
 
 **Cierre.** Publicado en `main` (ciclo 370, issue #192, auditoría del
 repositorio) y en observación en `docs/bugs_en_observacion.md`.
+
+## Ciclo 371 — `.ipm-assetpck` de MoonFix con `metadata.json` en UTF-16 o con BOM (R-2b7e4c18, issue #193)
+
+**Triaje.** Sin reportes nuevos ni pull requests abiertos. Siguen bloqueados
+#86, #87, #88 y el `WIN32: ACCESO DENEGADO` de #133; #131/#134 esperan perfilado
+en el equipo del reporte. Q-046, Q-047 y Q-048 siguen pendientes porque no
+cumplen las restricciones duras de la sección 21. La suite de partida estaba en
+verde (3170 pasan, 1 omitida, 90 subtests).
+
+**Reproducción.** Un `.ipm-assetpck` con `metadata.json`, `splash.png` y
+`logo.png`, con el JSON guardado como «UTF-8 con BOM» y como «Unicode»
+(UTF-16): MoonFix mostraba «Error de Pack» con `Unexpected UTF-8 BOM (decode
+using utf-8-sig)` o `'utf-8' codec can't decode byte 0xff in position 0` y no
+rellenaba ningún campo. Los dos modos reproducidos antes de tocar el código.
+
+**Causa.** `MoonFixWizard.process_ipm_assetpck()` (`lib/moonFixWizard.py`) abría
+el `metadata.json` extraído con `open(..., encoding="utf-8")`. El
+`JSONDecodeError` del BOM y el `UnicodeDecodeError` de UTF-16 (que es
+`ValueError`, no `OSError`) caían en el `except Exception` que muestra el
+diálogo de error.
+
+**Solución.** Se lee con `lib.file_ops.read_json_tolerant()`, como el resto de
+archivos que llegan del usuario. Un pack realmente corrupto sigue avisando. Se
+retiró el import de `json`, que quedaba sin uso. No cambia el motor, el formato
+del paquete ni la ley de nombres.
+
+**Pruebas.** `tests/test_moonfix_assets.py::test_asset_pack_reads_metadata_with_bom_or_utf16`
+(2 casos; ambos fallan con el código anterior). Suite completa en verde;
+`pyflakes` limpio.
+
+**Cierre.** Publicado en `main` (ciclo 371, issue #193, auditoría del
+repositorio) y en observación en `docs/bugs_en_observacion.md`.

@@ -1,3 +1,35 @@
+## 2026-12-25 — Un `.ipm-assetpck` con `metadata.json` en UTF-16 o con BOM no aplicaba los recursos (R-2b7e4c18, ciclo 371)
+
+Corrección **R-2b7e4c18** (auditoría interna de los packs de recursos de MoonFix,
+issue #193; sin reporte externo). No cambia el motor FlatCube/BlindCube, el
+formato `.iflapp`/`.mexf`/`.asksome`, la API pública, la ley de nombres ni el
+método de compilación: sólo la lectura del `metadata.json` que trae un pack de
+recursos hecho por otra herramienta.
+
+- **Síntoma.** Al cargar un `.ipm-assetpck` en MoonFix, un `metadata.json`
+  guardado como «Unicode» (UTF-16) o como «UTF-8 con BOM» hacía aparecer «Error
+  de Pack» y no rellenaba ningún campo, aunque el pack y sus imágenes fueran
+  correctos: `No se pudo parsear el Asset Pack: 'utf-8' codec can't decode byte
+  0xff in position 0` o `Unexpected UTF-8 BOM (decode using utf-8-sig)`. En
+  Windows PowerShell escribe UTF-16 por omisión y el Bloc de notas añade BOM al
+  guardar, así que es el caso normal de un pack generado allí.
+- **Causa.** `MoonFixWizard.process_ipm_assetpck()` (`lib/moonFixWizard.py`)
+  extraía el ZIP y abría `metadata.json` con `open(..., encoding="utf-8")`. El
+  `JSONDecodeError` del BOM y el `UnicodeDecodeError` de UTF-16 (que es
+  `ValueError`, no `OSError`) caían en el `except Exception` que muestra el
+  diálogo de error.
+- **Solución.** `metadata.json` se lee con `lib.file_ops.read_json_tolerant()`,
+  que deduce la codificación por el BOM y el patrón de NUL, igual que el resto
+  de archivos que llegan del usuario. Un pack realmente corrupto sigue
+  mostrando el aviso. El import de `json` que quedaba sin uso se retiró.
+- **Pruebas.** `tests/test_moonfix_assets.py::test_asset_pack_reads_metadata_with_bom_or_utf16`
+  (2 casos: UTF-8 con BOM y UTF-16): el pack rellena el campo del logo, no
+  muestra diálogo de error y el recurso acaba copiado en `app/product_logo.png`
+  del proyecto. Ambos casos fallan con el código anterior. Suite completa:
+  3172 pasan, 1 omitida, 90 subtests; `pyflakes` limpio.
+- **Cierre.** Publicado en `main` (ciclo 371, issue #193) y en observación en
+  `docs/bugs_en_observacion.md`.
+
 ## 2026-12-25 — Un `config/settings.json` con BOM o en UTF-16 borra la configuración del proyecto (R-4a8d2e93, ciclo 370)
 
 Corrección **R-4a8d2e93** (auditoría interna de la configuración de proyecto,
