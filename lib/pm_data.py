@@ -18,8 +18,12 @@ from pathlib import Path
 from typing import Any, Dict, Optional
 
 from lib.design_tokens import ACCENT as _DEFAULT_ACCENT
-from lib.file_ops import expand_user_path, path_is_file, replace_file
-from lib.requirement_lines import decode_requirements_bytes
+from lib.file_ops import (
+    expand_user_path,
+    path_is_file,
+    read_json_tolerant,
+    replace_file,
+)
 
 # Personalización visual bloqueada en ejecutable compilado (definir antes del build)
 COMPILED_LOCKED_USER_KEYS = frozenset({
@@ -178,7 +182,7 @@ def _read_json_file(path: Path) -> Any:
     la aplicación arrancaba con los valores por defecto y el siguiente guardado
     borraba el idioma, las carpetas y la sesión del usuario.
     """
-    return json.loads(decode_requirements_bytes(path.read_bytes()))
+    return read_json_tolerant(path)
 
 
 class PMDataStore:

@@ -82,6 +82,30 @@ def list_directory(path: PathLike) -> list[Path]:
         return []
 
 
+def read_text_tolerant(path: PathLike) -> str:
+    """Texto de un archivo del usuario con la codificación que trae el contenido.
+
+    Los archivos que el usuario puede abrir con un editor (``data/pm.data``, la
+    cola de reportes, el historial de AIDE…) acaban guardados como «UTF-8 con
+    BOM» o «Unicode» (UTF-16). Leerlos siempre como UTF-8 descartaba el
+    contenido en silencio y el siguiente guardado lo sobrescribía con los
+    valores por defecto. ``decode_requirements_bytes`` deduce la codificación
+    por el BOM y por el patrón de NUL, con la del sistema como respaldo.
+    """
+    from lib.requirement_lines import decode_requirements_bytes
+
+    return decode_requirements_bytes(Path(path).read_bytes())
+
+
+def read_json_tolerant(path: PathLike) -> Any:
+    """``json`` de un archivo del usuario, sea cual sea su codificación.
+
+    Lanza ``OSError`` si no se puede leer y ``ValueError`` si el contenido no es
+    JSON; el llamador decide si un archivo ilegible se ignora.
+    """
+    return json.loads(read_text_tolerant(path))
+
+
 def is_file_lock_error(exc: BaseException) -> bool:
     """¿El error se debe a que otro proceso mantiene el fichero abierto?"""
     if not isinstance(exc, OSError):

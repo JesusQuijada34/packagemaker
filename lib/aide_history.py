@@ -12,11 +12,10 @@ No se guardan estados que el proveedor no confirma: AIDE sólo conoce
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 from typing import Dict, List, Sequence, Tuple
 
-from lib.file_ops import write_json_atomic
+from lib.file_ops import read_json_tolerant, write_json_atomic
 
 MAX_TURNS = 50
 MAX_CHARS = 8000
@@ -46,7 +45,7 @@ def user_key() -> str:
 
 def _read_all() -> Dict[str, object]:
     try:
-        data = json.loads(history_path().read_text(encoding="utf-8"))
+        data = read_json_tolerant(history_path())
     except Exception:
         return {}
     return data if isinstance(data, dict) else {}

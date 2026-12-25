@@ -1,12 +1,27 @@
 # Bugs en observación
 
-Última revisión: 2026-12-25 (ciclo 362).
+Última revisión: 2026-12-25 (ciclo 363).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-3b8e5d14** (auditoría interna de los almacenes locales de usuario, ciclo
+363, issue #185) hace que la cola de reportes (`data/report_queue.json`), el
+almacén de huellas ya reportadas (`report_sent.json`) y el historial de AIDE
+(`data/aide_history.json`) se lean con la codificación real del archivo,
+deducida del contenido. Antes se leían siempre como UTF-8: un archivo guardado
+por el Bloc de notas como «UTF-8 con BOM» o en «Unicode» (UTF-16) se
+descartaba en silencio y el siguiente guardado lo sobrescribía, así que se
+perdían los reportes pendientes de envío, un fallo ya reportado volvía a
+encolarse y las conversaciones de los demás usuarios del equipo desaparecían al
+guardar la del usuario activo. Observación: guardar la cola con reportes
+pendientes en Windows con el Bloc de notas en cada una de esas codificaciones y
+comprobar que la página de Reportes sigue mostrando el número pendiente, que
+«Reintentar» los envía y que el historial de AIDE conserva la conversación.
+Pruebas: `tests/test_user_store_encoding.py`.
 
 **R-2e9a7c41** (auditoría interna de la vista previa de extensiones, ciclo 362,
 issue #184) hace que `_mexf_preview_metadata()` lea el `.mexf` en su formato

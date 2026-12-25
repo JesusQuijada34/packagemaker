@@ -1,3 +1,47 @@
+## 2026-12-25 — La cola de reportes y el historial de AIDE leen la codificación real del archivo (R-3b8e5d14, ciclo 363)
+
+Corrección **R-3b8e5d14** (auditoría interna de los almacenes locales de
+usuario, issue #185; sin reporte externo). No cambia el motor
+FlatCube/BlindCube, el formato `.iflapp`, la API pública, la ley de nombres ni
+el método de compilación: sólo la lectura de dos archivos de datos del usuario.
+
+- **Síntoma.** Con `data/report_queue.json` guardado por el Bloc de notas como
+  «UTF-8 con BOM» o en «Unicode» (UTF-16), la página de Reportes mostraba que no
+  había reportes pendientes y los que esperaban envío desaparecían para
+  siempre. Con `data/aide_history.json` en esas mismas codificaciones, AIDE
+  arrancaba sin conversación y, al guardar la del usuario activo, se borraban
+  las conversaciones de los demás usuarios del equipo. `report_sent.json`
+  fallaba igual, así que un fallo ya enviado se volvía a encolar y a comentar en
+  su issue.
+- **Causa.** `report_queue._read()` / `record_sent()` / `already_sent()` y
+  `aide_history._read_all()` leían siempre con
+  `read_text(encoding="utf-8")`. `json` responde `Unexpected UTF-8 BOM` ante un
+  «UTF-8 con BOM» y `UnicodeDecodeError` ante UTF-16; el `except` lo convertía
+  en cola vacía o historial vacío y el siguiente guardado sobrescribía el
+  archivo del usuario. Es la misma clase de fallo que R-4f8c2e91 (ciclo 354,
+  `requirements.txt`), R-4d7b1a96 (ciclo 360, `.env`) y R-6e4c1a92 (ciclo 361,
+  `data/pm.data` y `config/settings.json`); la cola y el historial eran los
+  últimos lectores que seguían leyendo siempre UTF-8.
+- **Solución.** `lib/file_ops.py` expone `read_text_tolerant()` y
+  `read_json_tolerant()`, que deducen la codificación del contenido (BOM de
+  UTF-8/UTF-16/UTF-32, UTF-16 sin BOM por el patrón de NUL y la codificación del
+  sistema como respaldo) reutilizando `decode_requirements_bytes()`. La cola de
+  reportes, su almacén de huellas y el historial de AIDE leen por esa vía, y
+  `PMDataStore._read_json_file()` delega en el mismo lector para no mantener dos
+  implementaciones. Los archivos se siguen escribiendo en UTF-8 sin BOM y un
+  archivo realmente corrupto se sigue ignorando, como antes.
+- **Pruebas.** `tests/test_user_store_encoding.py` (18 casos: UTF-8 con BOM,
+  UTF-16 con BOM y UTF-16 sin BOM para la cola, las huellas ya reportadas y el
+  historial por usuario, más las guardas de archivo corrupto y de escritura en
+  UTF-8 sin BOM); 15 de ellos fallan con el código anterior. Siguen pasando
+  `tests/test_aide_history.py`, `tests/test_aide_history_identity.py`,
+  `tests/test_pm_data_encoding.py` y `tests/test_report_page_ui.py`. Suite
+  completa: 3120 pasan, 1 omitida, 90 subtests; `pyflakes` y `py_compile`
+  limpios.
+- **Cierre.** Publicado en `main` (ciclo 363, issue #185) y en observación en
+  `docs/bugs_en_observacion.md`.
+
+
 ## 2026-12-25 — La vista previa del instalador `.mexf` lee el formato canónico (R-2e9a7c41, ciclo 362)
 
 Corrección **R-2e9a7c41** (auditoría interna de la vista previa de extensiones,

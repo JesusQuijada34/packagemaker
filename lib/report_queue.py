@@ -16,7 +16,7 @@ import time
 from pathlib import Path
 from typing import Any, Dict, List
 
-from lib.file_ops import replace_file, write_json_atomic
+from lib.file_ops import read_json_tolerant, replace_file, write_json_atomic
 
 _MAX_ENTRIES = 50
 _QUEUE_NAME = "report_queue.json"
@@ -41,7 +41,7 @@ def _queue_path() -> Path:
 def _read() -> List[Dict[str, Any]]:
     path = _queue_path()
     try:
-        raw = json.loads(path.read_text(encoding="utf-8"))
+        raw = read_json_tolerant(path)
     except (OSError, ValueError):
         return []
     return raw if isinstance(raw, list) else []
@@ -191,7 +191,7 @@ def record_sent(fingerprint: str) -> None:
         return
     try:
         store = _sent_store()
-        data = json.loads(store.read_text(encoding="utf-8")) if store.exists() else {}
+        data = read_json_tolerant(store) if store.exists() else {}
         if not isinstance(data, dict):
             data = {}
         data[fingerprint] = time.time()
@@ -211,7 +211,7 @@ def already_sent(fingerprint: str) -> bool:
         return False
     try:
         store = _sent_store()
-        data = json.loads(store.read_text(encoding="utf-8")) if store.exists() else {}
+        data = read_json_tolerant(store) if store.exists() else {}
     except (OSError, ValueError):
         return False
     return isinstance(data, dict) and fingerprint in data

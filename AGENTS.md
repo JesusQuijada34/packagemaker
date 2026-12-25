@@ -325,6 +325,17 @@ Repo: `https://github.com/JesusQuijada34/packagemaker.git`, rama de trabajo `mai
   (`_safe`/`_inside`, rechazo de enlaces simbólicos). `tests/test_safe_zip.py`,
   `tests/test_iflapp_dropper_sandbox.py` y `tests/test_template_updater_iflapp.py`
   cubren el traversal.
+- **Archivos de datos que el usuario puede editar** (R-3b8e5d14, ciclo 363):
+  nunca los abras con `read_text(encoding="utf-8")`. Un archivo guardado por el
+  Bloc de notas como «UTF-8 con BOM» o en «Unicode» (UTF-16) se descarta en
+  silencio y el siguiente guardado lo sobrescribe. Usa
+  `lib.file_ops.read_json_tolerant()` (o `read_text_tolerant()`), que deduce la
+  codificación del contenido con `decode_requirements_bytes()`. Lo aplican
+  `data/pm.data`, el `config/settings.json` legado, la cola de reportes
+  (`report_queue`), su almacén de huellas y el historial de AIDE
+  (`aide_history`). Los archivos se siguen escribiendo en UTF-8 sin BOM.
+  `tests/test_user_store_encoding.py` y `tests/test_pm_data_encoding.py` lo
+  cubren.
 - **Iconos del proyecto por contenido** (R-3d7e5a94, ciclo 338): `lib/project_icon.py`
   decide por los bytes, nunca por la extensión. Un ICO se detecta por su
   cabecera (`is_ico_bytes`) y se copia intacto; cualquier otra cosa se convierte
