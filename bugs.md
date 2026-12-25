@@ -1,6 +1,6 @@
 # Cola de trabajo — PackageMaker
 
-Última revisión: 2026-12-25 (ciclo 361).
+Última revisión: 2026-12-25 (ciclo 362).
 
 El ciclo 349 corrigió R-6b8f1c93 (las copias `*_pmboot.py` que deja un build
 interrumpido se compilaban como aplicaciones y acababan en el paquete; issue
@@ -43,7 +43,11 @@ issue #182, hallazgo de la auditoría interna de la inyección de entorno del
 build). El ciclo 361 corrigió R-6e4c1a92 (un `data/pm.data` guardado con BOM o en
 UTF-16 se descartaba en silencio y el siguiente guardado lo sobrescribía con los
 valores por defecto, perdiendo idioma, carpetas y sesión de GitHub; issue #183,
-hallazgo de la auditoría interna de la configuración persistente). Todos
+hallazgo de la auditoría interna de la configuración persistente). El ciclo
+362 corrigió R-2e9a7c41 (la vista previa del instalador de extensiones `.mexf`
+leía el documento como JSON plano, así que un `.mexf` YAML v1 —el formato que
+escribe la aplicación— no mostraba nombre, versión ni descripción; issue #184,
+hallazgo de la auditoría interna de la vista previa de extensiones). Todos
 corregidos, probados y publicados. No
 queda ninguna entrada resuelta en este índice; el detalle vive en `CHANGELOG.md`
 y en el issue.

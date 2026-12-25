@@ -642,21 +642,39 @@ def save_app_config(config):
 def _mexf_preview_metadata(file_path):
     """Metadatos legibles de un ``.mexf`` para la vista previa del instalador.
 
-    Devuelve ``None`` si el archivo no se puede leer o no es un objeto JSON;
-    un ``.mexf`` mal formado no debe impedir abrir el diálogo de instalación.
+    Entiende el YAML v1 que escribe la aplicación (``format: mexf`` con el
+    bloque ``metadata``) y el JSON histórico con las claves en la raíz. No usa
+    ``parse_mexf()`` porque su validación esconde el nombre de un documento que
+    sólo tiene un error en otra sección; la instalación sí lo valida. Devuelve
+    ``None`` si no hay ningún dato legible: un ``.mexf`` mal formado no debe
+    impedir abrir el diálogo.
     """
     try:
-        with open(file_path, "r", encoding="utf-8") as handle:
-            data = json.load(handle)
-    except (OSError, ValueError):
+        raw = Path(file_path).read_text(encoding="utf-8-sig")
+    except (OSError, UnicodeDecodeError):
         return None
+    try:
+        data = json.loads(raw)
+    except ValueError:
+        try:
+            import yaml
+
+            data = yaml.safe_load(raw)
+        except Exception:
+            return None
     if not isinstance(data, dict):
         return None
-    return {
-        "name": data.get("name", "N/A"),
-        "version": data.get("version", "N/A"),
-        "description": data.get("description", "N/A"),
-    }
+    if data.get("format") == "mexf":
+        # ``version`` en la raíz es la del formato, no la de la aplicación.
+        block = data.get("metadata")
+        block = block if isinstance(block, dict) else {}
+    else:
+        block = data
+    info = {}
+    for key in ("name", "version", "description"):
+        value = block.get(key)
+        info[key] = "N/A" if value is None or value == "" else str(value)
+    return info if any(value != "N/A" for value in info.values()) else None
 
 
 AGE_RATINGS = {

@@ -1,3 +1,40 @@
+## 2026-12-25 — La vista previa del instalador `.mexf` lee el formato canónico (R-2e9a7c41, ciclo 362)
+
+Corrección **R-2e9a7c41** (auditoría interna de la vista previa de extensiones,
+issue #184; sin reporte externo). No cambia el motor FlatCube/BlindCube, el
+formato `.mexf` ni `.iflapp`, la API pública, la ley de nombres ni el método de
+compilación: sólo la lectura que alimenta el diálogo de instalación.
+
+- **Síntoma.** Al abrir el diálogo de instalación de una extensión `.mexf`
+  (`--install-mexf` o «Instalar extensión») sólo se veía el nombre del archivo.
+  La línea de detalles con **Nombre / Versión / Descripción** no aparecía nunca,
+  ni con el `example.mexf` del propio repositorio.
+- **Causa.** `_mexf_preview_metadata()` leía el documento con
+  `open(..., encoding="utf-8")` + `json.load()` y buscaba `name`/`version`/
+  `description` en la raíz del objeto. El formato canónico de `.mexf` es el
+  YAML v1 (`format: mexf`, `version: 1`) con esos datos dentro de `metadata`, así
+  que `json.load` lanzaba `JSONDecodeError` y la función devolvía `None`. El
+  resto de la aplicación ya usa `lib/mexf_parser.parse_mexf()` (YAML v1, JSON
+  histórico y BOM); la vista previa era el único lector que seguía en JSON plano.
+  Un `.mexf` guardado con BOM fallaba igual.
+- **Solución.** `_mexf_preview_metadata()` lee el texto con `utf-8-sig` y acepta
+  el YAML v1 (bloque `metadata`) y el JSON histórico (claves en la raíz). No usa
+  `parse_mexf()` a propósito: su validación estricta escondería el nombre de un
+  documento con un error en otra sección, y la instalación ya lo valida. En un
+  documento YAML la `version` de la raíz es la del formato, así que no se toma
+  como versión de la aplicación. Sin ningún dato legible sigue devolviendo
+  `None`, y un `.mexf` mal formado no impide abrir el diálogo.
+- **Pruebas.** `tests/test_mexf_preview_metadata.py` (7 casos: YAML v1, YAML con
+  BOM, JSON con BOM, `example.mexf` del repositorio, claves en la raíz, campos
+  incompletos y documentos sin metadatos); cinco de ellos fallan con el código
+  anterior. Las pruebas existentes de la vista previa
+  (`tests/test_config_and_removeme_robustness.py`) siguen pasando. Suite
+  completa: 3102 pasan, 1 omitida, 90 subtests; `pyflakes` y `py_compile`
+  limpios.
+- **Cierre.** Publicado en `main` (ciclo 362, issue #184) y en observación en
+  `docs/bugs_en_observacion.md`.
+
+
 ## 2026-12-25 — La configuración guardada con BOM o en UTF-16 no se descarta (R-6e4c1a92, ciclo 361)
 
 Corrección **R-6e4c1a92** (auditoría interna de la configuración persistente,

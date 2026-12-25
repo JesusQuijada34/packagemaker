@@ -6978,3 +6978,47 @@ pasando.
 
 **Cierre.** Publicado en `main` (commit `da71477`, issue #183, auditoría del
 repositorio) y en observación en `docs/bugs_en_observacion.md`.
+
+
+## Ciclo 362 — La vista previa del instalador `.mexf` no mostraba los metadatos (R-2e9a7c41, issue #184)
+
+**Triaje.** Sin reportes nuevos ni pull requests abiertos desde el ciclo 361;
+`CONFIRM.MD` sin respuestas nuevas (Q-046, Q-047 y Q-048 siguen pendientes) y
+`bugs.md` sólo con las entradas bloqueadas por el propietario y las dos mejoras
+de arranque que esperan el perfilado en su equipo. La suite de partida estaba en
+verde. El ciclo fue de auditoría de los lectores de archivos: se comparó cada
+lector de un archivo editable por el usuario con el formato real que escribe la
+aplicación.
+
+**Reproducción.** Con el repositorio real:
+
+1. `packagemaker._mexf_preview_metadata(Path("example.mexf"))` devuelve `None`.
+2. Un `.mexf` YAML v1 (`format: mexf`, `version: 1`, `metadata.name/version/
+   description`) devuelve `None`, igual que uno guardado con BOM.
+3. El diálogo de instalación de extensiones (`--install-mexf`) sólo mostraba el
+   nombre del archivo: sin nombre, versión ni descripción.
+
+**Causa.** `_mexf_preview_metadata()` leía con `open(..., encoding="utf-8")` y
+`json.load()`, y buscaba `name`/`version`/`description` en la raíz del objeto. El
+formato canónico de `.mexf` es el YAML v1 con esos datos dentro de `metadata`,
+así que `json.load` lanzaba `JSONDecodeError` y la función devolvía `None`. El
+resto de la aplicación ya usa `lib/mexf_parser.parse_mexf()`; la vista previa era
+el único lector que seguía en JSON plano.
+
+**Solución.** `_mexf_preview_metadata()` lee el texto con `utf-8-sig` y acepta el
+YAML v1 (bloque `metadata`) y el JSON histórico (claves en la raíz). No usa
+`parse_mexf()` a propósito: su validación estricta escondería el nombre de un
+documento con un error en otra sección, y la instalación ya lo valida. En un
+documento YAML la `version` de la raíz es la del formato, así que no se toma como
+versión de la aplicación. Sólo se toca `packagemaker.py`: no cambia el motor, el
+formato `.mexf`/`.iflapp`, la API pública, la ley de nombres ni el método de
+compilación.
+
+**Pruebas.** `tests/test_mexf_preview_metadata.py` (7 funciones, 9 casos: YAML
+v1, YAML con BOM, JSON con BOM, `example.mexf` del repositorio, claves en la
+raíz, campos incompletos y documentos sin metadatos); cinco fallan con el código
+anterior. Suite completa: 3102 pasan, 1 omitida, 90 subtests; `pyflakes` y
+`py_compile` limpios.
+
+**Cierre.** Publicado en `main` (ciclo 362, issue #184, auditoría del
+repositorio) y en observación en `docs/bugs_en_observacion.md`.

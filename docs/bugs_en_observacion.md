@@ -1,12 +1,23 @@
 # Bugs en observación
 
-Última revisión: 2026-12-25 (ciclo 361).
+Última revisión: 2026-12-25 (ciclo 362).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-2e9a7c41** (auditoría interna de la vista previa de extensiones, ciclo 362,
+issue #184) hace que `_mexf_preview_metadata()` lea el `.mexf` en su formato
+canónico. Antes abría el archivo como JSON y buscaba `name`/`version`/
+`description` en la raíz, así que un `.mexf` YAML v1 (el que escribe la propia
+aplicación, con los datos en `metadata`) devolvía `None` y el diálogo de
+instalación sólo mostraba el nombre del archivo, sin nombre, versión ni
+descripción. Observación: instalar una extensión `.mexf` en el equipo del
+reporte y comprobar que la línea de detalles aparece con el nombre y la versión
+del documento, también con un archivo guardado con BOM. Pruebas:
+`tests/test_mexf_preview_metadata.py`.
 
 **R-6e4c1a92** (auditoría interna de la configuración persistente, ciclo 361,
 issue #183) hace que `data/pm.data` y el `config/settings.json` legado se lean
