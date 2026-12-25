@@ -543,6 +543,8 @@
     "install_mexf_heading": "Shell-extensies installeren",
     "install_extensions": "🔧 Extensies installeren",
     "mexf_details": "Naam: {name}\nVersie: {version}\nBeschrijving: {description}",
+    "mexf_installed": "MEXF-extensies zijn geïnstalleerd ({count} bestanden).",
+    "mexf_nothing_to_install": "Het document declareert geen shell-extensie om te installeren.",
     "create_mexf_title": "📝 MEXF-bestand aanmaken",
     "create_mexf_heading": "MEXF-extensiebestand aanmaken",
     "file_name": "Bestandsnaam:",

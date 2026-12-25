@@ -1,6 +1,14 @@
 # Cola de trabajo — PackageMaker
 
-Última revisión: 2026-12-25 (ciclo 364).
+Última revisión: 2026-12-25 (ciclo 365).
+
+El ciclo 365 corrigió R-8f4d2a71 (el diálogo «Instalar extensiones MEXF» leía el
+`.mexf` con `json.load`, así que el formato canónico —YAML v1— abortaba con
+`JSONDecodeError` y un documento JSON anunciaba «instaladas» sin escribir nada;
+ahora instala la integración de shell real con el mismo instalador que
+`--install-mexf-shell`; issue #187, hallazgo de la auditoría interna de la
+instalación de extensiones). Corregido, probado y publicado; el detalle vive en
+`CHANGELOG.md`, en `docs/bugs_en_observacion.md` y en el issue.
 
 El ciclo 364 corrigió R-7a2c9f53 (el `details.xml` que se fabrica al instalar
 una carpeta en Fluthin Apps no escapaba los valores XML —una carpeta `Tom &

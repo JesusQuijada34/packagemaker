@@ -543,6 +543,8 @@
     "install_mexf_heading": "Установить расширения оболочки",
     "install_extensions": "🔧 Установить расширения",
     "mexf_details": "Имя: {name}\nВерсия: {version}\nОписание: {description}",
+    "mexf_installed": "Расширения MEXF успешно установлены ({count} файлов).",
+    "mexf_nothing_to_install": "Документ не объявляет ни одного расширения оболочки для установки.",
     "create_mexf_title": "📝 Создать файл MEXF",
     "create_mexf_heading": "Создать файл расширений MEXF",
     "file_name": "Имя файла:",

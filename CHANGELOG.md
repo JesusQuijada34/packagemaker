@@ -1,3 +1,48 @@
+## 2026-12-25 — El diálogo de instalación de extensiones `.mexf` instala la integración de shell de verdad (R-8f4d2a71, ciclo 365)
+
+Corrección **R-8f4d2a71** (auditoría interna de la instalación de extensiones,
+issue #187; sin reporte externo). No cambia el motor FlatCube/BlindCube, el
+formato `.mexf`/`.iflapp`/`.asksome`, la API pública, la ley de nombres ni el
+método de compilación: sólo el camino que ejecuta la instalación declarada en
+el documento.
+
+- **Síntoma.** El botón «Instalar extensiones» del diálogo de instalación
+  (`--install-mexf`, la entrada «Instalar Extensiones» del menú contextual de
+  un `.mexf`) no instalaba nada. Con un `.mexf` canónico —YAML v1, el formato
+  que escribe la propia aplicación y el del `example.mexf` del repositorio— el
+  diálogo terminaba en `JSONDecodeError: Expecting value: line 1 column 1` y no
+  escribía nada. Con un documento JSON mostraba «Extensiones MEXF instaladas
+  correctamente» tras contar sus claves, pero tampoco registraba MIME, menús,
+  accesos ni variables de entorno: la integración de shell nunca llegaba al
+  sistema.
+- **Causa.** `PackageTodoGUI._ejecutarInstalacionMexf()` abría el archivo con
+  `open(..., encoding="utf-8")` + `json.load` y se limitaba a leer
+  `mimetypes`/`context_menus` para el log. Nunca llamaba al instalador real,
+  `lib.mexf_shell.install_plan()`, que es el que usa `--install-mexf-shell` y
+  el que entiende el YAML v1 con `lib.mexf_parser.parse_mexf()`. Es el mismo
+  defecto de lectura que R-2e9a7c41 corrigió en la vista previa del diálogo
+  (ciclo 362), pero en el camino que ejecuta la instalación.
+- **Solución.** `lib/mexf_shell.py` expone `install_file()`, que carga el plan
+  del documento y lo instala en un paso, para que ningún llamador repita una
+  de las dos mitades. El diálogo lo usa: escribe la integración de shell real
+  (MIME, accesos, `servicemenus`, `environment.d` y miniaturas), registra cada
+  archivo escrito y cada omisión, confirma cuántos archivos instaló y, si el
+  documento no declara ninguna extensión, avisa en vez de dar la instalación
+  por buena. Las claves nuevas `dialog.mexf_installed` y
+  `dialog.mexf_nothing_to_install` están en los 14 catálogos.
+- **Pruebas.** `tests/test_mexf_install_dialog.py` (8 casos: el `example.mexf`
+  del repositorio, un YAML v1 con asociaciones, menús y entorno, el JSON
+  histórico, un documento sin secciones de shell y los cuatro desenlaces del
+  diálogo —éxito con recuento, nada que instalar, error de escritura y error de
+  lectura—); dos de ellos fallan con el código anterior. Sigue pasando
+  `tests/test_mexf_shell.py` y la suite de idioma
+  (`test_cli_i18n`, `test_i18n_curated`, `test_live_language_switch`,
+  `test_editor_ui_i18n`). Suite completa: 3136 pruebas y 90 subtests en verde
+  (1 omisión esperada); `pyflakes` y `py_compile` limpios.
+- **Cierre.** Publicado en `main` (ciclo 365, issue #187) y en observación en
+  `docs/bugs_en_observacion.md`.
+
+
 ## 2026-12-25 — El `details.xml` fabricado al instalar una carpeta se escapa y lleva la versión canónica (R-7a2c9f53, ciclo 364)
 
 Corrección **R-7a2c9f53** (auditoría interna de los metadatos de instalación,

@@ -1,12 +1,25 @@
 # Bugs en observación
 
-Última revisión: 2026-12-25 (ciclo 364).
+Última revisión: 2026-12-25 (ciclo 365).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-8f4d2a71** (auditoría interna de la instalación de extensiones, ciclo 365,
+issue #187) hace que el diálogo «Instalar extensiones MEXF» instale de verdad
+la integración de shell que declara el documento. Antes leía el `.mexf` con
+`json.load` y sólo contaba sus claves: un `.mexf` canónico (YAML v1) abortaba
+con `JSONDecodeError` y un documento JSON anunciaba «instaladas» sin escribir
+nada. Ahora usa `lib.mexf_shell.install_file()`, el mismo instalador que
+`--install-mexf-shell`, y confirma cuántos archivos escribió o avisa de que el
+documento no declara extensiones. Observación: en un equipo de escritorio,
+instalar `example.mexf` desde el menú contextual y comprobar que aparecen el
+XML de MIME, los accesos y los `servicemenus`, que abrir un `.iflapp` con doble
+clic lanza PackageMaker y que el diálogo no confirma nada cuando el documento
+no declara secciones de shell. Pruebas: `tests/test_mexf_install_dialog.py`.
 
 **R-7a2c9f53** (auditoría interna de los metadatos de instalación, ciclo 364,
 issue #186) hace que el `details.xml` que se fabrica al instalar una carpeta en

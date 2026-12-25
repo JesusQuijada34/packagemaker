@@ -543,6 +543,8 @@
     "install_mexf_heading": "셸 확장 기능 설치",
     "install_extensions": "🔧 확장 기능 설치",
     "mexf_details": "이름: {name}\n버전: {version}\n설명: {description}",
+    "mexf_installed": "MEXF 확장 기능을 설치했습니다({count}개 파일).",
+    "mexf_nothing_to_install": "이 문서에는 설치할 셸 확장 기능이 없습니다.",
     "create_mexf_title": "📝 MEXF 파일 만들기",
     "create_mexf_heading": "MEXF 확장 파일 만들기",
     "file_name": "파일 이름:",

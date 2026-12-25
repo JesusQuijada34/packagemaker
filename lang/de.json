@@ -543,6 +543,8 @@
     "install_mexf_heading": "Shell-Erweiterungen installieren",
     "install_extensions": "🔧 Erweiterungen installieren",
     "mexf_details": "Name: {name}\nVersion: {version}\nBeschreibung: {description}",
+    "mexf_installed": "MEXF-Erweiterungen erfolgreich installiert ({count} Dateien).",
+    "mexf_nothing_to_install": "Das Dokument deklariert keine Shell-Erweiterung zum Installieren.",
     "create_mexf_title": "📝 MEXF-Datei erstellen",
     "create_mexf_heading": "MEXF-Erweiterungsdatei erstellen",
     "file_name": "Dateiname:",

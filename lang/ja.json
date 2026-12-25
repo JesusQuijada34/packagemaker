@@ -543,6 +543,8 @@
     "install_mexf_heading": "シェル拡張機能をインストール",
     "install_extensions": "🔧 拡張機能をインストール",
     "mexf_details": "名前: {name}\nバージョン: {version}\n説明: {description}",
+    "mexf_installed": "MEXF 拡張機能をインストールしました（{count} ファイル）。",
+    "mexf_nothing_to_install": "このドキュメントにはインストールするシェル拡張機能がありません。",
     "create_mexf_title": "📝 MEXF ファイルを作成",
     "create_mexf_heading": "MEXF 拡張ファイルを作成",
     "file_name": "ファイル名:",

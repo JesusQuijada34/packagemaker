@@ -543,6 +543,8 @@
     "install_mexf_heading": "Kabuk uzantılarını kur",
     "install_extensions": "🔧 Uzantıları kur",
     "mexf_details": "Ad: {name}\nSürüm: {version}\nAçıklama: {description}",
+    "mexf_installed": "MEXF uzantıları başarıyla yüklendi ({count} dosya).",
+    "mexf_nothing_to_install": "Belge, yüklenecek bir kabuk uzantısı bildirmiyor.",
     "create_mexf_title": "📝 MEXF dosyası oluştur",
     "create_mexf_heading": "MEXF uzantı dosyası oluştur",
     "file_name": "Dosya adı:",

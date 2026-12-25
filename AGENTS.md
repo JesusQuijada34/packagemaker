@@ -220,6 +220,14 @@ Repo: `https://github.com/JesusQuijada34/packagemaker.git`, rama de trabajo `mai
   con `is_absolute_asset_path()` y `_stage_assets()` las rechaza también; sin
   esa comprobación `Path.join` descartaba la base y el staging copiaba el
   archivo sobre sí mismo.
+- **Instalar las extensiones de un `.mexf`** (R-8f4d2a71, ciclo 365): el
+  documento canónico es YAML v1, así que ningún camino puede leerlo con
+  `json.load`. `lib.mexf_shell.install_file()` carga el plan y lo instala en un
+  paso; lo usan el diálogo «Instalar extensiones MEXF» (`--install-mexf`) y el
+  CLI. Contar las claves del documento no instala nada: hay que escribir la
+  integración (MIME, accesos, `servicemenus`, `environment.d`, miniaturas) y
+  confirmar sólo si `written` no está vacío.
+  `tests/test_mexf_install_dialog.py` cubre los desenlaces.
 - **Ventanas translúcidas y sombras** (R-2b9e4c17, ciclo 121): una
   ventana de nivel superior con `WA_TranslucentBackground` se compone en
   Windows con `UpdateLayeredWindow`, que exige que el rectángulo sucio de

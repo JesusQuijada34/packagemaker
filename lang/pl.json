@@ -543,6 +543,8 @@
     "install_mexf_heading": "Zainstaluj rozszerzenia powłoki",
     "install_extensions": "🔧 Zainstaluj rozszerzenia",
     "mexf_details": "Nazwa: {name}\nWersja: {version}\nOpis: {description}",
+    "mexf_installed": "Rozszerzenia MEXF zainstalowane poprawnie ({count} plików).",
+    "mexf_nothing_to_install": "Dokument nie deklaruje żadnego rozszerzenia powłoki do zainstalowania.",
     "create_mexf_title": "📝 Utwórz plik MEXF",
     "create_mexf_heading": "Utwórz plik rozszerzeń MEXF",
     "file_name": "Nazwa pliku:",

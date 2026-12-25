@@ -5590,35 +5590,67 @@ class PackageTodoGUI(QMainWindow):
             LeviathanDialog.launch(self, tr("common.error"), tr("manager.error_status").format(error=e), mode="error")
 
     def _ejecutarInstalacionMexf(self, filePath, progressBar, txtLog, btnInstalar, btnCerrar):
-        """Ejecuta la instalación de extensiones MEXF"""
+        """Instala la integración de shell declarada en el ``.mexf``.
+
+        Leía el documento como JSON plano y sólo contaba sus secciones, así que
+        un ``.mexf`` canónico (YAML v1) abortaba con ``JSONDecodeError`` y un
+        documento JSON anunciaba «instaladas» sin escribir nada. Ahora usa el
+        mismo instalador que ``--install-mexf-shell``.
+        """
+        from lib.mexf_shell import install_file
+
         try:
             btnInstalar.setEnabled(False)
             txtLog.append("=== Instalando extensiones MEXF ===\n")
             progressBar.setValue(10)
 
-            txtLog.append("[1/4] Leyendo archivo MEXF...")
-            with open(filePath, 'r', encoding='utf-8') as f:
-                mexfData = json.load(f)
-            txtLog.append(f"  ✓ Archivo leído: {mexfData.get('name', 'N/A')}")
-            progressBar.setValue(30)
+            txtLog.append("[1/3] Leyendo archivo MEXF...")
+            plan, result = install_file(filePath)
+            txtLog.append(f"  ✓ {plan.name} ({plan.identifier})")
+            progressBar.setValue(40)
 
-            txtLog.append("\n[2/4] Registrando mimetypes...")
-            mimetypes = mexfData.get('mimetypes', [])
-            txtLog.append(f"  ℹ {len(mimetypes)} mimetypes encontrados")
-            progressBar.setValue(55)
-
-            txtLog.append("\n[3/4] Instalando menús contextuales...")
-            contextMenus = mexfData.get('context_menus', [])
-            txtLog.append(f"  ℹ {len(contextMenus)} menús contextuales encontrados")
+            written = result.get("written", [])
+            skipped = result.get("skipped", [])
+            txtLog.append("\n[2/3] Registrando mimetypes, menús y accesos...")
+            txtLog.append(
+                f"  ℹ {len(plan.associations)} asociaciones de archivos, "
+                f"{len(plan.context_menus)} menús contextuales"
+            )
+            for path in written:
+                txtLog.append(f"  ✓ {path}")
+            for item in skipped:
+                txtLog.append(f"  ⚠ {item}")
             progressBar.setValue(80)
 
-            txtLog.append("\n[4/4] Finalizando instalación...")
+            txtLog.append("\n[3/3] Finalizando instalación...")
             progressBar.setValue(100)
 
-            txtLog.append("\n=== ✅ Extensiones Instaladas ===")
-
+            if written:
+                txtLog.append("\n=== ✅ Extensiones instaladas ===")
+                LeviathanDialog.launch(
+                    self,
+                    tr("dialog.install_mexf_title"),
+                    tr("dialog.mexf_installed").format(count=len(written)),
+                    mode="success",
+                )
+            elif skipped:
+                txtLog.append("\n=== ✗ No se pudo escribir la integración ===")
+                LeviathanDialog.launch(
+                    self,
+                    tr("common.error"),
+                    tr("app.error_install_mexf").format(error="; ".join(skipped)),
+                    mode="error",
+                )
+                btnInstalar.setEnabled(True)
+            else:
+                txtLog.append("\n=== ⚠ Nada que instalar ===")
+                LeviathanDialog.launch(
+                    self,
+                    tr("dialog.install_mexf_title"),
+                    tr("dialog.mexf_nothing_to_install"),
+                    mode="info",
+                )
             btnCerrar.setEnabled(True)
-            LeviathanDialog.launch(self, "Éxito", "Extensiones MEXF instaladas correctamente", mode="success")
 
         except Exception as e:
             txtLog.append(f"\n✗ ERROR: {e}")

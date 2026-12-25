@@ -543,6 +543,8 @@
     "install_mexf_heading": "تثبيت امتدادات الصدفة",
     "install_extensions": "🔧 تثبيت الامتدادات",
     "mexf_details": "الاسم: {name}\nالإصدار: {version}\nالوصف: {description}",
+    "mexf_installed": "تم تثبيت إضافات MEXF بنجاح ({count} ملفات).",
+    "mexf_nothing_to_install": "لا يعلن المستند عن أي إضافة shell للتثبيت.",
     "create_mexf_title": "📝 إنشاء ملف MEXF",
     "create_mexf_heading": "إنشاء ملف امتدادات MEXF",
     "file_name": "اسم الملف:",

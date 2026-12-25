@@ -9574,3 +9574,62 @@ _ICON_NOT_APPLIED = {
 }
 for _code, _text in _ICON_NOT_APPLIED.items():
     CURATED[_code].update({"tui.icon_not_applied": _text})
+
+
+# R-8f4d2a71: el diálogo de instalación de extensiones confirma cuántos archivos
+# escribió y avisa cuando el documento no declara integración de shell.
+_MEXF_INSTALL_MESSAGES = {
+    "fr": (
+        "Extensions MEXF installées correctement ({count} fichiers).",
+        "Le document ne déclare aucune extension de shell à installer.",
+    ),
+    "de": (
+        "MEXF-Erweiterungen erfolgreich installiert ({count} Dateien).",
+        "Das Dokument deklariert keine Shell-Erweiterung zum Installieren.",
+    ),
+    "it": (
+        "Estensioni MEXF installate correttamente ({count} file).",
+        "Il documento non dichiara alcuna estensione di shell da installare.",
+    ),
+    "pt": (
+        "Extensões MEXF instaladas corretamente ({count} arquivos).",
+        "O documento não declara nenhuma extensão de shell para instalar.",
+    ),
+    "nl": (
+        "MEXF-extensies zijn geïnstalleerd ({count} bestanden).",
+        "Het document declareert geen shell-extensie om te installeren.",
+    ),
+    "pl": (
+        "Rozszerzenia MEXF zainstalowane poprawnie ({count} plików).",
+        "Dokument nie deklaruje żadnego rozszerzenia powłoki do zainstalowania.",
+    ),
+    "tr": (
+        "MEXF uzantıları başarıyla yüklendi ({count} dosya).",
+        "Belge, yüklenecek bir kabuk uzantısı bildirmiyor.",
+    ),
+    "ru": (
+        "Расширения MEXF успешно установлены ({count} файлов).",
+        "Документ не объявляет ни одного расширения оболочки для установки.",
+    ),
+    "ja": (
+        "MEXF 拡張機能をインストールしました（{count} ファイル）。",
+        "このドキュメントにはインストールするシェル拡張機能がありません。",
+    ),
+    "ko": (
+        "MEXF 확장 기능을 설치했습니다({count}개 파일).",
+        "이 문서에는 설치할 셸 확장 기능이 없습니다.",
+    ),
+    "zh": (
+        "MEXF 扩展安装成功（{count} 个文件）。",
+        "该文档未声明任何要安装的 shell 扩展。",
+    ),
+    "ar": (
+        "تم تثبيت إضافات MEXF بنجاح ({count} ملفات).",
+        "لا يعلن المستند عن أي إضافة shell للتثبيت.",
+    ),
+}
+for _code, (_installed, _nothing) in _MEXF_INSTALL_MESSAGES.items():
+    CURATED[_code].update({
+        "dialog.mexf_installed": _installed,
+        "dialog.mexf_nothing_to_install": _nothing,
+    })

@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-25 (ciclo 364).
-Último commit procesado: `ee67b1f` (cierre del ciclo 363; no hay respuestas
+Última revisión: 2026-12-25 (ciclo 365).
+Último commit procesado: `1a22bd4` (cierre del ciclo 364; no hay respuestas
 nuevas, Q-046, Q-047 y Q-048 siguen pendientes). Los ciclos 347 (R-5b9c3e74,
 issue #168), 348 (R-7f2a9c41, issue #169), 349 (R-6b8f1c93, issue #133), 350
 (R-3a9f6d21, issue #170; R-4b7e2a93, issue #171), 351 (R-9a4c7b28, issue
@@ -10,8 +10,9 @@ issue #168), 348 (R-7f2a9c41, issue #169), 349 (R-6b8f1c93, issue #133), 350
 (R-4e7b9a13, issue #177), 357 (R-3f9c7a52, issue #178), 358 (R-8c1d4f72,
 issue #179), 359 (R-5d9b3e71, issue #180; R-1f7c4a28, issue #181), 360
 (R-4d7b1a96, issue #182), 361 (R-6e4c1a92, issue #183), 362 (R-2e9a7c41,
-issue #184), 363 (R-3b8e5d14, issue #185) y 364 (R-7a2c9f53, issue #186) sólo
-corrigieron bugs reproducibles que no pasan por aquí.
+issue #184), 363 (R-3b8e5d14, issue #185), 364 (R-7a2c9f53, issue #186) y 365
+(R-8f4d2a71, issue #187) sólo corrigieron bugs reproducibles que no pasan por
+aquí.
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
 irreversibles fuera de `main` que necesitan la respuesta del propietario. Los
@@ -98,6 +99,17 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   que no cumple las restricciones duras de la sección 21.
 
 ## Historial
+
+- **Ciclo 365 (2026-12-25).** Sin respuestas nuevas ni preguntas nuevas.
+  R-8f4d2a71 (issue #187) corrigió el diálogo de instalación de extensiones
+  `.mexf`: leía el documento con `json.load`, así que el formato canónico
+  (YAML v1) abortaba con `JSONDecodeError` y un documento JSON anunciaba
+  «instaladas» sin escribir nada. Ahora instala la integración de shell real
+  con el mismo instalador que `--install-mexf-shell`. Es un bug reproducible
+  de una acción de la interfaz: no cambia el motor FlatCube/BlindCube, el
+  formato `.mexf`/`.iflapp`, la API pública, la ley de nombres ni el método de
+  compilación, así que no pasa por aquí. Q-046, Q-047 y Q-048 siguen
+  pendientes.
 
 - **Ciclo 363 (2026-12-25).** Sin respuestas nuevas ni preguntas nuevas.
   R-3b8e5d14 (issue #185) corrigió la lectura de la cola de reportes

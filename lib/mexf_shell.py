@@ -514,6 +514,26 @@ def install_plan(
     return {"written": written, "skipped": skipped}
 
 
+def install_file(
+    path: Path | str,
+    *,
+    base_dir: Optional[Path | str] = None,
+    platform_name: Optional[str] = None,
+    thumbnailer: bool = True,
+) -> tuple[ShellPlan, Dict[str, List[str]]]:
+    """Carga el plan de *path* y escribe su integración de shell en un paso.
+
+    Evita que cada llamador repita ``load_shell_plan`` + ``install_plan`` y
+    olvide una de las dos partes, como hacía el diálogo de instalación de
+    extensiones, que leía el documento como JSON y anunciaba «instalado» sin
+    escribir nada.
+    """
+    plan = load_shell_plan(path)
+    return plan, install_plan(
+        plan, base_dir=base_dir, platform_name=platform_name, thumbnailer=thumbnailer
+    )
+
+
 def uninstall_plan(
     plan: ShellPlan,
     *,

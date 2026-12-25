@@ -543,6 +543,8 @@
     "install_mexf_heading": "安装 Shell 扩展",
     "install_extensions": "🔧 安装扩展",
     "mexf_details": "名称：{name}\n版本：{version}\n描述：{description}",
+    "mexf_installed": "MEXF 扩展安装成功（{count} 个文件）。",
+    "mexf_nothing_to_install": "该文档未声明任何要安装的 shell 扩展。",
     "create_mexf_title": "📝 创建 MEXF 文件",
     "create_mexf_heading": "创建 MEXF 扩展文件",
     "file_name": "文件名：",
