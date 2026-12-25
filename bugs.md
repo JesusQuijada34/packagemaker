@@ -1,6 +1,18 @@
 # Cola de trabajo — PackageMaker
 
-Última revisión: 2026-12-25 (ciclo 366).
+Última revisión: 2026-12-25 (ciclo 367).
+
+El ciclo 367 corrigió R-5f2a7b91 (los ajustes locales del IDE
+—`data/pmCodeEditor/editor_config.json` y el `config.json` de los Pythons
+portables— se leían siempre como UTF-8: un archivo guardado como «UTF-8 con
+BOM» o en UTF-16 hacía que el panel «IDE de Proyectos» abortara con
+`UnicodeDecodeError` —que no es `OSError`—, que guardar los ajustes del editor
+fallara y que el gestor de Python portable perdiera sus instalaciones; con BOM
+el contenido se descartaba y el siguiente guardado lo sobrescribía; ahora los
+cuatro lectores usan `read_json_tolerant()`; issue #189, hallazgo de la
+auditoría interna de los almacenes locales del IDE). Corregido, probado y
+publicado; el detalle vive en `CHANGELOG.md`, en
+`docs/bugs_en_observacion.md` y en el issue.
 
 El ciclo 366 corrigió R-4b8e1d37 (un `details.xml` guardado como «UTF-8 con
 BOM» o en UTF-16 rompía MoonFix: `read_text(encoding="utf-8")` lanzaba

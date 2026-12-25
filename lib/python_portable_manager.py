@@ -3,7 +3,6 @@ Gestor de Python portables para pmCodeEditor.
 Descarga e instala builds embed de python.org (Windows).
 """
 
-import json
 import platform
 import subprocess
 import zipfile
@@ -11,7 +10,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable, Dict, List, Optional
 
-from lib.file_ops import remove_tree, write_json_atomic
+from lib.file_ops import read_json_tolerant, remove_tree, write_json_atomic
 from lib.safe_zip import safe_extract_zip
 
 # requests con fallback a urllib
@@ -155,9 +154,8 @@ class PythonPortableManager(QObject):
         try:
             if not self.config_file.is_file():
                 return
-            with open(self.config_file, "r", encoding="utf-8") as f:
-                config = json.load(f)
-        except (json.JSONDecodeError, OSError):
+            config = read_json_tolerant(self.config_file)
+        except (OSError, ValueError):
             return
         installations = config.get("installations") if isinstance(config, dict) else None
         if not isinstance(installations, dict):

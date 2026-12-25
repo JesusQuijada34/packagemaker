@@ -30,11 +30,10 @@ def save_editor_settings(path, settings: dict) -> bool:
     config = {}
     try:
         if Path(path).is_file():
-            with open(path, "r", encoding="utf-8") as handle:
-                loaded = json.load(handle)
+            loaded = read_json_tolerant(path)
             if isinstance(loaded, dict):
                 config = loaded
-    except (json.JSONDecodeError, OSError):
+    except (OSError, ValueError):
         config = {}
     config.update(settings)
     try:
@@ -91,7 +90,7 @@ from PyQt6.QtCore import (
     QProcess,
 )
 
-from lib.file_ops import write_json_atomic, write_text_atomic
+from lib.file_ops import read_json_tolerant, write_json_atomic, write_text_atomic
 from lib.fluent_theme import checkbox_stylesheet, preferred_mono_font
 from lib.i18n import tr
 from lib.python_portable_manager import get_python_manager
@@ -2444,8 +2443,7 @@ class EditorWindow(QMainWindow):
         try:
             if not EDITOR_CONFIG_PATH.is_file():
                 return
-            with open(EDITOR_CONFIG_PATH, "r", encoding="utf-8") as f:
-                cfg = json.load(f)
+            cfg = read_json_tolerant(EDITOR_CONFIG_PATH)
             if not isinstance(cfg, dict):
                 return
             self._auto_check_deps = cfg.get("auto_check", True)
@@ -2456,7 +2454,7 @@ class EditorWindow(QMainWindow):
             dep = get_dependency_manager(self)
             dep.exclude_pyqt = cfg.get("exclude_pyqt", True)
             dep.exclude_local = cfg.get("exclude_local", True)
-        except (json.JSONDecodeError, OSError):
+        except (OSError, ValueError):
             pass
 
     def _save_editor_config(self, settings: dict):

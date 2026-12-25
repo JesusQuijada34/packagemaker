@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-25 (ciclo 366).
-Último commit procesado: `2835c9f` (cierre del ciclo 365; no hay respuestas
+Última revisión: 2026-12-25 (ciclo 367).
+Último commit procesado: `30b7b5c` (cierre del ciclo 366; no hay respuestas
 nuevas, Q-046, Q-047 y Q-048 siguen pendientes). Los ciclos 347 (R-5b9c3e74,
 issue #168), 348 (R-7f2a9c41, issue #169), 349 (R-6b8f1c93, issue #133), 350
 (R-3a9f6d21, issue #170; R-4b7e2a93, issue #171), 351 (R-9a4c7b28, issue
@@ -99,6 +99,19 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   que no cumple las restricciones duras de la sección 21.
 
 ## Historial
+
+- **Ciclo 367 (2026-12-25).** Sin respuestas nuevas ni preguntas nuevas.
+  R-5f2a7b91 (issue #189) corrigió la lectura de los ajustes locales del IDE
+  (`data/pmCodeEditor/editor_config.json`) y del registro de Pythons portables
+  (`data/pmCodeEditor/config.json`): se leían siempre como UTF-8, así que un
+  archivo guardado con BOM o en UTF-16 hacía que el dashboard abortara con
+  `UnicodeDecodeError` —que no es `OSError`—, que guardar los ajustes del
+  editor fallara y que el gestor de Python portable perdiera sus
+  instalaciones. Ahora los cuatro lectores usan `read_json_tolerant()`. Es un
+  bug reproducible de lectura de archivos: no cambia el motor
+  FlatCube/BlindCube, el formato `.iflapp`/`.mexf`/`.asksome`, la API pública,
+  la ley de nombres ni el método de compilación, así que no pasa por aquí.
+  Q-046, Q-047 y Q-048 siguen pendientes.
 
 - **Ciclo 365 (2026-12-25).** Sin respuestas nuevas ni preguntas nuevas.
   R-8f4d2a71 (issue #187) corrigió el diálogo de instalación de extensiones

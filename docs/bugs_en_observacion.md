@@ -1,12 +1,30 @@
 # Bugs en observación
 
-Última revisión: 2026-12-25 (ciclo 366).
+Última revisión: 2026-12-25 (ciclo 367).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-5f2a7b91** (auditoría interna de los almacenes locales del IDE, ciclo 367,
+issue #189) hace que el dashboard y el editor lean sus ajustes compartidos
+(`data/pmCodeEditor/editor_config.json`) y el registro de Pythons portables
+(`data/pmCodeEditor/config.json`) con la codificación real del archivo. Antes se
+leían siempre como UTF-8: un archivo guardado por el Bloc de notas como «UTF-8
+con BOM» o en «Unicode» (UTF-16) hacía que el dashboard abortara con
+`UnicodeDecodeError` —que no es `OSError`—, que guardar los ajustes del editor
+fallara y que el gestor de Python portable no cargara sus instalaciones; con
+BOM el contenido se descartaba y el siguiente guardado lo sobrescribía con los
+valores por defecto, perdiendo los proyectos recientes y el intérprete elegido.
+Ahora los cuatro lectores usan `read_json_tolerant()` y el archivo queda en
+UTF-8 sin BOM al guardarse. Observación: guardar `editor_config.json` como
+«UTF-8 con BOM» y como «Unicode» con el Bloc de notas y comprobar que el panel
+«IDE de Proyectos» abre con sus proyectos recientes y su intérprete, que el
+editor guarda los ajustes conservando las claves del dashboard y que el gestor
+de Python portable lista sus instalaciones. Pruebas:
+`tests/test_ide_config_encoding.py`.
 
 **R-4b8e1d37** (auditoría interna de los metadatos de proyecto, ciclo 366,
 issue #188) hace que MoonFix repare un `details.xml` guardado como «UTF-8 con

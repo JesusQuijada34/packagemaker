@@ -1,3 +1,40 @@
+## 2026-12-25 — Los ajustes locales del IDE con BOM o en UTF-16 revientan el dashboard (R-5f2a7b91, ciclo 367)
+
+Corrección **R-5f2a7b91** (auditoría interna de los almacenes locales del IDE,
+issue #189; sin reporte externo). No cambia el motor FlatCube/BlindCube, el
+formato `.iflapp`/`.mexf`/`.asksome`, la API pública, la ley de nombres ni el
+método de compilación: sólo la lectura de los ajustes locales que el usuario
+puede abrir con un editor.
+
+- **Síntoma.** Con `data/pmCodeEditor/editor_config.json` guardado como
+  «Unicode» (UTF-16), el panel «IDE de Proyectos» abortaba al abrirse con
+  `UnicodeDecodeError: 'utf-8' codec can't decode byte 0xff`, guardar los
+  ajustes del editor lanzaba el mismo error sin guardar nada y el gestor de
+  Python portable no cargaba la lista de instalaciones. Con «UTF-8 con BOM» no
+  reventaba, pero el contenido se descartaba en silencio: el dashboard arrancaba
+  con los valores por defecto y el siguiente guardado sobrescribía el archivo,
+  perdiendo `recent_projects` y el intérprete elegido.
+- **Causa.** `DashboardWindow.load_config()` (`lib/pm_dashboard.py`),
+  `save_editor_settings()` y `EditorWindow._load_editor_config()`
+  (`pmCodeEditor.py`) y `PythonPortableManager._load_config()`
+  (`lib/python_portable_manager.py`) abrían el archivo con
+  `open(..., encoding="utf-8")`. `UnicodeDecodeError` es `ValueError`, no
+  `OSError` ni `json.JSONDecodeError`, así que escapaba de los `except`
+  existentes, y `json.load` rechaza el BOM sin que el archivo se recupere.
+- **Solución.** Los cuatro lectores usan `lib.file_ops.read_json_tolerant()`
+  —que deduce la codificación del contenido— y capturan `(OSError, ValueError)`.
+  Las escrituras siguen siendo `write_json_atomic` en UTF-8 sin BOM, así que el
+  archivo queda normalizado tras el primer guardado.
+- **Pruebas.** `tests/test_ide_config_encoding.py` (10 casos: dashboard con
+  UTF-16 y con BOM conservando proyectos recientes e intérprete, normalización
+  a UTF-8 sin BOM al guardar, fusión de ajustes del editor sobre un archivo con
+  BOM o UTF-16, carga del editor y del gestor de Python portable con ambas
+  codificaciones); los diez fallan con el código anterior. Suite completa: 3153
+  pruebas en verde (1 omisión esperada); `pyflakes` y `py_compile` limpios.
+- **Cierre.** Publicado en `main` (ciclo 367, issue #189) y en observación en
+  `docs/bugs_en_observacion.md`.
+
+
 ## 2026-12-25 — MoonFix repara un `details.xml` guardado con BOM o en UTF-16 (R-4b8e1d37, ciclo 366)
 
 Corrección **R-4b8e1d37** (auditoría interna de los metadatos de proyecto,

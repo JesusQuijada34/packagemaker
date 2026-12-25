@@ -4,13 +4,12 @@ Dashboard UWP y asistente de nuevo proyecto para pmCodeEditor.
 
 import os
 import sys
-import json
 import platform
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Optional, Callable
 
-from lib.file_ops import expand_user_path, path_exists, write_json_atomic
+from lib.file_ops import expand_user_path, path_exists, read_json_tolerant, write_json_atomic
 
 try:
     from PyQt6.QtWidgets import (
@@ -551,10 +550,9 @@ class DashboardWindow(QMainWindow):
     def load_config(self):
         try:
             if EDITOR_CONFIG_PATH.is_file():
-                with open(EDITOR_CONFIG_PATH, "r", encoding="utf-8") as f:
-                    loaded = json.load(f)
+                loaded = read_json_tolerant(EDITOR_CONFIG_PATH)
                 self.config = loaded if isinstance(loaded, dict) else {}
-        except (json.JSONDecodeError, OSError):
+        except (OSError, ValueError):
             self.config = {}
         if not self.config:
             self.config = {
