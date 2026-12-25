@@ -204,6 +204,26 @@ def test_parse_env_handles_quotes_and_escapes(tmp_path):
     }
 
 
+def test_parse_env_reads_a_file_saved_with_bom_or_utf16(tmp_path):
+    """Un ``.env`` del Bloc de notas entrega las variables reales (R-4d7b1a96)."""
+    import codecs
+
+    from lib.blindcubeEngine.build_preflight import parse_env_file
+
+    text = "API_URL=https://example.com\nTOKEN=abc123\n"
+    expected = {"API_URL": "https://example.com", "TOKEN": "abc123"}
+    cases = {
+        "utf-8-bom": codecs.BOM_UTF8 + text.encode("utf-8"),
+        "utf-16-le-bom": codecs.BOM_UTF16_LE + text.encode("utf-16-le"),
+        "utf-16-be-bom": codecs.BOM_UTF16_BE + text.encode("utf-16-be"),
+        "utf-16-le-sin-bom": text.encode("utf-16-le"),
+    }
+    for name, data in cases.items():
+        env = tmp_path / f"{name}.env"
+        env.write_bytes(data)
+        assert parse_env_file(env) == expected, name
+
+
 def test_global_payload_carries_every_variable():
     from lib.blindcubeEngine.build_preflight import INJECTION_GLOBAL, build_env_payload
 

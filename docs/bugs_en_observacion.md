@@ -1,12 +1,23 @@
 # Bugs en observación
 
-Última revisión: 2026-12-24 (ciclo 359).
+Última revisión: 2026-12-25 (ciclo 360).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-4d7b1a96** (auditoría interna de la inyección de entorno del build, ciclo
+360, issue #182) hace que `parse_env_file()` lea el `.env` del proyecto con la
+codificación real del archivo, deducida del contenido. Antes se leía siempre
+como UTF-8: un `.env` guardado por el Bloc de notas como «UTF-8 con BOM» dejaba
+la primera clave como `\ufeffAPI_URL`, «Unicode» (UTF-16 con BOM) devolvía `{}`
+y UTF-16 sin BOM producía claves con `\x00`, así que el paquete arrancaba sin la
+configuración. Observación: empaquetar un proyecto con un `.env` guardado en
+cada una de esas codificaciones y comprobar que el diálogo muestra las claves
+reales y que el payload de `config/settings.json` las conserva. Pruebas:
+`tests/test_build_preflight.py::test_parse_env_reads_a_file_saved_with_bom_or_utf16`.
 
 **R-5d9b3e71** (auditoría interna de la integración con el shell, ciclo 359,
 issue #180) hace que el generador de miniaturas traduzca las URIs `file://` que

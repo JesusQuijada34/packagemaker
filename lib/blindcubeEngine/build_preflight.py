@@ -23,6 +23,7 @@ from typing import Dict, List, Optional, Sequence
 from lib.i18n import tr
 from lib.blindcubeEngine.source_io import SourceEncodingError, read_python_source
 from lib.package_scripts import is_infra_script
+from lib.requirement_lines import decode_requirements_bytes
 
 # Los guiones del proyecto viven en la raíz y en ``source/``; se ignoran los
 # entornos virtuales y los artefactos de compilación.
@@ -221,11 +222,20 @@ def _parse_env_value(text: str) -> str:
 
 
 def parse_env_file(path: Path) -> Dict[str, str]:
-    """Lee ``CLAVE=valor`` ignorando comentarios y líneas vacías."""
+    """Lee ``CLAVE=valor`` ignorando comentarios y líneas vacías.
+
+    La codificación se deduce del contenido, igual que en un
+    ``requirements.txt``: leer siempre como UTF-8 dejaba un ``.env`` guardado
+    por el Bloc de notas sin las variables reales (UTF-16 con BOM lanzaba
+    ``UnicodeDecodeError`` y se devolvía ``{}``; UTF-8 con BOM anteponía
+    ``\\ufeff`` a la primera clave; UTF-16 sin BOM metía un ``\\x00`` entre cada
+    carácter), así que el paquete arrancaba sin la configuración que el usuario
+    había escrito.
+    """
     values: Dict[str, str] = {}
     try:
-        lines = Path(path).read_text(encoding="utf-8").splitlines()
-    except (OSError, UnicodeDecodeError):
+        lines = decode_requirements_bytes(Path(path).read_bytes()).splitlines()
+    except OSError:
         return values
     for raw in lines:
         line = raw.strip()

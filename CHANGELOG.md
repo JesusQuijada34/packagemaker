@@ -1,3 +1,34 @@
+## 2026-12-25 — El `.env` del proyecto se lee con su codificación real (R-4d7b1a96, ciclo 360)
+
+Corrección **R-4d7b1a96** (auditoría interna de la inyección de entorno del
+build, issue #182; sin reporte externo). No cambia el motor FlatCube/BlindCube,
+el formato `.iflapp`, la API pública, la ley de nombres ni el método de
+compilación: sólo la lectura del `.env` del proyecto antes de empaquetar.
+
+- **Síntoma.** Al empaquetar un proyecto con `.env`, la aplicación compilada
+  arrancaba sin la configuración que el usuario había escrito. Según cómo se
+  hubiera guardado el archivo, el diálogo mostraba variables que no existían,
+  ninguna o nombres con caracteres invisibles.
+- **Causa.** `parse_env_file()` leía siempre con
+  `read_text(encoding="utf-8")`. Un `.env` guardado por el Bloc de notas como
+  «UTF-8 con BOM» anteponía `\ufeff` a la primera clave (`\ufeffAPI_URL`, que
+  ninguna aplicación lee); «Unicode» (UTF-16 con BOM) lanzaba
+  `UnicodeDecodeError` y el `except` devolvía `{}`, así que no se inyectaba
+  nada; y un UTF-16 sin BOM se decodificaba como UTF-8 sin error, con un `\x00`
+  entre cada carácter (`A\x00P\x00I\x00…`). Es la misma clase de fallo que
+  R-4f8c2e91 corrigió para el `requirements.txt` (ciclo 354).
+- **Solución.** `parse_env_file()` lee los bytes y los decodifica con
+  `decode_requirements_bytes()`, que deduce la codificación del contenido (BOM
+  de UTF-8/UTF-16/UTF-32, UTF-16 sin BOM por el patrón de NUL y la codificación
+  del sistema como respaldo). El formato del payload y de `config/settings.json`
+  no cambia.
+- **Pruebas.** `tests/test_build_preflight.py::test_parse_env_reads_a_file_saved_with_bom_or_utf16`
+  cubre UTF-8 con BOM, UTF-16 LE/BE con BOM y UTF-16 LE sin BOM; falla con el
+  código anterior en los cuatro casos. Las pruebas existentes del `.env`
+  (comentarios en línea, comillas, escapes) siguen pasando.
+- **Cierre.** Publicado en `main` (ciclo 360) y en observación en
+  `docs/bugs_en_observacion.md`.
+
 ## 2026-12-24 — El generador de miniaturas entiende las URIs `file://` (R-5d9b3e71, ciclo 359)
 
 Corrección **R-5d9b3e71** (auditoría interna de la integración con el shell,

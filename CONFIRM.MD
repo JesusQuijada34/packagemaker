@@ -1,14 +1,16 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-24 (ciclo 359).
+Última revisión: 2026-12-25 (ciclo 360).
 Último commit procesado: `9224c40` (cierre del ciclo 359; no hay respuestas
-nuevas, Q-046 y Q-047 siguen pendientes). Los ciclos 347 (R-5b9c3e74, issue
-#168), 348 (R-7f2a9c41, issue #169), 349 (R-6b8f1c93, issue #133), 350
+nuevas, Q-046, Q-047 y Q-048 siguen pendientes). Los ciclos 347 (R-5b9c3e74,
+issue #168), 348 (R-7f2a9c41, issue #169), 349 (R-6b8f1c93, issue #133), 350
 (R-3a9f6d21, issue #170; R-4b7e2a93, issue #171), 351 (R-9a4c7b28, issue
 #172), 352 (R-2a7f5c93, issue #173), 353 (R-7c1e5b42, issue #174), 354
 (R-4f8c2e91, issue #175), 355 (R-5c7e2b94, auditoría interna), 356
-(R-4e7b9a13, issue #177), 357 (R-3f9c7a52, issue #178) y 358 (R-8c1d4f72,
-issue #179) sólo corrigieron bugs reproducibles que no pasan por aquí.
+(R-4e7b9a13, issue #177), 357 (R-3f9c7a52, issue #178), 358 (R-8c1d4f72,
+issue #179), 359 (R-5d9b3e71, issue #180; R-1f7c4a28, issue #181) y 360
+(R-4d7b1a96, issue #182) sólo corrigieron bugs reproducibles que no pasan por
+aquí.
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
 irreversibles fuera de `main` que necesitan la respuesta del propietario. Los
@@ -67,8 +69,43 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   paquete, la API pública y el método de compilación; no puede autoaprobarse
   sin migración y pruebas de compatibilidad.
 
+### Q-048 — La inyección del `.env` no llega a la aplicación compilada
+- **Tipo:** cambio de engine
+- **Fecha:** 2026-12-25
+- **Qué se propone:** el diálogo del `.env` deja elegir «entorno global» o
+  variables por programa, y `BuildThread._persist_env_payload()` las guarda en
+  `config/settings.json` con el mensaje «Variables de entorno inyectadas», pero
+  nada las aplica al arrancar: `src/templates/project/autorun.template`,
+  `autorun.bat.template` y el stub del dropper lanzan la aplicación sin leer
+  `environment`. El usuario cree que sus variables viajan con el paquete y la
+  app arranca sin ellas. Se propone que el lanzador lea `config/settings.json`
+  y exporte las variables antes de ejecutar la aplicación.
+- **Archivos/componentes afectados:** `src/templates/project/autorun.template`,
+  `src/templates/project/autorun.bat.template`,
+  `lib/blindcubeEngine/dropper.py`, `lib/makeselfEngine/templates.py`,
+  `lib/blindcubeEngine/BuildThread.py`.
+- **Riesgo y efectos secundarios:** cambia el contenido de los lanzadores de
+  todo paquete generado (formato del paquete). En modo «global» las variables
+  del `.env` pasan al entorno del proceso hijo, incluidas credenciales que
+  antes no salían del JSON; los valores con comillas, `%`, `!` o saltos de
+  línea se comportan distinto en `sh` y en `cmd.exe`, y el `.bat` no se puede
+  verificar en este entorno (Linux). Requiere pruebas por plataforma y una
+  decisión sobre si el modo global debe avisar al usuario.
+- **Respuesta:** `[ ] SÍ`  `[ ] NO`  `[ ] AUTO (owner-proxy)`
+- **Justificación de la autoaprobación:** no aplica: cambia el contenido de
+  todos los lanzadores generados y no puede probarse en Windows desde aquí, así
+  que no cumple las restricciones duras de la sección 21.
+
 ## Historial
 
+- **Ciclo 360 (2026-12-25).** Sin respuestas nuevas. Se abre **Q-048**: la
+  inyección del `.env` se guarda en `config/settings.json` pero ningún lanzador
+  la aplica, así que el paquete arranca sin las variables. Queda pendiente
+  porque cambia el contenido de los lanzadores de todos los paquetes y el
+  `.bat` no se puede verificar aquí. R-4d7b1a96 (issue #182) sólo corrigió la
+  lectura del `.env` (BOM/UTF-16), que es un bug reproducible y no cambia el
+  motor, el formato `.iflapp`, la API pública, la ley de nombres ni el método de
+  compilación. Q-046 y Q-047 siguen pendientes.
 - **Ciclo 359 (2026-12-24).** Sin preguntas nuevas ni autoaprobaciones.
   R-5d9b3e71 (issue #180) hace que el generador de miniaturas traduzca las URIs
   `file://` que entrega el escritorio antes de leer el paquete, y R-1f7c4a28
