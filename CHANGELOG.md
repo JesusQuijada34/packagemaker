@@ -1,3 +1,46 @@
+## 2026-12-25 — Un `config/settings.json` con BOM o en UTF-16 borra la configuración del proyecto (R-4a8d2e93, ciclo 370)
+
+Corrección **R-4a8d2e93** (auditoría interna de la configuración de proyecto,
+issue #192; sin reporte externo). No cambia el motor FlatCube/BlindCube, el
+formato `.iflapp`/`.mexf`/`.asksome`, la API pública, la ley de nombres ni el
+método de compilación: sólo la lectura del `config/settings.json` que el usuario
+puede abrir con un editor.
+
+- **Síntoma.** Con `config/settings.json` guardado como «Unicode» (UTF-16) el
+  build de BlindCube se detenía con `No se pudo leer config/settings.json:
+  'utf-8' codec can't decode byte 0xff…` aunque el archivo fuera un JSON
+  válido, el panel «IDE de Proyectos» compilaba todos los `.py` de la raíz
+  (pruebas y utilidades incluidas) en vez de los `build.scripts` declarados,
+  MoonFix lo daba por dañado y lo reconstruía desde la plantilla, y al guardar
+  la inyección del `.env` el archivo se sustituía por `{"environment": …}`: se
+  perdían `build.scripts` y las claves propias del autor. Con «UTF-8 con BOM»
+  el build funcionaba, pero la inyección del `.env` dejaba el archivo sin BOM y
+  con el resto de claves, así que ese caso ya era correcto.
+- **Causa.** Los cuatro lectores usaban `read_text(encoding="utf-8-sig")`, que
+  acepta el BOM pero no UTF-16: `FlangCompiler._load_scripts_to_compile()` y
+  `BuildThread._persist_env_payload()` (`lib/blindcubeEngine/BuildThread.py`),
+  `_declared_scripts()` (`lib/iflapp_ide.py`) y `_json_object_readable()`
+  (`lib/makeselfEngine/templates.py`). El `UnicodeDecodeError` es
+  `ValueError`, no `OSError`, y cada llamador lo trataba como «sin ajustes» o
+  reiniciaba el contenido.
+- **Solución.** Los cuatro lectores usan `lib.file_ops.read_json_tolerant()`,
+  que deduce la codificación por el BOM y el patrón de NUL, igual que ya hacen
+  `data/pm.data`, la cola de reportes, los ajustes del IDE, el `.gitignore` del
+  paquete y el `details.xml` de MoonFix. `_persist_env_payload()` deja de
+  sobrescribir un `settings.json` que no puede leer: avisa y conserva el
+  archivo, de modo que un documento truncado tampoco pierde lo que quede. Las
+  escrituras siguen en UTF-8 sin BOM, así que el archivo queda normalizado tras
+  el primer guardado.
+- **Pruebas.** `tests/test_project_settings_encoding.py` (10 casos: scripts
+  declarados en el build y en el IDE con UTF-16 y con BOM, inyección del `.env`
+  que conserva el resto de claves y normaliza a UTF-8, archivo ilegible que no
+  se sobrescribe y MoonFix que respeta un `settings.json` legible y reconstruye
+  sólo el truncado). Los cinco casos de UTF-16 y el del archivo ilegible fallan
+  con el código anterior. Suite completa: 3170 pasan, 1 omitida, 90 subtests;
+  `pyflakes` y `py_compile` limpios.
+- **Cierre.** Publicado en `main` (ciclo 370, issue #192) y en observación en
+  `docs/bugs_en_observacion.md`.
+
 ## 2026-12-25 — Un manifiesto de extensión guardado en UTF-16 no se instala y el diálogo no avisa (R-8c3a7f12, ciclo 369)
 
 Corrección **R-8c3a7f12** (auditoría interna de las extensiones del sidebar,

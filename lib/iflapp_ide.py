@@ -17,7 +17,6 @@ El módulo no importa PyQt6: la interfaz vive en ``lib.iflapp_ide_dialog``.
 from __future__ import annotations
 
 import ast
-import json
 import os
 import sys
 import xml.etree.ElementTree as ET
@@ -25,7 +24,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
-from lib.file_ops import path_exists, path_is_dir, path_is_file
+from lib.file_ops import path_exists, path_is_dir, path_is_file, read_json_tolerant
 from lib.package_scripts import is_infra_script
 
 STRUCTURE_REQUIRED = ("details.xml", "config/settings.json")
@@ -86,9 +85,8 @@ def _declared_scripts(root: Path) -> List[str]:
     if not path_is_file(settings):
         return []
     try:
-        # ``utf-8-sig`` acepta el BOM que añade el Bloc de notas de Windows.
-        data = json.loads(settings.read_text(encoding="utf-8-sig"))
-    except (json.JSONDecodeError, OSError, UnicodeDecodeError):
+        data = read_json_tolerant(settings)
+    except (OSError, ValueError):
         return []
     build = data.get("build") if isinstance(data, dict) else None
     scripts = build.get("scripts") if isinstance(build, dict) else None

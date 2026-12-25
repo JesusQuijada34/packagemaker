@@ -7055,3 +7055,35 @@ limpios.
 
 **Cierre.** Publicado en `main` (ciclo 368, issue #190, auditoría del
 repositorio) y en observación en `docs/bugs_en_observacion.md`.
+
+## Ciclo 370 — `config/settings.json` del proyecto con BOM o en UTF-16 (R-4a8d2e93, issue #192)
+
+**Triaje.** Sin reportes nuevos ni pull requests abiertos. Siguen bloqueados
+#86, #87, #88 y el `WIN32: ACCESO DENEGADO` de #133; #131/#134 esperan perfilado
+en el equipo del reporte. Q-046, Q-047 y Q-048 siguen pendientes porque no
+cumplen las restricciones duras de la sección 21. La suite de partida estaba en
+verde.
+
+**Reproducción.** Un proyecto con `config/settings.json` que declara
+`build.scripts` y una clave propia, guardado como «Unicode» (UTF-16): el build
+se detenía con `'utf-8' codec can't decode byte 0xff`, `find_scripts()` devolvía
+todos los `.py` de la raíz, MoonFix lo marcaba como ilegible y
+`_persist_env_payload()` dejaba el archivo en `{"environment": …}`. Los cuatro
+síntomas reproducidos antes de tocar el código.
+
+**Causa.** Los cuatro lectores usaban `read_text(encoding="utf-8-sig")`, que
+acepta el BOM pero no UTF-16: `FlangCompiler._load_scripts_to_compile()` y
+`BuildThread._persist_env_payload()` (`lib/blindcubeEngine/BuildThread.py`),
+`_declared_scripts()` (`lib/iflapp_ide.py`) y `_json_object_readable()`
+(`lib/makeselfEngine/templates.py`).
+
+**Solución.** Los cuatro leen con `lib.file_ops.read_json_tolerant()`.
+`_persist_env_payload()` ya no sobrescribe un archivo que no puede leer: avisa y
+lo conserva. No cambia el motor, el formato del paquete ni la ley de nombres.
+
+**Pruebas.** `tests/test_project_settings_encoding.py` (10 casos; los cinco de
+UTF-16 y el del archivo ilegible fallan con el código anterior). Suite completa
+en verde; `pyflakes` y `py_compile` limpios.
+
+**Cierre.** Publicado en `main` (ciclo 370, issue #192, auditoría del
+repositorio) y en observación en `docs/bugs_en_observacion.md`.

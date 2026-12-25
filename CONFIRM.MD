@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-25 (ciclo 369).
-Último commit procesado: `f390a3d` (cierre del ciclo 368; no hay respuestas
+Última revisión: 2026-12-25 (ciclo 370).
+Último commit procesado: `248f765` (cierre del ciclo 369; no hay respuestas
 nuevas, Q-046, Q-047 y Q-048 siguen pendientes). Los ciclos 347 (R-5b9c3e74,
 issue #168), 348 (R-7f2a9c41, issue #169), 349 (R-6b8f1c93, issue #133), 350
 (R-3a9f6d21, issue #170; R-4b7e2a93, issue #171), 351 (R-9a4c7b28, issue
@@ -13,7 +13,8 @@ issue #179), 359 (R-5d9b3e71, issue #180; R-1f7c4a28, issue #181), 360
 issue #184), 363 (R-3b8e5d14, issue #185), 364 (R-7a2c9f53, issue #186) y 365
 (R-8f4d2a71, issue #187) y 366 (R-4b8e1d37, issue #188) sólo corrigieron bugs
 reproducibles que no pasan por aquí; también los ciclos 367 (R-5f2a7b91,
-issue #189), 368 (R-9a7d3e61, issue #190) y 369 (R-8c3a7f12, issue #191).
+issue #189), 368 (R-9a7d3e61, issue #190) y 369 (R-8c3a7f12, issue #191) y 370
+(R-4a8d2e93, issue #192).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
 irreversibles fuera de `main` que necesitan la respuesta del propietario. Los
@@ -100,6 +101,19 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   que no cumple las restricciones duras de la sección 21.
 
 ## Historial
+
+- **Ciclo 370 (2026-12-25).** Sin respuestas nuevas ni preguntas nuevas.
+  R-4a8d2e93 (issue #192) corrigió la lectura de `config/settings.json`: los
+  cuatro consumidores lo abrían con `read_text(encoding="utf-8-sig")`, que
+  acepta el BOM pero no «Unicode» (UTF-16), así que el build se detenía con un
+  error de códec, el IDE compilaba todos los `.py` de la raíz, MoonFix lo
+  reconstruía y guardar la inyección del `.env` lo sustituía por
+  `{"environment": …}`, perdiendo el resto de claves. Ahora usan
+  `read_json_tolerant()` y el archivo ilegible no se sobrescribe. Es un bug
+  reproducible de lectura de archivos: no cambia el motor FlatCube/BlindCube, el
+  formato `.iflapp`/`.mexf`/`.asksome`, la API pública, la ley de nombres ni el
+  método de compilación, así que no pasa por aquí. Q-046, Q-047 y Q-048 siguen
+  pendientes.
 
 - **Ciclo 367 (2026-12-25).** Sin respuestas nuevas ni preguntas nuevas.
   R-5f2a7b91 (issue #189) corrigió la lectura de los ajustes locales del IDE

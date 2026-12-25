@@ -1,6 +1,18 @@
 # Cola de trabajo — PackageMaker
 
-Última revisión: 2026-12-25 (ciclo 369).
+Última revisión: 2026-12-25 (ciclo 370).
+
+El ciclo 370 corrigió R-4a8d2e93 (el `config/settings.json` del proyecto —el que
+declara `build.scripts` y guarda las claves propias del autor— se leía siempre
+como «UTF-8 con BOM» en sus cuatro consumidores: guardado como «Unicode»
+(UTF-16) el build se detenía con un error de códec aunque el JSON fuera válido,
+el panel «IDE de Proyectos» compilaba todos los `.py` de la raíz, MoonFix lo
+reconstruía desde la plantilla y guardar la inyección del `.env` dejaba el
+archivo en `{"environment": …}`, perdiendo el resto de la configuración; ahora
+los cuatro lectores usan `read_json_tolerant()` y la inyección del `.env` ya no
+sobrescribe un archivo ilegible; issue #192, hallazgo de la auditoría interna de
+la configuración de proyecto). Corregido, probado y publicado; el detalle vive
+en `CHANGELOG.md`, en `docs/bugs_en_observacion.md` y en el issue.
 
 El ciclo 369 corrigió R-8c3a7f12 (los manifiestos de extensión del sidebar
 —`lib/addons/`, `addons/` y `data/addons/`— se leían siempre como UTF-8:

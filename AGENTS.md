@@ -344,6 +344,17 @@ Repo: `https://github.com/JesusQuijada34/packagemaker.git`, rama de trabajo `mai
   (`aide_history`). Los archivos se siguen escribiendo en UTF-8 sin BOM.
   `tests/test_user_store_encoding.py` y `tests/test_pm_data_encoding.py` lo
   cubren.
+- **`config/settings.json` del proyecto** (R-4a8d2e93, ciclo 370): guarda
+  `build.scripts` y las claves propias del autor, así que también es un archivo
+  del usuario. Sus cuatro lectores
+  (`FlangCompiler._load_scripts_to_compile`, `BuildThread._persist_env_payload`,
+  `iflapp_ide._declared_scripts` y `_json_object_readable` de MoonFix) usan
+  `read_json_tolerant()`, nunca `read_text(encoding="utf-8-sig")`: en «Unicode»
+  (UTF-16) el build se detenía con un error de códec, el IDE compilaba todos los
+  `.py` de la raíz, MoonFix lo reconstruía desde la plantilla y guardar la
+  inyección del `.env` lo dejaba en `{"environment": …}`. Si el archivo no se
+  puede leer, `_persist_env_payload` avisa y **no** lo sobrescribe. Pruebas:
+  `tests/test_project_settings_encoding.py`.
 - **Manifiestos de extensión** (R-8c3a7f12, ciclo 369): los `.yaml` de
   `lib/addons/`, `addons/` y `data/addons/` los escribe una persona, así que
   `lib/addons_engine.py` los lee con `read_text_tolerant()`, nunca con

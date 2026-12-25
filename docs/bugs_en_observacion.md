@@ -1,12 +1,29 @@
 # Bugs en observación
 
-Última revisión: 2026-12-25 (ciclo 369).
+Última revisión: 2026-12-25 (ciclo 370).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-4a8d2e93** (auditoría interna de la configuración de proyecto, ciclo 370,
+issue #192) hace que los cuatro lectores de `config/settings.json` usen la
+codificación real del archivo. Antes se abría con `read_text(encoding=
+"utf-8-sig")`, que acepta el BOM pero no «Unicode» (UTF-16): el build se
+detenía con `No se pudo leer config/settings.json: 'utf-8' codec can't decode
+byte 0xff…`, el IDE compilaba todos los `.py` de la raíz en vez de los
+`build.scripts` declarados, MoonFix lo reconstruía desde la plantilla y guardar
+la inyección del `.env` sustituía el archivo por `{"environment": …}`, borrando
+`build.scripts` y las claves propias. Ahora los cuatro lectores usan
+`read_json_tolerant()` y `_persist_env_payload()` avisa y no sobrescribe un
+archivo ilegible. Observación: guardar el `config/settings.json` de un proyecto
+como «UTF-8 con BOM» y como «Unicode» con el Bloc de notas, compilar con
+BlindCube, abrir el IDE (debe compilar sólo el guion declarado) y guardar la
+inyección del `.env`; comprobar que el resto de claves sigue ahí y que el
+archivo queda en UTF-8 sin BOM. Pruebas:
+`tests/test_project_settings_encoding.py`.
 
 **R-8c3a7f12** (auditoría interna de las extensiones del sidebar, ciclo 369,
 issue #191) hace que el cargador y el instalador de extensiones lean el

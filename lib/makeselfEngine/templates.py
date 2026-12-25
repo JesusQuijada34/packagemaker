@@ -18,7 +18,7 @@ from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional
 from xml.dom import minidom
 
-from lib.file_ops import read_text_tolerant
+from lib.file_ops import read_json_tolerant, read_text_tolerant
 from lib.makeselfEngine.naming import ProjectNameFormatter
 
 DEFAULT_FOLDERS = ("app", "assets", "config", "docs", "source", "lib")
@@ -547,7 +547,7 @@ def _json_object_readable(path: Path) -> bool:
     que conservar, así que la reparación lo reconstruye desde la plantilla.
     """
     try:
-        payload = json.loads(Path(path).read_text(encoding="utf-8-sig"))
+        payload = read_json_tolerant(path)
     except (OSError, ValueError):
         return False
     return isinstance(payload, dict)

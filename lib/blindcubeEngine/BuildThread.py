@@ -36,7 +36,14 @@ from lib.blindcubeEngine.compilers import (
     ensure_backend,
     resolve_backend,
 )
-from lib.file_ops import copy_file, copy_tree, list_directory, read_text_tolerant, remove_tree
+from lib.file_ops import (
+    copy_file,
+    copy_tree,
+    list_directory,
+    read_json_tolerant,
+    read_text_tolerant,
+    remove_tree,
+)
 from lib.linux_icon_handler import convert_ico_to_png, discard_invalid_png, is_png_file
 from lib.blindcubeEngine.hardware_sandbox import HardwareSandbox
 from lib.blindcubeEngine.source_io import SourceEncodingError, read_python_source
@@ -181,8 +188,8 @@ class FlangCompiler:
             self.log(f"[ERROR] {self.last_error}")
             return []
         try:
-            settings = json.loads(settings_path.read_text(encoding="utf-8-sig"))
-        except (OSError, json.JSONDecodeError, UnicodeDecodeError) as error:
+            settings = read_json_tolerant(settings_path)
+        except (OSError, ValueError) as error:
             self.last_error = f"No se pudo leer config/settings.json: {error}"
             self.log(f"[ERROR] {self.last_error}")
             return []
@@ -1905,12 +1912,21 @@ class BuildThread(QThread):
             self.progress.emit(f"[WARN] No se pudo guardar la inyección .env: {error}")
             return
         try:
-            settings = (
-                json.loads(settings_path.read_text(encoding="utf-8-sig"))
-                if settings_path.is_file()
-                else {}
-            )
-        except (OSError, json.JSONDecodeError, UnicodeDecodeError):
+            exists = settings_path.is_file()
+        except OSError as error:
+            self.progress.emit(f"[WARN] No se pudo guardar la inyección .env: {error}")
+            return
+        if exists:
+            try:
+                settings = read_json_tolerant(settings_path)
+            except (OSError, ValueError) as error:
+                # No se sobrescribe un archivo ilegible: el respaldo anterior
+                # ({"environment": …}) borraba el resto de la configuración.
+                self.progress.emit(
+                    f"[WARN] No se pudo leer config/settings.json: {error}"
+                )
+                return
+        else:
             settings = {}
         if not isinstance(settings, dict):
             settings = {}
