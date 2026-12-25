@@ -205,6 +205,34 @@ class LoadOrderTest(unittest.TestCase):
         self.assertTrue(Addon.skipped)
         self.assertIn("roto.yaml", Addon.skipped[0])
 
+    def test_manifest_saved_in_utf16_still_loads(self):
+        body = textwrap.dedent(
+            """
+            id: extra
+            section: tools
+            order: 30
+            label: sidebar.extra
+            builder: build_extra_page
+            """
+        ).lstrip()
+        (self.dir / "extra.yaml").write_bytes(body.encode("utf-16"))
+        addons = load_addons(self.dir, strict=True)
+        self.assertEqual([a.id for a in addons], ["extra"])
+
+    def test_manifest_saved_with_bom_still_loads(self):
+        body = textwrap.dedent(
+            """
+            id: extra
+            section: tools
+            order: 30
+            label: sidebar.extra
+            builder: build_extra_page
+            """
+        ).lstrip()
+        (self.dir / "extra.yaml").write_bytes(body.encode("utf-8-sig"))
+        addons = load_addons(self.dir, strict=True)
+        self.assertEqual([a.id for a in addons], ["extra"])
+
     def test_strict_mode_raises_on_broken_manifest(self):
         _write(self.dir, "roto.yaml", "id: roto\nlabel: x\n")
         with self.assertRaises(AddonError):

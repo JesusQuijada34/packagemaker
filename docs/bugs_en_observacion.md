@@ -1,12 +1,26 @@
 # Bugs en observación
 
-Última revisión: 2026-12-25 (ciclo 368).
+Última revisión: 2026-12-25 (ciclo 369).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-8c3a7f12** (auditoría interna de las extensiones del sidebar, ciclo 369,
+issue #191) hace que el cargador y el instalador de extensiones lean el
+manifiesto `.yaml` con la codificación real del archivo. Antes se abría con
+`read_text(encoding="utf-8")`: guardado como «Unicode» (UTF-16) el
+`UnicodeDecodeError` —que no es `OSError`— hacía que la instalación terminara
+sin mensaje (sólo se capturaba `AddonError`) y que el addon ya instalado
+desapareciera del sidebar con un error de códec en `Addon.skipped`; con «UTF-8
+con BOM» la copia instalada conservaba el BOM. Ahora los dos lectores usan
+`read_text_tolerant()` y la copia instalada queda en UTF-8 sin BOM.
+Observación: guardar un manifiesto válido como «UTF-8 con BOM» y como «Unicode»
+con el Bloc de notas, instalarlo desde Configuración → Extensiones y comprobar
+que aparece en el sidebar y que el archivo instalado no lleva BOM. Pruebas:
+`tests/test_addons_engine.py`, `tests/test_addons_install.py`.
 
 **R-9a7d3e61** (auditoría interna de la selección de archivos del paquete,
 ciclo 368, issue #190) hace que el empaquetado lea el `.gitignore` con la

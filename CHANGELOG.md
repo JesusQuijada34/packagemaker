@@ -1,3 +1,42 @@
+## 2026-12-25 — Un manifiesto de extensión guardado en UTF-16 no se instala y el diálogo no avisa (R-8c3a7f12, ciclo 369)
+
+Corrección **R-8c3a7f12** (auditoría interna de las extensiones del sidebar,
+issue #191; sin reporte externo). No cambia el motor FlatCube/BlindCube, el
+formato `.iflapp`/`.mexf`/`.asksome`, la API pública, la ley de nombres ni el
+método de compilación: sólo la lectura del manifiesto `.yaml` que declara una
+extensión.
+
+- **Síntoma.** Una extensión instalada desde Configuración → Extensiones con el
+  manifiesto guardado como «Unicode» (UTF-16) no se instalaba y el diálogo no
+  mostraba ningún mensaje: la acción terminaba con una traza en la consola y sin
+  texto de estado. Un manifiesto UTF-16 ya colocado en `data/addons/` tampoco se
+  cargaba: el addon desaparecía del sidebar y `Addon.skipped` guardaba un
+  mensaje de códec (`'utf-8' codec can't decode byte 0xff…`) en vez del motivo
+  real. Con «UTF-8 con BOM» la instalación funcionaba, pero la copia instalada
+  conservaba el BOM.
+- **Causa.** `lib/addons_engine.py` abría los manifiestos con
+  `read_text(encoding="utf-8")`, tanto en `_read_directory()` (carga de
+  `lib/addons/`, `addons/` y `data/addons/`) como en `install_addon()`. En
+  UTF-16 lanza `UnicodeDecodeError`, que no es `OSError`: el cargador lo anotaba
+  como manifiesto roto y el instalador lo dejaba escapar sin convertirlo en
+  `AddonError`, así que `SettingsPanel._install_addon()` —que sólo captura
+  `AddonError`— no podía informar del fallo.
+- **Solución.** Los dos lectores usan `lib.file_ops.read_text_tolerant()`, que
+  deduce la codificación por el BOM y por el patrón de NUL, igual que ya hacen
+  `data/pm.data`, la cola de reportes, los ajustes del IDE, el `.gitignore` del
+  paquete y el `details.xml` de MoonFix. La escritura sigue en UTF-8, así que la
+  copia instalada queda normalizada y sin BOM; el manifiesto ilegible se
+  convierte en `AddonError` y la interfaz lo muestra.
+- **Pruebas.** `tests/test_addons_engine.py::LoadOrderTest::test_manifest_saved_in_utf16_still_loads`,
+  `…::test_manifest_saved_with_bom_still_loads`,
+  `tests/test_addons_install.py::InstallAddonTest::test_accepts_a_manifest_saved_in_utf16`,
+  `…::test_accepts_a_manifest_saved_with_bom` y
+  `…::test_undecodable_manifest_raises_addon_error`. Los tres primeros fallan
+  con el código anterior. Suite completa en verde; `pyflakes` y `py_compile`
+  limpios.
+- **Cierre.** Publicado en `main` (ciclo 369, issue #191) y en observación en
+  `docs/bugs_en_observacion.md`.
+
 ## 2026-12-25 — Un `.gitignore` con BOM o en UTF-16 deja el paquete con los archivos excluidos (R-9a7d3e61, ciclo 368)
 
 Corrección **R-9a7d3e61** (auditoría interna de la selección de archivos del

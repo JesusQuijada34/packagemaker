@@ -50,6 +50,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable, Dict, Iterable, List, Optional
 
+from lib.file_ops import read_text_tolerant
+
 try:  # PyYAML es una dependencia de la app, pero el motor no debe romperse sin ella.
     import yaml
 except Exception:  # pragma: no cover - sólo en entornos mínimos
@@ -221,7 +223,7 @@ def _read_directory(directory: Path, *, strict: bool, errors: List[str]) -> List
     addons: List[Addon] = []
     for path in sorted(directory.glob("*.yaml")):
         try:
-            data = yaml.safe_load(path.read_text(encoding="utf-8"))
+            data = yaml.safe_load(read_text_tolerant(path))
             addon = parse_manifest(data, path)
         except AddonError as exc:
             if strict:
@@ -401,8 +403,8 @@ def install_addon(
         raise AddonError("PyYAML no está instalado: no se pueden validar extensiones")
 
     try:
-        text = source.read_text(encoding="utf-8")
-    except OSError as exc:
+        text = read_text_tolerant(source)
+    except (OSError, UnicodeDecodeError) as exc:
         raise AddonError(f"{source.name}: {exc}") from exc
     try:
         data = yaml.safe_load(text)

@@ -1,6 +1,18 @@
 # Cola de trabajo — PackageMaker
 
-Última revisión: 2026-12-25 (ciclo 368).
+Última revisión: 2026-12-25 (ciclo 369).
+
+El ciclo 369 corrigió R-8c3a7f12 (los manifiestos de extensión del sidebar
+—`lib/addons/`, `addons/` y `data/addons/`— se leían siempre como UTF-8:
+guardado como «Unicode» (UTF-16) el `UnicodeDecodeError` —que no es `OSError`—
+dejaba la instalación sin mensaje porque la interfaz sólo captura `AddonError`,
+y un addon ya instalado desaparecía del sidebar con un error de códec en
+`Addon.skipped`; la copia instalada de un manifiesto «UTF-8 con BOM» conservaba
+el BOM; ahora los dos lectores usan `read_text_tolerant()`; issue #191, hallazgo
+de la auditoría interna de las extensiones del sidebar). Corregido, probado y
+publicado; el detalle vive en `CHANGELOG.md`, en
+`docs/bugs_en_observacion.md` y en el issue. En el mismo ciclo se cerró el issue
+#190 (R-9a7d3e61) tras verificar su corrección en `main`.
 
 El ciclo 368 corrigió R-9a7d3e61 (el empaquetado leía el `.gitignore` con
 `read_text(encoding="utf-8")`: guardado como «UTF-8 con BOM» el primer patrón

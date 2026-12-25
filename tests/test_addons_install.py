@@ -183,6 +183,25 @@ class InstallAddonTest(unittest.TestCase):
         with self.assertRaises(AddonError):
             install_addon(source, host=FakeHost())
 
+    def test_accepts_a_manifest_saved_in_utf16(self):
+        source = self.root / "extra.yaml"
+        source.write_bytes(textwrap.dedent(VALID).lstrip().encode("utf-16"))
+        destination = install_addon(source, host=FakeHost())
+        self.assertEqual(destination.read_text(encoding="utf-8"), textwrap.dedent(VALID).lstrip())
+
+    def test_accepts_a_manifest_saved_with_bom(self):
+        source = self.root / "extra.yaml"
+        source.write_bytes(textwrap.dedent(VALID).lstrip().encode("utf-8-sig"))
+        destination = install_addon(source, host=FakeHost())
+        installed = destination.read_bytes()
+        self.assertFalse(installed.startswith(b"\xef\xbb\xbf"))
+
+    def test_undecodable_manifest_raises_addon_error(self):
+        source = self.root / "extra.yaml"
+        source.write_bytes(b"\x00\x01id: extra\n\x02")
+        with self.assertRaises(AddonError):
+            install_addon(source, host=FakeHost())
+
 
 class UserDirectoryTest(unittest.TestCase):
     def test_user_directory_is_the_last_one(self):

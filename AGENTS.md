@@ -344,6 +344,15 @@ Repo: `https://github.com/JesusQuijada34/packagemaker.git`, rama de trabajo `mai
   (`aide_history`). Los archivos se siguen escribiendo en UTF-8 sin BOM.
   `tests/test_user_store_encoding.py` y `tests/test_pm_data_encoding.py` lo
   cubren.
+- **Manifiestos de extensión** (R-8c3a7f12, ciclo 369): los `.yaml` de
+  `lib/addons/`, `addons/` y `data/addons/` los escribe una persona, así que
+  `lib/addons_engine.py` los lee con `read_text_tolerant()`, nunca con
+  `read_text(encoding="utf-8")`. En UTF-16 el `UnicodeDecodeError` no es
+  `OSError`: el cargador descartaba el addon con un mensaje de códec y
+  `install_addon()` lo dejaba escapar, así que `SettingsPanel._install_addon()`
+  —que sólo captura `AddonError`— fallaba sin mensaje. La copia instalada se
+  escribe en UTF-8, de modo que tampoco conserva el BOM del original.
+  `tests/test_addons_engine.py` y `tests/test_addons_install.py` lo cubren.
 - **Iconos del proyecto por contenido** (R-3d7e5a94, ciclo 338): `lib/project_icon.py`
   decide por los bytes, nunca por la extensión. Un ICO se detecta por su
   cabecera (`is_ico_bytes`) y se copia intacto; cualquier otra cosa se convierte
