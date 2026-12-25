@@ -1,6 +1,16 @@
 # Cola de trabajo — PackageMaker
 
-Última revisión: 2026-12-25 (ciclo 367).
+Última revisión: 2026-12-25 (ciclo 368).
+
+El ciclo 368 corrigió R-9a7d3e61 (el empaquetado leía el `.gitignore` con
+`read_text(encoding="utf-8")`: guardado como «UTF-8 con BOM» el primer patrón
+quedaba con `\ufeff` delante y no excluía nada, y en UTF-16 el
+`UnicodeDecodeError` descartaba todos los patrones, así que el paquete se
+llevaba archivos y carpetas que el usuario había excluido; también los
+`.gitignore` anidados; ahora usa `read_text_tolerant()`; issue #190, hallazgo de
+la auditoría interna de la selección de archivos del paquete). Corregido,
+probado y publicado; el detalle vive en `CHANGELOG.md`, en
+`docs/bugs_en_observacion.md` y en el issue.
 
 El ciclo 367 corrigió R-5f2a7b91 (los ajustes locales del IDE
 —`data/pmCodeEditor/editor_config.json` y el `config.json` de los Pythons

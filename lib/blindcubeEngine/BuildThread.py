@@ -36,7 +36,7 @@ from lib.blindcubeEngine.compilers import (
     ensure_backend,
     resolve_backend,
 )
-from lib.file_ops import copy_file, copy_tree, list_directory, remove_tree
+from lib.file_ops import copy_file, copy_tree, list_directory, read_text_tolerant, remove_tree
 from lib.linux_icon_handler import convert_ico_to_png, discard_invalid_png, is_png_file
 from lib.blindcubeEngine.hardware_sandbox import HardwareSandbox
 from lib.blindcubeEngine.source_io import SourceEncodingError, read_python_source
@@ -778,9 +778,14 @@ class FlangCompiler:
         El ``/`` final se conserva porque en git marca «sólo directorios»: un
         ``logs/`` excluye la carpeta pero no un archivo llamado ``logs``. El
         ``/`` inicial ancla el patrón a su carpeta.
+
+        Se lee con la codificación real del archivo: guardado como «UTF-8 con
+        BOM» el primer patrón quedaba con ``\\ufeff`` delante y ya no casaba, y
+        en UTF-16 el ``UnicodeDecodeError`` descartaba todos los patrones, así
+        que el paquete se llevaba archivos que el usuario había excluido.
         """
         try:
-            text = path.read_text(encoding="utf-8")
+            text = read_text_tolerant(path)
         except (OSError, UnicodeDecodeError) as error:
             self.log("[WARN] " + tr("build_log.gitignore_error").format(error=error))
             return []

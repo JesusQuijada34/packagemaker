@@ -1,3 +1,36 @@
+## 2026-12-25 — Un `.gitignore` con BOM o en UTF-16 deja el paquete con los archivos excluidos (R-9a7d3e61, ciclo 368)
+
+Corrección **R-9a7d3e61** (auditoría interna de la selección de archivos del
+paquete, issue #190; sin reporte externo). No cambia el motor FlatCube/BlindCube,
+el formato `.iflapp`/`.mexf`/`.asksome`, la API pública, la ley de nombres ni el
+método de compilación: sólo la lectura del `.gitignore` que decide qué entra en
+el paquete.
+
+- **Síntoma.** Con el `.gitignore` del proyecto guardado por el Bloc de notas
+  como «UTF-8 con BOM», el primer patrón quedaba como `\ufeffsecrets/` y no
+  casaba con nada, así que esa carpeta viajaba al paquete. Guardado como
+  «Unicode» (UTF-16), el lector descartaba **todos** los patrones y el paquete
+  se llevaba todo lo que el usuario había excluido. En ambos casos el fallo era
+  silencioso: el build terminaba bien y sólo se veía al abrir el paquete.
+- **Causa.** `FlangCompiler._read_gitignore_lines()`
+  (`lib/blindcubeEngine/BuildThread.py`) abría el archivo con
+  `read_text(encoding="utf-8")`. En UTF-16 lanzaba `UnicodeDecodeError`, que el
+  `except` convertía en «sin patrones»; en UTF-8 con BOM el `\ufeff` se quedaba
+  dentro del primer patrón. Los `.gitignore` anidados usan la misma función, así
+  que el defecto se multiplicaba por carpeta.
+- **Solución.** El lector usa `lib.file_ops.read_text_tolerant()`, que deduce la
+  codificación por el BOM y por el patrón de NUL, igual que ya hacen
+  `data/pm.data`, la cola de reportes y los ajustes del IDE. No se toca la
+  escritura ni la semántica de los patrones.
+- **Pruebas.** `tests/test_package_gitignore_paths.py::test_gitignore_saved_with_bom_or_utf16_still_excludes`
+  (2 casos: BOM y UTF-16, con `.gitignore` en la raíz y anidado; ambos fallan
+  con el código anterior). Suite completa: 3155 pruebas en verde (1 omisión
+  esperada, 90 subtests); `pyflakes` y `py_compile` limpios.
+- **Cierre.** Publicado en `main` (ciclo 368, issue #190) y en observación en
+  `docs/bugs_en_observacion.md`.
+
+
+
 ## 2026-12-25 — Los ajustes locales del IDE con BOM o en UTF-16 revientan el dashboard (R-5f2a7b91, ciclo 367)
 
 Corrección **R-5f2a7b91** (auditoría interna de los almacenes locales del IDE,

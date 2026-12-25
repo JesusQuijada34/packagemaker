@@ -924,3 +924,31 @@ def test_package_selection_honors_posix_classes(tmp_path):
     assert (package / "app.log").is_file()
     assert (package / "logs" / "run.log").is_file()
     assert (package / "keep.txt").is_file()
+
+
+@pytest.mark.parametrize("encoding", ["utf-8-sig", "utf-16"])
+def test_gitignore_saved_with_bom_or_utf16_still_excludes(tmp_path, encoding):
+    """Un ``.gitignore`` con BOM o en UTF-16 conserva sus patrones.
+
+    Guardar el archivo con el Bloc de notas como «UTF-8 con BOM» dejaba el
+    primer patrón con ``\\ufeff`` delante y en «Unicode» (UTF-16) el lector
+    lanzaba ``UnicodeDecodeError`` y descartaba todos los patrones, así que el
+    paquete se llevaba archivos que el usuario había excluido.
+    """
+    project = tmp_path / "project"
+    (project / "secrets").mkdir(parents=True)
+    (project / "secrets" / "token.txt").write_text("token", encoding="utf-8")
+    (project / "sub" / "scratch").mkdir(parents=True)
+    (project / "sub" / "scratch" / "tmp.txt").write_text("tmp", encoding="utf-8")
+    (project / "sub" / "keep.txt").write_text("keep", encoding="utf-8")
+    (project / ".gitignore").write_text("secrets/\n", encoding=encoding)
+    (project / "sub" / ".gitignore").write_text("scratch/\n", encoding=encoding)
+
+    compiler = _compiler(project, tmp_path / "out")
+    package = tmp_path / "package"
+    package.mkdir()
+    compiler._copy_package_files(package, "Linux")
+
+    assert not (package / "secrets").exists()
+    assert not (package / "sub" / "scratch").exists()
+    assert (package / "sub" / "keep.txt").is_file()

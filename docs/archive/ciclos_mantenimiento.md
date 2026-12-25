@@ -7022,3 +7022,36 @@ anterior. Suite completa: 3102 pasan, 1 omitida, 90 subtests; `pyflakes` y
 
 **Cierre.** Publicado en `main` (ciclo 362, issue #184, auditoría del
 repositorio) y en observación en `docs/bugs_en_observacion.md`.
+
+## Ciclo 368 — Un `.gitignore` con BOM o en UTF-16 dejaba el paquete con lo excluido (R-9a7d3e61, issue #190)
+
+**Triaje.** Sin reportes nuevos ni pull requests abiertos. Siguen bloqueados
+#86, #87, #88 y el `WIN32: ACCESO DENEGADO` de #133; #131/#134 esperan perfilado
+en el equipo del reporte. Q-046, Q-047 y Q-048 siguen pendientes porque no
+cumplen las restricciones duras de la sección 21. La suite de partida estaba en
+verde.
+
+**Reproducción.** Un proyecto con `secrets/token.txt` y un `.gitignore` con
+`secrets/` guardado como «UTF-8 con BOM» o como «Unicode» (UTF-16) compilaba
+sin error y el paquete se llevaba `secrets/`. Reproducido con dos casos reales
+en `_copy_package_files` antes de tocar el código.
+
+**Causa.** `FlangCompiler._read_gitignore_lines()` abría el archivo con
+`read_text(encoding="utf-8")`. En UTF-16 lanzaba `UnicodeDecodeError` —que no
+es `OSError`— y el `except` devolvía una lista vacía de patrones; en UTF-8 con
+BOM el `\ufeff` quedaba dentro del primer patrón y ya no casaba. Los
+`.gitignore` anidados pasan por la misma función.
+
+**Solución.** El lector usa `lib.file_ops.read_text_tolerant()`, que deduce la
+codificación por el BOM y por el patrón de NUL, como el resto de archivos que
+el usuario puede editar. No cambia la semántica de los patrones, el motor ni el
+formato del paquete.
+
+**Pruebas.**
+`tests/test_package_gitignore_paths.py::test_gitignore_saved_with_bom_or_utf16_still_excludes`
+(2 casos con `.gitignore` raíz y anidado; ambos fallan con el código anterior).
+Suite completa: 3155 pasan, 1 omitida, 90 subtests; `pyflakes` y `py_compile`
+limpios.
+
+**Cierre.** Publicado en `main` (ciclo 368, issue #190, auditoría del
+repositorio) y en observación en `docs/bugs_en_observacion.md`.

@@ -1,12 +1,26 @@
 # Bugs en observación
 
-Última revisión: 2026-12-25 (ciclo 367).
+Última revisión: 2026-12-25 (ciclo 368).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-9a7d3e61** (auditoría interna de la selección de archivos del paquete,
+ciclo 368, issue #190) hace que el empaquetado lea el `.gitignore` con la
+codificación real del archivo. Antes se abría con `read_text(encoding="utf-8")`:
+guardado como «UTF-8 con BOM» el primer patrón quedaba como `\ufeffsecrets/` y
+no casaba, y en «Unicode» (UTF-16) el `UnicodeDecodeError` descartaba todos los
+patrones, así que el paquete se llevaba archivos y carpetas que el usuario había
+excluido sin avisar. Los `.gitignore` anidados usaban la misma función, así que
+el defecto se multiplicaba por carpeta. Ahora el lector usa
+`read_text_tolerant()`, que deduce la codificación por el BOM y por el patrón de
+NUL. Observación: guardar el `.gitignore` de un proyecto como «UTF-8 con BOM» y
+como «Unicode» con el Bloc de notas, compilar con BlindCube y comprobar que el
+paquete no lleva nada de lo excluido, también con `.gitignore` anidados.
+Pruebas: `tests/test_package_gitignore_paths.py`.
 
 **R-5f2a7b91** (auditoría interna de los almacenes locales del IDE, ciclo 367,
 issue #189) hace que el dashboard y el editor lean sus ajustes compartidos
