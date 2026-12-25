@@ -31,8 +31,8 @@ legado.
   pruebas existentes de la migración, la corrupción y las rutas siguen pasando.
   Suite completa: 3093 pasan, 1 omitida, 90 subtests; `pyflakes` y `py_compile`
   limpios.
-- **Cierre.** Publicado en `main` (ciclo 361) y en observación en
-  `docs/bugs_en_observacion.md`.
+- **Cierre.** Publicado en `main` (ciclo 361, commit `da71477`, issue #183) y en
+  observación en `docs/bugs_en_observacion.md`.
 
 ## 2026-12-25 — El `.env` del proyecto se lee con su codificación real (R-4d7b1a96, ciclo 360)
 

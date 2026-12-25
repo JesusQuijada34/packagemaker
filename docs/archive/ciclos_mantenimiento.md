@@ -6976,5 +6976,5 @@ legado con BOM); los cuatro fallan con el código anterior. Las pruebas
 existentes de la migración, la corrupción del archivo y las rutas siguen
 pasando.
 
-**Cierre.** Publicado en `main` (issue #183, auditoría del repositorio) y en
-observación en `docs/bugs_en_observacion.md`.
+**Cierre.** Publicado en `main` (commit `da71477`, issue #183, auditoría del
+repositorio) y en observación en `docs/bugs_en_observacion.md`.
