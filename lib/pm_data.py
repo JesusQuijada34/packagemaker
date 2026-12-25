@@ -19,6 +19,7 @@ from typing import Any, Dict, Optional
 
 from lib.design_tokens import ACCENT as _DEFAULT_ACCENT
 from lib.file_ops import expand_user_path, path_is_file, replace_file
+from lib.requirement_lines import decode_requirements_bytes
 
 # Personalización visual bloqueada en ejecutable compilado (definir antes del build)
 COMPILED_LOCKED_USER_KEYS = frozenset({
@@ -167,6 +168,19 @@ def is_compiled_build() -> bool:
     return bool(getattr(sys, "frozen", False))
 
 
+def _read_json_file(path: Path) -> Any:
+    """JSON de un archivo que el usuario puede editar a mano.
+
+    ``data/pm.data`` y el ``config/settings.json`` legado se abren con un editor
+    de texto, así que pueden acabar guardados como «UTF-8 con BOM» o «Unicode»
+    (UTF-16). Leerlos siempre como UTF-8 descartaba el contenido en silencio
+    (``json`` responde ``Unexpected UTF-8 BOM`` o salta ``UnicodeDecodeError``),
+    la aplicación arrancaba con los valores por defecto y el siguiente guardado
+    borraba el idioma, las carpetas y la sesión del usuario.
+    """
+    return json.loads(decode_requirements_bytes(path.read_bytes()))
+
+
 class PMDataStore:
     """Lectura/escritura de data/pm.data."""
 
@@ -181,9 +195,8 @@ class PMDataStore:
         data: Any = {}
         if path_is_file(self.path):
             try:
-                with open(self.path, "r", encoding="utf-8") as f:
-                    data = json.load(f)
-            except (json.JSONDecodeError, UnicodeDecodeError, OSError):
+                data = _read_json_file(self.path)
+            except (ValueError, OSError):
                 data = {}
         # Un pm.data editado a mano (o truncado por un corte de energía) puede
         # seguir siendo JSON válido pero no ser un objeto. Antes eso reventaba
@@ -442,9 +455,8 @@ def load_merged_app_config(
     if not store._data.get(LEGACY_MIGRATION_KEY) and path_is_file(legacy_path):
         legacy = None
         try:
-            with open(legacy_path, "r", encoding="utf-8") as f:
-                legacy = json.load(f)
-        except (json.JSONDecodeError, UnicodeDecodeError, OSError):
+            legacy = _read_json_file(legacy_path)
+        except (ValueError, OSError):
             legacy = None
         if isinstance(legacy, dict):
             store.migrate_from_legacy_config(legacy)

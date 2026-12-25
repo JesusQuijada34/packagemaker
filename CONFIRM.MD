@@ -1,16 +1,16 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-25 (ciclo 360).
-Último commit procesado: `9224c40` (cierre del ciclo 359; no hay respuestas
+Última revisión: 2026-12-25 (ciclo 361).
+Último commit procesado: `ff1397b` (cierre del ciclo 360; no hay respuestas
 nuevas, Q-046, Q-047 y Q-048 siguen pendientes). Los ciclos 347 (R-5b9c3e74,
 issue #168), 348 (R-7f2a9c41, issue #169), 349 (R-6b8f1c93, issue #133), 350
 (R-3a9f6d21, issue #170; R-4b7e2a93, issue #171), 351 (R-9a4c7b28, issue
 #172), 352 (R-2a7f5c93, issue #173), 353 (R-7c1e5b42, issue #174), 354
 (R-4f8c2e91, issue #175), 355 (R-5c7e2b94, auditoría interna), 356
 (R-4e7b9a13, issue #177), 357 (R-3f9c7a52, issue #178), 358 (R-8c1d4f72,
-issue #179), 359 (R-5d9b3e71, issue #180; R-1f7c4a28, issue #181) y 360
-(R-4d7b1a96, issue #182) sólo corrigieron bugs reproducibles que no pasan por
-aquí.
+issue #179), 359 (R-5d9b3e71, issue #180; R-1f7c4a28, issue #181), 360
+(R-4d7b1a96, issue #182) y 361 (R-6e4c1a92, issue #183) sólo corrigieron bugs
+reproducibles que no pasan por aquí.
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
 irreversibles fuera de `main` que necesitan la respuesta del propietario. Los
@@ -98,6 +98,13 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
 
 ## Historial
 
+- **Ciclo 361 (2026-12-25).** Sin respuestas nuevas ni preguntas nuevas.
+  R-6e4c1a92 (issue #183) corrigió la lectura de `data/pm.data` y del
+  `config/settings.json` legado: un archivo guardado con BOM o en UTF-16 se
+  descartaba en silencio y el siguiente guardado lo sobrescribía con los valores
+  por defecto. Es un bug reproducible de lectura de archivos: no cambia el
+  motor, el formato `.iflapp`, la API pública, la ley de nombres ni el método de
+  compilación, así que no pasa por aquí. Q-046, Q-047 y Q-048 siguen pendientes.
 - **Ciclo 360 (2026-12-25).** Sin respuestas nuevas. Se abre **Q-048**: la
   inyección del `.env` se guarda en `config/settings.json` pero ningún lanzador
   la aplica, así que el paquete arranca sin las variables. Queda pendiente

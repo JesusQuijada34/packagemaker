@@ -1,12 +1,25 @@
 # Bugs en observación
 
-Última revisión: 2026-12-25 (ciclo 360).
+Última revisión: 2026-12-25 (ciclo 361).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-6e4c1a92** (auditoría interna de la configuración persistente, ciclo 361,
+issue #183) hace que `data/pm.data` y el `config/settings.json` legado se lean
+con la codificación real del archivo, deducida del contenido. Antes se leían
+siempre como UTF-8: un archivo guardado por el Bloc de notas como «UTF-8 con
+BOM» respondía `Unexpected UTF-8 BOM` y uno en «Unicode» (UTF-16) lanzaba
+`UnicodeDecodeError`, así que la aplicación arrancaba con los valores por
+defecto (idioma `es`, carpetas vacías, sin sesión de GitHub) y el siguiente
+guardado sobrescribía el archivo del usuario. Observación: editar `data/pm.data`
+en Windows con el Bloc de notas en cada una de esas codificaciones y comprobar
+que el idioma, las carpetas y la sesión se conservan y que el archivo no se
+reescribe con los valores por defecto. Pruebas:
+`tests/test_pm_data_encoding.py`.
 
 **R-4d7b1a96** (auditoría interna de la inyección de entorno del build, ciclo
 360, issue #182) hace que `parse_env_file()` lea el `.env` del proyecto con la

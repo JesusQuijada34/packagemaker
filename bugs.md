@@ -1,6 +1,6 @@
 # Cola de trabajo — PackageMaker
 
-Última revisión: 2026-12-25 (ciclo 360).
+Última revisión: 2026-12-25 (ciclo 361).
 
 El ciclo 349 corrigió R-6b8f1c93 (las copias `*_pmboot.py` que deja un build
 interrumpido se compilaban como aplicaciones y acababan en el paquete; issue
@@ -40,7 +40,11 @@ argumento entrecomillado; issue #181), los dos hallazgos de la auditoría intern
 de la integración con el shell. El ciclo 360 corrigió R-4d7b1a96 (un `.env`
 guardado con BOM o en UTF-16 dejaba el paquete sin las variables del proyecto;
 issue #182, hallazgo de la auditoría interna de la inyección de entorno del
-build). Todos corregidos, probados y publicados. No
+build). El ciclo 361 corrigió R-6e4c1a92 (un `data/pm.data` guardado con BOM o en
+UTF-16 se descartaba en silencio y el siguiente guardado lo sobrescribía con los
+valores por defecto, perdiendo idioma, carpetas y sesión de GitHub; issue #183,
+hallazgo de la auditoría interna de la configuración persistente). Todos
+corregidos, probados y publicados. No
 queda ninguna entrada resuelta en este índice; el detalle vive en `CHANGELOG.md`
 y en el issue.
 

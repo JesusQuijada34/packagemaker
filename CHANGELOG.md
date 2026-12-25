@@ -1,3 +1,39 @@
+## 2026-12-25 — La configuración guardada con BOM o en UTF-16 no se descarta (R-6e4c1a92, ciclo 361)
+
+Corrección **R-6e4c1a92** (auditoría interna de la configuración persistente,
+issue #183; sin reporte externo). No cambia el motor FlatCube/BlindCube, el
+formato `.iflapp`, la API pública, la ley de nombres ni el método de
+compilación: sólo la lectura de `data/pm.data` y del `config/settings.json`
+legado.
+
+- **Síntoma.** Tras editar `data/pm.data` a mano y guardarlo con el Bloc de
+  notas, la aplicación arrancaba como si no hubiera configuración: idioma `es`,
+  `base_dir` y `fluthin_apps` vacías, apariencia por defecto y sin sesión de
+  GitHub. El siguiente guardado dejaba el archivo con esos valores por defecto,
+  así que lo que el usuario había escrito se perdía. El `config/settings.json`
+  legado con BOM tampoco se importaba nunca.
+- **Causa.** `PMDataStore.load()` y `load_merged_app_config()` leían con
+  `open(..., encoding="utf-8")`. `json.load` responde `Unexpected UTF-8 BOM
+  (decode using utf-8-sig)` ante un «UTF-8 con BOM» y lanza
+  `UnicodeDecodeError` ante «Unicode» (UTF-16); el `except` lo convertía en
+  `data = {}`, `_ensure_structure()` rellenaba con `DEFAULT_USER` y el `save()`
+  posterior sobrescribía el archivo del usuario. Es la misma clase de fallo que
+  R-4f8c2e91 (ciclo 354) y R-4d7b1a96 (ciclo 360) corrigieron para el
+  `requirements.txt` y el `.env` del proyecto.
+- **Solución.** `_read_json_file()` lee los bytes y los decodifica con
+  `decode_requirements_bytes()`, que deduce la codificación del contenido (BOM
+  de UTF-8/UTF-16/UTF-32, UTF-16 sin BOM por el patrón de NUL y la codificación
+  del sistema como respaldo). `load()` y la migración del archivo legado usan
+  ese lector. El formato de `pm.data` y el de `settings.json` no cambian.
+- **Pruebas.** `tests/test_pm_data_encoding.py` (4 casos: UTF-8 con BOM, UTF-16,
+  guardado posterior a la lectura sin reinicio y migración del
+  `settings.json` legado con BOM); los cuatro fallan con el código anterior. Las
+  pruebas existentes de la migración, la corrupción y las rutas siguen pasando.
+  Suite completa: 3093 pasan, 1 omitida, 90 subtests; `pyflakes` y `py_compile`
+  limpios.
+- **Cierre.** Publicado en `main` (ciclo 361) y en observación en
+  `docs/bugs_en_observacion.md`.
+
 ## 2026-12-25 — El `.env` del proyecto se lee con su codificación real (R-4d7b1a96, ciclo 360)
 
 Corrección **R-4d7b1a96** (auditoría interna de la inyección de entorno del

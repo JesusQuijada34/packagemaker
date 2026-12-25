@@ -6927,3 +6927,54 @@ pasan, 1 omitida, 90 subtests) y `pyflakes`/`py_compile` limpios.
 **Cierre.** Publicado en `main` (commits `b1c53b1` y `9224c40`) y en
 observación en `docs/bugs_en_observacion.md`.
 
+
+
+## Ciclo 361 — `data/pm.data` con BOM o en UTF-16 se descartaba (R-6e4c1a92, issue #183)
+
+**Triaje.** Sin reportes nuevos ni pull requests abiertos desde el ciclo 360;
+`CONFIRM.MD` sin respuestas nuevas (Q-046, Q-047 y Q-048 siguen pendientes) y
+`bugs.md` sólo con las entradas bloqueadas por el propietario y las dos mejoras
+de arranque que esperan el perfilado en su equipo. La suite de partida estaba en
+verde. El ciclo fue de auditoría: se recorrieron la lectura de preferencias
+(`lib/pm_data.py`), las operaciones de fichero (`lib/file_ops.py`), la cola de
+reportes (`lib/report_queue.py`), el instalador de `.asksome`
+(`lib/blindcubeEngine/asksome_installer.py`) y el motor de addons
+(`lib/addons_engine.py`), además de comprobar que todos los QSS de
+`source/qss` se renderizan sin marcadores `__NOMBRE__` sueltos.
+
+**Reproducción.** Con el paquete real:
+
+1. `data/pm.data` con `user.language = "en"`, `user.base_dir =
+   "/home/ana/proyectos"` y `user.github_token`, guardado con
+   `encoding="utf-8-sig"` (Bloc de notas: «UTF-8 con BOM»).
+2. `PMDataStore(path)` devuelve `language = "es"`, `base_dir = ""` y
+   `github_token = None`.
+3. `store.save()` deja el archivo con los valores por defecto: la configuración
+   del usuario desaparece del disco.
+
+Con `encoding="utf-16"` («Unicode») el resultado es el mismo, y un
+`config/settings.json` legado con BOM no se importa nunca.
+
+**Causa.** `PMDataStore.load()` y `load_merged_app_config()` leían con
+`open(..., encoding="utf-8")`. `json.load` responde `Unexpected UTF-8 BOM
+(decode using utf-8-sig)` ante el BOM y lanza `UnicodeDecodeError` ante UTF-16;
+el `except` lo convertía en `data = {}`, `_ensure_structure()` rellenaba con
+`DEFAULT_USER` y el siguiente `save()` sobrescribía el archivo del usuario. Es
+la misma clase de fallo que R-4f8c2e91 (ciclo 354, `requirements.txt`) y
+R-4d7b1a96 (ciclo 360, `.env`).
+
+**Solución.** `_read_json_file()` lee los bytes y los decodifica con
+`decode_requirements_bytes()`, que deduce la codificación del contenido (BOM de
+UTF-8/UTF-16/UTF-32, UTF-16 sin BOM por el patrón de NUL y la codificación del
+sistema como respaldo). `load()` y la migración del archivo legado usan ese
+lector. Sólo se toca `lib/pm_data.py`: no cambia el motor, el formato
+`.iflapp`, la API pública, la ley de nombres ni el método de compilación.
+
+**Pruebas.** `tests/test_pm_data_encoding.py` (4 casos: UTF-8 con BOM, UTF-16,
+guardado posterior a la lectura sin reinicio y migración del `settings.json`
+legado con BOM); los cuatro fallan con el código anterior. Las pruebas
+existentes de la migración, la corrupción del archivo y las rutas siguen
+pasando.
+
+**Cierre.** Publicado en `main` (issue #183, auditoría del repositorio) y en
+observación en `docs/bugs_en_observacion.md`.
