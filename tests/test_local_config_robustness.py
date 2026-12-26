@@ -233,3 +233,19 @@ class TestProjectConfigShapes:
             assert config.get_editor_path("code") == "/usr/bin/code"
             config.remove_project_editor("/proyecto")
             assert config.get_project_editor("/proyecto") is None
+
+    def test_windows_encodings_keep_the_config(self, tmp_path):
+        from lib.projectConfig import ProjectConfig
+
+        for encoding in ("utf-8-sig", "utf-16"):
+            config = ProjectConfig(str(tmp_path))
+            config.config_file.write_bytes(
+                json.dumps({"projects": {"/uno": "code", "/dos": "vim"}}).encode(encoding)
+            )
+            assert config.get_project_editor("/uno") == "code"
+            assert config.get_project_editor("/dos") == "vim"
+            config.set_project_editor("/tres", "nano")
+            assert config.get_project_editor("/uno") == "code"
+            assert config.get_project_editor("/dos") == "vim"
+            assert config.get_project_editor("/tres") == "nano"
+            assert not config.config_file.read_bytes().startswith(b"\xef\xbb\xbf")

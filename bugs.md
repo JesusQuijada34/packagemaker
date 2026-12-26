@@ -1,6 +1,20 @@
 # Cola de trabajo — PackageMaker
 
-Última revisión: 2026-12-25 (ciclo 371).
+Última revisión: 2026-12-26 (ciclo 372).
+
+El ciclo 372 corrigió R-3c7f9a24 (el `config/project_config.json` que guarda el
+editor elegido en «Abrir con» se leía siempre como UTF-8: guardado como
+«UTF-8 con BOM» el `JSONDecodeError` del BOM y en UTF-16 el
+`UnicodeDecodeError` caían en el `except Exception` que devuelve `{}`, así que
+el diálogo olvidaba el editor de todos los proyectos y el siguiente guardado
+reescribía el archivo sin las preferencias anteriores; ahora se lee con
+`read_json_tolerant()`; issue #194, hallazgo de la auditoría interna de la
+configuración local del diálogo). Corregido, probado y publicado; el detalle
+vive en `CHANGELOG.md`, en `docs/bugs_en_observacion.md` y en el issue. En el
+mismo ciclo no había reportes nuevos: siguen bloqueados #86, #87, #88 y el
+`WIN32: ACCESO DENEGADO` de #133, #131/#134 esperan perfilado en el equipo del
+reporte, y Q-046, Q-047 y Q-048 siguen pendientes de la decisión del
+propietario.
 
 El ciclo 371 corrigió R-2b7e4c18 (un `.ipm-assetpck` de MoonFix con
 `metadata.json` guardado como «Unicode» (UTF-16) o como «UTF-8 con BOM» se

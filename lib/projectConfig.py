@@ -4,11 +4,10 @@ Gestor de configuración de proyectos en formato JSON.
 Almacena opciones predeterminadas para abrir proyectos con editores específicos.
 """
 
-import json
 from pathlib import Path
 from typing import Optional, Dict, Any
 
-from lib.file_ops import write_json_atomic
+from lib.file_ops import read_json_tolerant, write_json_atomic
 
 
 class ProjectConfig:
@@ -35,7 +34,12 @@ class ProjectConfig:
             print(f"[WARN] No se pudo crear {self.config_dir}: {exc}")
     
     def get_config(self) -> Dict[str, Any]:
-        """Carga la configuración desde el archivo JSON."""
+        """Carga la configuración desde el archivo JSON.
+
+        El archivo lo puede guardar el usuario con el Bloc de notas, que añade
+        BOM o escribe UTF-16: se lee con ``read_json_tolerant`` para no
+        devolver ``{}`` y que el siguiente guardado borre las preferencias.
+        """
         try:
             if not self.config_file.is_file():
                 return {}
@@ -44,8 +48,7 @@ class ProjectConfig:
             return {}
         
         try:
-            with open(self.config_file, 'r', encoding='utf-8') as f:
-                loaded = json.load(f)
+            loaded = read_json_tolerant(self.config_file)
             return loaded if isinstance(loaded, dict) else {}
         except Exception as e:
             print(f"[ERROR] Error cargando configuración: {e}")

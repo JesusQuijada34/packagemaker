@@ -1,12 +1,26 @@
 # Bugs en observación
 
-Última revisión: 2026-12-25 (ciclo 371).
+Última revisión: 2026-12-26 (ciclo 372).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-3c7f9a24** (auditoría interna de la configuración local de «Abrir con»,
+ciclo 372, issue #194) hace que `ProjectConfig.get_config()` lea
+`config/project_config.json` con la codificación real del archivo. Antes se
+abría con `open(..., encoding="utf-8")`: el BOM daba `Unexpected UTF-8 BOM
+(decode using utf-8-sig)` y UTF-16 `'utf-8' codec can't decode byte 0xff in
+position 0`, así que el diálogo olvidaba el editor de todos los proyectos y el
+siguiente guardado reescribía el archivo sin las preferencias anteriores. Ahora
+se lee con `read_json_tolerant()`. Observación: asignar un editor a dos
+proyectos en «Abrir con», guardar `config/project_config.json` como «UTF-8 con
+BOM» y como «Unicode» con el Bloc de notas, comprobar que ambos proyectos
+recuerdan su editor y que asignar un editor a un tercero conserva las dos
+entradas; un JSON realmente corrupto debe seguir cargando la configuración
+vacía. Pruebas: `tests/test_local_config_robustness.py`.
 
 **R-2b7e4c18** (auditoría interna de los packs de recursos de MoonFix, ciclo
 371, issue #193) hace que `process_ipm_assetpck()` lea el `metadata.json` del

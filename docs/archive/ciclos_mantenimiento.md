@@ -7119,3 +7119,41 @@ del paquete ni la ley de nombres.
 
 **Cierre.** Publicado en `main` (ciclo 371, issue #193, auditoría del
 repositorio) y en observación en `docs/bugs_en_observacion.md`.
+
+## Ciclo 372 — El editor recordado en «Abrir con» sobrevive a un archivo con BOM o en UTF-16 (R-3c7f9a24)
+
+**Triaje.** Un reporte nuevo: el issue #194, creado por la auditoría interna de
+la configuración local del diálogo «Abrir con». Un bug reproducible, sin
+cambio de motor. Siguen bloqueados #86, #87, #88 y el `WIN32: ACCESO DENEGADO`
+de #133; #131/#134 esperan perfilado en el equipo del reporte. Q-046, Q-047 y
+Q-048 siguen pendientes de la decisión del propietario porque no cumplen las
+restricciones duras de la sección 21.
+
+**Reproducción.** Un `config/project_config.json` con
+`{"projects": {"/uno": "code", "/dos": "vim"}}` guardado como «UTF-8 con BOM» y
+como «Unicode» (UTF-16): `get_project_editor()` devolvía `None` para los dos
+proyectos y la consola mostraba `[ERROR] Error cargando configuración:
+Unexpected UTF-8 BOM (decode using utf-8-sig)`. Al asignar un editor a un
+tercer proyecto, el archivo quedaba sólo con esa entrada. Reproducido con
+`tests/test_local_config_robustness.py::TestProjectConfigShapes::test_windows_encodings_keep_the_config`
+antes de tocar el código.
+
+**Causa.** `ProjectConfig.get_config()` (`lib/projectConfig.py`) abría el
+archivo con `open(..., encoding="utf-8")`. El BOM deja un `JSONDecodeError` y
+UTF-16 un `UnicodeDecodeError`, que es `ValueError`, no `OSError`; ambos caían
+en el `except Exception` que devuelve `{}`, y `save_config()` escribía después
+esa configuración vacía más la novedad.
+
+**Solución.** `get_config()` lee con `lib.file_ops.read_json_tolerant()`, que
+deduce la codificación por el BOM y el patrón de NUL, como el resto de archivos
+del usuario. Las escrituras siguen en UTF-8 sin BOM (`write_json_atomic`). Se
+retiró el import de `json`, que quedaba sin uso. No cambia el motor, el formato
+del paquete ni la ley de nombres.
+
+**Pruebas.** El caso nuevo (2 escenarios: UTF-8 con BOM y UTF-16) comprueba
+que las dos preferencias se leen, que guardar una tercera no borra las
+anteriores y que el archivo queda sin BOM; falla con el código anterior. Suite
+completa en verde; `pyflakes` limpio.
+
+**Cierre.** Publicado en `main` (ciclo 372, issue #194) y en observación en
+`docs/bugs_en_observacion.md`.

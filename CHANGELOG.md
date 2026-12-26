@@ -1,3 +1,38 @@
+## 2026-12-26 — Un `config/project_config.json` con BOM o en UTF-16 borra el editor recordado de todos los proyectos (R-3c7f9a24, ciclo 372)
+
+Corrección **R-3c7f9a24** (auditoría interna de la configuración local del
+diálogo «Abrir con», issue #194; sin reporte externo). No cambia el motor
+FlatCube/BlindCube, el formato `.iflapp`/`.mexf`/`.asksome`, la API pública, la
+ley de nombres ni el método de compilación: sólo la lectura del
+`config/project_config.json` que el usuario puede abrir con un editor.
+
+- **Síntoma.** `config/project_config.json` guarda el editor elegido para cada
+  proyecto en «Abrir con». Guardado con el Bloc de notas como «UTF-8 con BOM» o
+  como «Unicode» (UTF-16), el diálogo olvidaba el editor de todos los proyectos
+  (`[ERROR] Error cargando configuración: Unexpected UTF-8 BOM (decode using
+  utf-8-sig)` o `'utf-8' codec can't decode byte 0xff in position 0`), y al
+  elegir un editor para otro proyecto el archivo se reescribía desde la
+  configuración vacía: las preferencias anteriores se perdían.
+- **Causa.** `ProjectConfig.get_config()` (`lib/projectConfig.py`) abría el
+  archivo con `open(..., encoding="utf-8")`. El BOM deja un `JSONDecodeError` y
+  UTF-16 un `UnicodeDecodeError`, ambos capturados por el `except Exception`
+  que devuelve `{}`; `save_config()` escribía después esa configuración vacía
+  más la novedad.
+- **Solución.** `get_config()` lee con `lib.file_ops.read_json_tolerant()`, que
+  deduce la codificación por el BOM y el patrón de NUL, igual que `data/pm.data`,
+  los ajustes del IDE, el `.gitignore` del paquete y el resto de archivos que el
+  usuario puede editar. Las escrituras siguen en UTF-8 sin BOM
+  (`write_json_atomic`). El import de `json`, que quedaba sin uso, se retiró.
+- **Pruebas.**
+  `tests/test_local_config_robustness.py::TestProjectConfigShapes::test_windows_encodings_keep_the_config`
+  (2 casos: UTF-8 con BOM y UTF-16): las dos preferencias se leen bien y
+  guardar una tercera no borra las anteriores; el archivo queda sin BOM. Los
+  dos casos fallan con el código anterior. Suite completa: 3173 pasan, 1 omitida, 90 subtests;
+  `pyflakes` limpio.
+- **Cierre.** Publicado en `main` (ciclo 372, issue #194) y en observación en
+  `docs/bugs_en_observacion.md`.
+
+
 ## 2026-12-25 — Un `.ipm-assetpck` con `metadata.json` en UTF-16 o con BOM no aplicaba los recursos (R-2b7e4c18, ciclo 371)
 
 Corrección **R-2b7e4c18** (auditoría interna de los packs de recursos de MoonFix,
