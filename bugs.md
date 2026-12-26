@@ -1,6 +1,22 @@
 # Cola de trabajo — PackageMaker
 
-Última revisión: 2026-12-26 (ciclo 375).
+Última revisión: 2026-12-26 (ciclo 376).
+
+El ciclo 376 corrigió R-7b3e9d14 (los catálogos `lang/*.json` —documentos de
+texto que edita una persona— se leían siempre como UTF-8: guardado como
+«Unicode» (UTF-16) o como «UTF-8 con BOM», el catálogo se descartaba entero y
+toda la interfaz, el CLI y la TUI mostraban la clave cruda
+(`sidebar.create_project`), y en `lib/live_i18n.py` el `UnicodeDecodeError`
+—que es `ValueError`, no `JSONDecodeError`— escapaba desde `_canonical_keys()`
+y abortaba la retraducción en vivo al cambiar de idioma; ahora `_load_lang_file`
+y los cuatro lectores de `live_i18n` usan `read_json_tolerant()`; issue #199,
+hallazgo de la auditoría interna de los catálogos de idioma). Corregido, probado
+y publicado; el detalle vive en `CHANGELOG.md`, en
+`docs/bugs_en_observacion.md` y en el issue. En el mismo ciclo se cerró el issue
+#198 (R-5e9d1c42) tras verificar su corrección en `main`. No había reportes
+nuevos: siguen bloqueados #86, #87, #88 y el `WIN32: ACCESO DENEGADO` de #133,
+#131/#134 esperan perfilado en el equipo del reporte, y Q-046, Q-047 y Q-048
+siguen pendientes de la decisión del propietario.
 
 El ciclo 375 corrigió R-5e9d1c42 (el `details.xml` que describe la **propia
 instalación** —no el de un proyecto— se leía por los bytes en tres sitios:

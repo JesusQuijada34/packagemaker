@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-26 (ciclo 375).
-Último commit procesado: `b30c7b4` (main antes del ciclo 375; no hay respuestas
+Última revisión: 2026-12-26 (ciclo 376).
+Último commit procesado: `3f965c1` (main antes del ciclo 376; no hay respuestas
 nuevas, Q-046, Q-047 y Q-048 siguen pendientes). Los ciclos 347 (R-5b9c3e74,
 issue #168), 348 (R-7f2a9c41, issue #169), 349 (R-6b8f1c93, issue #133), 350
 (R-3a9f6d21, issue #170; R-4b7e2a93, issue #171), 351 (R-9a4c7b28, issue
@@ -16,7 +16,8 @@ reproducibles que no pasan por aquí; también los ciclos 367 (R-5f2a7b91,
 issue #189), 368 (R-9a7d3e61, issue #190) y 369 (R-8c3a7f12, issue #191), 370
 (R-4a8d2e93, issue #192), 371 (R-2b7e4c18, issue #193), 372
 (R-3c7f9a24, issue #194; R-7d4c1a85, issue #195), 373 (R-5a8d3e72,
-issue #196) y 374 (R-4d9f7a23, issue #197).
+issue #196), 374 (R-4d9f7a23, issue #197), 375 (R-5e9d1c42, issue #198) y 376
+(R-7b3e9d14, issue #199).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
 irreversibles fuera de `main` que necesitan la respuesta del propietario. Los

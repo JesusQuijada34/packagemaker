@@ -15,11 +15,11 @@ números, nombres propios) no están en el índice y se dejan intactos.
 
 from __future__ import annotations
 
-import json
 import re
 from pathlib import Path
 from typing import Dict, Iterator, List, Optional, Tuple
 
+from lib.file_ops import read_json_tolerant
 from lib.i18n import tr
 
 _INDEX_CACHE: Optional[Dict[str, str]] = None
@@ -60,8 +60,10 @@ def _canonical_keys() -> Optional[set]:
     que el catálogo activo resuelve al texto del idioma equivocado.
     """
     try:
-        data = json.loads((_lang_dir() / "es.json").read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
+        data = read_json_tolerant(_lang_dir() / "es.json")
+    except (OSError, ValueError):
+        return None
+    if not isinstance(data, dict):
         return None
     data.pop("_meta", None)
     return {key for key, _text in _flatten(data)}
@@ -82,8 +84,10 @@ def reverse_index() -> Dict[str, str]:
     index: Dict[str, str] = {}
     for path in sorted(_lang_dir().glob("*.json")):
         try:
-            data = json.loads(path.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError):
+            data = read_json_tolerant(path)
+        except (OSError, ValueError):
+            continue
+        if not isinstance(data, dict):
             continue
         data.pop("_meta", None)
         for key, text in _flatten(data):
@@ -135,8 +139,10 @@ def template_index() -> List[Tuple[str, str, str, str, str, Tuple[str, ...]]]:
     canonical = _canonical_keys()
     for path in sorted(_lang_dir().glob("*.json")):
         try:
-            data = json.loads(path.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError):
+            data = read_json_tolerant(path)
+        except (OSError, ValueError):
+            continue
+        if not isinstance(data, dict):
             continue
         data.pop("_meta", None)
         for key, text in _flatten(data):
@@ -219,8 +225,10 @@ def _key_texts() -> Dict[str, set]:
     texts: Dict[str, set] = {}
     for path in sorted(_lang_dir().glob("*.json")):
         try:
-            data = json.loads(path.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError):
+            data = read_json_tolerant(path)
+        except (OSError, ValueError):
+            continue
+        if not isinstance(data, dict):
             continue
         data.pop("_meta", None)
         for key, text in _flatten(data):

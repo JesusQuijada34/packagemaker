@@ -1,3 +1,48 @@
+## 2026-12-26 — Un catálogo `lang/*.json` guardado como «Unicode» (UTF-16) o con BOM deja toda la interfaz en claves crudas (R-7b3e9d14, ciclo 376)
+
+Corrección **R-7b3e9d14** (auditoría interna de los catálogos de idioma,
+issue #199; sin reporte externo). No cambia el motor FlatCube/BlindCube, el
+formato `.iflapp`/`.mexf`/`.asksome`, la API pública, la ley de nombres ni el
+método de compilación: sólo la lectura de los catálogos `lang/*.json`.
+
+- **Síntoma.** Un catálogo de idioma es un documento de texto que edita una
+  persona. Guardado con el Bloc de notas como «Unicode» (UTF-16) —o como «UTF-8
+  con BOM», que `json.load` también rechaza— el catálogo se descartaba entero:
+  **toda la interfaz mostraba la clave cruda** (`sidebar.create_project` en vez
+  de «Crear proyecto», `app.title` en vez del nombre de la aplicación) y lo
+  mismo el CLI y la TUI, que pasan por `initialize_headless()`. Además, cambiar
+  de idioma abortaba la retraducción en vivo, y un catálogo que no fuera un
+  objeto JSON reventaba con `AttributeError`.
+- **Causa.** `lib/i18n.py::_load_lang_file()` abría el archivo con
+  `open(..., encoding="utf-8")` + `json.load()` dentro de un `except Exception`
+  que sólo imprimía un aviso, así que la decodificación fallida se convertía en
+  un catálogo vacío. Los cuatro lectores de `lib/live_i18n.py`
+  (`_canonical_keys`, `reverse_index`, `_templates`, `_key_texts`) usaban
+  `read_text(encoding="utf-8")` y capturaban `(OSError,
+  json.JSONDecodeError)`; el `UnicodeDecodeError` es `ValueError`, no
+  `JSONDecodeError`, de modo que escapaba desde `_canonical_keys()` y
+  `retranslate_tree()` fallaba al cambiar de idioma.
+- **Solución.** Los cinco lectores usan `lib.file_ops.read_json_tolerant()`, que
+  deduce la codificación del contenido (BOM de UTF-8/UTF-16/UTF-32, UTF-16 sin
+  BOM por el patrón de NUL y la codificación del sistema como respaldo), y
+  capturan `(OSError, ValueError)`. Un catálogo que no sea un objeto JSON se
+  ignora en vez de reventar. Las escrituras siguen en UTF-8 sin BOM
+  (`tools/generate_lang_files.py`).
+- **Pruebas.** `tests/test_language_catalog_encoding.py`, siete casos nuevos:
+  `lang/es.json` en «Unicode» (UTF-16) y con BOM de UTF-8 siguen traduciendo,
+  un idioma secundario (`en` en UTF-16, `de` con BOM) se lee con su propia
+  codificación, `initialize_headless("en")` resuelve la cadena (camino del
+  CLI/TUI), `live_i18n.reverse_index()` y `_key_texts()` funcionan con el
+  catálogo en UTF-16, y un catálogo que no es objeto se ignora sin reventar.
+  Los siete fallan con el código anterior (verificado con `git stash`). Suite
+  completa: 3224 pasan, 1 omitida, 90 subtests; `pyflakes` y `py_compile`
+  limpios.
+- **Cierre.** Publicado en `main` (ciclo 376, issue #199) y en observación en
+  `docs/bugs_en_observacion.md`. En el mismo ciclo se cerró el issue #198
+  (R-5e9d1c42) al reverificar su corrección: `tests/test_details_xml_readers_encoding.py`
+  → 26 pasan.
+
+
 ## 2026-12-26 — Un `details.xml` de la instalación en «Unicode» (UTF-16) impide arrancar la aplicación (R-5e9d1c42, ciclo 375)
 
 Corrección **R-5e9d1c42** (auditoría interna de los metadatos de la instalación,

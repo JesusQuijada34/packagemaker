@@ -8,6 +8,22 @@ observación antes de darse por cerrado. Los pendientes activos viven en
 
 ## Entradas
 
+**R-7b3e9d14** (auditoría interna de los catálogos de idioma, ciclo 376,
+issue #199) hace que los catálogos `lang/*.json` se lean con la codificación
+real del archivo: `lib/i18n.py::_load_lang_file()` y los cuatro lectores de
+`lib/live_i18n.py` usan `read_json_tolerant()` y capturan `(OSError, ValueError)`.
+Antes, guardado como «Unicode» (UTF-16) o como «UTF-8 con BOM», el catálogo se
+descartaba entero: toda la interfaz —y el CLI y la TUI, que pasan por
+`initialize_headless()`— mostraba la clave cruda (`sidebar.create_project`), y
+en `live_i18n` el `UnicodeDecodeError` (que es `ValueError`, no
+`JSONDecodeError`) escapaba desde `_canonical_keys()` y abortaba la retraducción
+en vivo; un catálogo que no fuera un objeto JSON también reventaba con
+`AttributeError`. Observación: guardar `lang/es.json` como «Unicode» con el
+Bloc de notas y comprobar que la interfaz sigue en español, que
+`python packagemaker.py --list-compilers` y la TUI salen traducidos y que
+cambiar de idioma en Configuración no lanza ningún error; repetir con «UTF-8
+con BOM». Pruebas: `tests/test_language_catalog_encoding.py`.
+
 **R-5e9d1c42** (auditoría interna de los metadatos de la instalación, ciclo 375,
 issue #198) hace que el `details.xml` de la propia instalación se lea con su
 codificación real. Antes, `lib/cliHandler.py` lo leía en el nivel de módulo con

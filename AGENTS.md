@@ -351,6 +351,15 @@ Repo: `https://github.com/JesusQuijada34/packagemaker.git`, rama de trabajo `mai
   «Unicode» (UTF-16): un `.mexf` guardado así no se instalaba, no compilaba, no
   se previsualizaba y el editor ni abría. Pruebas:
   `tests/test_mexf_document_encoding.py`.
+- **Catálogos de idioma** (R-7b3e9d14, ciclo 376): `lang/*.json` también lo
+  edita una persona, así que `lib/i18n.py::_load_lang_file()` y los cuatro
+  lectores de `lib/live_i18n.py` usan `read_json_tolerant()` y capturan
+  `(OSError, ValueError)`. Con `open(..., encoding="utf-8")` + `json.load` un
+  catálogo en «Unicode» (UTF-16) o con BOM se descartaba entero y toda la
+  interfaz, el CLI y la TUI mostraban la clave cruda; el `UnicodeDecodeError`
+  —que es `ValueError`, no `JSONDecodeError`— escapaba de
+  `live_i18n._canonical_keys()` y abortaba la retraducción en vivo. Pruebas:
+  `tests/test_language_catalog_encoding.py`.
 - **`config/settings.json` del proyecto** (R-4a8d2e93, ciclo 370): guarda
   `build.scripts` y las claves propias del autor, así que también es un archivo
   del usuario. Sus cuatro lectores

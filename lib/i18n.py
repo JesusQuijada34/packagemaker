@@ -17,6 +17,8 @@ import urllib.parse
 import urllib.request
 from typing import Any, Dict, Optional
 
+from lib.file_ops import read_json_tolerant
+
 try:
     from PyQt6.QtCore import QCoreApplication, QLocale, QTranslator
     PYQT6_AVAILABLE = True
@@ -82,13 +84,12 @@ def _load_lang_file(lang_code: str) -> Dict[str, Any]:
     data: Dict[str, Any] = {}
     try:
         if os.path.exists(file_path):
-            with open(file_path, "r", encoding="utf-8") as f:
-                loaded = json.load(f)
+            loaded = read_json_tolerant(file_path)
             if isinstance(loaded, dict):
                 data = loaded
             else:
                 print(f"[i18n] {file_path} no contiene un objeto JSON; se ignora")
-    except Exception as e:
+    except (OSError, ValueError) as e:
         print(f"[i18n] Error cargando {file_path}: {e}")
     _translation_cache[lang_code] = data
     return data
