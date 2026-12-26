@@ -111,60 +111,15 @@ auditoría interna de los metadatos de instalación). Corregido, probado y
 publicado; el detalle vive en `CHANGELOG.md`, en
 `docs/bugs_en_observacion.md` y en el issue.
 
-El ciclo 349 corrigió R-6b8f1c93 (las copias `*_pmboot.py` que deja un build
-interrumpido se compilaban como aplicaciones y acababan en el paquete; issue
-#133). El ciclo 350 corrigió R-3a9f6d21 (el saneador de reportes publicaba
-intactas las credenciales de Telegram, Discord, SendGrid, DigitalOcean y Google
-OAuth; issue #170) y R-4b7e2a93 (el CLI rechazaba la forma documentada
-`--inspect-json` / `--verify-json <paquete>`; issue #171). El ciclo 351 corrigió
-R-9a4c7b28 (el entorno aislado pasaba a `pip` los comentarios en línea del
-`requirements.txt` del proyecto y las rutas de `-r`/`-e` se resolvían desde la
-carpeta equivocada; issue #172). El ciclo 352 corrigió R-2a7f5c93 (el entorno
-aislado no entendía las líneas continuadas con `\` ni varias opciones en la
-misma línea, y el build se quedaba sin dependencias; issue #173). El ciclo 353
-corrigió R-7c1e5b42 (en Linux, elegir un icono `.ico` no cambiaba el icono del
-proyecto si ya existía un `app/app-icon.png` válido; issue #174). El ciclo 354
-corrigió R-4f8c2e91 (un `requirements.txt` en UTF-16 o con BOM dejaba el build
-sin las dependencias del proyecto y el editor reescribía el archivo como
-mojibake; issue #175). El ciclo 355 corrigió R-5c7e2b94 (un `requirements.txt`
-con opciones por requisito, como el `--hash` de `pip-compile
---generate-hashes`, llegaba a `pip install` como una línea entera y el build
-perdía el entorno aislado; hallazgo de la auditoría interna de dependencias,
-issue #176, sin reporte externo). El ciclo 356 corrigió R-4e7b9a13 (el `.reg`
-partía en dos líneas un valor con salto de línea y el XML de `shared-mime-info`
-quedaba mal formado con una comilla en un atributo; issue #177, hallazgo de la
-auditoría de la integración de shell). El ciclo 357 corrigió R-3f9c7a52 (el
-nombre de una dependencia declarada por URL de wheel o por VCS se leía como
-`https`/`git`, así que PyQt6 fijado por URL no activaba el plugin de Qt de
-Nuitka y el binario se compilaba sin los plugins de Qt; issue #178, hallazgo
-de la auditoría interna de dependencias). El ciclo 358 corrigió R-8c1d4f72 (un
-submódulo `.mexf` sobrescribía los `shortcuts` y `environments` de `main.mexf`
-al fusionar los documentos y el `.asksome` se generaba con los valores del
-submódulo; issue #179, hallazgo de la auditoría interna del compilador
-`.mexf`). El ciclo 359 corrigió R-5d9b3e71 (el generador de miniaturas recibía
-URIs `file://` del escritorio, las trataba como rutas y no generaba ninguna
-vista previa; issue #180) y R-1f7c4a28 (un ejecutable entrecomillado en el
-`.mexf` conservaba el `.exe` y dejaba el código de campo `%f` dentro de un
-argumento entrecomillado; issue #181), los dos hallazgos de la auditoría interna
-de la integración con el shell. El ciclo 360 corrigió R-4d7b1a96 (un `.env`
-guardado con BOM o en UTF-16 dejaba el paquete sin las variables del proyecto;
-issue #182, hallazgo de la auditoría interna de la inyección de entorno del
-build). El ciclo 361 corrigió R-6e4c1a92 (un `data/pm.data` guardado con BOM o en
-UTF-16 se descartaba en silencio y el siguiente guardado lo sobrescribía con los
-valores por defecto, perdiendo idioma, carpetas y sesión de GitHub; issue #183,
-hallazgo de la auditoría interna de la configuración persistente). El ciclo
-362 corrigió R-2e9a7c41 (la vista previa del instalador de extensiones `.mexf`
-leía el documento como JSON plano, así que un `.mexf` YAML v1 —el formato que
-escribe la aplicación— no mostraba nombre, versión ni descripción; issue #184,
-hallazgo de la auditoría interna de la vista previa de extensiones). El ciclo
-363 corrigió R-3b8e5d14 (la cola de reportes pendientes y el historial de AIDE
-se leían siempre como UTF-8, así que un archivo guardado con BOM o en UTF-16 se
-descartaba en silencio y el siguiente guardado lo sobrescribía: se perdían los
-reportes sin enviar y las conversaciones de los demás usuarios; issue #185,
-hallazgo de la auditoría interna de los almacenes locales de usuario). Todos
-corregidos, probados y publicados. No
-queda ninguna entrada resuelta en este índice; el detalle vive en `CHANGELOG.md`
-y en el issue.
+Los ciclos 349–369 corrigieron R-6b8f1c93, R-3a9f6d21, R-4b7e2a93,
+R-9a4c7b28, R-2a7f5c93, R-7c1e5b42, R-4f8c2e91, R-5c7e2b94, R-4e7b9a13,
+R-3f9c7a52, R-8c1d4f72, R-5d9b3e71, R-1f7c4a28, R-4d7b1a96, R-6e4c1a92,
+R-2e9a7c41, R-3b8e5d14, R-7a2c9f53, R-8f4d2a71, R-4b8e1d37, R-5f2a7b91,
+R-9a7d3e61 y R-8c3a7f12 (codificaciones de archivos del usuario, líneas de
+`requirements.txt`, plugins de Qt de Nuitka, fusión de `.mexf` y metadatos de
+instalación, entre otros). Todos corregidos, probados y publicados; el detalle
+vive en `CHANGELOG.md`, en `docs/archive/ciclos_mantenimiento.md` y en el
+issue correspondiente.
 
 La fuente de verdad es GitHub Issues; este archivo mantiene sólo el índice de
 lo pendiente. El historial de lo cerrado vive en `CHANGELOG.md`, en
