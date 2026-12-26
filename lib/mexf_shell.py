@@ -25,6 +25,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 from xml.sax.saxutils import escape, quoteattr
 
+from lib import xdg_paths
 from lib.mexf_parser import parse_mexf
 
 DEFAULT_MIME_PREFIX = "application/x-"
@@ -460,10 +461,18 @@ def _write(path: Path, content: str, written: List[str]) -> None:
     written.append(str(path))
 
 
+def _environment_dir(config_dir: Optional[Path | str]) -> Path:
+    """Carpeta de ``environment.d``: *config_dir* o ``$XDG_CONFIG_HOME/environment.d``."""
+    if config_dir:
+        return Path(config_dir)
+    return xdg_paths.environment_d_dir()
+
+
 def install_plan(
     plan: ShellPlan,
     *,
     base_dir: Optional[Path | str] = None,
+    config_dir: Optional[Path | str] = None,
     platform_name: Optional[str] = None,
     thumbnailer: bool = True,
 ) -> Dict[str, List[str]]:
@@ -487,7 +496,7 @@ def install_plan(
             skipped.append(f"{directory}: {exc}")
         return {"written": written, "skipped": skipped}
 
-    base = Path(base_dir) if base_dir else Path.home() / ".local" / "share"
+    base = Path(base_dir) if base_dir else xdg_paths.data_home()
     stem = _file_stem(plan.identifier)
     try:
         if plan.associations:
@@ -498,7 +507,7 @@ def install_plan(
             _write(base / "kio" / "servicemenus" / name, content, written)
         if plan.environments:
             _write(
-                Path.home() / ".config" / "environment.d" / f"{stem}.conf",
+                _environment_dir(config_dir) / f"{stem}.conf",
                 render_environment_d(plan),
                 written,
             )
@@ -518,6 +527,7 @@ def install_file(
     path: Path | str,
     *,
     base_dir: Optional[Path | str] = None,
+    config_dir: Optional[Path | str] = None,
     platform_name: Optional[str] = None,
     thumbnailer: bool = True,
 ) -> tuple[ShellPlan, Dict[str, List[str]]]:
@@ -530,7 +540,11 @@ def install_file(
     """
     plan = load_shell_plan(path)
     return plan, install_plan(
-        plan, base_dir=base_dir, platform_name=platform_name, thumbnailer=thumbnailer
+        plan,
+        base_dir=base_dir,
+        config_dir=config_dir,
+        platform_name=platform_name,
+        thumbnailer=thumbnailer,
     )
 
 
@@ -538,6 +552,7 @@ def uninstall_plan(
     plan: ShellPlan,
     *,
     base_dir: Optional[Path | str] = None,
+    config_dir: Optional[Path | str] = None,
     platform_name: Optional[str] = None,
     thumbnailer: bool = True,
 ) -> Dict[str, List[str]]:
@@ -559,7 +574,7 @@ def uninstall_plan(
 
     from lib.native_shell import thumbnailer_files
 
-    base = Path(base_dir) if base_dir else Path.home() / ".local" / "share"
+    base = Path(base_dir) if base_dir else xdg_paths.data_home()
     stem = _file_stem(plan.identifier)
     targets = [base / "mime" / "packages" / f"{stem}.xml"]
     targets += [base / "applications" / name for name in render_desktop_entries(plan)]
@@ -567,7 +582,7 @@ def uninstall_plan(
     targets += [base / "applications" / name for name in render_shortcuts(plan)]
     if thumbnailer:
         targets += thumbnailer_files(base / "thumbnailers")
-    targets.append(Path.home() / ".config" / "environment.d" / f"{stem}.conf")
+    targets.append(_environment_dir(config_dir) / f"{stem}.conf")
     for target in targets:
         try:
             if target.exists():

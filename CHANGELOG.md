@@ -1,3 +1,45 @@
+## 2026-12-26 — La integración de shell de Linux ignoraba `XDG_DATA_HOME` y `XDG_CONFIG_HOME` (R-7f4d2a68, ciclo 380)
+
+Corrección **R-7f4d2a68** (auditoría interna de la integración de shell, issue
+#203; sin reporte externo). No cambia el motor FlatCube/BlindCube, el formato
+`.iflapp`/`.mexf`/`.asksome`, la API pública, la ley de nombres ni el método de
+compilación: sólo la carpeta en la que se escriben los ficheros de integración.
+
+- **Síntoma.** La integración de shell se escribía siempre en `~/.local/share` y
+  `~/.config`, ignorando `XDG_DATA_HOME` y `XDG_CONFIG_HOME`. En un escritorio
+  que declara esas variables —sesiones aisladas, escritorios personalizados,
+  integraciones por usuario— el escritorio no lee esas carpetas: «Instalar
+  integración de shell» (`--install-mexf-shell`, el diálogo «Instalar
+  extensiones MEXF», `--install-shell-integration`, el icono del proyecto y los
+  accesos directos de un `.asksome`) informaba de cada archivo escrito y no
+  aparecía ni la asociación de tipo MIME, ni el acceso directo, ni el menú
+  contextual de KDE, ni la miniatura, ni las variables de `environment.d`.
+- **Causa.** `lib/mexf_shell.py`, `lib/native_shell.py`,
+  `lib/linux_icon_handler.py` y `lib/blindcubeEngine/asksome_installer.py`
+  construían la ruta a mano con `Path.home() / ".local" / "share"` y
+  `Path.home() / ".config"`, sin mirar las variables de la especificación XDG
+  (que además descarta los valores vacíos o relativos).
+- **Solución.** Nuevo `lib/xdg_paths.py` con `data_home()`, `config_home()` y las
+  carpetas derivadas (`applications_dir()`, `icons_dir(size)`,
+  `mime_packages_dir()`, `servicemenus_dir()`, `thumbnailers_dir()`,
+  `environment_d_dir()`). Los cuatro módulos piden ahí su ruta, así que sin las
+  variables el resultado es idéntico al anterior. `install_plan`,
+  `uninstall_plan` e `install_file` aceptan además `config_dir` (parámetro
+  opcional) para dejar `environment.d` fuera del HOME real en pruebas y
+  comprobaciones.
+- **Pruebas.** `tests/test_xdg_paths.py` (14 casos): resolución de las variables
+  (valor absoluto, valor relativo descartado, valor por defecto), instalación y
+  desinstalación de la integración de un `.mexf` dentro de `XDG_DATA_HOME` /
+  `XDG_CONFIG_HOME`, `environment.d` con `config_dir`, un plan que sólo declara
+  variables y no deja carpetas vacías, los accesos directos de un `.asksome`, la
+  instalación del icono, el `.desktop`, `--install-shell-integration` y el
+  camino real del CLI (`install_mexf_shell`). Ocho de los casos fallan con el
+  código anterior (escriben bajo `~/.local/share` aunque la variable esté
+  puesta). Suite completa (3258 casos) y `pyflakes`/`py_compile` limpios.
+- **Cierre.** Publicado en `main` (ciclo 380) y en observación en
+  `docs/bugs_en_observacion.md`.
+
+
 ## 2026-12-26 — El estado de parches y el informe de actualización se descartaban si el archivo estaba en «Unicode» (UTF-16) o con BOM (R-3a4d9f61, ciclo 379)
 
 Corrección **R-3a4d9f61** (auditoría interna de los almacenes `data/`, issue

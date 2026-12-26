@@ -29,6 +29,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+from lib import xdg_paths
 from lib.blindcubeEngine.asksome_format import extract_asksome, verify_asksome
 from lib.file_ops import (
     list_directory,
@@ -153,7 +154,7 @@ def default_shortcut_dirs() -> List[Path]:
         return [base / "Microsoft" / "Windows" / "Start Menu" / "Programs"]
     if sys.platform == "darwin":
         return [home / "Applications"]
-    return [home / ".local" / "share" / "applications"]
+    return [xdg_paths.applications_dir()]
 
 
 def _desktop_exec_quote(value: object) -> str:

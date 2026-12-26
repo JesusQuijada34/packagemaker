@@ -21,6 +21,8 @@ from pathlib import Path
 from typing import Dict, List, Optional
 from urllib.parse import unquote, urlsplit
 
+from lib import xdg_paths
+
 IFLAPP_MIME = "application/x-iflapp"
 ASKSOME_MIME = "application/x-asksome"
 MIME_TYPES = (IFLAPP_MIME, ASKSOME_MIME)
@@ -286,7 +288,7 @@ def install_shell_integration(
             skipped.append(f"{directory}: {exc}")
         return {"written": written, "skipped": skipped}
 
-    base = Path(target_dir) if target_dir else Path.home() / ".local" / "share"
+    base = Path(target_dir) if target_dir else xdg_paths.data_home()
     try:
         write_thumbnailer(base / "thumbnailers")
         written.extend(str(path) for path in thumbnailer_files(base / "thumbnailers"))

@@ -9,6 +9,8 @@ import subprocess
 from pathlib import Path
 from typing import Optional
 
+from lib import xdg_paths
+
 PNG_MAGIC = b"\x89PNG\r\n\x1a\n"
 
 
@@ -109,12 +111,11 @@ def get_linux_icon_path(project_path: str, app_name: str) -> Optional[str]:
     
 def install_icon_to_system(ico_path: str, app_name: str, size: int = 64) -> bool:
     """
-    Instala el icono en ~/.local/share/icons/ (sin necesidad de sudo).
+    Instala el icono en ``$XDG_DATA_HOME/icons`` (sin necesidad de sudo).
     Esto lo hace disponible en el gestor de aplicaciones.
     """
     try:
-        # Crear directorio ~/.local/share/icons/hicolor/64x64/apps/
-        icons_dir = Path.home() / ".local" / "share" / "icons" / "hicolor" / f"{size}x{size}" / "apps"
+        icons_dir = xdg_paths.icons_dir(size)
         icons_dir.mkdir(parents=True, exist_ok=True)
         
         # Convertir ICO a PNG si es necesario
@@ -153,7 +154,7 @@ def create_desktop_file(project_path: str, app_name: str, display_name: str, exe
     Retorna la ruta del archivo creado, o None si falla.
     """
     try:
-        desktop_dir = Path.home() / ".local" / "share" / "applications"
+        desktop_dir = xdg_paths.applications_dir()
         desktop_dir.mkdir(parents=True, exist_ok=True)
         
         desktop_file = desktop_dir / f"{app_name}.desktop"
@@ -193,7 +194,7 @@ def ensure_linux_icon_support(project_path: str, app_name: str = None) -> Option
     """
     Asegura que los iconos se muestren correctamente en Linux:
     1. Convierte ICO a PNG si es necesario
-    2. Instala el icono en ~/.local/share/icons/
+    2. Instala el icono en ``$XDG_DATA_HOME/icons``
     3. Crea archivo .desktop si es necesario
     
     Retorna la ruta del icono que puede usarse en PyQt6.

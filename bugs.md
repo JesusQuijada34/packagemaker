@@ -1,232 +1,24 @@
 # Cola de trabajo — PackageMaker
 
-Última revisión: 2026-12-26 (ciclo 379).
+Última revisión: 2026-12-26 (ciclo 380).
 
-El ciclo 379 corrigió R-3a4d9f61 (`data/patch_state.json` y
-`data/update_report.json` se leían con `json.loads(...read_text(encoding="utf-8"))`:
-guardados como «Unicode» (UTF-16) o como «UTF-8 con BOM» se trataban como vacíos,
-y como `patch_watch.write_state()` mezcla sobre `read_state()`, el siguiente
-guardado borraba `applied_commit` y `last_check`, así que una instalación sin
-`.git` volvía a ofrecer un parche ya aplicado y reiniciaba el intervalo de
-consulta; ahora los dos usan `read_json_tolerant()`; issue #202, hallazgo de la
-auditoría interna de los almacenes `data/`). Corregido, probado y publicado; el
-detalle vive en `CHANGELOG.md`, en `docs/bugs_en_observacion.md` y en el issue.
-No había reportes nuevos: siguen bloqueados #86, #87, #88 y el
-`WIN32: ACCESO DENEGADO` de #133, #131/#134 esperan perfilado en el equipo del
-reporte, y Q-046, Q-047 y Q-048 siguen pendientes de la decisión del propietario.
-
-El ciclo 378 corrigió R-2f8d5a34 (`pmCodeEditor.find_flarm_project()` no
-encontraba un proyecto si su `package_config.json` estaba guardado como
-«Unicode» (UTF-16) o como «UTF-8 con BOM»: los dos lectores usaban
-`open(..., encoding="utf-8")` + `json.load`, y el `JSONDecodeError` del BOM o el
-`UnicodeDecodeError` de UTF-16 caían en el `except (OSError, ValueError)`, así
-que el proyecto se descartaba en silencio; ahora usan `read_json_tolerant()`;
-issue #201, hallazgo de la auditoría interna de la búsqueda de proyectos del
-editor). Corregido, probado y publicado; el detalle vive en `CHANGELOG.md`, en
-`docs/bugs_en_observacion.md` y en el issue. No había reportes nuevos: siguen
-bloqueados #86, #87, #88 y el `WIN32: ACCESO DENEGADO` de #133, #131/#134
-esperan perfilado en el equipo del reporte, y Q-046, Q-047 y Q-048 siguen
-pendientes de la decisión del propietario.
-
-El ciclo 377 corrigió R-3e9a7c15 (el editor de código abría los archivos del
-usuario como UTF-8: un `.py` guardado como «UTF-8 con BOM» se cargaba con
-`\ufeff` delante y `check_syntax` marcaba un error de sintaxis falso en la línea
-1 aunque el archivo fuera válido, y un archivo en «Unicode» (UTF-16) ni abría;
-`EditorWindow.open_file` y los dos lectores de `DiffDialog` usan ahora el helper
-`_read_user_text()`, que decodifica con la codificación real y normaliza los
-saltos de línea como el modo texto de `open()`; issue #200, hallazgo de la
-auditoría interna del editor). Corregido, probado y publicado; el detalle vive
-en `CHANGELOG.md`, en `docs/bugs_en_observacion.md` y en el issue. No había
+El ciclo 380 corrigió R-7f4d2a68 (la integración de shell se escribía siempre en
+`~/.local/share` y `~/.config`, ignorando `XDG_DATA_HOME` y `XDG_CONFIG_HOME`:
+en un escritorio que declara esas variables, la asociación de tipo MIME, el
+acceso directo, los `servicemenus`, la miniatura del `.iflapp` y las variables
+de `environment.d` se instalaban en una carpeta que el escritorio no lee, y
+«Instalar integración de shell» no mostraba nada; ahora `lib/xdg_paths.py`
+resuelve las dos variables, descarta los valores relativos y mantiene el valor
+por defecto cuando faltan; issue #203, hallazgo de la auditoría interna de la
+integración de shell). Corregido, probado y publicado; el detalle vive en
+`CHANGELOG.md`, en `docs/bugs_en_observacion.md` y en el issue. No había
 reportes nuevos: siguen bloqueados #86, #87, #88 y el `WIN32: ACCESO DENEGADO`
 de #133, #131/#134 esperan perfilado en el equipo del reporte, y Q-046, Q-047 y
 Q-048 siguen pendientes de la decisión del propietario.
 
-El ciclo 376 corrigió R-7b3e9d14 (los catálogos `lang/*.json` —documentos de
-texto que edita una persona— se leían siempre como UTF-8: guardado como
-«Unicode» (UTF-16) o como «UTF-8 con BOM», el catálogo se descartaba entero y
-toda la interfaz, el CLI y la TUI mostraban la clave cruda
-(`sidebar.create_project`), y en `lib/live_i18n.py` el `UnicodeDecodeError`
-—que es `ValueError`, no `JSONDecodeError`— escapaba desde `_canonical_keys()`
-y abortaba la retraducción en vivo al cambiar de idioma; ahora `_load_lang_file`
-y los cuatro lectores de `live_i18n` usan `read_json_tolerant()`; issue #199,
-hallazgo de la auditoría interna de los catálogos de idioma). Corregido, probado
-y publicado; el detalle vive en `CHANGELOG.md`, en
-`docs/bugs_en_observacion.md` y en el issue. En el mismo ciclo se cerró el issue
-#198 (R-5e9d1c42) tras verificar su corrección en `main`. No había reportes
-nuevos: siguen bloqueados #86, #87, #88 y el `WIN32: ACCESO DENEGADO` de #133,
-#131/#134 esperan perfilado en el equipo del reporte, y Q-046, Q-047 y Q-048
-siguen pendientes de la decisión del propietario.
-
-El ciclo 375 corrigió R-5e9d1c42 (el `details.xml` que describe la **propia
-instalación** —no el de un proyecto— se leía por los bytes en tres sitios:
-`lib/cliHandler.py` lo leía en el nivel de módulo para `__version__` con
-`open(..., encoding="utf-8")` + `ET.parse`, `lib/app_version.py` con
-`ET.parse` y `lib/pm_data.py::_detect_app_version` igual; guardado como
-«Unicode» (UTF-16) el `UnicodeDecodeError` —que es `ValueError`, no `OSError`—
-no tenía `except` al importar `lib.cliHandler`, así que **la aplicación no
-arrancaba**: cualquier invocación, la GUI incluida, moría antes de leer los
-argumentos; además la GUI/TUI mostraban la versión como `Not available` /
-`desconocida` y `data/pm.data` guardaba `readonly.app_version = "0.0.0"`; ahora
-los tres usan `read_xml_tolerant()`, `_read_details_version()` devuelve `""` en
-vez de reventar y `scripts/ci_build.py` —que empaqueta la aplicación en el
-release— lee con el mismo helper; issue #198, hallazgo de la auditoría interna
-de los metadatos de la instalación). Corregido, probado y publicado; el detalle
-vive en `CHANGELOG.md`, en `docs/bugs_en_observacion.md` y en el issue. En el mismo
-ciclo no había reportes nuevos: siguen bloqueados #86, #87, #88 y el
-`WIN32: ACCESO DENEGADO` de #133, #131/#134 esperan perfilado en el equipo del
-reporte (el arranque medido aquí con `PM_STARTUP_PROFILE=1` es de 0.18 s, sin
-tirones), y Q-046, Q-047 y Q-048 siguen pendientes de la decisión del
-propietario.
-
-El ciclo 374 corrigió R-4d9f7a23 (el documento `.mexf` —YAML v1 e JSON
-histórico— se leía con `read_text(encoding="utf-8-sig")`, que acepta el BOM de
-UTF-8 pero no «Unicode» (UTF-16): guardado así, un `.mexf` válido no se
-instalaba —«El documento .mexf no está en UTF-8»—, la vista previa del
-instalador no mostraba nombre ni versión, `--compile-mexf` rechazaba el
-proyecto, `--shell-plan` y `--debug-mexf` no lo cargaban y el editor ni abría el
-archivo; ahora `parse_mexf()`, `detect_mexf_format()`, la vista previa y el
-cargador del editor usan `read_text_tolerant()`; issue #197, hallazgo de la
-auditoría interna de los documentos `.mexf`). Corregido, probado y publicado; el
-detalle vive en `CHANGELOG.md`, en `docs/bugs_en_observacion.md` y en el issue.
-En el mismo ciclo no había reportes nuevos: siguen bloqueados #86, #87, #88 y el
-`WIN32: ACCESO DENEGADO` de #133, #131/#134 esperan perfilado en el equipo del
-reporte, y Q-046, Q-047 y Q-048 siguen pendientes de la decisión del
-propietario.
-
-El ciclo 373 corrigió R-5a8d3e72 (el `details.xml` de un proyecto se leía con
-`ET.parse` en todos sus consumidores —build, `locate_project`, IDE de Proyectos,
-dashboard, TUI, MoonFix, compilador `.mexf` y actualizador—: guardado como
-«Unicode» (UTF-16) conserva la declaración `encoding="utf-8"` de la plantilla y
-expat abortaba con «encoding specified in the XML declaration is incorrect», así
-que el build se detenía, la identidad aparecía como `Unknown`, MoonFix lo
-marcaba como corrupto, el proyecto no se reconocía por sus metadatos, el `.mexf`
-no compilaba y el actualizador no leía la versión; ahora todos usan
-`read_xml_tolerant()`, que decodifica con la codificación real del archivo y
-analiza el texto; issue #196, hallazgo de la auditoría interna de los metadatos
-de proyecto). Corregido, probado y publicado; el detalle vive en `CHANGELOG.md`,
-en `docs/bugs_en_observacion.md` y en el issue. En el mismo ciclo no había
-reportes nuevos: siguen bloqueados #86, #87, #88 y el `WIN32: ACCESO DENEGADO`
-de #133, #131/#134 esperan perfilado en el equipo del reporte, y Q-046, Q-047 y
-Q-048 siguen pendientes de la decisión del propietario.
-
-El ciclo 372 corrigió R-3c7f9a24 (el `config/project_config.json` que guarda el
-editor elegido en «Abrir con» se leía siempre como UTF-8: guardado como
-«UTF-8 con BOM» el `JSONDecodeError` del BOM y en UTF-16 el
-`UnicodeDecodeError` caían en el `except Exception` que devuelve `{}`, así que
-el diálogo olvidaba el editor de todos los proyectos y el siguiente guardado
-reescribía el archivo sin las preferencias anteriores; ahora se lee con
-`read_json_tolerant()`; issue #194, hallazgo de la auditoría interna de la
-configuración local del diálogo) y R-7d4c1a85 (el `config/settings.json` de la
-aplicación —editor predeterminado y `BASE_DIR`— se leía con
-`read_text(encoding="utf-8")` capturando sólo `JSONDecodeError`/`OSError`: con
-BOM se tragaba como `{}` y el guardado dejaba el archivo sólo con
-`default_editor`, y en UTF-16 el `UnicodeDecodeError` escapaba y «Abrir con» ni
-abría; ahora un `_load_settings()` usa `read_json_tolerant()` y la escritura va
-por `write_json_atomic()`; issue #195, hallazgo de la auditoría interna de la
-configuración de editores). Los dos corregidos, probados y publicados; el
-detalle vive en `CHANGELOG.md`, en `docs/bugs_en_observacion.md` y en cada
-issue. En el mismo ciclo no había reportes nuevos: siguen bloqueados #86, #87,
-#88 y el `WIN32: ACCESO DENEGADO` de #133, #131/#134 esperan perfilado en el
-equipo del reporte, y Q-046, Q-047 y Q-048 siguen pendientes de la decisión del
-propietario.
-
-El ciclo 371 corrigió R-2b7e4c18 (un `.ipm-assetpck` de MoonFix con
-`metadata.json` guardado como «Unicode» (UTF-16) o como «UTF-8 con BOM» se
-rechazaba con «Error de Pack» y no aplicaba ningún recurso, aunque el pack y sus
-imágenes fueran correctos: el `JSONDecodeError` del BOM y el
-`UnicodeDecodeError` de UTF-16 caían en el diálogo de error; en Windows
-PowerShell escribe UTF-16 por omisión y el Bloc de notas añade BOM, así que es
-el caso normal de un pack hecho allí; ahora `metadata.json` se lee con
-`read_json_tolerant()`; issue #193, hallazgo de la auditoría interna de los
-packs de recursos). Corregido, probado y publicado; el detalle vive en
-`CHANGELOG.md`, en `docs/bugs_en_observacion.md` y en el issue. En el mismo
-ciclo no había reportes nuevos: siguen bloqueados #86, #87, #88 y el
-`WIN32: ACCESO DENEGADO` de #133, #131/#134 esperan perfilado en el equipo del
-reporte, y Q-046, Q-047 y Q-048 siguen pendientes de la decisión del propietario.
-
-El ciclo 370 corrigió R-4a8d2e93 (el `config/settings.json` del proyecto —el que
-declara `build.scripts` y guarda las claves propias del autor— se leía siempre
-como «UTF-8 con BOM» en sus cuatro consumidores: guardado como «Unicode»
-(UTF-16) el build se detenía con un error de códec aunque el JSON fuera válido,
-el panel «IDE de Proyectos» compilaba todos los `.py` de la raíz, MoonFix lo
-reconstruía desde la plantilla y guardar la inyección del `.env` dejaba el
-archivo en `{"environment": …}`, perdiendo el resto de la configuración; ahora
-los cuatro lectores usan `read_json_tolerant()` y la inyección del `.env` ya no
-sobrescribe un archivo ilegible; issue #192, hallazgo de la auditoría interna de
-la configuración de proyecto). Corregido, probado y publicado; el detalle vive
-en `CHANGELOG.md`, en `docs/bugs_en_observacion.md` y en el issue.
-
-El ciclo 369 corrigió R-8c3a7f12 (los manifiestos de extensión del sidebar
-—`lib/addons/`, `addons/` y `data/addons/`— se leían siempre como UTF-8:
-guardado como «Unicode» (UTF-16) el `UnicodeDecodeError` —que no es `OSError`—
-dejaba la instalación sin mensaje porque la interfaz sólo captura `AddonError`,
-y un addon ya instalado desaparecía del sidebar con un error de códec en
-`Addon.skipped`; la copia instalada de un manifiesto «UTF-8 con BOM» conservaba
-el BOM; ahora los dos lectores usan `read_text_tolerant()`; issue #191, hallazgo
-de la auditoría interna de las extensiones del sidebar). Corregido, probado y
-publicado; el detalle vive en `CHANGELOG.md`, en
-`docs/bugs_en_observacion.md` y en el issue. En el mismo ciclo se cerró el issue
-#190 (R-9a7d3e61) tras verificar su corrección en `main`.
-
-El ciclo 368 corrigió R-9a7d3e61 (el empaquetado leía el `.gitignore` con
-`read_text(encoding="utf-8")`: guardado como «UTF-8 con BOM» el primer patrón
-quedaba con `\ufeff` delante y no excluía nada, y en UTF-16 el
-`UnicodeDecodeError` descartaba todos los patrones, así que el paquete se
-llevaba archivos y carpetas que el usuario había excluido; también los
-`.gitignore` anidados; ahora usa `read_text_tolerant()`; issue #190, hallazgo de
-la auditoría interna de la selección de archivos del paquete). Corregido,
-probado y publicado; el detalle vive en `CHANGELOG.md`, en
-`docs/bugs_en_observacion.md` y en el issue.
-
-El ciclo 367 corrigió R-5f2a7b91 (los ajustes locales del IDE
-—`data/pmCodeEditor/editor_config.json` y el `config.json` de los Pythons
-portables— se leían siempre como UTF-8: un archivo guardado como «UTF-8 con
-BOM» o en UTF-16 hacía que el panel «IDE de Proyectos» abortara con
-`UnicodeDecodeError` —que no es `OSError`—, que guardar los ajustes del editor
-fallara y que el gestor de Python portable perdiera sus instalaciones; con BOM
-el contenido se descartaba y el siguiente guardado lo sobrescribía; ahora los
-cuatro lectores usan `read_json_tolerant()`; issue #189, hallazgo de la
-auditoría interna de los almacenes locales del IDE). Corregido, probado y
-publicado; el detalle vive en `CHANGELOG.md`, en
-`docs/bugs_en_observacion.md` y en el issue.
-
-El ciclo 366 corrigió R-4b8e1d37 (un `details.xml` guardado como «UTF-8 con
-BOM» o en UTF-16 rompía MoonFix: `read_text(encoding="utf-8")` lanzaba
-`UnicodeDecodeError` —que no es `OSError`— y la reparación abortaba justo en el
-archivo que reconstruye, mientras `ET.parse(path)` lo rechazaba por la
-declaración `encoding="utf-8"` y se perdían descripción, año, marca temporal y
-etiquetas propias; ahora se lee con `read_text_tolerant()` y se normaliza a
-UTF-8 sin BOM; issue #188, hallazgo de la auditoría interna de los metadatos de
-proyecto). Corregido, probado y publicado; el detalle vive en `CHANGELOG.md`,
-en `docs/bugs_en_observacion.md` y en el issue.
-
-El ciclo 365 corrigió R-8f4d2a71 (el diálogo «Instalar extensiones MEXF» leía el
-`.mexf` con `json.load`, así que el formato canónico —YAML v1— abortaba con
-`JSONDecodeError` y un documento JSON anunciaba «instaladas» sin escribir nada;
-ahora instala la integración de shell real con el mismo instalador que
-`--install-mexf-shell`; issue #187, hallazgo de la auditoría interna de la
-instalación de extensiones). Corregido, probado y publicado; el detalle vive en
-`CHANGELOG.md`, en `docs/bugs_en_observacion.md` y en el issue.
-
-El ciclo 364 corrigió R-7a2c9f53 (el `details.xml` que se fabrica al instalar
-una carpeta en Fluthin Apps no escapaba los valores XML —una carpeta `Tom &
-Jerry` dejaba el archivo mal formado y el `updater.py` instalado no podía
-comprobar actualizaciones— y perdía la marca temporal de la versión, así que el
-actualizador ofrecía la misma actualización en cada arranque; el editor `.mexf`
-tenía el mismo defecto en `compile_source()`; issue #186, hallazgo de la
-auditoría interna de los metadatos de instalación). Corregido, probado y
-publicado; el detalle vive en `CHANGELOG.md`, en
-`docs/bugs_en_observacion.md` y en el issue.
-
-Los ciclos 349–369 corrigieron R-6b8f1c93, R-3a9f6d21, R-4b7e2a93,
-R-9a4c7b28, R-2a7f5c93, R-7c1e5b42, R-4f8c2e91, R-5c7e2b94, R-4e7b9a13,
-R-3f9c7a52, R-8c1d4f72, R-5d9b3e71, R-1f7c4a28, R-4d7b1a96, R-6e4c1a92,
-R-2e9a7c41, R-3b8e5d14, R-7a2c9f53, R-8f4d2a71, R-4b8e1d37, R-5f2a7b91,
-R-9a7d3e61 y R-8c3a7f12 (codificaciones de archivos del usuario, líneas de
-`requirements.txt`, plugins de Qt de Nuitka, fusión de `.mexf` y metadatos de
-instalación, entre otros). Todos corregidos, probados y publicados; el detalle
-vive en `CHANGELOG.md`, en `docs/archive/ciclos_mantenimiento.md` y en el
-issue correspondiente.
+El historial de los ciclos 349–379 que vivía en esta cabecera está en
+`docs/archive/ciclos_mantenimiento.md` (movido en el ciclo 380) para que este
+archivo contenga sólo lo pendiente.
 
 La fuente de verdad es GitHub Issues; este archivo mantiene sólo el índice de
 lo pendiente. El historial de lo cerrado vive en `CHANGELOG.md`, en

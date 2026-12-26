@@ -1,12 +1,30 @@
 # Bugs en observación
 
-Última revisión: 2026-12-26 (ciclo 379).
+Última revisión: 2026-12-26 (ciclo 380).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-7f4d2a68** (auditoría interna de la integración de shell, ciclo 380,
+issue #203) hace que la integración de shell de Linux respete `XDG_DATA_HOME` y
+`XDG_CONFIG_HOME`. Antes `lib/mexf_shell.py`, `lib/native_shell.py`,
+`lib/linux_icon_handler.py` y `lib/blindcubeEngine/asksome_installer.py`
+escribían siempre en `~/.local/share` y `~/.config`: en un escritorio que
+declara esas variables, la asociación de tipo MIME, el acceso directo, los
+`servicemenus` de KDE, la miniatura de `.iflapp`/`.asksome`, el icono del
+proyecto y las variables de `environment.d` acababan en una carpeta que el
+escritorio no lee, así que «Instalar integración de shell» informaba de cada
+archivo escrito y no aparecía nada. Ahora `lib/xdg_paths.py` resuelve las dos
+variables (descartando valores vacíos o relativos, como pide la especificación)
+y mantiene el valor por defecto cuando faltan. Observación: exportar
+`XDG_DATA_HOME=/tmp/xdgdata` y ejecutar
+`--install-mexf-shell example.mexf`; todos los archivos deben quedar bajo
+`/tmp/xdgdata` y `--uninstall-mexf-shell example.mexf` debe retirarlos; repetir
+sin las variables y comprobar que vuelven a `~/.local/share`. Pruebas:
+`tests/test_xdg_paths.py`.
 
 **R-3a4d9f61** (auditoría interna de los almacenes `data/`, ciclo 379,
 issue #202) hace que el estado del vigilante de parches y el informe de

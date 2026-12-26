@@ -228,6 +228,20 @@ Repo: `https://github.com/JesusQuijada34/packagemaker.git`, rama de trabajo `mai
   integración (MIME, accesos, `servicemenus`, `environment.d`, miniaturas) y
   confirmar sólo si `written` no está vacío.
   `tests/test_mexf_install_dialog.py` cubre los desenlaces.
+- **Rutas XDG de la integración de Linux** (R-7f4d2a68, ciclo 380): ninguna
+  escritura de integración de escritorio compone `~/.local/share` ni `~/.config`
+  a mano; pide la ruta a `lib/xdg_paths.py` (`data_home()`, `config_home()`,
+  `applications_dir()`, `icons_dir(size)`, `mime_packages_dir()`,
+  `servicemenus_dir()`, `thumbnailers_dir()`, `environment_d_dir()`), que respeta
+  `XDG_DATA_HOME`/`XDG_CONFIG_HOME` y descarta los valores vacíos o relativos,
+  como pide la especificación. Lo usan `lib/mexf_shell.py`,
+  `lib/native_shell.py`, `lib/linux_icon_handler.py` y
+  `lib/blindcubeEngine/asksome_installer.py`. Con las variables puestas, escribir
+  en `~/.local/share` dejaba la integración (MIME, accesos, `servicemenus`,
+  miniaturas, `environment.d`) en una carpeta que el escritorio no lee, así que
+  «Instalar integración de shell» no mostraba nada. `install_plan`,
+  `uninstall_plan` e `install_file` aceptan `config_dir` para que las pruebas no
+  escriban `environment.d` en el HOME real. `tests/test_xdg_paths.py` lo cubre.
 - **Ventanas translúcidas y sombras** (R-2b9e4c17, ciclo 121): una
   ventana de nivel superior con `WA_TranslucentBackground` se compone en
   Windows con `UpdateLayeredWindow`, que exige que el rectángulo sucio de
