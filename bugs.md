@@ -1,6 +1,19 @@
 # Cola de trabajo — PackageMaker
 
-Última revisión: 2026-12-26 (ciclo 377).
+Última revisión: 2026-12-26 (ciclo 378).
+
+El ciclo 378 corrigió R-2f8d5a34 (`pmCodeEditor.find_flarm_project()` no
+encontraba un proyecto si su `package_config.json` estaba guardado como
+«Unicode» (UTF-16) o como «UTF-8 con BOM»: los dos lectores usaban
+`open(..., encoding="utf-8")` + `json.load`, y el `JSONDecodeError` del BOM o el
+`UnicodeDecodeError` de UTF-16 caían en el `except (OSError, ValueError)`, así
+que el proyecto se descartaba en silencio; ahora usan `read_json_tolerant()`;
+issue #201, hallazgo de la auditoría interna de la búsqueda de proyectos del
+editor). Corregido, probado y publicado; el detalle vive en `CHANGELOG.md`, en
+`docs/bugs_en_observacion.md` y en el issue. No había reportes nuevos: siguen
+bloqueados #86, #87, #88 y el `WIN32: ACCESO DENEGADO` de #133, #131/#134
+esperan perfilado en el equipo del reporte, y Q-046, Q-047 y Q-048 siguen
+pendientes de la decisión del propietario.
 
 El ciclo 377 corrigió R-3e9a7c15 (el editor de código abría los archivos del
 usuario como UTF-8: un `.py` guardado como «UTF-8 con BOM» se cargaba con

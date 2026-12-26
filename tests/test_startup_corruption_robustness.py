@@ -184,6 +184,36 @@ class FindFlarmProjectTests(unittest.TestCase):
             )
             self.assertEqual(str(project), pmCodeEditor.find_flarm_project("Demo"))
 
+    def _project_with_config(self, home, encoding):
+        base = home / "Documents" / "Packagemaker Projects"
+        # El nombre de la carpeta no contiene el título, así que sólo se puede
+        # encontrar el proyecto leyendo ``package_config.json``.
+        project = base / "proyecto_x"
+        project.mkdir(parents=True)
+        (project / "package_config.json").write_text(
+            json.dumps({"titulo": "Demo", "empresa": "Influent", "id": "demo"}),
+            encoding=encoding,
+        )
+        return project
+
+    def test_bom_package_config_still_matches(self):
+        import pmCodeEditor
+
+        with tempfile.TemporaryDirectory() as temp_dir:
+            home = Path(temp_dir)
+            self._patch_home(home)
+            project = self._project_with_config(home, "utf-8-sig")
+            self.assertEqual(str(project), pmCodeEditor.find_flarm_project("Demo"))
+
+    def test_utf16_package_config_still_matches(self):
+        import pmCodeEditor
+
+        with tempfile.TemporaryDirectory() as temp_dir:
+            home = Path(temp_dir)
+            self._patch_home(home)
+            project = self._project_with_config(home, "utf-16")
+            self.assertEqual(str(project), pmCodeEditor.find_flarm_project("Demo"))
+
     @_UNREADABLE_SKIP
     def test_unreadable_projects_folder_returns_none(self):
         import pmCodeEditor

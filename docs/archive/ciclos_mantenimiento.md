@@ -7225,3 +7225,34 @@ completa: 3217 pasan, 1 omitida, 90 subtests; `pyflakes` y `py_compile` limpios.
 
 **Cierre.** Publicado en `main` (ciclo 375, issue #198) y en observación en
 `docs/bugs_en_observacion.md`.
+
+## Ciclo 378 — `find_flarm_project` no encuentra el proyecto con `package_config.json` en UTF-16 o con BOM (R-2f8d5a34, issue #201)
+
+**Triaje.** Sin reportes nuevos ni pull requests abiertos; el último issue
+cerrado fue #200 (ciclo 377). Siguen bloqueados #86, #87, #88 y el
+`WIN32: ACCESO DENEGADO` de #133; #131/#134 esperan perfilado en el equipo del
+reporte. Q-046, Q-047 y Q-048 siguen pendientes en `CONFIRM.MD`. Como no había
+bugs pendientes accionables, la auditoría interna de los lectores de archivos
+del usuario continuó por `pmCodeEditor.py`.
+
+**Reproducción.** `pmCodeEditor.find_flarm_project()` busca un proyecto por
+título/empresa/id leyendo el `package_config.json` de cada carpeta. Con un
+archivo guardado en «UTF-8 con BOM» o en «Unicode» (UTF-16) y un nombre de
+carpeta que no contiene el título, la función devolvía `None` aunque el JSON
+fuera correcto. Confirmado con un árbol temporal y `os.path.expanduser`
+parcheado.
+
+**Causa.** Los dos lectores usaban `open(config_path, 'r', encoding='utf-8')` +
+`json.load(f)`. El BOM lanza `JSONDecodeError` y UTF-16 `UnicodeDecodeError`;
+ambos son `ValueError`, que el `except (OSError, ValueError)` silenciaba.
+
+**Solución.** Los dos lectores usan `lib.file_ops.read_json_tolerant()`. Se
+elimina el `import json` de `pmCodeEditor.py`, que queda sin uso. No cambia el
+motor, el formato del paquete, la API pública ni la ley de nombres.
+
+**Pruebas.** `tests/test_startup_corruption_robustness.py::FindFlarmProjectTests`,
+dos casos nuevos (`utf-8-sig` y `utf-16`) con nombre de carpeta que no coincide
+con el título; fallan con el código anterior y pasan con el arreglo.
+
+**Cierre.** Publicado en `main` (ciclo 378, issue #201) y en observación en
+`docs/bugs_en_observacion.md`.

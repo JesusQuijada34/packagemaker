@@ -1,8 +1,10 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-26 (ciclo 377).
-Último commit procesado: `3f965c1` (main antes del ciclo 377; no hay respuestas
-nuevas, Q-046, Q-047 y Q-048 siguen pendientes). Los ciclos 347 (R-5b9c3e74,
+Última revisión: 2026-12-26 (ciclo 378).
+Último commit procesado: `6ef03fd` (main antes del ciclo 378; no hay respuestas
+nuevas, Q-046, Q-047 y Q-048 siguen pendientes). El ciclo 378 (R-2f8d5a34,
+issue #201) sólo corrigió un bug reproducible de lectura de archivos. Los
+ciclos 347 (R-5b9c3e74,
 issue #168), 348 (R-7f2a9c41, issue #169), 349 (R-6b8f1c93, issue #133), 350
 (R-3a9f6d21, issue #170; R-4b7e2a93, issue #171), 351 (R-9a4c7b28, issue
 #172), 352 (R-2a7f5c93, issue #173), 353 (R-7c1e5b42, issue #174), 354
@@ -105,6 +107,16 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   que no cumple las restricciones duras de la sección 21.
 
 ## Historial
+
+- **Ciclo 378 (2026-12-26).** Sin respuestas nuevas ni preguntas nuevas.
+  R-2f8d5a34 (issue #201) corrigió `pmCodeEditor.find_flarm_project()`: los dos
+  lectores de `package_config.json` usaban `open(..., encoding="utf-8")` +
+  `json.load`, así que un archivo guardado como «Unicode» (UTF-16) o como «UTF-8
+  con BOM» se descartaba en silencio y el editor no encontraba el proyecto por su
+  título/empresa/id. Ahora usan `read_json_tolerant()`. Es un bug reproducible de
+  lectura de archivos: no cambia el motor FlatCube/BlindCube, el formato, la API
+  pública, la ley de nombres ni el método de compilación, así que no pasa por
+  aquí. Q-046, Q-047 y Q-048 siguen pendientes.
 
 - **Ciclo 375 (2026-12-26).** Sin respuestas nuevas ni preguntas nuevas.
   R-5e9d1c42 (issue #198) corrigió la lectura del `details.xml` de la propia

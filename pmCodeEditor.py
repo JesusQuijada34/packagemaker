@@ -11,7 +11,6 @@ import os
 import re
 import shutil
 import subprocess
-import json
 import difflib
 import shlex
 from pathlib import Path
@@ -326,8 +325,7 @@ def find_flarm_project(project_name: str) -> Optional[str]:
             try:
                 config_path = os.path.join(item_path, "package_config.json")
                 if os.path.exists(config_path):
-                    with open(config_path, 'r', encoding='utf-8') as f:
-                        config = json.load(f)
+                    config = read_json_tolerant(config_path)
                     if isinstance(config, dict):
                         titulo = config_text(config, 'titulo')
                         empresa = config_text(config, 'empresa')
@@ -350,8 +348,7 @@ def find_flarm_project(project_name: str) -> Optional[str]:
             try:
                 config_path = os.path.join(item_path, "package_config.json")
                 if os.path.exists(config_path):
-                    with open(config_path, 'r', encoding='utf-8') as f:
-                        config = json.load(f)
+                    config = read_json_tolerant(config_path)
                     if isinstance(config, dict):
                         full_id = (
                             f"{config_text(config, 'empresa')}."

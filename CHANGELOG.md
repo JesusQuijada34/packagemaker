@@ -1,3 +1,36 @@
+## 2026-12-26 — El editor no encuentra el proyecto si `package_config.json` está en «Unicode» (UTF-16) o con BOM (R-2f8d5a34, ciclo 378)
+
+Corrección **R-2f8d5a34** (auditoría interna de la búsqueda de proyectos del
+editor, issue #201; sin reporte externo). No cambia el motor FlatCube/BlindCube,
+el formato `.iflapp`/`.mexf`/`.asksome`, la API pública, la ley de nombres ni el
+método de compilación: sólo la lectura de un archivo de configuración de
+proyecto.
+
+- **Síntoma.** `pmCodeEditor.find_flarm_project()` localiza un proyecto por su
+  título, empresa o id leyendo el `package_config.json` de cada carpeta. Si ese
+  archivo —que edita una persona— estaba guardado con el Bloc de notas como
+  «Unicode» (UTF-16) o como «UTF-8 con BOM», no se podía leer como UTF-8 y el
+  proyecto **se descartaba en silencio**: el editor no lo encontraba por su
+  nombre aunque el JSON fuera correcto.
+- **Causa.** Los dos lectores usaban `open(config_path, 'r', encoding='utf-8')`
+  + `json.load(f)`. El BOM provoca `JSONDecodeError` y UTF-16
+  `UnicodeDecodeError`; ambos son `ValueError`, así que el
+  `except (OSError, ValueError)` los silenciaba.
+- **Solución.** Los dos lectores usan `lib.file_ops.read_json_tolerant()`, que
+  deduce la codificación real del contenido (BOM de UTF-8/UTF-16/UTF-32, UTF-16
+  sin BOM y la codificación del sistema como respaldo). Se elimina el `import
+  json` de `pmCodeEditor.py`, que queda sin uso.
+- **Pruebas.** `tests/test_startup_corruption_robustness.py::FindFlarmProjectTests`,
+  dos casos nuevos: un `package_config.json` en `utf-8-sig` y otro en `utf-16`
+  se encuentran por su título cuando el nombre de la carpeta no lo contiene (y
+  por tanto sólo la lectura del config puede acertar). Ambos fallan con el
+  código anterior y pasan con el arreglo. Suite completa: 3232 pasan, 1 omitida,
+  90 subtests; `pyflakes` y `py_compile` limpios.
+- **Cierre.** Publicado en `main` (ciclo 378) y en observación en
+  `docs/bugs_en_observacion.md`.
+
+
+
 ## 2026-12-26 — El editor de código abre los archivos del usuario como UTF-8: un `.py` con BOM marca un error de sintaxis falso (R-3e9a7c15, ciclo 377)
 
 Corrección **R-3e9a7c15** (auditoría interna del editor de código, issue #200;

@@ -1,12 +1,25 @@
 # Bugs en observación
 
-Última revisión: 2026-12-26 (ciclo 377).
+Última revisión: 2026-12-26 (ciclo 378).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-2f8d5a34** (auditoría interna de la búsqueda de proyectos del editor,
+ciclo 378, issue #201) hace que `pmCodeEditor.find_flarm_project()` encuentre el
+proyecto aunque su `package_config.json` esté guardado como «Unicode» (UTF-16) o
+como «UTF-8 con BOM». Antes los dos lectores usaban
+`open(..., encoding="utf-8")` + `json.load`, y el `JSONDecodeError` del BOM o el
+`UnicodeDecodeError` de UTF-16 —ambos `ValueError`— caían en el
+`except (OSError, ValueError)`, así que el proyecto se descartaba en silencio y
+el editor no lo encontraba por su título, empresa o id. Ahora usan
+`read_json_tolerant()`. Observación: guardar el `package_config.json` de un
+proyecto como «Unicode» con el Bloc de notas y comprobar que el editor lo
+encuentra por su título; repetir con «UTF-8 con BOM». Pruebas:
+`tests/test_startup_corruption_robustness.py`.
 
 **R-3e9a7c15** (auditoría interna del editor de código, ciclo 377, issue #200)
 hace que el
