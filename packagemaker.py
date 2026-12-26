@@ -319,7 +319,7 @@ def ensure_config_directories(*paths) -> Optional[str]:
 
 
 from lib.blindcubeEngine.BuildThread import BuildThread
-from lib.file_ops import expand_user_path
+from lib.file_ops import expand_user_path, read_xml_tolerant
 from lib.app_icons import get_icon, icon_button
 from lib.window_chrome import (
     apply_display_mode,
@@ -3389,8 +3389,7 @@ class PackageTodoGUI(QMainWindow):
             details = os.path.join(folder, "details.xml")
             if os.path.exists(details):
                  try:
-                     tree = ET.parse(details)
-                     root = tree.getroot()
+                     root = read_xml_tolerant(details)
                      self.input_build_empresa.setText(root.findtext("publisher", ""))
                      self.input_build_nombre.setText(root.findtext("app", ""))
                      self.input_build_version.setText(root.findtext("version", "").replace("v", "").split("-")[0])
@@ -5249,7 +5248,7 @@ class PackageTodoGUI(QMainWindow):
             details_path = os.path.join(projectPath, "details.xml")
             if os.path.exists(details_path):
                 try:
-                    root = ET.parse(details_path).getroot()
+                    root = read_xml_tolerant(details_path)
                     xml_data = {child.tag: (child.text or "").strip() for child in root if child.tag}
                 except ET.ParseError:
                     txtLog.append("  ⚠ details.xml ilegible; se regenerará desde plantillas")

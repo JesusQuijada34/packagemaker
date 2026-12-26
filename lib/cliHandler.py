@@ -14,7 +14,12 @@ from pathlib import Path
 # Constantes
 import xml.etree.ElementTree as ET
 
-from lib.file_ops import path_exists, path_is_dir, path_is_file, read_text_tolerant
+from lib.file_ops import (
+    path_exists,
+    path_is_dir,
+    path_is_file,
+    read_xml_tolerant,
+)
 from lib.i18n import i18n, tr
 from lib.platform_detect import normalize_platform
 from lib.projectNameFormatter import ProjectNameFormatter
@@ -2292,7 +2297,6 @@ def handle_cli_action(action, data, gui_class, compact=False, shell_mode=False, 
     
     elif action == 'repair_project' and kwargs.get('headless'):
         from lib.makeselfEngine.template_engine import normalize_platform, repair_project_from_templates
-        from xml.etree import ElementTree as ET
         
         project_source = data if isinstance(data, dict) else {'path': data}
         base_path = Path(project_source.get('path')).resolve()
@@ -2374,7 +2378,7 @@ def handle_cli_action(action, data, gui_class, compact=False, shell_mode=False, 
                 # declaración ``encoding="utf-8"``: el analizador abortaba con
                 # «encoding specified in the XML declaration is incorrect» y la
                 # reparación perdía la descripción y el nombre del autor.
-                root = ET.fromstring(read_text_tolerant(details_path))
+                root = read_xml_tolerant(details_path)
                 publisher = root.findtext('publisher') or root.findtext('empresa') or publisher
                 app_id = root.findtext('app') or root.findtext('name') or app_id
                 details_name = (root.findtext('name') or '').strip()

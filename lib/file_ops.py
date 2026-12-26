@@ -18,6 +18,7 @@ import shutil
 import stat
 import sys
 import time
+import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Any, Optional, Union
 
@@ -104,6 +105,21 @@ def read_json_tolerant(path: PathLike) -> Any:
     JSON; el llamador decide si un archivo ilegible se ignora.
     """
     return json.loads(read_text_tolerant(path))
+
+
+def read_xml_tolerant(path: PathLike) -> ET.Element:
+    """Raíz de un XML escrito por el usuario, sea cual sea su codificación.
+
+    ``ET.parse`` resuelve la codificación por los bytes, así que un
+    ``details.xml`` guardado por un editor como «Unicode» (UTF-16) conserva la
+    declaración ``encoding="utf-8"`` de la plantilla y el analizador aborta con
+    «encoding specified in the XML declaration is incorrect». Decodificarlo con
+    ``read_text_tolerant`` y analizar el texto evita el desajuste.
+
+    Lanza ``OSError`` si no se puede leer y ``ET.ParseError`` si el contenido no
+    es XML; el llamador decide si un archivo ilegible se ignora.
+    """
+    return ET.fromstring(read_text_tolerant(path))
 
 
 def is_file_lock_error(exc: BaseException) -> bool:
@@ -507,6 +523,9 @@ __all__ = [
     "path_exists",
     "path_is_dir",
     "path_is_file",
+    "read_json_tolerant",
+    "read_text_tolerant",
+    "read_xml_tolerant",
     "remove_tree",
     "replace_file",
     "replace_tree",

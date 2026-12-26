@@ -42,6 +42,7 @@ from lib.file_ops import (
     list_directory,
     read_json_tolerant,
     read_text_tolerant,
+    read_xml_tolerant,
     remove_tree,
 )
 from lib.linux_icon_handler import convert_ico_to_png, discard_invalid_png, is_png_file
@@ -302,8 +303,7 @@ class FlangCompiler:
             self.log("[ERROR] " + tr("build_log.details_missing").format(path=self.repo_path))
             return False
         try:
-            tree = ET.parse(self.details_xml_path)
-            root = tree.getroot()
+            root = read_xml_tolerant(self.details_xml_path)
             self.metadata = {
                 'publisher': root.findtext('publisher') or root.findtext('empresa') or 'Unknown',
                 'app': root.findtext('app') or root.findtext('name') or 'Unknown',
@@ -1257,15 +1257,14 @@ class FlangCompiler:
     def _update_and_copy_details_xml(self, package_path: Path, platform_suffix: str) -> None:
         """Actualiza y copia details.xml con formateo correcto."""
         try:
-            tree = ET.parse(self.details_xml_path)
-            root = tree.getroot()
+            root = read_xml_tolerant(self.details_xml_path)
             pe = root.find('platform')
             if pe is None:
                 pe = ET.SubElement(root, 'platform')
             pe.text = platform_suffix
             
             # Formatear y guardar XML
-            self._save_pretty_xml(tree, package_path / "details.xml")
+            self._save_pretty_xml(root, package_path / "details.xml")
         except Exception as e:
             self.log("[ERROR] " + tr("build_log.xml_update_error").format(error=e))
     

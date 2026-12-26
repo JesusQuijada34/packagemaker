@@ -24,7 +24,13 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
-from lib.file_ops import path_exists, path_is_dir, path_is_file, read_json_tolerant
+from lib.file_ops import (
+    path_exists,
+    path_is_dir,
+    path_is_file,
+    read_json_tolerant,
+    read_xml_tolerant,
+)
 from lib.package_scripts import is_infra_script
 
 STRUCTURE_REQUIRED = ("details.xml", "config/settings.json")
@@ -64,7 +70,7 @@ def read_details(root: Path) -> Dict[str, str]:
     if not path_is_file(path):
         return {}
     try:
-        node = ET.parse(path).getroot()
+        node = read_xml_tolerant(path)
     except (ET.ParseError, OSError):
         # Un details.xml bloqueado (Windows) o sin permiso de lectura no debe
         # impedir escanear el proyecto: se usan los valores por defecto.

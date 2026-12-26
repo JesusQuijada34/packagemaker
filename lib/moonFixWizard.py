@@ -6,9 +6,10 @@ MoonFix Wizard - Asistente de reparación para proyectos PackageMaker
 
 import os
 import zipfile
+import xml.etree.ElementTree as ET
 from pathlib import Path
 from lib.safe_zip import safe_extract_zip
-from lib.file_ops import expand_user_path, read_json_tolerant
+from lib.file_ops import expand_user_path, read_json_tolerant, read_xml_tolerant
 from lib.project_icon import (
     apply_project_icon,
     apply_project_logo,
@@ -50,7 +51,6 @@ except ImportError:
             def connect(func): pass
 
 # XML handling
-import xml.etree.ElementTree as ET
 from lib import leviathan_bridge
 
 # Optional Windows registry
@@ -560,8 +560,7 @@ class MoonFixWizard(QDialog):
         xml_data = {}
         if os.path.exists(xml_path):
             try:
-                tree = ET.parse(xml_path)
-                root = tree.getroot()
+                root = read_xml_tolerant(xml_path)
                 xml_data = {child.tag: child.text for child in root if child.text}
             except (ET.ParseError, OSError):
                 # details.xml ilegible o bloqueado: la página se construye con

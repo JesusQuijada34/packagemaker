@@ -1,12 +1,27 @@
 # Bugs en observación
 
-Última revisión: 2026-12-26 (ciclo 372).
+Última revisión: 2026-12-26 (ciclo 373).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-5a8d3e72** (auditoría interna de los metadatos de proyecto, ciclo 373,
+issue #196) hace que todos los lectores del `details.xml` de un proyecto lo
+decodifiquen con la codificación real del archivo (`lib.file_ops.read_xml_tolerant()`).
+Antes usaban `ET.parse`, que resuelve la codificación por los bytes: un archivo
+guardado como «Unicode» (UTF-16) conserva la declaración `encoding="utf-8"` de
+la plantilla y expat abortaba con «encoding specified in the XML declaration is
+incorrect», así que el build se detenía, el IDE, el dashboard y la TUI mostraban
+la identidad como `Unknown`, MoonFix lo marcaba como XML corrupto,
+`locate_project()` no reconocía el proyecto, el compilador `.mexf` abortaba y el
+actualizador no leía la versión instalada. Observación: guardar `details.xml`
+como «Unicode» con el Bloc de notas y comprobar que el build arranca, que el IDE
+y el dashboard muestran la identidad real, que MoonFix no lo marca como corrupto
+y que el actualizador lee la versión; un XML realmente corrupto debe seguir
+avisando. Pruebas: `tests/test_details_xml_readers_encoding.py`.
 
 **R-7d4c1a85** (auditoría interna de la configuración de editores, ciclo 372,
 issue #195) hace que `get_default_editor()`/`save_default_editor()`

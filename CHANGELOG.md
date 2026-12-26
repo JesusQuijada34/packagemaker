@@ -1,3 +1,47 @@
+## 2026-12-26 — Un `details.xml` con BOM o en UTF-16 rompe el build, el IDE y el actualizador (R-5a8d3e72, ciclo 373)
+
+Corrección **R-5a8d3e72** (auditoría interna de los metadatos de proyecto,
+issue #196; sin reporte externo). No cambia el motor FlatCube/BlindCube, el
+formato `.iflapp`/`.mexf`/`.asksome`, la API pública, la ley de nombres ni el
+método de compilación: sólo la lectura del `details.xml` que el usuario puede
+abrir con un editor.
+
+- **Síntoma.** Guardado con el Bloc de notas como «Unicode» (UTF-16), el
+  `details.xml` de un proyecto rompía todo lo que lo lee: el build se detenía
+  con `[ERROR] encoding specified in the XML declaration is incorrect`, el IDE
+  de Proyectos, el dashboard y la TUI mostraban publisher, app, versión y autor
+  como `Unknown`, MoonFix lo marcaba como XML corrupto (y perdía descripción,
+  autor y etiquetas propias), `locate_project()` no reconocía la identidad del
+  proyecto, el compilador `.mexf` abortaba con «details.xml inválido» y el
+  actualizador no leía la versión instalada. Con «UTF-8 con BOM» el analizador
+  sí aceptaba el archivo, así que el fallo sólo se veía en «Unicode».
+- **Causa.** Los lectores usaban `ET.parse(path)`, que resuelve la codificación
+  por los bytes. La plantilla declara `encoding="utf-8"`, de modo que un archivo
+  UTF-16 conserva una declaración que ya no corresponde a sus bytes y expat
+  aborta antes de analizar nada; cada `except` convertía ese error en identidad
+  vacía o en un build fallido.
+- **Solución.** `lib.file_ops.read_xml_tolerant()` decodifica el archivo con
+  `read_text_tolerant()` (BOM, UTF-16/UTF-32 sin BOM por el patrón de NUL y la
+  codificación del sistema como respaldo) y analiza el texto, así que la
+  declaración deja de importar. Lo usan `lib/project_locator.py`,
+  `lib/iflapp_ide.py`, `lib/blindcubeEngine/BuildThread.py` (`parse_details_xml`
+  y la copia del `details.xml` al paquete), `lib/mexf_compiler.py`,
+  `lib/project_diagnostics.py`, `lib/pm_dashboard.py`, `lib/moonFixWizard.py`,
+  `lib/tui.py`, `lib/coreUpdater/core.py`, `lib/coreUpdater/workers.py`,
+  `lib/cliHandler.py` (reparación headless) y `packagemaker.py` (carpeta
+  personalizada del build y reparación de MoonFix). Las escrituras siguen en
+  UTF-8 sin BOM.
+- **Pruebas.** `tests/test_details_xml_readers_encoding.py` (17 casos: UTF-8 con
+  BOM y UTF-16, con acentos en `name`/`author`): `read_xml_tolerant`,
+  `read_metadata`, `read_details`, `parse_details_xml`, la copia al paquete con
+  la plataforma objetivo, `read_project_details`, `check_project_issues` y
+  `_rXml`; un `details.xml` realmente corrupto se sigue tratando como ilegible.
+  Los casos de UTF-16 fallan con el código anterior. Suite completa: 3192 pasan,
+  1 omitida, 90 subtests; `pyflakes` y `py_compile` limpios.
+- **Cierre.** Publicado en `main` (ciclo 373, issue #196) y en observación en
+  `docs/bugs_en_observacion.md`.
+
+
 ## 2026-12-26 — Un `config/settings.json` con BOM o en UTF-16 rompe «Abrir con» y borra `BASE_DIR` (R-7d4c1a85, ciclo 372)
 
 Corrección **R-7d4c1a85** (auditoría interna de la configuración de editores,

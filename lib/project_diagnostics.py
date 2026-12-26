@@ -16,6 +16,7 @@ import os
 import xml.etree.ElementTree as ET
 from typing import Dict, List
 
+from lib.file_ops import read_xml_tolerant
 from lib.makeselfEngine.naming import ProjectNameFormatter
 from lib.project_icon import PROJECT_ICON_NAMES
 
@@ -87,7 +88,7 @@ def check_project_issues(project_path: str) -> List[Dict[str, str]]:
         requires_wizard = True
     else:
         try:
-            root = ET.parse(xml_path).getroot()
+            root = read_xml_tolerant(xml_path)
             data = {child.tag: (child.text or "").strip() for child in root}
 
             app_id = data.get("app")

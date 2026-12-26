@@ -19,14 +19,14 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
-from lib.file_ops import list_directory, path_is_dir, path_is_file
+from lib.file_ops import list_directory, path_is_dir, path_is_file, read_xml_tolerant
 from lib.projectNameFormatter import ProjectNameFormatter
 
 
 def read_metadata(details_path: Path) -> Dict[str, str]:
     """Devuelve los metadatos de un ``details.xml`` o ``{}`` si no se puede leer."""
     try:
-        root = ET.parse(details_path).getroot()
+        root = read_xml_tolerant(details_path)
     except (OSError, ET.ParseError):
         return {}
     return {

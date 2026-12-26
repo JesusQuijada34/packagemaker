@@ -9,7 +9,13 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Optional, Callable
 
-from lib.file_ops import expand_user_path, path_exists, read_json_tolerant, write_json_atomic
+from lib.file_ops import (
+    expand_user_path,
+    path_exists,
+    read_json_tolerant,
+    read_xml_tolerant,
+    write_json_atomic,
+)
 
 try:
     from PyQt6.QtWidgets import (
@@ -476,7 +482,7 @@ class DashboardWindow(QMainWindow):
         details_path = os.path.join(path, "details.xml")
         if os.path.exists(details_path):
             try:
-                root = ET.parse(details_path).getroot()
+                root = read_xml_tolerant(details_path)
                 app_name = root.findtext("app", "")
                 if app_name:
                     for candidate in (

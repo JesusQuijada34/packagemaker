@@ -34,7 +34,7 @@ except ImportError:
             pass
 
 from .core import log, KillerLogic, cache_get, cache_set, install_root
-from lib.file_ops import path_is_file, remove_tree
+from lib.file_ops import path_is_file, read_xml_tolerant, remove_tree
 from lib.safe_zip import safe_extract_zip
 from lib.i18n import tr
 
@@ -302,11 +302,9 @@ class IFLAPPInstallerWorker(QObject):
             self.status.emit(tr("updater.status_configuring"))
 
             # Verificar details.xml
-            import xml.etree.ElementTree as ET
             details_path = os.path.join(self.target_dir, "details.xml")
             if os.path.exists(details_path):
-                tree = ET.parse(details_path)
-                root = tree.getroot()
+                root = read_xml_tolerant(details_path)
                 app_name = root.findtext("app", "Aplicación")
                 label = label or app_name
                 self.status.emit(f"{app_name} instalado correctamente")

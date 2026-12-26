@@ -13,12 +13,11 @@ import sys
 import shutil
 import subprocess
 import platform
-import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Optional, List, Dict
 
 from lib.projectNameFormatter import ProjectNameFormatter
-from lib.file_ops import read_text_tolerant
+from lib.file_ops import read_text_tolerant, read_xml_tolerant
 from lib.i18n import tr
 from lib.platform_detect import detect_platform_info
 from lib.project_locator import list_projects, locate_project, project_recency
@@ -618,7 +617,7 @@ def _screen_build() -> None:
     empresa, nombre, version_val = "influent", "mycoolapp", "1.0"
     if _safe_exists(details_xml):
         try:
-            root = ET.parse(details_xml).getroot()
+            root = read_xml_tolerant(details_xml)
             empresa     = root.findtext("publisher") or root.findtext("empresa") or empresa
             nombre      = root.findtext("app") or root.findtext("name") or nombre
             version_val = (root.findtext("version") or version_val).lstrip("v").split("-")[0]
@@ -729,7 +728,7 @@ def _project_actions(proj: Path) -> None:
     details = proj / "details.xml"
     if _safe_exists(details):
         try:
-            root = ET.parse(details).getroot()
+            root = read_xml_tolerant(details)
             meta = {
                 tr("tui.publisher_col").strip(): root.findtext("publisher") or "",
                 tr("tui.app_col").strip():       root.findtext("app") or "",
@@ -810,7 +809,7 @@ def _moonfix_project_direct(proj: Path) -> None:
     }
     details = proj / "details.xml"
     try:
-        root = ET.parse(details).getroot()
+        root = read_xml_tolerant(details)
         metadata["publisher"] = (root.findtext("publisher") or root.findtext("empresa") or metadata["publisher"]).strip()
         metadata["app"] = (root.findtext("app") or root.findtext("shortname") or metadata["app"]).strip()
         metadata["name"] = (root.findtext("name") or metadata["name"]).strip()

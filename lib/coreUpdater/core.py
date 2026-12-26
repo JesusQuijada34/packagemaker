@@ -11,6 +11,8 @@ import xml.etree.ElementTree as ET
 from datetime import datetime
 from pathlib import Path
 
+from lib.file_ops import read_xml_tolerant
+
 # requests con fallback a urllib
 try:
     import requests
@@ -67,8 +69,7 @@ def log(msg):
 
 def _rXml(path):
     try:
-        tree = ET.parse(path)
-        root = tree.getroot()
+        root = read_xml_tolerant(path)
         return {
             "app": root.findtext("app", "").strip(),
             "version": root.findtext("version", "").strip(),

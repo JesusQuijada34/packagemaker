@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from lib.blindcubeEngine.asksome_format import pack_asksome
+from lib.file_ops import read_xml_tolerant
 from lib.mexf_parser import (
     Diagnostic,
     MexfDocument,
@@ -82,7 +83,7 @@ def read_project_details(project_root: Path | str) -> Dict[str, Any]:
     if not present:
         raise MexfCompileError(f"No se encontró details.xml en {root}")
     try:
-        node = ET.parse(details).getroot()
+        node = read_xml_tolerant(details)
     except (ET.ParseError, OSError) as exc:
         raise MexfCompileError(f"details.xml inválido: {exc}") from exc
     return {
