@@ -1,3 +1,50 @@
+## 2026-12-26 — Un `.mexf` guardado como «Unicode» (UTF-16) no se instala, ni se compila, ni abre en el editor (R-4d9f7a23, ciclo 374)
+
+Corrección **R-4d9f7a23** (auditoría interna de los documentos `.mexf`,
+issue #197; sin reporte externo). No cambia el motor FlatCube/BlindCube, el
+formato `.mexf`/`.asksome`, la API pública, la ley de nombres ni el método de
+compilación: sólo la lectura del documento `.mexf`, que escribe una persona.
+
+- **Síntoma.** Guardado con el Bloc de notas como «Unicode» (UTF-16), un `.mexf`
+  válido dejaba de servir: `--install-mexf-shell` y el diálogo «Instalar
+  extensiones MEXF» abortaban con `El documento .mexf no está en UTF-8: 'utf-8'
+  codec can't decode byte 0xff in position 0`, la vista previa del instalador no
+  mostraba ni el nombre ni la versión, `--compile-mexf` (el compilador de
+  `.asksome`) rechazaba el proyecto, `--shell-plan` y `--debug-mexf` no podían
+  cargar el documento, `detect_mexf_format()` respondía `unknown` (así que el
+  mensaje hablaba de formato desconocido) y el editor `.mexf` ni siquiera abría
+  el archivo: el `UnicodeDecodeError` escapaba de `open_mexf_editor`. Con
+  «UTF-8 con BOM» la lectura funcionaba, así que el fallo se veía al guardar en
+  «Unicode».
+- **Causa.** Los lectores usaban `read_text(encoding="utf-8-sig")`, que acepta
+  el BOM de UTF-8 pero no UTF-16 (donde el primer byte es `0xff`/`0xfe`).
+  `parse_mexf()` convertía el `UnicodeDecodeError` en `MexfError`,
+  `detect_mexf_format()` en `unknown`, la vista previa en `None` y el editor lo
+  dejaba escapar.
+- **Solución.** El documento se decodifica con
+  `lib.file_ops.read_text_tolerant()` (BOM de UTF-8/UTF-16/UTF-32, UTF-16 sin
+  BOM por el patrón de NUL y la codificación del sistema como respaldo), igual
+  que el resto de archivos que edita el usuario. Lo aplican
+  `lib/mexf_parser.parse_mexf()` y `detect_mexf_format()`,
+  `packagemaker._mexf_preview_metadata()` y el nuevo
+  `lib/mexf_editor_dialog.read_mexf_source()`, usado por `open_mexf_editor()`.
+  El compilador `.asksome`, el plan de shell, el debugger y el CLI ya pasaban
+  por `parse_mexf()`. Las escrituras siguen en UTF-8 sin BOM y un archivo
+  realmente binario se sigue rechazando como «Formato .mexf desconocido».
+- **Pruebas.** `tests/test_mexf_document_encoding.py` (17 casos: UTF-8, UTF-8
+  con BOM, UTF-16, UTF-16 BE con BOM y UTF-16 LE sin BOM, con acentos en `name`
+  y `args`): `detect_mexf_format`/`parse_mexf` con YAML v1 y JSON histórico, la
+  vista previa del instalador, `load_shell_plan`, la compilación real a
+  `.asksome` (`compile_mexf_project` + `extract_asksome`) y el cargador del
+  editor; un documento binario sigue dando formato desconocido. Se actualizó
+  `test_binary_mexf_is_reported_without_traceback`, que esperaba el mensaje
+  «UTF-8» (ahora «desconocido»). Los casos de UTF-16 fallan con el código
+  anterior. Suite completa: 3209 pasan, 1 omitida, 90 subtests; `pyflakes` y
+  `py_compile` limpios.
+- **Cierre.** Publicado en `main` (ciclo 374, issue #197) y en observación en
+  `docs/bugs_en_observacion.md`.
+
+
 ## 2026-12-26 — Un `details.xml` con BOM o en UTF-16 rompe el build, el IDE y el actualizador (R-5a8d3e72, ciclo 373)
 
 Corrección **R-5a8d3e72** (auditoría interna de los metadatos de proyecto,

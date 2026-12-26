@@ -16,6 +16,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Dict, List, Literal
 
+from lib.file_ops import read_text_tolerant
+
 try:
     import yaml
 except ImportError:  # pragma: no cover - mensaje de entorno
@@ -121,7 +123,7 @@ def _describe_unknown_format(raw: str) -> str:
 
 def detect_mexf_format(path: Path | str) -> Literal["yaml-v1", "legacy-json", "unknown"]:
     try:
-        raw = Path(path).read_text(encoding="utf-8-sig")
+        raw = read_text_tolerant(path)
     except (UnicodeDecodeError, OSError):
         return "unknown"
     return _classify_mexf_text(raw)
@@ -264,9 +266,7 @@ def validate_mexf(data: Dict[str, Any], *, project_root: Path | None = None) -> 
 def parse_mexf(path: Path | str, *, project_root: Path | None = None) -> MexfDocument:
     source = Path(path)
     try:
-        raw = source.read_text(encoding="utf-8-sig")
-    except UnicodeDecodeError as exc:
-        raise MexfError(f"El documento .mexf no está en UTF-8: {exc}") from exc
+        raw = read_text_tolerant(source)
     except OSError as exc:
         raise MexfError(f"No se pudo leer el documento .mexf {source}: {exc}") from exc
     fmt = _classify_mexf_text(raw)

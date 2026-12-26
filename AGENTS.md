@@ -344,6 +344,13 @@ Repo: `https://github.com/JesusQuijada34/packagemaker.git`, rama de trabajo `mai
   (`aide_history`). Los archivos se siguen escribiendo en UTF-8 sin BOM.
   `tests/test_user_store_encoding.py` y `tests/test_pm_data_encoding.py` lo
   cubren.
+- **Documentos `.mexf`** (R-4d9f7a23, ciclo 374): el YAML v1 (y el JSON
+  histórico) lo escribe una persona, así que `parse_mexf()`,
+  `detect_mexf_format()`, la vista previa del instalador y el cargador del
+  editor lo leen con `read_text_tolerant()`. `utf-8-sig` acepta el BOM pero no
+  «Unicode» (UTF-16): un `.mexf` guardado así no se instalaba, no compilaba, no
+  se previsualizaba y el editor ni abría. Pruebas:
+  `tests/test_mexf_document_encoding.py`.
 - **`config/settings.json` del proyecto** (R-4a8d2e93, ciclo 370): guarda
   `build.scripts` y las claves propias del autor, así que también es un archivo
   del usuario. Sus cuatro lectores

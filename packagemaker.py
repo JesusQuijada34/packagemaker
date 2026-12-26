@@ -319,7 +319,7 @@ def ensure_config_directories(*paths) -> Optional[str]:
 
 
 from lib.blindcubeEngine.BuildThread import BuildThread
-from lib.file_ops import expand_user_path, read_xml_tolerant
+from lib.file_ops import expand_user_path, read_text_tolerant, read_xml_tolerant
 from lib.app_icons import get_icon, icon_button
 from lib.window_chrome import (
     apply_display_mode,
@@ -650,7 +650,7 @@ def _mexf_preview_metadata(file_path):
     impedir abrir el diálogo.
     """
     try:
-        raw = Path(file_path).read_text(encoding="utf-8-sig")
+        raw = read_text_tolerant(file_path)
     except (OSError, UnicodeDecodeError):
         return None
     try:

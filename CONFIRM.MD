@@ -1,6 +1,6 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-26 (ciclo 373).
+Última revisión: 2026-12-26 (ciclo 374).
 Último commit procesado: `029b821` (main antes del ciclo 373; no hay respuestas
 nuevas, Q-046, Q-047 y Q-048 siguen pendientes). Los ciclos 347 (R-5b9c3e74,
 issue #168), 348 (R-7f2a9c41, issue #169), 349 (R-6b8f1c93, issue #133), 350
@@ -15,8 +15,8 @@ issue #184), 363 (R-3b8e5d14, issue #185), 364 (R-7a2c9f53, issue #186) y 365
 reproducibles que no pasan por aquí; también los ciclos 367 (R-5f2a7b91,
 issue #189), 368 (R-9a7d3e61, issue #190) y 369 (R-8c3a7f12, issue #191), 370
 (R-4a8d2e93, issue #192), 371 (R-2b7e4c18, issue #193), 372
-(R-3c7f9a24, issue #194; R-7d4c1a85, issue #195) y 373 (R-5a8d3e72,
-issue #196).
+(R-3c7f9a24, issue #194; R-7d4c1a85, issue #195), 373 (R-5a8d3e72,
+issue #196) y 374 (R-4d9f7a23, issue #197).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
 irreversibles fuera de `main` que necesitan la respuesta del propietario. Los
@@ -103,6 +103,18 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   que no cumple las restricciones duras de la sección 21.
 
 ## Historial
+
+- **Ciclo 374 (2026-12-26).** Sin respuestas nuevas ni preguntas nuevas.
+  R-4d9f7a23 (issue #197) corrigió la lectura del documento `.mexf`:
+  `parse_mexf()`, `detect_mexf_format()`, la vista previa del instalador y el
+  cargador del editor lo abrían con `read_text(encoding="utf-8-sig")`, que
+  acepta el BOM de UTF-8 pero no «Unicode» (UTF-16), así que un `.mexf` válido
+  guardado así no se instalaba, no compilaba, no se previsualizaba y el editor
+  ni abría el archivo. Ahora usan `read_text_tolerant()`. Es un bug
+  reproducible de lectura de archivos: no cambia el motor FlatCube/BlindCube, el
+  formato `.mexf`/`.asksome`, la API pública, la ley de nombres ni el método de
+  compilación, así que no pasa por aquí. Q-046, Q-047 y Q-048 siguen
+  pendientes.
 
 - **Ciclo 370 (2026-12-25).** Sin respuestas nuevas ni preguntas nuevas.
   R-4a8d2e93 (issue #192) corrigió la lectura de `config/settings.json`: los

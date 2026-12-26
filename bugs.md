@@ -1,6 +1,21 @@
 # Cola de trabajo — PackageMaker
 
-Última revisión: 2026-12-26 (ciclo 373).
+Última revisión: 2026-12-26 (ciclo 374).
+
+El ciclo 374 corrigió R-4d9f7a23 (el documento `.mexf` —YAML v1 e JSON
+histórico— se leía con `read_text(encoding="utf-8-sig")`, que acepta el BOM de
+UTF-8 pero no «Unicode» (UTF-16): guardado así, un `.mexf` válido no se
+instalaba —«El documento .mexf no está en UTF-8»—, la vista previa del
+instalador no mostraba nombre ni versión, `--compile-mexf` rechazaba el
+proyecto, `--shell-plan` y `--debug-mexf` no lo cargaban y el editor ni abría el
+archivo; ahora `parse_mexf()`, `detect_mexf_format()`, la vista previa y el
+cargador del editor usan `read_text_tolerant()`; issue #197, hallazgo de la
+auditoría interna de los documentos `.mexf`). Corregido, probado y publicado; el
+detalle vive en `CHANGELOG.md`, en `docs/bugs_en_observacion.md` y en el issue.
+En el mismo ciclo no había reportes nuevos: siguen bloqueados #86, #87, #88 y el
+`WIN32: ACCESO DENEGADO` de #133, #131/#134 esperan perfilado en el equipo del
+reporte, y Q-046, Q-047 y Q-048 siguen pendientes de la decisión del
+propietario.
 
 El ciclo 373 corrigió R-5a8d3e72 (el `details.xml` de un proyecto se leía con
 `ET.parse` en todos sus consumidores —build, `locate_project`, IDE de Proyectos,

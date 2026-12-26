@@ -1482,7 +1482,7 @@ def test_binary_mexf_is_reported_without_traceback(tmp_path):
     assert detect_mexf_format(path) == "unknown"
     with pytest.raises(MexfError) as excinfo:
         parse_mexf(path)
-    assert "UTF-8" in str(excinfo.value)
+    assert "desconocido" in str(excinfo.value)
 
 
 def test_yaml_with_legacy_keys_is_unknown_not_json(tmp_path):

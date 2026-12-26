@@ -34,6 +34,7 @@ except ImportError:  # pragma: no cover - entorno sin GUI
             raise ImportError("El editor .mexf requiere PyQt6.")
 
 from lib.design_tokens import ACCENT, TEXT_TERTIARY
+from lib.file_ops import read_text_tolerant
 from lib.i18n import tr
 from lib.mexf_debugger import MexfDebugger
 from lib.mexf_editor import compile_source, lint_source
@@ -254,12 +255,22 @@ class MexfEditorDialog(QDialog):
         return os.path.join(os.path.expanduser("~"), "mexf-editor.asksome")
 
 
+def read_mexf_source(file_path: str) -> str:
+    """Texto del documento que abre el editor, sea cual sea su codificación.
+
+    Un ``.mexf`` guardado con el Bloc de notas como «Unicode» (UTF-16) o como
+    «UTF-8 con BOM» no se puede abrir con ``encoding="utf-8-sig"``: el
+    ``UnicodeDecodeError`` escapaba de ``open_mexf_editor`` y el archivo ni
+    siquiera aparecía en el editor.
+    """
+    return read_text_tolerant(file_path)
+
+
 def open_mexf_editor(parent=None, file_path: str | None = None) -> "MexfEditorDialog":
     """Abre el editor cargando el archivo indicado si existe."""
     source = ""
     if file_path and os.path.isfile(file_path):
-        with open(file_path, encoding="utf-8-sig") as handle:
-            source = handle.read()
+        source = read_mexf_source(file_path)
     dialog = MexfEditorDialog(parent, source=source, file_path=file_path)
     dialog.exec()
     return dialog

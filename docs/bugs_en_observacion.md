@@ -1,12 +1,27 @@
 # Bugs en observación
 
-Última revisión: 2026-12-26 (ciclo 373).
+Última revisión: 2026-12-26 (ciclo 374).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-4d9f7a23** (auditoría interna de los documentos `.mexf`, ciclo 374,
+issue #197) hace que el documento `.mexf` se lea con la codificación real del
+archivo: `parse_mexf()`, `detect_mexf_format()`,
+`packagemaker._mexf_preview_metadata()` y el cargador del editor usan
+`read_text_tolerant()`. Antes usaban `read_text(encoding="utf-8-sig")`, que
+acepta el BOM de UTF-8 pero no «Unicode» (UTF-16): un `.mexf` válido guardado
+así no se instalaba (`El documento .mexf no está en UTF-8`), la vista previa no
+mostraba nombre ni versión, `--compile-mexf` rechazaba el proyecto,
+`--shell-plan` y `--debug-mexf` no lo cargaban, `detect_mexf_format()` respondía
+`unknown` y el editor ni abría el archivo. Observación: guardar un `.mexf` como
+«Unicode» con el Bloc de notas y comprobar que la vista previa muestra sus
+metadatos, que se instala, que compila a `.asksome`, que `--shell-plan` lo lee y
+que el editor lo abre; un archivo binario debe seguir avisando de formato
+desconocido. Pruebas: `tests/test_mexf_document_encoding.py`.
 
 **R-5a8d3e72** (auditoría interna de los metadatos de proyecto, ciclo 373,
 issue #196) hace que todos los lectores del `details.xml` de un proyecto lo
