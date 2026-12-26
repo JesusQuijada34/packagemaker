@@ -15,7 +15,7 @@ issue #184), 363 (R-3b8e5d14, issue #185), 364 (R-7a2c9f53, issue #186) y 365
 reproducibles que no pasan por aquí; también los ciclos 367 (R-5f2a7b91,
 issue #189), 368 (R-9a7d3e61, issue #190) y 369 (R-8c3a7f12, issue #191), 370
 (R-4a8d2e93, issue #192), 371 (R-2b7e4c18, issue #193) y 372
-(R-3c7f9a24, issue #194).
+(R-3c7f9a24, issue #194; R-7d4c1a85, issue #195).
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
 irreversibles fuera de `main` que necesitan la respuesta del propietario. Los

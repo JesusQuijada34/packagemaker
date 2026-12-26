@@ -4,6 +4,7 @@ Detector de editores de código para PackageMaker.
 Detecta editores instalados en Windows y Linux.
 """
 
+import json
 import os
 import sys
 import glob
@@ -11,6 +12,12 @@ import shlex
 from pathlib import Path
 from dataclasses import dataclass
 from typing import List, Optional, Tuple
+
+try:  # el módulo también se puede cargar como copia suelta, sin el paquete lib
+    from lib.file_ops import read_json_tolerant, write_json_atomic
+except ImportError:  # pragma: no cover - sólo en la copia suelta
+    read_json_tolerant = None
+    write_json_atomic = None
 
 
 @dataclass
@@ -495,9 +502,34 @@ def _config_file_path() -> Path:
     return root / "config" / "settings.json"
 
 
+def _load_settings(cfg_path: Path) -> dict:
+    """Objeto de ``settings.json`` sea cual sea la codificación del archivo.
+
+    El archivo lo puede guardar el usuario con el Bloc de notas, que añade BOM
+    o escribe UTF-16. Leerlo como UTF-8 devolvía ``{}`` (y el guardado
+    siguiente borraba ``BASE_DIR``) o lanzaba ``UnicodeDecodeError`` desde
+    ``get_default_editor()``, que no es ``OSError``.
+    """
+    try:
+        if read_json_tolerant is None:  # pragma: no cover - copia suelta
+            loaded = json.loads(cfg_path.read_text(encoding="utf-8-sig"))
+        else:
+            loaded = read_json_tolerant(cfg_path)
+    except (OSError, ValueError):
+        return {}
+    return loaded if isinstance(loaded, dict) else {}
+
+
+def _store_settings(cfg_path: Path, data: dict) -> None:
+    """Escribe ``settings.json`` en UTF-8 sin BOM y sin truncarlo antes."""
+    if write_json_atomic is not None:
+        write_json_atomic(cfg_path, data, indent=4)
+        return
+    cfg_path.write_text(json.dumps(data, indent=4), encoding="utf-8")  # pragma: no cover
+
+
 def save_default_editor(editor_name: str):
     """Guarda el editor predeterminado en settings.json."""
-    import json
     cfg_path = _config_file_path()
     try:
         cfg_path.parent.mkdir(parents=True, exist_ok=True)
@@ -511,31 +543,23 @@ def save_default_editor(editor_name: str):
         # ``except OSError`` de la escritura, sin abortar el slot de Qt.
         exists = False
     if exists:
-        try:
-            loaded = json.loads(cfg_path.read_text(encoding="utf-8"))
-        except (json.JSONDecodeError, OSError):
-            loaded = {}
-        data = loaded if isinstance(loaded, dict) else {}
+        data = _load_settings(cfg_path)
     data["default_editor"] = editor_name
     try:
-        cfg_path.write_text(json.dumps(data, indent=4), encoding="utf-8")
+        _store_settings(cfg_path, data)
     except OSError:
         pass
 
 
 def get_default_editor() -> Optional[str]:
     """Obtiene el editor predeterminado de settings.json."""
-    import json
     cfg_path = _config_file_path()
     try:
         if not cfg_path.is_file():
             return None
-        data = json.loads(cfg_path.read_text(encoding="utf-8"))
-    except (json.JSONDecodeError, OSError):
+    except OSError:
         return None
-    if not isinstance(data, dict):
-        return None
-    value = data.get("default_editor")
+    value = _load_settings(cfg_path).get("default_editor")
     return value if isinstance(value, str) else None
 
 

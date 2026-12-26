@@ -8,6 +8,21 @@ observación antes de darse por cerrado. Los pendientes activos viven en
 
 ## Entradas
 
+**R-7d4c1a85** (auditoría interna de la configuración de editores, ciclo 372,
+issue #195) hace que `get_default_editor()`/`save_default_editor()`
+(`lib/.walkcube/editorDetector.py`) lean y escriban el `config/settings.json`
+de la aplicación con la codificación real del archivo y de forma atómica. Antes
+se leía con `read_text(encoding="utf-8")` capturando sólo
+`JSONDecodeError`/`OSError`: con BOM el contenido se descartaba y el guardado
+dejaba el archivo sólo con `default_editor`, borrando `BASE_DIR`; en UTF-16 el
+`UnicodeDecodeError` escapaba y «Abrir con» ni abría. Ahora un `_load_settings()`
+usa `read_json_tolerant()` y la escritura va por `write_json_atomic()`.
+Observación: guardar `config/settings.json` como «UTF-8 con BOM» y como
+«Unicode» con el Bloc de notas, comprobar que «Abrir con» propone el editor
+predeterminado y que elegir otro conserva `BASE_DIR` y las claves propias; un
+JSON realmente corrupto debe seguir permitiendo guardar. Pruebas:
+`tests/test_config_and_removeme_robustness.py`.
+
 **R-3c7f9a24** (auditoría interna de la configuración local de «Abrir con»,
 ciclo 372, issue #194) hace que `ProjectConfig.get_config()` lea
 `config/project_config.json` con la codificación real del archivo. Antes se

@@ -9,11 +9,18 @@ editor elegido en «Abrir con» se leía siempre como UTF-8: guardado como
 el diálogo olvidaba el editor de todos los proyectos y el siguiente guardado
 reescribía el archivo sin las preferencias anteriores; ahora se lee con
 `read_json_tolerant()`; issue #194, hallazgo de la auditoría interna de la
-configuración local del diálogo). Corregido, probado y publicado; el detalle
-vive en `CHANGELOG.md`, en `docs/bugs_en_observacion.md` y en el issue. En el
-mismo ciclo no había reportes nuevos: siguen bloqueados #86, #87, #88 y el
-`WIN32: ACCESO DENEGADO` de #133, #131/#134 esperan perfilado en el equipo del
-reporte, y Q-046, Q-047 y Q-048 siguen pendientes de la decisión del
+configuración local del diálogo) y R-7d4c1a85 (el `config/settings.json` de la
+aplicación —editor predeterminado y `BASE_DIR`— se leía con
+`read_text(encoding="utf-8")` capturando sólo `JSONDecodeError`/`OSError`: con
+BOM se tragaba como `{}` y el guardado dejaba el archivo sólo con
+`default_editor`, y en UTF-16 el `UnicodeDecodeError` escapaba y «Abrir con» ni
+abría; ahora un `_load_settings()` usa `read_json_tolerant()` y la escritura va
+por `write_json_atomic()`; issue #195, hallazgo de la auditoría interna de la
+configuración de editores). Los dos corregidos, probados y publicados; el
+detalle vive en `CHANGELOG.md`, en `docs/bugs_en_observacion.md` y en cada
+issue. En el mismo ciclo no había reportes nuevos: siguen bloqueados #86, #87,
+#88 y el `WIN32: ACCESO DENEGADO` de #133, #131/#134 esperan perfilado en el
+equipo del reporte, y Q-046, Q-047 y Q-048 siguen pendientes de la decisión del
 propietario.
 
 El ciclo 371 corrigió R-2b7e4c18 (un `.ipm-assetpck` de MoonFix con

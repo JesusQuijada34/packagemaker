@@ -7120,11 +7120,12 @@ del paquete ni la ley de nombres.
 **Cierre.** Publicado en `main` (ciclo 371, issue #193, auditoría del
 repositorio) y en observación en `docs/bugs_en_observacion.md`.
 
-## Ciclo 372 — El editor recordado en «Abrir con» sobrevive a un archivo con BOM o en UTF-16 (R-3c7f9a24)
+## Ciclo 372 — Las preferencias de «Abrir con» sobreviven a un archivo con BOM o en UTF-16 (R-3c7f9a24, R-7d4c1a85)
 
 **Triaje.** Un reporte nuevo: el issue #194, creado por la auditoría interna de
 la configuración local del diálogo «Abrir con». Un bug reproducible, sin
-cambio de motor. Siguen bloqueados #86, #87, #88 y el `WIN32: ACCESO DENEGADO`
+cambio de motor. La auditoría del mismo día encontró el mismo patrón en el
+`config/settings.json` de la aplicación (issue #195). Siguen bloqueados #86, #87, #88 y el `WIN32: ACCESO DENEGADO`
 de #133; #131/#134 esperan perfilado en el equipo del reporte. Q-046, Q-047 y
 Q-048 siguen pendientes de la decisión del propietario porque no cumplen las
 restricciones duras de la sección 21.
@@ -7155,5 +7156,17 @@ que las dos preferencias se leen, que guardar una tercera no borra las
 anteriores y que el archivo queda sin BOM; falla con el código anterior. Suite
 completa en verde; `pyflakes` limpio.
 
-**Cierre.** Publicado en `main` (ciclo 372, issue #194) y en observación en
-`docs/bugs_en_observacion.md`.
+**Segundo bug del ciclo.** El mismo patrón aparecía en el
+`config/settings.json` de la aplicación (editor predeterminado y `BASE_DIR`):
+`get_default_editor()`/`save_default_editor()` (`lib/.walkcube/editorDetector.py`)
+leían con `read_text(encoding="utf-8")` capturando sólo
+`JSONDecodeError`/`OSError`. Con BOM el contenido se descartaba y el guardado
+dejaba el archivo sólo con `default_editor`; en UTF-16 el `UnicodeDecodeError`
+escapaba y «Abrir con» ni abría. Reportado como issue #195 (R-7d4c1a85),
+reproducido antes de tocar el código, corregido con `_load_settings()` sobre
+`read_json_tolerant()` y `write_json_atomic()`, y cubierto por
+`tests/test_config_and_removeme_robustness.py::test_default_editor_survives_windows_encodings`
+(2 casos que fallan con el código anterior).
+
+**Cierre.** Publicado en `main` (ciclo 372, issues #194 y #195) y en
+observación en `docs/bugs_en_observacion.md`.

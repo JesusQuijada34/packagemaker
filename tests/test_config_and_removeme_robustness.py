@@ -71,6 +71,23 @@ def test_save_default_editor_preserves_existing_keys(tmp_path):
     assert data == {"BASE_DIR": "/tmp/proyectos", "default_editor": "cursor"}
 
 
+@pytest.mark.parametrize("encoding", ["utf-8-sig", "utf-16"])
+def test_default_editor_survives_windows_encodings(tmp_path, encoding):
+    import lib.editorDetector as editor_detector
+
+    config = tmp_path / "settings.json"
+    config.write_bytes(
+        json.dumps({"BASE_DIR": "/tmp/proyectos", "default_editor": "code"}).encode(encoding)
+    )
+    with patch.object(editor_detector, "_config_file_path", return_value=config):
+        assert editor_detector.get_default_editor() == "code"
+        editor_detector.save_default_editor("cursor")
+        assert editor_detector.get_default_editor() == "cursor"
+    data = json.loads(config.read_text(encoding="utf-8"))
+    assert data == {"BASE_DIR": "/tmp/proyectos", "default_editor": "cursor"}
+    assert not config.read_bytes().startswith(b"\xef\xbb\xbf")
+
+
 def _render_removeme(target: Path) -> Path:
     from lib.blindcubeEngine.asksome_installer import RECORD_NAME, _REMOVEME_TEMPLATE
 

@@ -1,3 +1,41 @@
+## 2026-12-26 — Un `config/settings.json` con BOM o en UTF-16 rompe «Abrir con» y borra `BASE_DIR` (R-7d4c1a85, ciclo 372)
+
+Corrección **R-7d4c1a85** (auditoría interna de la configuración de editores,
+issue #195; sin reporte externo). No cambia el motor FlatCube/BlindCube, el
+formato `.iflapp`/`.mexf`/`.asksome`, la API pública, la ley de nombres ni el
+método de compilación: sólo la lectura y la escritura del `config/settings.json`
+de la aplicación, que guarda el editor predeterminado y la carpeta de proyectos.
+
+- **Síntoma.** Guardado con el Bloc de notas como «UTF-8 con BOM» o como
+  «Unicode» (UTF-16), «Abrir con» no proponía el editor predeterminado y, al
+  guardar otro, el archivo quedaba sólo con `default_editor`: se perdían
+  `BASE_DIR` y las claves propias del usuario. En UTF-16 el diálogo ni siquiera
+  abría: `UnicodeDecodeError: 'utf-8' codec can't decode byte 0xff in position
+  0` salía de `get_default_editor()` y guardar el editor predeterminado tampoco
+  funcionaba.
+- **Causa.** `get_default_editor()` y `save_default_editor()`
+  (`lib/.walkcube/editorDetector.py`) leían el archivo con
+  `read_text(encoding="utf-8")` y sólo capturaban
+  `(json.JSONDecodeError, OSError)`. El BOM se tragaba como `{}` y el guardado
+  escribía esa configuración vacía más la novedad; `UnicodeDecodeError` es
+  `ValueError`, no `OSError`, así que en UTF-16 escapaba de las dos funciones.
+- **Solución.** Un `_load_settings()` usa `lib.file_ops.read_json_tolerant()`
+  (codificación por BOM y patrón de NUL) y un `_store_settings()` escribe con
+  `write_json_atomic()`, como `config/project_config.json` (R-3c7f9a24) y
+  `data/pm.data`. Ambas funciones capturan `(OSError, ValueError)`, así que un
+  archivo ilegible se ignora. Si el módulo se carga como copia suelta, sin el
+  paquete `lib`, se mantiene un respaldo mínimo (`utf-8-sig` y escritura
+  directa). Las escrituras siguen en UTF-8 sin BOM.
+- **Pruebas.**
+  `tests/test_config_and_removeme_robustness.py::test_default_editor_survives_windows_encodings`
+  (2 casos: UTF-8 con BOM y UTF-16): el editor predeterminado se lee, guardar
+  otro conserva `BASE_DIR` y el archivo queda sin BOM. Ambos casos fallan con
+  el código anterior (`UTF-16`: `UnicodeDecodeError`). Suite completa:
+  3175 pasan, 1 omitida, 90 subtests; `pyflakes` limpio.
+- **Cierre.** Publicado en `main` (ciclo 372, issue #195) y en observación en
+  `docs/bugs_en_observacion.md`.
+
+
 ## 2026-12-26 — Un `config/project_config.json` con BOM o en UTF-16 borra el editor recordado de todos los proyectos (R-3c7f9a24, ciclo 372)
 
 Corrección **R-3c7f9a24** (auditoría interna de la configuración local del
