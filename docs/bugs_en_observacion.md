@@ -1,12 +1,31 @@
 # Bugs en observación
 
-Última revisión: 2026-12-26 (ciclo 374).
+Última revisión: 2026-12-26 (ciclo 375).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-5e9d1c42** (auditoría interna de los metadatos de la instalación, ciclo 375,
+issue #198) hace que el `details.xml` de la propia instalación se lea con su
+codificación real. Antes, `lib/cliHandler.py` lo leía en el nivel de módulo con
+`open(..., encoding="utf-8")` + `ET.parse`, `lib/app_version.py` con `ET.parse`
+y `lib/pm_data.py::_detect_app_version` igual: guardado como «Unicode» (UTF-16),
+el `UnicodeDecodeError` al importar `lib.cliHandler` impedía **arrancar la
+aplicación** (`--app-version`, cualquier otro argumento y la GUI), la versión
+aparecía como `Not available` / `desconocida` y `data/pm.data` guardaba
+`readonly.app_version = "0.0.0"`. Ahora los tres usan `read_xml_tolerant()` y
+`cliHandler._read_details_version()` devuelve `""` si el archivo es ilegible;
+`scripts/ci_build.py::get_metadata()`, que empaqueta la aplicación en el
+release, también había quedado con `ET.parse` y ya usa el mismo lector.
+Observación: guardar el `details.xml` de la instalación como «Unicode» con el
+Bloc de notas y comprobar que la aplicación arranca, que `--app-version` y la
+TUI muestran la versión, que Configuración → Acerca de la muestra y que
+`data/pm.data` registra la versión real; un `details.xml` corrupto debe seguir
+arrancando con la versión vacía («desconocida»). Pruebas:
+`tests/test_details_xml_readers_encoding.py`.
 
 **R-4d9f7a23** (auditoría interna de los documentos `.mexf`, ciclo 374,
 issue #197) hace que el documento `.mexf` se lea con la codificación real del

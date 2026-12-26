@@ -297,11 +297,25 @@ def _prepare_output_directory(output_path: Path) -> Path:
     return output_path
 
 
+def _read_details_version(path: Path) -> str:
+    """Versión del ``details.xml`` de la aplicación, con su codificación real.
+
+    Se ejecuta al importar el módulo para que ``--version`` tenga la versión sin
+    arrancar la GUI. Leerlo con ``open(..., encoding="utf-8")`` y ``ET.parse``
+    convertía un archivo guardado como «Unicode» (UTF-16) en un
+    ``UnicodeDecodeError`` **al importar**: el arranque entero (CLI y GUI) moría
+    antes de leer los argumentos. Un archivo ilegible deja la versión vacía para
+    que la aplicación siga arrancando.
+    """
+    try:
+        root = read_xml_tolerant(path)
+    except (OSError, ET.ParseError, ValueError):
+        return ""
+    return (root.findtext("version", "") or "").strip()
+
+
 _DETAILS_XML_PATH = _find_details_xml()
-with _DETAILS_XML_PATH.open("r", encoding="utf-8") as f:
-    tree = ET.parse(f)
-    root_xml = tree.getroot()
-    __version__ = root_xml.findtext("version", "")
+__version__ = _read_details_version(_DETAILS_XML_PATH)
 
 
 class CLIHandler:

@@ -14,6 +14,8 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Iterable, List, Optional
 
+from lib.file_ops import read_xml_tolerant
+
 FALLBACK = "Not available"
 
 
@@ -37,14 +39,21 @@ def details_xml_roots() -> List[Path]:
 def read_app_version(
     fallback: str = FALLBACK, roots: Optional[Iterable[Path]] = None
 ) -> str:
-    """Primera versión legible encontrada en las raíces candidatas."""
+    """Primera versión legible encontrada en las raíces candidatas.
+
+    ``details.xml`` es un archivo del usuario: guardado como «Unicode» (UTF-16)
+    el ``ET.parse`` abortaba con «encoding specified in the XML declaration is
+    incorrect» y la GUI y la TUI mostraban «Not available» / «desconocida»
+    aunque el archivo fuera válido. ``read_xml_tolerant`` decodifica con la
+    codificación real y analiza el texto.
+    """
     for root in details_xml_roots() if roots is None else roots:
         candidate = Path(root) / "details.xml"
         try:
             if not candidate.is_file():
                 continue
-            version = (ET.parse(candidate).getroot().findtext("version") or "").strip()
-        except (ET.ParseError, OSError):
+            version = (read_xml_tolerant(candidate).findtext("version") or "").strip()
+        except (ET.ParseError, OSError, ValueError):
             continue
         if version:
             return version[1:] if version[:1] in ("v", "V") else version

@@ -1,7 +1,7 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-26 (ciclo 374).
-Último commit procesado: `029b821` (main antes del ciclo 373; no hay respuestas
+Última revisión: 2026-12-26 (ciclo 375).
+Último commit procesado: `b30c7b4` (main antes del ciclo 375; no hay respuestas
 nuevas, Q-046, Q-047 y Q-048 siguen pendientes). Los ciclos 347 (R-5b9c3e74,
 issue #168), 348 (R-7f2a9c41, issue #169), 349 (R-6b8f1c93, issue #133), 350
 (R-3a9f6d21, issue #170; R-4b7e2a93, issue #171), 351 (R-9a4c7b28, issue
@@ -103,6 +103,19 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   que no cumple las restricciones duras de la sección 21.
 
 ## Historial
+
+- **Ciclo 375 (2026-12-26).** Sin respuestas nuevas ni preguntas nuevas.
+  R-5e9d1c42 (issue #198) corrigió la lectura del `details.xml` de la propia
+  instalación: `lib/cliHandler.py` lo leía en el nivel de módulo para
+  `__version__` con `open(..., encoding="utf-8")` + `ET.parse`,
+  `lib/app_version.py` con `ET.parse` y `lib/pm_data.py::_detect_app_version`
+  igual, así que guardado como «Unicode» (UTF-16) el `UnicodeDecodeError` al
+  importar `lib.cliHandler` impedía arrancar la aplicación y la versión salía
+  como `Not available` / `0.0.0`. Ahora los tres usan `read_xml_tolerant()`. Es
+  un bug reproducible de lectura de archivos: no cambia el motor
+  FlatCube/BlindCube, el formato, la API pública, la ley de nombres ni el método
+  de compilación, así que no pasa por aquí. Q-046, Q-047 y Q-048 siguen
+  pendientes.
 
 - **Ciclo 374 (2026-12-26).** Sin respuestas nuevas ni preguntas nuevas.
   R-4d9f7a23 (issue #197) corrigió la lectura del documento `.mexf`:

@@ -1,3 +1,50 @@
+## 2026-12-26 — Un `details.xml` de la instalación en «Unicode» (UTF-16) impide arrancar la aplicación (R-5e9d1c42, ciclo 375)
+
+Corrección **R-5e9d1c42** (auditoría interna de los metadatos de la instalación,
+issue #198; sin reporte externo). No cambia el motor FlatCube/BlindCube, el
+formato `.iflapp`/`.mexf`/`.asksome`, la API pública, la ley de nombres ni el
+método de compilación: sólo la lectura del `details.xml` que describe la propia
+instalación.
+
+- **Síntoma.** Guardado con el Bloc de notas como «Unicode» (UTF-16), el
+  `details.xml` de la instalación impedía arrancar la aplicación: cualquier
+  invocación —la GUI incluida— moría antes de leer los argumentos con
+  `UnicodeDecodeError: 'utf-8' codec can't decode byte 0xff in position 0`.
+  Además, la GUI y la TUI mostraban la versión como `Not available` /
+  `desconocida` y `data/pm.data` guardaba `readonly.app_version = "0.0.0"`.
+  Con «UTF-8 con BOM» todo funcionaba, así que el fallo sólo se veía al guardar
+  en «Unicode».
+- **Causa.** Tres lectores del `details.xml` de la instalación seguían
+  decodificando por los bytes (`open(..., encoding="utf-8")` + `ET.parse`), el
+  mismo defecto que R-5a8d3e72 corrigió en los lectores de proyecto:
+  `lib/cliHandler.py` lo leía en el nivel de módulo para `__version__`, y el
+  `UnicodeDecodeError` (que es `ValueError`, no `OSError`) no tenía `except`, de
+  modo que el import de `lib.cliHandler` —que `main()` hace siempre— abortaba el
+  arranque; `lib/app_version.py` convertía el fallo en `Not available` y
+  `lib/pm_data.py` (`_detect_app_version`) en `0.0.0`.
+- **Solución.** Los tres usan `lib.file_ops.read_xml_tolerant()`. El nuevo
+  `_read_details_version()` de `lib/cliHandler.py` corre al importar y devuelve
+  `""` si el archivo es ilegible, así que la aplicación arranca siempre y
+  `--version` cae a «desconocida» en vez de morir. `scripts/ci_build.py`, que
+  empaqueta la aplicación en el release, también leía `details.xml` con
+  `ET.parse` y ahora usa el mismo lector (antes un archivo en UTF-16 abortaba el
+  build con «Error al parsear details.xml»). Las escrituras siguen en UTF-8 sin
+  BOM.
+- **Pruebas.** `tests/test_details_xml_readers_encoding.py`, seis casos nuevos:
+  la versión propia (`read_app_version`), `data/pm.data`
+  (`_detect_app_version`), `cli_handler._read_details_version` y el guion de CI
+  (`scripts/ci_build.py::get_metadata`) con UTF-8, «UTF-8 con BOM» y «Unicode»
+  (UTF-16), más el respaldo con un `details.xml` corrupto. Los casos de UTF-16
+  fallan con el código anterior (verificado con `git stash`). Reproducción de
+  extremo a extremo: con el `details.xml` en UTF-16, `--app-version` moría y
+  ahora imprime `Influent Package Maker v3.2.7-26.05-20.13`; `data/pm.data`
+  registra la versión real, la TUI también y `scripts/ci_build.py` genera
+  `Influent.packagemaker.v3.2.7-26.05-20.13-AlphaCube.iflapp`. Suite completa:
+  3217 pasan, 1 omitida, 90 subtests; `pyflakes` y `py_compile` limpios.
+- **Cierre.** Publicado en `main` (ciclo 375, issue #198) y en observación en
+  `docs/bugs_en_observacion.md`.
+
+
 ## 2026-12-26 — Un `.mexf` guardado como «Unicode» (UTF-16) no se instala, ni se compila, ni abre en el editor (R-4d9f7a23, ciclo 374)
 
 Corrección **R-4d9f7a23** (auditoría interna de los documentos `.mexf`,

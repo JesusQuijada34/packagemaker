@@ -13,6 +13,7 @@ import sys
 import tempfile
 import time
 import uuid
+import xml.etree.ElementTree as ET
 from copy import deepcopy
 from pathlib import Path
 from typing import Any, Dict, Optional
@@ -22,6 +23,7 @@ from lib.file_ops import (
     expand_user_path,
     path_is_file,
     read_json_tolerant,
+    read_xml_tolerant,
     replace_file,
 )
 
@@ -246,14 +248,12 @@ class PMDataStore:
         details = _app_root() / "details.xml"
         if path_is_file(details):
             try:
-                import xml.etree.ElementTree as ET
-                root = ET.parse(details).getroot()
-                v = (root.findtext("version") or "").strip()
+                v = (read_xml_tolerant(details).findtext("version") or "").strip()
                 if v.startswith("v"):
                     v = v[1:]
                 if v:
                     return v
-            except Exception:
+            except (OSError, ET.ParseError, ValueError):
                 pass
         return "0.0.0"
 

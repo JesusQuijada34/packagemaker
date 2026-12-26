@@ -170,3 +170,82 @@ def test_corrupt_details_still_read_as_unreadable(tmp_path):
     assert "corrupt_xml" in {
         issue["type"] for issue in check_project_issues(str(project))
     }
+
+
+# --- Metadatos de la propia aplicación (no de un proyecto) ------------------
+#
+# El ``details.xml`` de la instalación también lo puede guardar un editor como
+# «Unicode» (UTF-16). Estos tres lectores se quedaron fuera de R-5a8d3e72 y
+# seguían decodificando por los bytes: el de ``cli_handler`` corre al importar,
+# así que el fallo tumbaba el arranque entero antes de leer los argumentos.
+
+
+@pytest.mark.parametrize("encoding", ENCODINGS)
+def test_app_reads_its_own_version(tmp_path, encoding):
+    from lib.app_version import read_app_version
+
+    _write_details(tmp_path / "details.xml", encoding)
+
+    assert read_app_version(roots=[tmp_path]) == "1.0.0"
+
+
+def test_app_version_falls_back_on_a_corrupt_details(tmp_path):
+    from lib.app_version import FALLBACK, read_app_version
+
+    (tmp_path / "details.xml").write_bytes(b"<app><version>")
+
+    assert read_app_version(roots=[tmp_path]) == FALLBACK
+
+
+@pytest.mark.parametrize("encoding", ENCODINGS)
+def test_pm_data_records_the_app_version(tmp_path, monkeypatch, encoding):
+    from lib import pm_data
+
+    _write_details(tmp_path / "details.xml", encoding)
+    monkeypatch.setattr(pm_data, "_app_root", lambda: tmp_path)
+
+    store = pm_data.PMDataStore.__new__(pm_data.PMDataStore)
+
+    assert store._detect_app_version() == "1.0.0"
+
+
+@pytest.mark.parametrize("encoding", ENCODINGS)
+def test_cli_handler_reads_the_app_version(tmp_path, encoding):
+    from lib.cliHandler import _read_details_version
+
+    _write_details(tmp_path / "details.xml", encoding)
+
+    assert _read_details_version(tmp_path / "details.xml") == "v1.0.0"
+
+
+def test_cli_handler_imports_without_a_readable_version(tmp_path):
+    import lib.cliHandler as cli_handler
+
+    unreadable = tmp_path / "details.xml"
+    unreadable.write_bytes(b"no es xml")
+
+    assert cli_handler._read_details_version(unreadable) == ""
+    # El módulo se importa en ``main()``: la versión vacía no puede tumbar el
+    # arranque, así que ``--version`` cae a «desconocida».
+    assert isinstance(cli_handler.__version__, str)
+    assert cli_handler.__version__.strip().lstrip("vV")
+
+
+def test_ci_build_reads_the_metadata(tmp_path, monkeypatch):
+    import importlib.util
+
+    script = Path(__file__).resolve().parent.parent / "scripts" / "ci_build.py"
+    if not script.is_file():
+        pytest.skip("scripts/ci_build.py no está en este árbol")
+    spec = importlib.util.spec_from_file_location("pm_ci_build", script)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+
+    _write_details(tmp_path / "details.xml", "utf-16")
+    monkeypatch.chdir(tmp_path)
+
+    metadata = module.get_metadata()
+
+    assert metadata["publisher"] == "Influent"
+    assert metadata["app"] == "demo"
+    assert metadata["version"] == "v1.0.0"

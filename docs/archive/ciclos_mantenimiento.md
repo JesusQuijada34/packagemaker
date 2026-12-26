@@ -7170,3 +7170,58 @@ reproducido antes de tocar el código, corregido con `_load_settings()` sobre
 
 **Cierre.** Publicado en `main` (ciclo 372, issues #194 y #195) y en
 observación en `docs/bugs_en_observacion.md`.
+
+## Ciclo 375 — El `details.xml` de la propia instalación en «Unicode» impedía arrancar la aplicación (R-5e9d1c42, issue #198)
+
+**Triaje.** Sin reportes nuevos ni pull requests abiertos. Siguen bloqueados
+#86, #87, #88 y el `WIN32: ACCESO DENEGADO` de #133; #131/#134 esperan perfilado
+en el equipo del reporte (aquí, con `PM_STARTUP_PROFILE=1`, el arranque medido
+fue de 0.18 s: compuerta 0.10 s, ventana 0.05 s, estilos 0.02 s, sin tirones).
+Q-046, Q-047 y Q-048 siguen pendientes de la decisión del propietario. La suite
+de partida estaba en verde (3211 pasan, 1 omitida, 90 subtests). Se eligió la
+auditoría de los metadatos de la instalación tras comprobar que los dos motores
+compilan, empaquetan, verifican y arrancan (FlatCube con el entorno aislado de
+PyInstaller, BlindCube con zipapp, `--inspect`/`--verify` y `./autorun` del
+paquete extraído).
+
+**Reproducción.** Con el `details.xml` de la instalación guardado como
+«Unicode» (UTF-16), `python packagemaker.py --app-version` —y cualquier otro
+argumento, y la GUI— moría antes de leer los argumentos con
+`UnicodeDecodeError: 'utf-8' codec can't decode byte 0xff in position 0` en
+`lib/cliHandler.py`. La GUI y la TUI mostraban la versión como `Not available` /
+`desconocida` y `data/pm.data` guardaba `readonly.app_version = "0.0.0"`. Con
+«UTF-8 con BOM» todo funcionaba. `scripts/ci_build.py` abortaba el build con
+«Error al parsear details.xml».
+
+**Causa.** Tres lectores del `details.xml` de la instalación —no del de un
+proyecto— seguían decodificando por los bytes, el mismo defecto que R-5a8d3e72
+corrigió en los de proyecto: `lib/cliHandler.py` lo leía en el **nivel de
+módulo** (`_DETAILS_XML_PATH.open("r", encoding="utf-8")` + `ET.parse`) para
+`__version__`, sin ningún `except`, y `UnicodeDecodeError` es `ValueError`, no
+`OSError`, así que el import de `lib.cliHandler` —que `main()` hace siempre—
+abortaba el arranque; `lib/app_version.py` usaba `ET.parse` y convertía el
+fallo en «Not available»; `lib/pm_data.py::_detect_app_version` lo usaba dentro
+de un `except Exception` que devolvía «0.0.0»; y `scripts/ci_build.py` repetía
+el `ET.parse`.
+
+**Solución.** Los cuatro usan `lib.file_ops.read_xml_tolerant()`, que decodifica
+con la codificación real del archivo y analiza el texto. El nuevo
+`_read_details_version()` de `lib/cliHandler.py` corre al importar y devuelve
+`""` si el archivo es ilegible, así que la aplicación arranca siempre y
+`--version` cae a «desconocida» en vez de morir. Las escrituras siguen en UTF-8
+sin BOM. No cambia el motor, el formato del paquete, la API pública ni la ley de
+nombres.
+
+**Pruebas.** `tests/test_details_xml_readers_encoding.py`, seis casos nuevos:
+`read_app_version`, `PMDataStore._detect_app_version`,
+`cli_handler._read_details_version` y `scripts/ci_build.py::get_metadata` con
+UTF-8, «UTF-8 con BOM» y «Unicode» (UTF-16), más el respaldo con un
+`details.xml` corrupto. Los casos de UTF-16 fallan con el código anterior
+(verificado con `git stash`: 5 fallos). De extremo a extremo: con el archivo en
+UTF-16, `--app-version` imprime `Influent Package Maker v3.2.7-26.05-20.13`, la
+TUI devuelve la versión, `data/pm.data` la registra y `scripts/ci_build.py`
+genera `Influent.packagemaker.v3.2.7-26.05-20.13-AlphaCube.iflapp`. Suite
+completa: 3217 pasan, 1 omitida, 90 subtests; `pyflakes` y `py_compile` limpios.
+
+**Cierre.** Publicado en `main` (ciclo 375, issue #198) y en observación en
+`docs/bugs_en_observacion.md`.

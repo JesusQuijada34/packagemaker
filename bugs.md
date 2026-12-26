@@ -1,6 +1,27 @@
 # Cola de trabajo — PackageMaker
 
-Última revisión: 2026-12-26 (ciclo 374).
+Última revisión: 2026-12-26 (ciclo 375).
+
+El ciclo 375 corrigió R-5e9d1c42 (el `details.xml` que describe la **propia
+instalación** —no el de un proyecto— se leía por los bytes en tres sitios:
+`lib/cliHandler.py` lo leía en el nivel de módulo para `__version__` con
+`open(..., encoding="utf-8")` + `ET.parse`, `lib/app_version.py` con
+`ET.parse` y `lib/pm_data.py::_detect_app_version` igual; guardado como
+«Unicode» (UTF-16) el `UnicodeDecodeError` —que es `ValueError`, no `OSError`—
+no tenía `except` al importar `lib.cliHandler`, así que **la aplicación no
+arrancaba**: cualquier invocación, la GUI incluida, moría antes de leer los
+argumentos; además la GUI/TUI mostraban la versión como `Not available` /
+`desconocida` y `data/pm.data` guardaba `readonly.app_version = "0.0.0"`; ahora
+los tres usan `read_xml_tolerant()`, `_read_details_version()` devuelve `""` en
+vez de reventar y `scripts/ci_build.py` —que empaqueta la aplicación en el
+release— lee con el mismo helper; issue #198, hallazgo de la auditoría interna
+de los metadatos de la instalación). Corregido, probado y publicado; el detalle
+vive en `CHANGELOG.md`, en `docs/bugs_en_observacion.md` y en el issue. En el mismo
+ciclo no había reportes nuevos: siguen bloqueados #86, #87, #88 y el
+`WIN32: ACCESO DENEGADO` de #133, #131/#134 esperan perfilado en el equipo del
+reporte (el arranque medido aquí con `PM_STARTUP_PROFILE=1` es de 0.18 s, sin
+tirones), y Q-046, Q-047 y Q-048 siguen pendientes de la decisión del
+propietario.
 
 El ciclo 374 corrigió R-4d9f7a23 (el documento `.mexf` —YAML v1 e JSON
 histórico— se leía con `read_text(encoding="utf-8-sig")`, que acepta el BOM de

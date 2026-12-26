@@ -1,10 +1,10 @@
 import sys
-import xml.etree.ElementTree as ET
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from lib.blindcubeEngine.iflapp_format import pack_iflapp
+from lib.file_ops import read_xml_tolerant
 
 def get_metadata():
     details_path = Path("details.xml")
@@ -13,8 +13,10 @@ def get_metadata():
         sys.exit(1)
     
     try:
-        tree = ET.parse(details_path)
-        root = tree.getroot()
+        # ``details.xml`` es un archivo del usuario: ``ET.parse`` lo decodifica
+        # por los bytes y un archivo guardado como «Unicode» (UTF-16) abortaba
+        # el build con «encoding specified in the XML declaration is incorrect».
+        root = read_xml_tolerant(details_path)
         metadata = {
             'publisher': root.findtext('publisher') or root.findtext('empresa') or 'Unknown',
             'app': root.findtext('app') or root.findtext('name') or 'Unknown',
