@@ -1,12 +1,28 @@
 # Bugs en observación
 
-Última revisión: 2026-12-26 (ciclo 378).
+Última revisión: 2026-12-26 (ciclo 379).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-3a4d9f61** (auditoría interna de los almacenes `data/`, ciclo 379,
+issue #202) hace que el estado del vigilante de parches y el informe de
+actualización se lean con la codificación real del archivo. Antes
+`patch_watch.read_state()` y `update_supervisor.read_report()` usaban
+`json.loads(<archivo>.read_text(encoding="utf-8"))`: un `data/patch_state.json`
+o un `data/update_report.json` guardado como «Unicode» (UTF-16) o como «UTF-8
+con BOM» caía en el `except (OSError, ValueError)` y se trataba como vacío. En
+`patch_state.json` era peor porque `write_state()` mezcla sobre `read_state()`:
+el siguiente guardado borraba `applied_commit` y `last_check`, así que una
+instalación sin `.git` volvía a ofrecer un parche ya aplicado y el intervalo de
+consulta se reiniciaba. Ahora los dos usan `read_json_tolerant()`. Observación:
+guardar `data/patch_state.json` como «Unicode» con el Bloc de notas y comprobar
+que el aviso de parche no se repite y que `applied_commit` se conserva al
+actualizar el estado; repetir con «UTF-8 con BOM». Pruebas:
+`tests/test_user_store_encoding.py`.
 
 **R-2f8d5a34** (auditoría interna de la búsqueda de proyectos del editor,
 ciclo 378, issue #201) hace que `pmCodeEditor.find_flarm_project()` encuentre el

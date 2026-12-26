@@ -1,6 +1,19 @@
 # Cola de trabajo — PackageMaker
 
-Última revisión: 2026-12-26 (ciclo 378).
+Última revisión: 2026-12-26 (ciclo 379).
+
+El ciclo 379 corrigió R-3a4d9f61 (`data/patch_state.json` y
+`data/update_report.json` se leían con `json.loads(...read_text(encoding="utf-8"))`:
+guardados como «Unicode» (UTF-16) o como «UTF-8 con BOM» se trataban como vacíos,
+y como `patch_watch.write_state()` mezcla sobre `read_state()`, el siguiente
+guardado borraba `applied_commit` y `last_check`, así que una instalación sin
+`.git` volvía a ofrecer un parche ya aplicado y reiniciaba el intervalo de
+consulta; ahora los dos usan `read_json_tolerant()`; issue #202, hallazgo de la
+auditoría interna de los almacenes `data/`). Corregido, probado y publicado; el
+detalle vive en `CHANGELOG.md`, en `docs/bugs_en_observacion.md` y en el issue.
+No había reportes nuevos: siguen bloqueados #86, #87, #88 y el
+`WIN32: ACCESO DENEGADO` de #133, #131/#134 esperan perfilado en el equipo del
+reporte, y Q-046, Q-047 y Q-048 siguen pendientes de la decisión del propietario.
 
 El ciclo 378 corrigió R-2f8d5a34 (`pmCodeEditor.find_flarm_project()` no
 encontraba un proyecto si su `package_config.json` estaba guardado como

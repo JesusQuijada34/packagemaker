@@ -40,6 +40,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Dict, Iterable, List, Mapping, Optional, Sequence
 
+from lib.file_ops import read_json_tolerant
+
 KIND_ADDED = "added"
 KIND_CHANGED = "changed"
 KIND_REMOVED = "removed"
@@ -539,10 +541,16 @@ def write_report(
 
 
 def read_report(path: Optional[os.PathLike]) -> dict:
+    """Último informe de actualización con la codificación real del archivo.
+
+    ``data/update_report.json`` es un almacén del usuario: guardado como «UTF-8
+    con BOM» o «Unicode» (UTF-16), leerlo como UTF-8 lo descartaba y la interfaz
+    olvidaba la última actualización aplicada.
+    """
     if path is None:
         return {}
     try:
-        payload = json.loads(Path(path).read_text(encoding="utf-8"))
+        payload = read_json_tolerant(path)
     except (OSError, ValueError):
         return {}
     return payload if isinstance(payload, dict) else {}

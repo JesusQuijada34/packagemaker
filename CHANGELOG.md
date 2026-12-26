@@ -1,3 +1,38 @@
+## 2026-12-26 — El estado de parches y el informe de actualización se descartaban si el archivo estaba en «Unicode» (UTF-16) o con BOM (R-3a4d9f61, ciclo 379)
+
+Corrección **R-3a4d9f61** (auditoría interna de los almacenes `data/`, issue
+#202; sin reporte externo). No cambia el motor FlatCube/BlindCube, el formato
+`.iflapp`/`.mexf`/`.asksome`, la API pública, la ley de nombres ni el método de
+compilación: sólo la lectura de dos almacenes de `data/`.
+
+- **Síntoma.** `data/patch_state.json` (estado del vigilante de parches) y
+  `data/update_report.json` (último informe de actualización) son almacenes del
+  usuario y pueden acabar guardados como «UTF-8 con BOM» o «Unicode» (UTF-16).
+  Leídos siempre como UTF-8, el contenido se descartaba en silencio. El caso
+  grave era `patch_state.json`: `write_state()` **mezcla** sobre `read_state()`,
+  así que el siguiente guardado sobrescribía el archivo con las claves nuevas y
+  perdía `applied_commit` y `last_check`. Una instalación sin `.git` volvía a
+  ofrecer un parche ya aplicado y el intervalo de consulta (6 h) se reiniciaba,
+  con consultas de más a `api.github.com`.
+- **Causa.** `patch_watch.read_state()` y `update_supervisor.read_report()`
+  usaban `json.loads(<archivo>.read_text(encoding="utf-8"))`. El BOM provoca
+  `JSONDecodeError` y UTF-16 `UnicodeDecodeError`; ambos son `ValueError`, que
+  el `except (OSError, ValueError)` convertía en `{}`.
+- **Solución.** Los dos lectores usan `lib.file_ops.read_json_tolerant()`, que
+  deduce la codificación real del contenido. Se conserva el `except` para los
+  archivos corruptos y la escritura sigue siendo `write_json_atomic` (UTF-8 sin
+  BOM).
+- **Pruebas.** `tests/test_user_store_encoding.py` gana siete casos que recorren
+  `utf-8-sig`, `utf-16` y `utf-16-le`: `read_state` y `read_report` leen el
+  contenido, `write_state` conserva `applied_commit` al actualizar `last_check`,
+  y un archivo corrupto se sigue ignorando. En la ejecución dirigida fallan con
+  el código anterior (el `json.loads` estricto levanta `JSONDecodeError` sobre
+  el BOM y `read_state`/`read_report` devuelven `{}`). Suite completa y
+  `pyflakes`/`py_compile` limpios.
+- **Cierre.** Publicado en `main` (ciclo 379) y en observación en
+  `docs/bugs_en_observacion.md`.
+
+
 ## 2026-12-26 — El editor no encuentra el proyecto si `package_config.json` está en «Unicode» (UTF-16) o con BOM (R-2f8d5a34, ciclo 378)
 
 Corrección **R-2f8d5a34** (auditoría interna de la búsqueda de proyectos del

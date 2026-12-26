@@ -30,7 +30,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable, Dict, Optional
 
-from lib.file_ops import write_json_atomic
+from lib.file_ops import read_json_tolerant, write_json_atomic
 
 REPO = "JesusQuijada34/packagemaker"
 BRANCH = "main"
@@ -174,9 +174,18 @@ def state_path(root: Optional[os.PathLike] = None) -> Path:
 
 
 def read_state(path: Optional[os.PathLike] = None) -> Dict[str, Any]:
+    """Estado del vigilante con la codificación real del archivo.
+
+    ``data/patch_state.json`` vive junto a los demás almacenes del usuario y
+    puede acabar guardado como «UTF-8 con BOM» o «Unicode» (UTF-16). Leerlo
+    como UTF-8 devolvía ``{}``, y como ``write_state`` mezcla sobre este
+    resultado, el siguiente guardado borraba ``applied_commit`` y ``last_check``:
+    una instalación sin ``.git`` volvía a ofrecer un parche ya aplicado y el
+    intervalo de consulta se reiniciaba.
+    """
     target = Path(path) if path is not None else state_path()
     try:
-        data = json.loads(target.read_text(encoding="utf-8"))
+        data = read_json_tolerant(target)
     except (OSError, ValueError):
         return {}
     return data if isinstance(data, dict) else {}

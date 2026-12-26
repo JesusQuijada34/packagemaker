@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from lib import aide_history, report_queue  # noqa: E402
+from lib import aide_history, report_queue, patch_watch, update_supervisor  # noqa: E402
 
 #: Codificaciones con las que el Bloc de notas y otros editores de Windows
 #: guardan un archivo de texto. ``utf-16-le`` cubre el UTF-16 sin BOM.
@@ -121,3 +121,66 @@ def test_plain_utf8_roundtrip_is_unchanged(queue_path, history_path):
     # El archivo se sigue escribiendo en UTF-8 sin BOM.
     assert not queue_path.read_bytes().startswith(b"\xef\xbb\xbf")
     assert not history_path.read_bytes().startswith(b"\xef\xbb\xbf")
+
+
+@pytest.fixture()
+def patch_state_path(tmp_path):
+    return tmp_path / "patch_state.json"
+
+
+@pytest.mark.parametrize("encoding", ENCODINGS)
+def test_patch_state_reads_the_real_encoding(patch_state_path, encoding):
+    # ``write_state`` mezcla sobre ``read_state``; si el archivo con BOM o en
+    # UTF-16 se leía como ``{}``, el siguiente guardado borraba estas claves.
+    _write_json(
+        patch_state_path,
+        {"applied_commit": "abc1234", "last_check": 1700000000.0},
+        encoding,
+    )
+
+    state = patch_watch.read_state(patch_state_path)
+
+    assert state["applied_commit"] == "abc1234"
+    assert state["last_check"] == 1700000000.0
+
+
+@pytest.mark.parametrize("encoding", ENCODINGS)
+def test_patch_state_write_keeps_previous_keys(patch_state_path, encoding):
+    _write_json(
+        patch_state_path,
+        {"applied_commit": "abc1234", "last_check": 1700000000.0},
+        encoding,
+    )
+
+    assert patch_watch.write_state({"last_check": 1700003600.0}, patch_state_path) is True
+
+    state = patch_watch.read_state(patch_state_path)
+    assert state["applied_commit"] == "abc1234"
+    assert state["last_check"] == 1700003600.0
+
+
+def test_patch_state_still_ignores_corrupt_files(patch_state_path):
+    patch_state_path.write_text("no es json", encoding="utf-8")
+
+    assert patch_watch.read_state(patch_state_path) == {}
+
+
+@pytest.mark.parametrize("encoding", ENCODINGS)
+def test_update_report_reads_the_real_encoding(tmp_path, encoding):
+    report = tmp_path / "update_report.json"
+    _write_json(report, {"added": ["a.py"], "changed": [], "removed": []}, encoding)
+
+    data = update_supervisor.read_report(report)
+
+    assert data["added"] == ["a.py"]
+
+
+def test_update_report_ignores_corrupt_files(tmp_path):
+    report = tmp_path / "update_report.json"
+    report.write_text("no es json", encoding="utf-8")
+
+    assert update_supervisor.read_report(report) == {}
+
+
+def test_update_report_accepts_no_path():
+    assert update_supervisor.read_report(None) == {}
