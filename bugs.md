@@ -1,6 +1,19 @@
 # Cola de trabajo — PackageMaker
 
-Última revisión: 2026-12-26 (ciclo 376).
+Última revisión: 2026-12-26 (ciclo 377).
+
+El ciclo 377 corrigió R-3e9a7c15 (el editor de código abría los archivos del
+usuario como UTF-8: un `.py` guardado como «UTF-8 con BOM» se cargaba con
+`\ufeff` delante y `check_syntax` marcaba un error de sintaxis falso en la línea
+1 aunque el archivo fuera válido, y un archivo en «Unicode» (UTF-16) ni abría;
+`EditorWindow.open_file` y los dos lectores de `DiffDialog` usan ahora el helper
+`_read_user_text()`, que decodifica con la codificación real y normaliza los
+saltos de línea como el modo texto de `open()`; issue #200, hallazgo de la
+auditoría interna del editor). Corregido, probado y publicado; el detalle vive
+en `CHANGELOG.md`, en `docs/bugs_en_observacion.md` y en el issue. No había
+reportes nuevos: siguen bloqueados #86, #87, #88 y el `WIN32: ACCESO DENEGADO`
+de #133, #131/#134 esperan perfilado en el equipo del reporte, y Q-046, Q-047 y
+Q-048 siguen pendientes de la decisión del propietario.
 
 El ciclo 376 corrigió R-7b3e9d14 (los catálogos `lang/*.json` —documentos de
 texto que edita una persona— se leían siempre como UTF-8: guardado como

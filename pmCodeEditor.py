@@ -90,7 +90,7 @@ from PyQt6.QtCore import (
     QProcess,
 )
 
-from lib.file_ops import read_json_tolerant, write_json_atomic, write_text_atomic
+from lib.file_ops import read_json_tolerant, read_text_tolerant, write_json_atomic, write_text_atomic
 from lib.fluent_theme import checkbox_stylesheet, preferred_mono_font
 from lib.i18n import tr
 from lib.python_portable_manager import get_python_manager
@@ -275,6 +275,19 @@ QProgressBar::chunk {{
 # =============================================================================
 # FUNCIONES UTILITARIAS
 # =============================================================================
+def _read_user_text(path) -> str:
+    """Texto de un archivo del usuario con su codificación real.
+
+    ``read_text_tolerant`` decodifica por el BOM/UTF-16/UTF-8 real, así que un
+    archivo guardado como «Unicode» o «UTF-8 con BOM» ya no se cae al abrirlo ni
+    deja el ``\\ufeff`` que marcaba un error de sintaxis falso. Los saltos de
+    línea se normalizan como hacía el modo texto de ``open()`` para que un
+    archivo CRLF no aparezca entero cambiado en el diálogo de diferencias.
+    """
+    text = read_text_tolerant(path)
+    return text.replace("\r\n", "\n").replace("\r", "\n")
+
+
 def find_flarm_project(project_name: str) -> Optional[str]:
     """Busca un proyecto FLARM en la carpeta de proyectos de PackageMaker."""
     # Determinar carpeta base de proyectos según el sistema
@@ -1198,10 +1211,8 @@ class DiffDialog(QDialog):
             return
         
         try:
-            with open(self.file1_path, 'r', encoding='utf-8') as f1:
-                lines1 = f1.readlines()
-            with open(self.file2_path, 'r', encoding='utf-8') as f2:
-                lines2 = f2.readlines()
+            lines1 = _read_user_text(self.file1_path).splitlines(keepends=True)
+            lines2 = _read_user_text(self.file2_path).splitlines(keepends=True)
             
             # Generar diff
             diff = list(difflib.unified_diff(
@@ -1258,8 +1269,7 @@ class DiffDialog(QDialog):
         self._check_ready()
         
         try:
-            with open(file_path, 'r', encoding='utf-8') as f:
-                lines1 = f.readlines()
+            lines1 = _read_user_text(file_path).splitlines(keepends=True)
             lines2 = content.split('\n')
             lines2 = [line + '\n' for line in lines2]
             
@@ -2393,8 +2403,7 @@ class EditorWindow(QMainWindow):
     
     def open_file(self, path):
         try:
-            with open(path, 'r', encoding='utf-8') as f:
-                self.editor.setPlainText(f.read())
+            self.editor.setPlainText(_read_user_text(path))
             self.file_path = path
             self.update_title()
             self.status_bar.showMessage(

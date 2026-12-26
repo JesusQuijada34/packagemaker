@@ -1,12 +1,28 @@
 # Bugs en observación
 
-Última revisión: 2026-12-26 (ciclo 375).
+Última revisión: 2026-12-26 (ciclo 377).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-3e9a7c15** (auditoría interna del editor de código, ciclo 377, issue #200)
+hace que el
+editor abra los archivos del usuario con su codificación real. Antes
+`EditorWindow.open_file` y los dos lectores de `DiffDialog` usaban
+`open(..., encoding="utf-8")`: un `.py` guardado como «UTF-8 con BOM» se cargaba
+con `\ufeff` delante y `check_syntax` marcaba un error de sintaxis falso en la
+línea 1 aunque el archivo fuera válido, y un archivo en «Unicode» (UTF-16) ni
+abría. Ahora los tres usan el helper `_read_user_text()` (que llama a
+`read_text_tolerant()` y normaliza los saltos de línea como el modo texto de
+`open()`), así que un archivo CRLF no aparece entero cambiado en el diff; al
+guardar se sigue escribiendo UTF-8 sin BOM. Observación: abrir en el editor un
+`.py` guardado como «UTF-8 con BOM» y comprobar que no se marca ningún error de
+sintaxis, y un `.txt` en «Unicode» (UTF-16) que abre con su contenido; comparar
+con «Diferencias» un archivo CRLF. Pruebas:
+`tests/test_editor_open_encoding.py`.
 
 **R-7b3e9d14** (auditoría interna de los catálogos de idioma, ciclo 376,
 issue #199) hace que los catálogos `lang/*.json` se lean con la codificación

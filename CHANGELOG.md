@@ -1,3 +1,42 @@
+## 2026-12-26 — El editor de código abre los archivos del usuario como UTF-8: un `.py` con BOM marca un error de sintaxis falso (R-3e9a7c15, ciclo 377)
+
+Corrección **R-3e9a7c15** (auditoría interna del editor de código, issue #200;
+sin reporte externo). No cambia el motor FlatCube/BlindCube, el formato
+`.iflapp`/`.mexf`/`.asksome`, la API pública, la ley de nombres ni el método de
+compilación: sólo la lectura de los archivos que abre el editor.
+
+- **Síntoma.** `EditorWindow.open_file` abría el archivo elegido con
+  `open(..., encoding="utf-8")`. Un guion `.py` guardado como «UTF-8 con BOM»
+  —lo normal en Windows— se cargaba con el carácter `\ufeff` delante, y
+  `check_syntax` (`compile(...)`) marcaba un **error de sintaxis en la línea 1**
+  aunque el archivo fuera Python válido; el BOM también quedaba como carácter
+  invisible. Un archivo guardado como «Unicode» (UTF-16) ni siquiera abría:
+  `UnicodeDecodeError` mostraba el diálogo «No se pudo abrir». El diálogo de
+  diferencias fallaba igual al leer el original en UTF-16 y mostraba el BOM como
+  parte de la primera línea.
+- **Causa.** Los tres lectores del editor (`open_file`, `DiffDialog._do_compare`
+  y `DiffDialog.compare_with_content`) usaban `open(..., encoding="utf-8")`, el
+  mismo defecto que las auditorías anteriores corrigieron en el resto de
+  archivos del usuario. El `UnicodeDecodeError` —que es `ValueError`, no
+  `OSError`— lo convertía en diálogo el `except Exception` de `open_file`, y en
+  el diff cortaba la comparación.
+- **Solución.** Un helper `_read_user_text()` lee con
+  `lib.file_ops.read_text_tolerant()` (codificación real por BOM/UTF-16/UTF-8) y
+  normaliza los saltos de línea como hacía el modo texto de `open()`. Lo usan
+  los tres lectores, así que un archivo CRLF no aparece entero cambiado en el
+  diff. Al guardar se sigue escribiendo UTF-8 sin BOM, como el resto de archivos
+  del usuario.
+- **Pruebas.** `tests/test_editor_open_encoding.py`, cinco casos: un `.py` con
+  BOM abre sin `\ufeff` y compila; un `.txt` en UTF-16 abre con su contenido
+  real; el diff contra un original UTF-16 no falla; un archivo CRLF abre
+  normalizado; y un diff entre un original CRLF y contenido LF no marca como
+  cambiadas las líneas que no lo están. Los tres primeros fallan con el código
+  anterior; los dos de CRLF protegen la normalización. Suite completa: 3230
+  pasan, 1 omitida, 90 subtests; `pyflakes` y `py_compile` limpios.
+- **Cierre.** Publicado en `main` (ciclo 377) y en observación en
+  `docs/bugs_en_observacion.md`.
+
+
 ## 2026-12-26 — Un catálogo `lang/*.json` guardado como «Unicode» (UTF-16) o con BOM deja toda la interfaz en claves crudas (R-7b3e9d14, ciclo 376)
 
 Corrección **R-7b3e9d14** (auditoría interna de los catálogos de idioma,
