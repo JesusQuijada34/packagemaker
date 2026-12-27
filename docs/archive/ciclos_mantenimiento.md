@@ -7533,3 +7533,13 @@ que git nunca permite. Ahora `.git`, carpeta o archivo de submódulo y en
 cualquier nivel, es una exclusión dura que ninguna negación deshace, sin cambiar
 el resto de negaciones; issue #208, hallazgo de una matriz diferencial aleatoria
 contra `git ls-files -o --exclude-standard`). Corregido, probado y publicado.
+
+El ciclo 386 corrigió R-2c6f1a84 (los tres caminos que instalan un backend con
+`pip` y vuelven a comprobar la disponibilidad en el mismo proceso
+—`ensure_backend`, `ensure_pyinstaller`, `ensure_nuitka`— fallaban en equipos
+donde `pip` instala en la carpeta del usuario: esa carpeta no existía al
+arrancar, el intérprete no la puso en `sys.path` y el build abortaba con
+«instalado pero no importable», aunque el paquete estaba en el disco y el
+siguiente arranque lo encontraba. Ahora `lib/import_paths.py` la añade antes de
+revalidar; issue #209, hallazgo de una auditoría interna). Corregido, probado y
+publicado.

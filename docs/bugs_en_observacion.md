@@ -1,12 +1,28 @@
 # Bugs en observación
 
-Última revisión: 2026-12-27 (ciclo 385).
+Última revisión: 2026-12-27 (ciclo 386).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-2c6f1a84** (auditoría interna del arranque de los backends, ciclo 386,
+issue #209) hace que el backend que `pip` acaba de instalar sea importable en la
+misma sesión. Antes, si `pip` no podía escribir en el `site-packages` del
+intérprete (PEP 668, imagen de sólo lectura, sin permisos) e instalaba en la
+carpeta del usuario, esa carpeta quedaba fuera de `sys.path` porque no existía
+al arrancar: el build abortaba con «instalado pero no importable» y sólo el
+siguiente arranque encontraba Nuitka o PyInstaller. Ahora
+`lib/import_paths.py::refresh_after_pip_install()` la añade con
+`site.addsitedir()` —respetando `ENABLE_USER_SITE`— e invalida las cachés, y los
+tres caminos que instalan y revalidan (`ensure_backend`, `ensure_pyinstaller`,
+`ensure_nuitka`) lo llaman antes de comprobar. Observación: en un equipo con el
+Python del sistema, borrar `~/.local/lib/pythonX.Y/site-packages` (o usar un
+`HOME` vacío) y compilar con Nuitka y con PyInstaller: el primer build debe
+instalar y compilar sin reiniciar la aplicación. Pruebas:
+`tests/test_backend_install_import_paths.py` (5 casos).
 
 **R-5b8e3a72** (auditoría interna del empaquetador, ciclo 385, issue #208)
 impidió que `.git` viaje dentro del paquete. Antes, `.git` era un patrón por

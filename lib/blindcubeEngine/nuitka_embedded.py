@@ -29,6 +29,8 @@ import tempfile
 from pathlib import Path
 from typing import List, Optional, Tuple
 
+from lib.import_paths import refresh_after_pip_install
+
 NUITKA_AVAILABLE = False
 nuitka_version = "No disponible"
 
@@ -365,6 +367,8 @@ def ensure_nuitka(log_callback=None) -> bool:
         _log(f"[ERROR] No se pudo instalar Nuitka: {e}")
         return False
 
+    for directory in refresh_after_pip_install():
+        _log(f"[INFO] Carpeta de paquetes añadida a sys.path: {directory}")
     if _refresh_nuitka_availability():
         nk.available = True
         _log(f"[OK] Nuitka instalado: {nuitka_version}")

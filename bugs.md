@@ -1,22 +1,23 @@
 # Cola de trabajo — PackageMaker
 
-Última revisión: 2026-12-27 (ciclo 385).
+Última revisión: 2026-12-27 (ciclo 386).
 
-El ciclo 385 corrigió R-5b8e3a72: el empaquetador excluía `.git` con un patrón
-por defecto más, así que una negación del `.gitignore` que casara con él
-(`!*`, `!.*`, `!.git`…) volvía a incluirlo y el `.iflapp` distribuido se llevaba
-el historial completo del repositorio, incluida `.git/config` con la URL remota
-y su token. Ahora `.git` (carpeta o archivo de submódulo, en cualquier nivel) es
-una exclusión dura que ninguna negación puede deshacer, como en git; issue #208,
-hallazgo de la auditoría interna. Corregido, probado y publicado; el detalle vive
-en `CHANGELOG.md`, en `docs/bugs_en_observacion.md` y en el issue. No había
-reportes nuevos: siguen bloqueados #86, #87, #88 y el `WIN32: ACCESO DENEGADO` de
-#133, #131/#134 esperan perfilado en el equipo del reporte, el ciclo 384 sigue en
-observación (R-4c8b9e72) y Q-046, Q-047 y Q-048 siguen pendientes de la decisión
-del propietario.
+El ciclo 386 corrigió R-2c6f1a84: los tres caminos que instalan un backend con
+`pip` y vuelven a comprobar la disponibilidad en el mismo proceso
+(`ensure_backend`, `ensure_pyinstaller`, `ensure_nuitka`) abortaban con
+«instalado pero no importable» en equipos donde `pip` escribe en la carpeta del
+usuario (PEP 668, imagen de sólo lectura, sin permisos). Esa carpeta no existía
+al arrancar, así que el intérprete no la puso en `sys.path`; el primer build
+fallaba y el segundo funcionaba. Ahora `lib/import_paths.py` la añade antes de
+revalidar; issue #209, hallazgo de la auditoría interna. Corregido, probado y
+publicado; el detalle vive en `CHANGELOG.md`, en `docs/bugs_en_observacion.md` y
+en el issue. No había reportes nuevos: siguen bloqueados #86, #87, #88 y el
+`WIN32: ACCESO DENEGADO` de #133, #131/#134 esperan perfilado en el equipo del
+reporte, los ciclos 384 (R-4c8b9e72) y 385 (R-5b8e3a72) siguen en observación y
+Q-046, Q-047 y Q-048 siguen pendientes de la decisión del propietario.
 
-El historial de los ciclos 349–384 que vivía en esta cabecera está en
-`docs/archive/ciclos_mantenimiento.md` (ampliado en el ciclo 385) para que este
+El historial de los ciclos 349–385 que vivía en esta cabecera está en
+`docs/archive/ciclos_mantenimiento.md` (ampliado en el ciclo 386) para que este
 archivo contenga sólo lo pendiente.
 
 La fuente de verdad es GitHub Issues; este archivo mantiene sólo el índice de

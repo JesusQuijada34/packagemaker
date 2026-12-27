@@ -93,6 +93,14 @@ Repo: `https://github.com/JesusQuijada34/packagemaker.git`, rama de trabajo `mai
   `cxfreeze` y `pyoxidizer` (herramientas externas). `available_backends()`
   reporta estado real. `resolve_backend()` cae a Nuitka → PyInstaller → zipapp,
   así que siempre hay un backend operativo.
+- `lib/import_paths.py` — `refresh_after_pip_install()` añade a `sys.path` las
+  carpetas de paquetes del intérprete que existen y faltaban (la del usuario,
+  `purelib` y `platlib`), respetando `ENABLE_USER_SITE`, e invalida las cachés.
+  Sin él, un backend que `pip` instala en la carpeta del usuario durante la
+  sesión quedaba invisible (esa carpeta sólo entra en `sys.path` al arrancar y
+  si ya existía) y el build abortaba con «instalado pero no importable»
+  (R-2c6f1a84). Lo llaman `ensure_backend()`, `ensure_pyinstaller()` y
+  `ensure_nuitka()` antes de revalidar la disponibilidad.
 - `lib/blindcubeEngine/nuitka_embedded.py` — backend Nuitka embebido (`build_arguments()`
   construye la línea de comandos sin lanzar procesos).
 - `lib/blindcubeEngine/build_sandbox.py` — entorno de compilación aislado por

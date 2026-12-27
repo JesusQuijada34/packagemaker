@@ -9,6 +9,8 @@ import tempfile
 import shutil
 from typing import List, Optional, Tuple
 
+from lib.import_paths import refresh_after_pip_install
+
 PYINSTALLER_AVAILABLE = False
 pyi_version = "No disponible"
 
@@ -226,6 +228,8 @@ def ensure_pyinstaller(log_callback=None) -> bool:
         _log(f"[ERROR] No se pudo instalar PyInstaller: {e}")
         return False
 
+    for directory in refresh_after_pip_install():
+        _log(f"[INFO] Carpeta de paquetes añadida a sys.path: {directory}")
     if _refresh_pyinstaller_availability():
         pyi.available = True
         _log(f"[OK] PyInstaller instalado: {pyi_version}")

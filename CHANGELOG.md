@@ -1,3 +1,48 @@
+## 2026-12-27 — El build abortaba con «instalado pero no importable» si `pip` instalaba en la carpeta del usuario (R-2c6f1a84, ciclo 386)
+
+Corrección **R-2c6f1a84** (auditoría interna del arranque de los backends,
+issue #209; sin reporte externo). No cambia el motor FlatCube/BlindCube, el
+formato `.iflapp`/`.mexf`/`.asksome`, la API pública, la ley de nombres ni el
+método de compilación: sólo hace visible en el proceso actual lo que `pip`
+acaba de instalar.
+
+- **Síntoma.** En un equipo donde `pip` no puede escribir en el `site-packages`
+  del intérprete (instalación del sistema con PEP 668, imagen de sólo lectura,
+  sin permisos de administrador), la primera compilación con Nuitka o
+  PyInstaller abortaba con `[ERROR] PyInstaller (embebido) instalado pero no
+  importable` y `El motor requiere el backend 'pyinstaller' y no está
+  disponible`, aunque el paquete **sí** quedaba en el disco: al reintentar el
+  build, o tras reiniciar la aplicación, el mismo proyecto compilaba.
+- **Causa.** `pip` sin permisos instala en la carpeta del usuario
+  (`~/.local/lib/pythonX.Y/site-packages`). El intérprete sólo añade esa carpeta
+  a `sys.path` al arrancar **y si ya existía** (`site.addusersitepackages()`
+  comprueba `os.path.isdir`), así que la carpeta creada durante la sesión quedaba
+  fuera de `sys.path` y `importlib.util.find_spec()` no veía el módulo.
+  `importlib.invalidate_caches()` no basta: la ruta no está en `sys.path`.
+  Afectaba a los tres caminos que instalan y vuelven a comprobar en el mismo
+  proceso: `ensure_backend()` (`lib/blindcubeEngine/compilers.py`),
+  `ensure_pyinstaller()` (`lib/flatcubeEngine/pyinstaller_embedded.py`) y
+  `ensure_nuitka()` (`lib/blindcubeEngine/nuitka_embedded.py`).
+- **Solución.** `lib/import_paths.py::refresh_after_pip_install()` añade a
+  `sys.path` con `site.addsitedir()` las carpetas de paquetes del intérprete que
+  ya existen y faltaban (la del usuario, `purelib` y `platlib`), respeta
+  `ENABLE_USER_SITE` —con `-s` el usuario desactivó su carpeta y no se reabre— e
+  invalida las cachés de importación. Los tres backends lo llaman tras un `pip
+  install` correcto y antes de revalidar la disponibilidad, y registran en el
+  log la carpeta añadida.
+- **Pruebas.** `tests/test_backend_install_import_paths.py`: cinco casos con
+  código real en subprocesos, `HOME` propio y ruedas locales (sin red y sin
+  tocar los paquetes del usuario). Los tres de integración
+  (`test_ensure_backend_imports_what_pip_just_installed`,
+  `..._ensure_pyinstaller...`, `..._ensure_nuitka...`) fallan con el código
+  anterior (comprobado con `git stash`) y pasan con el arreglo. Suite completa:
+  3286 pasan, 1 omitida, 90 subtests; `pyflakes` y `py_compile` limpios. Build
+  real de extremo a extremo con el motor FlatCube en un `HOME` vacío y
+  `PIP_USER=1`: instala PyInstaller, lo usa en la misma sesión y genera el
+  `.iflapp` (20 archivos) que `--verify` da por válido.
+- **Cierre.** Publicado en `main` (ciclo 386) y en observación en
+  `docs/bugs_en_observacion.md`; issue #209.
+
 ## 2026-12-27 — El empaquetado metía `.git` dentro del `.iflapp` si el `.gitignore` lo re-incluía (R-5b8e3a72, ciclo 385)
 
 Corrección **R-5b8e3a72** (auditoría interna del empaquetador, issue #208; sin

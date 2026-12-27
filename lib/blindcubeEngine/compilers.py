@@ -33,6 +33,7 @@ from pathlib import Path
 from typing import Dict, List, Optional, Sequence, Tuple
 
 from lib.blindcubeEngine.source_io import SourceEncodingError, read_python_source
+from lib.import_paths import refresh_after_pip_install
 
 DEFAULT_COMPILER = "nuitka"
 
@@ -598,6 +599,8 @@ def ensure_backend(name: str, log_callback=None) -> bool:
     if process.returncode != 0:
         _log(f"[ERROR] pip falló: {(process.stderr or process.stdout).strip()[-1500:]}")
         return False
+    for directory in refresh_after_pip_install():
+        _log(f"[INFO] Carpeta de paquetes añadida a sys.path: {directory}")
     if backend.is_available():
         _log(f"[OK] {backend.display_name} instalado ({backend.version()}).")
         return True
