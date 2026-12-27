@@ -1,12 +1,32 @@
 # Bugs en observación
 
-Última revisión: 2026-12-27 (ciclo 388).
+Última revisión: 2026-12-27 (ciclo 389).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-6e4a1c87** (auditoría interna del almacén de huellas de reportes, ciclo 389,
+issue #212) evita que un valor que no es un número detenga la cola de reportes.
+`lib/report_queue.py::record_sent()` ordenaba las entradas de
+`data/report_sent.json` con `key=lambda kv: kv[1]`, así que un valor guardado
+como texto (una fecha, por ejemplo), `null`, una lista o un objeto lanzaba
+`TypeError: '<' not supported between instances of 'str' and 'float'`, que el
+`except (OSError, ValueError)` no capturaba. `drain()` marca la huella después
+de cada envío, así que el vaciado se detenía tras el primero: el reintento del
+arranque devolvía `{"sent": 0, "failed": 0}` y la cola no se vaciaba nunca,
+`--flush-reports` terminaba con la traza, el botón de reintento no enviaba nada
+y el reporte ya enviado se reenviaba en el arranque siguiente. Ahora
+`_timestamp()` normaliza cada valor (número o `0.0`), la huella ilegible se
+conserva como enviada y el `except` incluye `TypeError`. Observación: con una
+`report_sent.json` que contenga un valor en texto, `null`, una lista o un
+objeto, vaciar la cola desde el arranque, `--flush-reports` y el botón de la
+página de Reportes, y confirmar que se envían todos los pendientes, que no se
+duplica ninguno y que el archivo queda con valores numéricos. Pruebas:
+`tests/test_report_sent_store_values.py` (3 casos; los 2 primeros fallan con el
+código anterior). Publicado en `main` en el ciclo 389.
 
 **R-7a3f9c26** (auditoría interna de la cola de reportes, ciclo 388, issue #211)
 hace que `data/report_queue.json` tolere elementos que no son objetos.

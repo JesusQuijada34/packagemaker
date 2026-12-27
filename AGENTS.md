@@ -379,6 +379,16 @@ Repo: `https://github.com/JesusQuijada34/packagemaker.git`, rama de trabajo `mai
   (`aide_history`). Los archivos se siguen escribiendo en UTF-8 sin BOM.
   `tests/test_user_store_encoding.py` y `tests/test_pm_data_encoding.py` lo
   cubren.
+- **Valores del almacén de huellas de reportes** (R-6e4a1c87, ciclo 389):
+  `report_queue.record_sent()` no puede ordenar los valores de
+  `data/report_sent.json` a pelo. Un valor editado a mano (una fecha en texto,
+  `null`, una lista o un objeto) hacía que `sorted(..., key=lambda kv: kv[1])`
+  lanzara `TypeError` y, como `drain()` marca la huella después de cada envío,
+  el vaciado se detenía tras el primero: el arranque no vaciaba la cola,
+  `--flush-reports` terminaba con la traza y el reporte enviado se reenviaba.
+  Los valores pasan por `_timestamp()` (número o `0.0`, conservando la huella
+  como enviada) y el `except` incluye `TypeError`.
+  `tests/test_report_sent_store_values.py` lo cubre.
 - **Documentos `.mexf`** (R-4d9f7a23, ciclo 374): el YAML v1 (y el JSON
   histórico) lo escribe una persona, así que `parse_mexf()`,
   `detect_mexf_format()`, la vista previa del instalador y el cargador del

@@ -1,3 +1,43 @@
+## 2026-12-27 — Un valor que no era un número en el almacén de huellas detenía la cola de reportes (R-6e4a1c87, ciclo 389)
+
+Corrección **R-6e4a1c87** (auditoría interna del almacén de huellas de
+reportes, issue #212; sin reporte externo). No cambia la interfaz, el motor ni
+la API pública: sólo evita que un archivo del usuario detenga el reenvío.
+
+- **Síntoma.** Con `data/report_sent.json` guardado con un valor que no es un
+  número —una fecha en texto (`"2026-12-01"`), `null`, una lista o un objeto,
+  por ejemplo tras editarlo a mano—, el vaciado de la cola de reportes se
+  detenía después del primer envío: `drain()` llamaba a `record_sent()` para
+  marcar la huella, éste ordenaba las entradas del almacén y `sorted` lanzaba
+  `TypeError: '<' not supported between instances of 'str' and 'float'`. El
+  reintento del arranque (`flush_queued_reports`) lo capturaba y devolvía
+  `{"sent": 0, "failed": 0}`, así que la cola no se vaciaba nunca y los
+  pendientes se acumulaban sin aviso; `--flush-reports` (`cliHandler.flush`)
+  terminaba con la traza, y el botón de reintento de la página de Reportes no
+  enviaba nada. Además, el reporte que sí se había enviado seguía en la cola
+  porque su huella no llegaba a guardarse, así que el arranque siguiente lo
+  reenviaba.
+- **Causa.** `lib/report_queue.py::record_sent()` daba por hecho que cada valor
+  del almacén era el instante numérico que escribe la aplicación y ordenaba con
+  `key=lambda kv: kv[1]`; el `except (OSError, ValueError)` no cubre el
+  `TypeError` de comparar tipos distintos. La huella enviada por `drain()` se
+  marcaba fuera del `try` que protege al remitente, así que el fallo de
+  contabilidad abortaba el vaciado entero.
+- **Solución.** `record_sent()` normaliza cada valor con `_timestamp()`:
+  devuelve el número cuando se puede convertir y `0.0` cuando no, de modo que
+  la ordenación siempre compara números. La huella con un valor ilegible se
+  conserva —sigue contando como enviada, que es lo que evita el duplicado— y
+  queda como la más antigua para el recorte de 200 entradas. El `except` añade
+  `TypeError` como red de seguridad. El contrato, la codificación y el formato
+  del archivo no cambian.
+- **Pruebas.** `tests/test_report_sent_store_values.py`: tres casos. Los dos
+  primeros fallan con el código anterior (comprobado con `git stash`): el
+  vaciado con un valor en texto en el almacén, y `record_sent()` con valores
+  `null`, lista y objeto. El tercero comprueba que el recorte conserva las 200
+  huellas más recientes. Suite completa y `pyflakes` limpios.
+- **Cierre.** Publicado en `main` (ciclo 389) y en observación en
+  `docs/bugs_en_observacion.md`; issue #212.
+
 ## 2026-12-27 — La cola de reportes reventaba con elementos que no son objetos (R-7a3f9c26, ciclo 388)
 
 Corrección **R-7a3f9c26** (auditoría interna de la cola de reportes,

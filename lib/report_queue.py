@@ -192,6 +192,22 @@ def drain(sender) -> Dict[str, int]:
         _DRAIN_LOCK.release()
 
 
+def _timestamp(value: Any) -> float:
+    """Momento de una entrada del almacén; ``0.0`` si no es un número.
+
+    El archivo lo puede editar el usuario: una fecha en texto, ``null`` o un
+    objeto se ordenaban contra los números y ``sorted`` lanzaba ``TypeError``,
+    que no capturaba ``except (OSError, ValueError)``. El vaciado de la cola
+    llamaba a ``record_sent`` después del primer envío, así que el ``TypeError``
+    lo abortaba y los pendientes no se reintentaban. Se conserva la huella
+    (sigue contando como enviada) con el momento más antiguo.
+    """
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return 0.0
+
+
 def record_sent(fingerprint: str) -> None:
     """Marca una huella como ya reportada (anti-duplicado entre sesiones)."""
     if not fingerprint:
@@ -203,9 +219,13 @@ def record_sent(fingerprint: str) -> None:
             data = {}
         data[fingerprint] = time.time()
         # Conserva sólo las 200 huellas más recientes.
-        ordered = sorted(data.items(), key=lambda kv: kv[1], reverse=True)[:200]
+        ordered = sorted(
+            ((str(key), _timestamp(moment)) for key, moment in data.items()),
+            key=lambda kv: kv[1],
+            reverse=True,
+        )[:200]
         write_json_atomic(store, dict(ordered))
-    except (OSError, ValueError):
+    except (OSError, ValueError, TypeError):
         pass
 
 
