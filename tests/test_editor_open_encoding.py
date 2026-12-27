@@ -81,8 +81,10 @@ def _open_stub(syntax_calls, opened_calls):
     stub = _Stub()
     stub.editor = _Editor()
     stub.file_path = None
+    stub.source_encoding = None
     stub.status_bar = _StatusBar()
     stub.file_type_label = _Label()
+    stub.encoding_label = _Label()
     stub._auto_check_deps = False
     stub.check_dependencies = lambda: opened_calls.append("deps")
     stub.update_title = lambda: None

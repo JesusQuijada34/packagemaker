@@ -1,3 +1,43 @@
+## 2026-12-27 — El editor convertía a UTF-8 un `.py` en ANSI y dejaba la cookie mintiendo (R-2f8d4a63, ciclo 383)
+
+Corrección **R-2f8d4a63** (auditoría interna del editor de código, issue #206;
+sin reporte externo). No cambia el motor FlatCube/BlindCube, el formato
+`.iflapp`/`.mexf`/`.asksome`, la API pública, la ley de nombres ni el método de
+compilación: sólo cómo el editor de código lee y guarda los archivos del usuario.
+
+- **Síntoma.** Un guion `.py` guardado en ANSI (cp1252) con su cookie
+  `# -*- coding: cp1252 -*-`: (1) se abría con los caracteres altos cambiados
+  —el `€` aparecía como el carácter de control `U+0080`—; (2) al guardarlo
+  desde el editor, aunque no se cambiara nada, el archivo pasaba a UTF-8
+  **conservando la cookie**, así que Python lo releía como cp1252 y el proyecto
+  compilaba con «Â€» dentro; (3) con una cookie estricta (`ascii`, o `latin-1`
+  frente a un emoji) el guion dejaba de compilar.
+- **Causa.** `EditorWindow` leía con `read_text_tolerant()` —que deduce la
+  codificación por el contenido e ignora la declaración del fuente— y escribía
+  siempre con `write_text_atomic(..., encoding="utf-8")` sin mirar la cookie. El
+  motor ya respeta la declaración al leer y reescribir guiones
+  (`lib/blindcubeEngine/source_io.read_python_source`); el editor no.
+- **Solución.** `_read_user_text_encoding()` decodifica los `.py`/`.pyw` con
+  `read_python_source()` y sólo usa el decodificador tolerante para el resto de
+  archivos o si la cookie no es válida. `_encode_user_text()` guarda con la
+  codificación que declara el búfer; si el texto no cabe en ella, escribe UTF-8
+  y reescribe la cookie para que los bytes y la declaración coincidan, y el
+  búfer se actualiza en el mismo sitio (`_retag_editor_cookie`, con
+  `QTextCursor`, sin mover el cursor ni perder el historial de deshacer). Sin
+  cookie se guarda UTF-8, conservando el BOM (`utf-8-sig`) cuando lo había. La
+  barra de estado muestra la codificación real en vez del «UTF-8» fijo.
+- **Pruebas.** `tests/test_editor_source_encoding.py` (9 casos: cp1252 con `€`
+  y `año`, guardado sin cambios con los mismos bytes, cookie `ascii` ampliada
+  con `€`, `latin-1` con emoji, fuente nueva con cookie, BOM conservado, cookie
+  en la segunda línea, `.py` en UTF-16 que cae al decodificador tolerante y
+  `.txt` en UTF-16 que se sigue leyendo igual). Siete fallan con el código
+  anterior (el `€` se lee como `U+0080` y, tras guardar, el fuente se relee como
+  «Â€»); los otros dos protegen el comportamiento previo de los archivos que no
+  declaran una cookie utilizable. Suite completa (3275 casos) y
+  `pyflakes`/`py_compile` limpios.
+- **Cierre.** Publicado en `main` (ciclo 383) y en observación en
+  `docs/bugs_en_observacion.md`; issue #206.
+
 ## 2026-12-27 — Un `install.json` en «Unicode» o con BOM ocultaba la app y dejaba la desinstalación a medias (R-9b7e2c14, ciclo 382)
 
 Corrección **R-9b7e2c14** (auditoría interna del registro de instalación de los

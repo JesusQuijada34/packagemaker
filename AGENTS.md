@@ -387,6 +387,18 @@ Repo: `https://github.com/JesusQuijada34/packagemaker.git`, rama de trabajo `mai
   —que es `ValueError`, no `JSONDecodeError`— escapaba de
   `live_i18n._canonical_keys()` y abortaba la retraducción en vivo. Pruebas:
   `tests/test_language_catalog_encoding.py`.
+- **El editor guarda cada fuente con su codificación declarada** (R-2f8d4a63,
+  ciclo 383): `pmCodeEditor` leía los `.py` con `read_text_tolerant()` —que
+  ignora la cookie PEP 263— y escribía siempre en UTF-8. Un guion en ANSI
+  (`# -*- coding: cp1252 -*-`) abría el `€` como `U+0080` y, al guardarlo, los
+  bytes pasaban a UTF-8 con la cookie de cp1252, así que Python lo releía como
+  «Â€»; con una cookie estricta (`ascii`, `latin-1` ante un emoji) el guion ni
+  compilaba. Ahora `_read_user_text_encoding()` decodifica los `.py`/`.pyw` con
+  `read_python_source()` (el mismo que el motor) y `_encode_user_text()` guarda
+  con la codificación que declara el búfer; si el texto no cabe en ella, escribe
+  UTF-8 y reescribe la cookie en el archivo y en el búfer
+  (`_retag_editor_cookie`). Sin cookie se guarda UTF-8 conservando el BOM
+  (`utf-8-sig`). Pruebas: `tests/test_editor_source_encoding.py`.
 - **`config/settings.json` del proyecto** (R-4a8d2e93, ciclo 370): guarda
   `build.scripts` y las claves propias del autor, así que también es un archivo
   del usuario. Sus cuatro lectores

@@ -1,12 +1,29 @@
 # Bugs en observación
 
-Última revisión: 2026-12-27 (ciclo 382).
+Última revisión: 2026-12-27 (ciclo 383).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-2f8d4a63** (auditoría interna del editor de código, ciclo 383, issue #206)
+hace que el editor lea y guarde cada fuente con la codificación que declara. Antes
+`EditorWindow.open_file` leía con `read_text_tolerant()` —que deduce la
+codificación por el contenido e ignora la cookie PEP 263— y `_write_file`
+escribía siempre con `encoding="utf-8"`: un guion en ANSI
+(`# -*- coding: cp1252 -*-`) abría el `€` como `U+0080`, al guardarlo sin
+cambios pasaba a UTF-8 conservando la cookie (Python lo releía como cp1252 y el
+paquete compilaba con «Â€») y con una cookie estricta (`ascii`, `latin-1` ante
+un emoji) dejaba de compilar. Ahora los `.py`/`.pyw` se decodifican con
+`lib/blindcubeEngine/source_io.read_python_source()`, `_encode_user_text()`
+guarda con la codificación declarada y, si el texto no cabe en ella, escribe
+UTF-8 reescribiendo la cookie (también en el búfer, con `QTextCursor`), y la
+barra de estado muestra la codificación real. Observación: abrir un `.py` en
+cp1252 con acentos y un `€`, guardarlo sin cambios y comprobar que el archivo
+sigue siendo cp1252 y que `python archivo.py` muestra el texto original.
+Pruebas: `tests/test_editor_source_encoding.py` (9 casos).
 
 **R-9b7e2c14** (auditoría interna del registro de instalación de los `.asksome`,
 ciclo 382, issue #205) hace que `install.json` se lea con la codificación real

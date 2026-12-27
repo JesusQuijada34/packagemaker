@@ -1,22 +1,24 @@
 # Cola de trabajo — PackageMaker
 
-Última revisión: 2026-12-27 (ciclo 382).
+Última revisión: 2026-12-27 (ciclo 383).
 
-El ciclo 382 corrigió R-9b7e2c14 (el registro `install.json` de un `.asksome`
-instalado se leía como UTF-8 estricto, así que guardado como «UTF-8 con BOM» o
-en «Unicode» la app desaparecía de `--list-asksome`, la desinstalación dejaba
-los accesos directos huérfanos y el removedor autónomo se negaba a desinstalar
-su propia carpeta; ahora los tres lectores usan `lib.file_ops.read_json_tolerant()`
-y la plantilla del removedor lleva su propio decodificador; issue #205, hallazgo
-de la auditoría interna del registro de instalación). Corregido, probado y
-publicado; el detalle vive en `CHANGELOG.md`, en `docs/bugs_en_observacion.md` y
-en el issue. No había reportes nuevos: siguen bloqueados #86, #87, #88 y el
-`WIN32: ACCESO DENEGADO` de #133, #131/#134 esperan perfilado en el equipo del
-reporte, y Q-046, Q-047 y Q-048 siguen pendientes de la decisión del
-propietario.
+El ciclo 383 corrigió R-2f8d4a63: el editor de código leía los `.py` ignorando
+su cookie PEP 263 y los guardaba siempre en UTF-8, así que un guion en ANSI
+(`# -*- coding: cp1252 -*-`) abría el `€` como `U+0080`, al guardarlo sin
+cambios pasaba a UTF-8 conservando la cookie (Python lo releía como cp1252 y el
+paquete compilaba con «Â€») y con una cookie estricta (`ascii`, `latin-1` ante
+un emoji) el guion dejaba de compilar. Ahora lee con `read_python_source()` y
+escribe con la codificación declarada, reescribiendo la cookie —en el archivo y
+en el búfer— cuando el texto no cabe en ella; la barra de estado muestra la
+codificación real. Issue #206, hallazgo de la auditoría interna del editor.
+Corregido, probado y publicado; el detalle vive en `CHANGELOG.md`, en
+`docs/bugs_en_observacion.md` y en el issue. No había reportes nuevos: siguen
+bloqueados #86, #87, #88 y el `WIN32: ACCESO DENEGADO` de #133, #131/#134
+esperan perfilado en el equipo del reporte, y Q-046, Q-047 y Q-048 siguen
+pendientes de la decisión del propietario.
 
-El historial de los ciclos 349–380 que vivía en esta cabecera está en
-`docs/archive/ciclos_mantenimiento.md` (ampliado en el ciclo 382) para que este
+El historial de los ciclos 349–382 que vivía en esta cabecera está en
+`docs/archive/ciclos_mantenimiento.md` (ampliado en el ciclo 383) para que este
 archivo contenga sólo lo pendiente.
 
 La fuente de verdad es GitHub Issues; este archivo mantiene sólo el índice de

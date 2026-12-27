@@ -51,14 +51,24 @@ class _Console:
         self.lines.append(line)
 
 
+class _Label:
+    def __init__(self) -> None:
+        self.text = ""
+
+    def setText(self, text: str) -> None:
+        self.text = text
+
+
 def _editor(text: str):
     class _Stub:
         _write_file = pmCodeEditor.EditorWindow._write_file
 
     stub = _Stub()
     stub.editor = _Text(text)
+    stub.source_encoding = None
     stub.status_bar = _StatusBar()
     stub.console_panel = _Console()
+    stub.encoding_label = _Label()
     return stub
 
 

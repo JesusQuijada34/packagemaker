@@ -1,11 +1,11 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-27 (ciclo 382).
+Última revisión: 2026-12-27 (ciclo 383).
 Último commit procesado: `eefc490` (no hay respuestas nuevas: Q-046, Q-047 y
 Q-048 siguen pendientes). Los ciclos 378 (R-2f8d5a34,
 issue #201), 379 (R-3a4d9f61, issue #202), 380 (R-7f4d2a68, issue #203), 381
-(R-4d2b9e71, issue #204) y 382 (R-9b7e2c14, issue #205) sólo corrigieron bugs
-reproducibles que no pasan por aquí. Los
+(R-4d2b9e71, issue #204), 382 (R-9b7e2c14, issue #205) y 383 (R-2f8d4a63,
+issue #206) sólo corrigieron bugs reproducibles que no pasan por aquí. Los
 ciclos 347 (R-5b9c3e74,
 issue #168), 348 (R-7f2a9c41, issue #169), 349 (R-6b8f1c93, issue #133), 350
 (R-3a9f6d21, issue #170; R-4b7e2a93, issue #171), 351 (R-9a4c7b28, issue
@@ -109,6 +109,17 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   que no cumple las restricciones duras de la sección 21.
 
 ## Historial
+
+- **Ciclo 383 (2026-12-27).** Sin respuestas nuevas ni preguntas nuevas.
+  R-2f8d4a63 (issue #206) corrigió el guardado del editor de código: leía los
+  `.py` con el decodificador tolerante —ignorando la cookie PEP 263— y escribía
+  siempre en UTF-8, así que un guion en ANSI abría el `€` como `U+0080` y, tras
+  guardarlo sin cambios, Python lo releía como cp1252 («Â€»). Ahora lee con
+  `read_python_source()` y escribe con la codificación declarada, reescribiendo
+  la cookie cuando el texto no cabe en ella. Es un bug reproducible de lectura y
+  escritura de archivos del usuario: no cambia el motor FlatCube/BlindCube, el
+  formato, la API pública, la ley de nombres ni el método de compilación, así
+  que no pasa por aquí. Q-046, Q-047 y Q-048 siguen pendientes.
 
 - **Ciclo 381 (2026-12-27).** Sin respuestas nuevas ni preguntas nuevas.
   R-4d2b9e71 (issue #204) corrigió la lectura del adjunto de la página Reportes

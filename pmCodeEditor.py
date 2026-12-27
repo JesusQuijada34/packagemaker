@@ -274,17 +274,89 @@ QProgressBar::chunk {{
 # =============================================================================
 # FUNCIONES UTILITARIAS
 # =============================================================================
-def _read_user_text(path) -> str:
-    """Texto de un archivo del usuario con su codificación real.
+_SOURCE_COOKIE = re.compile(
+    r"^(?P<head>[ \t\f]*#.*?coding[:=][ \t]*)(?P<enc>[-_.a-zA-Z0-9]+)"
+)
 
-    ``read_text_tolerant`` decodifica por el BOM/UTF-16/UTF-8 real, así que un
-    archivo guardado como «Unicode» o «UTF-8 con BOM» ya no se cae al abrirlo ni
-    deja el ``\\ufeff`` que marcaba un error de sintaxis falso. Los saltos de
-    línea se normalizan como hacía el modo texto de ``open()`` para que un
-    archivo CRLF no aparezca entero cambiado en el diálogo de diferencias.
-    """
-    text = read_text_tolerant(path)
+
+def _normalize_newlines(text: str) -> str:
+    """Saltos de línea como los entregaba el modo texto de ``open()``."""
     return text.replace("\r\n", "\n").replace("\r", "\n")
+
+
+def _declared_encoding(text: str) -> Optional[str]:
+    """Codificación de la cookie PEP 263 en las dos primeras líneas, o ``None``."""
+    for line in text.splitlines()[:2]:
+        match = _SOURCE_COOKIE.match(line)
+        if match:
+            return match.group("enc")
+    return None
+
+
+def _read_user_text_encoding(path) -> Tuple[str, Optional[str]]:
+    """Texto de un archivo del usuario y la codificación de su fuente.
+
+    Los ``.py`` se decodifican con la cookie PEP 263, como hace el intérprete y
+    el motor: un guion guardado en ANSI (``# -*- coding: cp1252 -*-``) abría el
+    ``€`` como el carácter de control ``U+0080``. El resto de archivos (y un
+    ``.py`` cuya cookie no sea válida) usan el decodificador tolerante, que
+    resuelve por el BOM, UTF-16 y UTF-8 real.
+    """
+    if os.path.splitext(str(path))[1].lower() in (".py", ".pyw"):
+        from lib.blindcubeEngine.source_io import SourceEncodingError, read_python_source
+
+        try:
+            text, encoding = read_python_source(path)
+        except (SourceEncodingError, OSError):
+            pass
+        else:
+            return _normalize_newlines(text), encoding
+    return _normalize_newlines(read_text_tolerant(path)), None
+
+
+def _read_user_text(path) -> str:
+    """Texto de un archivo del usuario con su codificación real."""
+    return _read_user_text_encoding(path)[0]
+
+
+def _retag_cookie(text: str, encoding: str) -> str:
+    """Reescribe la cookie PEP 263 para que declare ``encoding``."""
+    lines = text.splitlines(keepends=True)
+    for index in range(min(2, len(lines))):
+        match = _SOURCE_COOKIE.match(lines[index])
+        if match:
+            rest = lines[index][match.end():]
+            lines[index] = f"{match.group('head')}{encoding}{rest}"
+            return "".join(lines)
+    return f"# -*- coding: {encoding} -*-\n{text}"
+
+
+def _encode_user_text(text: str, encoding: Optional[str]) -> Tuple[str, str]:
+    """Texto y codificación con que guardarlo, coherentes con su cookie.
+
+    Manda la cookie que el búfer muestra: es lo que Python leerá del archivo.
+    Si el texto no cabe en ella se guarda en UTF-8 y se reescribe la cookie,
+    porque dejar la declaración antigua hacía que Python leyera como ANSI unos
+    bytes UTF-8 («Â€») o que el guion ni siquiera compilara. Sin cookie, el
+    intérprete asume UTF-8, así que sólo se conserva el BOM (``utf-8-sig``).
+    """
+    declared = _declared_encoding(text)
+    if declared:
+        candidate = declared
+    elif (encoding or "").lower() in ("utf-8-sig", "utf_8_sig"):
+        candidate = encoding
+    else:
+        candidate = "utf-8"
+    try:
+        text.encode(candidate)
+    except (UnicodeEncodeError, LookupError):
+        return _retag_cookie(text, "utf-8"), "utf-8"
+    return text, candidate
+
+
+def _encoding_label(encoding: Optional[str]) -> str:
+    """Nombre de la codificación para la barra de estado."""
+    return (encoding or "utf-8").upper()
 
 
 def find_flarm_project(project_name: str) -> Optional[str]:
@@ -2063,6 +2135,7 @@ class EditorWindow(QMainWindow):
     def __init__(self, file_path=None, project_path=None, python_path=None):
         super().__init__()
         self.file_path = file_path
+        self.source_encoding = None
         self.project_path = project_path
         self.python_path = python_path or os.environ.get("PM_PYTHON_PATH", sys.executable)
         self._auto_check_deps = True
@@ -2377,7 +2450,9 @@ class EditorWindow(QMainWindow):
 
     def new_file(self):
         self.file_path = None
+        self.source_encoding = None
         self.editor.setPlainText("")
+        self.encoding_label.setText(_encoding_label(None))
         self.update_title()
         self.highlighter.error_lines.clear()
         self.highlighter.rehighlight()
@@ -2400,7 +2475,10 @@ class EditorWindow(QMainWindow):
     
     def open_file(self, path):
         try:
-            self.editor.setPlainText(_read_user_text(path))
+            text, encoding = _read_user_text_encoding(path)
+            self.editor.setPlainText(text)
+            self.source_encoding = encoding
+            self.encoding_label.setText(_encoding_label(encoding))
             self.file_path = path
             self.update_title()
             self.status_bar.showMessage(
@@ -2535,9 +2613,32 @@ class EditorWindow(QMainWindow):
             self.file_path = path
             self.update_title()
     
+    def _retag_editor_cookie(self, encoding):
+        """Alinea la cookie del búfer con la codificación con que se guardó."""
+        document = self.editor.document()
+        for index in range(min(2, document.blockCount())):
+            block = document.findBlockByNumber(index)
+            match = _SOURCE_COOKIE.match(block.text())
+            if match:
+                cursor = QTextCursor(block)
+                cursor.setPosition(block.position() + match.start("enc"))
+                cursor.setPosition(
+                    block.position() + match.end("enc"),
+                    QTextCursor.MoveMode.KeepAnchor,
+                )
+                cursor.insertText(encoding)
+                return
+
     def _write_file(self, path):
         try:
-            write_text_atomic(path, self.editor.toPlainText(), mode=0o666)
+            text, encoding = _encode_user_text(
+                self.editor.toPlainText(), self.source_encoding
+            )
+            write_text_atomic(path, text, encoding=encoding, mode=0o666)
+            if text != self.editor.toPlainText():
+                self._retag_editor_cookie(encoding)
+            self.source_encoding = encoding
+            self.encoding_label.setText(_encoding_label(encoding))
             self.status_bar.showMessage(
                 tr("editor.status_saved").format(name=os.path.basename(path)), 3000
             )
