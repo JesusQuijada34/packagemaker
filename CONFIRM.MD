@@ -1,13 +1,14 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-27 (ciclo 387).
+Última revisión: 2026-12-27 (ciclo 388).
 Último commit procesado: `5b41a33` (no hay respuestas nuevas: Q-046, Q-047 y
 Q-048 siguen pendientes). Los ciclos 378 (R-2f8d5a34,
 issue #201), 379 (R-3a4d9f61, issue #202), 380 (R-7f4d2a68, issue #203), 381
 (R-4d2b9e71, issue #204), 382 (R-9b7e2c14, issue #205), 383 (R-2f8d4a63,
 issue #206), 384 (R-4c8b9e72, issue #207), 385 (R-5b8e3a72, issue #208), 386
-(R-2c6f1a84, issue #209) y 387 (R-4e7c1a95, issue #210) sólo corrigieron bugs
-reproducibles que no pasan por aquí. Los ciclos 347 (R-5b9c3e74,
+(R-2c6f1a84, issue #209), 387 (R-4e7c1a95, issue #210) y 388 (R-7a3f9c26,
+issue #211) sólo corrigieron bugs reproducibles que no pasan por aquí. Los
+ciclos 347 (R-5b9c3e74,
 issue #168), 348 (R-7f2a9c41, issue #169), 349 (R-6b8f1c93, issue #133), 350
 (R-3a9f6d21, issue #170; R-4b7e2a93, issue #171), 351 (R-9a4c7b28, issue
 #172), 352 (R-2a7f5c93, issue #173), 353 (R-7c1e5b42, issue #174), 354
@@ -110,6 +111,15 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   que no cumple las restricciones duras de la sección 21.
 
 ## Historial
+
+- **Ciclo 388 (2026-12-27).** Sin respuestas nuevas ni preguntas nuevas.
+  R-7a3f9c26 (issue #211) corrigió la cola de reportes: `_read()` daba por
+  válida cualquier lista, así que un elemento que no era un objeto hacía que
+  `drain()`, `enqueue()` y `has_pending()` lanzaran `AttributeError` y que el
+  envío con los pendientes adjuntos fallara. Es un bug reproducible de un
+  almacén del usuario: no cambia el motor, el formato de paquete, la API
+  pública, la ley de nombres ni el método de compilación, así que no pasa por
+  aquí. Q-046, Q-047 y Q-048 siguen pendientes.
 
 - **Ciclo 386 (2026-12-27).** Sin respuestas nuevas ni preguntas nuevas.
   R-2c6f1a84 (issue #209) corrigió el arranque de los backends: cuando `pip`

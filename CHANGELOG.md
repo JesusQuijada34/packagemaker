@@ -1,3 +1,34 @@
+## 2026-12-27 — La cola de reportes reventaba con elementos que no son objetos (R-7a3f9c26, ciclo 388)
+
+Corrección **R-7a3f9c26** (auditoría interna de la cola de reportes,
+issue #211; sin reporte externo). No cambia la interfaz, el motor ni la API
+pública: sólo hace que la cola tolere un archivo del usuario con entradas que no
+son reportes.
+
+- **Síntoma.** Con `data/report_queue.json` guardado como una lista que contenía
+  un número, una cadena o `null` (por ejemplo, tras editarlo a mano), el
+  reintento de los reportes pendientes al arrancar y en la página de Reportes
+  lanzaba `AttributeError: 'int' object has no attribute 'get'`. `drain()` se
+  detenía antes de enviar nada, `enqueue()` no podía guardar un reporte nuevo y
+  `has_pending()` fallaba; además, `pending()`/`count()` devolvían esos
+  elementos como si fueran reportes, y el envío con «adjuntar pendientes»
+  rompía al componer el texto.
+- **Causa.** `lib/report_queue.py::_read()` sólo comprobaba que la raíz fuera
+  una lista, no el tipo de cada elemento, y los consumidores leen cada entrada
+  con `.get`. Los demás almacenes del usuario (`data/pm.data`, el registro de
+  `.asksome` y `aide_history`) ya validan el tipo de cada entrada; la cola de
+  reportes era el que faltaba.
+- **Solución.** `_read()` se queda sólo con los elementos que son objetos. Un
+  elemento que no es un reporte se descarta en lugar de romper el vaciado de la
+  cola; las escrituras siguientes ya no lo guardan. La codificación y el resto
+  del contrato no cambian.
+- **Pruebas.** `tests/test_report_queue_entries.py`: cuatro casos (cola con
+  elementos no-objeto) que fallan con el código anterior —comprobado con
+  `git stash`— y pasan con el arreglo. Suite completa y `pyflakes` limpios.
+- **Cierre.** Publicado en `main` (ciclo 388) y en observación en
+  `docs/bugs_en_observacion.md`; issue #211.
+
+
 ## 2026-12-27 — Un `.iflapp` con el payload dañado lanzaba `LZMAError`/`ReadError` en vez de `IflappError` (R-4e7c1a95, ciclo 387)
 
 Corrección **R-4e7c1a95** (auditoría interna del contenedor `.iflapp`,

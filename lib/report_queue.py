@@ -44,7 +44,14 @@ def _read() -> List[Dict[str, Any]]:
         raw = read_json_tolerant(path)
     except (OSError, ValueError):
         return []
-    return raw if isinstance(raw, list) else []
+    if not isinstance(raw, list):
+        return []
+    # La cola es un archivo del usuario: un elemento que no sea un objeto (un
+    # número, una cadena, ``null``) hacía que ``drain``, ``enqueue`` y
+    # ``has_pending`` reventaran con ``AttributeError`` al leer ``.get``, y que
+    # ``_pending_reports_text`` rompiera el envío de un reporte. Se descartan
+    # esos elementos, igual que los demás almacenes del usuario.
+    return [item for item in raw if isinstance(item, dict)]
 
 
 def _write(entries: List[Dict[str, Any]]) -> bool:

@@ -1,12 +1,28 @@
 # Bugs en observación
 
-Última revisión: 2026-12-27 (ciclo 387).
+Última revisión: 2026-12-27 (ciclo 388).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-7a3f9c26** (auditoría interna de la cola de reportes, ciclo 388, issue #211)
+hace que `data/report_queue.json` tolere elementos que no son objetos.
+`report_queue._read()` sólo comprobaba que la raíz fuera una lista, así que un
+elemento como `1`, `"texto"` o `null` hacía que `drain()`, `enqueue()` y
+`has_pending()` lanzaran `AttributeError: 'int' object has no attribute 'get'`:
+el reintento de los reportes pendientes al arrancar se detenía antes de enviar
+nada, no se podía encolar un reporte nuevo y el envío con «adjuntar pendientes»
+rompía al componer el texto. `pending()`/`count()` devolvían esos elementos como
+si fueran reportes. Ahora `_read()` se queda sólo con los objetos, como ya hacen
+`data/pm.data`, el registro de `.asksome` y `aide_history`. Observación: abrir la
+página de Reportes y vaciar la cola con una `report_queue.json` que contenga
+elementos no-objeto, y confirmar que la aplicación sigue funcionando, que no
+aparecen reportes falsos y que se puede encolar uno nuevo. Pruebas:
+`tests/test_report_queue_entries.py` (4 casos; los 4 fallan con el código
+anterior).
 
 **R-4e7c1a95** (auditoría interna del contenedor `.iflapp`, ciclo 387,
 issue #210) convierte en `IflappError` los fallos del decodificador del payload.
