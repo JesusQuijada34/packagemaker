@@ -1,12 +1,27 @@
 # Bugs en observación
 
-Última revisión: 2026-12-26 (ciclo 380).
+Última revisión: 2026-12-27 (ciclo 381).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-4d2b9e71** (auditoría interna de los archivos de texto del usuario, ciclo
+381, issue #204) hace que el adjunto de la página Reportes y el contexto de AIDE
+se lean con la codificación real del archivo. Antes `ReportPage._on_attach_clicked`
+y `aide_backend.collect_project_context` usaban
+`Path.read_text(encoding="utf-8", errors="replace")`: un `.log`/`.json`/`.txt`
+guardado como «Unicode» (UTF-16), «UTF-8 con BOM» o en cp1252 se incrustaba en
+el issue de GitHub lleno de NUL y signos de reemplazo, y el modelo de AIDE
+recibía los ficheros del proyecto con `\x00` intercalados. Ahora ambas rutas usan
+`lib.file_ops.read_text_tolerant()`. Observación: adjuntar un `.log` guardado
+como «Unicode» y comprobar que el cuerpo del issue muestra el texto legible sin
+NUL; marcar el contexto de AIDE sobre un proyecto con un fichero en UTF-16 y
+comprobar que llega decodificado. Pruebas:
+`tests/test_report_page_ui.py::test_attachment_is_read_with_its_real_encoding` y
+`tests/test_aide_backend.py::CollectContextTest::test_file_in_utf16_is_decoded`.
 
 **R-7f4d2a68** (auditoría interna de la integración de shell, ciclo 380,
 issue #203) hace que la integración de shell de Linux respete `XDG_DATA_HOME` y

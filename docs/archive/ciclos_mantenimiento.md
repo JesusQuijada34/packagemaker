@@ -7487,3 +7487,15 @@ R-9a7d3e61 y R-8c3a7f12 (codificaciones de archivos del usuario, líneas de
 instalación, entre otros). Todos corregidos, probados y publicados; el detalle
 vive en `CHANGELOG.md`, en `docs/archive/ciclos_mantenimiento.md` y en el
 issue correspondiente.
+
+El ciclo 380 corrigió R-7f4d2a68 (la integración de shell de Linux se escribía
+siempre en `~/.local/share` y `~/.config`, ignorando `XDG_DATA_HOME` y
+`XDG_CONFIG_HOME`; ahora `lib/xdg_paths.py` resuelve ambas variables, descarta
+los valores relativos y mantiene el valor por defecto cuando faltan; issue
+#203). Corregido, probado y publicado.
+
+El ciclo 381 corrigió R-4d2b9e71 (el adjunto de la página Reportes y el contexto
+de AIDE se leían como UTF-8 estricto con `errors="replace"`, así que un archivo
+en «Unicode» (UTF-16), «UTF-8 con BOM» o cp1252 llegaba con NUL y signos de
+reemplazo; ahora ambos usan `lib.file_ops.read_text_tolerant()`; issue #204).
+Corregido, probado y publicado.

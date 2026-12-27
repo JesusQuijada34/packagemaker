@@ -1,23 +1,21 @@
 # Cola de trabajo — PackageMaker
 
-Última revisión: 2026-12-26 (ciclo 380).
+Última revisión: 2026-12-27 (ciclo 381).
 
-El ciclo 380 corrigió R-7f4d2a68 (la integración de shell se escribía siempre en
-`~/.local/share` y `~/.config`, ignorando `XDG_DATA_HOME` y `XDG_CONFIG_HOME`:
-en un escritorio que declara esas variables, la asociación de tipo MIME, el
-acceso directo, los `servicemenus`, la miniatura del `.iflapp` y las variables
-de `environment.d` se instalaban en una carpeta que el escritorio no lee, y
-«Instalar integración de shell» no mostraba nada; ahora `lib/xdg_paths.py`
-resuelve las dos variables, descarta los valores relativos y mantiene el valor
-por defecto cuando faltan; issue #203, hallazgo de la auditoría interna de la
-integración de shell). Corregido, probado y publicado; el detalle vive en
-`CHANGELOG.md`, en `docs/bugs_en_observacion.md` y en el issue. No había
-reportes nuevos: siguen bloqueados #86, #87, #88 y el `WIN32: ACCESO DENEGADO`
-de #133, #131/#134 esperan perfilado en el equipo del reporte, y Q-046, Q-047 y
-Q-048 siguen pendientes de la decisión del propietario.
+El ciclo 381 corrigió R-4d2b9e71 (el adjunto de la página Reportes y el contexto
+de AIDE se leían como UTF-8 estricto con `errors="replace"`, así que un archivo
+guardado como «Unicode» (UTF-16), «UTF-8 con BOM» o en cp1252 llegaba al issue de
+GitHub y al modelo con NUL y signos de reemplazo; ahora ambos usan
+`lib.file_ops.read_text_tolerant()`; issue #204, hallazgo de la auditoría
+interna de los archivos de texto del usuario). Corregido, probado y publicado;
+el detalle vive en `CHANGELOG.md`, en `docs/bugs_en_observacion.md` y en el
+issue. No había reportes nuevos: siguen bloqueados #86, #87, #88 y el
+`WIN32: ACCESO DENEGADO` de #133, #131/#134 esperan perfilado en el equipo del
+reporte, y Q-046, Q-047 y Q-048 siguen pendientes de la decisión del
+propietario.
 
-El historial de los ciclos 349–379 que vivía en esta cabecera está en
-`docs/archive/ciclos_mantenimiento.md` (movido en el ciclo 380) para que este
+El historial de los ciclos 349–380 que vivía en esta cabecera está en
+`docs/archive/ciclos_mantenimiento.md` (ampliado en el ciclo 381) para que este
 archivo contenga sólo lo pendiente.
 
 La fuente de verdad es GitHub Issues; este archivo mantiene sólo el índice de

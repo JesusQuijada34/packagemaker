@@ -18,6 +18,8 @@ from __future__ import annotations
 import html
 from typing import List, Optional, Tuple
 
+from lib.file_ops import read_text_tolerant
+
 try:
     from PyQt6.QtCore import QEvent, Qt, QThread, pyqtSignal
     from PyQt6.QtWidgets import (
@@ -508,7 +510,7 @@ class ReportPage(QWidget):
             if file_path.stat().st_size > github_issue_reporter.MAX_ATTACHMENT_BYTES:
                 self._notify("warning", tr("report.attach_too_big"))
                 return
-            self._attachment_text = file_path.read_text(encoding="utf-8", errors="replace")
+            self._attachment_text = read_text_tolerant(file_path)
             self._attachment_name = file_path.name
             self._notify("success", _t("report.attach_ok", name=file_path.name))
         except OSError:

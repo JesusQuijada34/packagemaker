@@ -33,7 +33,7 @@ import urllib.request
 from dataclasses import dataclass, field
 from typing import Callable, Dict, Optional, Sequence, Tuple
 
-from lib.file_ops import path_is_dir
+from lib.file_ops import path_is_dir, read_text_tolerant
 from lib.report_telemetry import sanitize
 
 COPILOT_MODULE = "copilot"
@@ -876,9 +876,9 @@ def collect_project_context(
                 # memoria; los medianos se recortan a ``max_chars``.
                 if entry.stat().st_size > max(200_000, max_chars * 50):
                     continue
-                context[str(entry.relative_to(root))] = entry.read_text(
-                    encoding="utf-8", errors="replace"
-                )[:max_chars]
+                context[str(entry.relative_to(root))] = read_text_tolerant(entry)[
+                    :max_chars
+                ]
             except OSError:
                 continue
     return context

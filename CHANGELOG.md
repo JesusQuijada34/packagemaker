@@ -1,3 +1,36 @@
+## 2026-12-27 — El adjunto del reporte y el contexto de AIDE se corrompían al leer archivos en UTF-16/BOM (R-4d2b9e71, ciclo 381)
+
+Corrección **R-4d2b9e71** (auditoría interna de los archivos de texto del
+usuario, issue #204; sin reporte externo). No cambia el motor
+FlatCube/BlindCube, el formato `.iflapp`/`.mexf`/`.asksome`, la API pública, la
+ley de nombres ni el método de compilación: sólo cómo se decodifican dos
+archivos de texto que escribe el usuario.
+
+- **Síntoma.** Dos rutas leían archivos de texto del usuario como UTF-8 estricto
+  con `errors="replace"`. El **adjunto de la página Reportes**
+  (`ReportPage._on_attach_clicked`) se incrusta en el cuerpo del issue de
+  GitHub: si el usuario adjuntaba un `.log`, `.json` o `.txt` guardado por el
+  Bloc de notas como «Unicode» (UTF-16), «UTF-8 con BOM» o en cp1252, el
+  adjunto llegaba lleno de NUL y signos de reemplazo y el reporte dejaba de ser
+  legible. El **contexto de AIDE** (`collect_project_context`) enviaba al modelo
+  los ficheros del proyecto con NUL intercalados si estaban en UTF-16.
+- **Causa.** `Path.read_text(encoding="utf-8", errors="replace")` decodifica
+  los bytes de UTF-16 como UTF-8: el byte alto de cada carácter queda como
+  `\x00` y los bytes no UTF-8 como `�`. No lanza excepción, así que el
+  contenido se corrompía en silencio.
+- **Solución.** Ambas rutas usan `lib.file_ops.read_text_tolerant()`, que deduce
+  la codificación del contenido (BOM de UTF-8/16/32, UTF-16 sin BOM por el
+  patrón de NUL por posición y la codificación del sistema como respaldo) y no
+  lanza al decodificar. El `OSError` de lectura se sigue capturando igual.
+- **Pruebas.** `tests/test_report_page_ui.py::test_attachment_is_read_with_its_real_encoding`
+  y `tests/test_aide_backend.py::CollectContextTest::test_file_in_utf16_is_decoded`.
+  Ambas fallan con el código anterior (el texto llega con `\x00`) y pasan con la
+  corrección. Suite completa (3258 casos + 2 nuevos) y `pyflakes`/`py_compile`
+  limpios.
+- **Cierre.** Publicado en `main` (ciclo 381) y en observación en
+  `docs/bugs_en_observacion.md`; issue #204.
+
+
 ## 2026-12-26 — La integración de shell de Linux ignoraba `XDG_DATA_HOME` y `XDG_CONFIG_HOME` (R-7f4d2a68, ciclo 380)
 
 Corrección **R-7f4d2a68** (auditoría interna de la integración de shell, issue

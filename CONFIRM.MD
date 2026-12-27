@@ -1,10 +1,11 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-26 (ciclo 380).
-Último commit procesado: `04552cf` (main antes del ciclo 380; no hay respuestas
+Última revisión: 2026-12-27 (ciclo 381).
+Último commit procesado: `eefc490` (main antes del ciclo 381; no hay respuestas
 nuevas, Q-046, Q-047 y Q-048 siguen pendientes). Los ciclos 378 (R-2f8d5a34,
-issue #201), 379 (R-3a4d9f61, issue #202) y 380 (R-7f4d2a68, issue #203) sólo
-corrigieron bugs reproducibles que no pasan por aquí. Los
+issue #201), 379 (R-3a4d9f61, issue #202), 380 (R-7f4d2a68, issue #203) y 381
+(R-4d2b9e71, issue #204) sólo corrigieron bugs reproducibles que no pasan por
+aquí. Los
 ciclos 347 (R-5b9c3e74,
 issue #168), 348 (R-7f2a9c41, issue #169), 349 (R-6b8f1c93, issue #133), 350
 (R-3a9f6d21, issue #170; R-4b7e2a93, issue #171), 351 (R-9a4c7b28, issue
@@ -108,6 +109,17 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   que no cumple las restricciones duras de la sección 21.
 
 ## Historial
+
+- **Ciclo 381 (2026-12-27).** Sin respuestas nuevas ni preguntas nuevas.
+  R-4d2b9e71 (issue #204) corrigió la lectura del adjunto de la página Reportes
+  (`ReportPage._on_attach_clicked`) y del contexto de AIDE
+  (`collect_project_context`): usaban `Path.read_text(encoding="utf-8",
+  errors="replace")`, así que un archivo guardado como «Unicode» (UTF-16),
+  «UTF-8 con BOM» o en cp1252 llegaba al issue de GitHub y al modelo con NUL y
+  signos de reemplazo. Ahora usan `read_text_tolerant()`. Es un bug reproducible
+  de lectura de archivos: no cambia el motor FlatCube/BlindCube, el formato, la
+  API pública, la ley de nombres ni el método de compilación, así que no pasa
+  por aquí. Q-046, Q-047 y Q-048 siguen pendientes.
 
 - **Ciclo 378 (2026-12-26).** Sin respuestas nuevas ni preguntas nuevas.
   R-2f8d5a34 (issue #201) corrigió `pmCodeEditor.find_flarm_project()`: los dos

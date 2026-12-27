@@ -179,6 +179,15 @@ class CollectContextTest(unittest.TestCase):
     def test_missing_directory_returns_empty(self):
         self.assertEqual(aide_backend.collect_project_context("/no/existe"), {})
 
+    def test_file_in_utf16_is_decoded(self):
+        """R-4d2b9e71: un fichero en «Unicode» (UTF-16) se enviaba con NUL."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "datos.json").write_bytes('{"nombre": "ñ"}\n'.encode("utf-16"))
+            context = aide_backend.collect_project_context(root)
+        self.assertEqual(context["datos.json"], '{"nombre": "ñ"}\n')
+        self.assertNotIn("\x00", context["datos.json"])
+
 
 class CollectContextTraversalTest(unittest.TestCase):
     """R-9e4b1d72 (issue #88): el contexto del proyecto se recorría entero.

@@ -125,6 +125,22 @@ def test_pending_reports_are_attached_with_their_content(
     assert "v3.2.7-26.05-20.13" in content
 
 
+def test_attachment_is_read_with_its_real_encoding(page, tmp_path, monkeypatch):
+    """R-4d2b9e71: un adjunto en «Unicode» (UTF-16) llegaba al issue con NUL."""
+    from PyQt6.QtWidgets import QFileDialog
+
+    log = tmp_path / "salida.log"
+    log.write_bytes("Hola\nlínea dos\n".encode("utf-16"))
+    monkeypatch.setattr(
+        QFileDialog,
+        "getOpenFileName",
+        staticmethod(lambda *args, **kwargs: (str(log), "")),
+    )
+    page._on_attach_clicked()
+    assert page._attachment_text == "Hola\nlínea dos\n"
+    assert "\x00" not in page._attachment_text
+
+
 def test_pending_reports_are_not_attached_when_unchecked(
     page, isolated_queue
 ):
