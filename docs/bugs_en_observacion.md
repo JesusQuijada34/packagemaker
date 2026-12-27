@@ -1,12 +1,27 @@
 # Bugs en observación
 
-Última revisión: 2026-12-27 (ciclo 384).
+Última revisión: 2026-12-27 (ciclo 385).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-5b8e3a72** (auditoría interna del empaquetador, ciclo 385, issue #208)
+impidió que `.git` viaje dentro del paquete. Antes, `.git` era un patrón por
+defecto más y una negación del `.gitignore` que casara con él (`!*`, `!.*`,
+`!.git`…) lo volvía a incluir, así que el `.iflapp` distribuido llevaba
+`.git/HEAD`, `.git/objects/…` y `.git/config` —con la URL remota y su token si
+viaja en ella—, cosa que git nunca permite. Ahora `NEVER_PACKAGED_NAMES` y
+`_never_packaged()` lo excluyen en `_should_exclude()` y en el `ignore` de la
+copia, en la raíz y en cualquier nivel (también el archivo `.git` de un
+submódulo), sin tocar el resto de negaciones. Observación: compilar un proyecto
+con `.gitignore` = `!*` y comprobar que el paquete conserva `debug.log` y no
+lleva nada bajo `.git`; repetir con un `.gitignore` normal (`docs/_build/`,
+`!keep.log`) y confirmar que la selección no cambió. Pruebas:
+`tests/test_package_gitignore_paths.py` (39 casos, 3 nuevos) y una matriz
+diferencial aleatoria contra `git ls-files -o --exclude-standard`.
 
 **R-4c8b9e72** (auditoría interna de la plantilla de proyectos, ciclo 384,
 issue #207) hace que el actualizador que viaja dentro de cada paquete exija que

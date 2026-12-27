@@ -1,3 +1,39 @@
+## 2026-12-27 — El empaquetado metía `.git` dentro del `.iflapp` si el `.gitignore` lo re-incluía (R-5b8e3a72, ciclo 385)
+
+Corrección **R-5b8e3a72** (auditoría interna del empaquetador, issue #208; sin
+reporte externo). No cambia el motor FlatCube/BlindCube, el formato
+`.iflapp`/`.mexf`/`.asksome`, la API pública, la ley de nombres ni el método de
+compilación: sólo qué entradas pueden viajar dentro del paquete.
+
+- **Síntoma.** Compilar un proyecto cuyo `.gitignore` trae una negación que casa
+  con `.git` (`!*`, `!.*`, `!.git`…) metía el repositorio entero en el paquete:
+  `.git/HEAD`, `.git/objects/…`, `.git/hooks/…` y `.git/config`, con la URL
+  remota y, si viaja en ella, el token de GitHub. El `.iflapp` distribuido
+  llevaba el historial completo del proyecto.
+- **Causa.** `_load_gitignore_patterns()` pone los patrones por defecto delante
+  y los del usuario detrás, y `_scope_excluded()` hace mandar la última
+  coincidencia para que `!patrón` vuelva a incluir. `.git` era un patrón más, así
+  que una negación amplia lo rescataba; git nunca permite re-incluir `.git`.
+- **Solución.** `NEVER_PACKAGED_NAMES` (`.git`) y `_never_packaged()`: la
+  comprobación va en `_should_exclude()` y en el `ignore` de la copia, así que
+  vale para la raíz y para cualquier nivel (incluido el archivo `.git` de un
+  submódulo) y no depende de los patrones. Las demás negaciones siguen
+  funcionando igual (`!dist/`, `!build/keep.txt`…): ahí sí hay usos legítimos,
+  como empaquetar el resultado de un sitio web que vive en `dist/`.
+- **Pruebas.** `tests/test_package_gitignore_paths.py`: nuevo
+  `test_git_directory_is_never_packaged_despite_a_broad_negation` (`.gitignore`
+  con `*.log` + `!*`: el paquete conserva `debug.log` y no lleva `.git`),
+  `test_nested_git_metadata_is_never_packaged` (`sub/.git` y el archivo `.git`
+  de un submódulo) y `test_should_exclude_always_rejects_git_metadata`. Los tres
+  fallan sin el arreglo. Comprobado además con una matriz diferencial aleatoria
+  contra `git ls-files -o --exclude-standard` (≈300 árboles con `.gitignore`
+  anidados, comodines `*`/`**`, clases POSIX, anclajes y negaciones): sin
+  diferencias. Compilado de extremo a extremo con `--buildthis` sobre un
+  proyecto con `!*`: 26 archivos, ninguno bajo `.git`, y `--verify` correcto.
+  Suite completa y `pyflakes` limpios.
+- **Cierre.** Publicado en `main` (ciclo 385) y en observación en
+  `docs/bugs_en_observacion.md`; issue #208.
+
 ## 2026-12-27 — El updater de los proyectos vaciaba la app instalada si el paquete no era de PackageMaker (R-4c8b9e72, ciclo 384)
 
 Corrección **R-4c8b9e72** (auditoría interna de la plantilla de proyectos,

@@ -7524,3 +7524,12 @@ instalada y aun así informaba de `OK:`. Ahora `install_archive()` exige al meno
 un marcador propio de una app después de extraer y antes de cerrar la app o
 crear el destino, igual que la instalación de PackageMaker desde R-6f8a3d15;
 issue #207). Corregido, probado y publicado.
+
+El ciclo 385 corrigió R-5b8e3a72 (el empaquetador excluía `.git` como un patrón
+por defecto más, así que una negación del `.gitignore` que casara con él —`!*`,
+`!.*`, `!.git`…— volvía a incluirlo: el `.iflapp` distribuido llevaba
+`.git/HEAD`, `.git/objects/…` y `.git/config` con la URL remota y su token, algo
+que git nunca permite. Ahora `.git`, carpeta o archivo de submódulo y en
+cualquier nivel, es una exclusión dura que ninguna negación deshace, sin cambiar
+el resto de negaciones; issue #208, hallazgo de una matriz diferencial aleatoria
+contra `git ls-files -o --exclude-standard`). Corregido, probado y publicado.

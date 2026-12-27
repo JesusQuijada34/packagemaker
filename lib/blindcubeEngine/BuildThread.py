@@ -53,6 +53,14 @@ from lib.package_scripts import is_generated_script, is_infra_script
 from lib.project_locator import describe_available, locate_project
 
 
+#: Entradas que nunca viajan al paquete, ni siquiera si una negación del
+#: ``.gitignore`` las vuelve a incluir: git tampoco permite re-incluir ``.git``.
+#: Sin esta regla, un ``!*`` (o cualquier negación que casara con el nombre)
+#: metía el historial completo —incluida la URL remota con su token— dentro del
+#: ``.iflapp`` (R-5b8e3a72).
+NEVER_PACKAGED_NAMES = (".git",)
+
+
 def package_identity(
     metadata: Dict[str, str], details_bytes: Optional[bytes]
 ) -> Dict[str, str]:
@@ -803,8 +811,24 @@ class FlangCompiler:
                 patterns.append(line)
         return patterns
 
+    @staticmethod
+    def _never_packaged(name: str) -> bool:
+        """``True`` si *name* es metadato que jamás entra en el paquete.
+
+        Las negaciones del ``.gitignore`` pueden re-incluir los patrones por
+        defecto (`build`, `dist`, `__pycache__`…), pero no ``.git``: git
+        tampoco lo permite y el paquete no debe llevar el historial ni la URL
+        remota del repositorio (R-5b8e3a72).
+        """
+        return name in NEVER_PACKAGED_NAMES
+
     def _load_gitignore_patterns(self) -> List[str]:
-        """Carga los patrones de .gitignore si existe."""
+        """Carga los patrones de .gitignore si existe.
+
+        ``.git`` se lista aquí y además se refuerza en ``_never_packaged``,
+        porque una negación posterior del ``.gitignore`` no debe poder
+        devolverlo al paquete.
+        """
         patterns = [
             "requirements.txt", "*.pyc", "__pycache__", ".git", ".gitignore", 
             "build", "dist", "*.spec", "*.py", ".idea", ".vscode", ".github"
@@ -1101,6 +1125,8 @@ class FlangCompiler:
         relative_path = Path(
             str(relative if relative is not None else name).replace("\\", "/")
         )
+        if self._never_packaged(relative_path.name):
+            return True
         return self._excluded_in_scopes(
             name, relative_path, [(Path(), patterns)], is_dir=is_dir
         )
@@ -1158,6 +1184,7 @@ class FlangCompiler:
                 c
                 for c in contents
                 if is_output_entry(Path(directory) / c)
+                or self._never_packaged(c)
                 or self._excluded_in_scopes(
                     c,
                     relative_dir / c,

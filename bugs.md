@@ -1,25 +1,22 @@
 # Cola de trabajo — PackageMaker
 
-Última revisión: 2026-12-27 (ciclo 384).
+Última revisión: 2026-12-27 (ciclo 385).
 
-El ciclo 384 corrigió R-4c8b9e72: el actualizador que viaja dentro de cada
-paquete (`src/templates/project/updater.py.template`) aceptaba cualquier archivo
-legible y lo aplicaba por diferencias, que **elimina** los archivos del destino
-ausentes en el paquete. Instalar una descarga equivocada —un ZIP cualquiera
-renombrado, un archivo de otro programa, un proyecto vacío— vaciaba la
-aplicación instalada y aun así informaba de `OK:`. Ahora exige al menos un
-marcador propio de una app (`details.xml`, `version.res`, `autorun`,
-`autorun.bat`, `.storedetail`, `updater.py`, `config/settings.json`) después de
-extraer y antes de cerrar la app o crear el destino, igual que la instalación de
-PackageMaker desde R-6f8a3d15. Issue #207, hallazgo de la auditoría interna de
-la plantilla. Corregido, probado y publicado; el detalle vive en `CHANGELOG.md`,
-en `docs/bugs_en_observacion.md` y en el issue. No había reportes nuevos: siguen
-bloqueados #86, #87, #88 y el `WIN32: ACCESO DENEGADO` de #133, #131/#134
-esperan perfilado en el equipo del reporte, y Q-046, Q-047 y Q-048 siguen
-pendientes de la decisión del propietario.
+El ciclo 385 corrigió R-5b8e3a72: el empaquetador excluía `.git` con un patrón
+por defecto más, así que una negación del `.gitignore` que casara con él
+(`!*`, `!.*`, `!.git`…) volvía a incluirlo y el `.iflapp` distribuido se llevaba
+el historial completo del repositorio, incluida `.git/config` con la URL remota
+y su token. Ahora `.git` (carpeta o archivo de submódulo, en cualquier nivel) es
+una exclusión dura que ninguna negación puede deshacer, como en git; issue #208,
+hallazgo de la auditoría interna. Corregido, probado y publicado; el detalle vive
+en `CHANGELOG.md`, en `docs/bugs_en_observacion.md` y en el issue. No había
+reportes nuevos: siguen bloqueados #86, #87, #88 y el `WIN32: ACCESO DENEGADO` de
+#133, #131/#134 esperan perfilado en el equipo del reporte, el ciclo 384 sigue en
+observación (R-4c8b9e72) y Q-046, Q-047 y Q-048 siguen pendientes de la decisión
+del propietario.
 
-El historial de los ciclos 349–383 que vivía en esta cabecera está en
-`docs/archive/ciclos_mantenimiento.md` (ampliado en el ciclo 384) para que este
+El historial de los ciclos 349–384 que vivía en esta cabecera está en
+`docs/archive/ciclos_mantenimiento.md` (ampliado en el ciclo 385) para que este
 archivo contenga sólo lo pendiente.
 
 La fuente de verdad es GitHub Issues; este archivo mantiene sólo el índice de

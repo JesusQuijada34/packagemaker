@@ -952,3 +952,73 @@ def test_gitignore_saved_with_bom_or_utf16_still_excludes(tmp_path, encoding):
     assert not (package / "secrets").exists()
     assert not (package / "sub" / "scratch").exists()
     assert (package / "sub" / "keep.txt").is_file()
+
+
+def _git_repository(project: Path) -> None:
+    """Crea un ``.git`` mínimo con la forma de un repositorio real."""
+    (project / ".git" / "objects" / "ab").mkdir(parents=True)
+    (project / ".git" / "HEAD").write_text("ref: refs/heads/main\n", encoding="utf-8")
+    (project / ".git" / "config").write_text(
+        "[remote \"origin\"]\n\turl = https://token@github.com/u/repo.git\n",
+        encoding="utf-8",
+    )
+    (project / ".git" / "objects" / "ab" / "cdef").write_bytes(b"\x00binario")
+
+
+def test_git_directory_is_never_packaged_despite_a_broad_negation(tmp_path):
+    """``!*`` en el ``.gitignore`` no puede re-incluir ``.git`` (R-5b8e3a72).
+
+    git nunca permite re-incluir ``.git``: los patrones por defecto del
+    empaquetador se evalúan como cualquier otro y manda la última coincidencia,
+    así que una negación amplia metía el historial completo —y la URL remota con
+    su token— dentro del ``.iflapp``.
+    """
+    project = tmp_path / "project"
+    project.mkdir()
+    _git_repository(project)
+    (project / "app.txt").write_text("app", encoding="utf-8")
+    (project / "debug.log").write_text("ruido", encoding="utf-8")
+    (project / ".gitignore").write_text("*.log\n!*\n", encoding="utf-8")
+
+    compiler = _compiler(project, tmp_path / "out")
+    package = tmp_path / "package"
+    package.mkdir()
+    compiler._copy_package_files(package, "Linux")
+
+    assert not (package / ".git").exists()
+    # La negación sigue funcionando para lo que sí es contenido del proyecto.
+    assert (package / "debug.log").is_file()
+    assert (package / "app.txt").is_file()
+
+
+def test_nested_git_metadata_is_never_packaged(tmp_path):
+    """Un ``.git`` anidado o el archivo de submódulo tampoco viajan al paquete."""
+    project = tmp_path / "project"
+    (project / "sub").mkdir(parents=True)
+    (project / "vendor").mkdir()
+    _git_repository(project / "sub")
+    (project / "vendor" / ".git").write_text("gitdir: ../.git/modules/vendor\n", encoding="utf-8")
+    (project / "sub" / "code.txt").write_text("codigo", encoding="utf-8")
+    (project / ".gitignore").write_text("!*\n", encoding="utf-8")
+
+    compiler = _compiler(project, tmp_path / "out")
+    package = tmp_path / "package"
+    package.mkdir()
+    compiler._copy_package_files(package, "Linux")
+
+    assert not (package / "sub" / ".git").exists()
+    assert not (package / "vendor" / ".git").exists()
+    assert (package / "sub" / "code.txt").is_file()
+
+
+def test_should_exclude_always_rejects_git_metadata(tmp_path):
+    """La exclusión de ``.git`` no depende de los patrones del proyecto."""
+    project = tmp_path / "project"
+    project.mkdir()
+    (project / ".gitignore").write_text("!*\n", encoding="utf-8")
+    compiler = _compiler(project, tmp_path / "out")
+    patterns = compiler._load_gitignore_patterns()
+
+    assert compiler._should_exclude(".git", patterns, relative=".git", is_dir=True) is True
+    assert compiler._should_exclude(".git", patterns, relative="sub/.git", is_dir=False) is True
+    assert compiler._should_exclude("app.txt", patterns, relative="app.txt") is False

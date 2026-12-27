@@ -1,12 +1,12 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-27 (ciclo 384).
+Última revisión: 2026-12-27 (ciclo 385).
 Último commit procesado: `eefc490` (no hay respuestas nuevas: Q-046, Q-047 y
 Q-048 siguen pendientes). Los ciclos 378 (R-2f8d5a34,
 issue #201), 379 (R-3a4d9f61, issue #202), 380 (R-7f4d2a68, issue #203), 381
 (R-4d2b9e71, issue #204), 382 (R-9b7e2c14, issue #205), 383 (R-2f8d4a63,
-issue #206) y 384 (R-4c8b9e72, issue #207) sólo corrigieron bugs reproducibles
-que no pasan por aquí. Los ciclos 347 (R-5b9c3e74,
+issue #206), 384 (R-4c8b9e72, issue #207) y 385 (R-5b8e3a72, issue #208) sólo
+corrigieron bugs reproducibles que no pasan por aquí. Los ciclos 347 (R-5b9c3e74,
 issue #168), 348 (R-7f2a9c41, issue #169), 349 (R-6b8f1c93, issue #133), 350
 (R-3a9f6d21, issue #170; R-4b7e2a93, issue #171), 351 (R-9a4c7b28, issue
 #172), 352 (R-2a7f5c93, issue #173), 353 (R-7c1e5b42, issue #174), 354
