@@ -242,6 +242,19 @@ Repo: `https://github.com/JesusQuijada34/packagemaker.git`, rama de trabajo `mai
   «Instalar integración de shell» no mostraba nada. `install_plan`,
   `uninstall_plan` e `install_file` aceptan `config_dir` para que las pruebas no
   escriban `environment.d` en el HOME real. `tests/test_xdg_paths.py` lo cubre.
+- **Registro de instalación de un `.asksome`** (R-9b7e2c14, ciclo 382): ningún
+  lector de `install.json` puede usar `read_text(encoding="utf-8")`. Los tres
+  lectores de `lib/blindcubeEngine/asksome_installer.py` (`read_record`,
+  `list_installed` y `uninstall_asksome`) usan
+  `lib.file_ops.read_json_tolerant()`. Con UTF-8 estricto, un registro guardado
+  como «UTF-8 con BOM» o en «Unicode» (UTF-16) desaparecía de `--list-asksome`,
+  la desinstalación borraba la carpeta pero dejaba los accesos directos
+  huérfanos y el removedor autónomo se negaba a desinstalar su propia carpeta.
+  La plantilla `_REMOVEME_TEMPLATE` es autocontenida (no importa `lib`), así que
+  lleva su propio `_decode_text()` (BOM de UTF-8/16/32, patrón de NUL y
+  codificación del sistema); es una cadena de `.format()`, de modo que cualquier
+  llave literal que se añada debe ir duplicada. `tests/test_mexf_asksome.py` lo
+  cubre.
 - **Ventanas translúcidas y sombras** (R-2b9e4c17, ciclo 121): una
   ventana de nivel superior con `WA_TranslucentBackground` se compone en
   Windows con `UpdateLayeredWindow`, que exige que el rectángulo sucio de

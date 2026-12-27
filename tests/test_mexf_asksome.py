@@ -435,6 +435,68 @@ def test_uninstall_asksome_purges_files_and_shortcuts(tmp_path):
     assert list_installed(install_root) == []
 
 
+def _rewrite_record(record, encoding):
+    """Vuelve a guardar ``install.json`` como lo dejaría un editor del usuario."""
+    path = Path(record.install_dir) / "install.json"
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    text = json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
+    if encoding == "utf-16-le":  # UTF-16 sin BOM: se reconoce por el patrón de NUL
+        path.write_bytes(text.encode("utf-16-le"))
+    elif encoding == "utf-16":
+        path.write_bytes(text.encode("utf-16"))
+    else:
+        path.write_bytes(b"\xef\xbb\xbf" + text.encode("utf-8"))
+
+
+@pytest.mark.parametrize("encoding", ["utf-8-sig", "utf-16"])
+def test_install_record_is_read_with_its_real_encoding(tmp_path, encoding):
+    """Un ``install.json`` guardado con BOM o en UTF-16 sigue siendo legible."""
+    from lib.blindcubeEngine.asksome_installer import install_asksome, list_installed, read_record
+
+    artifact, install_root, shortcuts = _install_fixture(tmp_path)
+    record = install_asksome(artifact, install_root, shortcut_dirs=[shortcuts])
+    _rewrite_record(record, encoding)
+
+    assert [item.app_id for item in list_installed(install_root)] == ["influent.demo"]
+    assert read_record("influent.demo", install_root).install_dir == record.install_dir
+
+
+def test_uninstall_removes_shortcuts_when_record_has_bom(tmp_path):
+    """Con el registro en «UTF-8 con BOM» la desinstalación no deja accesos huérfanos."""
+    from lib.blindcubeEngine.asksome_installer import install_asksome, uninstall_asksome
+
+    artifact, install_root, shortcuts = _install_fixture(tmp_path)
+    record = install_asksome(artifact, install_root, shortcut_dirs=[shortcuts])
+    _rewrite_record(record, "utf-8-sig")
+
+    uninstall_asksome(record.app_id, install_root)
+
+    assert not Path(record.install_dir).exists()
+    assert all(not Path(item).exists() for item in record.shortcuts)
+
+
+@pytest.mark.parametrize("encoding", ["utf-8-sig", "utf-16", "utf-16-le"])
+def test_generated_removeme_accepts_record_with_bom(tmp_path, encoding):
+    """El removedor autónomo desinstala aunque el registro tenga BOM o sea UTF-16."""
+    import subprocess
+    import sys as _sys
+
+    from lib.blindcubeEngine.asksome_installer import install_asksome
+
+    artifact, install_root, shortcuts = _install_fixture(tmp_path)
+    record = install_asksome(artifact, install_root, shortcut_dirs=[shortcuts])
+    _rewrite_record(record, encoding)
+
+    result = subprocess.run(
+        [_sys.executable, str(Path(record.install_dir) / "removeme.py"), "--silent"],
+        capture_output=True,
+        text=True,
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert not Path(record.install_dir).exists()
+
+
 def test_uninstall_silent_on_missing(tmp_path):
     from lib.blindcubeEngine.asksome_installer import AsksomeInstallError, uninstall_asksome
 

@@ -36,6 +36,7 @@ from lib.file_ops import (
     path_exists,
     path_is_dir,
     path_is_file,
+    read_json_tolerant,
     remove_tree,
 )
 
@@ -338,7 +339,7 @@ def read_record(app_id: str, install_root: Path | str) -> InstallRecord:
     if not present:
         raise AsksomeInstallError(f"No hay registro de instalación para {app_id}")
     try:
-        data = json.loads(path.read_text(encoding="utf-8"))
+        data = read_json_tolerant(path)
     except (OSError, ValueError) as exc:
         raise AsksomeInstallError(f"Registro de instalación ilegible para {app_id}: {exc}") from exc
     try:
@@ -396,7 +397,7 @@ def list_installed(install_root: Path | str) -> List[InstallRecord]:
         record_path = entry / RECORD_NAME
         if path_is_dir(entry) and path_is_file(record_path):
             try:
-                records.append(_record_from_mapping(json.loads(record_path.read_text(encoding="utf-8"))))
+                records.append(_record_from_mapping(read_json_tolerant(record_path)))
             except (OSError, ValueError, TypeError):
                 continue
     return records
@@ -427,7 +428,7 @@ def uninstall_asksome(
     record_path = target / RECORD_NAME
     if path_is_file(record_path):
         try:
-            record = _record_from_mapping(json.loads(record_path.read_text(encoding="utf-8")))
+            record = _record_from_mapping(read_json_tolerant(record_path))
         except (OSError, ValueError, TypeError):
             record = None
         if record:
@@ -467,8 +468,10 @@ Uso:
     removeme --force           # desinstala aunque la carpeta no sea la registrada
 """
 import argparse
+import codecs
 import errno
 import json
+import locale
 import os
 import shutil
 import stat
@@ -512,7 +515,12 @@ def _install_dir():
 
 
 def _read_record(target):
-    """Contenido de ``install.json`` en *target*, o ``None`` si falta o no sirve."""
+    """Contenido de ``install.json`` en *target*, o ``None`` si falta o no sirve.
+
+    El registro es un archivo del usuario: un editor lo puede guardar como
+    «UTF-8 con BOM» o en «Unicode» (UTF-16). Leerlo siempre como UTF-8 devolvía
+    ``None`` y el removedor se negaba a desinstalar su propia carpeta.
+    """
     record = target / {record_name!r}
     try:
         present = record.is_file()
@@ -521,10 +529,37 @@ def _read_record(target):
     if not present:
         return None
     try:
-        data = json.loads(record.read_text(encoding="utf-8"))
+        data = json.loads(_decode_text(record.read_bytes()))
     except (OSError, ValueError):
         return None
     return data if isinstance(data, dict) else None
+
+
+def _decode_text(raw):
+    """Decodifica el registro con la codificación que trae el archivo."""
+    if raw.startswith(codecs.BOM_UTF32_LE) or raw.startswith(codecs.BOM_UTF32_BE):
+        return raw.decode("utf-32")
+    if raw.startswith(codecs.BOM_UTF16_LE) or raw.startswith(codecs.BOM_UTF16_BE):
+        return raw.decode("utf-16")
+    if raw.startswith(codecs.BOM_UTF8):
+        raw = raw[len(codecs.BOM_UTF8):]
+    sample = raw[:1024]
+    if len(sample) >= 4:
+        ratios = [
+            sample[slot::4].count(0) / max(1, len(sample[slot::4])) for slot in range(4)
+        ]
+        if ratios[1] >= 0.85 and ratios[3] >= 0.85:
+            return raw.decode("utf-32-le" if ratios[2] >= 0.85 else "utf-16-le")
+        if ratios[0] >= 0.85 and ratios[2] >= 0.85:
+            return raw.decode("utf-32-be" if ratios[1] >= 0.85 else "utf-16-be")
+    try:
+        return raw.decode("utf-8")
+    except UnicodeDecodeError:
+        pass
+    try:
+        return raw.decode(locale.getpreferredencoding(False))
+    except (UnicodeDecodeError, LookupError):
+        return raw.decode("latin-1")
 
 
 def _is_install_dir(target):

@@ -1,3 +1,48 @@
+## 2026-12-27 — Un `install.json` en «Unicode» o con BOM ocultaba la app y dejaba la desinstalación a medias (R-9b7e2c14, ciclo 382)
+
+Corrección **R-9b7e2c14** (auditoría interna del registro de instalación de los
+`.asksome`, issue #205; sin reporte externo). No cambia el motor
+FlatCube/BlindCube, el formato `.iflapp`/`.mexf`/`.asksome`, la API pública, la
+ley de nombres ni el método de compilación: sólo cómo se decodifica el registro
+`install.json` de una instalación.
+
+- **Síntoma.** El registro de un `.asksome` instalado se leía como UTF-8
+  estricto. Si un editor lo guardaba como «UTF-8 con BOM» o en «Unicode»
+  (UTF-16), o si se restauraba desde una copia con esas codificaciones: (1)
+  `--list-asksome` y `list_installed()` **no mostraban la app**, aunque siguiera
+  instalada; (2) `--uninstall-asksome` borraba la carpeta pero **dejaba los
+  accesos directos del escritorio huérfanos**, apuntando a una app ya
+  inexistente, porque el registro ilegible se descartaba y no se purgaban los
+  `shortcuts`; (3) el removedor autónomo `removeme.py` **se negaba a
+  desinstalar su propia carpeta** («no contiene un registro de instalación
+  válido») y la app quedaba instalada sin forma de quitarla; (4)
+  `read_record()`/`--build-removeme` fallaban con «Registro de instalación
+  ilegible».
+- **Causa.** `json.loads(path.read_text(encoding="utf-8"))` en los tres lectores
+  del instalador y en la plantilla `_REMOVEME_TEMPLATE`. Un BOM hace que
+  `json.loads` lance `JSONDecodeError` (un `ValueError`) y un archivo UTF-16
+  lanza `UnicodeDecodeError`: los lectores lo interpretaban como «no hay
+  registro» o «registro ilegible» en vez de leer el mismo contenido bien
+  codificado.
+- **Solución.** `read_record()`, `list_installed()` y `uninstall_asksome()` usan
+  `lib.file_ops.read_json_tolerant()`, que deduce la codificación por el
+  contenido. La plantilla del removedor es autocontenida (no puede importar
+  `lib`), así que lleva su propio `_decode_text()` con los BOM de UTF-8/16/32,
+  la detección de UTF-16/32 sin BOM por el patrón de NUL y la codificación del
+  sistema como respaldo. El registro se sigue escribiendo en UTF-8 sin BOM y las
+  comprobaciones de seguridad del removedor (`app_id` y `install_dir`
+  registrados, `--force`) no cambian.
+- **Pruebas.** `tests/test_mexf_asksome.py::test_install_record_is_read_with_its_real_encoding`
+  (`utf-8-sig`, `utf-16`), `::test_uninstall_removes_shortcuts_when_record_has_bom`
+  y `::test_generated_removeme_accepts_record_with_bom` (`utf-8-sig`, `utf-16`,
+  `utf-16-le`). Los cuatro casos fallan con el código anterior (lista vacía,
+  accesos directos presentes, removedor con código 2) y pasan con la
+  corrección. Suite completa (3260 casos + 6 nuevos) y
+  `pyflakes`/`py_compile` limpios.
+- **Cierre.** Publicado en `main` (ciclo 382) y en observación en
+  `docs/bugs_en_observacion.md`; issue #205.
+
+
 ## 2026-12-27 — El adjunto del reporte y el contexto de AIDE se corrompían al leer archivos en UTF-16/BOM (R-4d2b9e71, ciclo 381)
 
 Corrección **R-4d2b9e71** (auditoría interna de los archivos de texto del

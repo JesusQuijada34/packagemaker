@@ -7499,3 +7499,11 @@ de AIDE se leían como UTF-8 estricto con `errors="replace"`, así que un archiv
 en «Unicode» (UTF-16), «UTF-8 con BOM» o cp1252 llegaba con NUL y signos de
 reemplazo; ahora ambos usan `lib.file_ops.read_text_tolerant()`; issue #204).
 Corregido, probado y publicado.
+
+El ciclo 382 corrigió R-9b7e2c14 (el registro `install.json` de un `.asksome`
+instalado se leía como UTF-8 estricto: guardado como «UTF-8 con BOM» o en
+«Unicode» (UTF-16) la app desaparecía de `--list-asksome`, la desinstalación
+borraba la carpeta pero dejaba los accesos directos huérfanos y el removedor
+autónomo `removeme.py` se negaba a desinstalar su propia carpeta; ahora los tres
+lectores usan `lib.file_ops.read_json_tolerant()` y la plantilla del removedor
+lleva su propio `_decode_text()`; issue #205). Corregido, probado y publicado.

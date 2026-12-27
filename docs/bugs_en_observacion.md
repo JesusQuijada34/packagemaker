@@ -1,12 +1,29 @@
 # Bugs en observación
 
-Última revisión: 2026-12-27 (ciclo 381).
+Última revisión: 2026-12-27 (ciclo 382).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-9b7e2c14** (auditoría interna del registro de instalación de los `.asksome`,
+ciclo 382, issue #205) hace que `install.json` se lea con la codificación real
+del archivo. Antes `read_record()`, `list_installed()` y `uninstall_asksome()`
+usaban `json.loads(path.read_text(encoding="utf-8"))`: un registro guardado como
+«UTF-8 con BOM» o en «Unicode» (UTF-16) desaparecía de `--list-asksome`, la
+desinstalación dejaba los accesos directos huérfanos y el removedor autónomo
+`removeme.py` se negaba a desinstalar su propia carpeta. Ahora los tres lectores
+usan `lib.file_ops.read_json_tolerant()` y la plantilla del removedor lleva su
+propio `_decode_text()` (BOM de UTF-8/16/32, patrón de NUL y codificación del
+sistema). Observación: instalar un `.asksome`, reescribir su `install.json` como
+«Unicode» con el Bloc de notas y comprobar que `--list-asksome` sigue mostrando
+la app, que `--uninstall-asksome` retira también los accesos directos y que el
+`removeme.py` de la carpeta desinstala sin `--force`. Pruebas:
+`tests/test_mexf_asksome.py::test_install_record_is_read_with_its_real_encoding`,
+`::test_uninstall_removes_shortcuts_when_record_has_bom` y
+`::test_generated_removeme_accepts_record_with_bom`.
 
 **R-4d2b9e71** (auditoría interna de los archivos de texto del usuario, ciclo
 381, issue #204) hace que el adjunto de la página Reportes y el contexto de AIDE

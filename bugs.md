@@ -1,21 +1,22 @@
 # Cola de trabajo — PackageMaker
 
-Última revisión: 2026-12-27 (ciclo 381).
+Última revisión: 2026-12-27 (ciclo 382).
 
-El ciclo 381 corrigió R-4d2b9e71 (el adjunto de la página Reportes y el contexto
-de AIDE se leían como UTF-8 estricto con `errors="replace"`, así que un archivo
-guardado como «Unicode» (UTF-16), «UTF-8 con BOM» o en cp1252 llegaba al issue de
-GitHub y al modelo con NUL y signos de reemplazo; ahora ambos usan
-`lib.file_ops.read_text_tolerant()`; issue #204, hallazgo de la auditoría
-interna de los archivos de texto del usuario). Corregido, probado y publicado;
-el detalle vive en `CHANGELOG.md`, en `docs/bugs_en_observacion.md` y en el
-issue. No había reportes nuevos: siguen bloqueados #86, #87, #88 y el
+El ciclo 382 corrigió R-9b7e2c14 (el registro `install.json` de un `.asksome`
+instalado se leía como UTF-8 estricto, así que guardado como «UTF-8 con BOM» o
+en «Unicode» la app desaparecía de `--list-asksome`, la desinstalación dejaba
+los accesos directos huérfanos y el removedor autónomo se negaba a desinstalar
+su propia carpeta; ahora los tres lectores usan `lib.file_ops.read_json_tolerant()`
+y la plantilla del removedor lleva su propio decodificador; issue #205, hallazgo
+de la auditoría interna del registro de instalación). Corregido, probado y
+publicado; el detalle vive en `CHANGELOG.md`, en `docs/bugs_en_observacion.md` y
+en el issue. No había reportes nuevos: siguen bloqueados #86, #87, #88 y el
 `WIN32: ACCESO DENEGADO` de #133, #131/#134 esperan perfilado en el equipo del
 reporte, y Q-046, Q-047 y Q-048 siguen pendientes de la decisión del
 propietario.
 
 El historial de los ciclos 349–380 que vivía en esta cabecera está en
-`docs/archive/ciclos_mantenimiento.md` (ampliado en el ciclo 381) para que este
+`docs/archive/ciclos_mantenimiento.md` (ampliado en el ciclo 382) para que este
 archivo contenga sólo lo pendiente.
 
 La fuente de verdad es GitHub Issues; este archivo mantiene sólo el índice de
