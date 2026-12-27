@@ -10,8 +10,9 @@ Como `drain()` marca la huella después de cada envío, el vaciado se detenía t
 el primero: el reintento del arranque no vaciaba la cola, `--flush-reports`
 terminaba con la traza, el botón de reintento no enviaba nada y el reporte ya
 enviado se reenviaba. Ahora `_timestamp()` normaliza cada valor; issue #212,
-hallazgo de la auditoría interna. Ya está en `main` y su detalle y seguimiento
-viven en `CHANGELOG.md`, `docs/bugs_en_observacion.md` y el issue.
+hallazgo de la auditoría interna. Ya está en `main` (commit `4f72feb`) y su
+detalle y seguimiento viven en `CHANGELOG.md`, `docs/bugs_en_observacion.md` y
+el issue.
 El ciclo 388 (R-7a3f9c26, issue #211) y el 387 (R-4e7c1a95, issue #210) también
 están publicados y en seguimiento.
 No había reportes nuevos: siguen bloqueados #86, #87, #88 y el `WIN32: ACCESO DENEGADO`

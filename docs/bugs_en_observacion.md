@@ -26,7 +26,7 @@ objeto, vaciar la cola desde el arranque, `--flush-reports` y el botón de la
 página de Reportes, y confirmar que se envían todos los pendientes, que no se
 duplica ninguno y que el archivo queda con valores numéricos. Pruebas:
 `tests/test_report_sent_store_values.py` (3 casos; los 2 primeros fallan con el
-código anterior). Publicado en `main` en el ciclo 389.
+código anterior). Publicado en `main` en el commit `4f72feb`.
 
 **R-7a3f9c26** (auditoría interna de la cola de reportes, ciclo 388, issue #211)
 hace que `data/report_queue.json` tolere elementos que no son objetos.

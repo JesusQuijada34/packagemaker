@@ -35,8 +35,8 @@ la API pública: sólo evita que un archivo del usuario detenga el reenvío.
   vaciado con un valor en texto en el almacén, y `record_sent()` con valores
   `null`, lista y objeto. El tercero comprueba que el recorte conserva las 200
   huellas más recientes. Suite completa y `pyflakes` limpios.
-- **Cierre.** Publicado en `main` (ciclo 389) y en observación en
-  `docs/bugs_en_observacion.md`; issue #212.
+- **Cierre.** Publicado en `main` en el commit `4f72feb` (ciclo 389) y en
+  observación en `docs/bugs_en_observacion.md`; issue #212.
 
 ## 2026-12-27 — La cola de reportes reventaba con elementos que no son objetos (R-7a3f9c26, ciclo 388)
 
