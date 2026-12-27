@@ -345,7 +345,10 @@ def _decompress(data: bytes, codec: str) -> bytes:
     if codec == "none":
         return data
     if codec == "lzma":
-        return lzma.decompress(data, format=lzma.FORMAT_ALONE)
+        try:
+            return lzma.decompress(data, format=lzma.FORMAT_ALONE)
+        except (lzma.LZMAError, EOFError) as exc:
+            raise IflappError("El payload del paquete está dañado (LZMA inválido).") from exc
     raise IflappError(f"Códec de compresión no soportado: {codec!r}")
 
 
@@ -807,32 +810,39 @@ def extract_iflapp(
     destination_path = destination_path.resolve()
 
     tar_bytes = read_iflapp_payload(path, password=password)
+    try:
+        with tarfile.open(fileobj=io.BytesIO(tar_bytes), mode="r") as tar:
+            return _extract_tar_members(tar, destination_path)
+    except tarfile.TarError as exc:
+        raise IflappError("El contenido del paquete está dañado (TAR inválido).") from exc
+
+
+def _extract_tar_members(tar: tarfile.TarFile, destination_path: Path) -> List[Path]:
+    """Vuelca los miembros regulares del TAR validando enlaces y rutas."""
     extracted: List[Path] = []
-    with tarfile.open(fileobj=io.BytesIO(tar_bytes), mode="r") as tar:
-        members = tar.getmembers()
-        for member in members:
-            if member.issym() or member.islnk():
-                raise IflappError(f"Enlaces no permitidos en el paquete: {member.name!r}")
-            if not (member.isfile() or member.isdir()):
-                continue
-            target = _safe_member_target(destination_path, member.name)
-            if member.isdir():
-                target.mkdir(parents=True, exist_ok=True)
-                extracted.append(target)
-                continue
-            target.parent.mkdir(parents=True, exist_ok=True)
-            source = tar.extractfile(member)
-            if source is None:
-                continue
-            with target.open("wb") as output:
-                output.write(source.read())
-            mode = member.mode & 0o777
-            if mode:
-                try:
-                    os.chmod(target, mode)
-                except OSError:
-                    pass
+    for member in tar.getmembers():
+        if member.issym() or member.islnk():
+            raise IflappError(f"Enlaces no permitidos en el paquete: {member.name!r}")
+        if not (member.isfile() or member.isdir()):
+            continue
+        target = _safe_member_target(destination_path, member.name)
+        if member.isdir():
+            target.mkdir(parents=True, exist_ok=True)
             extracted.append(target)
+            continue
+        target.parent.mkdir(parents=True, exist_ok=True)
+        source = tar.extractfile(member)
+        if source is None:
+            continue
+        with target.open("wb") as output:
+            output.write(source.read())
+        mode = member.mode & 0o777
+        if mode:
+            try:
+                os.chmod(target, mode)
+            except OSError:
+                pass
+        extracted.append(target)
     return extracted
 
 
@@ -842,8 +852,11 @@ def _extract_legacy_zip(path: Path, destination: Path | str) -> List[Path]:
 
     from lib.safe_zip import safe_extract_zip
 
-    with zipfile.ZipFile(path, "r") as archive:
-        return safe_extract_zip(archive, destination)
+    try:
+        with zipfile.ZipFile(path, "r") as archive:
+            return safe_extract_zip(archive, destination)
+    except zipfile.BadZipFile as exc:
+        raise IflappError("El ZIP histórico del paquete está dañado.") from exc
 
 
 def list_iflapp(path: Path | str) -> List[Dict]:
@@ -852,8 +865,14 @@ def list_iflapp(path: Path | str) -> List[Dict]:
     if sniff_format(path) == "zip":
         import zipfile
 
-        with zipfile.ZipFile(path, "r") as archive:
-            return [{"path": info.filename, "size": info.file_size} for info in archive.infolist()]
+        try:
+            with zipfile.ZipFile(path, "r") as archive:
+                return [
+                    {"path": info.filename, "size": info.file_size}
+                    for info in archive.infolist()
+                ]
+        except zipfile.BadZipFile as exc:
+            raise IflappError("El ZIP histórico del paquete está dañado.") from exc
     header = read_iflapp_header(path, include_blobs=False)
     return header.manifest
 

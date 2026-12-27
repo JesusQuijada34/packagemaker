@@ -1,3 +1,42 @@
+## 2026-12-27 — Un `.iflapp` con el payload dañado lanzaba `LZMAError`/`ReadError` en vez de `IflappError` (R-4e7c1a95, ciclo 387)
+
+Corrección **R-4e7c1a95** (auditoría interna del contenedor `.iflapp`,
+issue #210; sin reporte externo). No cambia el motor, el formato `.iflapp` ni la
+API pública: sólo traduce los fallos del decodificador a la excepción del
+dominio.
+
+- **Síntoma.** Leer o extraer un `.iflapp` v2 cuyo payload no se puede
+  descomprimir abortaba con `_lzma.LZMAError: Input format not supported by
+  decoder`; si el LZMA era válido pero no contenía un TAR, con
+  `tarfile.ReadError`, y un ZIP histórico truncado daba `zipfile.BadZipFile`.
+  La instalación (`IFLAPPInstallerWorker`) y los comandos del CLI mostraban ese
+  mensaje de códec en vez de decir que el paquete está dañado. El contenedor
+  puede tener la firma y el digest correctos: `verify_iflapp()` comprueba
+  estructura, digest y firma, no que el payload se abra, y la clave HMAC por
+  defecto es pública, así que un paquete de terceros o de una versión antigua
+  del empaquetador puede producirlo.
+- **Causa.** `_decompress()` llamaba a `lzma.decompress()` sin capturar
+  `LZMAError`/`EOFError`; `extract_iflapp()` abría el TAR sin capturar
+  `tarfile.TarError`; `_extract_legacy_zip()` y `list_iflapp()` abrían el ZIP
+  sin capturar `BadZipFile`. `lib/blindcubeEngine/asksome_format.py` y la
+  corrección R-8c4e1a72 para `.blindkpkg`/`.flatkpkg` ya traducían esos fallos.
+- **Solución.** `lib/blindcubeEngine/iflapp_format.py`: `_decompress()` captura
+  `lzma.LZMAError`/`EOFError` y lanza `IflappError`; `extract_iflapp()` captura
+  `tarfile.TarError` alrededor de la apertura y lectura del TAR —la validación
+  de enlaces y rutas sigue lanzando `IflappError` desde
+  `_extract_tar_members()`—; `_extract_legacy_zip()` y `list_iflapp()` capturan
+  `zipfile.BadZipFile`. El formato, la firma y la API no cambian.
+- **Pruebas.** `tests/test_iflapp_corrupt_payload.py`: cinco casos. Cuatro fallan
+  con el código anterior (comprobado con `git stash`): payload no LZMA, LZMA que
+  no es TAR, payload sin compresión que no es TAR y ZIP histórico truncado; el
+  quinto comprueba que un paquete válido se sigue extrayendo. Suite completa:
+  3291 pasan, 1 omitida, 90 subtests; `pyflakes` y `py_compile` limpios. Build
+  real con `--buildthis --compiler zipapp` sobre un proyecto nuevo y
+  `--verify`, `--inspect` y `--shell-info` correctos sobre el `.iflapp`
+  generado.
+- **Cierre.** Publicado en `main` (ciclo 387) y en observación en
+  `docs/bugs_en_observacion.md`; issue #210.
+
 ## 2026-12-27 — El build abortaba con «instalado pero no importable» si `pip` instalaba en la carpeta del usuario (R-2c6f1a84, ciclo 386)
 
 Corrección **R-2c6f1a84** (auditoría interna del arranque de los backends,

@@ -1,21 +1,20 @@
 # Cola de trabajo — PackageMaker
 
-Última revisión: 2026-12-27 (ciclo 386).
+Última revisión: 2026-12-27 (ciclo 387).
 
-El ciclo 386 corrigió R-2c6f1a84: los tres caminos que instalan un backend con
-`pip` y vuelven a comprobar la disponibilidad en el mismo proceso
-(`ensure_backend`, `ensure_pyinstaller`, `ensure_nuitka`) abortaban con
-«instalado pero no importable» en equipos donde `pip` escribe en la carpeta del
-usuario (PEP 668, imagen de sólo lectura, sin permisos). Esa carpeta no existía
-al arrancar, así que el intérprete no la puso en `sys.path`; el primer build
-fallaba y el segundo funcionaba. Ahora `lib/import_paths.py` la añade antes de
-revalidar; issue #209, hallazgo de la auditoría interna. Ya está en `main` y su
-detalle y seguimiento viven en `CHANGELOG.md`, `docs/bugs_en_observacion.md` y
-el issue. No había reportes nuevos: siguen bloqueados #86, #87, #88 y el
-`WIN32: ACCESO DENEGADO` de #133, #131/#134 esperan perfilado en el equipo del
-reporte, los ciclos 384 (R-4c8b9e72) y 385 (R-5b8e3a72) siguen su periodo de
-seguimiento en `docs/bugs_en_observacion.md` y Q-046, Q-047 y Q-048 siguen
-pendientes de la decisión del propietario.
+El ciclo 387 corrigió R-4e7c1a95: un `.iflapp` con firma y digest válidos pero
+payload corrupto hacía que `read_iflapp_payload()` y `extract_iflapp()` lanzaran
+`lzma.LZMAError`, `tarfile.ReadError` o `zipfile.BadZipFile` en vez de
+`IflappError`, así que la instalación mostraba un mensaje de códec en lugar de
+explicar que el paquete está dañado. Ahora `_decompress()`, la extracción del TAR
+y la lectura del ZIP histórico traducen esos fallos; issue #210, hallazgo de la
+auditoría interna. Ya está en `main` y su detalle y seguimiento viven en
+`CHANGELOG.md`, `docs/bugs_en_observacion.md` y el issue. El ciclo 386
+(R-2c6f1a84, issue #209) también está publicado y en seguimiento. No había
+reportes nuevos: siguen bloqueados #86, #87, #88 y el `WIN32: ACCESO DENEGADO`
+de #133, #131/#134 esperan perfilado en el equipo del reporte, los ciclos
+384–386 siguen su periodo de seguimiento en `docs/bugs_en_observacion.md` y
+Q-046, Q-047 y Q-048 siguen pendientes de la decisión del propietario.
 
 El historial de los ciclos 349–385 que vivía en esta cabecera está en
 `docs/archive/ciclos_mantenimiento.md` (ampliado en el ciclo 386) para que este

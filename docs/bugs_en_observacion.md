@@ -1,12 +1,31 @@
 # Bugs en observación
 
-Última revisión: 2026-12-27 (ciclo 386).
+Última revisión: 2026-12-27 (ciclo 387).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-4e7c1a95** (auditoría interna del contenedor `.iflapp`, ciclo 387,
+issue #210) convierte en `IflappError` los fallos del decodificador del payload.
+Antes, un contenedor v2 con firma y digest válidos pero payload corrupto
+—posible porque la clave HMAC por defecto es pública, así que un tercero o una
+versión antigua del empaquetador puede generarlo— hacía que
+`read_iflapp_payload()` y `extract_iflapp()` lanzaran `_lzma.LZMAError`
+(«Input format not supported by decoder»), `tarfile.ReadError` o
+`zipfile.BadZipFile` en la instalación y en el CLI. Ahora `_decompress()` captura
+`lzma.LZMAError`/`EOFError`, `extract_iflapp()` captura `tarfile.TarError`
+alrededor de la apertura y lectura del TAR, y `_extract_legacy_zip()` y
+`list_iflapp()` capturan `zipfile.BadZipFile`; la validación de enlaces y rutas
+sigue lanzando `IflappError` y el formato y la API no cambian. Observación:
+instalar y abrir con el CLI un `.iflapp` corrupto y un ZIP histórico truncado, y
+comprobar que el mensaje dice que el paquete está dañado; repetir con un paquete
+válido y confirmar que se extrae igual. Pruebas:
+`tests/test_iflapp_corrupt_payload.py` (5 casos; 4 fallan con el código
+anterior). `verify_iflapp()` sigue comprobando estructura, digest y firma sin
+descomprimir, como documenta su contrato.
 
 **R-2c6f1a84** (auditoría interna del arranque de los backends, ciclo 386,
 issue #209) hace que el backend que `pip` acaba de instalar sea importable en la
