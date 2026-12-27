@@ -22,7 +22,7 @@ página de Reportes y vaciar la cola con una `report_queue.json` que contenga
 elementos no-objeto, y confirmar que la aplicación sigue funcionando, que no
 aparecen reportes falsos y que se puede encolar uno nuevo. Pruebas:
 `tests/test_report_queue_entries.py` (4 casos; los 4 fallan con el código
-anterior).
+anterior). Publicado en `main` en el commit `9080a85`.
 
 **R-4e7c1a95** (auditoría interna del contenedor `.iflapp`, ciclo 387,
 issue #210) convierte en `IflappError` los fallos del decodificador del payload.

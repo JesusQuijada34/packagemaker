@@ -25,8 +25,8 @@ son reportes.
 - **Pruebas.** `tests/test_report_queue_entries.py`: cuatro casos (cola con
   elementos no-objeto) que fallan con el código anterior —comprobado con
   `git stash`— y pasan con el arreglo. Suite completa y `pyflakes` limpios.
-- **Cierre.** Publicado en `main` (ciclo 388) y en observación en
-  `docs/bugs_en_observacion.md`; issue #211.
+- **Cierre.** Publicado en `main` en el commit `9080a85` (ciclo 388) y en
+  observación en `docs/bugs_en_observacion.md`; issue #211.
 
 
 ## 2026-12-27 — Un `.iflapp` con el payload dañado lanzaba `LZMAError`/`ReadError` en vez de `IflappError` (R-4e7c1a95, ciclo 387)

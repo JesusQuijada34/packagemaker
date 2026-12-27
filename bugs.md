@@ -7,10 +7,10 @@ válido con sólo ser una lista, así que un elemento que no era un objeto (un
 número, una cadena, `null`) hacía que `drain()`, `enqueue()` y `has_pending()`
 reventaran con `AttributeError` y que el envío con los pendientes adjuntos
 fallara. Ahora `_read()` descarta esos elementos; issue #211, hallazgo de la
-auditoría interna. Ya está en `main` y su detalle y seguimiento viven en
-`CHANGELOG.md`, `docs/bugs_en_observacion.md` y el issue. El ciclo 387
-(R-4e7c1a95, issue #210) también está publicado y en seguimiento. No había
-reportes nuevos: siguen bloqueados #86, #87, #88 y el `WIN32: ACCESO DENEGADO`
+auditoría interna. Ya está en `main` (commit `9080a85`) y su detalle y
+seguimiento viven en `CHANGELOG.md`, `docs/bugs_en_observacion.md` y el issue.
+El ciclo 387 (R-4e7c1a95, issue #210) también está publicado y en seguimiento.
+No había reportes nuevos: siguen bloqueados #86, #87, #88 y el `WIN32: ACCESO DENEGADO`
 de #133, #131/#134 esperan perfilado en el equipo del reporte, los ciclos
 384–387 siguen su periodo de seguimiento en `docs/bugs_en_observacion.md` y
 Q-046, Q-047 y Q-048 siguen pendientes de la decisión del propietario.
