@@ -132,11 +132,16 @@ def _package_from(tmp_path: Path, name: str, files: dict) -> Path:
 
 def test_install_applies_only_the_differences_and_preserves_data(tmp_path: Path):
     project = _project(tmp_path)
+    details = "<details><app>demo</app></details>"
     first = _package_from(
-        tmp_path, "v1", {"main.py": "viejo\n", "obsoleto.py": "fuera\n"}
+        tmp_path,
+        "v1",
+        {"details.xml": details, "main.py": "viejo\n", "obsoleto.py": "fuera\n"},
     )
     second = _package_from(
-        tmp_path, "v2", {"main.py": "nuevo\n", "nuevo.py": "añadido\n"}
+        tmp_path,
+        "v2",
+        {"details.xml": details, "main.py": "nuevo\n", "nuevo.py": "añadido\n"},
     )
     target = tmp_path / "installed"
 
@@ -153,6 +158,77 @@ def test_install_applies_only_the_differences_and_preserves_data(tmp_path: Path)
     assert not (target / "obsoleto.py").exists()
     assert (target / "data" / "usuario.db").read_text(encoding="utf-8") == "datos\n"
     assert list((target / "data" / "update-backup").iterdir())
+
+
+def test_install_rejects_archive_without_app_markers(tmp_path: Path):
+    """Un ZIP legible que no es un paquete no puede vaciar la app instalada.
+
+    ``_apply_tree`` elimina los archivos del destino que el paquete no trae, así
+    que instalar una descarga equivocada (un ZIP cualquiera renombrado) borraba
+    la aplicación y aun así informaba de éxito (R-4c8b9e72).
+    """
+    project = _project(tmp_path)
+    target = tmp_path / "installed"
+    target.mkdir()
+    (target / "details.xml").write_text("<app>demo</app>", encoding="utf-8")
+    (target / "main.py").write_text("original\n", encoding="utf-8")
+
+    junk = tmp_path / "descarga.zip"
+    with zipfile.ZipFile(junk, "w") as archive:
+        archive.writestr("otro.txt", "no es una app\n")
+
+    result = _run(project, "--install", str(junk), "--target", str(target))
+
+    assert result.returncode == 1, result.stdout + result.stderr
+    assert "ERROR:" in result.stdout
+    assert (target / "details.xml").is_file()
+    assert (target / "main.py").read_text(encoding="utf-8") == "original\n"
+    assert not (target / "otro.txt").exists()
+    assert not (target / "data" / "update-backup").exists()
+
+
+def test_looks_like_package_accepts_every_canonical_marker(tmp_path: Path):
+    project = _project(tmp_path)
+    spec = importlib.util.spec_from_file_location(
+        "pm_template_updater_markers", project / "updater.py"
+    )
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+
+    for index, marker in enumerate(
+        (
+            "details.xml",
+            "version.res",
+            "autorun",
+            "autorun.bat",
+            ".storedetail",
+            "updater.py",
+            Path("config") / "settings.json",
+        )
+    ):
+        root = tmp_path / f"marcador{index}"
+        path = root / marker
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("x", encoding="utf-8")
+        assert module._looks_like_package(str(root)) is True, marker
+
+    vacio = tmp_path / "vacio"
+    vacio.mkdir()
+    assert module._looks_like_package(str(vacio)) is False
+
+
+def test_template_markers_match_the_installer_markers(tmp_path: Path):
+    """La plantilla y el instalador de PackageMaker comparten los marcadores."""
+    from lib.coreUpdater.workers import PACKAGE_MARKERS
+
+    project = _project(tmp_path)
+    spec = importlib.util.spec_from_file_location(
+        "pm_template_updater_sync", project / "updater.py"
+    )
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+
+    assert set(module._PACKAGE_MARKERS) == set(PACKAGE_MARKERS)
 
 
 def test_install_rejects_corrupt_iflapp(tmp_path: Path):

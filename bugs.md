@@ -1,24 +1,25 @@
 # Cola de trabajo — PackageMaker
 
-Última revisión: 2026-12-27 (ciclo 383).
+Última revisión: 2026-12-27 (ciclo 384).
 
-El ciclo 383 corrigió R-2f8d4a63: el editor de código leía los `.py` ignorando
-su cookie PEP 263 y los guardaba siempre en UTF-8, así que un guion en ANSI
-(`# -*- coding: cp1252 -*-`) abría el `€` como `U+0080`, al guardarlo sin
-cambios pasaba a UTF-8 conservando la cookie (Python lo releía como cp1252 y el
-paquete compilaba con «Â€») y con una cookie estricta (`ascii`, `latin-1` ante
-un emoji) el guion dejaba de compilar. Ahora lee con `read_python_source()` y
-escribe con la codificación declarada, reescribiendo la cookie —en el archivo y
-en el búfer— cuando el texto no cabe en ella; la barra de estado muestra la
-codificación real. Issue #206, hallazgo de la auditoría interna del editor.
-Corregido, probado y publicado; el detalle vive en `CHANGELOG.md`, en
-`docs/bugs_en_observacion.md` y en el issue. No había reportes nuevos: siguen
+El ciclo 384 corrigió R-4c8b9e72: el actualizador que viaja dentro de cada
+paquete (`src/templates/project/updater.py.template`) aceptaba cualquier archivo
+legible y lo aplicaba por diferencias, que **elimina** los archivos del destino
+ausentes en el paquete. Instalar una descarga equivocada —un ZIP cualquiera
+renombrado, un archivo de otro programa, un proyecto vacío— vaciaba la
+aplicación instalada y aun así informaba de `OK:`. Ahora exige al menos un
+marcador propio de una app (`details.xml`, `version.res`, `autorun`,
+`autorun.bat`, `.storedetail`, `updater.py`, `config/settings.json`) después de
+extraer y antes de cerrar la app o crear el destino, igual que la instalación de
+PackageMaker desde R-6f8a3d15. Issue #207, hallazgo de la auditoría interna de
+la plantilla. Corregido, probado y publicado; el detalle vive en `CHANGELOG.md`,
+en `docs/bugs_en_observacion.md` y en el issue. No había reportes nuevos: siguen
 bloqueados #86, #87, #88 y el `WIN32: ACCESO DENEGADO` de #133, #131/#134
 esperan perfilado en el equipo del reporte, y Q-046, Q-047 y Q-048 siguen
 pendientes de la decisión del propietario.
 
-El historial de los ciclos 349–382 que vivía en esta cabecera está en
-`docs/archive/ciclos_mantenimiento.md` (ampliado en el ciclo 383) para que este
+El historial de los ciclos 349–383 que vivía en esta cabecera está en
+`docs/archive/ciclos_mantenimiento.md` (ampliado en el ciclo 384) para que este
 archivo contenga sólo lo pendiente.
 
 La fuente de verdad es GitHub Issues; este archivo mantiene sólo el índice de

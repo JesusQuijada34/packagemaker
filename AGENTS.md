@@ -436,6 +436,15 @@ Repo: `https://github.com/JesusQuijada34/packagemaker.git`, rama de trabajo `mai
   `config/settings.json`). Sin esa comprobación un ZIP legible renombrado a
   `.iflapp` vaciaba la app instalada y devolvía éxito
   (`tests/test_install_package_validation.py`).
+- **El updater que viaja en cada paquete** (R-4c8b9e72, ciclo 384):
+  `src/templates/project/updater.py.template` es autocontenido (sólo stdlib) y
+  su `install_archive()` también aplica por diferencias, así que lleva su
+  propia `_PACKAGE_MARKERS`/`_looks_like_package()` y rechaza el paquete antes
+  de cerrar la app o crear el destino. Si añades un marcador nuevo a
+  `lib/coreUpdater/workers.PACKAGE_MARKERS`, añádelo también aquí: sin la
+  comprobación, `updater.py --install` de una descarga equivocada borraba la
+  aplicación instalada e imprimía `OK:`
+  (`tests/test_template_updater_iflapp.py`).
 - **Doble clic de la titlebar** (Q-038 B, R-6c2e4d91):
   `WindowManagerBridge.schedule_maximize()` difiere el maximizado
   `DOUBLE_CLICK_MAXIMIZE_DELAY_MS` (300 ms) y `ImmersiveTitleBar.enter()` lo

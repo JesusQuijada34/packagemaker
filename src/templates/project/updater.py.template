@@ -232,6 +232,28 @@ _EXCLUDED_PARTS = {
     "update_temp_extracted",
 }
 
+#: Archivos que identifican una aplicación de PackageMaker. ``_apply_tree``
+#: aplica por diferencias y **elimina** los archivos del destino que el paquete
+#: no trae, así que un ZIP legible que no sea un paquete (una descarga
+#: equivocada, un archivo renombrado) vaciaba la instalación existente y aun
+#: así informaba de éxito (R-4c8b9e72).
+_PACKAGE_MARKERS = (
+    "details.xml",
+    "version.res",
+    "autorun",
+    "autorun.bat",
+    ".storedetail",
+    "updater.py",
+    os.path.join("config", "settings.json"),
+)
+
+
+def _looks_like_package(root):
+    """``True`` si *root* contiene al menos un archivo propio de una app."""
+    return any(
+        os.path.isfile(os.path.join(root, marker)) for marker in _PACKAGE_MARKERS
+    )
+
 
 def _skipped(relative):
     parts = str(relative).replace("\\", "/").split("/")
@@ -471,6 +493,12 @@ def install_archive(archive_path, target=".", app_name=None, status=None, passwo
                 return False, f"el paquete .zip no se pudo extraer: {exc}"
         else:
             return False, "el paquete no es un .iflapp ni un .zip válido"
+
+        if not _looks_like_package(ext_dir):
+            return False, (
+                "el paquete no contiene una aplicación de PackageMaker "
+                "(details.xml, version.res, autorun…): no se ha modificado nada"
+            )
 
         if app_name:
             if status: status("Cerrando aplicación principal...")

@@ -1,12 +1,28 @@
 # Bugs en observación
 
-Última revisión: 2026-12-27 (ciclo 383).
+Última revisión: 2026-12-27 (ciclo 384).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-4c8b9e72** (auditoría interna de la plantilla de proyectos, ciclo 384,
+issue #207) hace que el actualizador que viaja dentro de cada paquete exija que
+el paquete sea de PackageMaker antes de aplicarlo. Antes
+`updater.py --install archivo.zip` (y el mismo camino desde la GUI y desde la
+actualización automática) aceptaba cualquier archivo legible y `_apply_tree()`
+—que elimina los archivos del destino ausentes en el paquete— vaciaba la
+aplicación instalada y aun así imprimía `OK:`. Ahora `install_archive()`
+comprueba los marcadores (`details.xml`, `version.res`, `autorun`,
+`autorun.bat`, `.storedetail`, `updater.py`, `config/settings.json`) después de
+extraer y antes de cerrar la app o crear el destino, igual que la instalación de
+PackageMaker desde R-6f8a3d15. Observación: instalar un paquete válido en una
+carpeta, instalar encima un ZIP con un solo `otro.txt` y comprobar que devuelve
+`ERROR:` sin borrar `details.xml` ni `main.py`; después repetir la actualización
+con un paquete real y confirmar que sigue aplicando las diferencias. Pruebas:
+`tests/test_template_updater_iflapp.py` (9 casos).
 
 **R-2f8d4a63** (auditoría interna del editor de código, ciclo 383, issue #206)
 hace que el editor lea y guarde cada fuente con la codificación que declara. Antes

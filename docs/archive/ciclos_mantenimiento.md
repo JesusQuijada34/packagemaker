@@ -7507,3 +7507,20 @@ borraba la carpeta pero dejaba los accesos directos huérfanos y el removedor
 autónomo `removeme.py` se negaba a desinstalar su propia carpeta; ahora los tres
 lectores usan `lib.file_ops.read_json_tolerant()` y la plantilla del removedor
 lleva su propio `_decode_text()`; issue #205). Corregido, probado y publicado.
+
+El ciclo 383 corrigió R-2f8d4a63 (el editor de código leía los `.py` con el
+decodificador tolerante —ignorando la cookie PEP 263— y escribía siempre en
+UTF-8: un guion en ANSI abría el `€` como `U+0080` y, tras guardarlo sin
+cambios, Python lo releía como cp1252 («Â€»); con una cookie estricta el guion
+dejaba de compilar. Ahora lee con `read_python_source()` y escribe con la
+codificación declarada, reescribiendo la cookie cuando el texto no cabe en ella;
+issue #206). Corregido, probado y publicado.
+
+El ciclo 384 corrigió R-4c8b9e72 (el actualizador que viaja dentro de cada
+paquete, `src/templates/project/updater.py.template`, aceptaba cualquier archivo
+legible y lo aplicaba por diferencias —que elimina los archivos del destino
+ausentes en el paquete—, así que una descarga equivocada vaciaba la aplicación
+instalada y aun así informaba de `OK:`. Ahora `install_archive()` exige al menos
+un marcador propio de una app después de extraer y antes de cerrar la app o
+crear el destino, igual que la instalación de PackageMaker desde R-6f8a3d15;
+issue #207). Corregido, probado y publicado.

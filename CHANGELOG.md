@@ -1,3 +1,42 @@
+## 2026-12-27 — El updater de los proyectos vaciaba la app instalada si el paquete no era de PackageMaker (R-4c8b9e72, ciclo 384)
+
+Corrección **R-4c8b9e72** (auditoría interna de la plantilla de proyectos,
+issue #207; sin reporte externo). No cambia el motor FlatCube/BlindCube, el
+formato `.iflapp`/`.mexf`/`.asksome`, la API pública, la ley de nombres ni el
+método de compilación: sólo qué paquetes acepta el actualizador que viaja
+dentro de cada paquete generado.
+
+- **Síntoma.** `updater.py --install archivo.zip` (y el mismo camino desde la
+  GUI y desde la actualización automática) aceptaba cualquier archivo legible.
+  `_apply_tree()` aplica por diferencias y **elimina** los archivos del destino
+  que el paquete no trae, así que instalar una descarga equivocada —un ZIP
+  cualquiera renombrado, un archivo de otro programa, un proyecto vacío—
+  borraba `details.xml`, `autorun`, `updater.py` y el resto de la aplicación
+  instalada, y aun así informaba de `OK:`.
+- **Causa.** La plantilla `src/templates/project/updater.py.template` no
+  comprobaba el contenido extraído. La instalación de PackageMaker ya lo hacía
+  desde R-6f8a3d15 (ciclo 332, issue #157) con `looks_like_package()` en
+  `lib/coreUpdater/workers.py`, pero esa comprobación no se trasladó al
+  actualizador que se copia en cada proyecto.
+- **Solución.** La plantilla lleva su propia lista de marcadores
+  (`details.xml`, `version.res`, `autorun`, `autorun.bat`, `.storedetail`,
+  `updater.py`, `config/settings.json`) y `install_archive()` exige al menos
+  uno antes de tocar el destino. La comprobación va **después** de extraer y
+  **antes** de cerrar la app y de crear el destino, así que un paquete
+  rechazado no modifica nada y no crea `data/update-backup`. Sólo usa la
+  biblioteca estándar, como el resto de la plantilla.
+- **Pruebas.** `tests/test_template_updater_iflapp.py`: nuevo
+  `test_install_rejects_archive_without_app_markers` (un ZIP con `otro.txt`
+  sobre una app instalada devuelve código 1, `ERROR:` y deja `details.xml` y
+  `main.py` intactos), `test_looks_like_package_accepts_every_canonical_marker`
+  (los siete marcadores y una carpeta vacía) y
+  `test_template_markers_match_the_installer_markers`, que impide que la lista
+  de la plantilla y la de `lib/coreUpdater/workers.py` se separen. El caso de
+  diferencias ahora empaqueta `details.xml`, como un paquete real. Suite
+  completa y `pyflakes` limpios.
+- **Cierre.** Publicado en `main` (ciclo 384) y en observación en
+  `docs/bugs_en_observacion.md`; issue #207.
+
 ## 2026-12-27 — El editor convertía a UTF-8 un `.py` en ANSI y dejaba la cookie mintiendo (R-2f8d4a63, ciclo 383)
 
 Corrección **R-2f8d4a63** (auditoría interna del editor de código, issue #206;
