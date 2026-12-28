@@ -54,3 +54,4 @@ observación posterior se sigue en `docs/bugs_en_observacion.md` y en el issue.
 | Q-045 | #108 | Requiere aprobación explícita del propietario en el issue. |
 | Q-046 | #136 | Requiere aprobación explícita: actualización automática con reinicio (ver `CONFIRM.MD`). |
 | Q-047 | #133 | Requiere aprobación explícita: reescritura de motores y formatos `.flatkpkg`/`.blindkpkg` (ver `CONFIRM.MD`). |
+| Q-048 | — | Requiere aprobación explícita: los lanzadores deben aplicar las variables del `.env` (ver `CONFIRM.MD`). |
