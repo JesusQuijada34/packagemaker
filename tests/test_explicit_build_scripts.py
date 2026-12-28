@@ -32,6 +32,78 @@ class ExplicitBuildScriptsTests(unittest.TestCase):
             self.assertTrue(compiler.find_scripts())
             self.assertEqual([script["name"] for script in compiler.scripts], ["foundstore"])
 
+    def test_reserved_scripts_in_the_declaration_are_not_compiled(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            project = self._project(
+                root,
+                {
+                    "build": {
+                        "scripts": [
+                            "foundstore.py",
+                            "updater.py",
+                            "iflapp_format.py",
+                            "removeme.py",
+                            "packagemaker.py",
+                            "foundstore_pmboot.py",
+                        ]
+                    }
+                },
+            )
+            for name in (
+                "updater",
+                "iflapp_format",
+                "removeme",
+                "packagemaker",
+                "foundstore_pmboot",
+            ):
+                (project / f"{name}.py").write_text("print('reserved')", encoding="utf-8")
+            compiler = FlangCompiler(project, root / "output")
+
+            self.assertTrue(compiler.parse_details_xml())
+            self.assertTrue(compiler.find_scripts())
+            self.assertEqual(
+                [script["name"] for script in compiler.scripts], ["foundstore"]
+            )
+
+    def test_declared_scripts_accept_the_filename_form_with_py_suffix(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            project = self._project(root, {"build": {"scripts": ["foundstore.py"]}})
+            compiler = FlangCompiler(project, root / "output")
+
+            self.assertEqual(compiler.scripts_to_compile, ["foundstore"])
+            self.assertTrue(compiler.parse_details_xml())
+            self.assertTrue(compiler.find_scripts())
+            self.assertEqual(
+                [script["name"] for script in compiler.scripts], ["foundstore"]
+            )
+
+    def test_scripts_outside_the_project_are_rejected(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            project = self._project(root)
+            (root / "outside.py").write_text("print('outside')", encoding="utf-8")
+            compiler = FlangCompiler(project, root / "output")
+            compiler.scripts_to_compile = ["../outside"]
+
+            self.assertTrue(compiler.parse_details_xml())
+            self.assertFalse(compiler.find_scripts())
+            self.assertEqual(compiler.scripts, [])
+            self.assertIn("no seguro", compiler.last_error)
+
+    def test_a_declaration_with_only_reserved_scripts_rejects_the_build(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            project = self._project(root, {"build": {"scripts": ["updater"]}})
+            (project / "updater.py").write_text("print('reserved')", encoding="utf-8")
+            compiler = FlangCompiler(project, root / "output")
+
+            self.assertTrue(compiler.parse_details_xml())
+            self.assertFalse(compiler.find_scripts())
+            self.assertEqual(compiler.scripts, [])
+            self.assertTrue(compiler.last_error)
+
     def test_invalid_declared_script_name_rejects_the_build_selection(self):
         with tempfile.TemporaryDirectory() as temp_dir:
             root = Path(temp_dir)

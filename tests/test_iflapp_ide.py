@@ -97,6 +97,42 @@ class IdeProjectTests(unittest.TestCase):
         )
         self.assertEqual(find_scripts(self.root), ["demo.py"])
 
+    def test_declared_scripts_accept_stems_and_ignore_reserved_ones(self):
+        for name in (
+            "updater.py",
+            "iflapp_format.py",
+            "removeme.py",
+            "packagemaker.py",
+            "demo_pmboot.py",
+        ):
+            (self.root / name).write_text("print(1)\n", encoding="utf-8")
+        (self.root / "config" / "settings.json").write_text(
+            json.dumps(
+                {
+                    "build": {
+                        "scripts": [
+                            "demo",
+                            "updater",
+                            "iflapp_format",
+                            "removeme",
+                            "packagemaker",
+                            "demo_pmboot",
+                        ]
+                    }
+                }
+            ),
+            encoding="utf-8",
+        )
+        self.assertEqual(find_scripts(self.root), ["demo.py"])
+
+    def test_declared_scripts_outside_the_project_are_ignored(self):
+        (self.root.parent / "outside.py").write_text("print(1)\n", encoding="utf-8")
+        (self.root / "config" / "settings.json").write_text(
+            json.dumps({"build": {"scripts": ["../outside.py"]}}),
+            encoding="utf-8",
+        )
+        self.assertEqual(find_scripts(self.root), ["demo.py"])
+
     def test_find_scripts_tolerates_non_object_build_settings(self):
         for build in ([], "texto", None, 5):
             with self.subTest(build=build):

@@ -31,7 +31,7 @@ from lib.file_ops import (
     read_json_tolerant,
     read_xml_tolerant,
 )
-from lib.package_scripts import is_infra_script
+from lib.package_scripts import declared_script_name, is_infra_script
 
 STRUCTURE_REQUIRED = ("details.xml", "config/settings.json")
 
@@ -108,9 +108,12 @@ def find_scripts(root: Path) -> List[str]:
     ...) se empaquetan como fuente, pero nunca como aplicaciones: compilarlos
     dejaba ``iflapp_format.pyz`` en ``dist/`` (issue #133).
     """
-    declared = [
-        name for name in _declared_scripts(root) if not is_infra_script(name)
-    ]
+    declared = []
+    for name in _declared_scripts(root):
+        canonical = declared_script_name(name)
+        if canonical is None or is_infra_script(f"{canonical}.py"):
+            continue
+        declared.append(f"{canonical}.py")
     if declared:
         return declared
     root = Path(root)

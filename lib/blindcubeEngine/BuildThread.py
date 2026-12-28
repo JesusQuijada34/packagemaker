@@ -49,7 +49,7 @@ from lib.linux_icon_handler import convert_ico_to_png, discard_invalid_png, is_p
 from lib.blindcubeEngine.hardware_sandbox import HardwareSandbox
 from lib.blindcubeEngine.source_io import SourceEncodingError, read_python_source
 from lib.mexf_compiler import MexfCompiler
-from lib.package_scripts import is_generated_script, is_infra_script
+from lib.package_scripts import declared_script_name, is_infra_script
 from lib.project_locator import describe_available, locate_project
 
 
@@ -214,11 +214,12 @@ class FlangCompiler:
             return []
         normalized = []
         for script in scripts:
-            if not isinstance(script, str) or not script or any(char in script for char in "/\\") or script != Path(script).stem:
+            name = declared_script_name(script) if isinstance(script, str) else None
+            if name is None:
                 self.last_error = tr("build_log.err_unsafe_script")
                 self.log(f"[ERROR] {self.last_error}")
                 return []
-            normalized.append(script)
+            normalized.append(name)
         return normalized
 
     def _check_pyinstaller_installed(self) -> bool:
@@ -388,8 +389,18 @@ class FlangCompiler:
                 self.log(f"[ERROR] {self.last_error}")
                 return False
             app_dir = self.repo_path / "app"
-            for script_name in self.scripts_to_compile:
-                if is_generated_script(script_name):
+            reserved = False
+            for declared in self.scripts_to_compile:
+                script_name = declared_script_name(declared)
+                if script_name is None:
+                    self.last_error = tr("build_log.err_unsafe_script")
+                    self.log(f"[ERROR] {self.last_error}")
+                    return False
+                if is_infra_script(f"{script_name}.py"):
+                    reserved = True
+                    self.log(
+                        f"[WARN] Script reservado, no se compila como aplicación: {script_name}"
+                    )
                     continue
                 script_path = self.repo_path / f"{script_name}.py"
                 if not script_path.exists() and app_dir.exists():
@@ -404,7 +415,11 @@ class FlangCompiler:
                     })
                     self.log(f"[INFO] Script seleccionado: {script_name}")
             if not self.scripts:
-                self.last_error = "No se encontraron los scripts indicados en scripts_to_compile."
+                self.last_error = (
+                    tr("build_log.err_no_py_scripts")
+                    if reserved
+                    else "No se encontraron los scripts indicados en scripts_to_compile."
+                )
                 self.log("[ERROR] " + tr("build_log.no_scripts"))
             return len(self.scripts) > 0
 
