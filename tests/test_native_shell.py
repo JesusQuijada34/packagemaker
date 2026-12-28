@@ -16,6 +16,20 @@ from lib.blindcubeEngine.asksome_format import pack_asksome
 ROOT = Path(__file__).resolve().parents[1]
 
 
+@pytest.fixture(autouse=True)
+def _catalogs_loaded():
+    """Carga el catálogo de idioma antes de cada caso.
+
+    Los casos de paquete ilegible sustituyen ``Path.open`` entero para simular
+    el error; si el catálogo aún no está en memoria, ``tr()`` intenta leerlo con
+    ese ``open`` parcheado y la salida acaba mostrando la clave cruda. El
+    resultado dependía del orden de ejecución de la suite.
+    """
+    from lib import i18n
+
+    i18n._load_lang_file("es")
+
+
 def _craft_signed_asksome(path, **header_extra):
     """Contenedor mínimo firmado con la clave local para probar el lector."""
     payload = b""

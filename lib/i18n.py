@@ -54,6 +54,15 @@ _translation_cache: Dict[str, Dict[str, str]] = {}
 _flat_cache: Dict[str, tuple[Dict[str, Any], Dict[str, str]]] = {}
 _ui_refresh_callbacks = []
 
+#: Ventana durante la que no se reintenta leer un catálogo que falló al abrirse.
+#: Memorizar el fallo para siempre dejaba toda la interfaz con la clave cruda
+#: hasta reiniciar si el primer ``tr()`` coincidía con un bloqueo transitorio
+#: (antivirus, actualización en curso); no memorizarlo lo reintentaba en cada
+#: ``tr()`` y el aviso se repetía miles de veces. Un fallo se recuerda este
+#: tiempo y después se vuelve a intentar.
+_CATALOG_RETRY_SECONDS = 30.0
+_catalog_failures: Dict[str, float] = {}
+
 #: Ventana durante la que no se reintenta la traducción automática tras un fallo
 #: de transporte. Sin ella cada ``tr()`` sin traducir pagaba el timeout completo
 #: (8 s) y la interfaz se congelaba con la red caída o tras un portal cautivo.
@@ -77,8 +86,18 @@ def _get_lang_dir() -> str:
 
 
 def _load_lang_file(lang_code: str) -> Dict[str, Any]:
+    """Catálogo crudo del idioma, memorizado salvo que la lectura falle.
+
+    Un fallo de lectura no se guarda como catálogo vacío: sólo se recuerda
+    durante ``_CATALOG_RETRY_SECONDS`` para no repetir el aviso en cada
+    ``tr()``. Así un bloqueo transitorio del archivo se recupera sin reiniciar
+    la aplicación, y un archivo realmente ilegible no inunda la salida.
+    """
     if lang_code in _translation_cache:
         return _translation_cache[lang_code]
+    failed_at = _catalog_failures.get(lang_code)
+    if failed_at is not None and time.monotonic() - failed_at < _CATALOG_RETRY_SECONDS:
+        return {}
     lang_dir = _get_lang_dir()
     file_path = os.path.join(lang_dir, f"{lang_code}.json")
     data: Dict[str, Any] = {}
@@ -91,6 +110,9 @@ def _load_lang_file(lang_code: str) -> Dict[str, Any]:
                 print(f"[i18n] {file_path} no contiene un objeto JSON; se ignora")
     except (OSError, ValueError) as e:
         print(f"[i18n] Error cargando {file_path}: {e}")
+        _catalog_failures[lang_code] = time.monotonic()
+        return {}
+    _catalog_failures.pop(lang_code, None)
     _translation_cache[lang_code] = data
     return data
 

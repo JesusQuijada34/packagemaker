@@ -41,6 +41,43 @@ class TestSessionCacheShapes:
 
 
 class TestLanguageFileShapes:
+    def test_transient_read_error_is_retried_instead_of_poisoning_the_catalog(
+        self, tmp_path, monkeypatch
+    ):
+        """R-5c7e9a14: un fallo de lectura no deja el idioma vacío hasta reiniciar.
+
+        ``_load_lang_file()`` memorizaba el catálogo vacío del fallo, así que un
+        bloqueo transitorio (antivirus, actualización en curso) en la primera
+        llamada dejaba toda la interfaz con la clave cruda. Ahora el fallo se
+        recuerda sólo durante la ventana de reintento.
+        """
+        (tmp_path / "zz.json").write_text(
+            '{"cli": {"err_generic": "Error"}}', encoding="utf-8"
+        )
+        monkeypatch.setattr(i18n, "_get_lang_dir", lambda: str(tmp_path))
+        monkeypatch.setattr(i18n, "_translation_cache", {})
+        monkeypatch.setattr(i18n, "_catalog_failures", {})
+        real = i18n.read_json_tolerant
+        attempts = []
+
+        def flaky(path):
+            attempts.append(path)
+            if len(attempts) == 1:
+                raise PermissionError(13, "denegado", str(path))
+            return real(path)
+
+        monkeypatch.setattr(i18n, "read_json_tolerant", flaky)
+
+        assert i18n._load_lang_file("zz") == {}
+        assert i18n._load_lang_file("zz") == {}  # sin reintento dentro de la ventana
+        assert len(attempts) == 1
+
+        i18n._catalog_failures["zz"] = 0.0  # la ventana de reintento ya venció
+        assert i18n._flatten_translations(i18n._load_lang_file("zz")) == {
+            "cli.err_generic": "Error"
+        }
+        assert len(attempts) == 2
+
     def test_non_object_language_file_is_ignored(self, tmp_path, monkeypatch):
         (tmp_path / "es.json").write_text("[]", encoding="utf-8")
         monkeypatch.setattr(i18n, "_get_lang_dir", lambda: str(tmp_path))
