@@ -33,6 +33,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, List, Optional, Sequence
 
+from lib.file_ops import read_json_tolerant
+
 try:  # pragma: no cover - dependencia opcional en entornos headless
     from PyQt6.QtGui import QFontDatabase, QGuiApplication
 
@@ -380,7 +382,7 @@ def _signature_tokens() -> list:
 
 def _read_preference_cache() -> dict:
     try:
-        payload = json.loads(preference_cache_path().read_text(encoding="utf-8"))
+        payload = read_json_tolerant(preference_cache_path())
     except (OSError, ValueError):
         return {}
     return payload if isinstance(payload, dict) else {}

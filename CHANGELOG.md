@@ -1,3 +1,35 @@
+## 2026-12-28 — La caché de tipografía se ignoraba si el archivo estaba en UTF-16 o con BOM (R-3c9f7e21, ciclo 390)
+
+Corrección **R-3c9f7e21** (auditoría interna de la caché de tipografía, issue
+#213; sin reporte externo). No cambia la interfaz, el motor ni la API pública:
+sólo evita que un archivo del usuario obligue a repetir la fase más cara del
+arranque.
+
+- **Síntoma.** `data/fonts/.preferred_families.json` recuerda la familia
+  tipográfica resuelta para no enumerar el catálogo del sistema en cada
+  arranque (la fase «fuente» cuesta hasta 7,19 s en el equipo del issue #134).
+  Si el archivo acababa guardado como «UTF-8 con BOM» o en «Unicode» (UTF-16)
+  —por ejemplo al copiar `data/` desde otro equipo o al abrirlo con un
+  editor—, `cached_resolved_family()` devolvía `None` y el arranque volvía a
+  enumerar todas las fuentes instaladas, sin ningún aviso.
+- **Causa.** `lib/font_manager.py::_read_preference_cache()` leía con
+  `read_text(encoding="utf-8")` y `json.loads`: el BOM lanza «Unexpected UTF-8
+  BOM» y el UTF-16 lanza `UnicodeDecodeError`, ambos `ValueError`, que el
+  `except (OSError, ValueError)` convertía en caché vacía. Era el único lector
+  de un almacén de `data/` que no usaba el helper tolerante.
+- **Solución.** La caché se lee con `lib.file_ops.read_json_tolerant()`, que
+  deduce la codificación real del contenido, igual que `data/pm.data`,
+  `patch_state.json`, `update_report.json`, `report_queue.json`,
+  `report_sent.json` y `aide_history.json`. Las escrituras siguen en UTF-8 sin
+  BOM y el contrato del archivo no cambia.
+- **Pruebas.** `tests/test_font_startup_caching.py::test_a_reencoded_preference_file_is_still_read`
+  cubre UTF-16 y UTF-8 con BOM; los dos casos fallan con el código anterior
+  (comprobado con la prueba antes del arreglo) y pasan con el helper.
+  `tests/test_font_startup_caching.py` y `tests/test_font_cache_robustness.py`
+  quedan verdes, y la suite completa y `pyflakes` también.
+- **Cierre.** Publicado en `main` (ciclo 390) y en observación en
+  `docs/bugs_en_observacion.md`; issue #213.
+
 ## 2026-12-27 — Un valor que no era un número en el almacén de huellas detenía la cola de reportes (R-6e4a1c87, ciclo 389)
 
 Corrección **R-6e4a1c87** (auditoría interna del almacén de huellas de

@@ -1,12 +1,30 @@
 # Bugs en observación
 
-Última revisión: 2026-12-27 (ciclo 389).
+Última revisión: 2026-12-28 (ciclo 390).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-3c9f7e21** (auditoría interna de la caché de tipografía, ciclo 390,
+issue #213) hace que `data/fonts/.preferred_families.json` se lea con la
+codificación real del archivo. Antes `_read_preference_cache()` usaba
+`read_text(encoding="utf-8")` y `json.loads`, así que un archivo guardado como
+«UTF-8 con BOM» o en «Unicode» (UTF-16) —por ejemplo al copiar `data/` desde
+otro equipo o al abrirlo con un editor— lanzaba `ValueError`; el
+`except (OSError, ValueError)` lo trataba como caché vacía y
+`cached_resolved_family()` devolvía `None`, de modo que el arranque volvía a
+enumerar el catálogo de fuentes completo (la fase «fuente» que cuesta hasta
+7,19 s en el equipo del issue #134). Ahora usa `read_json_tolerant()`, igual
+que los demás almacenes de `data/`. Observación: guardar
+`.preferred_families.json` en «Unicode» o como «UTF-8 con BOM» y comprobar que
+el siguiente arranque conserva la familia recordada sin volver a enumerar;
+repetir con un archivo válido en UTF-8 y confirmar que se sigue reescribiendo
+sin BOM. Pruebas: `tests/test_font_startup_caching.py` (2 casos nuevos:
+UTF-16 y UTF-8 con BOM; ambos fallan con el código anterior). Publicado en
+`main` en el ciclo 390.
 
 **R-6e4a1c87** (auditoría interna del almacén de huellas de reportes, ciclo 389,
 issue #212) evita que un valor que no es un número detenga la cola de reportes.

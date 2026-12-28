@@ -354,3 +354,24 @@ def test_a_corrupt_preference_file_is_ignored_and_replaced(
     assert font_manager.cached_resolved_family("ui") is None
     font_manager.remember_resolved_family("ui", "Roboto")
     assert font_manager.cached_resolved_family("ui") == "Roboto"
+
+
+@pytest.mark.parametrize(
+    "encode",
+    [
+        pytest.param(lambda text: text.encode("utf-16"), id="utf-16"),
+        pytest.param(lambda text: text.encode("utf-8-sig"), id="utf-8-bom"),
+    ],
+)
+def test_a_reencoded_preference_file_is_still_read(
+    qt_app, clean_font_caches, encode
+):
+    """La caché guardada por un editor en UTF-16 o con BOM no debe perderse."""
+    font_manager.remember_resolved_family("ui", "Roboto")
+    path = font_manager.preference_cache_path()
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    path.write_bytes(encode(json.dumps(payload, ensure_ascii=False)))
+
+    assert font_manager.cached_resolved_family("ui") == "Roboto", (
+        "un BOM o UTF-16 no debe forzar otra enumeración del catálogo"
+    )
