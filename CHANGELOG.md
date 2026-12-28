@@ -24,8 +24,8 @@ compilación: sólo se omite del contexto lo que no es un fichero regular.
   código anterior, el colector no termina—, socket de Unix omitido y enlace
   simbólico a un fichero normal todavía adjunto. Verificación real con el FIFO
   del reporte: el colector devuelve sólo `main.py`.
-- **Cierre.** Publicado en `main`; la observación sigue en
-  `docs/bugs_en_observacion.md`.
+- **Cierre.** Publicado en `main` en el commit `f0a6c7d`; la observación sigue
+  en `docs/bugs_en_observacion.md`.
 
 
 ## 2026-12-28 — Instalar un `.asksome` que falla ya no borra la versión instalada (R-7d4b3e91, ciclo 393)

@@ -19,7 +19,8 @@ proyecto que contenga un FIFO o un socket con sufijo de texto (en Linux,
 comprobar que un enlace simbólico a un fichero normal se sigue adjuntando y que
 los límites de ficheros, caracteres y entradas no cambian. Pruebas:
 `tests/test_aide_backend.py::CollectContextSpecialFilesTest` (4 casos; los dos
-del FIFO fallan con el código anterior). Publicado en `main`.
+del FIFO fallan con el código anterior). Publicado en `main` en el commit
+`f0a6c7d`.
 
 **R-7d4b3e91** (auditoría interna del instalador `.asksome`, ciclo 393, sin
 reporte externo) hace que `install_asksome()` extraiga el artefacto en un
