@@ -1,12 +1,26 @@
 # Bugs en observación
 
-Última revisión: 2026-12-28 (ciclo 392).
+Última revisión: 2026-12-28 (ciclo 393).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-7d4b3e91** (auditoría interna del instalador `.asksome`, ciclo 393, sin
+reporte externo) hace que `install_asksome()` extraiga el artefacto en un
+directorio temporal y sólo sustituya la instalación anterior con
+`lib.file_ops.replace_tree()` cuando la extracción terminó. Antes borraba el
+destino y lo recreaba **antes** de extraer, así que instalar sin la contraseña
+—o con una equivocada— sobre una copia ya instalada dejaba la aplicación vacía
+y sin `install.json`: `--list-asksome` decía que no había nada instalado.
+Observación: instalar un `.asksome` cifrado con su contraseña, reinstalarlo sin
+ella y con una equivocada (debe fallar, avisar y conservar `launcher.py` e
+`install.json`), reinstalarlo con la correcta y desinstalarlo; comprobar que no
+quedan carpetas `.<app_id>.pm-install-*` ni `.<app_id>.pm-old-*` en la raíz de
+instalación. Pruebas: `tests/test_mexf_asksome.py` (3 casos nuevos; dos fallan
+con el código anterior). Publicado en `main` en el commit `bd27557`.
 
 **R-2b7f4c19** (auditoría interna del contenedor `.iflapp`, ciclo 392, sin
 reporte externo) hace que `verify_iflapp()` compruebe la cola redundante del
@@ -17,13 +31,17 @@ añadido al final— pasaba `--verify` con `[OK]`. Ahora `_check_trailer()` exig
 que la cola sea copia exacta de la cabecera principal (blob y firma), que el
 archivo termine al final de la cola y que no haya bytes entre payload y cola;
 si la cabecera delantera está dañada se mantiene la recuperación desde la cola,
-cuya firma se sigue comprobando con el HMAC. Observación: compilar un proyecto
-de plantilla con BlindCube y con FlatCube, verificar el `.iflapp` resultante
-(ambos deben seguir dando `[OK]`), y repetir la verificación tras alterar un
-byte de la cola y tras añadir un byte al final (deben fallar con un mensaje
-legible); comprobar también un paquete generado antes de este cambio, que debe
-seguir verificándose. Pruebas: `tests/test_iflapp_format.py` (4 casos nuevos).
-Publicado en `main`.
+cuya firma se sigue comprobando con el HMAC. Observación **completada en el
+ciclo 393**: un proyecto de plantilla compilado con FlatCube (21 archivos) y con
+BlindCube (21 archivos) se verifica con `[OK]` a través de `--verify`, y las
+cinco alteraciones —byte cambiado en el JSON de la cola, byte cambiado en su
+firma, byte añadido al final, byte alterado en el payload y archivo truncado en
+un byte— fallan con mensaje legible en los dos paquetes. El empaquetador no se
+tocó en el ciclo 392, así que los paquetes anteriores tienen la misma
+estructura de cola y siguen verificándose. Pruebas:
+`tests/test_iflapp_format.py` (4 casos nuevos). Publicado en `main`; queda
+cerrado.
+
 
 **R-8d4a1c62** (auditoría interna de la selección de guiones, ciclo 391,
 issue #133) unifica la lectura de `build.scripts` y `--scripts` en

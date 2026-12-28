@@ -1,3 +1,39 @@
+## 2026-12-28 — Instalar un `.asksome` que falla ya no borra la versión instalada (R-7d4b3e91, ciclo 393)
+
+Corrección **R-7d4b3e91** (auditoría interna del instalador `.asksome`, sin
+reporte externo). No cambia el formato `.asksome`, el motor ni el método de
+compilación: sólo el orden en que la instalación toca el disco.
+
+- **Síntoma.** Instalar un `.asksome` cifrado sin la contraseña —o con una
+  equivocada— sobre una copia ya instalada dejaba la aplicación **vacía**:
+  `--list-asksome` respondía «Sin artefactos .asksome instalados», la carpeta
+  `<install_root>/<app_id>/` quedaba sin `launcher.py` ni `install.json` y el
+  usuario perdía la versión que funcionaba. En una instalación nueva el intento
+  fallido dejaba además una carpeta vacía con el id de la app.
+- **Causa.** `install_asksome()` borraba el destino y lo recreaba **antes** de
+  extraer (`remove_tree(target)` + `target.mkdir()`), así que cualquier fallo
+  de `extract_asksome()` —contraseña ausente, contraseña equivocada, payload
+  que no descifra— llegaba con la instalación anterior ya destruida. Es la
+  misma clase de fallo que se corrigió en la instalación de `.iflapp`
+  (R-6f8a3d15): validar antes de tocar el destino.
+- **Solución.** La extracción va a un directorio temporal
+  (`.<app_id>.pm-install-<token>`) dentro de la raíz de instalación y
+  `lib.file_ops.replace_tree()` sólo sustituye el destino cuando el artefacto
+  se extrajo completo; si algo falla, `finally` borra el temporal y la
+  instalación anterior queda intacta. Un destino ocupado por algo que no es un
+  directorio se sigue rechazando con `AsksomeInstallError`, en vez de
+  reemplazarlo por sorpresa.
+- **Pruebas.** `tests/test_mexf_asksome.py` (3 casos nuevos):
+  `test_failed_reinstall_keeps_the_previous_installation` y
+  `test_failed_install_leaves_no_target_and_no_staging` fallan con el código
+  anterior; `test_successful_install_leaves_only_the_application` comprueba que
+  una instalación correcta no deja temporales. Verificación real con la CLI:
+  instalar con contraseña, reinstalar sin ella (falla y conserva la app),
+  reinstalar con ella y desinstalar.
+- **Cierre.** Publicado en `main` en el commit `bd27557`; la observación sigue
+  en `docs/bugs_en_observacion.md`.
+
+
 ## 2026-12-28 — `--verify` detecta el daño en la cola redundante del `.iflapp` (R-2b7f4c19, ciclo 392)
 
 Corrección **R-2b7f4c19** (auditoría interna del contenedor, sin reporte

@@ -1,8 +1,11 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-28 (ciclo 392).
-Último commit procesado: `c8ab114` (no hay respuestas nuevas: Q-046, Q-047 y
-Q-048 siguen pendientes; el ciclo 392 sólo corrigió dos hallazgos de auditoría
+Última revisión: 2026-12-28 (ciclo 393).
+Último commit procesado: `bd27557` (no hay respuestas nuevas: Q-046, Q-047 y
+Q-048 siguen pendientes; el ciclo 393 sólo corrigió un bug reproducible del
+instalador `.asksome` que no cambia el formato, el motor ni el método de
+compilación —R-7d4b3e91, extraer antes de sustituir la instalación anterior— y
+el ciclo 392 dos hallazgos de auditoría
 interna que no cambian el formato ni el método de compilación —R-2b7f4c19,
 verificación de la cola del `.iflapp`, y R-5d3a8e62, diagnóstico de `metadata`
 del `.mexf`—, y el ciclo 391 el bug reproducible R-8d4a1c62, issue #133).
