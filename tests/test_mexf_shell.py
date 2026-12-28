@@ -194,6 +194,87 @@ def test_install_plan_reports_every_file_it_writes(tmp_path):
     assert all(path.is_file() for path in written)
 
 
+def _png_bytes(size: int = 1) -> bytes:
+    """PNG mínimo y válido, generado con la biblioteca estándar."""
+    import struct
+    import zlib
+
+    def chunk(kind: bytes, payload: bytes) -> bytes:
+        body = kind + payload
+        return struct.pack(">I", len(payload)) + body + struct.pack(">I", zlib.crc32(body))
+
+    raw = b"".join(b"\x00" + b"\x00\x00\x00\xff" * size for _ in range(size))
+    header = struct.pack(">IIBBBBB", size, size, 8, 6, 0, 0, 0)
+    return (
+        b"\x89PNG\r\n\x1a\n"
+        + chunk(b"IHDR", header)
+        + chunk(b"IDAT", zlib.compress(raw))
+        + chunk(b"IEND", b"")
+    )
+
+
+def _plan_with_icon(tmp_path):
+    """Plan cuyo icono existe de verdad junto al ``.mexf``."""
+    (tmp_path / "app").mkdir(exist_ok=True)
+    (tmp_path / "app" / "app-icon.png").write_bytes(_png_bytes())
+    path = tmp_path / "main.mexf"
+    path.write_text(
+        MEXF.replace("app/app-icon.ico", "app/app-icon.png"), encoding="utf-8"
+    )
+    return load_shell_plan(path)
+
+
+def test_install_plan_publishes_the_declared_icon(tmp_path):
+    """El icono del ``.mexf`` se instala en ``hicolor`` y se referencia por nombre.
+
+    Los lanzadores declaraban la ruta relativa del documento
+    (``app/app-icon.ico``): en freedesktop un ``Icon=`` con separadores y sin
+    ruta absoluta no se resuelve, así que la asociación, el menú contextual y
+    el lanzador se quedaban con el icono genérico.
+    """
+    plan = _plan_with_icon(tmp_path)
+    base = tmp_path / "share"
+    written = install_plan(plan, base_dir=base, platform_name="linux")["written"]
+
+    icon = base / "icons" / "hicolor" / "64x64" / "apps" / "influent.shell.png"
+    assert icon.is_file()
+    assert icon.read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
+    assert str(icon) in written
+
+    entries = list((base / "applications").glob("*.desktop"))
+    entries += list((base / "kio" / "servicemenus").glob("*.desktop"))
+    assert entries
+    for entry in entries:
+        assert "Icon=influent.shell\n" in entry.read_text(encoding="utf-8")
+
+    mime = (base / "mime" / "packages" / "influent.shell.xml").read_text(encoding="utf-8")
+    assert '<icon name="influent.shell"/>' in mime
+
+
+def test_uninstall_plan_removes_the_installed_icon(tmp_path):
+    plan = _plan_with_icon(tmp_path)
+    base = tmp_path / "share"
+    install_plan(plan, base_dir=base, platform_name="linux")
+    icon = base / "icons" / "hicolor" / "64x64" / "apps" / "influent.shell.png"
+    assert icon.is_file()
+
+    removed = uninstall_plan(plan, base_dir=base, platform_name="linux")["removed"]
+    assert str(icon) in removed
+    assert not icon.exists()
+    assert not [path for path in base.rglob("*") if path.is_file()]
+
+
+def test_install_plan_without_icon_file_uses_a_themed_name(tmp_path):
+    """Sin el archivo del icono no se declara una ruta relativa irresoluble."""
+    plan = _plan(tmp_path)  # declara app/app-icon.ico, que no existe
+    base = tmp_path / "share"
+    written = install_plan(plan, base_dir=base, platform_name="linux")["written"]
+    assert not (base / "icons").exists()
+    assert not any(path.endswith(".png") for path in written)
+    for entry in (base / "applications").glob("*.desktop"):
+        assert "Icon=application-x-executable\n" in entry.read_text(encoding="utf-8")
+
+
 def test_uninstall_plan_removes_the_thumbnailer_files(tmp_path):
     plan = _plan(tmp_path)
     base = tmp_path / "share"

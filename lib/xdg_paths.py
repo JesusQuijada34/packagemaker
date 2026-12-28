@@ -42,9 +42,14 @@ def applications_dir() -> Path:
     return data_home() / "applications"
 
 
-def icons_dir(size: int) -> Path:
-    """Carpeta ``hicolor`` donde se instala el icono de una aplicación."""
-    return data_home() / "icons" / "hicolor" / f"{size}x{size}" / "apps"
+def icons_dir(size: int, root: Optional[Path] = None) -> Path:
+    """Carpeta ``hicolor`` donde se instala el icono de una aplicación.
+
+    ``root`` sustituye a ``$XDG_DATA_HOME`` cuando el llamador escribe la
+    integración en una carpeta concreta (diálogo de extensiones, pruebas).
+    """
+    base = Path(root) if root is not None else data_home()
+    return base / "icons" / "hicolor" / f"{size}x{size}" / "apps"
 
 
 def mime_packages_dir() -> Path:

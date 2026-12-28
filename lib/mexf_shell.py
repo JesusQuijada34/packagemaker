@@ -278,8 +278,12 @@ def load_shell_plan(path: Path | str) -> ShellPlan:
     return plan_from_document(document.data, source_path=str(source))
 
 
-def render_mime_xml(plan: ShellPlan) -> str:
-    """XML de ``shared-mime-info`` que declara cada asociación de archivos."""
+def render_mime_xml(plan: ShellPlan, *, icon_name: str = "") -> str:
+    """XML de ``shared-mime-info`` que declara cada asociación de archivos.
+
+    ``icon_name`` es el nombre con el que se instaló el icono en el tema
+    ``hicolor``; sin él se conserva el nombre derivado de la ruta declarada.
+    """
     lines = [
         '<?xml version="1.0" encoding="UTF-8"?>',
         '<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">',
@@ -290,21 +294,39 @@ def render_mime_xml(plan: ShellPlan) -> str:
         lines.append(f"  <mime-type type={_xml_attribute(assoc.mime_type)}>")
         lines.append(f"    <comment>{escape(_flat_value(assoc.description or plan.name))}</comment>")
         lines.append(f'    <glob pattern={_xml_attribute("*" + assoc.extension)}/>')
-        if assoc.icon:
-            lines.append(f"    <icon name={_xml_attribute(Path(assoc.icon).stem)}/>")
+        icon = icon_name or (Path(assoc.icon).stem if assoc.icon else "")
+        if icon:
+            lines.append(f"    <icon name={_xml_attribute(icon)}/>")
         lines.append("  </mime-type>")
     lines.append("</mime-info>")
     return "\n".join(lines) + "\n"
 
 
-def _desktop_entry(*, name: str, exec_cmd: str, mime_types: List[str], icon: str) -> str:
+def _icon_reference(value: str) -> str:
+    """Valor utilizable de ``Icon=``: nombre del tema o ruta absoluta.
+
+    Un valor relativo con separadores (``app/app-icon.ico``) no lo resuelve
+    freedesktop y el lanzador se queda con el icono genérico; en ese caso se
+    declara el icono de respaldo del tema.
+    """
+    text = _flat_value(value).strip()
+    if not text:
+        return "application-x-executable"
+    if ("/" in text or "\\" in text) and not Path(text).is_absolute():
+        return "application-x-executable"
+    return text
+
+
+def _desktop_entry(
+    *, name: str, exec_cmd: str, mime_types: List[str], icon: str, icon_name: str = ""
+) -> str:
     mime = "".join(f"{_flat_value(value)};" for value in mime_types)
     return (
         "[Desktop Entry]\n"
         "Type=Application\n"
         f"Name={_flat_value(name)}\n"
         f"Exec={_flat_value(exec_cmd)}\n"
-        f"Icon={_flat_value(icon) or 'application-x-executable'}\n"
+        f"Icon={_icon_reference(icon_name or icon)}\n"
         f"MimeType={mime}\n"
         "NoDisplay=true\n"
         "Terminal=false\n"
@@ -322,7 +344,7 @@ def _unique_key(used: set[str], base: str) -> str:
     return key
 
 
-def render_desktop_entries(plan: ShellPlan) -> Dict[str, str]:
+def render_desktop_entries(plan: ShellPlan, *, icon_name: str = "") -> Dict[str, str]:
     """Un ``.desktop`` por asociación con comando de apertura."""
     entries: Dict[str, str] = {}
     used: set[str] = set()
@@ -336,11 +358,12 @@ def render_desktop_entries(plan: ShellPlan) -> Dict[str, str]:
             exec_cmd=_freedesktop_exec(assoc.open_command),
             mime_types=[assoc.mime_type] if assoc.mime_type else [],
             icon=assoc.icon,
+            icon_name=icon_name,
         )
     return entries
 
 
-def render_servicemenus(plan: ShellPlan) -> Dict[str, str]:
+def render_servicemenus(plan: ShellPlan, *, icon_name: str = "") -> Dict[str, str]:
     """``servicemenus`` de KDE a partir de los menús contextuales declarados."""
     menus: Dict[str, str] = {}
     used: set[str] = set()
@@ -360,7 +383,7 @@ def render_servicemenus(plan: ShellPlan) -> Dict[str, str]:
             "ServiceTypes=KonqPopupMenu/Plugin\n"
             f"MimeType={mime}\n"
             f"Actions={action};\n"
-            f"Icon={_flat_value(menu.icon) or 'application-x-executable'}\n"
+            f"Icon={_icon_reference(icon_name or menu.icon)}\n"
             "\n"
             f"[Desktop Action {action}]\n"
             f"Name={_flat_value(menu.label)}\n"
@@ -369,7 +392,7 @@ def render_servicemenus(plan: ShellPlan) -> Dict[str, str]:
     return menus
 
 
-def render_shortcuts(plan: ShellPlan) -> Dict[str, str]:
+def render_shortcuts(plan: ShellPlan, *, icon_name: str = "") -> Dict[str, str]:
     """``.desktop`` de lanzador para los accesos directos declarados."""
     if not (plan.shortcuts.get("desktop") or plan.shortcuts.get("start_menu")):
         return {}
@@ -382,7 +405,7 @@ def render_shortcuts(plan: ShellPlan) -> Dict[str, str]:
             "Type=Application\n"
             f"Name={_flat_value(plan.name)}\n"
             f"Exec={_flat_value(_freedesktop_exec(launcher))}\n"
-            f"Icon={_flat_value(plan.icon) or 'application-x-executable'}\n"
+            f"Icon={_icon_reference(icon_name or plan.icon)}\n"
             "Terminal=false\n"
         )
     }
@@ -468,6 +491,73 @@ def _environment_dir(config_dir: Optional[Path | str]) -> Path:
     return xdg_paths.environment_d_dir()
 
 
+#: Tamaño de la carpeta ``hicolor`` donde se publica el icono del plan.
+ICON_SIZE = 64
+
+
+def _plan_icon_path(plan: ShellPlan) -> Optional[Path]:
+    """Archivo del icono declarado, resuelto contra la carpeta del ``.mexf``."""
+    raw = str(plan.icon or "").strip()
+    if not raw:
+        return None
+    try:
+        candidate = Path(raw).expanduser()
+        if not candidate.is_absolute():
+            base = Path(plan.source_path).parent if plan.source_path else Path.cwd()
+            candidate = base / candidate
+        return candidate if candidate.is_file() else None
+    except (OSError, ValueError):
+        return None
+
+
+def plan_icon_file(plan: ShellPlan, base_dir: Path | str) -> Path:
+    """Ruta del icono del plan dentro del tema ``hicolor`` de *base_dir*."""
+    return xdg_paths.icons_dir(ICON_SIZE, root=Path(base_dir)) / (
+        f"{_file_stem(plan.identifier)}.png"
+    )
+
+
+def _install_icon(
+    plan: ShellPlan, base: Path, stem: str, written: List[str]
+) -> str:
+    """Publica el icono del plan en ``hicolor`` y devuelve su nombre.
+
+    Los ``.desktop`` y el XML de MIME declaraban la ruta relativa del ``.mexf``
+    (``app/app-icon.ico``): en freedesktop un ``Icon=`` con separadores y sin
+    ruta absoluta no se resuelve y la asociación, el lanzador y el tipo MIME se
+    quedaban con el icono genérico. Se convierte a PNG de ``ICON_SIZE`` px en
+    ``icons/hicolor/<size>x<size>/apps`` y se referencia por nombre.
+    """
+    source = _plan_icon_path(plan)
+    if source is None:
+        return ""
+    destination = plan_icon_file(plan, base)
+    try:
+        destination.parent.mkdir(parents=True, exist_ok=True)
+    except OSError:
+        return ""
+    from lib import linux_icon_handler
+
+    if linux_icon_handler.convert_ico_to_png(
+        str(source), str(destination), ICON_SIZE
+    ) or (
+        linux_icon_handler.is_png_file(source)
+        and _copy_png(source, destination)
+    ):
+        written.append(str(destination))
+        return stem
+    return ""
+
+
+def _copy_png(source: Path, destination: Path) -> bool:
+    """Copia un PNG ya válido cuando no hay con qué redimensionarlo."""
+    try:
+        destination.write_bytes(Path(source).read_bytes())
+    except OSError:
+        return False
+    return True
+
+
 def install_plan(
     plan: ShellPlan,
     *,
@@ -498,12 +588,17 @@ def install_plan(
 
     base = Path(base_dir) if base_dir else xdg_paths.data_home()
     stem = _file_stem(plan.identifier)
+    icon_name = _install_icon(plan, base, stem, written)
     try:
         if plan.associations:
-            _write(base / "mime" / "packages" / f"{stem}.xml", render_mime_xml(plan), written)
-        for name, content in render_desktop_entries(plan).items():
+            _write(
+                base / "mime" / "packages" / f"{stem}.xml",
+                render_mime_xml(plan, icon_name=icon_name),
+                written,
+            )
+        for name, content in render_desktop_entries(plan, icon_name=icon_name).items():
             _write(base / "applications" / name, content, written)
-        for name, content in render_servicemenus(plan).items():
+        for name, content in render_servicemenus(plan, icon_name=icon_name).items():
             _write(base / "kio" / "servicemenus" / name, content, written)
         if plan.environments:
             _write(
@@ -516,7 +611,7 @@ def install_plan(
 
             write_thumbnailer(base / "thumbnailers")
             written.extend(str(path) for path in thumbnailer_files(base / "thumbnailers"))
-        for name, content in render_shortcuts(plan).items():
+        for name, content in render_shortcuts(plan, icon_name=icon_name).items():
             _write(base / "applications" / name, content, written)
     except OSError as exc:
         skipped.append(f"{base}: {exc}")
@@ -580,6 +675,7 @@ def uninstall_plan(
     targets += [base / "applications" / name for name in render_desktop_entries(plan)]
     targets += [base / "kio" / "servicemenus" / name for name in render_servicemenus(plan)]
     targets += [base / "applications" / name for name in render_shortcuts(plan)]
+    targets.append(plan_icon_file(plan, base))
     if thumbnailer:
         targets += thumbnailer_files(base / "thumbnailers")
     targets.append(_environment_dir(config_dir) / f"{stem}.conf")
