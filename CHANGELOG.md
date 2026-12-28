@@ -1,3 +1,69 @@
+## 2026-12-28 — `build.scripts` acepta `demo.py`, rechaza rutas de fuera y no compila los auxiliares (R-8d4a1c62, ciclo 391)
+
+Corrección **R-8d4a1c62** (auditoría interna de la selección de guiones,
+issue #133; sin reporte externo). No cambia el motor FlatCube/BlindCube, el
+formato `.iflapp`, la ley de nombres ni el método de compilación: sólo la
+lectura de la lista de guiones que el usuario declara.
+
+- **Síntoma.** Tres fallos de la misma lista de guiones:
+  1. Un `config/settings.json` con `"build.scripts": ["demo.py"]` —la forma
+     que muestra `project.scripts` del IDE y que documenta el changelog de
+     R-7b2e4c95— detenía el build de la GUI/CLI con «build.scripts contiene un
+     nombre de script no seguro», aunque `demo.py` existiera.
+  2. Si la lista declaraba un auxiliar (`updater`, `iflapp_format`,
+     `removeme`, `packagemaker` o una copia `demo_pmboot`), la GUI/CLI lo
+     compilaba como aplicación y dejaba su binario en `dist/` y en el paquete,
+     justo lo que R-7b2e4c95 había cerrado para el IDE/CLI.
+  3. `--scripts ../fuera` no pasaba por ninguna validación: `find_scripts()`
+     usaba el nombre tal cual, encontraba el guion fuera del proyecto y lo
+     compilaba.
+- **Causa.** Dos convenciones para el mismo campo (`build.scripts` sin sufijo
+  en `BuildThread._load_scripts_to_compile()` y con `.py` en el IDE) y la
+  validación repartida. Además `is_infra_script()` compara el nombre completo
+  (`updater.py`), así que al recibir un nombre declarado sin sufijo no
+  reconocía el auxiliar, y el CLI asignaba `scripts_to_compile` después del
+  único punto que validaba.
+- **Solución.** `lib/package_scripts.declared_script_name()` es ahora el único
+  intérprete: acepta `demo` y `demo.py`, y devuelve `None` para rutas,
+  separadores, otros sufijos y nombres ocultos. `_load_scripts_to_compile()` y
+  `find_scripts()` lo usan (el segundo cubre también `--scripts`), los
+  auxiliares se omiten con un aviso y una declaración formada sólo por
+  auxiliares falla con `build_log.err_no_py_scripts`. `iflapp_ide.find_scripts()`
+  canonicaliza igual los nombres declarados a `demo.py`.
+- **Pruebas.** `tests/test_explicit_build_scripts.py` (3 casos nuevos) y
+  `tests/test_iflapp_ide.py` (2 casos nuevos): los seis fallan con el código
+  anterior (comprobado con `git stash`) y pasan con el arreglo. Verificación
+  real: un proyecto con `build.scripts: ["demo.py", "updater.py",
+  "iflapp_format.py"]` compilado con el backend `zipapp` deja en `dist/` sólo
+  `demo.pyz`. Suite completa y `pyflakes` limpios.
+- **Cierre.** Publicado en `main` en el commit `9d4235e` (ciclo 391); issue
+  #133, cuya parte `WIN32: ACCESO DENEGADO` sigue pendiente de evidencia y
+  cuyo cambio de motores/formatos sigue en `CONFIRM.MD` (Q-047).
+
+
+## 2026-12-28 — El título de configuración de Python conserva `{app}` en los catorce idiomas (R-3e8a1d57, ciclo 391)
+
+Mejora de i18n **R-3e8a1d57** (auditoría de marcadores de traducción, ciclo
+391; sin reporte externo). Sin cambio de motor ni de comportamiento: el texto
+renderizado es el mismo.
+
+- **Síntoma.** `editor.python_setup_window_title` se formateaba con
+  `.format(app="PackageMaker")` en `pmCodeEditor.py`, pero el español y el
+  inglés llevaban el nombre escrito a mano («Configuración de Python -
+  PackageMaker IDE»), mientras los otros doce idiomas usaban `{app}`. Una
+  auditoría de marcadores marcaba la clave como discrepancia y el inglés
+  —respaldo de todos los catálogos— no conservaba el marcador de la fuente.
+- **Solución.** Español e inglés usan `{app}` como el resto de idiomas; el
+  resultado visible no cambia.
+- **Pruebas.** `tests/test_i18n_curated.py::test_every_catalog_keeps_the_placeholders_of_the_source`
+  compara también el inglés y falla si pierde un marcador de la fuente
+  (comprobado retirando `{app}` del inglés). Catálogos: los catorce idiomas
+  declaran ya el mismo conjunto de marcadores.
+- **Cierre.** Publicado en `main` en el commit `1097907` (ciclo 391); sin
+  observación ni release: es una mejora de i18n sin cambio de motor. Siguen
+  abiertos #86, #87, #88 y #133 y Q-046/Q-047/Q-048 pendientes.
+
+
 ## 2026-12-28 — La caché de tipografía se ignoraba si el archivo estaba en UTF-16 o con BOM (R-3c9f7e21, ciclo 390)
 
 Corrección **R-3c9f7e21** (auditoría interna de la caché de tipografía, issue

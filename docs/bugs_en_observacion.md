@@ -1,12 +1,35 @@
 # Bugs en observación
 
-Última revisión: 2026-12-28 (ciclo 390).
+Última revisión: 2026-12-28 (ciclo 391).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-8d4a1c62** (auditoría interna de la selección de guiones, ciclo 391,
+issue #133) unifica la lectura de `build.scripts` y `--scripts` en
+`lib/package_scripts.declared_script_name()`. El build de la GUI/CLI rechazaba
+`["demo.py"]` («nombre de script no seguro») porque
+`_load_scripts_to_compile()` exigía `script == Path(script).stem`, y compilaba
+`updater`, `iflapp_format`, `removeme`, `packagemaker` o una copia
+`demo_pmboot` como aplicaciones cuando la lista los declaraba sin sufijo: la
+validación vivía sólo en el lector del `config/settings.json` y
+`is_infra_script()` compara el nombre con `.py`. Además `--scripts
+../fuera` se asignaba después de esa validación y `find_scripts()` compilaba el
+guion de fuera del proyecto. Ahora ambos caminos aceptan `demo` y `demo.py`,
+rechazan rutas y otros sufijos, omiten los auxiliares con un aviso y fallan si
+la declaración sólo tenía auxiliares; el IDE canonicaliza igual a `demo.py`.
+Observación: compilar un proyecto de plantilla con
+`"build.scripts": ["demo.py"]` desde la GUI y desde `--scripts demo.py`, y
+confirmar que `dist/` contiene sólo `demo.pyz`; repetir con
+`["demo", "updater"]`, con `--scripts updater` (debe fallar con un error
+legible) y con `--scripts ../fuera` (debe rechazarse sin compilar nada).
+Pruebas: `tests/test_explicit_build_scripts.py` (3 casos nuevos) y
+`tests/test_iflapp_ide.py` (2 casos nuevos); los seis fallan con el código
+anterior. Publicado en `main` en el commit `9d4235e` (ciclo 391); la parte
+`WIN32: ACCESO DENEGADO` del issue #133 sigue pendiente de evidencia.
 
 **R-3c9f7e21** (auditoría interna de la caché de tipografía, ciclo 390,
 issue #213) hace que `data/fonts/.preferred_families.json` se lea con la

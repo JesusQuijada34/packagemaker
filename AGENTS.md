@@ -482,6 +482,14 @@ Repo: `https://github.com/JesusQuijada34/packagemaker.git`, rama de trabajo `mai
   (`lib/startup_timing.format_startup_profile`). Es la vía para diagnosticar
   tirones en la máquina del reporte; sin la variable la app sólo reporta cuando
   ya ha decidido que hay tirones.
+- **Guiones declarados** (R-8d4a1c62, ciclo 391): `build.scripts` y
+  `--scripts` aceptan `demo` y `demo.py`; el único intérprete es
+  `lib/package_scripts.declared_script_name()`, que rechaza rutas, separadores
+  y otros sufijos. `is_infra_script()` compara el nombre completo, así que con
+  un nombre sin sufijo hay que pasarle `f"{nombre}.py"`: sin eso `updater`
+  declarado se compilaba como aplicación. El CLI asigna `scripts_to_compile`
+  después de `_load_scripts_to_compile()`, así que `find_scripts()` revalida
+  siempre la lista.
 - **MoonFix repara proyectos sin `details.xml`** (R-6e2f1a83): `repair
   --project` acepta una carpeta dañada si el nombre es canónico o si conserva
   cualquiera de los archivos obligatorios (`version.res`, `autorun`,

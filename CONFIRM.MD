@@ -1,9 +1,9 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-28 (ciclo 390).
-Último commit procesado: `5b41a33` (no hay respuestas nuevas: Q-046, Q-047 y
-Q-048 siguen pendientes; el ciclo 390 sólo corrigió el bug reproducible
-R-3c9f7e21, issue #213). Los ciclos 378 (R-2f8d5a34,
+Última revisión: 2026-12-28 (ciclo 391).
+Último commit procesado: `9d4235e` (no hay respuestas nuevas: Q-046, Q-047 y
+Q-048 siguen pendientes; el ciclo 391 sólo corrigió el bug reproducible
+R-8d4a1c62, issue #133). Los ciclos 378 (R-2f8d5a34,
 issue #201), 379 (R-3a4d9f61, issue #202), 380 (R-7f4d2a68, issue #203), 381
 (R-4d2b9e71, issue #204), 382 (R-9b7e2c14, issue #205), 383 (R-2f8d4a63,
 issue #206), 384 (R-4c8b9e72, issue #207), 385 (R-5b8e3a72, issue #208), 386
