@@ -27,7 +27,7 @@ arranque.
   (comprobado con la prueba antes del arreglo) y pasan con el helper.
   `tests/test_font_startup_caching.py` y `tests/test_font_cache_robustness.py`
   quedan verdes, y la suite completa y `pyflakes` también.
-- **Cierre.** Publicado en `main` (ciclo 390) y en observación en
+- **Cierre.** Publicado en `main` en el commit `244b982` (ciclo 390) y en observación en
   `docs/bugs_en_observacion.md`; issue #213.
 
 ## 2026-12-27 — Un valor que no era un número en el almacén de huellas detenía la cola de reportes (R-6e4a1c87, ciclo 389)

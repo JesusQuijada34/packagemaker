@@ -24,7 +24,7 @@ el siguiente arranque conserva la familia recordada sin volver a enumerar;
 repetir con un archivo válido en UTF-8 y confirmar que se sigue reescribiendo
 sin BOM. Pruebas: `tests/test_font_startup_caching.py` (2 casos nuevos:
 UTF-16 y UTF-8 con BOM; ambos fallan con el código anterior). Publicado en
-`main` en el ciclo 390.
+`main` en el commit `244b982` (ciclo 390).
 
 **R-6e4a1c87** (auditoría interna del almacén de huellas de reportes, ciclo 389,
 issue #212) evita que un valor que no es un número detenga la cola de reportes.
