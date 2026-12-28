@@ -220,11 +220,13 @@ class CuratedTranslationTests(unittest.TestCase):
         ``updater.error`` decía sólo «Error» en doce idiomas: el estado del
         updater llamaba a ``tr(...).format(error=msg)`` y el detalle se perdía
         sin error visible, porque ``str.format`` ignora argumentos sobrantes.
+        El inglés también se compara: es el respaldo de los catálogos y
+        ``editor.python_setup_window_title`` se quedaba sin ``{app}``.
         """
         source = _load("es")
         placeholder = re.compile(r"\{([a-zA-Z_][a-zA-Z0-9_]*)\}")
         offenders = {}
-        for code in _NON_ENGLISH:
+        for code in [*_NON_ENGLISH, "en"]:
             catalog = _load(code)
             for key, text in source.items():
                 if not isinstance(text, str) or key not in catalog:

@@ -417,7 +417,7 @@
     "deps_open_py": "[DEP] Open a .py file to check dependencies",
     "deps_analyzing": "[DEP] Analyzing {name}...",
     "syntax_error_console": "Syntax error: {message} (line {line})",
-    "python_setup_window_title": "Python Setup - PackageMaker IDE",
+    "python_setup_window_title": "Python Setup - {app} IDE",
     "python_setup_heading": "Python Setup",
     "python_env_title": "Python Environment Setup",
     "python_env_hint": "Configure your Python interpreter. Choose a portable version for consistency or use your system Python.",

@@ -417,7 +417,7 @@
     "deps_open_py": "[DEP] Abra un archivo .py para verificar dependencias",
     "deps_analyzing": "[DEP] Analizando {name}...",
     "syntax_error_console": "Error de sintaxis: {message} (línea {line})",
-    "python_setup_window_title": "Configuración de Python - PackageMaker IDE",
+    "python_setup_window_title": "Configuración de Python - IDE {app}",
     "python_setup_heading": "Configuración de Python",
     "python_env_title": "Configuración del entorno de Python",
     "python_env_hint": "Configura el intérprete de Python. Elige una versión portable para mantener la coherencia o usa el Python del sistema.",
