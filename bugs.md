@@ -1,6 +1,6 @@
 # Cola de trabajo — PackageMaker
 
-Última revisión: 2026-12-28 (ciclo 394).
+Última revisión: 2026-12-28 (ciclo 395).
 
 Este archivo contiene sólo lo pendiente. El historial de los ciclos cerrados
 vive en `CHANGELOG.md`, `docs/bugs_en_observacion.md` y el issue
@@ -9,10 +9,13 @@ correspondiente; el de los ciclos 349–386 está en
 
 No hay reportes nuevos: siguen bloqueados #86, #87, #88 y el `WIN32: ACCESO DENEGADO`
 de #133, #131/#134 esperan perfilado en el equipo del reporte y Q-046, Q-047 y
-Q-048 siguen pendientes de la decisión del propietario. El ciclo 394 cerró un
-hallazgo de auditoría interna —un FIFO con sufijo de texto en el proyecto
-congelaba el envío de AIDE (R-9f2b6a31, issue #214)—, publicado y registrado en
-`CHANGELOG.md`; su observación se sigue en `docs/bugs_en_observacion.md`.
+Q-048 siguen pendientes de la decisión del propietario. El ciclo 395 cerró dos
+hallazgos de auditoría interna —la integración de shell declaraba el icono con la
+ruta relativa del `.mexf` y ningún archivo llegaba al tema de iconos
+(R-5f8a2c36, issue #215), y un fallo de lectura del catálogo de idioma dejaba
+la interfaz con la clave cruda hasta reiniciar (R-5c7e9a14, issue #216)—,
+publicados y registrados en `CHANGELOG.md`; su observación se sigue en
+`docs/bugs_en_observacion.md`.
 
 
 La fuente de verdad es GitHub Issues; este archivo mantiene sólo el índice de

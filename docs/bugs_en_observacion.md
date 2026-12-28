@@ -1,12 +1,43 @@
 # Bugs en observación
 
-Última revisión: 2026-12-28 (ciclo 394).
+Última revisión: 2026-12-28 (ciclo 395).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-5c7e9a14** (auditoría interna del cargador de idioma, ciclo 395, issue #216,
+sin reporte externo) hace que `_load_lang_file()` no memorice un fallo de lectura. Antes
+guardaba el diccionario vacío del fallo en `_translation_cache`, así que un
+bloqueo transitorio del archivo en la primera llamada dejaba la interfaz, el CLI
+y la TUI con la clave cruda hasta reiniciar. Ahora el fallo se recuerda 30 s
+(`_CATALOG_RETRY_SECONDS`) para no repetir el aviso en cada `tr()` y después se
+vuelve a leer. Observación: arrancar con `lang/es.json` bloqueado (o con el
+archivo sustituido a mitad de sesión) y comprobar que la interfaz se recupera
+sin reiniciar y que un catálogo ilegible de verdad no inunda la salida; revisar
+que el arranque no gana lecturas de catálogo. Pruebas:
+`tests/test_local_config_robustness.py::TestLanguageFileShapes` (el caso nuevo
+falla con el código anterior) y `tests/test_native_shell.py` (tres pruebas que
+sólo pasaban según el orden de la suite). Publicado en `main` en el commit
+`42ed570`.
+
+**R-5f8a2c36** (auditoría interna de la integración de shell, ciclo 395, issue
+#215, sin reporte externo) hace que `install_plan()` publique el icono declarado en el
+`.mexf`. Antes los `.desktop` y el XML de MIME llevaban la ruta relativa del
+documento (`Icon=app/app-icon.ico`, `<icon name="app-icon"/>`) y ningún archivo
+se copiaba al tema, así que los `.iflapp`/`.asksome`, el lanzador y el tipo MIME
+mostraban el icono genérico. Ahora el icono se convierte a PNG de 64 px en
+`icons/hicolor/64x64/apps/<id>.png` y las entradas lo referencian por nombre;
+`uninstall_plan()` lo retira y `_icon_reference()` cae a
+`application-x-executable` cuando el archivo del icono no existe. Observación:
+instalar y desinstalar la integración en un escritorio real (GNOME/KDE) y
+comprobar que el icono aparece en el gestor de archivos y en el menú de
+aplicaciones, que la desinstalación no deja restos y que un `.mexf` sin archivo
+de icono sigue instalando sus asociaciones. Pruebas: `tests/test_mexf_shell.py`
+(3 casos nuevos; fallan con el código anterior). Publicado en `main` en el
+commit `5d085e4`.
 
 **R-9f2b6a31** (auditoría interna del contexto de AIDE, ciclo 394, issue #214,
 sin reporte externo) hace que `collect_project_context()` exija `entry.is_file()`

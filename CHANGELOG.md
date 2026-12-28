@@ -1,3 +1,69 @@
+## 2026-12-28 — Un fallo de lectura del catálogo ya no deja la interfaz sin traducir (R-5c7e9a14, ciclo 395)
+
+Corrección **R-5c7e9a14** (auditoría interna del cargador de idioma, issue #216,
+sin reporte externo). No cambia el motor, el formato de paquete ni el método de compilación.
+
+- **Síntoma.** Si la primera lectura de `lang/es.json` fallaba —un bloqueo
+  transitorio del antivirus o de una actualización en curso—, la interfaz, el
+  CLI y la TUI mostraban la **clave cruda** (`cli.err_generic`) hasta reiniciar
+  la aplicación, aunque el archivo se pudiera leer un segundo después.
+- **Causa.** `_load_lang_file()` guardaba en `_translation_cache` el diccionario
+  vacío que dejaba el fallo, así que el error se memorizaba para todo el
+  proceso: ninguna llamada posterior volvía a intentar la lectura.
+- **Solución.** El fallo ya no se guarda como catálogo; se recuerda en
+  `_catalog_failures` durante `_CATALOG_RETRY_SECONDS` (30 s) para no repetir el
+  aviso en cada `tr()` —la interfaz construye la ventana con miles de
+  llamadas— y, pasada esa ventana, se vuelve a leer. Un catálogo que sí se lee
+  se sigue memorizando, así que el arranque no paga lecturas extra.
+- **Pruebas.** `tests/test_local_config_robustness.py::TestLanguageFileShapes::test_transient_read_error_is_retried_instead_of_poisoning_the_catalog`
+  (falla con el código anterior): el primer intento lanza `PermissionError`, la
+  llamada siguiente no reintenta dentro de la ventana y, al vencer, el catálogo
+  se lee y traduce. Además se arreglaron tres pruebas que sólo pasaban según el
+  orden de la suite (`tests/test_native_shell.py`): parchean `Path.open` entero
+  y, si el catálogo aún no estaba en memoria, `tr()` intentaba leerlo con el
+  `open` parcheado; ahora el módulo carga el catálogo antes de cada caso.
+  Ejecutadas solas fallaban las tres.
+- **Cierre.** Publicado en `main` en el commit `42ed570`.
+
+
+## 2026-12-28 — La integración de shell publica el icono del `.mexf` (R-5f8a2c36, ciclo 395)
+
+Corrección **R-5f8a2c36** (auditoría interna de la integración de shell, issue
+#215, sin reporte externo). No cambia el motor, el formato de paquete ni el método de
+compilación: sólo los valores `Icon=` y `<icon>` que se escriben en freedesktop.
+
+- **Síntoma.** Después de «Instalar extensiones MEXF» (`--install-mexf-shell`),
+  los `.desktop` y el XML de MIME declaraban el icono con la ruta relativa del
+  documento (`Icon=app/app-icon.ico`, `<icon name="app-icon"/>`) y ningún
+  archivo se copiaba al tema de iconos: los `.iflapp`/`.asksome` en el gestor de
+  archivos, el lanzador del menú y el tipo MIME aparecían con el icono genérico
+  aunque el `.mexf` declarase uno válido.
+- **Causa.** `install_plan()` escribía el valor declarado tal cual. En
+  freedesktop un `Icon=` con separadores y sin ruta absoluta no se resuelve —se
+  interpreta como nombre del tema—, y el icono del proyecto nunca se publicaba
+  en `icons/hicolor`, así que tampoco existía el nombre `app-icon`.
+- **Solución.** `install_plan()` resuelve el icono declarado contra la carpeta
+  del `.mexf`, lo convierte a PNG de 64 px en
+  `<base>/icons/hicolor/64x64/apps/<id>.png` (con
+  `linux_icon_handler.convert_ico_to_png`; si ya es PNG y no hay con qué
+  redimensionarlo, se copia) y pasa ese nombre a los lanzadores y al XML de
+  MIME. `uninstall_plan()` lo retira, así que la integración sigue sin dejar
+  restos. `_icon_reference()` no declara rutas relativas irresolubles: sin
+  archivo de icono se usa `application-x-executable`. `xdg_paths.icons_dir()`
+  acepta `root` para respetar la carpeta de destino del llamador.
+- **Pruebas.** `tests/test_mexf_shell.py` (3 casos nuevos):
+  `test_install_plan_publishes_the_declared_icon` (PNG válido en `hicolor`, las
+  11 entradas y el XML usan el nombre del tema),
+  `test_uninstall_plan_removes_the_installed_icon` (sin restos) y
+  `test_install_plan_without_icon_file_uses_a_themed_name`; los tres fallan con
+  el código anterior. Verificación real con `example.mexf`:
+  `--install-mexf-shell` escribe `com.fluthin.packagemaker.png` (64x64 RGBA),
+  las 11 entradas quedan con `Icon=com.fluthin.packagemaker` y
+  `--uninstall-mexf-shell` no deja ningún archivo.
+- **Cierre.** Publicado en `main` en el commit `5d085e4`; la observación
+  sigue en `docs/bugs_en_observacion.md`.
+
+
 ## 2026-12-28 — Un FIFO en el proyecto ya no congela el envío de AIDE (R-9f2b6a31, ciclo 394)
 
 Corrección **R-9f2b6a31** (auditoría interna del contexto de AIDE, issue #214,
