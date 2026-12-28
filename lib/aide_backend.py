@@ -872,6 +872,11 @@ def collect_project_context(
                     continue
                 if entry.suffix.lower() not in CONTEXT_SUFFIXES:
                     continue
+                # Un FIFO, un socket o un dispositivo con sufijo de texto
+                # bloquearía la lectura para siempre; sólo se leen ficheros
+                # regulares (un enlace a uno normal sí cuenta).
+                if not entry.is_file():
+                    continue
                 # Los ficheros enormes se descartan enteros para no leerlos en
                 # memoria; los medianos se recortan a ``max_chars``.
                 if entry.stat().st_size > max(200_000, max_chars * 50):

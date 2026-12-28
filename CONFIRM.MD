@@ -1,10 +1,13 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-28 (ciclo 393).
+Última revisión: 2026-12-28 (ciclo 394).
 Último commit procesado: `bd27557` (no hay respuestas nuevas: Q-046, Q-047 y
-Q-048 siguen pendientes; el ciclo 393 sólo corrigió un bug reproducible del
-instalador `.asksome` que no cambia el formato, el motor ni el método de
-compilación —R-7d4b3e91, extraer antes de sustituir la instalación anterior— y
+Q-048 siguen pendientes; el ciclo 394 sólo corrigió un bug reproducible del
+contexto de AIDE que no cambia el formato, el motor ni el método de
+compilación —R-9f2b6a31, un FIFO con sufijo de texto congelaba el envío— y
+el ciclo 393 un bug reproducible del instalador `.asksome` que no cambia el
+formato, el motor ni el método de compilación —R-7d4b3e91, extraer antes de
+sustituir la instalación anterior—, y
 el ciclo 392 dos hallazgos de auditoría
 interna que no cambian el formato ni el método de compilación —R-2b7f4c19,
 verificación de la cola del `.iflapp`, y R-5d3a8e62, diagnóstico de `metadata`

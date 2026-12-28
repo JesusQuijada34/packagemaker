@@ -5,6 +5,7 @@ import asyncio
 import json
 import os
 import shutil
+import socket
 import sys
 import tempfile
 import threading
@@ -264,6 +265,72 @@ class CollectContextTraversalTest(unittest.TestCase):
             (root / "enlace").symlink_to(outside, target_is_directory=True)
             context = aide_backend.collect_project_context(root)
         self.assertEqual(sorted(context), ["app.py"])
+
+
+class CollectContextSpecialFilesTest(unittest.TestCase):
+    """R-9f2b6a31 (issue #214): un FIFO con sufijo de texto congelaba el envío.
+
+    ``read_text_tolerant()`` abre el camino y espera a un escritor que no
+    llega, así que el hilo ``pm-aide`` se quedaba dentro de la lectura.
+    """
+
+    def _collect_with_watchdog(self, root, timeout=10.0):
+        result = {}
+        done = threading.Event()
+
+        def run():
+            try:
+                result["context"] = aide_backend.collect_project_context(root)
+            finally:
+                done.set()
+
+        thread = threading.Thread(target=run, daemon=True)
+        thread.start()
+        if not done.wait(timeout):
+            self.fail("collect_project_context() no terminó: se quedó leyendo")
+        return result["context"]
+
+    @unittest.skipUnless(hasattr(os, "mkfifo"), "mkfifo no existe en Windows")
+    def test_fifo_with_text_suffix_is_skipped(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "main.py").write_text("x = 1\n", encoding="utf-8")
+            os.mkfifo(root / "notas.txt")
+            context = self._collect_with_watchdog(root)
+        self.assertEqual(sorted(context), ["main.py"])
+
+    @unittest.skipUnless(hasattr(os, "mkfifo"), "mkfifo no existe en Windows")
+    def test_fifo_in_subfolder_is_skipped(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "main.py").write_text("x = 1\n", encoding="utf-8")
+            (root / "datos").mkdir()
+            (root / "datos" / "cola.json").write_text("{}", encoding="utf-8")
+            os.mkfifo(root / "datos" / "cola.txt")
+            context = self._collect_with_watchdog(root)
+        self.assertEqual(sorted(context), ["datos/cola.json", "main.py"])
+
+    @unittest.skipUnless(hasattr(os, "mkfifo"), "mkfifo no existe en Windows")
+    def test_socket_file_is_skipped(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "main.py").write_text("x = 1\n", encoding="utf-8")
+            server = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+            try:
+                server.bind(str(root / "canal.txt"))
+                context = self._collect_with_watchdog(root)
+            finally:
+                server.close()
+        self.assertEqual(sorted(context), ["main.py"])
+
+    def test_symlink_to_a_regular_file_is_still_sent(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "main.py").write_text("x = 1\n", encoding="utf-8")
+            (root / "enlace.py").symlink_to(root / "main.py")
+            context = aide_backend.collect_project_context(root)
+        self.assertEqual(sorted(context), ["enlace.py", "main.py"])
+        self.assertEqual(context["enlace.py"], "x = 1\n")
 
 
 class CopilotClientCompatibilityTest(unittest.TestCase):

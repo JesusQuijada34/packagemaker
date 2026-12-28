@@ -1,3 +1,33 @@
+## 2026-12-28 — Un FIFO en el proyecto ya no congela el envío de AIDE (R-9f2b6a31, ciclo 394)
+
+Corrección **R-9f2b6a31** (auditoría interna del contexto de AIDE, issue #214,
+sin reporte externo). No cambia el motor, el formato de paquete ni el método de
+compilación: sólo se omite del contexto lo que no es un fichero regular.
+
+- **Síntoma.** Con un FIFO dentro de la carpeta del proyecto y un sufijo de
+  texto —`notas.txt`, `cola.json`…—, marcar «adjuntar el proyecto» en AIDE
+  dejaba el envío en «Pensando…» para siempre: no llegaba ninguna respuesta y
+  cancelar no lo desbloqueaba. Reproducido en Linux con `mkfifo notas.txt`:
+  `collect_project_context()` no retornaba (cortado a los 8 s con `timeout`).
+- **Causa.** `collect_project_context()` leía toda entrada cuyo sufijo estuviera
+  en `CONTEXT_SUFFIXES` sin mirar su tipo. `read_text_tolerant()` sobre un FIFO
+  espera a un escritor que no llega, así que el hilo `pm-aide` se quedaba
+  dentro de la lectura. El recorrido ya omitía los enlaces simbólicos a carpetas
+  (un ciclo no terminaría) y los directorios generados, pero no las entradas
+  que no son ficheros regulares.
+- **Solución.** Antes de leer se exige `entry.is_file()`, así que FIFOs, sockets
+  y dispositivos se omiten del contexto; un enlace simbólico a un archivo
+  normal se sigue leyendo. Los límites (`max_files`, `max_chars`,
+  `max_entries`), el orden del recorrido y el formato del contexto no cambian.
+- **Pruebas.** `tests/test_aide_backend.py::CollectContextSpecialFilesTest`
+  (4 casos): FIFO en la raíz y FIFO en una subcarpeta —los dos fallan con el
+  código anterior, el colector no termina—, socket de Unix omitido y enlace
+  simbólico a un fichero normal todavía adjunto. Verificación real con el FIFO
+  del reporte: el colector devuelve sólo `main.py`.
+- **Cierre.** Publicado en `main`; la observación sigue en
+  `docs/bugs_en_observacion.md`.
+
+
 ## 2026-12-28 — Instalar un `.asksome` que falla ya no borra la versión instalada (R-7d4b3e91, ciclo 393)
 
 Corrección **R-7d4b3e91** (auditoría interna del instalador `.asksome`, sin

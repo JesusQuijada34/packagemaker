@@ -1,12 +1,25 @@
 # Bugs en observación
 
-Última revisión: 2026-12-28 (ciclo 393).
+Última revisión: 2026-12-28 (ciclo 394).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-9f2b6a31** (auditoría interna del contexto de AIDE, ciclo 394, issue #214,
+sin reporte externo) hace que `collect_project_context()` exija `entry.is_file()`
+antes de leer. Antes leía toda entrada con sufijo de texto, así que un FIFO con
+nombre `notas.txt` bloqueaba `read_text_tolerant()` esperando un escritor que no
+llega: el hilo `pm-aide` se quedaba dentro de la lectura y el envío en
+«Pensando…» para siempre. Observación: marcar «adjuntar el proyecto» en un
+proyecto que contenga un FIFO o un socket con sufijo de texto (en Linux,
+`mkfifo notas.txt`) debe enviar el resto del contexto y recibir respuesta;
+comprobar que un enlace simbólico a un fichero normal se sigue adjuntando y que
+los límites de ficheros, caracteres y entradas no cambian. Pruebas:
+`tests/test_aide_backend.py::CollectContextSpecialFilesTest` (4 casos; los dos
+del FIFO fallan con el código anterior). Publicado en `main`.
 
 **R-7d4b3e91** (auditoría interna del instalador `.asksome`, ciclo 393, sin
 reporte externo) hace que `install_asksome()` extraiga el artefacto en un
