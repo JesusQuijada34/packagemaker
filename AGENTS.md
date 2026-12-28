@@ -157,6 +157,12 @@ Repo: `https://github.com/JesusQuijada34/packagemaker.git`, rama de trabajo `mai
   `btn_build_action`).
 - `lib/blindcubeEngine/iflapp_format.py` — contenedor `.iflapp` v2 (cabecera en claro con icono
   y `details.xml`, firma HMAC-SHA256). `verify_iflapp()` devuelve clave `"valid"`.
+  El archivo termina con una **cola redundante** (`IFLAPPTR` + longitud +
+  cabecera + firma) que permite recuperar la cabecera si la parte delantera se
+  daña; `_check_trailer()` exige que sea copia exacta de la delantera, así que
+  `verify_iflapp()` también detecta un byte cambiado en esos últimos KB o un
+  bloque añadido al final (R-2b7f4c19). Al escribir el contenedor, la firma va
+  tras icono y `details`, no pegada a la cabecera.
 - `lib/blindcubeEngine/iflapp_reader.py` — `IflappReader` lee cabecera sin descompilar.
 - `lib/project_locator.py` — localiza el proyecto que se compila comparando
   primero los campos de `details.xml` (publisher, app, plataforma y versión, con

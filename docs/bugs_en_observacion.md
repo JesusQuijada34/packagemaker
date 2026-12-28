@@ -1,12 +1,29 @@
 # Bugs en observación
 
-Última revisión: 2026-12-28 (ciclo 391).
+Última revisión: 2026-12-28 (ciclo 392).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-2b7f4c19** (auditoría interna del contenedor `.iflapp`, ciclo 392, sin
+reporte externo) hace que `verify_iflapp()` compruebe la cola redundante del
+contenedor. La cola (`IFLAPPTR` + longitud + cabecera + firma) existe para
+recuperar la cabecera cuando la parte delantera se daña, pero quedaba fuera del
+digest del payload y del HMAC: un byte cambiado en los últimos KB —o un bloque
+añadido al final— pasaba `--verify` con `[OK]`. Ahora `_check_trailer()` exige
+que la cola sea copia exacta de la cabecera principal (blob y firma), que el
+archivo termine al final de la cola y que no haya bytes entre payload y cola;
+si la cabecera delantera está dañada se mantiene la recuperación desde la cola,
+cuya firma se sigue comprobando con el HMAC. Observación: compilar un proyecto
+de plantilla con BlindCube y con FlatCube, verificar el `.iflapp` resultante
+(ambos deben seguir dando `[OK]`), y repetir la verificación tras alterar un
+byte de la cola y tras añadir un byte al final (deben fallar con un mensaje
+legible); comprobar también un paquete generado antes de este cambio, que debe
+seguir verificándose. Pruebas: `tests/test_iflapp_format.py` (4 casos nuevos).
+Publicado en `main`.
 
 **R-8d4a1c62** (auditoría interna de la selección de guiones, ciclo 391,
 issue #133) unifica la lectura de `build.scripts` y `--scripts` en

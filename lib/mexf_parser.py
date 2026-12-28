@@ -201,6 +201,19 @@ def is_absolute_asset_path(path: Any) -> bool:
     return bool(_ABSOLUTE_ASSET_RE.match(str(path or "").strip()))
 
 
+def _describe_value(value: Any) -> str:
+    """Cómo se leyó un escalar, para que el diagnóstico diga qué corregir."""
+    if isinstance(value, bool):
+        return f"el booleano {value}"
+    if isinstance(value, (int, float)):
+        return f"el número {value}"
+    if isinstance(value, list):
+        return "una lista"
+    if isinstance(value, dict):
+        return "un objeto"
+    return f"{type(value).__name__} {value!r}"
+
+
 def validate_mexf(data: Dict[str, Any], *, project_root: Path | None = None) -> List[Diagnostic]:
     diagnostics: List[Diagnostic] = []
     if data.get("format") != "mexf":
@@ -210,8 +223,22 @@ def validate_mexf(data: Dict[str, Any], *, project_root: Path | None = None) -> 
     try:
         metadata = _require_mapping(data.get("metadata"), "metadata")
         for key in ("id", "name", "version"):
-            if not isinstance(metadata.get(key), str) or not metadata[key].strip():
-                diagnostics.append(Diagnostic(f"metadata.{key} es obligatorio.", f"metadata.{key}"))
+            path = f"metadata.{key}"
+            value = metadata.get(key)
+            if value is None:
+                diagnostics.append(Diagnostic(f"{path} es obligatorio.", path))
+            elif not isinstance(value, str):
+                # ``version: 1.0`` sin comillas es el error más común: el YAML
+                # lo lee como número y el mensaje decía que faltaba el campo.
+                diagnostics.append(
+                    Diagnostic(
+                        f"{path} debe ser texto entre comillas;"
+                        f" se leyó {_describe_value(value)}.",
+                        path,
+                    )
+                )
+            elif not value.strip():
+                diagnostics.append(Diagnostic(f"{path} no puede estar vacío.", path))
     except MexfError as exc:
         diagnostics.append(Diagnostic(str(exc), "metadata"))
     ids = set()

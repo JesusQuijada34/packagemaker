@@ -430,6 +430,49 @@ class RedundantTrailerTests(unittest.TestCase):
             self.assertEqual(header.identity()["app"], "demo")
             self.assertTrue(header.manifest)
 
+    def test_tampering_inside_the_trailer_is_detected(self):
+        """La cola quedaba fuera del digest y del HMAC: cambiarla pasaba.
+
+        ``--verify`` daba el paquete por bueno aunque los últimos KB
+        estuvieran alterados, porque sólo se comprobaban cabecera delantera y
+        payload.
+        """
+        with tempfile.TemporaryDirectory() as tmp:
+            out = self._packed(Path(tmp))
+            data = bytearray(out.read_bytes())
+            data[-200] ^= 0xFF
+            out.write_bytes(bytes(data))
+
+            with self.assertRaises(iflapp_format.IflappError):
+                iflapp_format.verify_iflapp(out)
+
+    def test_tampering_with_the_trailer_signature_is_detected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = self._packed(Path(tmp))
+            data = bytearray(out.read_bytes())
+            data[-1] ^= 0xFF
+            out.write_bytes(bytes(data))
+
+            with self.assertRaises(iflapp_format.IflappError):
+                iflapp_format.verify_iflapp(out)
+
+    def test_bytes_appended_after_the_payload_are_detected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = self._packed(Path(tmp))
+            out.write_bytes(out.read_bytes() + b"\x00")
+
+            with self.assertRaises(iflapp_format.IflappError):
+                iflapp_format.verify_iflapp(out)
+
+    def test_an_intact_package_still_verifies(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = self._packed(Path(tmp), "extra.txt")
+
+            report = iflapp_format.verify_iflapp(out)
+
+            self.assertTrue(report["valid"])
+            self.assertTrue(report["signed"])
+
     def test_trailer_search_ignores_the_magic_inside_the_header(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = self._packed(Path(tmp), "IFLAPPTR.txt")

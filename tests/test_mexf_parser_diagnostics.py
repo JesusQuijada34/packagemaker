@@ -11,7 +11,12 @@ from pathlib import Path
 
 import pytest
 
-from lib.mexf_parser import MexfError, detect_mexf_format, parse_mexf
+from lib.mexf_parser import (
+    MexfError,
+    detect_mexf_format,
+    parse_mexf,
+    validate_mexf,
+)
 
 
 def _reason(tmp_path: Path, name: str, text: str) -> str:
@@ -93,3 +98,48 @@ def test_compiler_surfaces_the_reason(tmp_path):
     with pytest.raises(MexfCompileError) as excinfo:
         compile_mexf_project(project, tmp_path / "out.asksome")
     assert "falta `version: 1`" in str(excinfo.value)
+
+
+def _metadata_diagnostic(metadata: dict) -> str:
+    data = {"format": "mexf", "version": 1, "metadata": metadata}
+    messages = [item.message for item in validate_mexf(data) if item.path.startswith("metadata.")]
+    assert messages, "se esperaba un diagnóstico de metadata"
+    return messages[0]
+
+
+def test_numeric_metadata_version_is_not_reported_as_missing():
+    """``version: 1.0`` sin comillas se lee como número, no como campo ausente.
+
+    El mensaje decía «metadata.version es obligatorio» aunque el campo estaba
+    escrito: no había forma de saber que el problema eran las comillas.
+    """
+    message = _metadata_diagnostic({"id": "com.example.demo", "name": "Demo", "version": 1.0})
+    assert "obligatorio" not in message
+    assert "comillas" in message
+    assert "número 1.0" in message
+
+
+def test_numeric_metadata_id_is_reported_with_its_type():
+    message = _metadata_diagnostic({"id": 123, "name": "Demo", "version": "1.0"})
+    assert "metadata.id" in message
+    assert "número 123" in message
+
+
+def test_missing_metadata_field_is_still_reported_as_mandatory():
+    message = _metadata_diagnostic({"name": "Demo", "version": "1.0"})
+    assert message == "metadata.id es obligatorio."
+
+
+def test_blank_metadata_field_is_reported_as_empty():
+    message = _metadata_diagnostic({"id": "  ", "name": "Demo", "version": "1.0"})
+    assert message == "metadata.id no puede estar vacío."
+
+
+def test_valid_metadata_has_no_diagnostics():
+    data = {
+        "format": "mexf",
+        "version": 1,
+        "metadata": {"id": "com.example.demo", "name": "Demo", "version": "1.0"},
+    }
+    assert validate_mexf(data) == []
+

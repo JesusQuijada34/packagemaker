@@ -1,3 +1,63 @@
+## 2026-12-28 — `--verify` detecta el daño en la cola redundante del `.iflapp` (R-2b7f4c19, ciclo 392)
+
+Corrección **R-2b7f4c19** (auditoría interna del contenedor, sin reporte
+externo). No cambia el formato: el empaquetador escribe la misma cola que
+antes y todos los paquetes generados por la aplicación la cumplen. Sólo se
+vuelve estricta la verificación.
+
+- **Síntoma.** `python packagemaker.py --verify paquete.iflapp` daba
+  `[OK] Firma e integridad verificadas` a un paquete con bytes alterados en
+  los últimos KB. Reproducido con un paquete real: cambiar un byte a
+  `len(archivo)-200` (JSON de la cola) o a `len(archivo)-5` (su firma) seguía
+  pasando la verificación, y añadir un byte al final también.
+- **Causa.** El contenedor v2 termina con una cola redundante
+  (`IFLAPPTR` + longitud + cabecera + firma) para poder recuperar la cabecera
+  si la parte delantera se daña. `verify_iflapp()` comprobaba el digest del
+  payload y el HMAC de la cabecera delantera, pero la cola quedaba fuera de
+  ambos: ningún byte posterior al payload estaba cubierto. Además, con la
+  cabecera delantera dañada el lector usa la cola, así que el contenido que
+  decidía la verificación podía ser el no autenticado.
+- **Solución.** `_check_trailer()` (llamada desde `verify_iflapp()` después del
+  digest y del HMAC) exige que la cola sea exactamente una copia de la
+  cabecera principal —blob y firma—, que el archivo termine justo al final de
+  la cola y que no haya bytes entre el payload y ella. Si la cabecera
+  delantera está dañada se mantiene la recuperación desde la cola: es el
+  comportamiento documentado y su firma se sigue comprobando con el HMAC.
+- **Pruebas.** `tests/test_iflapp_format.py` (4 casos nuevos): byte alterado en
+  el JSON de la cola, byte alterado en la firma de la cola, byte añadido al
+  final y paquete intacto que debe seguir verificándose. Los tres primeros
+  pasaban como válidos con el código anterior.
+- **Cierre.** Publicado en `main`; `docs/bugs_en_observacion.md` sigue la
+  observación en un build real de los dos motores.
+
+
+## 2026-12-28 — El diagnóstico de `metadata` del `.mexf` dice qué corregir (R-5d3a8e62, ciclo 392)
+
+Mejora de diagnóstico **R-5d3a8e62** (auditoría del parser `.mexf`, sin
+reporte externo). No cambia el formato ni el motor: los documentos que se
+aceptaban se siguen aceptando y los que se rechazaban se siguen rechazando,
+sólo cambia el mensaje.
+
+- **Síntoma.** Un `.mexf` escrito a mano con
+  `metadata:\n  version: 1.0` (sin comillas) se rechazaba con
+  «metadata.version es obligatorio», aunque el campo estaba escrito: no había
+  forma de saber que el problema eran las comillas. Lo mismo con
+  `metadata.id: 123` o con un campo en blanco.
+- **Causa.** `validate_mexf()` usaba una sola condición
+  (`not isinstance(value, str) or not value.strip()`) para tres desenlaces
+  distintos: campo ausente, valor que no es texto y texto vacío. YAML lee
+  `1.0` como número, así que el caso más frecuente caía en el mensaje de
+  «falta».
+- **Solución.** El diagnóstico distingue los tres casos y nombra lo que se
+  leyó: `metadata.version debe ser texto entre comillas; se leyó el número
+  1.0.`, `metadata.id no puede estar vacío.` o `metadata.id es obligatorio.`
+  (`_describe_value()` describe números, booleanos, listas y objetos).
+- **Pruebas.** `tests/test_mexf_parser_diagnostics.py` (5 casos nuevos):
+  versión numérica, id numérico, campo ausente, campo en blanco y documento
+  válido sin diagnósticos.
+- **Cierre.** Publicado en `main`.
+
+
 ## 2026-12-28 — `build.scripts` acepta `demo.py`, rechaza rutas de fuera y no compila los auxiliares (R-8d4a1c62, ciclo 391)
 
 Corrección **R-8d4a1c62** (auditoría interna de la selección de guiones,

@@ -10,7 +10,11 @@ mostrar la identidad del paquete **sin descifrar ni descomprimir** la carga
 Disposición del archivo::
 
     [MAGIC 8B][header_len uint32 LE][CABECERA JSON (rellena a header_len)]
-    [ICONO][DETAILS][FIRMA][PAYLOAD]
+    [ICONO][DETAILS][FIRMA][PAYLOAD][COLA REDUNDANTE]
+
+La cola redundante repite ``[TRAILER_MAGIC][header_len][CABECERA][FIRMA]`` para
+recuperar el contenedor si la cabecera delantera se daña; ``verify_iflapp()``
+exige que sea idéntica a la delantera.
 
 La cabecera JSON declara los desplazamientos absolutos de cada sección. El
 ``payload`` es un TAR comprimido con LZMA y opcionalmente cifrado con un flujo
@@ -722,6 +726,61 @@ def _payload_bounds(handle, header: Dict) -> Tuple[Dict, int, int]:
     return payload, offset, size
 
 
+def _front_header_bytes(handle) -> Optional[bytes]:
+    """Cabecera delantera cruda; ``None`` si no se puede leer."""
+    handle.seek(0)
+    if handle.read(len(MAGIC)) != MAGIC:
+        return None
+    raw_len = handle.read(4)
+    if len(raw_len) != 4:
+        return None
+    (header_len,) = struct.unpack("<I", raw_len)
+    if header_len <= 0 or header_len > _HEADER_LIMIT:
+        return None
+    blob = handle.read(header_len)
+    return blob if len(blob) == header_len else None
+
+
+def _check_trailer(handle, payload_end: int, header: Dict) -> None:
+    """Comprueba que la cola redundante sea una copia de la cabecera principal.
+
+    La cola repite cabecera y firma para poder recuperar el contenedor cuando
+    la parte delantera se daña, pero quedaba fuera del digest del payload y del
+    HMAC: un byte cambiado en los últimos KB, o un bloque de bytes añadido al
+    final, pasaba ``verify_iflapp()`` sin aviso.
+    """
+    handle.seek(0, os.SEEK_END)
+    total = handle.tell()
+    trailer = _read_trailer(handle)
+    if trailer is None:
+        if total != payload_end:
+            raise IflappError(
+                "El paquete tiene datos después del payload que no forman una cola válida."
+            )
+        return
+    header_len, trailer_blob = trailer
+    expected = len(TRAILER_MAGIC) + 4 + header_len + _TRAILER_SIGNATURE_LEN
+    if total != payload_end + expected:
+        raise IflappError("El paquete tiene datos entre el payload y la cola.")
+    front_blob = _front_header_bytes(handle)
+    if front_blob is None:
+        # Cabecera delantera dañada: la cola es la única fuente y su firma se
+        # comprueba con el HMAC, igual que la delantera.
+        return
+    if front_blob != trailer_blob:
+        raise IflappSignatureError(
+            "La cabecera redundante no coincide con la principal."
+        )
+    signature = str(
+        _mapping(_mapping(header.get("sections")).get("signature")).get("value") or ""
+    ).encode("ascii", "replace")
+    handle.seek(total - _TRAILER_SIGNATURE_LEN)
+    if signature and handle.read(_TRAILER_SIGNATURE_LEN) != signature:
+        raise IflappSignatureError(
+            "La firma de la cola redundante no coincide con la principal."
+        )
+
+
 def verify_iflapp(path: Path | str, *, signing_key: bytes = DEFAULT_SIGNING_KEY) -> Dict:
     """Verifica estructura, digests y firma sin extraer el payload."""
     path = Path(path)
@@ -733,12 +792,15 @@ def verify_iflapp(path: Path | str, *, signing_key: bytes = DEFAULT_SIGNING_KEY)
         payload, payload_off, payload_size = _payload_bounds(handle, header.raw)
         handle.seek(payload_off)
         payload_bytes = handle.read(payload_size)
-    digest = _sha256(payload_bytes)
-    if digest != payload.get("sha256"):
-        raise IflappError("El digest del payload no coincide.")
-    signed = _verify(header.raw, digest, signing_key)
-    if not signed:
-        raise IflappSignatureError("La firma del paquete no es válida.")
+        digest = _sha256(payload_bytes)
+        if digest != payload.get("sha256"):
+            raise IflappError("El digest del payload no coincide.")
+        signed = _verify(header.raw, digest, signing_key)
+        if not signed:
+            raise IflappSignatureError("La firma del paquete no es válida.")
+        # Después del digest y del HMAC: así el daño en el payload se reporta
+        # con su propio mensaje y esta comprobación sólo señala la cola.
+        _check_trailer(handle, payload_off + payload_size, header.raw)
     return {
         "valid": True,
         "signed": signed,
