@@ -423,6 +423,68 @@ def test_install_asksome_extracts_and_records(tmp_path):
     assert read_record("influent.demo", install_root).version == "v1.0"
 
 
+def _encrypted_fixture(tmp_path, password="s3cret"):
+    from lib.mexf_compiler import compile_mexf_project
+
+    root = _make_project(tmp_path)
+    return compile_mexf_project(root, tmp_path / "demo.asksome", password=password).output
+
+
+def test_failed_reinstall_keeps_the_previous_installation(tmp_path):
+    """Reinstalar sin la contraseña no puede borrar la aplicación instalada."""
+    from lib.blindcubeEngine.asksome_installer import (
+        AsksomeInstallError,
+        install_asksome,
+        read_record,
+    )
+    from lib.blindcubeEngine.iflapp_format import IflappError
+
+    artifact = _encrypted_fixture(tmp_path)
+    install_root = tmp_path / "installed"
+    record = install_asksome(
+        artifact, install_root, password="s3cret", create_desktop_shortcuts=False
+    )
+    target = Path(record.install_dir)
+    before = sorted(path.name for path in target.iterdir())
+
+    with pytest.raises((AsksomeError, AsksomeInstallError, IflappError)):
+        install_asksome(artifact, install_root, create_desktop_shortcuts=False)
+
+    assert sorted(path.name for path in target.iterdir()) == before
+    assert (target / "launcher.py").is_file()
+    assert read_record("influent.demo", install_root).version == "v1.0"
+
+
+def test_failed_install_leaves_no_target_and_no_staging(tmp_path):
+    """Un intento fallido no deja ni la carpeta del app ni temporales."""
+    from lib.blindcubeEngine.asksome_installer import AsksomeInstallError, install_asksome
+    from lib.blindcubeEngine.iflapp_format import IflappError
+
+    artifact = _encrypted_fixture(tmp_path)
+    install_root = tmp_path / "installed"
+
+    with pytest.raises((AsksomeError, AsksomeInstallError, IflappError)):
+        install_asksome(
+            artifact, install_root, password="otra", create_desktop_shortcuts=False
+        )
+
+    assert not (install_root / "influent.demo").exists()
+    assert list(install_root.iterdir()) == []
+
+
+def test_successful_install_leaves_only_the_application(tmp_path):
+    from lib.blindcubeEngine.asksome_installer import install_asksome
+
+    artifact = _encrypted_fixture(tmp_path)
+    install_root = tmp_path / "installed"
+    record = install_asksome(
+        artifact, install_root, password="s3cret", create_desktop_shortcuts=False
+    )
+
+    assert [path.name for path in install_root.iterdir()] == [record.app_id]
+    assert sorted(record.files) == ["details.xml", "launcher.py", "main.mexf"]
+
+
 def test_uninstall_asksome_purges_files_and_shortcuts(tmp_path):
     from lib.blindcubeEngine.asksome_installer import install_asksome, list_installed, uninstall_asksome
 

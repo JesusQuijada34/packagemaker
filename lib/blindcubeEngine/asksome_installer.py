@@ -38,6 +38,7 @@ from lib.file_ops import (
     path_is_file,
     read_json_tolerant,
     remove_tree,
+    replace_tree,
 )
 
 RECORD_NAME = "install.json"
@@ -242,6 +243,10 @@ def install_asksome(
 ) -> InstallRecord:
     """Instala un ``.asksome`` verificando su firma antes de extraer.
 
+    La extracción ocurre en un directorio temporal y la instalación anterior
+    sólo se sustituye cuando el artefacto ya se extrajo completo: una
+    contraseña equivocada no deja la aplicación instalada vacía.
+
     Con ``removeme_binary=True`` se compila además un removedor nativo
     (``removeme.exe``/``removeme.elf``) junto al script ``removeme.py``; si no
     hay backend disponible se conserva únicamente el script.
@@ -262,27 +267,36 @@ def install_asksome(
             f"No se pudo preparar la raíz de instalación {root}: {exc}"
         ) from exc
     target = root / app_id
+    if path_exists(target) and not path_is_dir(target):
+        raise AsksomeInstallError(
+            f"El destino de instalación no es un directorio: {target}"
+        )
     try:
-        # Reinstalar sobre una instalación en uso no debe rendirse al primer
-        # bloqueo: en Windows el antivirus o el explorador mantienen ficheros
-        # abiertos y ``shutil.rmtree`` falla con WinError 32/5.
-        if path_exists(target) and not remove_tree(target):
-            raise AsksomeInstallError(
-                f"No se pudo liberar el destino de instalación {target}"
-            )
-        target.mkdir(parents=True)
+        # La extracción va a un directorio temporal: reinstalar un artefacto
+        # que falla (contraseña equivocada, payload dañado) no puede borrar la
+        # instalación anterior antes de saber que la nueva es válida.
+        staging = Path(tempfile.mkdtemp(prefix=f".{app_id}.pm-install-", dir=root))
     except OSError as exc:
         raise AsksomeInstallError(
             f"No se pudo preparar el destino de instalación {target}: {exc}"
         ) from exc
 
     try:
-        extracted = extract_asksome(source, target, password=password)
+        extracted = extract_asksome(source, staging, password=password)
+        files = sorted(str(Path(item).relative_to(staging)) for item in extracted)
+        # Reinstalar sobre una instalación en uso no debe rendirse al primer
+        # bloqueo: en Windows el antivirus o el explorador mantienen ficheros
+        # abiertos y ``shutil.rmtree`` falla con WinError 32/5.
+        if not replace_tree(staging, target):
+            raise AsksomeInstallError(
+                f"No se pudo sustituir la instalación en {target}"
+            )
     except OSError as exc:
         raise AsksomeInstallError(
             f"No se pudo extraer el artefacto en {target}: {exc}"
         ) from exc
-    files = sorted(str(Path(item).relative_to(target)) for item in extracted)
+    finally:
+        remove_tree(staging)
 
     record = InstallRecord(
         app_id=app_id,
