@@ -1,8 +1,12 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-28 (ciclo 394).
-Último commit procesado: `bd27557` (no hay respuestas nuevas: Q-046, Q-047 y
-Q-048 siguen pendientes; el ciclo 394 sólo corrigió un bug reproducible del
+Última revisión: 2026-12-28 (ciclo 395).
+Último commit procesado: `d03f164` (no hay respuestas nuevas: Q-046, Q-047 y
+Q-048 siguen pendientes; el ciclo 395 sólo corrigió dos hallazgos de auditoría
+interna que no cambian el formato, el motor ni el método de compilación
+—R-5f8a2c36, la integración de shell no publicaba el icono del `.mexf`, y
+R-5c7e9a14, un fallo de lectura del catálogo de idioma dejaba la interfaz con
+la clave cruda—, el ciclo 394 un bug reproducible del
 contexto de AIDE que no cambia el formato, el motor ni el método de
 compilación —R-9f2b6a31, un FIFO con sufijo de texto congelaba el envío— y
 el ciclo 393 un bug reproducible del instalador `.asksome` que no cambia el
