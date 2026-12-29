@@ -733,6 +733,21 @@ def verificar():
         return None
     return resultado["datos"], url
 
+def _display_available():
+    """``True`` si hay una pantalla donde abrir la interfaz gráfica.
+
+    En Linux sin ``DISPLAY`` ni ``WAYLAND_DISPLAY`` (SSH, CI, un servidor, WSL
+    sin X) ``QApplication`` aborta el proceso con «could not load the Qt platform
+    plugin» y el código 134, sin explicar qué hacer. ``QT_QPA_PLATFORM``
+    (``offscreen``, ``minimal``…) cuenta como pantalla disponible: permite crear
+    la ventana aunque no haya un escritorio detrás.
+    """
+    if sys.platform.startswith("win") or sys.platform == "darwin":
+        return True
+    if os.environ.get("QT_QPA_PLATFORM"):
+        return True
+    return bool(os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY"))
+
 class UpdateWatcher(QObject):
     """Busca actualizaciones en un hilo y avisa al hilo de la interfaz."""
 
@@ -860,6 +875,13 @@ históricos.
     if not PYQT6_AVAILABLE:
         print(
             "ERROR: esta operación necesita PyQt6 (interfaz gráfica); "
+            "usa --check, --silent o --install",
+            file=sys.stderr,
+        )
+        return 1
+    if not _display_available():
+        print(
+            "ERROR: no hay una pantalla disponible para la interfaz gráfica; "
             "usa --check, --silent o --install",
             file=sys.stderr,
         )

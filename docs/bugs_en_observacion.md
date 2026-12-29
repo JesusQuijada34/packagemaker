@@ -23,8 +23,13 @@ Observación: en una máquina sin pantalla, ejecutar `updater.py --install
 paquete.iflapp` sin `--silent` y comprobar que imprime el aviso con código 1 (no
 `Aborted`); después, `updater.py --install paquete.iflapp --silent` y verificar
 que instala. En un escritorio, abrir `updater.py` y comprobar que la ventana de
-información sigue apareciendo. Pruebas: `tests/test_updater_headless_gui_guard.py`
-(7 casos; 3 fallan con el código anterior y el subproceso termina con SIGABRT).
+información sigue apareciendo. La misma comprobación con el `updater.py` que
+copia la plantilla a cada proyecto (`src/templates/project/updater.py.template`),
+que abría la `QApplication` sin mirar la pantalla: debe avisar con
+`--check`/`--silent`/`--install`. Pruebas: `tests/test_updater_headless_gui_guard.py`
+(7 casos; 3 fallan con el código anterior y el subproceso termina con SIGABRT) y
+`tests/test_template_updater_gui_thread.py` (2 casos nuevos; el de la sesión sin
+pantalla falla con la plantilla anterior).
 
 **R-5c9a1f74** (auditoría interna del lector de `.mexf`, ciclo 403, issue
 #224, sin reporte externo). `parse_mexf()` clasificaba como `yaml-v1` todo

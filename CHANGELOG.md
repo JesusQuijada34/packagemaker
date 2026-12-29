@@ -21,12 +21,20 @@ pública, el motor ni el método de compilación.
   pantalla, `QT_QPA_PLATFORM` (`offscreen`, `minimal`…) cuenta como disponible y
   en Linux manda `DISPLAY`/`WAYLAND_DISPLAY`— y `_require_gui()` la consulta. Sin
   pantalla sale con código 1 y explica que use `--silent` (o `--check`), sin
-  crear ninguna ventana. El mensaje de PyQt6 ausente se conserva.
+  crear ninguna ventana. El mensaje de PyQt6 ausente se conserva. La plantilla
+  `src/templates/project/updater.py.template` —el updater que viaja dentro de
+  cada proyecto— recibía el mismo aborto al abrirse sin argumentos, así que
+  lleva su propia `_display_available()` (es autocontenida, no importa `lib`) y
+  `main()` avisa con `--check`/`--silent`/`--install` en vez de crear la
+  `QApplication`.
 - **Pruebas.** `tests/test_updater_headless_gui_guard.py` (7 casos): sesión sin
   pantalla, X11, Wayland, plataforma offscreen, PyQt6 ausente, Windows/macOS y
   una ejecución real de `updater.py --install` sin pantalla que debe salir con 1
   y mencionar `--silent`. Antes de la corrección fallan 3 y el subproceso muere
-  con `-6` (SIGABRT).
+  con `-6` (SIGABRT). `tests/test_template_updater_gui_thread.py` añade
+  `test_template_main_rejects_a_headless_session` y
+  `test_template_main_opens_the_gui_with_a_platform_available`; el primero falla
+  con la plantilla anterior (creaba la `QApplication` y devolvía 0).
 - **Cierre.** Publicado en `main`; la observación sigue en
   `docs/bugs_en_observacion.md`.
 

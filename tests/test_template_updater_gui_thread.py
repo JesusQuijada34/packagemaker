@@ -214,3 +214,33 @@ def test_verificar_does_not_create_qapplication(tmp_path, monkeypatch):
     assert datos["app"] == "demo"
     assert url == "https://example.invalid/demo.iflapp"
     assert APP_THREADS == [], "verificar() no debe crear la QApplication"
+
+
+def test_template_main_rejects_a_headless_session(tmp_path, monkeypatch, capsys):
+    """R-6f3d1a84: sin pantalla el updater del proyecto avisa en vez de abortar."""
+    _install_fake_qt(monkeypatch)
+    module = _load_template()
+    monkeypatch.chdir(tmp_path)
+    for name in ("DISPLAY", "WAYLAND_DISPLAY", "QT_QPA_PLATFORM"):
+        monkeypatch.delenv(name, raising=False)
+
+    assert module.main([]) == 1
+
+    assert APP_THREADS == [], "sin pantalla no debe crearse la QApplication"
+    assert "--install" in capsys.readouterr().err
+
+
+def test_template_main_opens_the_gui_with_a_platform_available(tmp_path, monkeypatch):
+    _install_fake_qt(monkeypatch)
+    module = _load_template()
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.delenv("DISPLAY", raising=False)
+    monkeypatch.delenv("WAYLAND_DISPLAY", raising=False)
+    monkeypatch.setenv("QT_QPA_PLATFORM", "offscreen")
+    monkeypatch.setattr(module, "check_update", lambda: None)
+    monkeypatch.setattr(module.QApplication, "exec", lambda self: 0)
+    module.QApplication._instance = None
+
+    assert module.main([]) == 0
+
+    assert APP_THREADS, "con una plataforma disponible sí debe crearse la QApplication"
