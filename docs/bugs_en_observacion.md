@@ -24,7 +24,7 @@ en una ruta protegida (`Program Files` en Windows, `/opt` en Linux) y comprobar
 que el updater informa del motivo sin traceback y que el árbol sigue intacto.
 Pruebas: `tests/test_update_supervisor.py` (3 casos nuevos) y
 `tests/test_updater_apply_update.py` (1 caso nuevo); los cuatro fallan con el
-código anterior. Publicado en `main` en el commit `pendiente`.
+código anterior. Publicado en `main` en el commit `8098534`.
 
 **R-4b7f2c68 y R-8c1d3e75** (auditoría interna del camino de actualización por
 diferencias, ciclo 400, issue #221, sin reporte externo). La primera hacía que
