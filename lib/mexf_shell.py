@@ -22,7 +22,7 @@ import re
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Sequence
 from xml.sax.saxutils import escape, quoteattr
 
 from lib import xdg_paths
@@ -36,6 +36,16 @@ _EXEC_MARKER_RE = re.compile(r"%[1VvLl]")
 # El mismo ``.mexf`` declara el ejecutable de Windows (``packagemaker.exe``)
 # porque también genera el registro; en freedesktop ese nombre no existe.
 _WINDOWS_EXE_RE = re.compile(r"\.exe$", re.IGNORECASE)
+# Nombre del ejecutable que el ``.mexf`` declara para esta misma aplicación. Un
+# ``.desktop`` no puede ejecutar ``packagemaker``: en un build compilado el
+# binario tiene otro nombre y desde el árbol de fuentes sólo existe
+# ``packagemaker.py``. Los comandos de esta aplicación se reescriben con la
+# orden real (:func:`lib.native_shell.app_command`); los de otras aplicaciones
+# se dejan tal como los declara el documento.
+APP_EXECUTABLE_STEM = "packagemaker"
+# Códigos de campo de ``Exec=`` (``%f``, ``%u``…) que no tienen sentido en un
+# lanzador de menú: se lanzaría sin archivo y el marcador quedaría suelto.
+_FIELD_CODE_RE = re.compile(r"%[fFuUdDnNickvm]")
 # Caracteres reservados de ``Exec=``: un argumento que los contenga debe ir
 # entre comillas o el lanzador lo parte en varios argumentos.
 _EXEC_RESERVED = set(' \t\n"\'\\><~|&;$*?#()`')
@@ -89,19 +99,54 @@ def _exec_argument(argument: str) -> str:
     return f'"{escaped}"'
 
 
-def _freedesktop_exec(command: str) -> str:
+def _executable_stem(value: str) -> str:
+    """Nombre del ejecutable sin carpeta ni ``.exe`` (``C:\\…\\app.exe`` → ``app``)."""
+    name = re.split(r"[\\/]", str(value or "").strip())[-1]
+    return _WINDOWS_EXE_RE.sub("", name)
+
+
+def _freedesktop_exec(command: str, app_command: Optional[List[str]] = None) -> str:
     """Comando para ``Exec=``: marcador ``%f`` y sin el ``.exe`` de Windows.
 
     El ``.mexf`` es el mismo en las dos plataformas, así que declara el
     ejecutable de Windows (``packagemaker.exe --open-package "%1"``). En
-    freedesktop ese archivo no existe y el lanzador fallaba; el ejecutable
-    pierde la extensión y queda ``packagemaker``.
+    freedesktop ese archivo no existe: si el comando es de esta aplicación se
+    sustituye por la orden real de *app_command*, y si es de otra el ejecutable
+    pierde la extensión y queda como estaba declarado.
     """
     argv = _exec_argv(command)
     if not argv:
         return ""
-    argv[0] = _WINDOWS_EXE_RE.sub("", argv[0])
+    if app_command and _executable_stem(argv[0]).lower() == APP_EXECUTABLE_STEM:
+        argv = [str(part) for part in app_command] + argv[1:]
+    else:
+        argv[0] = _WINDOWS_EXE_RE.sub("", argv[0])
     return " ".join(_exec_argument(argument) for argument in argv)
+
+
+def _shortcut_exec(command: str, app_command: Optional[List[str]] = None) -> str:
+    """Orden de un lanzador de menú: arranca la aplicación, no abre un archivo.
+
+    El acceso directo reutilizaba el comando de apertura de la asociación
+    (``packagemaker --open-package "%1"``), así que al pulsarlo desde el menú
+    no había archivo que entregar y el CLI terminaba con el uso y el código 2.
+    """
+    argv = _exec_argv(command)
+    if not argv:
+        return ""
+    if app_command and _executable_stem(argv[0]).lower() == APP_EXECUTABLE_STEM:
+        return " ".join(_exec_argument(str(part)) for part in app_command)
+    argv[0] = _WINDOWS_EXE_RE.sub("", argv[0])
+    kept: List[str] = []
+    for argument in argv[1:]:
+        translated = _EXEC_MARKER_RE.sub("%f", argument)
+        if _FIELD_CODE_RE.fullmatch(translated):
+            # La opción que esperaba ese archivo se queda sin valor.
+            if kept and kept[-1].startswith("-"):
+                kept.pop()
+            continue
+        kept.append(translated)
+    return " ".join(_exec_argument(argument) for argument in [argv[0], *kept])
 
 
 def _slug(value: str, fallback: str = "item") -> str:
@@ -344,7 +389,12 @@ def _unique_key(used: set[str], base: str) -> str:
     return key
 
 
-def render_desktop_entries(plan: ShellPlan, *, icon_name: str = "") -> Dict[str, str]:
+def render_desktop_entries(
+    plan: ShellPlan,
+    *,
+    icon_name: str = "",
+    app_command: Optional[List[str]] = None,
+) -> Dict[str, str]:
     """Un ``.desktop`` por asociación con comando de apertura."""
     entries: Dict[str, str] = {}
     used: set[str] = set()
@@ -355,7 +405,7 @@ def render_desktop_entries(plan: ShellPlan, *, icon_name: str = "") -> Dict[str,
         key = _unique_key(used, _slug(assoc.prog_id or assoc.extension.lstrip(".")))
         entries[f"{stem}--{key}.desktop"] = _desktop_entry(
             name=f"{plan.name} ({assoc.description or assoc.extension})",
-            exec_cmd=_freedesktop_exec(assoc.open_command),
+            exec_cmd=_freedesktop_exec(assoc.open_command, app_command),
             mime_types=[assoc.mime_type] if assoc.mime_type else [],
             icon=assoc.icon,
             icon_name=icon_name,
@@ -363,7 +413,12 @@ def render_desktop_entries(plan: ShellPlan, *, icon_name: str = "") -> Dict[str,
     return entries
 
 
-def render_servicemenus(plan: ShellPlan, *, icon_name: str = "") -> Dict[str, str]:
+def render_servicemenus(
+    plan: ShellPlan,
+    *,
+    icon_name: str = "",
+    app_command: Optional[List[str]] = None,
+) -> Dict[str, str]:
     """``servicemenus`` de KDE a partir de los menús contextuales declarados."""
     menus: Dict[str, str] = {}
     used: set[str] = set()
@@ -387,12 +442,17 @@ def render_servicemenus(plan: ShellPlan, *, icon_name: str = "") -> Dict[str, st
             "\n"
             f"[Desktop Action {action}]\n"
             f"Name={_flat_value(menu.label)}\n"
-            f"Exec={_flat_value(_freedesktop_exec(menu.command))}\n"
+            f"Exec={_flat_value(_freedesktop_exec(menu.command, app_command))}\n"
         )
     return menus
 
 
-def render_shortcuts(plan: ShellPlan, *, icon_name: str = "") -> Dict[str, str]:
+def render_shortcuts(
+    plan: ShellPlan,
+    *,
+    icon_name: str = "",
+    app_command: Optional[List[str]] = None,
+) -> Dict[str, str]:
     """``.desktop`` de lanzador para los accesos directos declarados."""
     if not (plan.shortcuts.get("desktop") or plan.shortcuts.get("start_menu")):
         return {}
@@ -404,7 +464,7 @@ def render_shortcuts(plan: ShellPlan, *, icon_name: str = "") -> Dict[str, str]:
             "[Desktop Entry]\n"
             "Type=Application\n"
             f"Name={_flat_value(plan.name)}\n"
-            f"Exec={_flat_value(_freedesktop_exec(launcher))}\n"
+            f"Exec={_flat_value(_shortcut_exec(launcher, app_command))}\n"
             f"Icon={_icon_reference(icon_name or plan.icon)}\n"
             "Terminal=false\n"
         )
@@ -565,11 +625,15 @@ def install_plan(
     config_dir: Optional[Path | str] = None,
     platform_name: Optional[str] = None,
     thumbnailer: bool = True,
+    command: Optional[Sequence[str]] = None,
 ) -> Dict[str, List[str]]:
     """Escribe la integración de shell descrita por *plan*.
 
     Devuelve ``{"written": [...], "skipped": [...]}``; nunca lanza si el
     directorio destino no se puede escribir, informa en ``skipped``.
+    ``command`` es la orden real de la aplicación (por omisión,
+    :func:`lib.native_shell.app_command`); el ``.mexf`` declara
+    ``packagemaker.exe``, que en freedesktop no existe.
     """
     platform_name = platform_name or sys.platform
     written: List[str] = []
@@ -586,6 +650,9 @@ def install_plan(
             skipped.append(f"{directory}: {exc}")
         return {"written": written, "skipped": skipped}
 
+    from lib.native_shell import app_command as _app_command
+
+    app_command = list(command) if command is not None else _app_command()
     base = Path(base_dir) if base_dir else xdg_paths.data_home()
     stem = _file_stem(plan.identifier)
     icon_name = _install_icon(plan, base, stem, written)
@@ -596,9 +663,13 @@ def install_plan(
                 render_mime_xml(plan, icon_name=icon_name),
                 written,
             )
-        for name, content in render_desktop_entries(plan, icon_name=icon_name).items():
+        for name, content in render_desktop_entries(
+            plan, icon_name=icon_name, app_command=app_command
+        ).items():
             _write(base / "applications" / name, content, written)
-        for name, content in render_servicemenus(plan, icon_name=icon_name).items():
+        for name, content in render_servicemenus(
+            plan, icon_name=icon_name, app_command=app_command
+        ).items():
             _write(base / "kio" / "servicemenus" / name, content, written)
         if plan.environments:
             _write(
@@ -609,9 +680,11 @@ def install_plan(
         if thumbnailer:
             from lib.native_shell import thumbnailer_files, write_thumbnailer
 
-            write_thumbnailer(base / "thumbnailers")
+            write_thumbnailer(base / "thumbnailers", command=app_command)
             written.extend(str(path) for path in thumbnailer_files(base / "thumbnailers"))
-        for name, content in render_shortcuts(plan, icon_name=icon_name).items():
+        for name, content in render_shortcuts(
+            plan, icon_name=icon_name, app_command=app_command
+        ).items():
             _write(base / "applications" / name, content, written)
     except OSError as exc:
         skipped.append(f"{base}: {exc}")
@@ -625,6 +698,7 @@ def install_file(
     config_dir: Optional[Path | str] = None,
     platform_name: Optional[str] = None,
     thumbnailer: bool = True,
+    command: Optional[Sequence[str]] = None,
 ) -> tuple[ShellPlan, Dict[str, List[str]]]:
     """Carga el plan de *path* y escribe su integración de shell en un paso.
 
@@ -640,6 +714,7 @@ def install_file(
         config_dir=config_dir,
         platform_name=platform_name,
         thumbnailer=thumbnailer,
+        command=command,
     )
 
 

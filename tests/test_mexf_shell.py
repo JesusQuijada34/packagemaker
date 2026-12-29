@@ -16,6 +16,7 @@ from lib.mexf_shell import (
     render_mime_xml,
     render_registry,
     render_servicemenus,
+    render_shortcuts,
     uninstall_plan,
 )
 
@@ -288,6 +289,70 @@ def test_uninstall_plan_removes_the_thumbnailer_files(tmp_path):
     assert str(thumbnails / "packagemaker-thumbnailer") in removed
     assert not (thumbnails / "packagemaker.thumbnailer").exists()
     assert not (thumbnails / "packagemaker-thumbnailer").exists()
+
+
+def test_install_plan_runs_the_real_application(tmp_path):
+    """Los lanzadores no pueden ejecutar ``packagemaker``: no existe.
+
+    El ``.mexf`` declara ``packagemaker --open-package "%1"`` porque también
+    genera el registro de Windows. En freedesktop ese programa no está en el
+    ``PATH`` (ni en un build compilado, donde el binario tiene otro nombre), así
+    que la asociación, el menú contextual y el generador de miniaturas
+    terminaban con «command not found» y no abrían nada.
+    """
+    plan = _plan(tmp_path)
+    base = tmp_path / "share"
+    install_plan(
+        plan,
+        base_dir=base,
+        platform_name="linux",
+        command=["/opt/Paquete Maker/bin/packagemaker"],
+    )
+
+    entries = list((base / "applications").glob("*.desktop"))
+    entries += list((base / "kio" / "servicemenus").glob("*.desktop"))
+    assert entries
+    for entry in entries:
+        text = entry.read_text(encoding="utf-8")
+        exec_line = next(line for line in text.splitlines() if line.startswith("Exec="))
+        assert exec_line.startswith('Exec="/opt/Paquete Maker/bin/packagemaker"'), exec_line
+        assert "packagemaker --" not in exec_line
+
+    runner = (base / "thumbnailers" / "packagemaker-thumbnailer").read_text(encoding="utf-8")
+    assert "exec '/opt/Paquete Maker/bin/packagemaker' --thumbnail" in runner
+
+
+def test_menu_shortcut_starts_the_application_without_a_file(tmp_path):
+    """El acceso directo no puede heredar el ``--open-package %f``.
+
+    Sin archivo que entregar, el lanzador del menú llegaba al CLI con la opción
+    vacía y terminaba con el uso y el código 2.
+    """
+    plan = _plan(tmp_path)
+    base = tmp_path / "share"
+    install_plan(plan, base_dir=base, platform_name="linux", command=["/opt/pm/packagemaker"])
+
+    shortcut = base / "applications" / "influent.shell.desktop"
+    text = shortcut.read_text(encoding="utf-8")
+    assert "Exec=/opt/pm/packagemaker\n" in text
+    assert "%f" not in text
+    assert "--open-package" not in text
+
+
+def test_shortcut_of_another_application_drops_the_field_code():
+    """Un comando de otra aplicación se respeta, pero sin marcador suelto."""
+    plan = plan_from_document(
+        {
+            "metadata": {"id": "demo.app", "name": "Demo", "version": "1.0"},
+            "file_associations": [
+                {"extension": ".demo", "open_command": 'demo.exe --open "%1"'}
+            ],
+            "shortcuts": {"start_menu": True},
+        }
+    )
+    body = next(iter(render_shortcuts(plan, app_command=["/opt/pm/packagemaker"]).values()))
+    assert "Exec=demo --open\n" not in body
+    assert "Exec=demo\n" in body
 
 
 def test_renderers_keep_entries_whose_key_would_collide(tmp_path):
