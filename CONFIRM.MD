@@ -1,8 +1,11 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-29 (ciclo 399).
-Último commit procesado: `d1d1db1` (no hay respuestas nuevas: Q-046, Q-047 y
-Q-048 siguen pendientes; el ciclo 399 sólo corrigió dos bugs reproducibles de
+Última revisión: 2026-12-29 (ciclo 400).
+Último commit procesado: `23af842` (no hay respuestas nuevas: Q-046, Q-047 y
+Q-048 siguen pendientes; el ciclo 400 sólo corrigió dos bugs reproducibles del
+camino de actualización por diferencias que no cambian el formato, la API
+pública ni el método de compilación —R-4b7f2c68, `--apply-update` vaciaba la
+app instalada, y R-8c1d3e75, el respaldo no se revertía en UTF-16—, y el ciclo 399 sólo corrigió dos bugs reproducibles de
 la lectura de cabecera del `.asksome` que no cambian el formato, la API pública
 ni el método de compilación —R-6b9e2d47, la cabecera cargaba el paquete entero,
 y R-3d8c5a11, la identidad perdía el autor—, y el ciclo 398 sólo corrigió un bug reproducible de la

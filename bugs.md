@@ -1,12 +1,24 @@
 # Cola de trabajo — PackageMaker
 
-Última revisión: 2026-12-29 (ciclo 399).
+Última revisión: 2026-12-29 (ciclo 400).
 
 Este archivo contiene sólo lo pendiente. El historial de los ciclos cerrados
 vive en `CHANGELOG.md`, `docs/bugs_en_observacion.md` y el issue
 correspondiente; el de los ciclos 349–386 está en
 `docs/archive/ciclos_mantenimiento.md`.
 
+El ciclo 400 corrigió R-4b7f2c68 y R-8c1d3e75 (issue #221): `updater.py
+--apply-update` con una carpeta de origen que no era un paquete vaciaba la
+aplicación instalada (se llevaba `details.xml`, `autorun` y el resto e
+informaba `OK` con código 0), y el `manifest.json` del respaldo no se podía
+revertir si estaba guardado como «UTF-8 con BOM» o «Unicode» (UTF-16), ni con
+un `changes` que no fuera lista. Ahora el comando rechaza el origen ajeno con
+`looks_like_package()` y el manifiesto se lee con la codificación real en la
+aplicación y en el updater de cada proyecto. Publicado y registrado en
+`CHANGELOG.md`, con la observación en `docs/bugs_en_observacion.md`. Siguen
+bloqueados #86, #87, #88 y el `WIN32: ACCESO DENEGADO` de #133, #131/#134
+esperan perfilado en el equipo del reporte y Q-046, Q-047 y Q-048 siguen
+pendientes de la decisión del propietario.
 El ciclo 399 corrigió R-6b9e2d47 y R-3d8c5a11 (issue #220): consultar la
 cabecera de un `.asksome` cargaba el paquete entero en memoria —67,1 MB de pico
 con un artefacto de 64 MB— y el resumen del paquete perdía el autor. Ahora la

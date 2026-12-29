@@ -1,3 +1,56 @@
+## 2026-12-29 — `--apply-update` no vacía la app instalada y el respaldo se revierte con cualquier codificación (R-4b7f2c68, R-8c1d3e75, ciclo 400)
+
+Corrección **R-4b7f2c68** y **R-8c1d3e75** (auditoría interna del camino de
+actualización por diferencias, issue #221, sin reporte externo). No cambia el
+formato `.iflapp`/`.asksome`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de
+nombres ni el método de compilación.
+
+- **Síntoma (R-4b7f2c68).** `updater.py --apply-update ./nueva --target ./app`
+  con una carpeta de origen que no era un paquete dejaba la aplicación
+  instalada reducida a `data/` y respondía `OK: +0 ~0 -2` con código 0. Se
+  perdían `details.xml`, `autorun` y todos los archivos que el origen no traía.
+  Es el ejemplo que documenta la ayuda del propio updater, así que bastaba una
+  extracción a un nivel de más o un paquete renombrado.
+- **Causa.** `updater.py` llamaba a `update_supervisor.apply_tree()` sin
+  comprobar el origen. `apply_tree()` aplica por espejo: elimina del destino los
+  archivos que el origen no trae. El instalador de `.iflapp`
+  (`IFLAPPInstallerWorker`, R-6f8a3d15) y el updater que viaja en cada paquete
+  (R-4c8b9e72) ya exigían `looks_like_package()` antes de tocar el destino; este
+  camino se quedó fuera.
+- **Solución.** `--apply-update` rechaza la operación (código 1, sin escribir
+  nada) cuando el destino ya es un paquete y el origen no lo es, con el mismo
+  `looks_like_package()` de `lib/coreUpdater/workers.py`. Aplicar un árbol
+  legítimo sobre un destino que no es paquete sigue permitido, igual que antes.
+- **Segundo hallazgo (R-8c1d3e75).** `_read_manifest()` de
+  `lib/update_supervisor.py` y `_rollback_tree()` de
+  `src/templates/project/updater.py.template` leían `manifest.json` con UTF-8
+  estricto. El archivo vive bajo `data/`, así que es un almacén del usuario como
+  `patch_state.json` o `update_report.json`: guardado como «UTF-8 con BOM» o
+  «Unicode» (UTF-16) la reversión devolvía `False` sin restaurar nada y
+  `updater.py --rollback` decía `ERROR` con el respaldo completo. Además, un
+  `changes` editado a mano (un número, un objeto) hacía que `reversed(...)`
+  lanzara `TypeError` en la aplicación y `AttributeError` en la plantilla.
+- **Solución.** Lectura tolerante del manifiesto (`read_json_tolerant` en la
+  aplicación y un `_decode_text()` autocontenido en la plantilla, que sólo puede
+  usar la biblioteca estándar) y un guardia que rechaza un `changes` que no sea
+  una lista y descarta las entradas que no son objetos, informando `False` en
+  vez de lanzar.
+- **Pruebas.** `tests/test_updater_apply_update.py`:
+  `test_cli_refuses_to_wipe_an_installed_app_with_a_foreign_tree` y
+  `test_cli_applies_a_package_tree_over_an_installed_app`.
+  `tests/test_update_supervisor.py`:
+  `test_rollback_reads_a_manifest_saved_as_unicode`,
+  `test_rollback_rejects_a_manifest_whose_changes_is_not_a_list` y
+  `test_rollback_ignores_manifest_entries_that_are_not_objects`.
+  `tests/test_template_updater_iflapp.py`:
+  `test_template_rollback_reads_a_manifest_saved_as_unicode` y
+  `test_template_rollback_rejects_a_manifest_whose_changes_is_not_a_list`. Los
+  cinco casos que cubren los defectos fallan con el código anterior. Suite
+  completa: 3350 pasaron, 1 omitida, 90 subtests; `pyflakes` limpio.
+- **Cierre.** Publicado en `main` en el commit `23af842`; la observación sigue
+  en `docs/bugs_en_observacion.md`.
+
+
 ## 2026-12-29 — La cabecera de un `.asksome` se lee sin cargar el paquete (R-6b9e2d47, R-3d8c5a11, ciclo 399)
 
 Corrección **R-6b9e2d47** y **R-3d8c5a11** (auditoría interna de la lectura de

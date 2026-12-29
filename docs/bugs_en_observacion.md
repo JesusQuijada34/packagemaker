@@ -1,12 +1,35 @@
 # Bugs en observación
 
-Última revisión: 2026-12-29 (ciclo 399).
+Última revisión: 2026-12-29 (ciclo 400).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-4b7f2c68 y R-8c1d3e75** (auditoría interna del camino de actualización por
+diferencias, ciclo 400, issue #221, sin reporte externo). La primera hacía que
+`updater.py --apply-update <carpeta> --target <app>` borrase la aplicación
+instalada cuando la carpeta de origen no era un paquete: `apply_tree()` aplica
+por espejo y una carpeta vacía o equivocada se llevaba `details.xml`, `autorun`
+y el resto de la app, informando `OK` con código 0. Ahora el comando rechaza la
+operación (código 1, sin escribir nada) cuando el destino ya es un paquete y el
+origen no lo es, con el mismo `looks_like_package()` que usan el instalador de
+`.iflapp` y el updater de cada paquete. La segunda impedía revertir una
+actualización cuyo `manifest.json` estuviera guardado como «UTF-8 con BOM» o
+«Unicode» (UTF-16), y un `changes` editado a mano lanzaba `TypeError` en la app
+y `AttributeError` en la plantilla; ahora ambos leen el manifiesto con la
+codificación real y validan la lista de cambios. Observación: en un equipo real,
+aplicar una actualización con una carpeta equivocada y comprobar que la app
+sigue intacta; revertir una actualización con `updater.py --rollback` después de
+guardar el manifiesto desde el Bloc de notas en «Unicode», tanto en PackageMaker
+como en el `updater.py` de un proyecto generado. Pruebas:
+`tests/test_updater_apply_update.py` (2 casos nuevos),
+`tests/test_update_supervisor.py` (3 casos nuevos) y
+`tests/test_template_updater_iflapp.py` (2 casos nuevos); los cinco que cubren
+los defectos fallan con el código anterior. Publicado en `main` en el commit
+`23af842`.
 
 **R-6b9e2d47 y R-3d8c5a11** (auditoría interna de la lectura de cabecera del
 `.asksome`, ciclo 399, issue #220, sin reporte externo) hacen que consultar la
