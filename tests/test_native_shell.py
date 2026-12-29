@@ -140,7 +140,10 @@ def test_export_preview_returns_none_without_icon(tmp_path):
 def test_write_thumbnailer_and_desktop_entry(tmp_path):
     from lib.native_shell import write_desktop_entry, write_thumbnailer
 
-    thumbnailer = write_thumbnailer(tmp_path / "thumbnailers", python="/usr/bin/python3", root=tmp_path)
+    thumbnailer = write_thumbnailer(
+        tmp_path / "thumbnailers",
+        command=["/usr/bin/python3", str(ROOT / "packagemaker.py")],
+    )
     content = thumbnailer.read_text(encoding="utf-8")
     assert "[Thumbnailer Entry]" in content
     assert "application/x-asksome" in content
@@ -163,6 +166,95 @@ def test_install_shell_integration_freedesktop(tmp_path):
     assert all(p.is_file() for p in written)
 
 
+def test_app_command_uses_the_script_from_the_source_tree():
+    from lib.native_shell import app_command
+
+    command = app_command(
+        frozen=False,
+        executable="/usr/bin/python3",
+        script=ROOT / "packagemaker.py",
+    )
+    assert command == ["/usr/bin/python3", str(ROOT / "packagemaker.py")]
+
+
+def test_desktop_exec_quotes_paths_with_spaces_and_percent():
+    from lib.native_shell import desktop_exec
+
+    assert desktop_exec(["/usr/bin/python3"]) == "/usr/bin/python3"
+    assert (
+        desktop_exec(["/opt/Mis Programas/PackageMaker"])
+        == '"/opt/Mis Programas/PackageMaker"'
+    )
+    assert desktop_exec(["/opt/100% app"]) == '"/opt/100%% app"'
+
+
+def test_install_shell_integration_uses_the_real_program(tmp_path):
+    from lib import native_shell
+
+    result = native_shell.install_shell_integration(
+        target_dir=tmp_path, platform_name="linux"
+    )
+    assert result["skipped"] == []
+    desktop = (tmp_path / "applications" / "packagemaker-package.desktop").read_text(
+        encoding="utf-8"
+    )
+    runner = (tmp_path / "thumbnailers" / "packagemaker-thumbnailer").read_text(
+        encoding="utf-8"
+    )
+    assert "Exec=packagemaker %f" not in desktop
+    assert "packagemaker.py" in desktop
+    assert "-m lib.native_shell" not in runner
+    assert "packagemaker.py" in runner
+    assert "--thumbnail" in runner
+
+
+def test_frozen_integration_points_to_the_binary(tmp_path):
+    from lib import native_shell
+
+    binary = "/opt/Package Maker/Influent.packagemaker.v3.2.7-26.05-20.13-AlphaCube"
+    native_shell.install_shell_integration(
+        target_dir=tmp_path, platform_name="linux", command=[binary]
+    )
+    desktop = (tmp_path / "applications" / "packagemaker-package.desktop").read_text(
+        encoding="utf-8"
+    )
+    entry = (tmp_path / "thumbnailers" / "packagemaker.thumbnailer").read_text(
+        encoding="utf-8"
+    )
+    runner = (tmp_path / "thumbnailers" / "packagemaker-thumbnailer").read_text(
+        encoding="utf-8"
+    )
+    assert f'Exec="{binary}" %f' in desktop
+    assert f'TryExec="{binary}"' in entry
+    assert binary in runner
+    assert "-m lib.native_shell" not in runner
+
+
+def test_cli_thumbnail_generates_the_preview(tmp_path):
+    staging = _make_staging(tmp_path)
+    png = b"\x89PNG\r\n\x1a\n" + b"3" * 8
+    artifact = pack_asksome(
+        staging, tmp_path / "a.asksome", metadata={"app": "x"}, icon=png
+    )
+    destination = tmp_path / "cli.png"
+    result = subprocess.run(
+        [
+            sys.executable,
+            str(ROOT / "packagemaker.py"),
+            "--thumbnail",
+            str(artifact),
+            str(destination),
+            "128",
+        ],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        timeout=180,
+    )
+    assert result.returncode == 0, result.stderr
+    assert destination.read_bytes().startswith(b"\x89PNG")
+
+
 def test_install_shell_integration_windows_scaffold(tmp_path):
     from lib.native_shell import install_shell_integration
 
@@ -174,33 +266,33 @@ def test_install_shell_integration_windows_scaffold(tmp_path):
 
 
 def test_thumbnail_main_writes_requested_output(tmp_path):
-    from lib.native_shell import _thumbnail_main
+    from lib.native_shell import thumbnail_main
 
     staging = _make_staging(tmp_path)
     png = b"\x89PNG\r\n\x1a\n" + b"1" * 8
     artifact = pack_asksome(staging, tmp_path / "a.asksome", metadata={"app": "x"}, icon=png)
     destination = tmp_path / "out.png"
-    rc = _thumbnail_main([str(artifact), str(destination), "128"])
+    rc = thumbnail_main([str(artifact), str(destination), "128"])
     assert rc == 0
     assert destination.read_bytes().startswith(b"\x89PNG")
 
 
 def test_thumbnail_main_leaves_only_the_requested_file(tmp_path):
-    from lib.native_shell import _thumbnail_main
+    from lib.native_shell import thumbnail_main
 
     staging = _make_staging(tmp_path)
     png = b"\x89PNG\r\n\x1a\n" + b"1" * 8
     artifact = pack_asksome(staging, tmp_path / "a.asksome", metadata={"app": "x"}, icon=png)
     out_dir = tmp_path / "thumbs"
     destination = out_dir / "thumb.png"
-    assert _thumbnail_main([str(artifact), str(destination), "128"]) == 0
+    assert thumbnail_main([str(artifact), str(destination), "128"]) == 0
     # Antes quedaba también <paquete>-<tamaño>.png en la caché de miniaturas.
     assert sorted(p.name for p in out_dir.iterdir()) == ["thumb.png"]
 
 
 def test_thumbnail_main_accepts_the_file_uris_of_the_protocol(tmp_path):
     """El protocolo pasa URIs ``file://`` (``%i`` y ``%o``), no rutas."""
-    from lib.native_shell import _thumbnail_main
+    from lib.native_shell import thumbnail_main
 
     staging = _make_staging(tmp_path)
     png = b"\x89PNG\r\n\x1a\n" + b"2" * 8
@@ -210,15 +302,15 @@ def test_thumbnail_main_accepts_the_file_uris_of_the_protocol(tmp_path):
     destination = folder / "vista previa.png"
     source_uri = "file://" + urllib.parse.quote(str(artifact))
     out_uri = "file://" + urllib.parse.quote(str(destination))
-    assert _thumbnail_main([source_uri, out_uri, "128"]) == 0
+    assert thumbnail_main([source_uri, out_uri, "128"]) == 0
     assert destination.read_bytes().startswith(b"\x89PNG")
 
 
 def test_thumbnail_main_refuses_a_remote_uri(tmp_path):
-    from lib.native_shell import _thumbnail_main
+    from lib.native_shell import thumbnail_main
 
     destination = tmp_path / "out.png"
-    assert _thumbnail_main(["https://example.com/a.iflapp", str(destination), "128"]) == 1
+    assert thumbnail_main(["https://example.com/a.iflapp", str(destination), "128"]) == 1
     assert not destination.exists()
 
 
@@ -387,5 +479,5 @@ def test_thumbnail_main_handles_unreadable_source(tmp_path):
     with patch.object(
         Path, "open", side_effect=PermissionError(13, "denegado", str(target))
     ):
-        code = native_shell._thumbnail_main([str(target), str(tmp_path / "out.png"), "64"])
+        code = native_shell.thumbnail_main([str(target), str(tmp_path / "out.png"), "64"])
     assert code == 1

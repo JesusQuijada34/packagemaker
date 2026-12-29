@@ -6005,6 +6005,15 @@ def main():
         index = sys.argv.index("--pm-supervisor")
         sys.exit(update_supervisor.main(sys.argv[index + 1:]))
 
+    # Generador de miniaturas del escritorio (R-4a9c7e35): no abre ventana ni
+    # debe esperar al cerrojo de instancia única, así que se atiende antes del
+    # CLI. El lanzador instalado vuelve a llamar a este mismo programa.
+    if "--thumbnail" in sys.argv[1:]:
+        from lib.native_shell import thumbnail_main
+
+        index = sys.argv.index("--thumbnail")
+        sys.exit(thumbnail_main(sys.argv[index + 1:]))
+
     # Captura de fallos desde el primer instante: si la aplicación revienta
     # importando módulos de arranque todavía no hay ventana donde preguntar, así
     # que el reporte se encola y la página de Reportes lo recoge después.

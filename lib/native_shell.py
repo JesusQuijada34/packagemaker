@@ -16,9 +16,10 @@ from __future__ import annotations
 
 import base64
 import binascii
+import shlex
 import sys
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Sequence
 from urllib.parse import unquote, urlsplit
 
 from lib import xdg_paths
@@ -181,11 +182,60 @@ def export_icon_preview(
         return None
 
 
-def _runner_script(python: str, root: Path) -> str:
-    return (
-        "#!/bin/sh\n"
-        f'PYTHONPATH="{root}" exec "{python}" -m lib.native_shell --thumbnail "$@";\n'
+def _is_frozen() -> bool:
+    """``True`` cuando el programa corre como ejecutable compilado."""
+    return bool(getattr(sys, "frozen", False)) or "__compiled__" in globals()
+
+
+def app_command(
+    *,
+    executable: Optional[str] = None,
+    script: Optional[Path | str] = None,
+    frozen: Optional[bool] = None,
+) -> List[str]:
+    """Orden real que arranca la aplicación desde este mismo programa.
+
+    En un build compilado (PyInstaller/Nuitka) es el binario; desde el árbol de
+    fuentes es el intérprete actual con ``packagemaker.py``. El ``.desktop`` y
+    el lanzador de miniaturas declaraban ``packagemaker``, un programa que no
+    existe, así que ninguno de los dos arrancaba la aplicación.
+    """
+    if frozen is None:
+        frozen = _is_frozen()
+    executable = executable or sys.executable
+    if frozen:
+        return [str(executable)]
+    if script is None:
+        script = Path(__file__).resolve().parent.parent / "packagemaker.py"
+    return [str(executable), str(script)]
+
+
+# Caracteres que la especificación Desktop Entry obliga a citar en ``Exec``.
+_DESKTOP_RESERVED = frozenset(' \t\n"\'\\><~|&;$*?#()`')
+
+
+def _desktop_quote(argument: str, *, field_codes: bool = True) -> str:
+    if field_codes:
+        argument = argument.replace("%", "%%")
+    if argument and not (set(argument) & _DESKTOP_RESERVED):
+        return argument
+    escaped = (
+        argument.replace("\\", "\\\\")
+        .replace('"', '\\"')
+        .replace("`", "\\`")
+        .replace("$", "\\$")
     )
+    return f'"{escaped}"'
+
+
+def desktop_exec(command: Sequence[str]) -> str:
+    """``Exec=`` de una orden, con cada argumento citado según la especificación."""
+    return " ".join(_desktop_quote(str(part)) for part in command)
+
+
+def _runner_script(command: Sequence[str]) -> str:
+    line = " ".join(shlex.quote(str(part)) for part in command)
+    return f'#!/bin/sh\nexec {line} --thumbnail "$@"\n'
 
 
 def thumbnailer_files(directory: Path | str) -> List[Path]:
@@ -200,22 +250,27 @@ def thumbnailer_files(directory: Path | str) -> List[Path]:
 def write_thumbnailer(
     directory: Path | str,
     *,
-    python: Optional[str] = None,
-    root: Optional[Path | str] = None,
+    command: Optional[Sequence[str]] = None,
 ) -> Path:
-    """Escribe un ``.thumbnailer`` de freedesktop que genera PNG de 256 px."""
+    """Escribe un ``.thumbnailer`` de freedesktop que genera PNG de 256 px.
+
+    ``command`` es la orden real de la aplicación (por omisión,
+    :func:`app_command`); el lanzador la ejecuta con ``--thumbnail``, así que el
+    binario compilado y el árbol de fuentes usan la misma vía.
+    """
     directory = Path(directory)
     directory.mkdir(parents=True, exist_ok=True)
-    root = Path(root) if root else Path(__file__).resolve().parent.parent
-    python = python or sys.executable
+    command = list(command) if command is not None else app_command()
+    if not command:
+        raise ValueError("command vacío")
     runner = directory / THUMBNAILER_RUNNER_NAME
-    runner.write_text(_runner_script(python, root), encoding="utf-8")
+    runner.write_text(_runner_script(command), encoding="utf-8")
     runner.chmod(0o755)
     thumbnailer = directory / THUMBNAILER_ENTRY_NAME
     thumbnailer.write_text(
         "[Thumbnailer Entry]\n"
-        f"TryExec={python}\n"
-        f"Exec={runner} %i %o %s\n"
+        f"TryExec={_desktop_quote(command[0], field_codes=False)}\n"
+        f"Exec={desktop_exec([str(runner)])} %i %o %s\n"
         f"MimeType={';'.join(MIME_TYPES)};\n",
         encoding="utf-8",
     )
@@ -266,14 +321,18 @@ def install_shell_integration(
     *,
     target_dir: Optional[Path | str] = None,
     platform_name: Optional[str] = None,
+    command: Optional[Sequence[str]] = None,
 ) -> Dict[str, List[str]]:
     """Registra la integración del shell y devuelve las rutas escritas.
 
     En Linux/macOS (freedesktop) escribe el ``.thumbnailer`` y el ``.desktop``;
     en Windows genera un ``.reg`` para importar manualmente. Nunca lanza si el
     directorio destino no se puede escribir: informa en la lista ``skipped``.
+    ``command`` es la orden real de la aplicación (por omisión,
+    :func:`app_command`); antes se escribía ``packagemaker``, que no existe.
     """
     platform_name = platform_name or sys.platform
+    command = list(command) if command is not None else app_command()
     written: List[str] = []
     skipped: List[str] = []
 
@@ -290,11 +349,11 @@ def install_shell_integration(
 
     base = Path(target_dir) if target_dir else xdg_paths.data_home()
     try:
-        write_thumbnailer(base / "thumbnailers")
+        write_thumbnailer(base / "thumbnailers", command=command)
         written.extend(str(path) for path in thumbnailer_files(base / "thumbnailers"))
         desktop = write_desktop_entry(
             base / "applications",
-            exec_cmd="packagemaker",
+            exec_cmd=desktop_exec(command),
         )
         written.append(str(desktop))
     except OSError as exc:
@@ -321,7 +380,7 @@ def _local_path(value: str) -> Optional[Path]:
     return Path(str(value or ""))
 
 
-def _thumbnail_main(argv: List[str]) -> int:
+def thumbnail_main(argv: List[str]) -> int:
     """Entrada del generador de miniaturas: ``--thumbnail IN OUT SIZE``."""
     if len(argv) < 3:
         print("uso: -m lib.native_shell --thumbnail IN OUT SIZE", file=sys.stderr)
@@ -348,7 +407,7 @@ def _thumbnail_main(argv: List[str]) -> int:
 if __name__ == "__main__":
     args = sys.argv[1:]
     if args and args[0] == "--thumbnail":
-        raise SystemExit(_thumbnail_main(args[1:]))
+        raise SystemExit(thumbnail_main(args[1:]))
     if args and args[0] == "--info":
         import json
 

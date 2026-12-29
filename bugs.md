@@ -1,15 +1,20 @@
 # Cola de trabajo — PackageMaker
 
-Última revisión: 2026-12-28 (ciclo 395).
+Última revisión: 2026-12-29 (ciclo 396).
 
 Este archivo contiene sólo lo pendiente. El historial de los ciclos cerrados
 vive en `CHANGELOG.md`, `docs/bugs_en_observacion.md` y el issue
 correspondiente; el de los ciclos 349–386 está en
 `docs/archive/ciclos_mantenimiento.md`.
 
-No hay reportes nuevos: siguen bloqueados #86, #87, #88 y el `WIN32: ACCESO DENEGADO`
-de #133, #131/#134 esperan perfilado en el equipo del reporte y Q-046, Q-047 y
-Q-048 siguen pendientes de la decisión del propietario. El ciclo 395 cerró dos
+El ciclo 396 corrigió R-4a9c7e35 (issue #217): la integración de shell escribía
+`Exec=packagemaker %f` y `python -m lib.native_shell --thumbnail`, órdenes que
+no arrancan la aplicación compilada, y `--thumbnail` no estaba atendido;
+publicado y registrado en `CHANGELOG.md`, con la observación en
+`docs/bugs_en_observacion.md`. Siguen bloqueados #86, #87, #88 y el
+`WIN32: ACCESO DENEGADO` de #133, #131/#134 esperan perfilado en el equipo del
+reporte y Q-046, Q-047 y Q-048 siguen pendientes de la decisión del propietario.
+El ciclo 395 cerró dos
 hallazgos de auditoría interna —la integración de shell declaraba el icono con la
 ruta relativa del `.mexf` y ningún archivo llegaba al tema de iconos
 (R-5f8a2c36, issue #215), y un fallo de lectura del catálogo de idioma dejaba
@@ -27,6 +32,7 @@ observación posterior se sigue en `docs/bugs_en_observacion.md` y en el issue.
 
 | ID | Issue | Usuario | Fecha | Prioridad | Descripción | Estado |
 |----|-------|---------|-------|-----------|-------------|--------|
+| R-4a9c7e35 | #217 | JesusQuijada34 | 2026-12-29 | Alta | La integración de shell instalaba un acceso directo y un generador de miniaturas que no arrancaban la aplicación compilada; `--thumbnail` no estaba atendido. | Corregido y publicado en este ciclo; pendiente de purga tras el push. |
 | R-7e3a1b95 | #86 | JesusQuijada34 | 2026-11-28 | Alta | Al arrancar, la ventana se oculta primero y luego «salta» el splash. | Bloqueado: falta una captura o grabación del arranque en Windows; la parte reproducible (landing sobre la cortina) se corrigió como R-2c7d9f41. |
 | R-6d2a8f31 | #87 | JesusQuijada34 | 2026-12-05 | Media | Con la ventana maximizada, arrastrar la titlebar y la pausa al maximizar o restaurar. | Bloqueado: falta una grabación del gesto en Windows; la parte reproducible (Acerca de sin scroll) se corrigió como R-4a8e2c73. |
 | R-9e4b1d72 | #88 | JesusQuijada34 | 2026-12-05 | Alta | AIDE: catálogo de modelos, rechazos repetidos y congelación al enviar. | Parcial: catálogo, omisión de modelos rechazados, cancelación, diagnóstico por categoría y recorrido acotado del contexto del proyecto ya implementados (el contexto adjuntaba `__pycache__` y recorría el árbol entero, ciclo 191; una carpeta de proyecto ilegible ya no deja el envío «pensando» para siempre: el hilo entrega un error en vez de morir en silencio, R-7d4a1e92, ciclo 300; el envío ya no espera sin fin a un catálogo, un arranque del SDK o una sesión que no responden: todos se acotan con el `timeout` y un `TimeoutError` se explica como fallo de conexión, R-6b4d2f18, ciclo 309); si el sistema no puede crear el hilo, la espera recibe un error en vez de quedarse en «Pensando…», y el cliente del SDK se cierra aunque falle su arranque (R-3e5a7c81, ciclo 314); el envío ya no puede esperar diez veces su tiempo límite: los tramos (arranque, catálogo, sesión y envío por modelo) sumaban el `timeout` completo cada uno y con reintentos podían pasar de veinte minutos; ahora comparten un único presupuesto, R-4c1f9e27, ciclo 335); el historial que viaja en cada consulta ya tiene tope, así que una sesión larga no puede mandar 900 KB de conversación y agotar el `timeout` antes de que haya respuesta, R-7f2a9c41, ciclo 348); falta confirmar la congelación en el equipo del reporte. |

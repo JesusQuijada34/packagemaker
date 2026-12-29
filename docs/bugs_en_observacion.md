@@ -1,12 +1,27 @@
 # Bugs en observación
 
-Última revisión: 2026-12-28 (ciclo 395).
+Última revisión: 2026-12-29 (ciclo 396).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-4a9c7e35** (auditoría interna de la integración de shell, ciclo 396, issue
+#217, sin reporte externo) hace que el `.desktop` y el lanzador de miniaturas
+usen la orden real de la aplicación. Antes `install_shell_integration()`
+escribía `Exec=packagemaker %f` y `python -m lib.native_shell --thumbnail`, que
+no existen en un build compilado; `--thumbnail` ni siquiera estaba atendido
+(código 2). Ahora `app_command()` resuelve el binario o el intérprete con
+`packagemaker.py`, `desktop_exec()` cita las rutas y `packagemaker.py` atiende
+`--thumbnail` antes del CLI y del cerrojo. Observación: instalar la integración
+en un escritorio real (GNOME/KDE) desde un build compilado y desde el árbol de
+fuentes, comprobar que el menú abre la aplicación y que el gestor de archivos
+genera la miniatura de un `.iflapp`/`.asksome` con icono; revisar una ruta con
+espacios y un `.desktop` sin campo `%f`. Pruebas: `tests/test_native_shell.py`
+(5 casos nuevos; fallan con el código anterior). Publicado en `main` en el
+commit de este ciclo.
 
 **R-5c7e9a14** (auditoría interna del cargador de idioma, ciclo 395, issue #216,
 sin reporte externo) hace que `_load_lang_file()` no memorice un fallo de lectura. Antes

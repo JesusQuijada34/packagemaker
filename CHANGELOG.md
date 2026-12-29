@@ -1,3 +1,43 @@
+## 2026-12-29 — La integración de shell arranca la aplicación real y atiende `--thumbnail` (R-4a9c7e35, ciclo 396)
+
+Corrección **R-4a9c7e35** (auditoría interna de la integración de shell, issue
+#217, sin reporte externo). No cambia el motor, el formato `.iflapp`, la API
+`pack_iflapp()`/`verify_iflapp()`, la ley de nombres ni el método de
+compilación: sólo la orden de arranque de la integración de escritorio.
+
+- **Síntoma.** Después de «Instalar integración de shell»
+  (`--install-shell-integration`) en Linux, el acceso directo del menú no abría
+  nada y el generador de miniaturas no producía ninguna vista previa. En un
+  build compilado ocurría siempre; desde el árbol de fuentes, sólo funcionaba
+  si `packagemaker` estaba en el `PATH`. Además, `python packagemaker.py
+  --thumbnail IN OUT SIZE` terminaba con código 2 (`invalid choice`).
+- **Causa.** `install_shell_integration()` escribía dos órdenes fijas que no
+  corresponden a la instalación real: el `.desktop` declaraba
+  `Exec=packagemaker %f` y el lanzador `packagemaker-thumbnailer` invocaba
+  `python -m lib.native_shell --thumbnail`, una ruta que sólo existe en el
+  árbol de fuentes. En un ejecutable congelado no hay intérprete ni paquete
+  `lib`, y la aplicación no atendía `--thumbnail` en ningún punto de entrada.
+- **Solución.** `lib/native_shell.py::app_command()` devuelve la orden real: el
+  binario cuando `sys.frozen`/`__compiled__` y, desde el árbol de fuentes, el
+  intérprete actual con `packagemaker.py`. `desktop_exec()` cita cada argumento
+  como pide la especificación Desktop Entry, así que una ruta con espacios o
+  `%` ya no se parte. `write_thumbnailer()` e `install_shell_integration()`
+  aceptan `command` y lo usan por omisión. `packagemaker.py` atiende
+  `--thumbnail IN OUT SIZE` antes del CLI y del cerrojo de instancia única (un
+  thumbnail no abre ventana ni debe esperar a la que esté abierta). La
+  integración de un `.mexf` usa la misma orden a través del valor por omisión.
+- **Pruebas.** `tests/test_native_shell.py` (5 casos nuevos, fallan con el
+  código anterior): `app_command()` desde el árbol de fuentes, citado de rutas
+  con espacios y `%`, integración con un binario simulado (el `.desktop` y el
+  lanzador apuntan al binario y no queda ningún `-m lib.native_shell`), la
+  integración por omisión ya no escribe `Exec=packagemaker %f`, y
+  `test_cli_thumbnail_generates_the_preview`, que ejecuta
+  `packagemaker.py --thumbnail` sobre un `.asksome` real. Verificación manual:
+  el lanzador instalado generó el PNG a partir de las URIs `file://` del
+  protocolo. Suite completa: 3331 pasaron, 1 omitida, 90 subtests.
+- **Cierre.** Publicado en `main` en el commit de este ciclo (R-4a9c7e35).
+
+
 ## 2026-12-28 — Un fallo de lectura del catálogo ya no deja la interfaz sin traducir (R-5c7e9a14, ciclo 395)
 
 Corrección **R-5c7e9a14** (auditoría interna del cargador de idioma, issue #216,
