@@ -23,7 +23,8 @@ hash ilegible se trata como cambio. Observación: en un equipo real, ejecutar
 `ERROR:` sin traceback y que el archivo sigue intacto; después, aplicar una
 actualización normal y verificar que los archivos cambiados se copian.
 Pruebas: `tests/test_template_updater_iflapp.py` (2 casos nuevos); el de
-`--target` falla con el código anterior. Publicado en `main` en el ciclo 402.
+`--target` falla con el código anterior. Publicado en `main` en el commit
+`6e6b011`.
 
 **R-7b4e1c93** (auditoría interna del camino de actualización por diferencias,
 ciclo 401, issue #222, sin reporte externo). `update_supervisor.apply_tree()`
