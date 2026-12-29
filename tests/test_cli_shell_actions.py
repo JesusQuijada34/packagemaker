@@ -116,3 +116,28 @@ def test_dialog_actions_are_mapped_to_real_window_methods():
         window = _Window()
         assert _handle_gui_actions(window, action, data) is True
         assert (_METHODS[action], ("/tmp/demo",)) in window.calls
+
+
+def test_bare_package_path_is_opened_instead_of_rejected():
+    """El ``.desktop`` entrega el paquete como único argumento (R-2a7c9d54).
+
+    ``argparse`` lo tomaba por un subcomando, así que el doble clic en un
+    ``.iflapp``/``.asksome`` terminaba con el uso y el código 2 sin abrir nada.
+    """
+    for path in ("/tmp/demo.iflapp", "/tmp/demo.asksome", "/tmp/Demo.IFLAPP"):
+        handler = _handler()
+        args = handler.parse([path])
+        action, data, _options = handler.get_action(args)
+        assert (action, data) == ("open_package", path)
+
+
+def test_bare_argument_that_is_not_a_package_is_still_rejected():
+    handler = _handler()
+    with pytest.raises(SystemExit):
+        handler.parse(["/tmp/notas.txt"])
+
+
+def test_subcommand_names_are_not_taken_for_packages():
+    handler = _handler()
+    with pytest.raises(SystemExit):
+        handler.parse(["create"])

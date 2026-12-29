@@ -5470,15 +5470,15 @@ class PackageTodoGUI(QMainWindow):
             btnCerrar.setEnabled(True)
 
     def openPackageFile(self, filePath):
-        """Muestra las cabeceras de un .iflapp sin descifrar ni descompilar."""
+        """Muestra las cabeceras de un .iflapp/.asksome sin descompilar."""
         try:
-            from lib.blindcubeEngine.iflapp_reader import IflappReader
+            from lib.native_shell import package_summary
 
-            info = IflappReader(filePath).info().summary()
+            summary = package_summary(filePath)
             LeviathanDialog.launch(
                 self,
                 "Paquete Abierto",
-                info,
+                summary,
                 mode="info"
             )
         except Exception as e:

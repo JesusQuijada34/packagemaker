@@ -128,6 +128,31 @@ def package_info(path: Path | str) -> Dict:
     }
 
 
+def package_summary(path: Path | str) -> str:
+    """Resumen legible de un paquete, para el diálogo «Paquete Abierto».
+
+    Usa :func:`package_info`, así que sirve para ``.iflapp`` y ``.asksome`` con
+    la misma lectura de cabecera. Antes el diálogo sólo entendía ``.iflapp`` y
+    el doble clic en un ``.asksome`` acababa en un error.
+    """
+    info = package_info(path)
+    ident = info.get("identity") or {}
+    return "\n".join(
+        [
+            f"Paquete    : {info['path']}",
+            f"Formato    : {info['format']} v{info['format_version']} "
+            f"({info['compression']}/{info['encryption']})",
+            f"Publisher  : {ident.get('publisher', '')}",
+            f"App        : {ident.get('app', '')} ({ident.get('name', '')})",
+            f"Version    : {ident.get('version', '')}",
+            f"Autor      : {ident.get('author', '')}",
+            f"Plataforma : {ident.get('platform', '')}",
+            f"Icono      : {info['icon_bytes']} bytes",
+            f"Archivos   : {info['file_count']}",
+        ]
+    )
+
+
 def icon_bytes(path: Path | str) -> Optional[bytes]:
     """Devuelve los bytes del icono de la cabecera, o ``None`` si no hay."""
     target = Path(path)
@@ -283,16 +308,23 @@ def write_desktop_entry(
     exec_cmd: str,
     icon: str = "application-x-executable",
     name: str = "PackageMaker Package",
+    open_flag: str = "--open-package",
 ) -> Path:
-    """Escribe un ``.desktop`` que asocia los tipos MIME de los paquetes."""
+    """Escribe un ``.desktop`` que asocia los tipos MIME de los paquetes.
+
+    El paquete se entrega a la acción ``--open-package`` (``open_flag``), no
+    como argumento suelto: ``argparse`` lo tomaba por un subcomando, así que el
+    doble clic terminaba con el uso y el código 2 sin abrir nada.
+    """
     directory = Path(directory)
     directory.mkdir(parents=True, exist_ok=True)
     entry = directory / "packagemaker-package.desktop"
+    action = f"{open_flag} " if open_flag else ""
     entry.write_text(
         "[Desktop Entry]\n"
         "Type=Application\n"
         f"Name={name}\n"
-        f"Exec={exec_cmd} %f\n"
+        f"Exec={exec_cmd} {action}%f\n"
         f"Icon={icon}\n"
         f"MimeType={';'.join(MIME_TYPES)};\n"
         "NoDisplay=true\n"

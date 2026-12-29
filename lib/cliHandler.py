@@ -568,11 +568,31 @@ class CLIHandler:
             print(tr("cli.warn_hardening_disabled"), file=sys.stderr)
         return selected
 
-    def parse(self):
-        return self.parser.parse_args()
+    def parse(self, argv=None):
+        argv = list(sys.argv[1:] if argv is None else argv)
+        return self.parser.parse_args(self._normalize_bare_package(argv))
 
     def has_cli_args(self):
         return len(sys.argv) > 1
+
+    #: Sufijos que el gestor de archivos entrega como único argumento
+    #: (``Exec=… --open-package %f`` y las versiones anteriores, que pasaban el
+    #: archivo suelto). Un ``.iflapp``/``.asksome`` suelto se atiende como
+    #: ``--open-package``; ``argparse`` lo tomaba por un subcomando y el doble
+    #: clic terminaba con el uso y el código 2 sin abrir nada (R-2a7c9d54).
+    BARE_PACKAGE_SUFFIXES = (".iflapp", ".asksome")
+    SUBCOMMAND_NAMES = ("create", "compile", "moonfix", "repair")
+
+    def _normalize_bare_package(self, argv):
+        """Convierte un paquete suelto en ``["--open-package", ruta]``."""
+        if len(argv) != 1:
+            return argv
+        candidate = argv[0]
+        if candidate.startswith("-") or candidate in self.SUBCOMMAND_NAMES:
+            return argv
+        if Path(candidate).suffix.lower() not in self.BARE_PACKAGE_SUFFIXES:
+            return argv
+        return ["--open-package", candidate]
 
     #: Modificadores que sólo tienen sentido junto a la acción que los lee.
     #: Sin esta comprobación se ignoraban en silencio y el flujo caía en la

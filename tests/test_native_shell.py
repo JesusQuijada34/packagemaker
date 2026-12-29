@@ -224,10 +224,60 @@ def test_frozen_integration_points_to_the_binary(tmp_path):
     runner = (tmp_path / "thumbnailers" / "packagemaker-thumbnailer").read_text(
         encoding="utf-8"
     )
-    assert f'Exec="{binary}" %f' in desktop
+    assert f'Exec="{binary}" --open-package %f' in desktop
     assert f'TryExec="{binary}"' in entry
     assert binary in runner
     assert "-m lib.native_shell" not in runner
+
+
+def test_desktop_entry_hands_the_package_to_the_open_action(tmp_path):
+    """El ``.desktop`` pasa el paquete a ``--open-package``, no suelto.
+
+    ``Exec=… %f`` entregaba el archivo como único argumento y ``argparse`` lo
+    tomaba por un subcomando: el doble clic terminaba con el uso y el código 2
+    sin abrir nada (R-2a7c9d54).
+    """
+    from lib import native_shell
+    from lib.cliHandler import CLIHandler
+
+    desktop = native_shell.write_desktop_entry(
+        tmp_path / "applications",
+        exec_cmd=native_shell.desktop_exec(["/usr/bin/python3", "packagemaker.py"]),
+    )
+    body = desktop.read_text(encoding="utf-8")
+    assert "Exec=/usr/bin/python3 packagemaker.py --open-package %f" in body
+
+    command = body.split("Exec=", 1)[1].splitlines()[0]
+    argv = [part.replace("%f", "/tmp/demo.iflapp") for part in command.split()]
+    # argv[0] es el intérprete y argv[1] el guion; el resto es lo que ve argparse.
+    args = CLIHandler(base_dir=tmp_path).parse(argv[2:])
+    action, data, _options = CLIHandler(base_dir=tmp_path).get_action(args)
+    assert action == "open_package"
+    assert data == "/tmp/demo.iflapp"
+
+
+def test_package_summary_reads_asksome_headers(tmp_path):
+    """El diálogo «Paquete Abierto» entiende los dos formatos."""
+    from lib.native_shell import package_summary
+
+    staging = _make_staging(tmp_path)
+    artifact = pack_asksome(
+        staging,
+        tmp_path / "a.asksome",
+        metadata={
+            "publisher": "Influent",
+            "app": "demo",
+            "name": "Demo",
+            "version": "v1.0",
+            "platform": "AlphaCube",
+        },
+        icon=b"\x89PNG\r\n\x1a\nfakeicon",
+    )
+    summary = package_summary(artifact)
+    assert "Publisher  : Influent" in summary
+    assert "App        : demo (Demo)" in summary
+    assert "Plataforma : AlphaCube" in summary
+    assert "Icono      : 16 bytes" in summary
 
 
 def test_cli_thumbnail_generates_the_preview(tmp_path):
