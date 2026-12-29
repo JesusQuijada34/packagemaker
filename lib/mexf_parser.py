@@ -290,6 +290,17 @@ def validate_mexf(data: Dict[str, Any], *, project_root: Path | None = None) -> 
     return diagnostics
 
 
+def _load_v1_document(raw: str) -> Any:
+    """Documento YAML v1 desde el texto; el JSON canónico no necesita PyYAML."""
+    try:
+        return json.loads(raw)
+    except json.JSONDecodeError:
+        pass
+    if yaml is None:
+        raise MexfError("PyYAML es necesario para leer .mexf YAML.")
+    return yaml.safe_load(raw)
+
+
 def parse_mexf(path: Path | str, *, project_root: Path | None = None) -> MexfDocument:
     source = Path(path)
     try:
@@ -309,7 +320,7 @@ def parse_mexf(path: Path | str, *, project_root: Path | None = None) -> MexfDoc
         if yaml is None:
             raise MexfError("PyYAML es necesario para leer .mexf YAML.")
         raise MexfError(_describe_unknown_format(raw))
-    data = yaml.safe_load(raw)
+    data = _load_v1_document(raw)
     if not isinstance(data, dict):
         raise MexfError("El documento .mexf debe ser un objeto YAML.")
     data = _json_safe(data)

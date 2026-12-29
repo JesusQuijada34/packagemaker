@@ -1,3 +1,36 @@
+## 2026-12-29 — Un `.mexf` canónico (JSON) se lee sin PyYAML en vez de reventar (R-5c9a1f74, ciclo 403)
+
+Corrección **R-5c9a1f74** (auditoría interna del lector de `.mexf`, issue #224,
+sin reporte externo). No cambia el formato `.mexf`/`.asksome`, la API pública,
+el motor ni el método de compilación.
+
+- **Síntoma.** En un entorno sin PyYAML, `--shell-plan`,
+  `--install-mexf-shell`, `--compile-mexf` y `--debug-mexf` sobre un `.mexf`
+  canónico terminaban con el traceback
+  `AttributeError: 'NoneType' object has no attribute 'safe_load'`. El mismo
+  documento escrito como YAML sí explicaba qué faltaba. El caso no es raro: el
+  empaquetador guarda el documento canónico como JSON (`canonicalize_mexf`) y
+  ese JSON es el `main.mexf` que viaja dentro de cada `.asksome`, así que la
+  integración de shell y el instalador de extensiones lo leen en esa forma.
+- **Causa.** `parse_mexf()` clasifica como `yaml-v1` todo documento con
+  `format: mexf` y `version: 1`, sea YAML o JSON, y llamaba a
+  `yaml.safe_load(raw)` sin la comprobación `yaml is None` que sí tienen la
+  rama de formato desconocido del mismo módulo y `migrate_legacy_mexf()`. El
+  resto de lectores de YAML del proyecto (`lib/mexf_editor.py`,
+  `lib/addons_engine.py`, `lib/mexf_editor_dialog.py`, `packagemaker.py`) ya se
+  protegían.
+- **Solución.** El documento v1 se carga con `_load_v1_document()`: si el texto
+  es JSON se analiza con `json.loads`, que no necesita PyYAML, y sólo el YAML
+  real exige la dependencia, con `MexfError("PyYAML es necesario para leer
+  .mexf YAML.")`.
+- **Pruebas.** `tests/test_mexf_parser_diagnostics.py`:
+  `test_canonical_json_document_parses_without_pyyaml`,
+  `test_yaml_document_without_pyyaml_names_the_missing_dependency` y
+  `test_shell_plan_reads_a_canonical_json_document_without_pyyaml`. Las dos
+  primeras y la tercera fallan con el código anterior (`AttributeError`).
+- **Cierre.** Publicado en `main`; la observación sigue en
+  `docs/bugs_en_observacion.md`.
+
 ## 2026-12-29 — El updater de cada proyecto informa de un destino inválido en vez de imprimir el traceback (R-3e7c9a21, ciclo 402)
 
 Corrección **R-3e7c9a21** (auditoría interna del updater que viaja en cada

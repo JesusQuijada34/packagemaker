@@ -1,12 +1,30 @@
 # Bugs en observación
 
-Última revisión: 2026-12-29 (ciclo 402).
+Última revisión: 2026-12-29 (ciclo 403).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-5c9a1f74** (auditoría interna del lector de `.mexf`, ciclo 403, issue
+#224, sin reporte externo). `parse_mexf()` clasificaba como `yaml-v1` todo
+documento con `format: mexf` y `version: 1`, sea YAML o JSON, y llamaba a
+`yaml.safe_load()` sin la comprobación `yaml is None` que sí tienen la rama de
+formato desconocido del mismo módulo y `migrate_legacy_mexf()`. Sin PyYAML, el
+`main.mexf` canónico —el JSON que escribe `canonicalize_mexf()` y que viaja
+dentro de cada `.asksome`— reventaba con
+`AttributeError: 'NoneType' object has no attribute 'safe_load'` en
+`--shell-plan`, `--install-mexf-shell`, `--compile-mexf` y `--debug-mexf`, en
+lugar de un mensaje. Ahora `_load_v1_document()` analiza el JSON con
+`json.loads` (no necesita PyYAML) y sólo el YAML real exige la dependencia, con
+`MexfError`. Observación: en un equipo sin PyYAML, ejecutar
+`packagemaker.py --shell-plan <main.mexf canónico>` y comprobar que imprime el
+plan (o el error de PyYAML si el documento es YAML), sin traceback; después,
+`--compile-mexf` de un proyecto con `.mexf/main.mexf` en JSON y verificar que
+genera el `.asksome`. Pruebas: `tests/test_mexf_parser_diagnostics.py` (3 casos
+nuevos; los de JSON fallan con el código anterior).
 
 **R-3e7c9a21** (auditoría interna del updater que viaja en cada proyecto,
 ciclo 402, issue #223, sin reporte externo). `install_archive()` llamaba a

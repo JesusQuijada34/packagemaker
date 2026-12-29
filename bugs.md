@@ -1,12 +1,22 @@
 # Cola de trabajo — PackageMaker
 
-Última revisión: 2026-12-29 (ciclo 402).
+Última revisión: 2026-12-29 (ciclo 403).
 
 Este archivo contiene sólo lo pendiente. El historial de los ciclos cerrados
 vive en `CHANGELOG.md`, `docs/bugs_en_observacion.md` y el issue
 correspondiente; el de los ciclos 349–386 está en
 `docs/archive/ciclos_mantenimiento.md`.
 
+El ciclo 403 corrigió R-5c9a1f74 (issue #224): en un entorno sin PyYAML, el
+`main.mexf` canónico —el JSON que escribe el empaquetador y que viaja dentro de
+cada `.asksome`— reventaba con `AttributeError: 'NoneType' object has no
+attribute 'safe_load'` en `--shell-plan`, `--install-mexf-shell`,
+`--compile-mexf` y `--debug-mexf`. Ahora el documento v1 se analiza con
+`json.loads` cuando es JSON y sólo el YAML real exige PyYAML, con el mensaje que
+lo explica. Publicado y registrado en `CHANGELOG.md`, con la observación en
+`docs/bugs_en_observacion.md`. Siguen bloqueados #86, #87, #88 y el
+`WIN32: ACCESO DENEGADO` de #133, #131/#134 esperan perfilado en el equipo del
+reporte y Q-046, Q-047 y Q-048 siguen pendientes de la decisión del propietario.
 El ciclo 402 corrigió R-3e7c9a21 (issue #223): el `updater.py` que viaja con
 cada proyecto llamaba a `os.makedirs(target)` fuera de cualquier `try/except` y
 calculaba la huella de los archivos cambiados sin capturar `OSError`, así que un

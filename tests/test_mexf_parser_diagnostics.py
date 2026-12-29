@@ -7,16 +7,19 @@ mensaje. Al editar un ``.mexf`` a mano no había forma de saber qué corregir, y
 el error salía igual en ``--shell-plan``, ``--compile-mexf`` y ``--debug-mexf``.
 """
 
+import json
 from pathlib import Path
 
 import pytest
 
+from lib import mexf_parser
 from lib.mexf_parser import (
     MexfError,
     detect_mexf_format,
     parse_mexf,
     validate_mexf,
 )
+from lib.mexf_shell import load_shell_plan
 
 
 def _reason(tmp_path: Path, name: str, text: str) -> str:
@@ -143,3 +146,55 @@ def test_valid_metadata_has_no_diagnostics():
     }
     assert validate_mexf(data) == []
 
+
+def _without_pyyaml(monkeypatch):
+    monkeypatch.setattr(mexf_parser, "yaml", None)
+
+
+def test_canonical_json_document_parses_without_pyyaml(tmp_path, monkeypatch):
+    """El ``main.mexf`` que escribe el empaquetador es JSON y no necesita PyYAML."""
+    _without_pyyaml(monkeypatch)
+    source = tmp_path / "main.mexf"
+    source.write_text(
+        json.dumps(
+            {
+                "format": "mexf",
+                "version": 1,
+                "metadata": {"id": "a.b", "name": "Demo", "version": "1.0"},
+            }
+        ),
+        encoding="utf-8",
+    )
+    document = parse_mexf(source)
+    assert document.source_format == "yaml-v1"
+    assert document.metadata["id"] == "a.b"
+
+
+def test_yaml_document_without_pyyaml_names_the_missing_dependency(tmp_path, monkeypatch):
+    _without_pyyaml(monkeypatch)
+    source = tmp_path / "main.mexf"
+    source.write_text(
+        "format: mexf\nversion: 1\nmetadata:\n  id: a.b\n  name: Demo\n  version: '1.0'\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(MexfError) as excinfo:
+        parse_mexf(source)
+    assert "PyYAML" in str(excinfo.value)
+
+
+def test_shell_plan_reads_a_canonical_json_document_without_pyyaml(tmp_path, monkeypatch):
+    _without_pyyaml(monkeypatch)
+    source = tmp_path / "main.mexf"
+    source.write_text(
+        json.dumps(
+            {
+                "format": "mexf",
+                "version": 1,
+                "metadata": {"id": "a.b", "name": "Demo", "version": "1.0"},
+            }
+        ),
+        encoding="utf-8",
+    )
+    plan = load_shell_plan(source)
+    assert plan.identifier == "a.b"
+    assert plan.name == "Demo"
