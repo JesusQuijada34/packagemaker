@@ -21,7 +21,7 @@ fuentes, comprobar que el menú abre la aplicación y que el gestor de archivos
 genera la miniatura de un `.iflapp`/`.asksome` con icono; revisar una ruta con
 espacios y un `.desktop` sin campo `%f`. Pruebas: `tests/test_native_shell.py`
 (5 casos nuevos; fallan con el código anterior). Publicado en `main` en el
-commit de este ciclo.
+commit `d875f25`.
 
 **R-5c7e9a14** (auditoría interna del cargador de idioma, ciclo 395, issue #216,
 sin reporte externo) hace que `_load_lang_file()` no memorice un fallo de lectura. Antes

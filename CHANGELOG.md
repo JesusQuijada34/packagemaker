@@ -35,7 +35,7 @@ compilación: sólo la orden de arranque de la integración de escritorio.
   `packagemaker.py --thumbnail` sobre un `.asksome` real. Verificación manual:
   el lanzador instalado generó el PNG a partir de las URIs `file://` del
   protocolo. Suite completa: 3331 pasaron, 1 omitida, 90 subtests.
-- **Cierre.** Publicado en `main` en el commit de este ciclo (R-4a9c7e35).
+- **Cierre.** Publicado en `main` en el commit `d875f25`.
 
 
 ## 2026-12-28 — Un fallo de lectura del catálogo ya no deja la interfaz sin traducir (R-5c7e9a14, ciclo 395)

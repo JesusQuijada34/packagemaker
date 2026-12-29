@@ -1,8 +1,12 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-28 (ciclo 395).
-Último commit procesado: `d03f164` (no hay respuestas nuevas: Q-046, Q-047 y
-Q-048 siguen pendientes; el ciclo 395 sólo corrigió dos hallazgos de auditoría
+Última revisión: 2026-12-29 (ciclo 396).
+Último commit procesado: `d875f25` (no hay respuestas nuevas: Q-046, Q-047 y
+Q-048 siguen pendientes; el ciclo 396 sólo corrigió un bug reproducible de la
+integración de shell que no cambia el formato, el motor ni el método de
+compilación —R-4a9c7e35, el `.desktop` y el lanzador de miniaturas no
+arrancaban la aplicación compilada y `--thumbnail` no estaba atendido—, y el
+ciclo 395 sólo corrigió dos hallazgos de auditoría
 interna que no cambian el formato, el motor ni el método de compilación
 —R-5f8a2c36, la integración de shell no publicaba el icono del `.mexf`, y
 R-5c7e9a14, un fallo de lectura del catálogo de idioma dejaba la interfaz con
