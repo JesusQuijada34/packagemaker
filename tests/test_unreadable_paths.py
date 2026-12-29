@@ -183,7 +183,7 @@ def test_asksome_reader_translates_oserror(tmp_path):
 
     artifact = _make_asksome(tmp_path)
     with patch.object(
-        Path, "read_bytes", side_effect=PermissionError(13, "denegado", str(artifact))
+        Path, "open", side_effect=PermissionError(13, "denegado", str(artifact))
     ):
         with pytest.raises(asksome_format.AsksomeError):
             asksome_format.read_asksome_header(artifact)

@@ -107,6 +107,18 @@ def package_info(path: Path | str) -> Dict:
     header = _asksome_header(target)
     metadata = dict(header.get("metadata", {}))
     icon = _decoded_icon(header) or b""
+    identity = {
+        key: str(metadata.get(key, "") or "")
+        for key in (
+            "publisher",
+            "app",
+            "name",
+            "version",
+            "author",
+            "platform",
+            "signer",
+        )
+    }
     return {
         "path": str(target),
         "kind": "asksome",
@@ -116,14 +128,7 @@ def package_info(path: Path | str) -> Dict:
         "encryption": header.get("encryption", "none"),
         "file_count": len(header.get("manifest", [])),
         "icon_bytes": len(icon),
-        "identity": {
-            "publisher": metadata.get("publisher", ""),
-            "app": metadata.get("app", ""),
-            "name": metadata.get("name", ""),
-            "version": metadata.get("version", ""),
-            "platform": metadata.get("platform", ""),
-            "signer": metadata.get("signer", ""),
-        },
+        "identity": identity,
         "mime_type": ASKSOME_MIME,
     }
 

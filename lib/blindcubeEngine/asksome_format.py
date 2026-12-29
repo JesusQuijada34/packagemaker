@@ -48,6 +48,11 @@ def _safe_member_target(destination: Path, member_name: str) -> Path:
     return target
 
 
+#: Tope de la cabecera en claro, igual que en el contenedor ``.iflapp``. Un
+#: valor absurdo en los cuatro bytes de longitud no puede reservar memoria sin
+#: límite ni hacer que el lector recorra el archivo entero.
+_HEADER_LIMIT = 64 * 1024 * 1024
+
 _HEADER_TEXT_FIELDS = (
     "format",
     "launcher",
@@ -74,6 +79,44 @@ def _validate_header(header: dict) -> None:
         raise AsksomeError("cabecera .asksome inválida: encryption_params debe ser un objeto")
 
 
+def _parse_header(blob: bytes) -> dict:
+    """Cabecera JSON validada a partir de sus bytes."""
+    try:
+        header = json.loads(blob)
+    except (ValueError, UnicodeDecodeError) as exc:
+        raise AsksomeError("cabecera .asksome corrupta") from exc
+    if not isinstance(header, dict):
+        raise AsksomeError("cabecera .asksome inválida: se esperaba un objeto")
+    _validate_header(header)
+    return header
+
+
+def _read_header(path: Path | str) -> dict:
+    """Lee sólo la cabecera, sin cargar el payload en memoria.
+
+    ``Path.read_bytes()`` cargaba el artefacto entero para mirar su cabecera:
+    el *hover* del escritorio, el panel de propiedades y el generador de
+    miniaturas reservaban el tamaño completo del ``.asksome`` (cientos de MB
+    en un instalador real) sólo para leer unos KB. El contenedor ``.iflapp``
+    ya se leía así.
+    """
+    try:
+        with Path(path).open("rb") as handle:
+            magic = handle.read(len(MAGIC))
+            raw_len = handle.read(4)
+            if magic != MAGIC or len(raw_len) != 4:
+                raise AsksomeError("cabecera .asksome inválida")
+            size = int.from_bytes(raw_len, "little")
+            if size <= 0 or size > _HEADER_LIMIT:
+                raise AsksomeError("cabecera .asksome truncada")
+            blob = handle.read(size)
+            if len(blob) != size:
+                raise AsksomeError("cabecera .asksome truncada")
+    except OSError as exc:
+        raise AsksomeError(f"No se pudo leer el artefacto .asksome {path}: {exc}") from exc
+    return _parse_header(blob)
+
+
 def _read_container(path: Path | str) -> tuple[bytes, dict, int]:
     """Devuelve ``(archivo, cabecera, offset_del_payload)`` validando la cabecera."""
     try:
@@ -85,20 +128,13 @@ def _read_container(path: Path | str) -> tuple[bytes, dict, int]:
         raise AsksomeError("cabecera .asksome inválida")
     size = int.from_bytes(data[len(MAGIC):header_start], "little")
     header_end = header_start + size
-    if size <= 0 or header_end > len(data):
+    if size <= 0 or size > _HEADER_LIMIT or header_end > len(data):
         raise AsksomeError("cabecera .asksome truncada")
-    try:
-        header = json.loads(data[header_start:header_end])
-    except (ValueError, UnicodeDecodeError) as exc:
-        raise AsksomeError("cabecera .asksome corrupta") from exc
-    if not isinstance(header, dict):
-        raise AsksomeError("cabecera .asksome inválida: se esperaba un objeto")
-    _validate_header(header)
-    return data, header, header_end
+    return data, _parse_header(data[header_start:header_end]), header_end
 
 
 def read_asksome_header(path: Path | str) -> dict:
-    return _read_container(path)[1]
+    return _read_header(path)
 
 
 def _verified_payload(path: Path | str) -> tuple[dict, bytes]:

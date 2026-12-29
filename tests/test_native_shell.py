@@ -379,6 +379,78 @@ def test_export_preview_honours_explicit_destination(tmp_path):
     assert not (tmp_path / "previews").exists()
 
 
+def test_package_info_exposes_the_asksome_author(tmp_path):
+    """El resumen del paquete mostraba ``Autor`` vacío en un ``.asksome`` (R-3d8c5a11)."""
+    from lib.native_shell import package_info, package_summary
+
+    artifact = _craft_signed_asksome(
+        tmp_path / "autor.asksome",
+        metadata={"app": "demo", "name": "Demo", "author": "JesusQuijada34"},
+    )
+    info = package_info(artifact)
+    assert info["identity"]["author"] == "JesusQuijada34"
+    assert "JesusQuijada34" in package_summary(artifact)
+
+
+def test_asksome_header_reads_only_the_header(tmp_path):
+    """Leer la cabecera no puede cargar el payload en memoria (R-6b9e2d47)."""
+    artifact = _craft_signed_asksome(tmp_path / "grande.asksome", metadata={"app": "demo"})
+    with artifact.open("ab") as handle:
+        handle.truncate(artifact.stat().st_size + 32 * 1024 * 1024)
+    data = artifact.read_bytes()
+    reads = []
+
+    class _Handle:
+        def __init__(self):
+            self.pos = 0
+
+        def read(self, size=-1):
+            reads.append(size)
+            chunk = data[self.pos:] if size < 0 else data[self.pos:self.pos + size]
+            self.pos += len(chunk)
+            return chunk
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc_info):
+            return False
+
+    with patch.object(Path, "open", return_value=_Handle()):
+        header = asksome_format.read_asksome_header(artifact)
+    assert header["metadata"]["app"] == "demo"
+    assert -1 not in reads
+    assert sum(size for size in reads if size > 0) < 4096
+
+
+def test_package_info_of_a_large_asksome_does_not_load_the_payload(tmp_path):
+    """El *hover* del escritorio no puede reservar el tamaño del paquete entero."""
+    import tracemalloc
+
+    from lib.native_shell import package_info
+
+    artifact = _craft_signed_asksome(
+        tmp_path / "grande.asksome", metadata={"app": "demo"}, icon="SUlDT04="
+    )
+    with artifact.open("ab") as handle:
+        handle.truncate(artifact.stat().st_size + 32 * 1024 * 1024)
+    tracemalloc.start()
+    try:
+        info = package_info(artifact)
+        _, peak = tracemalloc.get_traced_memory()
+    finally:
+        tracemalloc.stop()
+    assert info["identity"]["app"] == "demo"
+    assert peak < 1024 * 1024
+
+
+def test_asksome_reader_rejects_an_absurd_header_length(tmp_path):
+    artifact = tmp_path / "largo.asksome"
+    artifact.write_bytes(asksome_format.MAGIC + (1 << 30).to_bytes(4, "little"))
+    with pytest.raises(ValueError):
+        asksome_format.read_asksome_header(artifact)
+
+
 def test_detect_kind_reads_only_the_header(tmp_path):
     """Mirar la firma no puede cargar el paquete entero en memoria."""
     from lib import native_shell
