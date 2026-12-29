@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -226,6 +227,71 @@ def test_apply_tree_rejects_a_missing_source(tmp_path):
     result = update_supervisor.apply_tree(tmp_path / "no-existe", tmp_path / "app")
     assert result.ok is False
     assert result.detail == "source_missing"
+
+
+def test_apply_tree_reports_a_failed_backup_instead_of_raising(tmp_path):
+    """Un respaldo imposible no puede escapar como excepción cruda.
+
+    ``data`` ocupado por un archivo (o una instalación de sólo lectura) hacía
+    que ``_default_backup_dir`` lanzara ``NotADirectoryError``/``PermissionError``
+    desde ``apply_tree``, y el CLI y la ventana mostraban el traceback en vez de
+    un resultado con el motivo.
+    """
+    target = tmp_path / "app"
+    source = tmp_path / "nueva"
+    _write(target, "main.py", "viejo\n")
+    _write(source, "main.py", "nuevo\n")
+    (target / "data").write_text("bloqueado\n", encoding="utf-8")
+
+    result = update_supervisor.apply_tree(source, target)
+
+    assert result.ok is False
+    assert result.detail.startswith("backup_failed")
+    assert result.total == 0
+    assert (target / "main.py").read_text(encoding="utf-8") == "viejo\n"
+    assert (target / "data").is_file()
+
+
+@pytest.mark.skipif(
+    os.name != "posix" or os.geteuid() == 0,
+    reason="los permisos POSIX no aplican en Windows ni como root",
+)
+def test_apply_tree_reports_an_unwritable_target(tmp_path):
+    target = tmp_path / "app"
+    source = tmp_path / "nueva"
+    _write(target, "main.py", "viejo\n")
+    _write(source, "main.py", "nuevo\n")
+    os.chmod(target, 0o555)
+    try:
+        result = update_supervisor.apply_tree(source, target)
+    finally:
+        os.chmod(target, 0o755)
+
+    assert result.ok is False
+    assert result.detail.startswith("backup_failed")
+    assert (target / "main.py").read_text(encoding="utf-8") == "viejo\n"
+
+
+def test_apply_tree_reports_an_unreadable_source_file(tmp_path, monkeypatch):
+    """Un origen ilegible se informa como cambio, no escapa como excepción."""
+    target = tmp_path / "app"
+    source = tmp_path / "nueva"
+    _write(target, "main.py", "viejo\n")
+    _write(source, "main.py", "nuevo\n")
+    real_digest = update_supervisor._sha256
+
+    def flaky_digest(path):
+        if Path(path).parent == source:
+            raise PermissionError("sin permiso")
+        return real_digest(path)
+
+    monkeypatch.setattr(update_supervisor, "_sha256", flaky_digest)
+
+    result = update_supervisor.apply_tree(source, target)
+
+    assert result.ok is True
+    assert result.changed == ("main.py",)
+    assert (target / "main.py").read_text(encoding="utf-8") == "nuevo\n"
 
 
 def test_a_failed_copy_rolls_back_the_partial_update(tmp_path, monkeypatch):

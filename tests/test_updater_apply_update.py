@@ -70,6 +70,22 @@ def test_cli_refuses_to_wipe_an_installed_app_with_a_foreign_tree(tmp_path):
     assert not (target / "data" / "update_report.json").exists()
 
 
+def test_cli_reports_a_failed_backup_without_a_traceback(tmp_path):
+    """Con el respaldo imposible, el CLI informa y no imprime el traceback."""
+    target = tmp_path / "app"
+    source = tmp_path / "nueva"
+    _write(target, "main.py", "viejo\n")
+    _write(source, "main.py", "nuevo\n")
+    (target / "data").write_text("bloqueado\n", encoding="utf-8")
+
+    result = _run("--apply-update", str(source), "--target", str(target))
+
+    assert result.returncode == 1, result.stdout + result.stderr
+    assert "ERROR: backup_failed" in result.stdout
+    assert "Traceback" not in result.stdout + result.stderr
+    assert (target / "main.py").read_text(encoding="utf-8") == "viejo\n"
+
+
 def test_cli_applies_a_package_tree_over_an_installed_app(tmp_path):
     target = tmp_path / "app"
     source = tmp_path / "nueva"

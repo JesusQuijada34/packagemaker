@@ -1,12 +1,30 @@
 # Bugs en observación
 
-Última revisión: 2026-12-29 (ciclo 400).
+Última revisión: 2026-12-29 (ciclo 401).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-7b4e1c93** (auditoría interna del camino de actualización por diferencias,
+ciclo 401, issue #222, sin reporte externo). `update_supervisor.apply_tree()`
+documenta que devuelve un `ApplyResult` y sus cuatro llamadores lo tratan así,
+pero llamaba a `_default_backup_dir()` fuera del `try/except OSError` que ya
+protegía `backup.mkdir(...)`, así que una instalación de sólo lectura o una
+carpeta `data/` ocupada por un archivo hacían saltar `PermissionError` /
+`NotADirectoryError` en pleno `--apply-update`: el CLI imprimía el traceback y
+«Actualizar ahora» (`self_update.apply_from_web`) propagaba la excepción a la
+ventana. Ahora el fallo del respaldo se devuelve como
+`ApplyResult(False, "backup_failed: …")` sin tocar el destino, y un archivo del
+origen ilegible al calcular la huella se trata como cambiado en vez de lanzar.
+Observación: en un equipo real, aplicar una actualización sobre una instalación
+en una ruta protegida (`Program Files` en Windows, `/opt` en Linux) y comprobar
+que el updater informa del motivo sin traceback y que el árbol sigue intacto.
+Pruebas: `tests/test_update_supervisor.py` (3 casos nuevos) y
+`tests/test_updater_apply_update.py` (1 caso nuevo); los cuatro fallan con el
+código anterior. Publicado en `main` en el commit `pendiente`.
 
 **R-4b7f2c68 y R-8c1d3e75** (auditoría interna del camino de actualización por
 diferencias, ciclo 400, issue #221, sin reporte externo). La primera hacía que

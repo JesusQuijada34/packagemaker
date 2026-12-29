@@ -1,8 +1,11 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-29 (ciclo 400).
+Última revisión: 2026-12-29 (ciclo 401).
 Último commit procesado: `23af842` (no hay respuestas nuevas: Q-046, Q-047 y
-Q-048 siguen pendientes; el ciclo 400 sólo corrigió dos bugs reproducibles del
+Q-048 siguen pendientes; el ciclo 401 sólo corrigió un bug reproducible del
+camino de actualización por diferencias que no cambia el formato, la API
+pública ni el método de compilación —R-7b4e1c93, `apply_tree()` dejaba
+escapar `OSError` al crear el respaldo—, y el ciclo 400 sólo corrigió dos bugs reproducibles del
 camino de actualización por diferencias que no cambian el formato, la API
 pública ni el método de compilación —R-4b7f2c68, `--apply-update` vaciaba la
 app instalada, y R-8c1d3e75, el respaldo no se revertía en UTF-16—, y el ciclo 399 sólo corrigió dos bugs reproducibles de

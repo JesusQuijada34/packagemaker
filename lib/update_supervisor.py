@@ -339,6 +339,12 @@ def _manifest_changes(manifest: dict) -> Optional[List[dict]]:
 
 
 def _default_backup_dir(target: Path) -> Path:
+    """Carpeta de respaldo ``data/update-backup/<marca>``, ya creada.
+
+    Puede fallar con ``OSError`` (instalación de sólo lectura, ``data`` ocupado
+    por un archivo, disco lleno); ``apply_tree`` lo traduce a
+    ``ApplyResult(False, "backup_failed: …")``.
+    """
     parent = target / "data" / BACKUP_FOLDER
     parent.mkdir(parents=True, exist_ok=True)
     stamp = time.strftime("%Y%m%d-%H%M%S-")
@@ -389,11 +395,19 @@ def apply_tree(
         source_files[relative.as_posix()] = path
 
     added = sorted(path for path in source_files if path not in before)
-    changed = sorted(
-        path
-        for path in source_files
-        if path in before and _sha256(source_files[path]) != before[path]
-    )
+    changed = []
+    for path in source_files:
+        if path not in before:
+            continue
+        try:
+            digest = _sha256(source_files[path])
+        except OSError:
+            # Un archivo del origen ilegible se trata como cambiado: la copia
+            # falla después y ``_abort`` deja el destino como estaba.
+            digest = ""
+        if digest != before[path]:
+            changed.append(path)
+    changed.sort()
     removed = sorted(
         path for path in before if path not in source_files and path not in skip_paths
     )
@@ -403,9 +417,13 @@ def apply_tree(
 
     backup = None
     if changed or removed:
-        backup = (
-            Path(backup_dir) if backup_dir is not None else _default_backup_dir(dst)
-        )
+        if backup_dir is not None:
+            backup = Path(backup_dir)
+        else:
+            try:
+                backup = _default_backup_dir(dst)
+            except OSError as exc:
+                return ApplyResult(False, detail=f"backup_failed: {exc}")
         try:
             backup.mkdir(parents=True, exist_ok=True)
         except OSError as exc:

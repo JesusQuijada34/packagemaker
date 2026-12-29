@@ -186,6 +186,12 @@ Repo: `https://github.com/JesusQuijada34/packagemaker.git`, rama de trabajo `mai
   relanza la aplicación. `self_update.apply()` deja el diff en
   `data/update_report.json`; `updater.py` añade `--apply-update`, `--rollback`
   y `--restart`. Se apaga con `PM_UPDATE_RESTART=0` (la suite lo hace).
+  **`apply_tree()` nunca lanza**: devuelve `ApplyResult`, y cualquier `OSError`
+  (respaldo imposible, origen ilegible, copia fallida) se traduce a
+  `ok=False` con el motivo en `detail` (`backup_failed`, `copy_failed`, …).
+  Sus cuatro llamadores asumen ese contrato; una instalación de sólo lectura o
+  `data/` ocupado por un archivo dejaba escapar `PermissionError`/
+  `NotADirectoryError` hasta el CLI y la ventana (R-7b4e1c93, ciclo 401).
 - `lib/single_instance.py` — instancia única (issue #25/R-3d6a8f25): bloqueo del
   sistema operativo sobre un archivo por usuario (`flock` en POSIX,
   `msvcrt.locking` en Windows) con el PID del dueño dentro; el kernel lo libera

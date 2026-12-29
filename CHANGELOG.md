@@ -1,3 +1,43 @@
+## 2026-12-29 — El respaldo de una actualización ya no deja escapar una excepción (R-7b4e1c93, ciclo 401)
+
+Corrección **R-7b4e1c93** (auditoría interna del camino de actualización por
+diferencias, issue #222, sin reporte externo). No cambia el formato
+`.iflapp`/`.asksome`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de
+nombres ni el método de compilación: el árbol aplicado es el mismo.
+
+- **Síntoma.** `updater.py --apply-update ./nueva --target ./app` con la carpeta
+  `data/` del destino sin permiso de escritura (instalación de sólo lectura, la
+  situación de `Program Files` o `/opt`) o ocupada por un archivo terminaba con
+  el traceback `PermissionError`/`NotADirectoryError` en lugar de un mensaje de
+  error. En la aplicación, `self_update.apply_from_web()` —el camino de
+  «Actualizar ahora»— propagaba la misma excepción a la ventana y
+  `IFLAPPInstallerWorker` moría en el hilo sin informar del motivo.
+- **Causa.** `lib/update_supervisor.py::apply_tree()` documenta que devuelve un
+  `ApplyResult`, y sus cuatro llamadores lo tratan así, pero llamaba a
+  `_default_backup_dir()` fuera del `try/except OSError` que ya protegía
+  `backup.mkdir(...)`. Esa función crea `data/update-backup` con
+  `mkdir(parents=True)` y `tempfile.mkdtemp`, y ambos pueden fallar. El updater
+  que viaja en cada proyecto (`src/templates/project/updater.py.template`) ya
+  devolvía `(False, "…")` en ese caso: sólo la aplicación se quedó sin el
+  guardia. Además, una huella ilegible de un archivo del origen (`_sha256` en el
+  cálculo de `changed`) escapaba como `OSError` fuera de `apply_tree`.
+- **Solución.** El fallo del respaldo se traduce a
+  `ApplyResult(False, "backup_failed: …")`, así que el destino queda intacto y
+  el CLI, la ventana y el instalador informan del motivo. Un archivo del origen
+  ilegible al calcular la huella se trata como cambiado: la copia decide y
+  `_abort` revierte lo aplicado si falla.
+- **Pruebas.** `tests/test_update_supervisor.py`:
+  `test_apply_tree_reports_a_failed_backup_instead_of_raising`,
+  `test_apply_tree_reports_an_unwritable_target` (sólo POSIX sin root) y
+  `test_apply_tree_reports_an_unreadable_source_file`.
+  `tests/test_updater_apply_update.py`:
+  `test_cli_reports_a_failed_backup_without_a_traceback`. Los cuatro fallan con
+  el código anterior. Suite completa: 3354 pasaron, 1 omitida, 90 subtests;
+  `pyflakes` y `py_compile` limpios.
+- **Cierre.** Publicado en `main`; la observación sigue en
+  `docs/bugs_en_observacion.md`.
+
+
 ## 2026-12-29 — `--apply-update` no vacía la app instalada y el respaldo se revierte con cualquier codificación (R-4b7f2c68, R-8c1d3e75, ciclo 400)
 
 Corrección **R-4b7f2c68** y **R-8c1d3e75** (auditoría interna del camino de
