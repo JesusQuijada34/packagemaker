@@ -438,10 +438,17 @@ def _apply_tree(source, target, skip=()):
             skip_paths.add(os.path.relpath(candidate, target_abs).replace(os.sep, "/"))
 
     added = sorted(p for p in source_files if p not in before and p not in skip_paths)
-    changed = sorted(
-        p for p in source_files
-        if p in before and p not in skip_paths and _sha256(source_files[p]) != before[p]
-    )
+    changed = []
+    for relative in source_files:
+        if relative not in before or relative in skip_paths:
+            continue
+        try:
+            digest = _sha256(source_files[relative])
+        except OSError:
+            digest = ""
+        if digest != before[relative]:
+            changed.append(relative)
+    changed.sort()
     removed = sorted(p for p in before if p not in source_files and p not in skip_paths)
     if not (added or changed or removed):
         return True, "sin cambios"
@@ -545,8 +552,11 @@ def install_archive(archive_path, target=".", app_name=None, status=None, passwo
             time.sleep(2)
 
         if status: status("Aplicando diferencias...")
-        os.makedirs(target, exist_ok=True)
-        ok, detail = _apply_tree(ext_dir, target, skip=(sys.argv[0],))
+        try:
+            os.makedirs(target, exist_ok=True)
+            ok, detail = _apply_tree(ext_dir, target, skip=(sys.argv[0],))
+        except OSError as exc:
+            return False, f"no se pudo preparar el destino {target}: {exc}"
         if not ok:
             return False, detail
 

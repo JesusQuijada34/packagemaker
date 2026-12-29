@@ -1,3 +1,32 @@
+## 2026-12-29 — El updater de cada proyecto informa de un destino inválido en vez de imprimir el traceback (R-3e7c9a21, ciclo 402)
+
+Corrección **R-3e7c9a21** (auditoría interna del updater que viaja en cada
+proyecto, issue #223, sin reporte externo). No cambia el formato
+`.iflapp`/`.asksome`, la API pública, el motor ni el método de compilación.
+
+- **Síntoma.** `updater.py --install paquete.iflapp --target <archivo>` —o un
+  destino que el usuario ha sustituido por un archivo— terminaba con el
+  traceback `FileExistsError` en `install_archive()` en lugar de imprimir
+  `ERROR:` y salir con código 1. El destino no se modificaba, pero el mensaje no
+  explicaba el problema. Un archivo del origen que dejaba de ser legible entre
+  el recorrido y el cálculo de la huella escapaba como `PermissionError`.
+- **Causa.** `install_archive()` llamaba a `os.makedirs(target, exist_ok=True)`
+  fuera de cualquier `try/except OSError`, y `_apply_tree()` calculaba la huella
+  de los archivos cambiados en una comprensión sin capturar `OSError`. La
+  aplicación ya trata un origen ilegible como cambiado (R-7b4e1c93), pero la
+  plantilla que se copia a cada proyecto no.
+- **Solución.** La creación del destino y `_apply_tree()` se envuelven en
+  `try/except OSError` y se devuelve `(False, "no se pudo preparar el destino
+  …")`; el hash de un archivo ilegible se trata como cambio, de modo que la
+  copia decide y el respaldo revierte si falla.
+- **Pruebas.** `tests/test_template_updater_iflapp.py`:
+  `test_install_reports_a_target_that_is_a_file` y
+  `test_apply_tree_treats_an_unreadable_source_file_as_changed`. El primero
+  falla con el código anterior (traceback `FileExistsError`). Suite completa:
+  3356 pasaron, 1 omitida, 90 subtests; `pyflakes` y `py_compile` limpios.
+- **Cierre.** Publicado en `main`; la observación sigue en
+  `docs/bugs_en_observacion.md`.
+
 ## 2026-12-29 — El respaldo de una actualización ya no deja escapar una excepción (R-7b4e1c93, ciclo 401)
 
 Corrección **R-7b4e1c93** (auditoría interna del camino de actualización por

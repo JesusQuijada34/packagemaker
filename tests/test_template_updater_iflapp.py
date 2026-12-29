@@ -341,3 +341,50 @@ def test_template_rollback_never_touches_files_outside_the_target(tmp_path: Path
 
     assert module._rollback_tree(str(backup), str(target)) is False
     assert victim.read_text(encoding="utf-8") == "importante\n"
+
+
+def test_install_reports_a_target_that_is_a_file(tmp_path: Path):
+    """Un ``--target`` que es un archivo informa del error, no un traceback."""
+    project = _project(tmp_path)
+    package = _package_from(tmp_path, "v1", {"details.xml": "<details/>"})
+    target = tmp_path / "target-file"
+    target.write_text("no es una carpeta\n", encoding="utf-8")
+
+    result = _run(project, "--install", str(package), "--target", str(target))
+
+    assert result.returncode == 1
+    assert "ERROR:" in result.stdout
+    assert "Traceback" not in result.stderr
+    assert target.is_file()
+    assert target.read_text(encoding="utf-8") == "no es una carpeta\n"
+
+
+def test_apply_tree_treats_an_unreadable_source_file_as_changed(tmp_path: Path):
+    """Un archivo del origen que no se puede leer no escapa como ``OSError``."""
+    project = _project(tmp_path)
+    spec = importlib.util.spec_from_file_location(
+        "pm_template_updater_unreadable", project / "updater.py"
+    )
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+
+    source = tmp_path / "source"
+    source.mkdir()
+    (source / "main.py").write_text("nuevo\n", encoding="utf-8")
+    target = tmp_path / "installed"
+    target.mkdir()
+    (target / "main.py").write_text("viejo\n", encoding="utf-8")
+
+    original = module._sha256
+
+    def flaky(path):
+        if Path(path) == source / "main.py":
+            raise PermissionError("archivo bloqueado")
+        return original(path)
+
+    module._sha256 = flaky
+
+    ok, detail = module._apply_tree(str(source), str(target))
+
+    assert ok is True, detail
+    assert (target / "main.py").read_text(encoding="utf-8") == "nuevo\n"

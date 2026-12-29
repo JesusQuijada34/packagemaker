@@ -1,12 +1,29 @@
 # Bugs en observación
 
-Última revisión: 2026-12-29 (ciclo 401).
+Última revisión: 2026-12-29 (ciclo 402).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-3e7c9a21** (auditoría interna del updater que viaja en cada proyecto,
+ciclo 402, issue #223, sin reporte externo). `install_archive()` llamaba a
+`os.makedirs(target, exist_ok=True)` fuera de cualquier `try/except OSError`, y
+`_apply_tree()` calculaba la huella de los archivos cambiados en una comprensión
+sin capturar `OSError`. Un `--target` que era un archivo terminaba con el
+traceback `FileExistsError` en vez de `ERROR:` y código 1, y un archivo del
+origen que dejaba de ser legible entre el recorrido y el hash escapaba como
+`PermissionError`. La aplicación ya trataba un origen ilegible como cambiado
+(R-7b4e1c93), pero la plantilla que se copia a cada proyecto no. Ahora la
+creación del destino y `_apply_tree()` se envuelven en `try/except OSError` y el
+hash ilegible se trata como cambio. Observación: en un equipo real, ejecutar
+`updater.py --install paquete.iflapp --target <archivo>` y comprobar que imprime
+`ERROR:` sin traceback y que el archivo sigue intacto; después, aplicar una
+actualización normal y verificar que los archivos cambiados se copian.
+Pruebas: `tests/test_template_updater_iflapp.py` (2 casos nuevos); el de
+`--target` falla con el código anterior. Publicado en `main` en el ciclo 402.
 
 **R-7b4e1c93** (auditoría interna del camino de actualización por diferencias,
 ciclo 401, issue #222, sin reporte externo). `update_supervisor.apply_tree()`
