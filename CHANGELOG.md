@@ -1,3 +1,46 @@
+## 2026-12-29 — La cabecera de un `.asksome` se lee sin cargar el paquete (R-6b9e2d47, R-3d8c5a11, ciclo 399)
+
+Corrección **R-6b9e2d47** y **R-3d8c5a11** (auditoría interna de la lectura de
+cabecera del `.asksome`, issue #220, sin reporte externo). No cambia el formato
+`.asksome`, la API `pack_asksome()`/`read_asksome_header()`, el método de
+compilación ni la ley de nombres: la cabecera leída es la misma.
+
+- **Síntoma (R-6b9e2d47).** El *hover* del escritorio, el panel de propiedades
+  (`--shell-info`) y el generador de miniaturas reservaban el tamaño completo
+  del `.asksome` para leer su cabecera en claro. Medido con `tracemalloc` sobre
+  un `.asksome` de 64 MB: `read_asksome_header()` y `package_info()` daban
+  **67,1 MB** de pico. En un equipo de 1,9 GB de RAM, pasar el cursor por un
+  instalador de cientos de MB congelaba el gestor de archivos.
+- **Causa.** `lib/blindcubeEngine/asksome_format.py::_read_container()` hacía
+  `Path(path).read_bytes()` y después recortaba la cabecera. El `.iflapp` ya se
+  leía en streaming (`read_iflapp_header()`), así que sólo el `.asksome` pagaba
+  ese costo.
+- **Solución.** `read_asksome_header()` usa el nuevo `_read_header()`, que abre
+  el archivo, lee el magic (9 bytes), la longitud (4 bytes), valida el tope
+  `_HEADER_LIMIT` (64 MiB, el mismo del `.iflapp`) y lee **sólo** esos bytes.
+  `_read_container()` conserva la lectura completa, que es necesaria para
+  verificar el digest y extraer el payload. Medición después del cambio, mismo
+  archivo: `read_asksome_header()` **5,0 KB** y `package_info()` **5,2 KB** de
+  pico.
+- **Segundo hallazgo (R-3d8c5a11).** `lib/native_shell.py::package_info()`
+  componía la identidad del `.asksome` con `publisher`, `app`, `name`,
+  `version`, `platform` y `signer`, pero no copiaba `author`, así que
+  `--shell-info` y el diálogo «Paquete Abierto» mostraban `Autor` vacío aunque
+  `metadata.author` viajara en la cabecera (lo escribe
+  `lib/mexf_compiler.py`). Ahora la identidad copia las siete claves como
+  texto, igual que la del `.iflapp`.
+- **Pruebas.** `tests/test_native_shell.py`:
+  `test_asksome_header_reads_only_the_header`,
+  `test_package_info_of_a_large_asksome_does_not_load_the_payload` y
+  `test_package_info_exposes_the_asksome_author` fallan con el código anterior;
+  `test_asksome_reader_rejects_an_absurd_header_length` fija el tope de la
+  longitud declarada. `tests/test_unreadable_paths.py` simula el artefacto
+  ilegible parcheando `Path.open`, porque la lectura ya no usa `read_bytes`.
+  Suite completa: 3343 pasaron, 1 omitida, 90 subtests; `pyflakes` limpio.
+- **Cierre.** Publicado en `main` en el commit `d1d1db1`; la observación sigue
+  en `docs/bugs_en_observacion.md`.
+
+
 ## 2026-12-29 — Los lanzadores del `.mexf` ejecutan la aplicación real (R-4f7b2e93, ciclo 398)
 
 Corrección **R-4f7b2e93** (auditoría interna de la integración de shell, issue

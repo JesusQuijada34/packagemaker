@@ -1,8 +1,11 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-29 (ciclo 398).
-Último commit procesado: `9bd6570` (no hay respuestas nuevas: Q-046, Q-047 y
-Q-048 siguen pendientes; el ciclo 398 sólo corrigió un bug reproducible de la
+Última revisión: 2026-12-29 (ciclo 399).
+Último commit procesado: `d1d1db1` (no hay respuestas nuevas: Q-046, Q-047 y
+Q-048 siguen pendientes; el ciclo 399 sólo corrigió dos bugs reproducibles de
+la lectura de cabecera del `.asksome` que no cambian el formato, la API pública
+ni el método de compilación —R-6b9e2d47, la cabecera cargaba el paquete entero,
+y R-3d8c5a11, la identidad perdía el autor—, y el ciclo 398 sólo corrigió un bug reproducible de la
 integración de shell que no cambia el formato, el motor ni el método de
 compilación —R-4f7b2e93, los lanzadores del `.mexf` ejecutaban `packagemaker`,
 que no existe—, y el ciclo 397 sólo corrigió un bug reproducible de la
@@ -137,6 +140,14 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   que no cumple las restricciones duras de la sección 21.
 
 ## Historial
+
+- **Ciclo 399 (2026-12-29).** Sin respuestas nuevas ni preguntas nuevas.
+  R-6b9e2d47 y R-3d8c5a11 (issue #220) corrigieron la lectura de cabecera del
+  `.asksome`: `read_asksome_header()` cargaba el archivo completo (67,1 MB de
+  pico con un paquete de 64 MB) y `package_info()` no copiaba el autor. Es un
+  bug reproducible de un lector: no cambia el motor, el formato de paquete, la
+  API pública, la ley de nombres ni el método de compilación, así que no pasa
+  por aquí. Q-046, Q-047 y Q-048 siguen pendientes.
 
 - **Ciclo 388 (2026-12-27).** Sin respuestas nuevas ni preguntas nuevas.
   R-7a3f9c26 (issue #211) corrigió la cola de reportes: `_read()` daba por

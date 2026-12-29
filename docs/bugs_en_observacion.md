@@ -1,12 +1,27 @@
 # Bugs en observación
 
-Última revisión: 2026-12-29 (ciclo 398).
+Última revisión: 2026-12-29 (ciclo 399).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-6b9e2d47 y R-3d8c5a11** (auditoría interna de la lectura de cabecera del
+`.asksome`, ciclo 399, issue #220, sin reporte externo) hacen que consultar la
+cabecera de un `.asksome` no cargue el paquete entero y conserve el autor.
+Antes `read_asksome_header()` leía el archivo completo con `Path.read_bytes()`
+(67,1 MB de pico con un paquete de 64 MB) y `package_info()` no copiaba
+`metadata.author`, así que el panel de propiedades mostraba `Autor` vacío.
+Ahora la cabecera se lee en streaming con el tope `_HEADER_LIMIT` (5,2 KB de
+pico con el mismo paquete) y la identidad incluye `author`. Observación: en un
+escritorio real (GNOME/KDE) pasar el cursor por un `.asksome` grande y
+comprobar que el gestor de archivos no crece en memoria y que el panel de
+propiedades muestra autor, publisher y plataforma; repetir con un `.asksome`
+instalado desde el menú contextual y con un paquete cifrado. Pruebas:
+`tests/test_native_shell.py` (4 casos; tres fallan con el código anterior) y
+`tests/test_unreadable_paths.py`. Publicado en `main` en el commit `d1d1db1`.
 
 **R-4f7b2e93** (auditoría interna de la integración de shell, ciclo 398, issue
 #219, sin reporte externo) hace que los lanzadores instalados desde un `.mexf`

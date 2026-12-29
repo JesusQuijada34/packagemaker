@@ -1,12 +1,20 @@
 # Cola de trabajo — PackageMaker
 
-Última revisión: 2026-12-29 (ciclo 398).
+Última revisión: 2026-12-29 (ciclo 399).
 
 Este archivo contiene sólo lo pendiente. El historial de los ciclos cerrados
 vive en `CHANGELOG.md`, `docs/bugs_en_observacion.md` y el issue
 correspondiente; el de los ciclos 349–386 está en
 `docs/archive/ciclos_mantenimiento.md`.
 
+El ciclo 399 corrigió R-6b9e2d47 y R-3d8c5a11 (issue #220): consultar la
+cabecera de un `.asksome` cargaba el paquete entero en memoria —67,1 MB de pico
+con un artefacto de 64 MB— y el resumen del paquete perdía el autor. Ahora la
+cabecera se lee en streaming (5,2 KB de pico) y la identidad incluye `author`.
+Publicado y registrado en `CHANGELOG.md`, con la observación en
+`docs/bugs_en_observacion.md`. Siguen bloqueados #86, #87, #88 y el
+`WIN32: ACCESO DENEGADO` de #133, #131/#134 esperan perfilado en el equipo del
+reporte y Q-046, Q-047 y Q-048 siguen pendientes de la decisión del propietario.
 El ciclo 398 corrigió R-4f7b2e93 (issue #219): los lanzadores que instala un
 `.mexf` ejecutaban `packagemaker`, un programa que no existe, así que la
 asociación, los `servicemenus` y el acceso directo terminaban con el código 127;
