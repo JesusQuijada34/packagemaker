@@ -1,12 +1,28 @@
 # Bugs en observación
 
-Última revisión: 2026-12-29 (ciclo 396).
+Última revisión: 2026-12-29 (ciclo 397).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-2a7c9d54** (auditoría interna de la integración de shell, ciclo 397, issue
+#218, sin reporte externo) hace que el doble clic en un `.iflapp`/`.asksome`
+abra la aplicación. Antes el `.desktop` entregaba el paquete suelto
+(`Exec=<app> %f`) y `argparse` lo tomaba por un subcomando: el doble clic
+terminaba con el uso y el código 2. Ahora el `.desktop` pasa
+`--open-package %f`, `CLIHandler.parse()` convierte un paquete suelto en esa
+acción (cubre los `.desktop` ya instalados) y `openPackageFile` usa
+`native_shell.package_summary()`, que lee `.iflapp` y `.asksome`. Observación:
+en un escritorio real (GNOME/KDE), doble clic en un `.iflapp` y en un
+`.asksome` con la integración recién instalada y con una instalada antes del
+cambio; revisar una ruta con espacios, un paquete borrado (debe salir el aviso
+de error, no el uso) y que `packagemaker.py notas.txt` siga siendo un error de
+uso. Pruebas: `tests/test_native_shell.py` y `tests/test_cli_shell_actions.py`
+(5 casos nuevos; fallan con el código anterior). Publicado en `main` en el
+commit `9bd6570`.
 
 **R-4a9c7e35** (auditoría interna de la integración de shell, ciclo 396, issue
 #217, sin reporte externo) hace que el `.desktop` y el lanzador de miniaturas

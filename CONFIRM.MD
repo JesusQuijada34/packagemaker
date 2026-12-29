@@ -1,8 +1,12 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-29 (ciclo 396).
-Último commit procesado: `d875f25` (no hay respuestas nuevas: Q-046, Q-047 y
-Q-048 siguen pendientes; el ciclo 396 sólo corrigió un bug reproducible de la
+Última revisión: 2026-12-29 (ciclo 397).
+Último commit procesado: `9bd6570` (no hay respuestas nuevas: Q-046, Q-047 y
+Q-048 siguen pendientes; el ciclo 397 sólo corrigió un bug reproducible de la
+integración de shell que no cambia el formato, el motor ni el método de
+compilación —R-2a7c9d54, el `.desktop` entregaba el paquete suelto y `argparse`
+lo tomaba por un subcomando, así que el doble clic no abría nada—, y el
+ciclo 396 sólo corrigió un bug reproducible de la
 integración de shell que no cambia el formato, el motor ni el método de
 compilación —R-4a9c7e35, el `.desktop` y el lanzador de miniaturas no
 arrancaban la aplicación compilada y `--thumbnail` no estaba atendido—, y el

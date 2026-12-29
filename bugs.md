@@ -1,19 +1,24 @@
 # Cola de trabajo — PackageMaker
 
-Última revisión: 2026-12-29 (ciclo 396).
+Última revisión: 2026-12-29 (ciclo 397).
 
 Este archivo contiene sólo lo pendiente. El historial de los ciclos cerrados
 vive en `CHANGELOG.md`, `docs/bugs_en_observacion.md` y el issue
 correspondiente; el de los ciclos 349–386 está en
 `docs/archive/ciclos_mantenimiento.md`.
 
-El ciclo 396 corrigió R-4a9c7e35 (issue #217): la integración de shell escribía
-`Exec=packagemaker %f` y `python -m lib.native_shell --thumbnail`, órdenes que
-no arrancan la aplicación compilada, y `--thumbnail` no estaba atendido;
-publicado y registrado en `CHANGELOG.md`, con la observación en
+El ciclo 397 corrigió R-2a7c9d54 (issue #218): el `.desktop` de la integración
+de shell entregaba el paquete suelto (`Exec=<app> %f`) y `argparse` lo tomaba
+por un subcomando, así que el doble clic en un `.iflapp`/`.asksome` terminaba
+con el uso y el código 2; ahora pasa `--open-package %f`, el CLI acepta el
+paquete suelto como esa acción y el diálogo «Paquete Abierto» lee los dos
+formatos. Publicado y registrado en `CHANGELOG.md`, con la observación en
 `docs/bugs_en_observacion.md`. Siguen bloqueados #86, #87, #88 y el
 `WIN32: ACCESO DENEGADO` de #133, #131/#134 esperan perfilado en el equipo del
 reporte y Q-046, Q-047 y Q-048 siguen pendientes de la decisión del propietario.
+El ciclo 396 corrigió R-4a9c7e35 (issue #217): la integración de shell escribía
+`Exec=packagemaker %f` y `python -m lib.native_shell --thumbnail`, órdenes que
+no arrancan la aplicación compilada, y `--thumbnail` no estaba atendido.
 El ciclo 395 cerró dos
 hallazgos de auditoría interna —la integración de shell declaraba el icono con la
 ruta relativa del `.mexf` y ningún archivo llegaba al tema de iconos

@@ -1,3 +1,46 @@
+## 2026-12-29 — El doble clic en un `.iflapp`/`.asksome` abre la aplicación (R-2a7c9d54, ciclo 397)
+
+Corrección **R-2a7c9d54** (auditoría interna de la integración de shell, issue
+#218, sin reporte externo). No cambia el motor, el formato
+`.iflapp`/`.asksome`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de
+nombres ni el método de compilación: sólo el argumento con el que el `.desktop`
+entrega el paquete y la lectura de ese argumento en el CLI.
+
+- **Síntoma.** Con la integración de shell instalada, el doble clic en un
+  paquete no abría nada: la aplicación terminaba con el volcado de uso de
+  `argparse` y código 2. Reproducido con la orden exacta del `.desktop`
+  (`/usr/local/bin/python packagemaker.py paquete.iflapp` →
+  `argument command: invalid choice`).
+- **Causa.** `write_desktop_entry()` escribía `Exec=<app> %f`, pero
+  `packagemaker.py` sólo entiende opciones y los subcomandos
+  `create`/`compile`/`moonfix`/`repair`: un archivo suelto se interpreta como
+  subcomando. Además, el diálogo «Paquete Abierto» (`openPackageFile`) leía
+  sólo `.iflapp` con `IflappReader`, así que un `.asksome` habría dado error
+  aunque hubiera llegado.
+- **Solución.** `lib/native_shell.py::write_desktop_entry()` acepta
+  `open_flag` y escribe `Exec=<app> --open-package %f`. `CLIHandler.parse()`
+  convierte un único argumento con sufijo `.iflapp`/`.asksome` en
+  `--open-package <ruta>`, lo que cubre los `.desktop` ya instalados y la
+  invocación manual; un argumento que no es paquete y los nombres de subcomando
+  siguen dando error de uso. `openPackageFile` usa
+  `native_shell.package_summary()`, que lee la cabecera de los dos formatos por
+  el mismo camino que `--shell-info`.
+- **Pruebas.** `tests/test_native_shell.py`:
+  `test_desktop_entry_hands_the_package_to_the_open_action` (el `Exec=` del
+  `.desktop` resuelve la acción `open_package` con la ruta) y
+  `test_package_summary_reads_asksome_headers` (resumen de un `.asksome` real).
+  `tests/test_cli_shell_actions.py`:
+  `test_bare_package_path_is_opened_instead_of_rejected`,
+  `test_bare_argument_that_is_not_a_package_is_still_rejected` y
+  `test_subcommand_names_are_not_taken_for_packages`; los cinco fallan con el
+  código anterior. Verificación manual: la orden del `.desktop` pasó de
+  `EXIT=2` con el uso a arrancar la aplicación con el paquete, y
+  `package_summary()` resume un `.iflapp` y un `.asksome` generados de verdad.
+  Suite completa: 3336 pasaron, 1 omitida, 90 subtests; `pyflakes` limpio.
+- **Cierre.** Publicado en `main` en el commit `9bd6570`; la observación sigue
+  en `docs/bugs_en_observacion.md`.
+
+
 ## 2026-12-29 — La integración de shell arranca la aplicación real y atiende `--thumbnail` (R-4a9c7e35, ciclo 396)
 
 Corrección **R-4a9c7e35** (auditoría interna de la integración de shell, issue
