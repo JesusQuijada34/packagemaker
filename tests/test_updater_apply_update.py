@@ -49,6 +49,44 @@ def test_cli_applies_a_tree_by_differences_and_preserves_data(tmp_path):
     assert (target / "data" / "update_report.json").is_file()
 
 
+def test_cli_refuses_to_wipe_an_installed_app_with_a_foreign_tree(tmp_path):
+    """Una carpeta que no es un paquete no puede vaciar la app instalada."""
+    target = tmp_path / "app"
+    source = tmp_path / "nueva"
+    _write(target, "details.xml", "<app><app>Demo</app></app>\n")
+    _write(target, "autorun", "#!/bin/sh\n")
+    _write(target, "main.py", "viejo\n")
+    _write(target, "data/usuario.db", "datos\n")
+    source.mkdir()
+
+    result = _run("--apply-update", str(source), "--target", str(target))
+
+    assert result.returncode == 1, result.stdout + result.stderr
+    assert "ERROR:" in result.stdout
+    assert (target / "main.py").read_text(encoding="utf-8") == "viejo\n"
+    assert (target / "details.xml").is_file()
+    assert (target / "autorun").is_file()
+    assert not (target / "data" / "update-backup").exists()
+    assert not (target / "data" / "update_report.json").exists()
+
+
+def test_cli_applies_a_package_tree_over_an_installed_app(tmp_path):
+    target = tmp_path / "app"
+    source = tmp_path / "nueva"
+    _write(target, "details.xml", "<app><app>Demo</app></app>\n")
+    _write(target, "main.py", "viejo\n")
+    _write(target, "obsoleto.py", "fuera\n")
+    _write(source, "details.xml", "<app><app>Demo</app></app>\n")
+    _write(source, "main.py", "nuevo\n")
+
+    result = _run("--apply-update", str(source), "--target", str(target))
+
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "OK: +0 ~1 -1" in result.stdout
+    assert (target / "main.py").read_text(encoding="utf-8") == "nuevo\n"
+    assert not (target / "obsoleto.py").exists()
+
+
 def test_cli_rolls_back_a_previous_update(tmp_path):
     target = tmp_path / "app"
     source = tmp_path / "nueva"

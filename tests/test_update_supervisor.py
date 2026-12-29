@@ -112,6 +112,44 @@ def test_rollback_rejects_a_directory_without_manifest(tmp_path):
     assert update_supervisor.rollback(tmp_path) is False
 
 
+def test_rollback_reads_a_manifest_saved_as_unicode(tmp_path):
+    """El manifiesto lo puede guardar el usuario en «Unicode» (UTF-16)."""
+    target = tmp_path / "app"
+    source = tmp_path / "nueva"
+    _write(target, "main.py", "viejo\n")
+    _write(source, "main.py", "nuevo\n")
+    _write(source, "nuevo.py", "se añade\n")
+    result = update_supervisor.apply_tree(source, target)
+    assert result.ok is True
+
+    manifest = Path(result.backup_dir) / "manifest.json"
+    manifest.write_text(manifest.read_text(encoding="utf-8"), encoding="utf-16")
+
+    assert update_supervisor.rollback(result.backup_dir) is True
+    assert (target / "main.py").read_text(encoding="utf-8") == "viejo\n"
+    assert not (target / "nuevo.py").exists()
+
+
+def test_rollback_rejects_a_manifest_whose_changes_is_not_a_list(tmp_path):
+    target = tmp_path / "app"
+    target.mkdir()
+    backup = tmp_path / "backup"
+    _write_manifest(backup, target, 5)
+
+    assert update_supervisor.rollback(backup) is False
+
+
+def test_rollback_ignores_manifest_entries_that_are_not_objects(tmp_path):
+    target = tmp_path / "app"
+    target.mkdir()
+    _write(target, "main.py", "intacto\n")
+    backup = tmp_path / "backup"
+    _write_manifest(backup, target, ["boom", {"path": "main.py", "kind": "removed"}])
+
+    assert update_supervisor.rollback(backup) is False
+    assert (target / "main.py").read_text(encoding="utf-8") == "intacto\n"
+
+
 def _write_manifest(backup: Path, target: Path, changes) -> None:
     backup.mkdir(parents=True, exist_ok=True)
     (backup / "manifest.json").write_text(

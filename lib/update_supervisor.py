@@ -308,11 +308,34 @@ def _write_manifest(backup: Path, target: Path, changes: Sequence[Change]) -> bo
 
 
 def _read_manifest(backup: Path) -> Optional[dict]:
+    """Manifiesto del respaldo con la codificación real del archivo.
+
+    ``data/update-backup/<marca>/manifest.json`` vive bajo ``data/``, así que
+    puede acabar guardado como «UTF-8 con BOM» o «Unicode» (UTF-16) si el
+    usuario lo abre y lo guarda. Leerlo como UTF-8 estricto devolvía ``None`` y
+    ``rollback()`` no restauraba nada: la instalación se quedaba en la versión
+    rota aunque el respaldo estuviera completo.
+    """
     try:
-        payload = json.loads((backup / "manifest.json").read_text(encoding="utf-8"))
+        payload = read_json_tolerant(backup / "manifest.json")
     except (OSError, ValueError):
         return None
     return payload if isinstance(payload, dict) else None
+
+
+def _manifest_changes(manifest: dict) -> Optional[List[dict]]:
+    """Lista de cambios del manifiesto, o ``None`` si el valor no es una lista.
+
+    Un ``changes`` editado a mano (un número, un objeto) hacía que
+    ``reversed(...)`` lanzara ``TypeError`` y el traceback escapara del CLI y de
+    la ventana; las entradas que no son objetos se descartan al recorrer.
+    """
+    changes = manifest.get("changes")
+    if changes is None:
+        return []
+    if not isinstance(changes, list):
+        return None
+    return changes
 
 
 def _default_backup_dir(target: Path) -> Path:
@@ -465,9 +488,13 @@ def rollback(backup_dir: os.PathLike, target: Optional[os.PathLike] = None) -> b
     base = Path(target) if target is not None else Path(str(manifest.get("target") or ""))
     if not str(base) or str(base) == ".":
         return False
+    changes = _manifest_changes(manifest)
+    if changes is None:
+        return False
     ok = True
-    for change in reversed(manifest.get("changes") or []):
+    for change in reversed(changes):
         if not isinstance(change, dict):
+            ok = False
             continue
         relative = _safe_relative(str(change.get("path") or ""))
         if relative is None:

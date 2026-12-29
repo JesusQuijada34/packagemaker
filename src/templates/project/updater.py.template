@@ -8,8 +8,10 @@ This template is used when creating new projects.
 import sys
 import os
 import argparse
+import codecs
 import hashlib
 import json
+import locale
 import stat
 import tempfile
 import time
@@ -337,15 +339,52 @@ def _snapshot(target):
     return result
 
 
+def _decode_text(raw):
+    """Texto de un archivo del usuario sea cual sea su codificación."""
+    if raw.startswith(codecs.BOM_UTF32_LE) or raw.startswith(codecs.BOM_UTF32_BE):
+        return raw.decode("utf-32")
+    if raw.startswith(codecs.BOM_UTF16_LE) or raw.startswith(codecs.BOM_UTF16_BE):
+        return raw.decode("utf-16")
+    if raw.startswith(codecs.BOM_UTF8):
+        raw = raw[len(codecs.BOM_UTF8):]
+    sample = raw[:1024]
+    if len(sample) >= 4:
+        ratios = [
+            sample[slot::4].count(0) / max(1, len(sample[slot::4])) for slot in range(4)
+        ]
+        if ratios[1] >= 0.85 and ratios[3] >= 0.85:
+            return raw.decode("utf-32-le" if ratios[2] >= 0.85 else "utf-16-le")
+        if ratios[0] >= 0.85 and ratios[2] >= 0.85:
+            return raw.decode("utf-32-be" if ratios[1] >= 0.85 else "utf-16-be")
+    try:
+        return raw.decode("utf-8")
+    except UnicodeDecodeError:
+        pass
+    try:
+        return raw.decode(locale.getpreferredencoding(False))
+    except (UnicodeDecodeError, LookupError):
+        return raw.decode("latin-1")
+
+
 def _rollback_tree(backup, target):
     """Restaura el respaldo de ``_apply_tree`` (best effort)."""
     try:
-        with open(os.path.join(backup, "manifest.json"), encoding="utf-8") as handle:
-            manifest = json.load(handle)
+        with open(os.path.join(backup, "manifest.json"), "rb") as handle:
+            manifest = json.loads(_decode_text(handle.read()))
     except (OSError, ValueError):
         return False
+    if not isinstance(manifest, dict):
+        return False
+    changes = manifest.get("changes")
+    if changes is None:
+        changes = []
+    if not isinstance(changes, list):
+        return False
     ok = True
-    for change in reversed(manifest.get("changes") or []):
+    for change in reversed(changes):
+        if not isinstance(change, dict):
+            ok = False
+            continue
         relative = _safe_relative(change.get("path"))
         if relative is None:
             # Un manifiesto manipulado no puede tocar nada fuera del destino.

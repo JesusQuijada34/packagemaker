@@ -263,6 +263,58 @@ def test_install_rejects_zip_slip_before_writing_outside(tmp_path: Path):
         escaped.unlink(missing_ok=True)
 
 
+def test_template_rollback_reads_a_manifest_saved_as_unicode(tmp_path: Path):
+    """El manifiesto del respaldo se puede guardar en «Unicode» (UTF-16)."""
+    project = _project(tmp_path)
+    spec = importlib.util.spec_from_file_location(
+        "pm_template_updater", project / "updater.py"
+    )
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+
+    target = tmp_path / "installed"
+    target.mkdir()
+    (target / "main.py").write_text("viejo\n", encoding="utf-8")
+    source = tmp_path / "nueva"
+    source.mkdir()
+    (source / "main.py").write_text("nuevo\n", encoding="utf-8")
+    (source / "nuevo.py").write_text("añadido\n", encoding="utf-8")
+
+    applied, detail = module._apply_tree(str(source), str(target))
+    assert applied is True, detail
+    backups = list((target / "data" / "update-backup").iterdir())
+    assert len(backups) == 1
+    manifest = backups[0] / "manifest.json"
+    manifest.write_text(manifest.read_text(encoding="utf-8"), encoding="utf-16")
+
+    assert module._rollback_tree(str(backups[0]), str(target)) is True
+    assert (target / "main.py").read_text(encoding="utf-8") == "viejo\n"
+    assert not (target / "nuevo.py").exists()
+
+
+def test_template_rollback_rejects_a_manifest_whose_changes_is_not_a_list(
+    tmp_path: Path,
+):
+    project = _project(tmp_path)
+    spec = importlib.util.spec_from_file_location(
+        "pm_template_updater", project / "updater.py"
+    )
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+
+    target = tmp_path / "installed"
+    target.mkdir()
+    (target / "main.py").write_text("intacto\n", encoding="utf-8")
+    backup = tmp_path / "backup"
+    backup.mkdir()
+    (backup / "manifest.json").write_text(
+        json.dumps({"target": str(target), "changes": 5}), encoding="utf-8"
+    )
+
+    assert module._rollback_tree(str(backup), str(target)) is False
+    assert (target / "main.py").read_text(encoding="utf-8") == "intacto\n"
+
+
 def test_template_rollback_never_touches_files_outside_the_target(tmp_path: Path):
     project = _project(tmp_path)
     spec = importlib.util.spec_from_file_location(

@@ -463,8 +463,16 @@ Modos de actualización:
     
     if args.apply_update:
         from lib import update_supervisor
+        from lib.coreUpdater.workers import looks_like_package
 
         target = args.target or str(install_root())
+        if looks_like_package(target) and not looks_like_package(args.apply_update):
+            print(
+                f"ERROR: {args.apply_update} no contiene una aplicación de "
+                f"PackageMaker; no se aplica sobre {target}, que sí lo es "
+                "(se perderían sus archivos). No se ha modificado nada."
+            )
+            sys.exit(1)
         result = update_supervisor.apply_tree(args.apply_update, target)
         if result.ok:
             update_supervisor.write_report(
