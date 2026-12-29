@@ -1,12 +1,18 @@
 # Cola de trabajo — PackageMaker
 
-Última revisión: 2026-12-29 (ciclo 397).
+Última revisión: 2026-12-29 (ciclo 398).
 
 Este archivo contiene sólo lo pendiente. El historial de los ciclos cerrados
 vive en `CHANGELOG.md`, `docs/bugs_en_observacion.md` y el issue
 correspondiente; el de los ciclos 349–386 está en
 `docs/archive/ciclos_mantenimiento.md`.
 
+El ciclo 398 corrigió R-4f7b2e93 (issue #219): los lanzadores que instala un
+`.mexf` ejecutaban `packagemaker`, un programa que no existe, así que la
+asociación, los `servicemenus` y el acceso directo terminaban con el código 127;
+ahora usan la orden real de la aplicación y el lanzador del menú arranca la
+aplicación sin `%f`. Publicado y registrado en `CHANGELOG.md`, con la
+observación en `docs/bugs_en_observacion.md`.
 El ciclo 397 corrigió R-2a7c9d54 (issue #218): el `.desktop` de la integración
 de shell entregaba el paquete suelto (`Exec=<app> %f`) y `argparse` lo tomaba
 por un subcomando, así que el doble clic en un `.iflapp`/`.asksome` terminaba

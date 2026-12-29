@@ -1,8 +1,11 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-29 (ciclo 397).
+Última revisión: 2026-12-29 (ciclo 398).
 Último commit procesado: `9bd6570` (no hay respuestas nuevas: Q-046, Q-047 y
-Q-048 siguen pendientes; el ciclo 397 sólo corrigió un bug reproducible de la
+Q-048 siguen pendientes; el ciclo 398 sólo corrigió un bug reproducible de la
+integración de shell que no cambia el formato, el motor ni el método de
+compilación —R-4f7b2e93, los lanzadores del `.mexf` ejecutaban `packagemaker`,
+que no existe—, y el ciclo 397 sólo corrigió un bug reproducible de la
 integración de shell que no cambia el formato, el motor ni el método de
 compilación —R-2a7c9d54, el `.desktop` entregaba el paquete suelto y `argparse`
 lo tomaba por un subcomando, así que el doble clic no abría nada—, y el

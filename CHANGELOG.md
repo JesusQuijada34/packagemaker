@@ -1,3 +1,45 @@
+## 2026-12-29 — Los lanzadores del `.mexf` ejecutan la aplicación real (R-4f7b2e93, ciclo 398)
+
+Corrección **R-4f7b2e93** (auditoría interna de la integración de shell, issue
+#219, sin reporte externo). No cambia el motor, el formato
+`.iflapp`/`.asksome`, la API `pack_iflapp()`/`verify_iflapp()`, la ley de
+nombres ni el método de compilación: sólo la orden de arranque que la
+integración de un `.mexf` escribe en el escritorio.
+
+- **Síntoma.** Después de `--install-mexf-shell example.mexf` (o del diálogo
+  «Instalar extensiones MEXF»), la asociación de archivos, los `servicemenus`
+  de KDE y el acceso directo del menú quedaban con
+  `Exec=packagemaker --open-package %f`. Ese programa no existe, así que el
+  doble clic terminaba con `sh: 1: packagemaker: not found` (código 127).
+  Además, el acceso directo del menú heredaba `--open-package %f` y se lanzaba
+  sin archivo.
+- **Causa.** `lib/mexf_shell.py::_freedesktop_exec()` sólo quitaba el `.exe`
+  del ejecutable declarado (`packagemaker.exe` → `packagemaker`), un nombre
+  que no corresponde a ninguna orden real ni en el árbol de fuentes ni en un
+  build compilado. `render_shortcuts()` copiaba el `open_command` completo,
+  con su `%1` convertido a `%f`, a un lanzador que no recibe archivo.
+- **Solución.** `install_plan()` e `install_file()` aceptan `command` (por
+  omisión `lib.native_shell.app_command()`: el binario compilado o el
+  intérprete con `packagemaker.py`) y lo pasan a los tres renderizadores.
+  `_freedesktop_exec()` sustituye el ejecutable **sólo** cuando el comando es
+  de esta aplicación (`packagemaker`, con o sin `.exe`); un comando de otra
+  aplicación se deja como lo declara el documento. `render_shortcuts()` usa la
+  orden real de la aplicación, sin marcadores de campo y sin la opción que
+  esperaba el archivo. El lanzador de miniaturas se escribe con la misma
+  orden.
+- **Pruebas.** `tests/test_mexf_shell.py`:
+  `test_install_plan_runs_the_real_application`,
+  `test_menu_shortcut_starts_the_application_without_a_file` y
+  `test_shortcut_of_another_application_drops_the_field_code`; los tres fallan
+  con el código anterior. Verificación manual con `example.mexf`: los `.desktop`
+  y el `servicemenus` pasan de `Exec=packagemaker …` a
+  `Exec=/usr/local/bin/python /workspace/project/packagemaker/packagemaker.py …`
+  y el acceso directo a `Exec=… packagemaker.py` sin `%f`. Suite completa:
+  3339 pasaron, 1 omitida, 90 subtests; `pyflakes` limpio.
+- **Cierre.** Publicado en `main` en el commit `6f3c87f`; la observación sigue
+  en `docs/bugs_en_observacion.md`.
+
+
 ## 2026-12-29 — El doble clic en un `.iflapp`/`.asksome` abre la aplicación (R-2a7c9d54, ciclo 397)
 
 Corrección **R-2a7c9d54** (auditoría interna de la integración de shell, issue

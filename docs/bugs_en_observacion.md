@@ -1,12 +1,28 @@
 # Bugs en observación
 
-Última revisión: 2026-12-29 (ciclo 397).
+Última revisión: 2026-12-29 (ciclo 398).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-4f7b2e93** (auditoría interna de la integración de shell, ciclo 398, issue
+#219, sin reporte externo) hace que los lanzadores instalados desde un `.mexf`
+ejecuten la aplicación real. Antes la asociación de archivos, los
+`servicemenus` y el acceso directo quedaban con `Exec=packagemaker …`, un
+programa que no existe (código 127), y el lanzador del menú heredaba
+`--open-package %f`, así que llegaba al CLI sin archivo. Ahora
+`install_plan()`/`install_file()` usan `native_shell.app_command()` por omisión
+y sólo sustituyen el ejecutable cuando el comando es de esta aplicación; el
+acceso directo arranca la aplicación sin marcadores de campo. Observación: en
+un escritorio real (GNOME/KDE), instalar `example.mexf`, abrir un `.iflapp`
+desde el menú contextual «Instalar Paquete», comprobar que el acceso directo
+del menú arranca la aplicación y que el generador de miniaturas sigue
+funcionando; revisar una ruta con espacios y un `.mexf` que declare otro
+ejecutable. Pruebas: `tests/test_mexf_shell.py` (3 casos nuevos; fallan con el
+código anterior). Publicado en `main` en el commit `6f3c87f`.
 
 **R-2a7c9d54** (auditoría interna de la integración de shell, ciclo 397, issue
 #218, sin reporte externo) hace que el doble clic en un `.iflapp`/`.asksome`
