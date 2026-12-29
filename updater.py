@@ -374,15 +374,39 @@ class IntegratedSplash(QWidget):
             pass
         self.deleteLater()
 
+
+def _display_available() -> bool:
+    """``True`` si hay una pantalla donde abrir la interfaz gráfica.
+
+    En Linux sin ``DISPLAY`` ni ``WAYLAND_DISPLAY`` (SSH, CI, un servidor, WSL
+    sin X) ``QApplication`` aborta el proceso con «could not load the Qt platform
+    plugin "xcb"» y el código 134, sin explicar qué hacer. ``QT_QPA_PLATFORM``
+    (``offscreen``, ``minimal``…) cuenta como pantalla disponible: permite
+    crear la ventana aunque no haya un escritorio detrás.
+    """
+    if sys.platform.startswith("win") or sys.platform == "darwin":
+        return True
+    if os.environ.get("QT_QPA_PLATFORM"):
+        return True
+    return bool(os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY"))
+
+
 def _require_gui() -> None:
     """Aborta con un mensaje claro cuando la operación necesita interfaz."""
-    if PYQT6_AVAILABLE:
+    if PYQT6_AVAILABLE and _display_available():
         return
-    print(
-        "ERROR: esta operación necesita PyQt6 (interfaz gráfica); "
-        "usa --silent para ejecutar sin interfaz",
-        file=sys.stderr,
-    )
+    if PYQT6_AVAILABLE:
+        message = (
+            "ERROR: no hay una pantalla disponible para la interfaz gráfica; "
+            "usa --silent para ejecutar sin interfaz o --check para consultar "
+            "actualizaciones"
+        )
+    else:
+        message = (
+            "ERROR: esta operación necesita PyQt6 (interfaz gráfica); "
+            "usa --silent para ejecutar sin interfaz"
+        )
+    print(message, file=sys.stderr)
     sys.exit(1)
 
 

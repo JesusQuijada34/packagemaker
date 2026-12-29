@@ -1,12 +1,30 @@
 # Bugs en observación
 
-Última revisión: 2026-12-29 (ciclo 403).
+Última revisión: 2026-12-29 (ciclo 404).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-6f3d1a84** (auditoría interna del arranque del updater, ciclo 404, issue
+#225, sin reporte externo). `updater.py::_require_gui()` sólo comprobaba que
+PyQt6 estuviera instalado, así que en una máquina sin pantalla (SSH, CI, un
+servidor, WSL sin X) `updater.py --install paquete.iflapp` y `updater.py` sin
+argumentos morían con `Aborted` y código 134: `install_iflapp(..., silent=False)`
+creaba la `QApplication` y el complemento de plataforma de Qt abortaba el proceso
+con «Could not load the Qt platform plugin "xcb"», sin decir que la operación se
+puede hacer con `--silent`, y la instalación no llegaba a ejecutarse. Ahora
+`_display_available()` (Windows y macOS siempre, `QT_QPA_PLATFORM` como
+disponible, `DISPLAY`/`WAYLAND_DISPLAY` en Linux) decide y `_require_gui()` sale
+con código 1 explicando `--silent`/`--check` antes de crear ninguna ventana.
+Observación: en una máquina sin pantalla, ejecutar `updater.py --install
+paquete.iflapp` sin `--silent` y comprobar que imprime el aviso con código 1 (no
+`Aborted`); después, `updater.py --install paquete.iflapp --silent` y verificar
+que instala. En un escritorio, abrir `updater.py` y comprobar que la ventana de
+información sigue apareciendo. Pruebas: `tests/test_updater_headless_gui_guard.py`
+(7 casos; 3 fallan con el código anterior y el subproceso termina con SIGABRT).
 
 **R-5c9a1f74** (auditoría interna del lector de `.mexf`, ciclo 403, issue
 #224, sin reporte externo). `parse_mexf()` clasificaba como `yaml-v1` todo

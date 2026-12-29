@@ -1,3 +1,35 @@
+## 2026-12-29 — El updater explica que no hay pantalla en vez de abortar con Qt (R-6f3d1a84, ciclo 404)
+
+Corrección **R-6f3d1a84** (auditoría interna del arranque del updater, issue
+#225, sin reporte externo). No cambia el formato `.iflapp`/`.asksome`, la API
+pública, el motor ni el método de compilación.
+
+- **Síntoma.** En una máquina sin pantalla (SSH, CI, un servidor, WSL sin X),
+  `updater.py --install paquete.iflapp` y `updater.py` sin argumentos terminaban
+  con `Aborted` y código 134: Qt imprimía `Could not load the Qt platform plugin
+  "xcb"` / `This application failed to start because no Qt platform plugin could
+  be initialized` y el proceso moría, sin decir que la operación se puede hacer
+  con `--silent`. La instalación no llegaba a ejecutarse.
+- **Causa.** `_require_gui()` sólo comprobaba que PyQt6 estuviera instalado. Con
+  PyQt6 presente pero sin `DISPLAY`/`WAYLAND_DISPLAY`, `install_iflapp(...,
+  silent=False)` creaba la `QApplication` y el complemento de plataforma abortaba
+  el proceso antes de que nadie pudiera leer un mensaje. El removedor autónomo
+  de `.asksome` ya distinguía esa situación con `_display_available()`, pero el
+  updater no.
+- **Solución.** `updater.py` gana `_display_available()` —igual que
+  `lib/blindcubeEngine/asksome_installer.py`: Windows y macOS siempre tienen
+  pantalla, `QT_QPA_PLATFORM` (`offscreen`, `minimal`…) cuenta como disponible y
+  en Linux manda `DISPLAY`/`WAYLAND_DISPLAY`— y `_require_gui()` la consulta. Sin
+  pantalla sale con código 1 y explica que use `--silent` (o `--check`), sin
+  crear ninguna ventana. El mensaje de PyQt6 ausente se conserva.
+- **Pruebas.** `tests/test_updater_headless_gui_guard.py` (7 casos): sesión sin
+  pantalla, X11, Wayland, plataforma offscreen, PyQt6 ausente, Windows/macOS y
+  una ejecución real de `updater.py --install` sin pantalla que debe salir con 1
+  y mencionar `--silent`. Antes de la corrección fallan 3 y el subproceso muere
+  con `-6` (SIGABRT).
+- **Cierre.** Publicado en `main`; la observación sigue en
+  `docs/bugs_en_observacion.md`.
+
 ## 2026-12-29 — Un `.mexf` canónico (JSON) se lee sin PyYAML en vez de reventar (R-5c9a1f74, ciclo 403)
 
 Corrección **R-5c9a1f74** (auditoría interna del lector de `.mexf`, issue #224,

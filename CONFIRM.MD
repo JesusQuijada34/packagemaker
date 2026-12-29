@@ -1,8 +1,11 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-29 (ciclo 403).
+Última revisión: 2026-12-29 (ciclo 404).
 Último commit procesado: `23af842` (no hay respuestas nuevas: Q-046, Q-047 y
-Q-048 siguen pendientes; el ciclo 403 sólo corrigió un bug reproducible del
+Q-048 siguen pendientes; el ciclo 404 sólo corrigió un bug reproducible del
+arranque del updater que no cambia el formato, la API pública ni el método de
+compilación —R-6f3d1a84, sin pantalla el updater abortaba con Qt en vez de pedir
+`--silent`—, y el ciclo 403 sólo corrigió un bug reproducible del
 lector de `.mexf` que no cambia el formato, la API pública ni el método de
 compilación —R-5c9a1f74, un `main.mexf` canónico (JSON) reventaba con
 `AttributeError` si faltaba PyYAML—, y el ciclo 402 sólo corrigió un bug reproducible del

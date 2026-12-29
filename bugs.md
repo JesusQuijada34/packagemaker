@@ -1,11 +1,23 @@
 # Cola de trabajo — PackageMaker
 
-Última revisión: 2026-12-29 (ciclo 403).
+Última revisión: 2026-12-29 (ciclo 404).
 
 Este archivo contiene sólo lo pendiente. El historial de los ciclos cerrados
 vive en `CHANGELOG.md`, `docs/bugs_en_observacion.md` y el issue
 correspondiente; el de los ciclos 349–386 está en
 `docs/archive/ciclos_mantenimiento.md`.
+
+El ciclo 404 corrigió R-6f3d1a84 (issue #225): `updater.py::_require_gui()` sólo
+comprobaba que PyQt6 estuviera instalado, así que en una máquina sin pantalla
+(SSH, CI, un servidor, WSL sin X) `updater.py --install paquete.iflapp` y
+`updater.py` sin argumentos morían con `Aborted` y código 134 —Qt no podía cargar
+el complemento de plataforma— sin decir que la operación se puede hacer con
+`--silent`, y la instalación no llegaba a ejecutarse. Ahora `_display_available()`
+decide y, sin pantalla, el updater sale con código 1 explicando `--silent` (o
+`--check`). Publicado y registrado en `CHANGELOG.md`, con la observación en
+`docs/bugs_en_observacion.md`. Siguen bloqueados #86, #87, #88 y el
+`WIN32: ACCESO DENEGADO` de #133, #131/#134 esperan perfilado en el equipo del
+reporte y Q-046, Q-047 y Q-048 siguen pendientes de la decisión del propietario.
 
 El ciclo 403 corrigió R-5c9a1f74 (issue #224): en un entorno sin PyYAML, el
 `main.mexf` canónico —el JSON que escribe el empaquetador y que viaja dentro de
