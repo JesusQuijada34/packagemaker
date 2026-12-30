@@ -1,8 +1,11 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-30 (ciclo 410).
+Última revisión: 2026-12-30 (ciclo 411).
 Último commit procesado: `465caff` (no hay respuestas nuevas: Q-046, Q-047 y
-Q-048 siguen pendientes; el ciclo 410 sólo corrigió un bug reproducible del
+Q-048 siguen pendientes; el ciclo 411 sólo corrigió un bug reproducible del
+instalador de `.asksome` que no cambia el formato, la API pública ni el método
+de compilación —R-6a1c9d38, el `.desktop` no declaraba el icono del
+artefacto—, y el ciclo 410 sólo corrigió un bug reproducible del
 camino de actualización por diferencias que no cambia el formato, la API
 pública ni el método de compilación —R-4d8b2e73, `apply_tree()` lanzaba
 `PermissionError` con un origen bajo una carpeta ilegible—, y el ciclo 409 sólo
@@ -176,6 +179,16 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   que no cumple las restricciones duras de la sección 21.
 
 ## Historial
+
+- **Ciclo 411 (2026-12-30).** Sin respuestas nuevas ni preguntas nuevas.
+  R-6a1c9d38 (issue #232) corrigió el instalador de `.asksome`: no leía el
+  icono que el artefacto lleva en claro en su cabecera, así que el `.desktop`
+  se escribía sin `Icon=`, no se publicaba nada en `icons/hicolor` y el menú de
+  aplicaciones mostraba el icono genérico. Ahora `publish_icon()` lo publica
+  como PNG de 64 px y la desinstalación lo retira. Es un bug reproducible del
+  instalador: no cambia el motor, el formato de paquete, la API pública, la ley
+  de nombres ni el método de compilación, así que no pasa por aquí. Q-046,
+  Q-047 y Q-048 siguen pendientes.
 
 - **Ciclo 409 (2026-12-30).** Sin respuestas nuevas ni preguntas nuevas.
   R-7a3e5c92 (issue #230) corrigió los lectores de texto: `read_text_tolerant()`

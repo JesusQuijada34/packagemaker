@@ -1,11 +1,23 @@
 # Cola de trabajo — PackageMaker
 
-Última revisión: 2026-12-30 (ciclo 410).
+Última revisión: 2026-12-30 (ciclo 411).
 
 Este archivo contiene sólo lo pendiente. El historial de los ciclos cerrados
 vive en `CHANGELOG.md`, `docs/bugs_en_observacion.md` y el issue
 correspondiente; el de los ciclos 349–386 está en
 `docs/archive/ciclos_mantenimiento.md`.
+
+El ciclo 411 corrigió R-6a1c9d38 (auditoría interna del instalador de
+`.asksome`, issue #232, sin reporte externo): `install_asksome()` nunca leía el
+icono que el artefacto lleva en claro en su cabecera, así que el `.desktop` se
+escribía sin `Icon=`, no se publicaba nada en `icons/hicolor` y el menú de
+aplicaciones mostraba el icono genérico. Ahora `publish_icon()` lo normaliza a
+PNG de 64 px y lo publica, el lanzador declara `Icon=<app_id>` y la
+desinstalación (y el `removeme.py` autónomo) retira el PNG. Publicado y
+registrado en `CHANGELOG.md`, con la observación en
+`docs/bugs_en_observacion.md`. Siguen bloqueados #86, #87, #88 y el `WIN32:
+ACCESO DENEGADO` de #133, #131/#134 esperan perfilado en el equipo del reporte
+y Q-046, Q-047 y Q-048 siguen pendientes de la decisión del propietario.
 
 El ciclo 410 corrigió R-4d8b2e73 (auditoría interna del camino de actualización
 por diferencias, issue #231, sin reporte externo): `update_supervisor.apply_tree()` lanzaba

@@ -1,12 +1,29 @@
 # Bugs en observación
 
-Última revisión: 2026-12-30 (ciclo 410).
+Última revisión: 2026-12-30 (ciclo 411).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-6a1c9d38** (auditoría interna del instalador de `.asksome`, ciclo 411,
+issue #232, sin reporte externo). `install_asksome()` verificaba la firma y
+extraía el payload, pero nunca leía el icono que el artefacto lleva en claro en
+su cabecera: `create_shortcuts()`/`_write_linux_desktop()` no tenían parámetro de
+icono y `install.json` no guardaba ninguno, así que el `.desktop` se escribía
+sin `Icon=`, no se publicaba nada en `icons/hicolor` y el menú de aplicaciones
+mostraba el icono genérico. Ahora `publish_icon()` decodifica la cabecera,
+normaliza a PNG de 64 px con Pillow y lo publica en
+`icons/hicolor/64x64/apps/<app_id>.png` con escritura atómica; el lanzador
+declara `Icon=<app_id>`; `install.json` guarda `icon` y tanto
+`uninstall_asksome()` como el `removeme.py` autónomo retiran el PNG, sólo si su
+nombre es `<app_id>.png`. Observación: instalar un `.asksome` con
+`XDG_DATA_HOME` temporal y comprobar que el `.desktop` tiene `Icon=` y que el
+PNG es de 64 px; desinstalar y comprobar que ambos desaparecen; repetir con un
+artefacto sin icono y con uno con bytes ilegibles (la instalación debe seguir
+funcionando sin `Icon=`). Pruebas: `tests/test_asksome_install_icon.py`.
 
 **R-4d8b2e73** (auditoría interna del camino de actualización por diferencias,
 ciclo 410, issue #231, sin reporte externo). `update_supervisor.apply_tree()` comprobaba el

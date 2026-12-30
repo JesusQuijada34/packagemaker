@@ -95,7 +95,7 @@ def _render_removeme(target: Path) -> Path:
     script = target / "removeme.py"
     script.write_text(
         _REMOVEME_TEMPLATE.format(
-            app_id="demo", name="Demo", shortcuts=[], record_name=RECORD_NAME
+            app_id="demo", name="Demo", shortcuts=[], icon="", record_name=RECORD_NAME
         ),
         encoding="utf-8",
     )

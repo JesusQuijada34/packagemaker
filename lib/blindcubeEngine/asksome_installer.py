@@ -16,7 +16,9 @@ permite purgar exactamente lo que se creó.
 """
 from __future__ import annotations
 
+import base64
 import hashlib
+import io
 import json
 import os
 import re
@@ -64,6 +66,7 @@ class InstallRecord:
     metadata: Dict[str, Any] = field(default_factory=dict)
     installed_at: str = ""
     remover: str = ""
+    icon: str = ""
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)
@@ -78,7 +81,7 @@ _REQUIRED_TEXT_FIELDS = (
     "artifact_sha256",
     "launcher",
 )
-_OPTIONAL_TEXT_FIELDS = ("installed_at", "remover")
+_OPTIONAL_TEXT_FIELDS = ("installed_at", "remover", "icon")
 
 
 def _record_from_mapping(data: Dict[str, Any]) -> InstallRecord:
@@ -147,6 +150,93 @@ def _sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
+#: Tamaño de la carpeta ``hicolor`` donde se publica el icono de la app.
+ICON_SIZE = 64
+_PNG_MAGIC = b"\x89PNG\r\n\x1a\n"
+
+
+def header_icon_bytes(header: Dict[str, Any]) -> Optional[bytes]:
+    """Bytes del icono que el artefacto lleva en claro en su cabecera."""
+    raw = header.get("icon") if isinstance(header, dict) else None
+    if not isinstance(raw, str) or not raw:
+        return None
+    try:
+        return base64.b64decode(raw, validate=False) or None
+    except (TypeError, ValueError):
+        return None
+
+
+def _icon_png_bytes(data: bytes) -> Optional[bytes]:
+    """Icono normalizado a PNG de ``ICON_SIZE`` px, o ``None`` si no es una imagen.
+
+    Los temas de freedesktop no pintan un ICO, así que el icono que el artefacto
+    trae en la cabecera (a menudo ``app-icon.ico``) se convierte con Pillow. Sin
+    Pillow sólo se acepta un PNG ya válido.
+    """
+    try:
+        from PIL import Image
+    except Exception:
+        return bytes(data) if bytes(data)[:8] == _PNG_MAGIC else None
+    try:
+        with Image.open(io.BytesIO(data)) as image:
+            square = image.convert("RGBA").resize((ICON_SIZE, ICON_SIZE))
+            buffer = io.BytesIO()
+            square.save(buffer, format="PNG")
+            return buffer.getvalue()
+    except Exception:
+        return None
+
+
+def _atomic_write_bytes(target: Path, data: bytes) -> bool:
+    tmp_name: Optional[str] = None
+    try:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        fd, tmp_name = tempfile.mkstemp(
+            dir=str(target.parent), prefix=f".{target.name}.", suffix=".tmp"
+        )
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+        os.replace(tmp_name, target)
+        tmp_name = None
+        try:
+            os.chmod(target, 0o644)
+        except OSError:
+            pass
+        return True
+    except OSError:
+        return False
+    finally:
+        if tmp_name:
+            try:
+                os.unlink(tmp_name)
+            except OSError:
+                pass
+
+
+def publish_icon(
+    header: Dict[str, Any],
+    app_id: str,
+    *,
+    data_home: Path | str | None = None,
+) -> Optional[Path]:
+    """Publica el icono de la cabecera en el tema ``hicolor`` y devuelve su ruta.
+
+    Sin icono, con un icono ilegible o sin permiso de escritura devuelve ``None``:
+    el acceso directo se crea igual, sólo que sin ``Icon=``.
+    """
+    data = header_icon_bytes(header)
+    if data is None:
+        return None
+    png = _icon_png_bytes(data)
+    if png is None:
+        return None
+    root = Path(data_home) if data_home is not None else None
+    target = xdg_paths.icons_dir(ICON_SIZE, root=root) / (
+        f"{_validated_app_id(app_id)}.png"
+    )
+    return target if _atomic_write_bytes(target, png) else None
+
+
 def default_shortcut_dirs() -> List[Path]:
     """Carpetas donde crear accesos directos, según la plataforma."""
     home = Path.home()
@@ -178,7 +268,9 @@ def _desktop_text(value: object) -> str:
     return " ".join(str(value).split())
 
 
-def _write_linux_desktop(target: Path, record: InstallRecord) -> Optional[Path]:
+def _write_linux_desktop(
+    target: Path, record: InstallRecord, icon_name: str = ""
+) -> Optional[Path]:
     try:
         target.mkdir(parents=True, exist_ok=True)
     except OSError:
@@ -191,8 +283,10 @@ def _write_linux_desktop(target: Path, record: InstallRecord) -> Optional[Path]:
         f"Name={_desktop_text(record.name)}\n"
         f"Comment={_desktop_text(f'Instalado por PackageMaker ({record.version})')}\n"
         f"Exec={_desktop_exec_quote(sys.executable)} {_desktop_exec_quote(launcher)}\n"
-        "Terminal=false\n"
     )
+    if icon_name:
+        body += f"Icon={_desktop_text(icon_name)}\n"
+    body += "Terminal=false\n"
     try:
         entry.write_text(body, encoding="utf-8")
         entry.chmod(entry.stat().st_mode | stat.S_IXUSR)
@@ -218,13 +312,20 @@ def _write_windows_shortcut(target: Path, record: InstallRecord) -> Optional[Pat
     return entry
 
 
-def create_shortcuts(record: InstallRecord, shortcut_dirs: Optional[List[Path]] = None) -> List[str]:
+def create_shortcuts(
+    record: InstallRecord,
+    shortcut_dirs: Optional[List[Path]] = None,
+    *,
+    icon_name: str = "",
+) -> List[str]:
     """Crea los accesos directos y devuelve sus rutas (las que se pudieron crear)."""
     dirs = shortcut_dirs if shortcut_dirs is not None else default_shortcut_dirs()
     created: List[str] = []
     for directory in dirs:
-        writer = _write_windows_shortcut if sys.platform.startswith("win") else _write_linux_desktop
-        entry = writer(Path(directory), record)
+        if sys.platform.startswith("win"):
+            entry = _write_windows_shortcut(Path(directory), record)
+        else:
+            entry = _write_linux_desktop(Path(directory), record, icon_name)
         if entry is not None:
             created.append(str(entry))
     return created
@@ -311,8 +412,16 @@ def install_asksome(
         installed_at=_utcnow(),
     )
 
+    icon_path: Optional[Path] = None
+    if create_desktop_shortcuts and not sys.platform.startswith("win"):
+        icon_path = publish_icon(header, app_id)
+    if icon_path is not None:
+        record.icon = str(icon_path)
+
     if create_desktop_shortcuts:
-        record.shortcuts = create_shortcuts(record, shortcut_dirs)
+        record.shortcuts = create_shortcuts(
+            record, shortcut_dirs, icon_name=app_id if icon_path else ""
+        )
 
     try:
         _write_removeme(target, record)
@@ -456,6 +565,16 @@ def uninstall_asksome(
                     # Acceso directo bloqueado o ya inexistente: no debe impedir
                     # purgar el resto de la instalación.
                     continue
+            # Sólo se retira el PNG que publicó esta instalación: un registro
+            # editado a mano no puede borrar un archivo ajeno.
+            icon_path = Path(record.icon) if record.icon else None
+            if icon_path is not None and icon_path.name == f"{record.app_id}.png":
+                try:
+                    if icon_path.is_file():
+                        icon_path.unlink()
+                        removed.append(str(icon_path))
+                except OSError:
+                    pass
 
     if not remove_tree(target):
         raise AsksomeInstallError(f"No se pudo eliminar el directorio instalado: {target}")
@@ -496,6 +615,7 @@ from pathlib import Path
 APP_ID = {app_id!r}
 NAME = {name!r}
 EMBEDDED_SHORTCUTS = {shortcuts!r}
+EMBEDDED_ICON = {icon!r}
 
 
 def _self_file():
@@ -609,6 +729,17 @@ def _shortcuts(target):
     return list(EMBEDDED_SHORTCUTS)
 
 
+def _icons(target):
+    """PNG que publicó esta instalación, sólo si su nombre es el de esta app."""
+    candidates = []
+    data = _read_record(target)
+    if data is not None and isinstance(data.get("icon"), str) and data.get("icon"):
+        candidates.append(data["icon"])
+    if not candidates and EMBEDDED_ICON:
+        candidates.append(EMBEDDED_ICON)
+    return [item for item in candidates if Path(item).name == APP_ID + ".png"]
+
+
 class _ConsoleReporter:
     """Informa por consola; silencioso con ``--silent``."""
 
@@ -710,7 +841,7 @@ def _remove_tree(target):
 
 
 def _remove(target, keep_shortcuts, reporter):
-    items = [] if keep_shortcuts else _shortcuts(target)
+    items = [] if keep_shortcuts else _shortcuts(target) + _icons(target)
     total = len(items) + 1
     reporter.start(total)
     removed = []
@@ -806,6 +937,7 @@ def _write_removeme(target: Path, record: InstallRecord) -> Path:
             app_id=record.app_id,
             name=record.name,
             shortcuts=list(record.shortcuts),
+            icon=record.icon,
             record_name=RECORD_NAME,
         ),
         encoding="utf-8",

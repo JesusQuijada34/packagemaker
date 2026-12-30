@@ -1,3 +1,38 @@
+## 2026-12-30 — El acceso directo del `.asksome` instalado declara su icono (R-6a1c9d38, ciclo 411)
+
+Corrección **R-6a1c9d38** (auditoría interna del instalador de `.asksome`, issue
+#232, sin reporte externo). No cambia el formato `.asksome`, la API pública, el
+motor ni el método de compilación.
+
+- **Síntoma.** Después de `packagemaker.py --install-asksome paquete.asksome`,
+  el `.desktop` escrito en `$XDG_DATA_HOME/applications` no tenía `Icon=`, así
+  que el menú de aplicaciones mostraba el icono genérico aunque el artefacto
+  llevara el icono del proyecto en claro en su cabecera (`--shell-info` lo
+  mostraba: «Icono: N bytes»). En `$XDG_DATA_HOME/icons` no se publicaba nada.
+- **Causa.** `install_asksome()` verificaba la firma y extraía el payload, pero
+  nunca leía `header["icon"]`; `create_shortcuts()` y `_write_linux_desktop()`
+  no tenían parámetro de icono y `install.json` no guardaba ninguno. El icono
+  quedaba sólo en la cabecera del artefacto.
+- **Solución.** `publish_icon()` decodifica el icono de la cabecera, lo
+  normaliza a PNG de 64 px con Pillow (un ICO no lo pinta ningún tema; sin
+  Pillow sólo se acepta un PNG válido) y lo publica con escritura atómica y
+  permisos 0644 en `icons/hicolor/64x64/apps/<app_id>.png`; el `.desktop`
+  declara `Icon=<app_id>`; `install.json` guarda `icon` y tanto
+  `uninstall_asksome()` como el `removeme.py` autónomo retiran el PNG,
+  aceptándolo sólo si su nombre es `<app_id>.png` para que un registro editado a
+  mano no borre otro archivo. Sin icono, con un icono ilegible o sin permiso de
+  escritura, la instalación sigue igual que antes (sin `Icon=`); sin accesos
+  directos no se publica nada.
+- **Pruebas.** `tests/test_asksome_install_icon.py` (8 casos: publicación y
+  `Icon=`, PNG de 64 px, retirada al desinstalar, artefacto sin icono, icono
+  ilegible, cabecera mal formada, registro editado que apunta a un archivo ajeno
+  y removedor autónomo). Seis fallan sin la corrección. Comprobado también con
+  el CLI real (`--compile-mexf`, `--install-asksome` y `--uninstall-asksome`
+  con `XDG_DATA_HOME` temporal). Suite completa: 3413 pasan, 1 omitida, 90
+  subtests; `pyflakes` y `py_compile` limpios.
+- **Cierre.** Publicado en `main`; la observación sigue en
+  `docs/bugs_en_observacion.md` y en el issue #232.
+
 ## 2026-12-30 — `apply_tree()` informa de un origen ilegible en vez de lanzar (R-4d8b2e73, ciclo 410)
 
 Corrección **R-4d8b2e73** (auditoría interna del camino de actualización por

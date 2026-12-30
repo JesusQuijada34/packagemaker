@@ -285,6 +285,17 @@ Repo: `https://github.com/JesusQuijada34/packagemaker.git`, rama de trabajo `mai
   codificación del sistema); es una cadena de `.format()`, de modo que cualquier
   llave literal que se añada debe ir duplicada. `tests/test_mexf_asksome.py` lo
   cubre.
+- **Icono del `.asksome` instalado** (R-6a1c9d38, ciclo 411): el icono del
+  artefacto viaja en claro en su cabecera, así que `install_asksome()` lo
+  publica con `publish_icon()` en
+  `xdg_paths.icons_dir(ICON_SIZE)/<app_id>.png` (PNG de 64 px, escritura
+  atómica) y el `.desktop` declara `Icon=<app_id>`; `install.json` guarda la
+  ruta en `icon`. Los temas de freedesktop no pintan un ICO, de modo que la
+  conversión la hace Pillow y, sin ella, sólo se publica un PNG ya válido.
+  `uninstall_asksome()` y el `removeme.py` autónomo retiran el PNG **sólo** si
+  su nombre es `<app_id>.png`, para que un registro editado a mano no borre un
+  archivo ajeno. Sin icono o con bytes ilegibles la instalación sigue igual,
+  sólo que sin `Icon=`. `tests/test_asksome_install_icon.py` lo cubre.
 - **Ventanas translúcidas y sombras** (R-2b9e4c17, ciclo 121): una
   ventana de nivel superior con `WA_TranslucentBackground` se compone en
   Windows con `UpdateLayeredWindow`, que exige que el rectángulo sucio de
