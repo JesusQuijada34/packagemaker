@@ -9,7 +9,7 @@ observación antes de darse por cerrado. Los pendientes activos viven en
 ## Entradas
 
 **R-4d8b2e73** (auditoría interna del camino de actualización por diferencias,
-ciclo 410, sin reporte externo). `update_supervisor.apply_tree()` comprobaba el
+ciclo 410, issue #231, sin reporte externo). `update_supervisor.apply_tree()` comprobaba el
 origen con `Path.is_dir()`. Desde Python 3.13 ese método propaga
 `PermissionError` cuando la carpeta padre no es legible (una ruta de red caída,
 una carpeta de otro usuario), así que la excepción escapaba antes de cualquier

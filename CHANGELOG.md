@@ -1,7 +1,7 @@
 ## 2026-12-30 — `apply_tree()` informa de un origen ilegible en vez de lanzar (R-4d8b2e73, ciclo 410)
 
 Corrección **R-4d8b2e73** (auditoría interna del camino de actualización por
-diferencias, sin reporte externo). No cambia el formato `.iflapp`/`.asksome`, la
+diferencias, issue #231, sin reporte externo). No cambia el formato `.iflapp`/`.asksome`, la
 API pública, el motor ni el método de compilación.
 
 - **Síntoma.** `updater.py --apply-update <origen> --target <destino>` con un

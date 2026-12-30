@@ -8,7 +8,7 @@ correspondiente; el de los ciclos 349–386 está en
 `docs/archive/ciclos_mantenimiento.md`.
 
 El ciclo 410 corrigió R-4d8b2e73 (auditoría interna del camino de actualización
-por diferencias, sin reporte externo): `update_supervisor.apply_tree()` lanzaba
+por diferencias, issue #231, sin reporte externo): `update_supervisor.apply_tree()` lanzaba
 `PermissionError` cuando la carpeta padre del origen no era legible —desde
 Python 3.13 `Path.is_dir()` propaga ese error—, así que `updater.py
 --apply-update <origen> --target <destino>` con un destino que aún no era
