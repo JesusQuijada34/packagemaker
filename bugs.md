@@ -1,11 +1,22 @@
 # Cola de trabajo — PackageMaker
 
-Última revisión: 2026-12-29 (ciclo 404).
+Última revisión: 2026-12-30 (ciclo 405).
 
 Este archivo contiene sólo lo pendiente. El historial de los ciclos cerrados
 vive en `CHANGELOG.md`, `docs/bugs_en_observacion.md` y el issue
 correspondiente; el de los ciclos 349–386 está en
 `docs/archive/ciclos_mantenimiento.md`.
+
+El ciclo 405 corrigió R-6d4a8f31 (issue #226): en un equipo sin PyYAML, el
+editor `.mexf` no podía verificar ni compilar el `main.mexf` canónico —el JSON
+que escribe el empaquetador—. `lint_source()` devolvía «PyYAML no está
+instalado» antes de mirar el texto, y «Compilar» se detenía en la verificación
+previa; el CLI y el compilador sí leían ese documento desde el ciclo 403. Ahora
+el editor analiza primero con `json.loads` y sólo el YAML real exige PyYAML.
+Publicado y registrado en `CHANGELOG.md`, con la observación en
+`docs/bugs_en_observacion.md`. Siguen bloqueados #86, #87, #88 y el
+`WIN32: ACCESO DENEGADO` de #133, #131/#134 esperan perfilado en el equipo del
+reporte y Q-046, Q-047 y Q-048 siguen pendientes de la decisión del propietario.
 
 El ciclo 404 corrigió R-6f3d1a84 (issue #225): `updater.py::_require_gui()` sólo
 comprobaba que PyQt6 estuviera instalado, así que en una máquina sin pantalla

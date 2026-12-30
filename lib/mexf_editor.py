@@ -21,6 +21,10 @@ except ImportError:  # pragma: no cover - entorno sin PyYAML
 
 from lib.mexf_parser import MexfError, _legacy_to_v1, validate_mexf
 
+#: Marca de «el texto no es JSON»: ``json.loads("null")`` devuelve ``None`` y no
+#: se puede usar como centinela sin confundir un documento con el caso válido.
+_NOT_JSON = object()
+
 
 @dataclass
 class LintIssue:
@@ -63,18 +67,24 @@ def lint_source(text: str) -> List[LintIssue]:
     Un texto válido devuelve una lista vacía. Los errores de sintaxis YAML
     apuntan a la línea/columna que reporta el analizador; los de contrato usan
     la ruta del diagnóstico para localizar la clave.
-    """
-    if yaml is None:
-        return [LintIssue(1, 1, "PyYAML no está instalado; no se puede validar el YAML.")]
 
+    El documento canónico que escribe el empaquetador es JSON y se analiza con
+    ``json.loads``; sólo el YAML real exige PyYAML. Sin esta separación, en un
+    equipo sin PyYAML el editor no podía verificar ni compilar un ``main.mexf``
+    canónico, aunque el CLI y el compilador sí lo leían (R-6d4a8f31).
+    """
     try:
         raw = json.loads(text)
     except json.JSONDecodeError:
-        raw = None
+        raw = _NOT_JSON
 
-    if raw is not None and isinstance(raw, dict):
+    if raw is not _NOT_JSON:
+        if not isinstance(raw, dict):
+            return [LintIssue(1, 1, "El documento .mexf debe ser un objeto YAML.")]
         data = _legacy_to_v1(raw) if "extensions" in raw or "shell_commands" in raw else raw
     else:
+        if yaml is None:
+            return [LintIssue(1, 1, "PyYAML no está instalado; no se puede validar el YAML.")]
         try:
             loaded = yaml.safe_load(text)
         except yaml.YAMLError as exc:

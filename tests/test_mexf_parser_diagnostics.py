@@ -182,6 +182,47 @@ def test_yaml_document_without_pyyaml_names_the_missing_dependency(tmp_path, mon
     assert "PyYAML" in str(excinfo.value)
 
 
+CANONICAL_JSON_SOURCE = json.dumps(
+    {
+        "format": "mexf",
+        "version": 1,
+        "metadata": {"id": "a.b", "name": "Demo", "version": "1.0"},
+    }
+)
+
+
+def test_editor_lint_reads_a_canonical_json_document_without_pyyaml(monkeypatch):
+    """El editor valida el JSON canónico sin PyYAML (R-6d4a8f31)."""
+    _without_pyyaml(monkeypatch)
+    from lib import mexf_editor
+
+    monkeypatch.setattr(mexf_editor, "yaml", None)
+    assert mexf_editor.lint_source(CANONICAL_JSON_SOURCE) == []
+    assert mexf_editor.is_valid_source(CANONICAL_JSON_SOURCE)
+
+
+def test_editor_lint_names_pyyaml_only_for_yaml_text(monkeypatch):
+    _without_pyyaml(monkeypatch)
+    from lib import mexf_editor
+
+    monkeypatch.setattr(mexf_editor, "yaml", None)
+    issues = mexf_editor.lint_source("format: mexf\nversion: 1\nmetadata: {}\n")
+    assert len(issues) == 1
+    assert "PyYAML" in issues[0].message
+
+
+def test_editor_compile_builds_asksome_from_json_without_pyyaml(tmp_path, monkeypatch):
+    """Compilar desde el editor no puede depender de PyYAML con un documento JSON."""
+    _without_pyyaml(monkeypatch)
+    from lib import mexf_editor
+    from lib.blindcubeEngine.asksome_format import verify_asksome
+
+    monkeypatch.setattr(mexf_editor, "yaml", None)
+    output = mexf_editor.compile_source(CANONICAL_JSON_SOURCE, tmp_path / "editor.asksome")
+    assert output.is_file()
+    assert verify_asksome(output)["metadata"]["id"] == "a.b"
+
+
 def test_shell_plan_reads_a_canonical_json_document_without_pyyaml(tmp_path, monkeypatch):
     _without_pyyaml(monkeypatch)
     source = tmp_path / "main.mexf"

@@ -1,3 +1,39 @@
+## 2026-12-30 — El editor `.mexf` verifica y compila el documento JSON sin PyYAML (R-6d4a8f31, ciclo 405)
+
+Corrección **R-6d4a8f31** (auditoría interna del editor `.mexf`, issue #226, sin
+reporte externo). No cambia el formato `.mexf`/`.asksome`, la API pública, el
+motor ni el método de compilación.
+
+- **Síntoma.** En un equipo sin PyYAML, el editor `.mexf` no podía verificar ni
+  compilar el `main.mexf` canónico —el JSON que escribe el empaquetador y que
+  viaja dentro de cada `.asksome`—. «Verificar» mostraba un único problema,
+  `L1:1  PyYAML no está instalado; no se puede validar el YAML.`, y «Compilar»
+  no llegaba a compilar: `run_compile()` llama primero a `run_lint()` y aborta
+  cuando hay diagnósticos.
+- **Causa.** `lib/mexf_editor.py::lint_source()` devolvía el error de PyYAML
+  **antes** de mirar el texto, sin importar que el documento fuera JSON. El
+  ciclo 403 corrigió esa misma suposición en `lib/mexf_parser.py`
+  (R-5c9a1f74), pero el editor tiene su propio analizador y se quedó con la
+  comprobación previa: el CLI, `--shell-plan` y el compilador leían el documento
+  canónico sin PyYAML y el editor no.
+- **Solución.** `lint_source()` analiza primero con `json.loads`. Si el texto es
+  JSON y es un objeto, se valida sin PyYAML y se conserva la migración legacy de
+  `extensions`/`shell_commands`; si es JSON pero no es un objeto, el diagnóstico
+  es el de siempre («El documento .mexf debe ser un objeto YAML.»). Sólo el YAML
+  real exige PyYAML, con el mismo mensaje que antes. El centinela `_NOT_JSON`
+  distingue «no es JSON» de un documento `null`, que `json.loads` devuelve como
+  `None`.
+- **Pruebas.** `tests/test_mexf_parser_diagnostics.py` añade
+  `test_editor_lint_reads_a_canonical_json_document_without_pyyaml`,
+  `test_editor_compile_builds_asksome_from_json_without_pyyaml` y
+  `test_editor_lint_names_pyyaml_only_for_yaml_text`. Los dos primeros fallan con
+  el código anterior (`MexfError: línea 1: PyYAML no está instalado…`). Suite
+  completa: 3371 pasan, 1 omitida, 90 subtests. Verificado además de extremo a
+  extremo con PyYAML bloqueado en `sys.meta_path`: `lint_source()` devuelve `[]`
+  y `compile_source()` escribe un `.asksome` que `verify_asksome()` acepta.
+- **Cierre.** Publicado en `main`; la observación sigue en
+  `docs/bugs_en_observacion.md` y en el issue #226.
+
 ## 2026-12-29 — El updater explica que no hay pantalla en vez de abortar con Qt (R-6f3d1a84, ciclo 404)
 
 Corrección **R-6f3d1a84** (auditoría interna del arranque del updater, issue

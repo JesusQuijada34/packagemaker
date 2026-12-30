@@ -1,12 +1,32 @@
 # Bugs en observación
 
-Última revisión: 2026-12-29 (ciclo 404).
+Última revisión: 2026-12-30 (ciclo 405).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-6d4a8f31** (auditoría interna del editor `.mexf`, ciclo 405, issue #226, sin
+reporte externo). `lib/mexf_editor.py::lint_source()` devolvía el error de
+PyYAML **antes** de mirar el texto, así que en un equipo sin PyYAML el editor
+`.mexf` no podía verificar ni compilar el `main.mexf` canónico —el JSON que
+escribe el empaquetador y que viaja dentro de cada `.asksome`—: «Verificar»
+mostraba `L1:1  PyYAML no está instalado; no se puede validar el YAML.` y
+«Compilar» se detenía en esa verificación previa (`run_compile()` llama primero
+a `run_lint()`). El ciclo 403 corrigió la misma suposición en `mexf_parser`
+(R-5c9a1f74), pero el editor tiene su propio analizador. Ahora `lint_source()`
+analiza primero con `json.loads` y sólo el YAML real exige PyYAML. Observación:
+en un equipo sin PyYAML, abrir con el editor `.mexf` el `main.mexf` canónico de
+un `.asksome` (JSON), pulsar «Verificar» y comprobar que no hay diagnósticos, y
+«Compilar» para obtener un `.asksome` que `--verify`/`verify_asksome()` acepta;
+después, con un documento YAML, comprobar que sigue avisando de que falta
+PyYAML. Pruebas: `tests/test_mexf_parser_diagnostics.py`
+(`test_editor_lint_reads_a_canonical_json_document_without_pyyaml`,
+`test_editor_compile_builds_asksome_from_json_without_pyyaml` y
+`test_editor_lint_names_pyyaml_only_for_yaml_text`; los dos primeros fallan con
+el código anterior).
 
 **R-6f3d1a84** (auditoría interna del arranque del updater, ciclo 404, issue
 #225, sin reporte externo). `updater.py::_require_gui()` sólo comprobaba que
