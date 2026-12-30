@@ -1,8 +1,11 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-30 (ciclo 408).
+Última revisión: 2026-12-30 (ciclo 409).
 Último commit procesado: `465caff` (no hay respuestas nuevas: Q-046, Q-047 y
-Q-048 siguen pendientes; el ciclo 408 sólo corrigió un bug reproducible de la
+Q-048 siguen pendientes; el ciclo 409 sólo corrigió un bug reproducible de los
+lectores de texto que no cambia el formato, la API pública ni el método de
+compilación —R-7a3e5c92, un FIFO congelaba los comandos que leen el `.mexf`—,
+y el ciclo 408 sólo corrigió un bug reproducible de la
 lectura de `requirements.txt` que no cambia el formato, la API pública ni el
 método de compilación —R-5e8b3d41, `requirement_name()` no nombraba un wheel o
 sdist local sin prefijo de ruta—, y el ciclo 407 sólo corrigió un bug
@@ -169,6 +172,16 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   que no cumple las restricciones duras de la sección 21.
 
 ## Historial
+
+- **Ciclo 409 (2026-12-30).** Sin respuestas nuevas ni preguntas nuevas.
+  R-7a3e5c92 (issue #230) corrigió los lectores de texto: `read_text_tolerant()`
+  abría la ruta sin mirar su tipo, así que un FIFO sin escritor dejaba
+  `--shell-plan`, `--debug-mexf` y `--install-mexf-shell` esperando para
+  siempre. Ahora `require_regular_file()` lo rechaza con «No es un archivo
+  regular» antes de abrir. Es un bug reproducible de un lector: no cambia el
+  motor, el formato de paquete, la API pública, la ley de nombres ni el método
+  de compilación, así que no pasa por aquí. Q-046, Q-047 y Q-048 siguen
+  pendientes.
 
 - **Ciclo 399 (2026-12-29).** Sin respuestas nuevas ni preguntas nuevas.
   R-6b9e2d47 y R-3d8c5a11 (issue #220) corrigieron la lectura de cabecera del

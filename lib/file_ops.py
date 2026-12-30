@@ -83,6 +83,25 @@ def list_directory(path: PathLike) -> list[Path]:
         return []
 
 
+def require_regular_file(path: PathLike) -> None:
+    """Lanza ``OSError`` si *path* existe pero no es un archivo regular.
+
+    ``open()`` sobre un FIFO sin escritor espera a que alguien abra el otro
+    extremo, así que un lector de archivos del usuario se quedaba esperando
+    para siempre cuando la ruta era un FIFO, un socket o un dispositivo. Se
+    consulta el tipo con ``os.stat`` antes de abrir; ``os.stat`` sigue los
+    enlaces simbólicos, así que un enlace a un archivo regular sigue siendo
+    válido. Una ruta ausente o sin permiso se deja pasar para que ``open()``
+    informe del motivo exacto.
+    """
+    try:
+        mode = os.stat(path).st_mode
+    except OSError:
+        return
+    if not stat.S_ISREG(mode):
+        raise OSError(f"No es un archivo regular: {path}")
+
+
 def read_text_tolerant(path: PathLike) -> str:
     """Texto de un archivo del usuario con la codificación que trae el contenido.
 
@@ -92,9 +111,13 @@ def read_text_tolerant(path: PathLike) -> str:
     contenido en silencio y el siguiente guardado lo sobrescribía con los
     valores por defecto. ``decode_requirements_bytes`` deduce la codificación
     por el BOM y por el patrón de NUL, con la del sistema como respaldo.
+
+    Rechaza con ``OSError`` una ruta que existe pero no es un archivo regular
+    (FIFO, socket, dispositivo) antes de abrirla, porque esa apertura bloquea.
     """
     from lib.requirement_lines import decode_requirements_bytes
 
+    require_regular_file(path)
     return decode_requirements_bytes(Path(path).read_bytes())
 
 
@@ -526,6 +549,7 @@ __all__ = [
     "read_json_tolerant",
     "read_text_tolerant",
     "read_xml_tolerant",
+    "require_regular_file",
     "remove_tree",
     "replace_file",
     "replace_tree",

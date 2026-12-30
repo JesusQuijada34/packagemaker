@@ -1,3 +1,42 @@
+## 2026-12-30 — Un `.mexf` que no es un archivo regular ya no congela los comandos (R-7a3e5c92, ciclo 409)
+
+Corrección **R-7a3e5c92** (auditoría interna de los lectores de texto, issue
+#230, sin reporte externo). No cambia el formato `.mexf`/`.asksome`/`.iflapp`,
+la API pública, el motor ni el método de compilación.
+
+- **Síntoma.** `packagemaker.py --shell-plan <fifo>`, `--shell-plan-json
+  <fifo>`, `--debug-mexf <fifo>` y `--install-mexf-shell <fifo>` se quedaban
+  esperando para siempre (código 124 con `timeout`) con una ruta que existía
+  pero no era un archivo regular. La misma espera afectaba a cualquier lector
+  de archivos del usuario que pasa por `read_text_tolerant()` (`data/pm.data`,
+  catálogos de idioma, manifiestos de addon, cola de reportes, ajustes del
+  proyecto…). Es la misma familia que R-2f6e4b91 (ciclo 406), que sólo cubrió
+  los lectores de paquetes `.iflapp`/`.asksome`.
+- **Causa.** `lib/file_ops.read_text_tolerant()` leía la ruta con
+  `Path.read_bytes()` sin mirar su tipo. `open()` sobre un FIFO sin escritor
+  espera a que alguien abra el otro extremo, y un socket o un dispositivo
+  bloquean igual.
+- **Solución.** `lib/file_ops.require_regular_file()` consulta `os.stat` (sigue
+  los enlaces simbólicos, así que un enlace a un archivo regular sigue siendo
+  válido) y lanza `OSError("No es un archivo regular: …")` para todo lo demás;
+  una ruta ausente o sin permiso se deja pasar para que `open()` informe del
+  motivo exacto. `read_text_tolerant()` la llama antes de leer, de modo que
+  `read_json_tolerant()`, `read_xml_tolerant()` y todos sus consumidores fallan
+  rápido con un mensaje claro. `detect_mexf_format()` devuelve `unknown`,
+  `parse_mexf()`/`load_shell_plan()` lanzan `MexfError` y los manejadores del
+  CLI, que ya capturaban `OSError`, lo convierten en un error legible con
+  código 1.
+- **Pruebas.** `tests/test_mexf_readers_non_regular.py` (15 casos): FIFO,
+  directorio y socket rechazados por los tres lectores tolerantes;
+  `require_regular_file()` rechaza el FIFO, acepta un archivo regular, un
+  enlace simbólico a él y una ruta ausente; `detect_mexf_format()` devuelve
+  `unknown`; `parse_mexf()`/`load_shell_plan()` informan en menos de un
+  segundo; y los tres comandos del CLI terminan con código 1 y el mensaje en
+  lugar de colgarse. Suite completa: 3404 pasan, 1 omitida, 90 subtests;
+  `pyflakes` y `py_compile` limpios.
+- **Cierre.** Publicado en `main`; la observación sigue en
+  `docs/bugs_en_observacion.md` y en el issue #230.
+
 ## 2026-12-30 — `requirement_name()` nombra los archivos locales sin prefijo (R-5e8b3d41, ciclo 408)
 
 Corrección **R-5e8b3d41** (auditoría interna de la lectura de `requirements.txt`,

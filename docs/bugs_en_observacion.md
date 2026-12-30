@@ -1,12 +1,28 @@
 # Bugs en observación
 
-Última revisión: 2026-12-30 (ciclo 408).
+Última revisión: 2026-12-30 (ciclo 409).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-7a3e5c92** (auditoría interna de los lectores de texto, ciclo 409, issue
+#230, sin reporte externo). `lib/file_ops.read_text_tolerant()` leía la ruta con
+`Path.read_bytes()` sin mirar su tipo, así que un FIFO sin escritor —y también
+un socket o un dispositivo— dejaba la apertura bloqueada para siempre:
+`--shell-plan`, `--shell-plan-json`, `--debug-mexf` y `--install-mexf-shell` se
+quedaban colgados (código 124 con `timeout`), y lo mismo cualquier lector de
+archivos del usuario (`data/pm.data`, catálogos de idioma, manifiestos de
+addon, cola de reportes). `require_regular_file()` consulta ahora `os.stat`
+antes de abrir y lanza `OSError("No es un archivo regular: …")`; un enlace
+simbólico a un archivo regular sigue leyéndose y una ruta ausente o sin permiso
+se deja pasar para que `open()` informe del motivo. Observación: `mkfifo
+/tmp/f.mexf` y comprobar que los tres comandos terminan con código 1 y el
+mensaje en menos de un segundo; repetir con un socket y un directorio; después,
+`--shell-plan` de un `.mexf` real debe seguir funcionando. Pruebas:
+`tests/test_mexf_readers_non_regular.py`.
 
 **R-5e8b3d41** (auditoría interna de la lectura de `requirements.txt`, ciclo
 408, issue #229, sin reporte externo). `requirement_name()` sólo nombraba por el
