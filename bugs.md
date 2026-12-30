@@ -1,11 +1,24 @@
 # Cola de trabajo — PackageMaker
 
-Última revisión: 2026-12-30 (ciclo 406).
+Última revisión: 2026-12-30 (ciclo 407).
 
 Este archivo contiene sólo lo pendiente. El historial de los ciclos cerrados
 vive en `CHANGELOG.md`, `docs/bugs_en_observacion.md` y el issue
 correspondiente; el de los ciclos 349–386 está en
 `docs/archive/ciclos_mantenimiento.md`.
+
+El ciclo 407 corrigió R-8e5a3d17 (issue #228): la integración de shell resolvía
+el `icon` del `.mexf` contra la carpeta del documento, así que en el documento
+canónico de un proyecto (`<proyecto>/.mexf/main.mexf`) el icono de
+`<proyecto>/app/` no se encontraba, `--install-mexf-shell` no publicaba nada en
+`icons/hicolor` y los `.desktop`/el XML de MIME se quedaban con el icono
+genérico (o con un `<icon name="app-icon"/>` que ningún tema resuelve). Ahora el
+icono se resuelve contra la raíz del proyecto —como las demás rutas del
+documento— con la carpeta del `.mexf` como respaldo. Publicado y registrado en
+`CHANGELOG.md`, con la observación en `docs/bugs_en_observacion.md`. Siguen
+bloqueados #86, #87, #88 y el `WIN32: ACCESO DENEGADO` de #133, #131/#134
+esperan perfilado en el equipo del reporte y Q-046, Q-047 y Q-048 siguen
+pendientes de la decisión del propietario.
 
 El ciclo 406 corrigió R-2f6e4b91 (issue #227): con una ruta que existe pero no
 es un archivo normal (un FIFO, un socket, un dispositivo), `--inspect` y

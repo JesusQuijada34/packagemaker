@@ -1,12 +1,31 @@
 # Bugs en observación
 
-Última revisión: 2026-12-30 (ciclo 406).
+Última revisión: 2026-12-30 (ciclo 407).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-8e5a3d17** (auditoría interna de la integración de shell, ciclo 407, issue
+#228, sin reporte externo). `mexf_shell._plan_icon_path()` resolvía el `icon`
+declarado en el `.mexf` contra la carpeta del documento; en el documento
+canónico de un proyecto (`<proyecto>/.mexf/main.mexf`) eso buscaba
+`<proyecto>/.mexf/app/app-icon.png` y el icono real vive en
+`<proyecto>/app/app-icon.png` (el resto de rutas del documento, como los
+`assets` del compilador, son relativas a la raíz del proyecto). Resultado:
+`--install-mexf-shell` no publicaba nada en `icons/hicolor`, los `.desktop`
+quedaban con `Icon=application-x-executable` y el XML de MIME con
+`<icon name="app-icon"/>`, un nombre que ningún tema resuelve. Ahora
+`document_root()`/`_icon_search_dirs()` buscan en la raíz del proyecto y, como
+respaldo, junto al documento, y el XML de MIME declara
+`application-x-executable` cuando no hay icono publicado. Observación: instalar
+la integración desde el `.mexf` de un proyecto con `app/app-icon.png` y
+comprobar que aparece `icons/hicolor/64x64/apps/<id>.png` y que las entradas y
+el XML usan `<id>`; desinstalar y comprobar que no quedan restos; repetir con un
+`.mexf` suelto cuyo icono esté al lado del documento. Pruebas:
+`tests/test_mexf_shell.py`.
 
 **R-2f6e4b91** (auditoría interna de los lectores de paquetes, ciclo 406, issue
 #227, sin reporte externo). `open()` sobre un FIFO sin escritor espera a que

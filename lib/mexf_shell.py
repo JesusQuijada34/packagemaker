@@ -30,6 +30,9 @@ from lib.mexf_parser import parse_mexf
 
 DEFAULT_MIME_PREFIX = "application/x-"
 
+#: Carpeta del documento raíz dentro de un proyecto (``<proyecto>/.mexf``).
+MEXF_DIRNAME = ".mexf"
+
 # Comandos declarados en el .mexf usan marcadores de shell de Windows; en
 # freedesktop el fichero a abrir se pasa con ``%f``.
 _EXEC_MARKER_RE = re.compile(r"%[1VvLl]")
@@ -311,6 +314,21 @@ def plan_from_document(data: Dict[str, Any], *, source_path: str = "") -> ShellP
     )
 
 
+def document_root(source_path: str) -> Path:
+    """Carpeta contra la que el documento resuelve sus rutas.
+
+    Las rutas del ``.mexf`` (``app/app-icon.ico``, assets) son relativas a la
+    raíz del proyecto, igual que en ``mexf_compiler._stage_assets``. El
+    documento canónico vive en ``<proyecto>/.mexf``, así que resolverlas contra
+    su propia carpeta buscaba el icono en ``<proyecto>/.mexf/app/`` y el
+    lanzador, la asociación y el tipo MIME quedaban con el icono genérico.
+    """
+    base = Path(source_path).parent if source_path else Path.cwd()
+    if base.name == MEXF_DIRNAME:
+        return base.parent
+    return base
+
+
 def load_shell_plan(path: Path | str) -> ShellPlan:
     """Carga el plan de shell desde un ``.mexf`` o un directorio de proyecto.
 
@@ -318,8 +336,8 @@ def load_shell_plan(path: Path | str) -> ShellPlan:
     """
     source = Path(path)
     if source.is_dir():
-        source = source / ".mexf" / "main.mexf"
-    document = parse_mexf(source, project_root=source.parent.parent if source.parent.name == ".mexf" else source.parent)
+        source = source / MEXF_DIRNAME / "main.mexf"
+    document = parse_mexf(source, project_root=document_root(source))
     return plan_from_document(document.data, source_path=str(source))
 
 
@@ -327,7 +345,8 @@ def render_mime_xml(plan: ShellPlan, *, icon_name: str = "") -> str:
     """XML de ``shared-mime-info`` que declara cada asociación de archivos.
 
     ``icon_name`` es el nombre con el que se instaló el icono en el tema
-    ``hicolor``; sin él se conserva el nombre derivado de la ruta declarada.
+    ``hicolor``; sin él se usa el nombre derivado de la ruta declarada, o el
+    icono de respaldo del tema cuando esa ruta no sirve como nombre.
     """
     lines = [
         '<?xml version="1.0" encoding="UTF-8"?>',
@@ -339,12 +358,28 @@ def render_mime_xml(plan: ShellPlan, *, icon_name: str = "") -> str:
         lines.append(f"  <mime-type type={_xml_attribute(assoc.mime_type)}>")
         lines.append(f"    <comment>{escape(_flat_value(assoc.description or plan.name))}</comment>")
         lines.append(f'    <glob pattern={_xml_attribute("*" + assoc.extension)}/>')
-        icon = icon_name or (Path(assoc.icon).stem if assoc.icon else "")
+        icon = icon_name or _mime_icon_name(assoc.icon)
         if icon:
             lines.append(f"    <icon name={_xml_attribute(icon)}/>")
         lines.append("  </mime-type>")
     lines.append("</mime-info>")
     return "\n".join(lines) + "\n"
+
+
+def _mime_icon_name(value: str) -> str:
+    """Nombre de tema utilizable en ``<icon name>``.
+
+    Una ruta relativa (``app/app-icon.ico``) no es un nombre de icono del tema:
+    cuando el archivo no llegó a publicarse, el tipo MIME se quedaba con un
+    nombre que ningún tema resuelve. En ese caso se declara el icono de
+    respaldo, igual que hace ``_icon_reference()`` con los ``.desktop``.
+    """
+    text = _flat_value(value).strip()
+    if not text:
+        return ""
+    if "/" in text or "\\" in text:
+        return "application-x-executable"
+    return Path(text).stem
 
 
 def _icon_reference(value: str) -> str:
@@ -555,17 +590,34 @@ def _environment_dir(config_dir: Optional[Path | str]) -> Path:
 ICON_SIZE = 64
 
 
+def _icon_search_dirs(plan: ShellPlan) -> List[Path]:
+    """Carpetas donde buscar el icono declarado, en orden.
+
+    La primera es la raíz del proyecto (``<proyecto>/.mexf/main.mexf`` →
+    ``<proyecto>``); la segunda, la carpeta del propio documento, para un
+    ``.mexf`` suelto que lleva sus recursos al lado.
+    """
+    if not plan.source_path:
+        return [Path.cwd()]
+    document_dir = Path(plan.source_path).parent
+    root = document_dir.parent if document_dir.name == MEXF_DIRNAME else document_dir
+    return [root] if document_dir == root else [root, document_dir]
+
+
 def _plan_icon_path(plan: ShellPlan) -> Optional[Path]:
-    """Archivo del icono declarado, resuelto contra la carpeta del ``.mexf``."""
+    """Archivo del icono declarado, resuelto contra la raíz del proyecto."""
     raw = str(plan.icon or "").strip()
     if not raw:
         return None
     try:
         candidate = Path(raw).expanduser()
-        if not candidate.is_absolute():
-            base = Path(plan.source_path).parent if plan.source_path else Path.cwd()
-            candidate = base / candidate
-        return candidate if candidate.is_file() else None
+        if candidate.is_absolute():
+            return candidate if candidate.is_file() else None
+        for base in _icon_search_dirs(plan):
+            resolved = base / candidate
+            if resolved.is_file():
+                return resolved
+        return None
     except (OSError, ValueError):
         return None
 

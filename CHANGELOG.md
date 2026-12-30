@@ -1,3 +1,50 @@
+## 2026-12-30 — El icono del `.mexf` canónico se resuelve contra la raíz del proyecto (R-8e5a3d17, ciclo 407)
+
+Corrección **R-8e5a3d17** (auditoría interna de la integración de shell, issue
+#228, sin reporte externo). No cambia el formato `.mexf`/`.asksome`, la API
+pública, el motor ni el método de compilación.
+
+- **Síntoma.** Después de «Instalar extensiones MEXF» (`--install-mexf-shell`)
+  con el documento canónico de un proyecto (`<proyecto>/.mexf/main.mexf`) cuyo
+  `icon` es `app/app-icon.png`, la integración no publicaba ningún icono: no
+  aparecía nada en `icons/hicolor/64x64/apps/`, los `.desktop` de la
+  asociación, del lanzador y de los `servicemenus` quedaban con
+  `Icon=application-x-executable` y el XML de `shared-mime-info` con
+  `<icon name="app-icon"/>`, un nombre que ningún tema resuelve. El mismo
+  documento instalado desde un `.mexf` suelto con el icono al lado sí lo
+  publicaba, y `example.mexf` también (su icono está en la raíz del
+  repositorio), así que el caso canónico del proyecto no estaba cubierto.
+- **Causa.** `mexf_shell._plan_icon_path()` resolvía el `icon` declarado contra
+  la carpeta del **documento**. En un proyecto el documento vive en
+  `<proyecto>/.mexf/`, de modo que `app/app-icon.png` se buscaba en
+  `<proyecto>/.mexf/app/app-icon.png` y nunca existía. Las demás rutas del
+  documento (los `assets` que copia `mexf_compiler._stage_assets()`) son
+  relativas a la **raíz del proyecto**: el icono era la única ruta resuelta
+  contra otra base. Además, sin icono publicado el XML de MIME derivaba el
+  nombre del archivo (`Path("app/app-icon.png").stem` → `app-icon`) en vez de
+  usar el icono de respaldo que ya aplican los `.desktop`
+  (`_icon_reference()`).
+- **Solución.** `mexf_shell.document_root()` devuelve la raíz del proyecto
+  (`<proyecto>` cuando el documento está en `<proyecto>/.mexf/`) y
+  `load_shell_plan()` la usa como `project_root` al analizar el documento.
+  `_icon_search_dirs()`/`_plan_icon_path()` buscan el icono primero ahí y
+  después junto al documento, así que un `.mexf` suelto que lleva sus recursos
+  al lado sigue funcionando. `render_mime_xml()` declara
+  `application-x-executable` cuando no hay icono publicado y lo declarado es una
+  ruta relativa (`_mime_icon_name()`), en vez de un nombre inexistente.
+- **Pruebas.** `tests/test_mexf_shell.py`:
+  `test_project_mexf_finds_the_icon_at_the_project_root` y
+  `test_mime_xml_without_icon_file_declares_a_themed_name` fallan con el código
+  anterior; `test_mexf_with_its_own_icon_folder_still_resolves` cubre el caso ya
+  soportado (y sigue pasando antes y después). Suite completa: 3387 pasan, 1
+  omitida, 90 subtests. Verificación real con un proyecto de `/tmp`
+  (`details.xml` + `.mexf/main.mexf` + `app/app-icon.png`):
+  `--install-mexf-shell` publica `icons/hicolor/64x64/apps/<id>.png`, las
+  entradas quedan con `Icon=<id>` y el XML con `<icon name="<id>"/>`;
+  `--uninstall-mexf-shell` no deja restos.
+- **Cierre.** Publicado en `main`; la observación sigue en
+  `docs/bugs_en_observacion.md` y en el issue #228.
+
 ## 2026-12-30 — Un FIFO o socket en la ruta no congela los lectores de paquetes (R-2f6e4b91, ciclo 406)
 
 Corrección **R-2f6e4b91** (auditoría interna de los lectores de paquetes, issue

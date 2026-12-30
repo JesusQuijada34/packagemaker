@@ -262,6 +262,16 @@ Repo: `https://github.com/JesusQuijada34/packagemaker.git`, rama de trabajo `mai
   «Instalar integración de shell» no mostraba nada. `install_plan`,
   `uninstall_plan` e `install_file` aceptan `config_dir` para que las pruebas no
   escriban `environment.d` en el HOME real. `tests/test_xdg_paths.py` lo cubre.
+- **Rutas del `.mexf` e icono de la integración de shell** (R-8e5a3d17, ciclo
+  407): las rutas que declara un `.mexf` (`icon`, `assets`) son relativas a la
+  **raíz del proyecto**, no a la carpeta del documento. El documento canónico
+  vive en `<proyecto>/.mexf/main.mexf`, así que resolver el icono contra
+  `Path(source_path).parent` buscaba `<proyecto>/.mexf/app/app-icon.png` y los
+  `.desktop` y el XML de MIME quedaban con el icono genérico. Usa
+  `mexf_shell.document_root()` (o `mexf_compiler._stage_assets()` como
+  referencia) y, si añades otra ruta declarada, resuélvela contra esa raíz. Sin
+  icono publicado, el XML de MIME declara `application-x-executable`, nunca el
+  nombre derivado de una ruta relativa. `tests/test_mexf_shell.py` lo cubre.
 - **Registro de instalación de un `.asksome`** (R-9b7e2c14, ciclo 382): ningún
   lector de `install.json` puede usar `read_text(encoding="utf-8")`. Los tres
   lectores de `lib/blindcubeEngine/asksome_installer.py` (`read_record`,

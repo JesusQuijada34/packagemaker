@@ -225,6 +225,71 @@ def _plan_with_icon(tmp_path):
     return load_shell_plan(path)
 
 
+def _project_mexf(tmp_path, *, icon_root: bool = True, icon_alongside: bool = False):
+    """``<proyecto>/.mexf/main.mexf`` con el icono en la raíz del proyecto."""
+    project = tmp_path / "proj"
+    (project / ".mexf").mkdir(parents=True)
+    if icon_root:
+        (project / "app").mkdir()
+        (project / "app" / "app-icon.png").write_bytes(_png_bytes())
+    if icon_alongside:
+        (project / ".mexf" / "app").mkdir()
+        (project / ".mexf" / "app" / "app-icon.png").write_bytes(_png_bytes())
+    path = project / ".mexf" / "main.mexf"
+    path.write_text(
+        MEXF.replace("app/app-icon.ico", "app/app-icon.png"), encoding="utf-8"
+    )
+    return path
+
+
+def test_project_mexf_finds_the_icon_at_the_project_root(tmp_path):
+    """El icono de ``<proyecto>/.mexf/main.mexf`` vive en la raíz del proyecto.
+
+    Las rutas del documento son relativas a la raíz del proyecto (lo mismo que
+    aplica el compilador a los assets), así que resolver el icono contra la
+    carpeta del ``.mexf`` no encontraba ``app/app-icon.png`` y la integración
+    publicada se quedaba con el icono genérico.
+    """
+    plan = load_shell_plan(_project_mexf(tmp_path))
+    base = tmp_path / "share"
+    written = install_plan(plan, base_dir=base, platform_name="linux")["written"]
+
+    icon = base / "icons" / "hicolor" / "64x64" / "apps" / "influent.shell.png"
+    assert icon.is_file()
+    assert str(icon) in written
+
+    entries = list((base / "applications").glob("*.desktop"))
+    entries += list((base / "kio" / "servicemenus").glob("*.desktop"))
+    assert entries
+    for entry in entries:
+        assert "Icon=influent.shell\n" in entry.read_text(encoding="utf-8")
+
+    mime = (base / "mime" / "packages" / "influent.shell.xml").read_text(encoding="utf-8")
+    assert '<icon name="influent.shell"/>' in mime
+
+
+def test_mexf_with_its_own_icon_folder_still_resolves(tmp_path):
+    """Un documento que guarda su icono a su lado sigue encontrándolo."""
+    plan = load_shell_plan(_project_mexf(tmp_path, icon_root=False, icon_alongside=True))
+    base = tmp_path / "share"
+    install_plan(plan, base_dir=base, platform_name="linux")
+
+    assert (
+        base / "icons" / "hicolor" / "64x64" / "apps" / "influent.shell.png"
+    ).is_file()
+
+
+def test_mime_xml_without_icon_file_declares_a_themed_name(tmp_path):
+    """Sin icono publicado, el tipo MIME no declara una ruta que ningún tema resuelve."""
+    plan = _plan(tmp_path)
+    base = tmp_path / "share"
+    install_plan(plan, base_dir=base, platform_name="linux")
+
+    mime = (base / "mime" / "packages" / "influent.shell.xml").read_text(encoding="utf-8")
+    assert '<icon name="application-x-executable"/>' in mime
+    assert "app-icon" not in mime
+
+
 def test_install_plan_publishes_the_declared_icon(tmp_path):
     """El icono del ``.mexf`` se instala en ``hicolor`` y se referencia por nombre.
 
@@ -615,7 +680,7 @@ def test_mime_xml_flattens_and_quotes_attributes():
                     "extension": '.d"emo\n<x>',
                     "mime_type": 'application/x-demo"><foo',
                     "description": "Valor\npartido",
-                    "default_icon": 'app/ico"no.svg',
+                    "default_icon": 'ico"no.svg',
                 }
             ],
         }
