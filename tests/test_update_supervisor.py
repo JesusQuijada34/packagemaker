@@ -272,6 +272,35 @@ def test_apply_tree_reports_an_unwritable_target(tmp_path):
     assert (target / "main.py").read_text(encoding="utf-8") == "viejo\n"
 
 
+@pytest.mark.skipif(
+    os.name != "posix" or os.geteuid() == 0,
+    reason="los permisos POSIX no aplican en Windows ni como root",
+)
+def test_apply_tree_reports_an_unreadable_source_parent(tmp_path):
+    """Un origen bajo una carpeta ilegible no escapa como excepción (R-4d8b2e73).
+
+    Desde Python 3.13 ``Path.is_dir()`` propaga ``PermissionError`` cuando la
+    carpeta padre no es legible (una ruta de red caída, una carpeta ajena).
+    ``apply_tree`` promete devolver ``ApplyResult`` y no lanzar, así que
+    ``updater.py --apply-update`` y ``self_update.apply_from_web`` mostraban el
+    traceback en vez del motivo.
+    """
+    locked = tmp_path / "locked"
+    source = locked / "nueva"
+    target = tmp_path / "app"
+    _write(source, "main.py", "nuevo\n")
+    _write(target, "main.py", "viejo\n")
+    os.chmod(locked, 0)
+    try:
+        result = update_supervisor.apply_tree(source, target)
+    finally:
+        os.chmod(locked, 0o755)
+
+    assert result.ok is False
+    assert result.detail.startswith("source_unavailable")
+    assert (target / "main.py").read_text(encoding="utf-8") == "viejo\n"
+
+
 def test_apply_tree_reports_an_unreadable_source_file(tmp_path, monkeypatch):
     """Un origen ilegible se informa como cambio, no escapa como excepción."""
     target = tmp_path / "app"

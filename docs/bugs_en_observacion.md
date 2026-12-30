@@ -1,12 +1,27 @@
 # Bugs en observación
 
-Última revisión: 2026-12-30 (ciclo 409).
+Última revisión: 2026-12-30 (ciclo 410).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-4d8b2e73** (auditoría interna del camino de actualización por diferencias,
+ciclo 410, sin reporte externo). `update_supervisor.apply_tree()` comprobaba el
+origen con `Path.is_dir()`. Desde Python 3.13 ese método propaga
+`PermissionError` cuando la carpeta padre no es legible (una ruta de red caída,
+una carpeta de otro usuario), así que la excepción escapaba antes de cualquier
+`try/except`: `updater.py --apply-update <origen> --target <destino>` con un
+destino que aún no era paquete terminaba con el traceback en vez de un `ERROR:`
+legible, y lo mismo podía ocurrir en `self_update.apply_from_web()`. Ahora la
+comprobación va dentro de `try/except OSError` y devuelve
+`ApplyResult(False, "source_unavailable: …")`; una ruta ausente sigue devolviendo
+`source_missing` y el destino queda intacto. Observación: `updater.py
+--apply-update` con un origen bajo una carpeta `chmod 000` y un destino vacío
+debe imprimir `ERROR: source_unavailable: …` con código 1 y no tocar el destino.
+Pruebas: `tests/test_update_supervisor.py::test_apply_tree_reports_an_unreadable_source_parent`.
 
 **R-7a3e5c92** (auditoría interna de los lectores de texto, ciclo 409, issue
 #230, sin reporte externo). `lib/file_ops.read_text_tolerant()` leía la ruta con

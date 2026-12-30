@@ -1,11 +1,24 @@
 # Cola de trabajo — PackageMaker
 
-Última revisión: 2026-12-30 (ciclo 409).
+Última revisión: 2026-12-30 (ciclo 410).
 
 Este archivo contiene sólo lo pendiente. El historial de los ciclos cerrados
 vive en `CHANGELOG.md`, `docs/bugs_en_observacion.md` y el issue
 correspondiente; el de los ciclos 349–386 está en
 `docs/archive/ciclos_mantenimiento.md`.
+
+El ciclo 410 corrigió R-4d8b2e73 (auditoría interna del camino de actualización
+por diferencias, sin reporte externo): `update_supervisor.apply_tree()` lanzaba
+`PermissionError` cuando la carpeta padre del origen no era legible —desde
+Python 3.13 `Path.is_dir()` propaga ese error—, así que `updater.py
+--apply-update <origen> --target <destino>` con un destino que aún no era
+paquete terminaba con el traceback en vez de un `ERROR:` legible, y lo mismo
+podía ocurrir en `self_update.apply_from_web()`. Ahora devuelve
+`ApplyResult(False, "source_unavailable: …")` y el destino queda intacto.
+Publicado y registrado en `CHANGELOG.md`, con la observación en
+`docs/bugs_en_observacion.md`. Siguen bloqueados #86, #87, #88 y el `WIN32:
+ACCESO DENEGADO` de #133, #131/#134 esperan perfilado en el equipo del reporte
+y Q-046, Q-047 y Q-048 siguen pendientes de la decisión del propietario.
 
 El ciclo 409 corrigió R-7a3e5c92 (issue #230): un `.mexf` (o cualquier archivo
 del usuario que pasa por `read_text_tolerant()`) cuya ruta existía pero no era

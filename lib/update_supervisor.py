@@ -367,7 +367,15 @@ def apply_tree(
     """
     src = Path(source)
     dst = Path(target)
-    if not src.is_dir():
+    try:
+        source_is_dir = src.is_dir()
+    except OSError as exc:
+        # Desde Python 3.13 ``is_dir()`` propaga ``PermissionError`` cuando la
+        # carpeta padre no es legible (una ruta de red caída, una carpeta
+        # ajena). El contrato de ``apply_tree`` es devolver ``ApplyResult`` y no
+        # lanzar, así que el fallo se informa con su motivo.
+        return ApplyResult(False, detail=f"source_unavailable: {exc}")
+    if not source_is_dir:
         return ApplyResult(False, detail="source_missing")
     try:
         dst.mkdir(parents=True, exist_ok=True)

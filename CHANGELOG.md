@@ -1,3 +1,34 @@
+## 2026-12-30 — `apply_tree()` informa de un origen ilegible en vez de lanzar (R-4d8b2e73, ciclo 410)
+
+Corrección **R-4d8b2e73** (auditoría interna del camino de actualización por
+diferencias, sin reporte externo). No cambia el formato `.iflapp`/`.asksome`, la
+API pública, el motor ni el método de compilación.
+
+- **Síntoma.** `updater.py --apply-update <origen> --target <destino>` con un
+  origen cuya carpeta padre no es legible (una ruta de red caída, una carpeta
+  de otro usuario) y un destino que todavía no es un paquete terminaba con el
+  traceback de `PermissionError` en vez de un `ERROR:` legible. La misma
+  excepción podía escapar de `self_update.apply_from_web()`.
+- **Causa.** `update_supervisor.apply_tree()` comprobaba el origen con
+  `Path.is_dir()`. Desde Python 3.13 ese método propaga `PermissionError`
+  cuando la carpeta padre no es legible, así que la excepción saltaba antes de
+  cualquier `try/except`. `apply_tree` documenta que nunca lanza y que devuelve
+  un `ApplyResult`; sus llamadores (el CLI del updater y la actualización vía
+  web) asumen ese contrato.
+- **Solución.** La comprobación del origen va dentro de `try/except OSError` y
+  devuelve `ApplyResult(False, "source_unavailable: …")`; una ruta que no
+  existe sigue devolviendo `source_missing`. El destino queda intacto porque no
+  se toca nada antes de esa comprobación.
+- **Pruebas.**
+  `tests/test_update_supervisor.py::test_apply_tree_reports_an_unreadable_source_parent`
+  (omitido en Windows y como root, igual que el resto de pruebas de permisos).
+  Comprobado también con el CLI real: `updater.py --apply-update` imprime
+  `ERROR: source_unavailable: …` y sale con código 1 sin tocar el destino. Suite
+  completa: 3405 pasan, 1 omitida, 90 subtests; `pyflakes` y `py_compile`
+  limpios.
+- **Cierre.** Publicado en `main`; la observación sigue en
+  `docs/bugs_en_observacion.md`.
+
 ## 2026-12-30 — Un `.mexf` que no es un archivo regular ya no congela los comandos (R-7a3e5c92, ciclo 409)
 
 Corrección **R-7a3e5c92** (auditoría interna de los lectores de texto, issue

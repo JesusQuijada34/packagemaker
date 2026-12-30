@@ -1,8 +1,12 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-30 (ciclo 409).
+Última revisión: 2026-12-30 (ciclo 410).
 Último commit procesado: `465caff` (no hay respuestas nuevas: Q-046, Q-047 y
-Q-048 siguen pendientes; el ciclo 409 sólo corrigió un bug reproducible de los
+Q-048 siguen pendientes; el ciclo 410 sólo corrigió un bug reproducible del
+camino de actualización por diferencias que no cambia el formato, la API
+pública ni el método de compilación —R-4d8b2e73, `apply_tree()` lanzaba
+`PermissionError` con un origen bajo una carpeta ilegible—, y el ciclo 409 sólo
+corrigió un bug reproducible de los
 lectores de texto que no cambia el formato, la API pública ni el método de
 compilación —R-7a3e5c92, un FIFO congelaba los comandos que leen el `.mexf`—,
 y el ciclo 408 sólo corrigió un bug reproducible de la
