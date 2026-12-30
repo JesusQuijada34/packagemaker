@@ -40,6 +40,11 @@ _VCS_PREFIXES = ("git+", "hg+", "svn+", "bzr+")
 _NAME_PATTERN = re.compile(r"^([A-Za-z0-9][A-Za-z0-9._-]*)")
 _DRIVE_PATTERN = re.compile(r"^[A-Za-z]:[\\/]")
 _EGG_FRAGMENT = re.compile(r"[#&]egg=([A-Za-z0-9][A-Za-z0-9._-]*)", re.IGNORECASE)
+#: Referencia directa PEP 508: ``nombre[extras] @ url``. El nombre ya declara el
+#: paquete, aunque la URL termine en un archivo con otro nombre.
+_PEP508_REFERENCE = re.compile(
+    r"^[A-Za-z0-9][A-Za-z0-9._-]*(?:\s*\[[^\]]*\])?\s+@\s+"
+)
 #: Extensiones de un artefacto cuyo nombre empieza por el del paquete.
 _ARCHIVE_SUFFIXES = (".whl", ".tar.gz", ".tar.bz2", ".tar.xz", ".tgz", ".zip")
 
@@ -174,14 +179,39 @@ def requirement_name(line: str) -> str:
     return match.group(1).lower() if match else ""
 
 
+def _reference_filename(value: str) -> str:
+    """Último segmento de una referencia, sin fragmento ``#``/``?``."""
+    path = re.split(r"[#?]", value, maxsplit=1)[0]
+    return path.rstrip("/\\").replace("\\", "/").rsplit("/", 1)[-1]
+
+
 def _looks_like_reference(value: str) -> bool:
-    """``True`` si la línea es una URL, VCS o ruta, no ``nombre[extras]==…``."""
+    """``True`` si la línea es una URL, VCS o ruta, no ``nombre[extras]==…``.
+
+    Un archivo local sin prefijo (``requests-2.31.0-py3-none-any.whl``,
+    ``wheels/…whl``) también es una ruta para ``pip``: sin esta rama, el nombre
+    del paquete se tomaba como el nombre completo del archivo (o su carpeta),
+    así que el entorno aislado no reconocía PyQt6 y el editor añadía un
+    requisito duplicado (misma familia que R-3f9c7a52).
+    """
     return (
         value.lower().startswith(_VCS_PREFIXES)
         or bool(_WITHOUT_SCHEME.match(value))
         or bool(_DRIVE_PATTERN.match(value))
         or value.startswith((".", "/", "\\", "~"))
+        or _is_bare_archive(value)
     )
+
+
+def _is_bare_archive(value: str) -> bool:
+    """``True`` si la línea es un archivo local sin prefijo (``x-1.0.whl``).
+
+    Una referencia PEP 508 (``nombre @ url``) no cuenta: el nombre ya declara el
+    paquete, aunque la URL termine en un archivo con otro nombre.
+    """
+    if _PEP508_REFERENCE.match(value):
+        return False
+    return _reference_filename(value).lower().endswith(_ARCHIVE_SUFFIXES)
 
 
 def _reference_name(value: str) -> str:
@@ -194,8 +224,7 @@ def _reference_name(value: str) -> str:
     egg = _EGG_FRAGMENT.search(value)
     if egg:
         return egg.group(1).lower()
-    path = re.split(r"[#?]", value, maxsplit=1)[0]
-    filename = path.rstrip("/\\").replace("\\", "/").rsplit("/", 1)[-1]
+    filename = _reference_filename(value)
     lowered = filename.lower()
     for suffix in _ARCHIVE_SUFFIXES:
         if lowered.endswith(suffix):

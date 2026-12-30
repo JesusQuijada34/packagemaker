@@ -62,6 +62,23 @@ def test_requirement_name_reads_direct_references():
     assert requirement_name("https://example.com/download") == ""
 
 
+def test_requirement_name_reads_bare_archive_filenames():
+    """Un archivo local sin prefijo también es una referencia para ``pip``.
+
+    ``PyQt6-6.7.0-…whl`` (o ``wheels/…whl``) se nombraba con el nombre completo
+    del archivo, así que ``_venv_has_pyqt6()`` no veía PyQt6 y Nuitka compilaba
+    sin ``--enable-plugin=pyqt6`` (R-3f9c7a52).
+    """
+    assert requirement_name("requests-2.31.0-py3-none-any.whl") == "requests"
+    assert requirement_name("PyQt6-6.7.0-cp39-cp39-win_amd64.whl") == "pyqt6"
+    assert requirement_name("my-pkg-1.0.tar.gz") == "my-pkg"
+    assert requirement_name("wheels/requests-2.31.0-py3-none-any.whl") == "requests"
+    assert requirement_name("PyQt6-6.7.0-cp39-cp39-win_amd64.whl  # ventana") == "pyqt6"
+    # PEP 508: ``nombre @ url`` se nombra por el nombre, no por el archivo.
+    assert requirement_name("foo @ https://downloads.example/bar-1.0-py3-none-any.whl") == "foo"
+    assert requirement_name("pkg[extra] @ https://x/otro-1.0.tar.gz#sha256=abc") == "pkg"
+
+
 def test_requirement_lines_returns_clean_packages(tmp_path):
     text = (
         "# dependencias\n"

@@ -1,12 +1,29 @@
 # Bugs en observación
 
-Última revisión: 2026-12-30 (ciclo 407).
+Última revisión: 2026-12-30 (ciclo 408).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-5e8b3d41** (auditoría interna de la lectura de `requirements.txt`, ciclo
+408, issue #229, sin reporte externo). `requirement_name()` sólo nombraba por el
+archivo las referencias con prefijo (`.`, `/`, `\`, `~`) o las URLs/VCS; un
+wheel o sdist **suelto** en el proyecto (`PyQt6-6.7.0-…whl`,
+`wheels/requests-…whl`) se tomaba como nombre completo del archivo (o como su
+carpeta), así que `build_sandbox._venv_has_pyqt6()` no veía PyQt6 y Nuitka
+compilaba sin `--enable-plugin=pyqt6` (misma familia que R-3f9c7a52), y
+`dependency_manager.merge_requirements()` añadía un `requests` duplicado cuando
+el wheel local ya lo cubría. Ahora `_looks_like_reference()` reconoce cualquier
+línea cuyo último segmento termine en un sufijo de archivo conocido y
+`_reference_name()` reutiliza el mismo extractor; las rutas de las opciones
+siguen resolviéndose contra la carpeta del archivo. Observación: un
+`requirements.txt` con `PyQt6-6.7.0-…whl` (sin `./`) hace que el sandbox
+detecte PyQt6 y pase `--enable-plugin=pyqt6`; y abrir en el editor un guion que
+importa `requests` con ese wheel ya listado no agrega otra línea. Pruebas:
+`tests/test_requirement_lines.py`, `tests/test_requirements_merge.py`.
 
 **R-8e5a3d17** (auditoría interna de la integración de shell, ciclo 407, issue
 #228, sin reporte externo). `mexf_shell._plan_icon_path()` resolvía el `icon`

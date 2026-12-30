@@ -86,6 +86,13 @@ def test_merge_writes_a_header_only_for_a_new_file():
     )
 
 
+def test_merge_recognizes_a_local_wheel_as_installed():
+    """Un wheel local del paquete ya cubre el nombre: no se añade otra línea."""
+    existing = "requests-2.31.0-py3-none-any.whl\n"
+
+    assert dependency_manager.merge_requirements(existing, ["requests"]) == existing
+
+
 def test_merge_compares_names_without_case():
     existing = "Requests==2.31.0\n"
 

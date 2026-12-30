@@ -1,3 +1,44 @@
+## 2026-12-30 — `requirement_name()` nombra los archivos locales sin prefijo (R-5e8b3d41, ciclo 408)
+
+Corrección **R-5e8b3d41** (auditoría interna de la lectura de `requirements.txt`,
+issue #229, sin reporte externo). No cambia el formato `.iflapp`/`.asksome`, la
+API pública, el motor ni el método de compilación.
+
+- **Síntoma.** Una línea de `requirements.txt` que apunta a un archivo local
+  **sin prefijo de ruta** no se nombraba por el paquete:
+  `requirement_name("requests-2.31.0-py3-none-any.whl")` devolvía
+  `requests-2.31.0-py3-none-any.whl`; `PyQt6-6.7.0-cp39-cp39-win_amd64.whl`
+  devolvía el nombre completo del archivo y
+  `wheels/requests-2.31.0-py3-none-any.whl` devolvía `wheels`.
+- **Causa.** `lib.requirement_lines._looks_like_reference()` sólo trataba como
+  referencia las URLs, las líneas VCS, las rutas absolutas y las relativas con
+  prefijo (`.`, `/`, `\`, `~`). Un archivo local sin prefijo caía en
+  `_NAME_PATTERN`, que tomaba el nombre completo del archivo (o su carpeta)
+  como nombre de paquete. El contrato documentado —«una referencia directa a un
+  wheel/sdist se nombra por el nombre del archivo»— ya se cumplía para
+  `./local-1.0.tar.gz` y para las URLs, pero no para el archivo suelto.
+- **Impacto.** `build_sandbox._venv_has_pyqt6()` no reconocía PyQt6 declarado
+  como wheel local, así que Nuitka compilaba sin `--enable-plugin=pyqt6` (misma
+  familia que R-3f9c7a52); y `dependency_manager.merge_requirements()` añadía un
+  requisito duplicado: con `requests-2.31.0-py3-none-any.whl` ya listado, al
+  detectar `import requests` agregaba otra línea `requests`.
+- **Solución.** `_looks_like_reference()` reconoce como referencia cualquier
+  línea cuyo último segmento (sin fragmento `#`/`?`) termine en un sufijo de
+  archivo conocido (`.whl`, `.tar.gz`, `.tar.bz2`, `.tar.xz`, `.tgz`, `.zip`).
+  `_reference_name()` reutiliza el mismo extractor (`_reference_filename()`).
+  Las rutas de las opciones (`-r`, `-c`, `-e`, `-f`) siguen resolviéndose con
+  `_is_reference()`, que no cambia, así que no se altera su resolución contra
+  la carpeta del archivo.
+- **Pruebas.** `tests/test_requirement_lines.py`:
+  `test_requirement_name_reads_bare_archive_filenames` y
+  `tests/test_requirements_merge.py`:
+  `test_merge_recognizes_a_local_wheel_as_installed` fallan con el código
+  anterior y pasan con el arreglo. Las 329 pruebas de la familia de
+  requisitos/sandbox/motores siguen verdes; suite completa: 3389 pasan, 1
+  omitida, 90 subtests; `pyflakes` y `py_compile` limpios.
+- **Cierre.** Publicado en `main`; la observación sigue en
+  `docs/bugs_en_observacion.md` y en el issue #229.
+
 ## 2026-12-30 — El icono del `.mexf` canónico se resuelve contra la raíz del proyecto (R-8e5a3d17, ciclo 407)
 
 Corrección **R-8e5a3d17** (auditoría interna de la integración de shell, issue

@@ -1,8 +1,12 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-30 (ciclo 407).
+Última revisión: 2026-12-30 (ciclo 408).
 Último commit procesado: `465caff` (no hay respuestas nuevas: Q-046, Q-047 y
-Q-048 siguen pendientes; el ciclo 407 sólo corrigió un bug reproducible de la
+Q-048 siguen pendientes; el ciclo 408 sólo corrigió un bug reproducible de la
+lectura de `requirements.txt` que no cambia el formato, la API pública ni el
+método de compilación —R-5e8b3d41, `requirement_name()` no nombraba un wheel o
+sdist local sin prefijo de ruta—, y el ciclo 407 sólo corrigió un bug
+reproducible de la
 integración de shell que no cambia el formato, la API pública ni el método de
 compilación —R-8e5a3d17, el icono del `.mexf` canónico no se resolvía contra la
 raíz del proyecto y los lanzadores quedaban con el icono genérico—, y el ciclo

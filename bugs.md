@@ -1,11 +1,22 @@
 # Cola de trabajo — PackageMaker
 
-Última revisión: 2026-12-30 (ciclo 407).
+Última revisión: 2026-12-30 (ciclo 408).
 
 Este archivo contiene sólo lo pendiente. El historial de los ciclos cerrados
 vive en `CHANGELOG.md`, `docs/bugs_en_observacion.md` y el issue
 correspondiente; el de los ciclos 349–386 está en
 `docs/archive/ciclos_mantenimiento.md`.
+
+El ciclo 408 corrigió R-5e8b3d41 (issue #229): `requirement_name()` no nombraba
+un archivo local sin prefijo de ruta (un wheel o sdist suelto en el proyecto,
+`PyQt6-6.7.0-…whl` o `wheels/…whl`), así que `_venv_has_pyqt6()` no veía PyQt6 y
+Nuitka compilaba sin `--enable-plugin=pyqt6` (misma familia que R-3f9c7a52), y
+`merge_requirements()` añadía un requisito duplicado. Ahora cualquier línea cuyo
+último segmento termine en un sufijo de archivo conocido se nombra por el
+paquete. Publicado y registrado en `CHANGELOG.md`, con la observación en
+`docs/bugs_en_observacion.md`. Siguen bloqueados #86, #87, #88 y el `WIN32:
+ACCESO DENEGADO` de #133, #131/#134 esperan perfilado en el equipo del reporte y
+Q-046, Q-047 y Q-048 siguen pendientes de la decisión del propietario.
 
 El ciclo 407 corrigió R-8e5a3d17 (issue #228): la integración de shell resolvía
 el `icon` del `.mexf` contra la carpeta del documento, así que en el documento
