@@ -1,8 +1,11 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-30 (ciclo 405).
+Última revisión: 2026-12-30 (ciclo 406).
 Último commit procesado: `23af842` (no hay respuestas nuevas: Q-046, Q-047 y
-Q-048 siguen pendientes; el ciclo 405 sólo corrigió un bug reproducible del
+Q-048 siguen pendientes; el ciclo 406 sólo corrigió un bug reproducible de los
+lectores de paquetes que no cambia el formato, la API pública ni el método de
+compilación —R-2f6e4b91, un FIFO o socket en la ruta congelaba
+`--inspect`/`--verify`—, y el ciclo 405 sólo corrigió un bug reproducible del
 editor `.mexf` que no cambia el formato, la API pública ni el método de
 compilación —R-6d4a8f31, el editor exigía PyYAML para verificar y compilar el
 documento JSON canónico—, y el ciclo 404 sólo corrigió un bug reproducible del

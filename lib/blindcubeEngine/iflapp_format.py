@@ -34,6 +34,7 @@ import io
 import json
 import lzma
 import os
+import stat
 import struct
 import tarfile
 import time
@@ -269,8 +270,23 @@ class IflappHeader:
 # --------------------------------------------------------------------------- #
 # Detección de formato
 # --------------------------------------------------------------------------- #
+def _is_non_regular(path: Path | str) -> bool:
+    """True sólo si la ruta existe y no es un archivo normal.
+
+    ``open()`` sobre un FIFO sin escritor espera indefinidamente, así que los
+    lectores nunca deben abrirlo. Una ruta ausente o sin permiso devuelve False
+    para que ``open()`` informe del motivo exacto.
+    """
+    try:
+        return not stat.S_ISREG(os.stat(path).st_mode)
+    except OSError:
+        return False
+
+
 def sniff_format(path: Path | str) -> str:
     """Devuelve ``iflapp2``, ``zip`` o ``unknown``."""
+    if _is_non_regular(path):
+        return "unknown"
     try:
         with open(path, "rb") as handle:
             head = handle.read(8)
@@ -604,6 +620,8 @@ def pack_iflapp(
 def read_iflapp_header(path: Path | str, *, include_blobs: bool = True) -> IflappHeader:
     """Lee la cabecera y devuelve icono y metadatos sin tocar el payload."""
     path = Path(path)
+    if _is_non_regular(path):
+        raise IflappError(f"No es un archivo regular: {path}")
     with open(path, "rb") as handle:
         magic = handle.read(len(MAGIC))
         if magic == MAGIC:

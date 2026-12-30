@@ -1,3 +1,39 @@
+## 2026-12-30 — Un FIFO o socket en la ruta no congela los lectores de paquetes (R-2f6e4b91, ciclo 406)
+
+Corrección **R-2f6e4b91** (auditoría interna de los lectores de paquetes, issue
+#227, sin reporte externo). No cambia el formato `.iflapp`/`.asksome`, la API
+pública, el motor ni el método de compilación.
+
+- **Síntoma.** Con una ruta que existe pero no es un archivo normal (un FIFO, un
+  socket, un dispositivo), `packagemaker.py --inspect` y `packagemaker.py
+  --verify` se quedaban esperando para siempre: `mkfifo /tmp/paquete.iflapp;
+  timeout 6 python packagemaker.py --inspect /tmp/paquete.iflapp` terminaba con
+  código 124 y sin mensaje. `--shell-info` sí avisaba («No existe el archivo o
+  no es accesible»), así que el fallo estaba en los lectores de cabecera. En la
+  ventana, el mismo camino (vista previa de cabecera, miniaturas, «Abrir
+  paquete» y el worker de instalación) dejaba el proceso bloqueado en `open()`.
+- **Causa.** `open(path, "rb")` sobre un FIFO sin escritor espera a que alguien
+  abra el otro extremo, y un socket tampoco se puede leer como archivo.
+  `iflapp_format.sniff_format()`, `iflapp_format.read_iflapp_header()` (que
+  también usan `verify_iflapp()`, `list_iflapp()`, `read_iflapp_payload()` y
+  `export_header_assets()`), `asksome_format._read_header()`/`_read_container()`
+  y `IFLAPPInstallerWorker.run()` abrían la ruta sin mirar su tipo.
+- **Solución.** `iflapp_format._is_non_regular()` y
+  `asksome_format._require_regular()` consultan `os.stat`/`stat.S_ISREG` antes
+  de abrir. Una ruta inexistente o sin permiso se deja pasar para que `open()`
+  informe del motivo exacto. `sniff_format()` devuelve `unknown` (igual que hoy
+  con una ruta inexistente), los lectores lanzan `IflappError`/`AsksomeError`
+  («No es un archivo regular: …») y `IFLAPPInstallerWorker.run()` comprueba
+  `os.path.isfile()` e informa sin crear la carpeta de destino.
+- **Pruebas.** `tests/test_package_readers_non_regular.py` (13 casos: FIFO,
+  socket, directorio, ruta ausente, paquete normal de regresión, worker de
+  instalación y `--inspect`/`--verify` por subproceso con tiempo límite). Con el
+  código anterior `--inspect` de un FIFO no termina y las pruebas de los
+  lectores se quedan bloqueadas. Suite completa: 3384 pasan, 1 omitida, 90
+  subtests.
+- **Cierre.** Publicado en `main`; la observación sigue en
+  `docs/bugs_en_observacion.md` y en el issue #227.
+
 ## 2026-12-30 — El editor `.mexf` verifica y compila el documento JSON sin PyYAML (R-6d4a8f31, ciclo 405)
 
 Corrección **R-6d4a8f31** (auditoría interna del editor `.mexf`, issue #226, sin

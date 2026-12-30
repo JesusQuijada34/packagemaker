@@ -8,6 +8,7 @@ import io
 import json
 import lzma
 import os
+import stat
 import tarfile
 from pathlib import Path
 from typing import Any
@@ -91,6 +92,20 @@ def _parse_header(blob: bytes) -> dict:
     return header
 
 
+def _require_regular(path: Path | str) -> None:
+    """Rechaza FIFOs, sockets y dispositivos antes de abrirlos.
+
+    ``open()`` sobre un FIFO sin escritor espera indefinidamente. Una ruta
+    ausente o sin permiso se deja pasar para que ``open()`` informe del motivo.
+    """
+    try:
+        mode = os.stat(path).st_mode
+    except OSError:
+        return
+    if not stat.S_ISREG(mode):
+        raise AsksomeError(f"No es un archivo regular: {path}")
+
+
 def _read_header(path: Path | str) -> dict:
     """Lee sólo la cabecera, sin cargar el payload en memoria.
 
@@ -100,6 +115,7 @@ def _read_header(path: Path | str) -> dict:
     en un instalador real) sólo para leer unos KB. El contenedor ``.iflapp``
     ya se leía así.
     """
+    _require_regular(path)
     try:
         with Path(path).open("rb") as handle:
             magic = handle.read(len(MAGIC))
@@ -119,6 +135,7 @@ def _read_header(path: Path | str) -> dict:
 
 def _read_container(path: Path | str) -> tuple[bytes, dict, int]:
     """Devuelve ``(archivo, cabecera, offset_del_payload)`` validando la cabecera."""
+    _require_regular(path)
     try:
         data = Path(path).read_bytes()
     except OSError as exc:

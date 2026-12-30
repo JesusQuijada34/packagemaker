@@ -1,12 +1,28 @@
 # Bugs en observación
 
-Última revisión: 2026-12-30 (ciclo 405).
+Última revisión: 2026-12-30 (ciclo 406).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-2f6e4b91** (auditoría interna de los lectores de paquetes, ciclo 406, issue
+#227, sin reporte externo). `open()` sobre un FIFO sin escritor espera a que
+alguien abra el otro extremo, así que `packagemaker.py --inspect` y `--verify`
+se quedaban esperando para siempre con una ruta que existía pero no era un
+archivo normal; en la ventana, la vista previa de cabecera, las miniaturas,
+«Abrir paquete» y el worker de instalación también se bloqueaban. Los lectores
+consultan ahora `os.stat`/`stat.S_ISREG` antes de abrir: `sniff_format()`
+devuelve `unknown`, `read_iflapp_header()`/`verify_iflapp()`/`list_iflapp()`/
+`read_iflapp_payload()`/`export_header_assets()` lanzan `IflappError` («No es un
+archivo regular»), `asksome_format` lanza `AsksomeError` y el worker de
+instalación informa sin crear el destino. Observación: `mkfifo
+/tmp/paquete.iflapp` y comprobar que `--inspect`/`--verify` terminan con código 1
+y el mensaje en menos de un segundo; repetir con un socket y con un directorio;
+después, `--inspect`/`--verify` de un `.iflapp` real deben seguir funcionando.
+Pruebas: `tests/test_package_readers_non_regular.py`.
 
 **R-6d4a8f31** (auditoría interna del editor `.mexf`, ciclo 405, issue #226, sin
 reporte externo). `lib/mexf_editor.py::lint_source()` devolvía el error de

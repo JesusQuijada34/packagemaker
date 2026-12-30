@@ -256,6 +256,14 @@ class IFLAPPInstallerWorker(QObject):
             # todo cambio queda respaldado para poder revertirlo (R-5b7c2e19).
             from lib.blindcubeEngine.iflapp_format import extract_iflapp, read_iflapp_header, sniff_format
 
+            if not os.path.isfile(self.iflapp_path):
+                self.error = (
+                    f"{os.path.basename(str(self.iflapp_path))} no existe o no es "
+                    "un archivo de paquete válido. No se ha modificado nada."
+                )
+                self.finished.emit(False, self.error)
+                return False
+
             staging = tempfile.mkdtemp(prefix="pm_update_")
             label = ""
             if sniff_format(self.iflapp_path) == "iflapp2":
