@@ -296,6 +296,19 @@ Repo: `https://github.com/JesusQuijada34/packagemaker.git`, rama de trabajo `mai
   su nombre es `<app_id>.png`, para que un registro editado a mano no borre un
   archivo ajeno. Sin icono o con bytes ilegibles la instalación sigue igual,
   sólo que sin `Icon=`. `tests/test_asksome_install_icon.py` lo cubre.
+- **Rutas del artefacto `.asksome` y assets del `.mexf`** (R-4a6c2e71 y
+  R-9b3f5c82, ciclo 412): el `<app>` de `details.xml` y las rutas de `assets`
+  las edita una persona, así que nunca compongas con ellas una ruta de disco
+  sin reducirlas antes. `mexf_compiler._safe_app_segment()` deja el `<app>` en
+  un único componente (sin separadores, sin `..`, sin caracteres no
+  imprimibles) y se usa para el nombre por defecto del artefacto y para el
+  prefijo del icono; sin él, `<app>../../otro</app>` escribía el `.asksome`
+  fuera del proyecto y `_find_project_icon()` leía el icono de la carpeta padre.
+  `validate_mexf()` informa de un asset con caracteres de control (un NUL hacía
+  que `Path.resolve()` lanzara `ValueError` y `--shell-plan` terminara con el
+  traceback) y captura `(OSError, ValueError)` al resolver la ruta;
+  `_stage_assets()` traduce el mismo fallo a `MexfCompileError`. Pruebas:
+  `tests/test_mexf_artifact_paths.py`.
 - **Ventanas translúcidas y sombras** (R-2b9e4c17, ciclo 121): una
   ventana de nivel superior con `WA_TranslucentBackground` se compone en
   Windows con `UpdateLayeredWindow`, que exige que el rectángulo sucio de

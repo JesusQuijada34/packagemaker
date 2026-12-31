@@ -1,12 +1,31 @@
 # Bugs en observación
 
-Última revisión: 2026-12-30 (ciclo 411).
+Última revisión: 2026-12-31 (ciclo 412).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-4a6c2e71 y R-9b3f5c82** (auditoría interna del compilador `.mexf`, ciclo
+412, issue #233, sin reporte externo). `compile_mexf_project()` construía el
+nombre por defecto del artefacto y el prefijo del icono con el `<app>` de
+`details.xml` tal cual: `<app>../../escaped</app>` dejaba `escaped.asksome` en
+la carpeta padre del proyecto y `_find_project_icon()` leía
+`<padre>/escaped-icon.png`. Ahora `_safe_app_segment()` reduce el valor a un
+único componente (sin separadores, sin `..`, sin caracteres no imprimibles) y se
+usa para ambas rutas; sin nombre se cae a `app.asksome`, y el nombre visible de
+la app no cambia. Además, un asset con un carácter de control hacía que
+`validate_mexf()` lanzara `ValueError` desde `Path.resolve()`, así que
+`--shell-plan`, `--debug-mexf`, `--install-mexf-shell` y la compilación
+terminaban con el traceback; ahora hay un diagnóstico («asset con caracteres de
+control en la ruta.») y `_stage_assets()` traduce cualquier fallo de resolución
+a `MexfCompileError`. Observación: con un proyecto cuyo `details.xml` tenga
+`<app>../../escaped</app>`, `--compile-mexf` debe escribir el artefacto dentro
+del proyecto; con un asset de ruta `"a\u0000b"`, los cuatro comandos deben
+salir con código 1 y el diagnóstico, sin traceback. Pruebas:
+`tests/test_mexf_artifact_paths.py`.
 
 **R-6a1c9d38** (auditoría interna del instalador de `.asksome`, ciclo 411,
 issue #232, sin reporte externo). `install_asksome()` verificaba la firma y

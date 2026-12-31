@@ -284,7 +284,24 @@ def validate_mexf(data: Dict[str, Any], *, project_root: Path | None = None) -> 
                     )
                 )
                 continue
-            candidate = (root / item["path"]).resolve()
+            if any(ord(char) < 32 for char in item["path"]):
+                diagnostics.append(
+                    Diagnostic(
+                        "asset con caracteres de control en la ruta.",
+                        f"assets[{index}].path",
+                    )
+                )
+                continue
+            try:
+                candidate = (root / item["path"]).resolve()
+            except (OSError, ValueError):
+                diagnostics.append(
+                    Diagnostic(
+                        "asset con una ruta no válida.",
+                        f"assets[{index}].path",
+                    )
+                )
+                continue
             if root not in candidate.parents and candidate != root:
                 diagnostics.append(Diagnostic("asset fuera de la raíz del proyecto.", f"assets[{index}].path"))
     return diagnostics

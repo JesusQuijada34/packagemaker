@@ -1,11 +1,22 @@
 # Cola de trabajo — PackageMaker
 
-Última revisión: 2026-12-30 (ciclo 411).
+Última revisión: 2026-12-31 (ciclo 412).
 
 Este archivo contiene sólo lo pendiente. El historial de los ciclos cerrados
 vive en `CHANGELOG.md`, `docs/bugs_en_observacion.md` y el issue
 correspondiente; el de los ciclos 349–386 está en
 `docs/archive/ciclos_mantenimiento.md`.
+
+El ciclo 412 corrigió dos hallazgos de auditoría interna del compilador `.mexf`
+(issue #233, sin reporte externo): `compile_mexf_project()` usaba el `<app>` de
+`details.xml` tal cual para el nombre por defecto del artefacto y para el
+prefijo del icono, así que un `<app>` con `..` guardaba el `.asksome` fuera del
+proyecto y leía el icono de allí (R-4a6c2e71), y un asset con un carácter de
+control reventaba `--shell-plan` con `ValueError` en vez de dar un diagnóstico
+(R-9b3f5c82). Publicado y registrado en `CHANGELOG.md`, con la observación en
+`docs/bugs_en_observacion.md`. Siguen bloqueados #86, #87, #88 y el `WIN32:
+ACCESO DENEGADO` de #133, #131/#134 esperan perfilado en el equipo del reporte
+y Q-046, Q-047 y Q-048 siguen pendientes de la decisión del propietario.
 
 El ciclo 411 corrigió R-6a1c9d38 (auditoría interna del instalador de
 `.asksome`, issue #232, sin reporte externo): `install_asksome()` nunca leía el

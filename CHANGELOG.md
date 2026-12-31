@@ -1,3 +1,44 @@
+## 2026-12-31 — El `.asksome` ya no se escribe fuera del proyecto (R-4a6c2e71 y R-9b3f5c82, ciclo 412)
+
+Corrección **R-4a6c2e71** y **R-9b3f5c82** (auditoría interna del compilador
+`.mexf`, issue #233, sin reporte externo). No cambia el formato `.asksome`, la
+API pública, el motor ni el método de compilación.
+
+- **Síntoma.** Con un `details.xml` cuyo `<app>` llevaba separadores o `..`
+  (un proyecto editado a mano o copiado de otra máquina),
+  `packagemaker.py --compile-mexf <proyecto>` escribía el artefacto fuera del
+  proyecto: `<app>../../escaped</app>` dejaba `escaped.asksome` en la carpeta
+  padre y la búsqueda del icono leía `escaped-icon.png` de allí. Además, un
+  `.mexf` con un asset cuya ruta llevaba un carácter de control (un NUL)
+  terminaba `--shell-plan`, `--debug-mexf`, `--install-mexf-shell` y la
+  compilación con el traceback de `ValueError: lstat: embedded null character
+  in path` en vez de un diagnóstico.
+- **Causa.** `compile_mexf_project()` construía el nombre por defecto
+  (`root / f"{details['app']}.asksome"`) y el prefijo del icono
+  (`f"{app}-icon"`) con el `<app>` de `details.xml` tal cual, sin reducirlo a un
+  único componente de ruta; `_find_project_icon()` unía ese texto a la ruta del
+  proyecto, así que un `..` la sacaba de él. Por otro lado,
+  `validate_mexf()` resolvía cada asset con `Path.resolve()` sin capturar
+  `ValueError`, que es lo que lanza `os.path.realpath` ante un NUL (y `OSError`
+  ante otros nombres que el sistema rechaza); el diagnóstico nunca llegaba a
+  producirse.
+- **Solución.** `_safe_app_segment()` reduce el `<app>` a un solo componente
+  (sin separadores, sin `..`, sin caracteres no imprimibles) y se usa para el
+  nombre del artefacto y para buscar el icono; cuando no queda nombre se cae a
+  `app.asksome`. El nombre visible de la app (`metadata.app`, la cabecera y el
+  resumen del CLI) no cambia. `validate_mexf()` informa de un asset con
+  caracteres de control y captura `(OSError, ValueError)` al resolver la ruta,
+  y `_stage_assets()` traduce ese mismo fallo a `MexfCompileError`.
+- **Pruebas.** `tests/test_mexf_artifact_paths.py` (8 casos: `<app>` con `..`,
+  con separador, sin nombre, icono fuera del proyecto, icono propio, y las tres
+  variantes del asset con caracteres de control). Siete fallan sin la
+  corrección. Comprobado también con el CLI real: `--compile-mexf` imprime
+  `<proyecto>/escaped.asksome` y `--shell-plan`, `--debug-mexf` y
+  `--compile-mexf` informan «asset con caracteres de control en la ruta.» con
+  código 1 y sin traceback.
+- **Cierre.** Publicado en `main`; la observación sigue en
+  `docs/bugs_en_observacion.md` y en el issue #233.
+
 ## 2026-12-30 — El acceso directo del `.asksome` instalado declara su icono (R-6a1c9d38, ciclo 411)
 
 Corrección **R-6a1c9d38** (auditoría interna del instalador de `.asksome`, issue

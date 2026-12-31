@@ -1,6 +1,6 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-30 (ciclo 411).
+Última revisión: 2026-12-31 (ciclo 412).
 Último commit procesado: `465caff` (no hay respuestas nuevas: Q-046, Q-047 y
 Q-048 siguen pendientes; el ciclo 411 sólo corrigió un bug reproducible del
 instalador de `.asksome` que no cambia el formato, la API pública ni el método
@@ -69,6 +69,11 @@ el ciclo 392 dos hallazgos de auditoría
 interna que no cambian el formato ni el método de compilación —R-2b7f4c19,
 verificación de la cola del `.iflapp`, y R-5d3a8e62, diagnóstico de `metadata`
 del `.mexf`—, y el ciclo 391 el bug reproducible R-8d4a1c62, issue #133).
+El ciclo 412 sólo corrigió dos bugs reproducibles del compilador `.mexf`
+que no cambian el formato, la API pública ni el método de compilación
+—R-4a6c2e71, el artefacto por defecto se escribía fuera del proyecto, y
+R-9b3f5c82, un asset con caracteres de control reventaba `--shell-plan`—,
+así que tampoco hay nada nuevo que aprobar.
 Los ciclos 378 (R-2f8d5a34,
 issue #201), 379 (R-3a4d9f61, issue #202), 380 (R-7f4d2a68, issue #203), 381
 (R-4d2b9e71, issue #204), 382 (R-9b7e2c14, issue #205), 383 (R-2f8d4a63,

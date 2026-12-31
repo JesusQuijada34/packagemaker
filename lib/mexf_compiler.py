@@ -163,7 +163,12 @@ def _stage_assets(project_root: Path, staging: Path, merged: Dict[str, Any]) -> 
             raise MexfCompileError(
                 f"assets[{index}] necesita una ruta relativa al proyecto: {relative!r}"
             )
-        source = (root / relative).resolve()
+        try:
+            source = (root / relative).resolve()
+        except (OSError, ValueError) as exc:
+            raise MexfCompileError(
+                f"assets[{index}] tiene una ruta no válida: {relative!r}"
+            ) from exc
         if root not in source.parents and source != root:
             raise MexfCompileError(f"asset fuera de la raíz del proyecto: {relative}")
         if not source.is_file():
@@ -299,6 +304,19 @@ if __name__ == "__main__":
 '''
 
 
+def _safe_app_segment(app: object) -> str:
+    """Componente de nombre de archivo a partir del ``<app>`` de ``details.xml``.
+
+    ``details.xml`` lo edita una persona: un ``<app>`` con separadores o ``..``
+    hacía que el artefacto por defecto se escribiera fuera del proyecto
+    (``../../otro.asksome``) y que la búsqueda del icono mirara fuera de él. Se
+    conserva el nombre tal cual cuando ya es un único componente.
+    """
+    name = Path(str(app or "").replace("\\", "/")).name
+    name = "".join(ch for ch in name if ch.isprintable()).strip()
+    return name if name not in ("", ".", "..") else "app"
+
+
 def _find_project_icon(project_root: Path, app: str) -> Optional[bytes]:
     """Busca un icono del proyecto para incrustarlo en claro en la cabecera.
 
@@ -391,9 +409,10 @@ def compile_mexf_project(
         "modules": module_names,
     }
 
-    output = Path(output_file) if output_file else root / f"{details['app']}.asksome"
+    app_segment = _safe_app_segment(details["app"])
+    output = Path(output_file) if output_file else root / f"{app_segment}.asksome"
 
-    icon = _find_project_icon(root, details["app"])
+    icon = _find_project_icon(root, app_segment)
     result = CompileResult(
         output=output,
         modules=module_names,
