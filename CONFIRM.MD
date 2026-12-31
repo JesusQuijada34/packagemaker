@@ -1,14 +1,14 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-31 (ciclo 415).
-Último commit procesado: `50e850b` (no hay respuestas nuevas: Q-046, Q-047 y
+Última revisión: 2026-12-31 (ciclo 417).
+Último commit procesado: `b6bde79` (no hay respuestas nuevas: Q-046, Q-047 y
 Q-048 siguen pendientes).
 
-El ciclo 415 sólo corrigió un bug reproducible del instalador de paquetes que no
-cambia el formato, la API pública ni el método de compilación —R-9d2b7c41,
-instalar un archivo que no es un paquete legible volcaba la traza de
-`zipfile.BadZipFile` en vez de explicar el motivo—, así que tampoco hay nada
-nuevo que aprobar. Lo mismo vale para los ciclos 391–414: sus entradas son bugs
+El ciclo 417 sólo corrigió un hallazgo de auditoría interna de la integración de
+shell que no cambia el formato, la API pública ni el método de compilación
+—R-4f7d2b83, `--install-shell-integration` no publicaba el paquete MIME y el
+`.reg` de Windows no abría el paquete—, así que tampoco hay nada nuevo que
+aprobar. Lo mismo vale para los ciclos 391–416: sus entradas son bugs
 reproducibles o hallazgos de auditoría interna, y su detalle vive en
 `CHANGELOG.md`, que es donde se conserva el historial.
 

@@ -7559,6 +7559,23 @@ en `docs/bugs_en_observacion.md`. Siguen bloqueados #86, #87, #88 y el `WIN32:
 ACCESO DENEGADO` de #133, #131/#134 esperan perfilado en el equipo del reporte y
 Q-046, Q-047 y Q-048 siguen pendientes de la decisión del propietario.
 
+## Ciclo 417 — la integración de shell registra los tipos MIME
+
+El ciclo 417 corrigió un hallazgo de auditoría interna de la integración de shell
+(issue #238, sin reporte externo): `--install-shell-integration` escribía el
+`.desktop` con `MimeType=application/x-iflapp;application/x-asksome;` y el
+`.thumbnailer`, pero ningún paquete `shared-mime-info`, así que el gestor de
+archivos seguía viendo los dos formatos como `application/octet-stream` y el
+doble clic no abría nada; además, el `.reg` de Windows no tenía
+`shell\open\command` y su `DefaultIcon` valía `"%1"`, que no es una ruta
+(R-4f7d2b83). Ahora se publica `mime/packages/packagemaker.xml` con los dos
+tipos y sus `glob`, y el `.reg` declara `Content Type`, el icono real y la orden
+`--open-package "%1"`. Publicado y registrado en `CHANGELOG.md`, con la
+observación en `docs/bugs_en_observacion.md`. Siguen bloqueados #86, #87, #88 y
+el `WIN32: ACCESO DENEGADO` de #133, #131/#134 esperan perfilado en el equipo
+del reporte y Q-046, Q-047 y Q-048 siguen pendientes de la decisión del
+propietario.
+
 ## Ciclos 396–415 — resúmenes que vivían en `bugs.md`
 
 Bloque movido desde `bugs.md` al dejar ese archivo sólo con lo pendiente

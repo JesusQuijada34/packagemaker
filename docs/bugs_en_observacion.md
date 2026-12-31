@@ -1,12 +1,27 @@
 # Bugs en observación
 
-Última revisión: 2026-12-31 (ciclo 416).
+Última revisión: 2026-12-31 (ciclo 417).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-4f7d2b83** (auditoría interna de la integración de shell, ciclo 417, issue
+#238, sin reporte externo). `install_shell_integration()` escribía el
+`.desktop` con `MimeType=application/x-iflapp;application/x-asksome;`, pero no
+publicaba el paquete `shared-mime-info`, así que el gestor de archivos seguía
+viendo los dos formatos como `application/octet-stream` y el doble clic no
+abría nada; el `.reg` de Windows tampoco tenía `shell\open\command` y su
+`DefaultIcon` valía `"%1"`. Ahora se escribe `mime/packages/packagemaker.xml`
+con los dos tipos y sus `glob`, y el `.reg` declara `Content Type`, el icono
+real y la orden `--open-package "%1"`. Observación:
+`--install-shell-integration` debe informar el XML de MIME, y
+`update-mime-database` debe aceptarlo y listar
+`application/x-iflapp:*.iflapp` / `application/x-asksome:*.asksome`; en Windows,
+el `.reg` importado debe abrir los paquetes con el ejecutable y mostrar su
+icono. Pruebas: `tests/test_shell_mime_registration.py`.
 
 **R-8a5f2c14** (auditoría interna de la integración de shell del `.mexf`, ciclo
 416, issue #237, sin reporte externo). `validate_mexf()` comprobaba que

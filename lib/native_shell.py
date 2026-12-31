@@ -21,12 +21,22 @@ import sys
 from pathlib import Path
 from typing import Dict, List, Optional, Sequence
 from urllib.parse import unquote, urlsplit
+from xml.sax.saxutils import escape
 
 from lib import xdg_paths
 
 IFLAPP_MIME = "application/x-iflapp"
 ASKSOME_MIME = "application/x-asksome"
 MIME_TYPES = (IFLAPP_MIME, ASKSOME_MIME)
+
+#: Tipo MIME, patrón de archivo y descripción de cada formato de paquete.
+MIME_ENTRIES = (
+    (IFLAPP_MIME, "*.iflapp", "Paquete Fluthin (.iflapp)"),
+    (ASKSOME_MIME, "*.asksome", "Extensión Fluthin (.asksome)"),
+)
+
+MIME_PACKAGE_NAME = "packagemaker.xml"
+MIME_ICON = "application-x-executable"
 
 THUMBNAILER_ENTRY_NAME = "packagemaker.thumbnailer"
 THUMBNAILER_RUNNER_NAME = "packagemaker-thumbnailer"
@@ -339,18 +349,89 @@ def write_desktop_entry(
     return entry
 
 
-def _registry_scaffold() -> str:
-    """Plantilla ``.reg`` que asocia los tipos MIME y el generador de iconos."""
-    lines = ["Windows Registry Editor Version 5.00", ""]
-    for mime, ext in ((IFLAPP_MIME, ".iflapp"), (ASKSOME_MIME, ".asksome")):
+def render_mime_xml(*, icon: str = MIME_ICON) -> str:
+    """Paquete ``shared-mime-info`` que enseña al escritorio los dos formatos.
+
+    Un ``.desktop`` con ``MimeType=`` no crea la asociación: el gestor de
+    archivos deduce el tipo por las reglas ``glob`` de la base MIME. Sin este
+    archivo, ``--install-shell-integration`` escribía el lanzador y el
+    generador de miniaturas, pero ``.iflapp`` y ``.asksome`` seguían siendo
+    ``application/octet-stream`` y el doble clic no abría nada.
+    """
+    lines = [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">',
+    ]
+    for mime, pattern, comment in MIME_ENTRIES:
         lines += [
-            f"[HKEY_CLASSES_ROOT\\{ext}]",
-            f'@="{mime}"',
+            f'  <mime-type type="{escape(mime)}">',
+            f"    <comment>{escape(comment)}</comment>",
+            f'    <glob pattern="{escape(pattern)}"/>',
+            f'    <icon name="{escape(icon)}"/>',
+            "  </mime-type>",
+        ]
+    lines.append("</mime-info>")
+    return "\n".join(lines) + "\n"
+
+
+def write_mime_package(directory: Path | str, *, icon: str = MIME_ICON) -> Path:
+    """Escribe el paquete MIME en *directory* (``mime/packages``) y lo devuelve."""
+    directory = Path(directory)
+    directory.mkdir(parents=True, exist_ok=True)
+    target = directory / MIME_PACKAGE_NAME
+    target.write_text(render_mime_xml(icon=icon), encoding="utf-8")
+    return target
+
+
+def _reg_string(value: str) -> str:
+    """Valor de texto de un ``.reg``, con las barras y comillas escapadas."""
+    escaped = str(value).replace("\\", "\\\\").replace('"', '\\"')
+    return f'"{escaped}"'
+
+
+def _windows_open_command(command: Sequence[str]) -> str:
+    """Orden de ``shell\\open\\command``; Explorer sustituye ``%1`` por la ruta."""
+    parts = []
+    for part in command:
+        text = str(part)
+        if any(char in text for char in " \t"):
+            text = f'"{text}"'
+        parts.append(text)
+    return " ".join(parts) + ' --open-package "%1"'
+
+
+def _registry_scaffold(command: Sequence[str] = ()) -> str:
+    """Plantilla ``.reg`` con el tipo MIME, el icono real y la orden de apertura.
+
+    Antes sólo declaraba la extensión y un ``DefaultIcon`` igual a ``%1``, que
+    no es una ruta: Explorer mostraba el icono genérico y el doble clic no
+    abría el paquete porque no existía ``shell\\open\\command``.
+    """
+    lines = ["Windows Registry Editor Version 5.00", ""]
+    executable = str(command[0]) if command else ""
+    for mime, _pattern, description in MIME_ENTRIES:
+        extension = _pattern.lstrip("*")
+        lines += [
+            f"[HKEY_CLASSES_ROOT\\{extension}]",
+            f"@={_reg_string(mime)}",
+            f'"Content Type"={_reg_string(mime)}',
             "",
-            f"[HKEY_CLASSES_ROOT\\{mime}\\DefaultIcon]",
-            '@="%1"',
+            f"[HKEY_CLASSES_ROOT\\{mime}]",
+            f"@={_reg_string(description)}",
             "",
         ]
+        if executable:
+            lines += [
+                f"[HKEY_CLASSES_ROOT\\{mime}\\DefaultIcon]",
+                f"@={_reg_string(executable + ',0')}",
+                "",
+                f"[HKEY_CLASSES_ROOT\\{mime}\\shell\\open]",
+                f"@={_reg_string('Abrir con Influent Package Maker')}",
+                "",
+                f"[HKEY_CLASSES_ROOT\\{mime}\\shell\\open\\command]",
+                f"@={_reg_string(_windows_open_command(command))}",
+                "",
+            ]
     return "\n".join(lines) + "\n"
 
 
@@ -362,11 +443,12 @@ def install_shell_integration(
 ) -> Dict[str, List[str]]:
     """Registra la integración del shell y devuelve las rutas escritas.
 
-    En Linux/macOS (freedesktop) escribe el ``.thumbnailer`` y el ``.desktop``;
-    en Windows genera un ``.reg`` para importar manualmente. Nunca lanza si el
-    directorio destino no se puede escribir: informa en la lista ``skipped``.
-    ``command`` es la orden real de la aplicación (por omisión,
-    :func:`app_command`); antes se escribía ``packagemaker``, que no existe.
+    En Linux/macOS (freedesktop) escribe el paquete MIME con los dos tipos, el
+    ``.thumbnailer`` y el ``.desktop``; en Windows genera un ``.reg`` para
+    importar manualmente. Nunca lanza si el directorio destino no se puede
+    escribir: informa en la lista ``skipped``. ``command`` es la orden real de
+    la aplicación (por omisión, :func:`app_command`); antes se escribía
+    ``packagemaker``, que no existe.
     """
     platform_name = platform_name or sys.platform
     command = list(command) if command is not None else app_command()
@@ -378,7 +460,7 @@ def install_shell_integration(
         try:
             directory.mkdir(parents=True, exist_ok=True)
             reg = directory / "packagemaker-shell.reg"
-            reg.write_text(_registry_scaffold(), encoding="utf-16")
+            reg.write_text(_registry_scaffold(command), encoding="utf-16")
             written.append(str(reg))
         except OSError as exc:
             skipped.append(f"{directory}: {exc}")
@@ -386,6 +468,7 @@ def install_shell_integration(
 
     base = Path(target_dir) if target_dir else xdg_paths.data_home()
     try:
+        written.append(str(write_mime_package(base / "mime" / "packages")))
         write_thumbnailer(base / "thumbnailers", command=command)
         written.extend(str(path) for path in thumbnailer_files(base / "thumbnailers"))
         desktop = write_desktop_entry(

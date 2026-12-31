@@ -1,3 +1,47 @@
+## 2026-12-31 — La integración de shell registra los tipos MIME y la apertura en Windows (R-4f7d2b83, ciclo 417)
+
+Corrección **R-4f7d2b83** (auditoría interna de la integración de shell, issue
+#238, sin reporte externo). No cambia el formato `.iflapp`/`.asksome`, la API
+pública, el motor ni el método de compilación.
+
+- **Síntoma.** `python packagemaker.py --install-shell-integration` («Registrar
+  la asociación MIME y el generador de miniaturas del SO») escribía el
+  `.thumbnailer`, su lanzador y el `.desktop`, pero ningún archivo en
+  `mime/packages/`. El `.desktop` declaraba `MimeType=application/x-iflapp;`
+  `application/x-asksome;` y el `.thumbnailer` pedía esos tipos, pero la base
+  MIME no tenía sus reglas `glob`, así que el gestor de archivos seguía viendo
+  `.iflapp` y `.asksome` como `application/octet-stream`: la asociación no
+  aparecía y el doble clic no abría el paquete. En Windows el `.reg` declaraba
+  la extensión y un `DefaultIcon` con valor `"%1"` —que no es una ruta—, y no
+  escribía `shell\open\command`, de modo que tampoco abría nada ni mostraba el
+  icono real.
+- **Causa.** `install_shell_integration()` daba por hecha la asociación al
+  escribir el `.desktop`; en freedesktop el tipo lo decide la base MIME
+  (`shared-mime-info`), que necesita un paquete con `glob` por formato.
+  `_registry_scaffold()` era un esbozo: no recibía la orden real de la
+  aplicación y no generaba la clave de apertura que usa Explorer.
+- **Solución.** `lib/native_shell.py` expone `render_mime_xml()` y
+  `write_mime_package()`: un paquete `mime/packages/packagemaker.xml` con los
+  dos tipos, sus `glob` (`*.iflapp`, `*.asksome`) y un icono del tema
+  (`application-x-executable`), que `install_shell_integration()` escribe e
+  informa en `written`. En Windows `_registry_scaffold(command)` añade
+  `"Content Type"`, un `DefaultIcon` con el ejecutable real y
+  `shell\open\command` con `"<ejecutable>" --open-package "%1"`; la orden se
+  escapa como valor `.reg` y `%1` queda literal para Explorer. Sin orden de
+  aplicación (llamada vacía) el `.reg` declara sólo los tipos, sin claves de
+  apertura falsas.
+- **Pruebas.** `tests/test_shell_mime_registration.py` (5 casos: paquete MIME
+  escrito y coherente con el `.desktop` y el `.thumbnailer`, XML válido y
+  escapado, CLI real que lo publica en `XDG_DATA_HOME`, `.reg` con
+  `shell\open\command` y `DefaultIcon` reales, y `.reg` sin orden cuando no la
+  hay); los cinco fallan sin la corrección. `update-mime-database` acepta el
+  paquete y registra `application/x-iflapp:*.iflapp` y
+  `application/x-asksome:*.asksome` en `globs2`; `example.mexf` sigue
+  instalando su propia integración. La suite completa y `pyflakes` siguen
+  limpios.
+- **Cierre.** Publicado en `main`; la observación sigue en
+  `docs/bugs_en_observacion.md` y en el issue #238.
+
 ## 2026-12-31 — Una entrada mal escrita del `.mexf` se explica en vez de desaparecer (R-8a5f2c14, ciclo 416)
 
 Corrección **R-8a5f2c14** (auditoría interna de la integración de shell del
