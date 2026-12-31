@@ -1,12 +1,28 @@
 # Bugs en observación
 
-Última revisión: 2026-12-31 (ciclo 415).
+Última revisión: 2026-12-31 (ciclo 416).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-8a5f2c14** (auditoría interna de la integración de shell del `.mexf`, ciclo
+416, issue #237, sin reporte externo). `validate_mexf()` comprobaba que
+`file_associations`, `context_menus` y `registry` fueran listas, pero no sus
+entradas, y `plan_from_document()` normaliza con `str()` y descarta lo que no
+reconoce: un documento con `file_associations: ["texto"]` informaba «Asociaciones:
+0» e instalaba la integración sin asociar el tipo de archivo, y un
+`open_command: [1, 2]` dejaba un `.desktop` con `Exec=[1, 2]`. Ahora cada entrada
+se valida (objeto YAML, campos de texto, `extensions` como lista de textos,
+`registry` con `path` y `values` como objeto, `environments` con valores
+simples) y el diagnóstico nombra la entrada y el campo. Observación: los
+documentos de prueba de la auditoría deben responder `[ERROR] … No se pudo leer
+el plan de shell: file_associations[0]…` en `--shell-plan` e
+`--install-mexf-shell`, sin escribir nada, y `example.mexf` debe seguir
+planificando sus 2 asociaciones y 8 menús. Pruebas:
+`tests/test_mexf_entry_validation.py`.
 
 **R-9d2b7c41** (auditoría interna del instalador de paquetes, ciclo 415,
 issue #236, sin reporte externo). `IFLAPPInstallerWorker.run()` abría con

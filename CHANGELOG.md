@@ -1,3 +1,54 @@
+## 2026-12-31 — Una entrada mal escrita del `.mexf` se explica en vez de desaparecer (R-8a5f2c14, ciclo 416)
+
+Corrección **R-8a5f2c14** (auditoría interna de la integración de shell del
+`.mexf`, issue #237, sin reporte externo). No cambia el formato
+`.mexf`/`.asksome`, la API pública, el motor ni el método de compilación.
+
+- **Síntoma.** Un documento cuya sección de shell tenía una entrada mal escrita
+  pasaba la validación y la entrada se perdía en silencio. Con
+  `file_associations: ["texto"]`, `--shell-plan` respondía «Asociaciones: 0» y
+  `--install-mexf-shell` daba la instalación por buena: escribía los dos
+  `.thumbnailer` y ningún `.desktop` ni XML de MIME, así que el tipo de archivo
+  declarado no quedaba asociado a nada. Con
+  `open_command: [1, 2]` el `.desktop` se instalaba con `Exec=[1, 2]`, un
+  lanzador que no arranca nada. Lo mismo con un `context_menus` sin `command`,
+  con `extensions: .txt` (texto en vez de lista), con un `registry` sin `path`,
+  con `values` que no era un objeto y con un valor de `environments` que no era
+  simple.
+- **Causa.** `validate_mexf()` sólo comprobaba que `file_associations`,
+  `context_menus` y `registry` fueran listas (R-9b4e7a52), nunca sus entradas.
+  `plan_from_document()` normaliza con `str()` y descarta lo que no reconoce
+  (`if not isinstance(item, dict): continue`, `if not raw_ext: continue`,
+  `if not (label and command): continue`), de modo que un error de escritura se
+  convertía en «no hay nada que instalar» sin ningún diagnóstico.
+- **Solución.** `_validate_shell_sections()` revisa cada entrada: debe ser un
+  objeto YAML; una asociación necesita `extension` y sus campos de texto
+  (`mime_type`, `prog_id`, `description`, `icon`/`default_icon`,
+  `open_command`) deben ser texto; un menú contextual necesita `label` y
+  `command`, y `extensions` debe ser una lista de textos; una entrada de
+  `registry` necesita `path`, `values` debe ser un objeto de valores simples y
+  los valores de `environments` deben ser simples. Un valor vacío
+  (`IPM_HOME:`) también se informa, porque `str(None)` escribía
+  `IPM_HOME=None`; los campos opcionales vacíos (`icon:` sin valor) se siguen
+  aceptando. El diagnóstico nombra la entrada y
+  el campo (`file_associations[0].open_command debe ser texto entre comillas; se
+  leyó una lista.`) y llega por el mismo camino a `--shell-plan`,
+  `--install-mexf-shell`, `--compile-mexf`, `--debug-mexf` y al editor, que lo
+  marca en la línea del documento.
+- **Pruebas.** `tests/test_mexf_entry_validation.py` (17 casos: entrada de
+  texto, asociación sin `extension`, extensión numérica, `open_command` en
+  lista, menú sin `command`, `extensions` como texto y con un número dentro,
+  `registry` sin `path`, `values` en lista, `environments` en lista y vacío,
+  `values` vacío, campos opcionales vacíos aceptados, documento válido sin
+  diagnósticos, JSON legacy con textos, instalación que no escribe nada y lint
+  del editor); catorce fallan sin la corrección. Comprobado con el CLI real sobre los documentos de prueba:
+  `--shell-plan` y `--install-mexf-shell` responden `[ERROR] … No se pudo leer
+  el plan de shell: file_associations[0]: cada entrada debe ser un objeto
+  YAML…` y `example.mexf` sigue validando y planificando sus 2 asociaciones y
+  8 menús. La suite completa y `pyflakes` siguen limpios.
+- **Cierre.** Publicado en `main`; la observación sigue en
+  `docs/bugs_en_observacion.md`.
+
 ## 2026-12-31 — Instalar un paquete ilegible explica el motivo en vez de volcar la traza (R-9d2b7c41, ciclo 415)
 
 Corrección **R-9d2b7c41** (auditoría interna del instalador de paquetes, issue

@@ -7544,6 +7544,21 @@ siguiente arranque lo encontraba. Ahora `lib/import_paths.py` la añade antes de
 revalidar; issue #209, hallazgo de una auditoría interna). Corregido, probado y
 publicado.
 
+## Ciclo 416 — una entrada mal escrita del `.mexf` se explica
+
+El ciclo 416 corrigió un hallazgo de auditoría interna de la integración de shell
+del `.mexf` (issue #237, sin reporte externo): `validate_mexf()` comprobaba que
+`file_associations`, `context_menus` y `registry` fueran listas, pero no sus
+entradas, y `plan_from_document()` normaliza con `str()` y descarta lo que no
+reconoce. Un documento con `file_associations: ["texto"]` informaba
+«Asociaciones: 0» e instalaba la integración sin asociar el tipo de archivo, y un
+`open_command: [1, 2]` dejaba un `.desktop` con `Exec=[1, 2]` (R-8a5f2c14). Ahora
+`_validate_shell_sections()` revisa cada entrada y el diagnóstico nombra la
+entrada y el campo. Publicado y registrado en `CHANGELOG.md`, con la observación
+en `docs/bugs_en_observacion.md`. Siguen bloqueados #86, #87, #88 y el `WIN32:
+ACCESO DENEGADO` de #133, #131/#134 esperan perfilado en el equipo del reporte y
+Q-046, Q-047 y Q-048 siguen pendientes de la decisión del propietario.
+
 ## Ciclos 396–415 — resúmenes que vivían en `bugs.md`
 
 Bloque movido desde `bugs.md` al dejar ese archivo sólo con lo pendiente

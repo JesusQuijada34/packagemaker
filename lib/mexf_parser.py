@@ -214,6 +214,160 @@ def _describe_value(value: Any) -> str:
     return f"{type(value).__name__} {value!r}"
 
 
+def _is_scalar(value: Any) -> bool:
+    return isinstance(value, (str, int, float, bool))
+
+
+#: Campos de una asociación que acaban tal cual en el ``.desktop``, el XML de
+#: MIME o el ``.reg``; cada tupla son los alias aceptados, el primero canónico.
+_ASSOCIATION_TEXT_FIELDS = (
+    ("extension", "ext"),
+    ("mime_type",),
+    ("prog_id", "progid"),
+    ("description",),
+    ("default_icon", "icon"),
+    ("open_command",),
+)
+_CONTEXT_MENU_TEXT_FIELDS = (("target",), ("label", "name"), ("command", "exec"), ("icon",))
+_CONTEXT_MENU_REQUIRED = (("label", "name"), ("command", "exec"))
+
+
+def _first_present(item: Dict[str, Any], aliases) -> tuple:
+    for key in aliases:
+        if item.get(key) is not None:
+            return key, item[key]
+    return aliases[0], None
+
+
+def _check_text_field(
+    item: Dict[str, Any],
+    aliases,
+    path: str,
+    diagnostics: List[Diagnostic],
+    *,
+    required: bool = False,
+) -> None:
+    """Diagnostica un campo que el plan convierte con ``str()``.
+
+    ``str()`` acepta cualquier valor, así que una lista o un número se
+    convertían en texto y acababan en el ``.desktop`` instalado
+    (``Exec=[1, 2]``) en lugar de avisar.
+    """
+    key, value = _first_present(item, aliases)
+    if value is None:
+        if required:
+            diagnostics.append(Diagnostic(f"cada entrada necesita {aliases[0]}.", path))
+        return
+    if not isinstance(value, str):
+        diagnostics.append(
+            Diagnostic(
+                f"{path}.{key} debe ser texto entre comillas;"
+                f" se leyó {_describe_value(value)}.",
+                f"{path}.{key}",
+            )
+        )
+    elif required and not value.strip():
+        diagnostics.append(Diagnostic(f"{path}.{key} no puede estar vacío.", f"{path}.{key}"))
+
+
+def _check_simple_value(value: Any, path: str, diagnostics: List[Diagnostic]) -> None:
+    """Diagnostica un valor que acaba en un archivo de entorno o del registro.
+
+    ``str()`` convierte una lista en su ``repr`` y un valor vacío en ``None``,
+    así que ``IPM_HOME: [1, 2]`` dejaba ``IPM_HOME=['1', '2']`` y
+    ``IPM_HOME:`` dejaba ``IPM_HOME=None`` en ``environment.d``.
+    """
+    if value is None:
+        diagnostics.append(Diagnostic(f"{path} no puede estar vacío.", path))
+    elif not _is_scalar(value):
+        diagnostics.append(
+            Diagnostic(
+                f"{path} debe ser un valor simple; se leyó {_describe_value(value)}.",
+                path,
+            )
+        )
+
+
+def _validate_shell_sections(data: Dict[str, Any], diagnostics: List[Diagnostic]) -> None:
+    """Valida las entradas de las secciones que genera la integración de shell.
+
+    ``plan_from_document()`` normaliza con ``str()`` y descarta lo que no
+    reconoce (una entrada que no es un objeto, una asociación sin extensión, un
+    menú sin comando), así que un error de escritura se convertía en «no hay
+    nada que instalar» sin aviso: el documento declaraba la asociación y el tipo
+    de archivo no quedaba asociado a nada (R-8a5f2c14).
+    """
+    for section in ("file_associations", "context_menus", "registry"):
+        if section not in data:
+            continue
+        entries = data[section]
+        if not isinstance(entries, list):
+            diagnostics.append(Diagnostic(f"{section} debe ser una lista.", section))
+            continue
+        for index, item in enumerate(entries):
+            path = f"{section}[{index}]"
+            if not isinstance(item, dict):
+                diagnostics.append(
+                    Diagnostic(
+                        "cada entrada debe ser un objeto YAML;"
+                        f" se leyó {_describe_value(item)}.",
+                        path,
+                    )
+                )
+                continue
+            if section == "file_associations":
+                for aliases in _ASSOCIATION_TEXT_FIELDS:
+                    _check_text_field(
+                        item,
+                        aliases,
+                        path,
+                        diagnostics,
+                        required=aliases == ("extension", "ext"),
+                    )
+            elif section == "context_menus":
+                for aliases in _CONTEXT_MENU_TEXT_FIELDS:
+                    _check_text_field(
+                        item,
+                        aliases,
+                        path,
+                        diagnostics,
+                        required=aliases in _CONTEXT_MENU_REQUIRED,
+                    )
+                _check_text_field(item, ("extension",), path, diagnostics)
+                extensions = item.get("extensions")
+                if extensions is not None and not isinstance(extensions, list):
+                    diagnostics.append(
+                        Diagnostic(
+                            f"{path}.extensions debe ser una lista.",
+                            f"{path}.extensions",
+                        )
+                    )
+                elif isinstance(extensions, list):
+                    for position, value in enumerate(extensions):
+                        if not isinstance(value, str):
+                            diagnostics.append(
+                                Diagnostic(
+                                    f"{path}.extensions[{position}] debe ser texto"
+                                    f" entre comillas; se leyó {_describe_value(value)}.",
+                                    f"{path}.extensions[{position}]",
+                                )
+                            )
+            else:
+                _check_text_field(item, ("path",), path, diagnostics, required=True)
+                values = item.get("values")
+                if values is not None and not isinstance(values, dict):
+                    diagnostics.append(
+                        Diagnostic(f"{path}.values debe ser un objeto.", f"{path}.values")
+                    )
+                elif isinstance(values, dict):
+                    for key, value in values.items():
+                        _check_simple_value(value, f"{path}.values[{key}]", diagnostics)
+    environments = data.get("environments")
+    if isinstance(environments, dict):
+        for key, value in environments.items():
+            _check_simple_value(value, f"environments.{key}", diagnostics)
+
+
 def validate_mexf(data: Dict[str, Any], *, project_root: Path | None = None) -> List[Diagnostic]:
     diagnostics: List[Diagnostic] = []
     if data.get("format") != "mexf":
@@ -258,12 +412,10 @@ def validate_mexf(data: Dict[str, Any], *, project_root: Path | None = None) -> 
                 diagnostics.append(Diagnostic("command.executable es obligatorio.", f"{section}[{index}]"))
             if section == "commands" and not isinstance(item.get("args", []), list):
                 diagnostics.append(Diagnostic("command.args debe ser una lista argv.", f"{section}[{index}].args"))
-    for section in ("file_associations", "context_menus", "registry"):
-        if section in data and not isinstance(data[section], list):
-            diagnostics.append(Diagnostic(f"{section} debe ser una lista.", section))
     for section in ("shortcuts", "environments", "runtime"):
         if section in data and not isinstance(data[section], dict):
             diagnostics.append(Diagnostic(f"{section} debe ser un objeto.", section))
+    _validate_shell_sections(data, diagnostics)
     assets = data.get("assets", [])
     if not isinstance(assets, list):
         diagnostics.append(Diagnostic("assets debe ser una lista.", "assets"))
