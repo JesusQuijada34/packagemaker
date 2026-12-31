@@ -1597,6 +1597,8 @@
     "help_repair_project": "فتح MoonFix بالمشروع المحدد",
     "help_edit_mexf": "فتح ملف إضافات .mexf في المحرر",
     "help_create_mexf": "فتح مربع إنشاء .mexf في المجلد المحدد",
-    "help_install_mexf": "تثبيت الإضافات المعلنة في ملف .mexf"
+    "help_install_mexf": "تثبيت الإضافات المعلنة في ملف .mexf",
+    "err_headless_dialog_only": "[ERROR] الإجراء '{action}' موجود فقط كمربع حوار في الواجهة؛ في الوضع بلا نافذة لا يوجد ما يُفتح. شغّله بدون --headless.",
+    "err_headless_dialog_alternative": "[INFO] المهمة نفسها بلا نافذة: {alternative}"
   }
 }

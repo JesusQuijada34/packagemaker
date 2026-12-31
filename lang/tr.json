@@ -1597,6 +1597,8 @@
     "help_repair_project": "MoonFix'i belirtilen projeyle aç",
     "help_edit_mexf": "Bir .mexf uzantı dosyasını düzenleyicide aç",
     "help_create_mexf": ".mexf oluşturma penceresini belirtilen klasörde aç",
-    "help_install_mexf": "Bir .mexf dosyasında tanımlı uzantıları kur"
+    "help_install_mexf": "Bir .mexf dosyasında tanımlı uzantıları kur",
+    "err_headless_dialog_only": "[ERROR] '{action}' eylemi yalnızca arayüz iletişim kutusu olarak var; penceresiz modda açılacak bir şey yok. --headless olmadan çalıştırın.",
+    "err_headless_dialog_alternative": "[INFO] Aynı görev penceresiz: {alternative}"
   }
 }

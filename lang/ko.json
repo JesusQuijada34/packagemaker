@@ -1597,6 +1597,8 @@
     "help_repair_project": "지정한 프로젝트로 MoonFix 열기",
     "help_edit_mexf": ".mexf 확장 파일을 편집기에서 열기",
     "help_create_mexf": "지정한 폴더에서 .mexf 만들기 대화상자 열기",
-    "help_install_mexf": ".mexf 파일에 선언된 확장 설치"
+    "help_install_mexf": ".mexf 파일에 선언된 확장 설치",
+    "err_headless_dialog_only": "[ERROR] '{action}' 작업은 인터페이스 대화 상자로만 존재합니다. 창 없이 모드에서는 열 것이 없습니다. --headless 없이 실행하세요.",
+    "err_headless_dialog_alternative": "[INFO] 같은 작업을 창 없이: {alternative}"
   }
 }

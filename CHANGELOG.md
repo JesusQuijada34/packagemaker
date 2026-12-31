@@ -1,3 +1,43 @@
+## 2026-12-31 — `--headless` deja de abrir diálogos invisibles en el CLI (R-4c8f2a91, ciclo 418)
+
+Corrección **R-4c8f2a91** (auditoría interna del CLI, issue #239, sin reporte
+externo). No cambia el formato `.iflapp`/`.asksome`, la API pública, el motor ni
+el método de compilación.
+
+- **Síntoma.** `python packagemaker.py --headless --install-mexf documento.mexf`
+  no instalaba nada y no terminaba: se quedaba esperando para siempre. Lo mismo
+  con `--install-package`, `--open-package`, `--edit-mexf`, `--create-mexf`,
+  `--install-folder`, `--create-project` y `--repair-project` junto a
+  `--headless`. En un script, en CI o por SSH el diálogo modal no se ve ni se
+  puede cerrar, así que el proceso nunca salía; sin `DISPLAY` ni siquiera
+  arrancaba y con `QT_QPA_PLATFORM=offscreen` se quedaba bloqueado en `exec()`.
+- **Causa.** `CLIHandler.get_action()` devolvía para las acciones de diálogo
+  `shell_options = {'compact': False, 'shell_mode': False}`, sin la clave
+  `headless`, y `main()` decide entre flujo sin ventana y flujo con ventana con
+  `action_options.get('headless')`: el `--headless` de la línea de órdenes se
+  perdía, la acción caía en la rama de GUI y `showInstallMexfDialog()`
+  bloqueaba en `dialogoInstalarMexf.exec()`.
+- **Solución.** `shell_options` viaja con `headless` y `main()` propaga
+  `--headless` a `action_options` para todas las acciones. `handle_cli_action()`
+  explica la situación en vez de abrir un diálogo invisible: las acciones que
+  sólo tienen diálogo (`GUI_ONLY_ACTIONS`) responden con un mensaje traducido a
+  los 14 idiomas y salen con código 1, y cuando existe una vía sin ventana se
+  indica en el propio mensaje (`--install-mexf` → `--install-mexf-shell`,
+  `--create-project` → `create`, `--repair-project` → `moonfix --project`,
+  `--open-package` → `--inspect`). El flujo con ventana no cambia:
+  `_handle_gui_actions()` sigue abriendo el mismo diálogo.
+- **Pruebas.** `tests/test_cli_headless_dialogs.py` (22 casos): dos ejecutan el
+  CLI de verdad y comprueban que termina con código 1 y el mensaje —con el
+  código anterior se quedaban esperando hasta el `timeout`—, uno fija que
+  `get_action()` lleva `headless`, una tabla concreta para `GUI_ONLY_ACTIONS`,
+  ocho que cada acción de diálogo se niega en modo sin ventana, uno que sin vía
+  alternativa no se inventa una pista, ocho que la GUI sigue despachando su
+  diálogo y uno la paridad de las dos claves nuevas en los catorce catálogos.
+  Once de los casos fallan sin la corrección. La suite completa y `pyflakes`
+  siguen limpios.
+- **Cierre.** Publicado en `main`; la observación sigue en
+  `docs/bugs_en_observacion.md` y en el issue #239.
+
 ## 2026-12-31 — La integración de shell registra los tipos MIME y la apertura en Windows (R-4f7d2b83, ciclo 417)
 
 Corrección **R-4f7d2b83** (auditoría interna de la integración de shell, issue

@@ -97,6 +97,8 @@ CLI_SOURCE: Dict[str, str] = {
     "cli.err_project_repair": "[ERROR] No se pudo reparar el proyecto {path}: {error}",
     "cli.moonfix_done": "[OK] MoonFix completado. Archivos reparados/restaurados: {count}",
     "cli.err_needs_gui": "[ERROR] Acción '{action}' requiere GUI pero no se proporcionó clase",
+    "cli.err_headless_dialog_only": "[ERROR] La acción '{action}' sólo existe como diálogo de la interfaz; en modo sin ventana no hay nada que abrir. Omite --headless para usarla.",
+    "cli.err_headless_dialog_alternative": "[INFO] La misma tarea sin ventana: {alternative}",
     "cli.warn_unknown_action": "[AVISO] Acción desconocida: {action}",
     "cli.mexf_compile_arg": "[ERROR] Debes indicar la carpeta del proyecto con --compile-mexf",
     "cli.err_not_a_folder": "[ERROR] La ruta no es una carpeta o no es accesible: {path}",
@@ -224,6 +226,8 @@ CLI_ENGLISH: Dict[str, str] = {
     "cli.err_project_repair": "[ERROR] Could not repair the project {path}: {error}",
     "cli.moonfix_done": "[OK] MoonFix completed. Files repaired/restored: {count}",
     "cli.err_needs_gui": "[ERROR] Action '{action}' requires a GUI and no class was provided",
+    "cli.err_headless_dialog_only": "[ERROR] Action '{action}' only exists as a dialog in the interface; in windowless mode there is nothing to open. Run it without --headless.",
+    "cli.err_headless_dialog_alternative": "[INFO] The same task without a window: {alternative}",
     "cli.warn_unknown_action": "[NOTICE] Unknown action: {action}",
     "cli.mexf_compile_arg": "[ERROR] You must provide the project folder with --compile-mexf",
     "cli.err_not_a_folder": "[ERROR] The path is not a folder or is not accessible: {path}",
@@ -2880,4 +2884,58 @@ _SHELL_ACTION_TEXTS = {
 }
 
 for _code, _texts in _SHELL_ACTION_TEXTS.items():
+    CLI_CURATED[_code].update(_texts)
+
+_HEADLESS_DIALOG_TEXTS = {
+    "fr": {
+        "cli.err_headless_dialog_only": "[ERROR] L'action '{action}' n'existe que sous forme de boîte de dialogue dans l'interface ; sans fenêtre, il n'y a rien à ouvrir. Exécutez-la sans --headless.",
+        "cli.err_headless_dialog_alternative": "[INFO] La même tâche sans fenêtre : {alternative}",
+    },
+    "de": {
+        "cli.err_headless_dialog_only": "[ERROR] Die Aktion '{action}' existiert nur als Dialog der Oberfläche; ohne Fenster gibt es nichts zu öffnen. Führe sie ohne --headless aus.",
+        "cli.err_headless_dialog_alternative": "[INFO] Dieselbe Aufgabe ohne Fenster: {alternative}",
+    },
+    "it": {
+        "cli.err_headless_dialog_only": "[ERROR] L'azione '{action}' esiste solo come finestra di dialogo dell'interfaccia; senza finestra non c'è nulla da aprire. Eseguila senza --headless.",
+        "cli.err_headless_dialog_alternative": "[INFO] La stessa operazione senza finestra: {alternative}",
+    },
+    "pt": {
+        "cli.err_headless_dialog_only": "[ERROR] A ação '{action}' só existe como diálogo da interface; sem janela não há nada para abrir. Execute-a sem --headless.",
+        "cli.err_headless_dialog_alternative": "[INFO] A mesma tarefa sem janela: {alternative}",
+    },
+    "nl": {
+        "cli.err_headless_dialog_only": "[ERROR] De actie '{action}' bestaat alleen als dialoogvenster van de interface; zonder venster is er niets te openen. Voer de actie uit zonder --headless.",
+        "cli.err_headless_dialog_alternative": "[INFO] Dezelfde taak zonder venster: {alternative}",
+    },
+    "pl": {
+        "cli.err_headless_dialog_only": "[ERROR] Akcja '{action}' istnieje tylko jako okno dialogowe interfejsu; bez okna nie ma czego otwierać. Uruchom ją bez --headless.",
+        "cli.err_headless_dialog_alternative": "[INFO] To samo zadanie bez okna: {alternative}",
+    },
+    "tr": {
+        "cli.err_headless_dialog_only": "[ERROR] '{action}' eylemi yalnızca arayüz iletişim kutusu olarak var; penceresiz modda açılacak bir şey yok. --headless olmadan çalıştırın.",
+        "cli.err_headless_dialog_alternative": "[INFO] Aynı görev penceresiz: {alternative}",
+    },
+    "ru": {
+        "cli.err_headless_dialog_only": "[ERROR] Действие '{action}' существует только как диалог интерфейса; без окна открывать нечего. Запустите его без --headless.",
+        "cli.err_headless_dialog_alternative": "[INFO] Та же задача без окна: {alternative}",
+    },
+    "ja": {
+        "cli.err_headless_dialog_only": "[ERROR] アクション '{action}' はインターフェースのダイアログとしてのみ存在します。ウィンドウなしでは開くものがありません。--headless を付けずに実行してください。",
+        "cli.err_headless_dialog_alternative": "[INFO] 同じ作業をウィンドウなしで: {alternative}",
+    },
+    "ko": {
+        "cli.err_headless_dialog_only": "[ERROR] '{action}' 작업은 인터페이스 대화 상자로만 존재합니다. 창 없이 모드에서는 열 것이 없습니다. --headless 없이 실행하세요.",
+        "cli.err_headless_dialog_alternative": "[INFO] 같은 작업을 창 없이: {alternative}",
+    },
+    "zh": {
+        "cli.err_headless_dialog_only": "[ERROR] 操作 '{action}' 仅以界面对话框形式存在；无窗口模式下没有可打开的内容。请在不带 --headless 的情况下运行。",
+        "cli.err_headless_dialog_alternative": "[INFO] 同一任务的无窗口方式：{alternative}",
+    },
+    "ar": {
+        "cli.err_headless_dialog_only": "[ERROR] الإجراء '{action}' موجود فقط كمربع حوار في الواجهة؛ في الوضع بلا نافذة لا يوجد ما يُفتح. شغّله بدون --headless.",
+        "cli.err_headless_dialog_alternative": "[INFO] المهمة نفسها بلا نافذة: {alternative}",
+    },
+}
+
+for _code, _texts in _HEADLESS_DIALOG_TEXTS.items():
     CLI_CURATED[_code].update(_texts)

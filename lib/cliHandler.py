@@ -707,8 +707,15 @@ class CLIHandler:
         Determina la acción a ejecutar basada en los argumentos.
         Retorna: (action_name, data, action_options)
         """
-        # Opciones para acciones shell (sin GUI)
-        shell_options = {'compact': False, 'shell_mode': False}
+        # Opciones para acciones shell (sin GUI). ``headless`` viaja siempre:
+        # ``main()`` decide con esta clave entre el flujo sin ventana y el flujo
+        # con ventana, así que sin ella ``--headless`` se perdía en todas las
+        # acciones de diálogo (R-4c8f2a91).
+        shell_options = {
+            'compact': False,
+            'shell_mode': False,
+            'headless': bool(getattr(args, 'headless', False)),
+        }
 
         # === Acciones de shell declaradas en el .mexf ===
         for flag, action_name in self.SHELL_ACTION_FLAGS:
@@ -1925,6 +1932,29 @@ def _handle_shell_actions(action, data=None):
     return None  # No es acción de shell
 
 
+#: Acciones que sólo saben abrir un diálogo modal. ``create_project``,
+#: ``compile_project`` y ``repair_project`` no están aquí porque
+#: :func:`handle_cli_action` tiene una rama sin ventana para ellas.
+GUI_ONLY_ACTIONS = frozenset({
+    'create_project_dialog',
+    'repair_project_dialog',
+    'install_folder',
+    'install_package',
+    'install_mexf',
+    'edit_mexf',
+    'create_mexf',
+    'open_package',
+})
+
+#: Cómo hacer la misma tarea sin ventana, cuando existe esa vía.
+HEADLESS_ALTERNATIVES = {
+    'install_mexf': '--install-mexf-shell <documento.mexf>',
+    'create_project_dialog': 'create --name <nombre> --shortname <id>',
+    'repair_project_dialog': 'moonfix --project <carpeta>',
+    'open_package': '--inspect <paquete.iflapp>',
+}
+
+
 def _handle_gui_actions(window, action, data):
     """Maneja acciones que requieren GUI."""
     action_map = {
@@ -2010,6 +2040,15 @@ def handle_cli_action(action, data, gui_class, compact=False, shell_mode=False, 
 
     """
     _init_cli_language()
+
+    # Acción de diálogo en modo sin ventana: no hay nada que abrir y un modal
+    # invisible deja el proceso esperando para siempre (R-4c8f2a91).
+    if kwargs.get('headless') and action in GUI_ONLY_ACTIONS:
+        print(tr("cli.err_headless_dialog_only").format(action=action))
+        alternative = HEADLESS_ALTERNATIVES.get(action)
+        if alternative:
+            print(tr("cli.err_headless_dialog_alternative").format(alternative=alternative))
+        return False
 
     # Primero intentar manejar como acción de shell (sin GUI)
     shell_result = _handle_shell_actions(action, data)

@@ -1597,6 +1597,8 @@
     "help_repair_project": "Открыть MoonFix с указанным проектом",
     "help_edit_mexf": "Открыть файл расширений .mexf в редакторе",
     "help_create_mexf": "Открыть окно создания .mexf в указанной папке",
-    "help_install_mexf": "Установить расширения, объявленные в файле .mexf"
+    "help_install_mexf": "Установить расширения, объявленные в файле .mexf",
+    "err_headless_dialog_only": "[ERROR] Действие '{action}' существует только как диалог интерфейса; без окна открывать нечего. Запустите его без --headless.",
+    "err_headless_dialog_alternative": "[INFO] Та же задача без окна: {alternative}"
   }
 }

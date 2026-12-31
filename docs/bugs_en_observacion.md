@@ -1,12 +1,26 @@
 # Bugs en observación
 
-Última revisión: 2026-12-31 (ciclo 417).
+Última revisión: 2026-12-31 (ciclo 418).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-4c8f2a91** (auditoría interna del CLI, ciclo 418, issue #239, sin reporte
+externo). `CLIHandler.get_action()` devolvía para las acciones de diálogo unas
+opciones sin la clave `headless`, así que `main()` perdía el `--headless` y caía
+en la rama de GUI: `--headless --install-mexf documento.mexf` bloqueaba en
+`dialogoInstalarMexf.exec()` y el proceso no terminaba en un script, en CI o por
+SSH. Ahora `main()` propaga `--headless` a todas las acciones y
+`handle_cli_action()` responde con un mensaje traducido y código 1 para las
+acciones que sólo tienen diálogo, indicando la vía sin ventana cuando existe
+(`--install-mexf-shell`, `create`, `moonfix --project`, `--inspect`).
+Observación: los ocho flags de diálogo con `--headless` deben terminar de
+inmediato en español y en otro idioma de la interfaz, sin abrir ventana ni
+importar `QtWidgets`, y `--install-mexf-shell`, `create` y `moonfix` deben
+seguir funcionando igual. Pruebas: `tests/test_cli_headless_dialogs.py`.
 
 **R-4f7d2b83** (auditoría interna de la integración de shell, ciclo 417, issue
 #238, sin reporte externo). `install_shell_integration()` escribía el

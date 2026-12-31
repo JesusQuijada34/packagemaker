@@ -1,12 +1,12 @@
 # Cola de trabajo — PackageMaker
 
-Última revisión: 2026-12-31 (ciclo 417).
+Última revisión: 2026-12-31 (ciclo 418).
 
 Este archivo contiene **sólo lo pendiente**: bugs abiertos, mejoras y cambios de
 engine que esperan respuesta. El historial de los ciclos cerrados vive en
 `CHANGELOG.md` (detalle de cada corrección), `docs/bugs_en_observacion.md`
 (periodo de observación) y el issue correspondiente; los resúmenes de los
-ciclos 396–417 están en `docs/archive/ciclos_mantenimiento.md`.
+ciclos 396–418 están en `docs/archive/ciclos_mantenimiento.md`.
 
 La fuente de verdad es GitHub Issues; este archivo mantiene sólo el índice de
 lo pendiente.

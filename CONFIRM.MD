@@ -1,16 +1,16 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-31 (ciclo 417).
-Último commit procesado: `b6bde79` (no hay respuestas nuevas: Q-046, Q-047 y
+Última revisión: 2026-12-31 (ciclo 418).
+Último commit procesado: `7868ca9` (no hay respuestas nuevas: Q-046, Q-047 y
 Q-048 siguen pendientes).
 
-El ciclo 417 sólo corrigió un hallazgo de auditoría interna de la integración de
-shell que no cambia el formato, la API pública ni el método de compilación
-—R-4f7d2b83, `--install-shell-integration` no publicaba el paquete MIME y el
-`.reg` de Windows no abría el paquete—, así que tampoco hay nada nuevo que
-aprobar. Lo mismo vale para los ciclos 391–416: sus entradas son bugs
-reproducibles o hallazgos de auditoría interna, y su detalle vive en
-`CHANGELOG.md`, que es donde se conserva el historial.
+El ciclo 418 sólo corrigió un hallazgo de auditoría interna del CLI que no
+cambia el formato, la API pública ni el método de compilación —R-4c8f2a91,
+`--headless` se ignoraba en las acciones de diálogo y el proceso se quedaba
+esperando un modal invisible—, así que tampoco hay nada nuevo que aprobar. Lo
+mismo vale para los ciclos 391–417: sus entradas son bugs reproducibles o
+hallazgos de auditoría interna, y su detalle vive en `CHANGELOG.md`, que es
+donde se conserva el historial.
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
 irreversibles fuera de `main` que necesitan la respuesta del propietario. Los

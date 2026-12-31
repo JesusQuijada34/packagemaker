@@ -1597,6 +1597,8 @@
     "help_repair_project": "使用指定项目打开 MoonFix",
     "help_edit_mexf": "在编辑器中打开 .mexf 扩展文件",
     "help_create_mexf": "在指定文件夹中打开 .mexf 创建对话框",
-    "help_install_mexf": "安装 .mexf 文件中声明的扩展"
+    "help_install_mexf": "安装 .mexf 文件中声明的扩展",
+    "err_headless_dialog_only": "[ERROR] 操作 '{action}' 仅以界面对话框形式存在；无窗口模式下没有可打开的内容。请在不带 --headless 的情况下运行。",
+    "err_headless_dialog_alternative": "[INFO] 同一任务的无窗口方式：{alternative}"
   }
 }

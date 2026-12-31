@@ -1597,6 +1597,8 @@
     "help_repair_project": "MoonFix mit dem angegebenen Projekt öffnen",
     "help_edit_mexf": "Eine .mexf-Erweiterungsdatei im Editor öffnen",
     "help_create_mexf": "Den .mexf-Erstellungsdialog im angegebenen Ordner öffnen",
-    "help_install_mexf": "Die in einer .mexf-Datei deklarierten Erweiterungen installieren"
+    "help_install_mexf": "Die in einer .mexf-Datei deklarierten Erweiterungen installieren",
+    "err_headless_dialog_only": "[ERROR] Die Aktion '{action}' existiert nur als Dialog der Oberfläche; ohne Fenster gibt es nichts zu öffnen. Führe sie ohne --headless aus.",
+    "err_headless_dialog_alternative": "[INFO] Dieselbe Aufgabe ohne Fenster: {alternative}"
   }
 }

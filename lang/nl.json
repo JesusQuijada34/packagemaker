@@ -1597,6 +1597,8 @@
     "help_repair_project": "MoonFix openen met het opgegeven project",
     "help_edit_mexf": "Een .mexf-extensiebestand in de editor openen",
     "help_create_mexf": "Het .mexf-aanmaakvenster in de opgegeven map openen",
-    "help_install_mexf": "De in een .mexf-bestand gedeclareerde extensies installeren"
+    "help_install_mexf": "De in een .mexf-bestand gedeclareerde extensies installeren",
+    "err_headless_dialog_only": "[ERROR] De actie '{action}' bestaat alleen als dialoogvenster van de interface; zonder venster is er niets te openen. Voer de actie uit zonder --headless.",
+    "err_headless_dialog_alternative": "[INFO] Dezelfde taak zonder venster: {alternative}"
   }
 }

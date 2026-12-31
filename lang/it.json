@@ -1597,6 +1597,8 @@
     "help_repair_project": "Apri MoonFix con il progetto indicato",
     "help_edit_mexf": "Apri un file di estensioni .mexf nell'editor",
     "help_create_mexf": "Apri la finestra di creazione .mexf nella cartella indicata",
-    "help_install_mexf": "Installa le estensioni dichiarate in un file .mexf"
+    "help_install_mexf": "Installa le estensioni dichiarate in un file .mexf",
+    "err_headless_dialog_only": "[ERROR] L'azione '{action}' esiste solo come finestra di dialogo dell'interfaccia; senza finestra non c'è nulla da aprire. Eseguila senza --headless.",
+    "err_headless_dialog_alternative": "[INFO] La stessa operazione senza finestra: {alternative}"
   }
 }

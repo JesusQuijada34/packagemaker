@@ -1597,6 +1597,8 @@
     "help_repair_project": "指定したプロジェクトで MoonFix を開く",
     "help_edit_mexf": ".mexf 拡張ファイルをエディターで開く",
     "help_create_mexf": "指定したフォルダーで .mexf 作成ダイアログを開く",
-    "help_install_mexf": ".mexf ファイルで宣言された拡張をインストール"
+    "help_install_mexf": ".mexf ファイルで宣言された拡張をインストール",
+    "err_headless_dialog_only": "[ERROR] アクション '{action}' はインターフェースのダイアログとしてのみ存在します。ウィンドウなしでは開くものがありません。--headless を付けずに実行してください。",
+    "err_headless_dialog_alternative": "[INFO] 同じ作業をウィンドウなしで: {alternative}"
   }
 }

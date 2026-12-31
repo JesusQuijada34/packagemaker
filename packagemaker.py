@@ -6064,6 +6064,11 @@ def main():
             # cuando se usan los nuevos argumentos sin --headless explícito
             if action in ['create_project', 'compile_project', 'repair_project']:
                 action_options['headless'] = True
+            # ``--headless`` es una decisión del usuario y vale para cualquier
+            # acción: sin esto, las de diálogo caían en la rama de GUI y
+            # bloqueaban en un modal invisible (R-4c8f2a91).
+            if getattr(args, 'headless', False):
+                action_options['headless'] = True
 
             # Acciones que no requieren GUI ni QApplication
             if action in [
