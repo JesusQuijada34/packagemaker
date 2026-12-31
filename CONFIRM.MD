@@ -1,16 +1,16 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-31 (ciclo 414).
-Último commit procesado: `5ac47dc` (no hay respuestas nuevas: Q-046, Q-047 y
+Última revisión: 2026-12-31 (ciclo 415).
+Último commit procesado: `50e850b` (no hay respuestas nuevas: Q-046, Q-047 y
 Q-048 siguen pendientes).
 
-El ciclo 414 sólo corrigió un bug reproducible de la desinstalación de
-`.asksome` que no cambia el formato, la API pública ni el método de compilación
-—R-9c4b1e72, la desinstalación borraba cualquier archivo listado en
-`install.json`, no sólo el acceso directo que publicó la instalación—, así que
-tampoco hay nada nuevo que aprobar. Lo mismo vale para los ciclos 391–413: sus
-entradas son bugs reproducibles o hallazgos de auditoría interna, y su detalle
-vive en `CHANGELOG.md`, que es donde se conserva el historial.
+El ciclo 415 sólo corrigió un bug reproducible del instalador de paquetes que no
+cambia el formato, la API pública ni el método de compilación —R-9d2b7c41,
+instalar un archivo que no es un paquete legible volcaba la traza de
+`zipfile.BadZipFile` en vez de explicar el motivo—, así que tampoco hay nada
+nuevo que aprobar. Lo mismo vale para los ciclos 391–414: sus entradas son bugs
+reproducibles o hallazgos de auditoría interna, y su detalle vive en
+`CHANGELOG.md`, que es donde se conserva el historial.
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
 irreversibles fuera de `main` que necesitan la respuesta del propietario. Los
@@ -97,6 +97,17 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   que no cumple las restricciones duras de la sección 21.
 
 ## Historial
+
+- **Ciclo 415 (2026-12-31).** Sin respuestas nuevas ni preguntas nuevas.
+  R-9d2b7c41 (issue #236) corrigió el instalador de paquetes: abría con
+  `zipfile.ZipFile` cualquier archivo que no fuera el contenedor v2, así que un
+  `.iflapp` a medias, un archivo vacío, un `.asksome`, un contenedor truncado o
+  un ZIP con rutas `..` volcaban la traza completa en el registro y en
+  `updater.py --install` en lugar de explicar el motivo. Ahora el worker elige
+  por formato antes de abrir, informa y no toca el destino. Es un bug
+  reproducible del instalador: no cambia el motor, el formato de paquete, la API
+  pública, la ley de nombres ni el método de compilación, así que no pasa por
+  aquí. Q-046, Q-047 y Q-048 siguen pendientes.
 
 - **Ciclo 413 (2026-12-31).** Sin respuestas nuevas ni preguntas nuevas.
   R-7d5a2c18 (issue #234) corrigió el paso `.mexf` del build: las dos ramas

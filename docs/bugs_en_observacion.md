@@ -1,12 +1,27 @@
 # Bugs en observación
 
-Última revisión: 2026-12-31 (ciclo 414).
+Última revisión: 2026-12-31 (ciclo 415).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-9d2b7c41** (auditoría interna del instalador de paquetes, ciclo 415,
+issue #236, sin reporte externo). `IFLAPPInstallerWorker.run()` abría con
+`zipfile.ZipFile` cualquier archivo que `sniff_format()` no reconociera como
+`iflapp2`, así que `updater.py --install` y el instalador de la ventana volcaban
+la traza de `BadZipFile` —que no es `OSError`— antes del aviso; lo mismo pasaba
+con un contenedor truncado (`IflappError`), con un ZIP que declara rutas `..`
+(`UnsafeZipMemberError`) y con la actualización desde web cuando el servidor
+devuelve una página de error. Ahora el worker elige por formato antes de abrir,
+informa del motivo (`no es un paquete .iflapp`, `.asksome` →
+`--install-asksome`, `no se pudo extraer: …`) y el destino no se toca.
+Observación: `updater.py --install` de un `.iflapp` de texto, de un archivo
+vacío, de un contenedor truncado y de un ZIP con `..` debe responder `ERROR: …
+No se ha modificado nada.` sin traza, y el paquete válido debe seguir
+instalando. Pruebas: `tests/test_install_package_diagnostics.py`.
 
 **R-9c4b1e72** (auditoría interna de la desinstalación de `.asksome`, ciclo 414,
 issue #235, sin reporte externo). `install.json` es un archivo del usuario y su

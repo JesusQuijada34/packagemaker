@@ -34,8 +34,8 @@ except ImportError:
             pass
 
 from .core import log, KillerLogic, cache_get, cache_set, install_root
-from lib.file_ops import path_is_file, read_xml_tolerant, remove_tree
-from lib.safe_zip import safe_extract_zip
+from lib.file_ops import path_is_file, read_xml_tolerant, remove_tree, require_regular_file
+from lib.safe_zip import UnsafeZipMemberError, safe_extract_zip
 from lib.i18n import tr
 
 #: Archivos que identifican una aplicación de PackageMaker. ``apply_tree``
@@ -57,6 +57,41 @@ def looks_like_package(root) -> bool:
     """``True`` si *root* contiene al menos un archivo propio de una app."""
     base = Path(root)
     return any(path_is_file(base / marker) for marker in PACKAGE_MARKERS)
+
+
+#: Firma del artefacto de extensión ``.asksome``. No es un paquete instalable
+#: por este updater, así que el aviso lo dice en vez de «no es un zip».
+ASKSOME_MAGIC = b"ASKSOME1\x00"
+
+
+def _extract_failure_message(path, detail) -> str:
+    """Aviso para un contenedor que no se puede extraer."""
+    reason = str(detail).strip().rstrip(".")
+    return (
+        f"{os.path.basename(str(path))} no se pudo extraer como paquete "
+        f".iflapp: {reason}. No se ha modificado nada."
+    )
+
+
+def _not_a_package_message(path) -> str:
+    """Aviso para un archivo que no es un contenedor de PackageMaker."""
+    name = os.path.basename(str(path))
+    head = b""
+    try:
+        require_regular_file(path)
+        with open(path, "rb") as handle:
+            head = handle.read(len(ASKSOME_MAGIC))
+    except OSError:
+        head = b""
+    if head == ASKSOME_MAGIC:
+        return (
+            f"{name} es un artefacto .asksome, no un paquete .iflapp; "
+            "instálalo con --install-asksome. No se ha modificado nada."
+        )
+    return (
+        f"{name} no es un paquete .iflapp (no tiene la firma del contenedor ni "
+        "es un ZIP). No se ha modificado nada."
+    )
 
 
 # requests con fallback a urllib
@@ -180,8 +215,20 @@ class InstallerWorker(QObject):
                 return False
 
             self.status.emit(tr("updater.status_extracting"))
-            with zipfile.ZipFile(temp_zip, "r") as z:
-                safe_extract_zip(z, ext_dir)
+            # Un servidor que devuelve una página de error (portal cautivo,
+            # proxy) entrega bytes que no son un ZIP; ``BadZipFile`` no es
+            # ``OSError``, así que sin esto la traza acababa en el registro de
+            # la ventana en vez de un aviso.
+            try:
+                with zipfile.ZipFile(temp_zip, "r") as z:
+                    safe_extract_zip(z, ext_dir)
+            except (zipfile.BadZipFile, UnsafeZipMemberError, OSError) as exc:
+                self.error = (
+                    "La actualización descargada no se pudo extraer: "
+                    f"{str(exc).strip().rstrip('.')}. No se ha modificado nada."
+                )
+                self.finished.emit(False, self.error)
+                return False
 
             self.status.emit(tr("updater.status_closing"))
             KillerLogic.kill_target(self.app)
@@ -254,7 +301,12 @@ class IFLAPPInstallerWorker(QObject):
             # Extraer a un directorio temporal y aplicar sólo las diferencias:
             # así se eliminan los archivos obsoletos, se conserva ``data/`` y
             # todo cambio queda respaldado para poder revertirlo (R-5b7c2e19).
-            from lib.blindcubeEngine.iflapp_format import extract_iflapp, read_iflapp_header, sniff_format
+            from lib.blindcubeEngine.iflapp_format import (
+                IflappError,
+                extract_iflapp,
+                read_iflapp_header,
+                sniff_format,
+            )
 
             if not os.path.isfile(self.iflapp_path):
                 self.error = (
@@ -266,14 +318,35 @@ class IFLAPPInstallerWorker(QObject):
 
             staging = tempfile.mkdtemp(prefix="pm_update_")
             label = ""
-            if sniff_format(self.iflapp_path) == "iflapp2":
-                extract_iflapp(self.iflapp_path, staging)
-                header = read_iflapp_header(self.iflapp_path, include_blobs=False)
+            # Un archivo del usuario (una descarga a medias, una página de
+            # error guardada como .iflapp, un .asksome) no es un fallo del
+            # programa: se informa del motivo y no se toca el destino. Sin
+            # esto, ``zipfile`` lanzaba ``BadZipFile`` (que no es ``OSError``)
+            # y el manejador genérico volcaba la traza en el registro y en
+            # ``updater.py --install``.
+            format_kind = sniff_format(self.iflapp_path)
+            if format_kind == "iflapp2":
+                try:
+                    extract_iflapp(self.iflapp_path, staging)
+                    header = read_iflapp_header(self.iflapp_path, include_blobs=False)
+                except (IflappError, OSError) as exc:
+                    self.error = _extract_failure_message(self.iflapp_path, exc)
+                    self.finished.emit(False, self.error)
+                    return False
                 identity = header.identity()
                 label = identity.get("name") or identity.get("app") or ""
+            elif format_kind == "zip":
+                try:
+                    with zipfile.ZipFile(self.iflapp_path, "r") as zf:
+                        safe_extract_zip(zf, staging)
+                except (zipfile.BadZipFile, UnsafeZipMemberError, OSError) as exc:
+                    self.error = _extract_failure_message(self.iflapp_path, exc)
+                    self.finished.emit(False, self.error)
+                    return False
             else:
-                with zipfile.ZipFile(self.iflapp_path, "r") as zf:
-                    safe_extract_zip(zf, staging)
+                self.error = _not_a_package_message(self.iflapp_path)
+                self.finished.emit(False, self.error)
+                return False
 
             self.progress.emit(60)
 

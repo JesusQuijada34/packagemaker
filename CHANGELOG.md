@@ -1,3 +1,43 @@
+## 2026-12-31 — Instalar un paquete ilegible explica el motivo en vez de volcar la traza (R-9d2b7c41, ciclo 415)
+
+Corrección **R-9d2b7c41** (auditoría interna del instalador de paquetes, issue
+#236, sin reporte externo). No cambia el formato `.iflapp`/`.asksome`, la API
+pública, el motor ni el método de compilación.
+
+- **Síntoma.** Instalar un archivo que no era un paquete legible volcaba una
+  traza completa de Python antes del aviso de error. `python updater.py
+  --install /tmp/junk.iflapp --silent` imprimía el `Traceback` de
+  `zipfile.BadZipFile` («File is not a zip file») y después
+  `ERROR: File is not a zip file`; la ventana lo dejaba en su registro. Lo mismo
+  ocurría con un archivo vacío (una descarga interrumpida), con un `.asksome`
+  —que no es instalable por este updater—, con un `.iflapp` de cabecera truncada
+  (`IflappError`) y con un ZIP que declara rutas `..`
+  (`UnsafeZipMemberError`).
+- **Causa.** `IFLAPPInstallerWorker.run()` abría con `zipfile.ZipFile` cualquier
+  archivo que `sniff_format()` no reconociera como `iflapp2`. `BadZipFile`,
+  `IflappError` y `UnsafeZipMemberError` **no** son `OSError`, así que llegaban
+  al `except Exception` genérico del worker, que registra
+  `traceback.format_exc()`. `InstallerWorker` —la actualización desde web—
+  repetía el patrón con el ZIP descargado, así que una página de error servida
+  por un portal cautivo o un proxy también acababa en traza.
+- **Solución.** El worker elige por formato antes de abrir: `iflapp2` extrae el
+  contenedor, `zip` extrae el ZIP histórico y cualquier otra firma se informa sin
+  abrirla. `_extract_failure_message()` y `_not_a_package_message()` explican el
+  motivo (`no es un paquete .iflapp`, `.asksome` → `--install-asksome`, `no se
+  pudo extraer: …`) y añaden «No se ha modificado nada»; el destino no se toca
+  porque el `staging` es temporal y `apply_tree` no llega a ejecutarse. La
+  lectura de la firma pasa por `require_regular_file()`, de modo que una tubería
+  o un dispositivo no bloquean el aviso. `InstallerWorker` informa igual de un
+  ZIP descargado ilegible y ya no cierra la aplicación antes de comprobarlo.
+- **Pruebas.** `tests/test_install_package_diagnostics.py` (8 casos: texto plano,
+  archivo vacío, `.asksome`, contenedor truncado, ZIP con `..`, FIFO, paquete
+  válido y descarga HTML); seis fallan sin la corrección. Comprobado con el CLI
+  real: `updater.py --install` de un `.iflapp` de texto, de un archivo vacío, de
+  un contenedor truncado y de un ZIP con `..` responde `ERROR: … No se ha
+  modificado nada.` sin traza, y el paquete válido sigue instalando.
+- **Cierre.** Publicado en `main`; la observación sigue en
+  `docs/bugs_en_observacion.md` y en el issue #236.
+
 ## 2026-12-31 — La desinstalación de un `.asksome` ya no borra archivos ajenos (R-9c4b1e72, ciclo 414)
 
 Corrección **R-9c4b1e72** (auditoría interna de la desinstalación de `.asksome`,
