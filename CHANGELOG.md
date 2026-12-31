@@ -1,3 +1,37 @@
+## 2026-12-31 — La desinstalación de un `.asksome` ya no borra archivos ajenos (R-9c4b1e72, ciclo 414)
+
+Corrección **R-9c4b1e72** (auditoría interna de la desinstalación de `.asksome`,
+issue #235, sin reporte externo). No cambia el formato `.asksome`, la API
+pública, el motor ni el método de compilación.
+
+- **Síntoma.** `install.json` es un archivo del usuario, pero su clave
+  `shortcuts` se usaba tal cual para borrar archivos: `python packagemaker.py
+  --uninstall-asksome <app_id>` eliminaba **cualquier** ruta listada ahí, no
+  sólo el acceso directo que publicó la instalación, y el `removeme.py`
+  autónomo que viaja dentro de cada instalación hacía lo mismo. Un registro con
+  `"shortcuts": ["/home/usuario/Documentos/informe.txt"]` dejaba el archivo
+  borrado y la instalación purgada, sin aviso.
+- **Causa.** `uninstall_asksome()` iteraba `record.shortcuts` y llamaba a
+  `unlink()` sin comprobar la procedencia de la ruta, y la plantilla
+  `_REMOVEME_TEMPLATE` repetía el patrón en `_shortcuts()`/`_remove()`. La
+  instalación sólo publica dos nombres de acceso directo —`<app_id>.desktop` en
+  POSIX y `<app_id>.cmd` en Windows—, igual que sólo publica `<app_id>.png` de
+  icono, que ya estaba protegido desde R-6a1c9d38.
+- **Solución.** `asksome_installer._is_installed_shortcut()` acepta sólo esos
+  dos nombres y `uninstall_asksome()` lo aplica antes de borrar. La plantilla
+  del removedor autónomo gana `_owned()`, que filtra el registro y también los
+  accesos directos incrustados; sigue usando sólo la biblioteca estándar.
+- **Pruebas.** `tests/test_asksome_shortcut_ownership.py` (4 casos: API y
+  removedor generado, con archivo ajeno preservado y con el acceso directo
+  propio retirado); los cuatro fallan sin la corrección.
+  `tests/test_mexf_asksome.py::test_generated_removeme_tolerates_blocked_shortcut`
+  usa ahora un nombre propio (`influent.demo.desktop`), el único que la
+  instalación publica. Comprobado con el CLI real: instalar, editar
+  `install.json` con un archivo ajeno y `--uninstall-asksome` deja el archivo
+  intacto y purga la instalación. Suite completa y `pyflakes` en verde.
+- **Cierre.** Publicado en `main`; la observación sigue en
+  `docs/bugs_en_observacion.md` y en el issue #235.
+
 ## 2026-12-31 — El build headless también genera el `.asksome` del `.mexf` (R-7d5a2c18, ciclo 413)
 
 Corrección **R-7d5a2c18** (auditoría interna del paso `.mexf` del build, issue

@@ -1,11 +1,23 @@
 # Cola de trabajo — PackageMaker
 
-Última revisión: 2026-12-31 (ciclo 413).
+Última revisión: 2026-12-31 (ciclo 414).
 
 Este archivo contiene sólo lo pendiente. El historial de los ciclos cerrados
 vive en `CHANGELOG.md`, `docs/bugs_en_observacion.md` y el issue
 correspondiente; el de los ciclos 349–386 está en
 `docs/archive/ciclos_mantenimiento.md`.
+
+El ciclo 414 corrigió un hallazgo de auditoría interna de la desinstalación de
+`.asksome` (issue #235, sin reporte externo): la clave `shortcuts` de
+`install.json` —un archivo del usuario— se usaba tal cual para borrar archivos,
+así que `--uninstall-asksome` y el `removeme.py` autónomo eliminaban cualquier
+ruta anotada ahí y no sólo el acceso directo que publicó la instalación
+(R-9c4b1e72). Ahora `_is_installed_shortcut()` acepta sólo `<app_id>.desktop` y
+`<app_id>.cmd`, y la plantilla del removedor filtra igual con `_owned()`.
+Publicado y registrado en `CHANGELOG.md`, con la observación en
+`docs/bugs_en_observacion.md`. Siguen bloqueados #86, #87, #88 y el `WIN32:
+ACCESO DENEGADO` de #133, #131/#134 esperan perfilado en el equipo del reporte
+y Q-046, Q-047 y Q-048 siguen pendientes de la decisión del propietario.
 
 El ciclo 413 corrigió un hallazgo de auditoría interna del paso `.mexf` del
 build (issue #234, sin reporte externo): `FlangCompiler.run()` llamaba al paso

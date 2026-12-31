@@ -1,12 +1,25 @@
 # Bugs en observación
 
-Última revisión: 2026-12-31 (ciclo 413).
+Última revisión: 2026-12-31 (ciclo 414).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-9c4b1e72** (auditoría interna de la desinstalación de `.asksome`, ciclo 414,
+issue #235, sin reporte externo). `install.json` es un archivo del usuario y su
+clave `shortcuts` se usaba tal cual para borrar archivos: `--uninstall-asksome`
+y el `removeme.py` autónomo eliminaban cualquier ruta anotada ahí, no sólo el
+acceso directo publicado por la instalación. Ahora `uninstall_asksome()` exige
+`_is_installed_shortcut()` (`<app_id>.desktop` o `<app_id>.cmd`) y la plantilla
+del removedor filtra igual con `_owned()`, tanto el registro como los accesos
+directos incrustados. Observación: con un `install.json` cuyo `shortcuts` apunte
+a un archivo ajeno, `--uninstall-asksome` debe conservar ese archivo, retirar el
+acceso directo propio y purgar la instalación; el `removeme --console` debe
+hacer lo mismo. Pruebas: `tests/test_asksome_shortcut_ownership.py` y
+`tests/test_mexf_asksome.py`.
 
 **R-7d5a2c18** (auditoría interna del paso `.mexf` del build, ciclo 413,
 issue #234, sin reporte externo). `FlangCompiler.run()` llamaba al paso `.mexf`

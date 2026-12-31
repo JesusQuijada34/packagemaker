@@ -923,10 +923,12 @@ def test_generated_removeme_tolerates_blocked_shortcut(tmp_path):
 
     blocked = tmp_path / "blocked"
     blocked.mkdir()
-    (blocked / "demo.desktop").write_text("x", encoding="utf-8")
+    (blocked / "influent.demo.desktop").write_text("x", encoding="utf-8")
     record_path = Path(record.install_dir) / "install.json"
     data = json.loads(record_path.read_text(encoding="utf-8"))
-    data["shortcuts"] = list(data.get("shortcuts") or []) + [str(blocked / "demo.desktop")]
+    data["shortcuts"] = list(data.get("shortcuts") or []) + [
+        str(blocked / "influent.demo.desktop")
+    ]
     record_path.write_text(json.dumps(data), encoding="utf-8")
 
     blocked.chmod(0o000)

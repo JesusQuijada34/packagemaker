@@ -142,6 +142,20 @@ def _validated_app_id(app_id: object) -> str:
     return text
 
 
+#: Sufijos de los accesos directos que crea la instalación: ``<app_id>.desktop``
+#: en POSIX y ``<app_id>.cmd`` en Windows.
+_SHORTCUT_SUFFIXES = (".desktop", ".cmd")
+
+
+def _is_installed_shortcut(path: Path, app_id: str) -> bool:
+    """True si *path* lleva el nombre de un acceso directo de esta instalación.
+
+    El registro es un archivo del usuario, así que una entrada ``shortcuts``
+    editada a mano no puede hacer que la desinstalación borre un archivo ajeno.
+    """
+    return path.name in {f"{app_id}{suffix}" for suffix in _SHORTCUT_SUFFIXES}
+
+
 def _sha256_file(path: Path) -> str:
     digest = hashlib.sha256()
     with path.open("rb") as handle:
@@ -557,6 +571,10 @@ def uninstall_asksome(
         if record:
             for shortcut in record.shortcuts:
                 shortcut_path = Path(shortcut)
+                # Sólo se retira el acceso directo que publicó esta instalación:
+                # un registro editado a mano no puede borrar un archivo ajeno.
+                if not _is_installed_shortcut(shortcut_path, record.app_id):
+                    continue
                 try:
                     if shortcut_path.is_file():
                         shortcut_path.unlink()
@@ -725,8 +743,18 @@ def _shortcuts(target):
     if data is not None:
         shortcuts = data.get("shortcuts")
         if isinstance(shortcuts, list):
-            return list(shortcuts) or list(EMBEDDED_SHORTCUTS)
-    return list(EMBEDDED_SHORTCUTS)
+            return _owned(shortcuts) or _owned(EMBEDDED_SHORTCUTS)
+    return _owned(EMBEDDED_SHORTCUTS)
+
+
+def _owned(items):
+    """Sólo los accesos directos que publicó esta instalación.
+
+    El registro es un archivo del usuario: uno editado a mano no puede hacer
+    que el removedor borre un archivo ajeno.
+    """
+    names = (APP_ID + ".desktop", APP_ID + ".cmd")
+    return [item for item in items if Path(str(item)).name in names]
 
 
 def _icons(target):

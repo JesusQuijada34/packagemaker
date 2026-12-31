@@ -1,108 +1,16 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-31 (ciclo 413).
-Último commit procesado: `465caff` (no hay respuestas nuevas: Q-046, Q-047 y
-Q-048 siguen pendientes; el ciclo 411 sólo corrigió un bug reproducible del
-instalador de `.asksome` que no cambia el formato, la API pública ni el método
-de compilación —R-6a1c9d38, el `.desktop` no declaraba el icono del
-artefacto—, y el ciclo 410 sólo corrigió un bug reproducible del
-camino de actualización por diferencias que no cambia el formato, la API
-pública ni el método de compilación —R-4d8b2e73, `apply_tree()` lanzaba
-`PermissionError` con un origen bajo una carpeta ilegible—, y el ciclo 409 sólo
-corrigió un bug reproducible de los
-lectores de texto que no cambia el formato, la API pública ni el método de
-compilación —R-7a3e5c92, un FIFO congelaba los comandos que leen el `.mexf`—,
-y el ciclo 408 sólo corrigió un bug reproducible de la
-lectura de `requirements.txt` que no cambia el formato, la API pública ni el
-método de compilación —R-5e8b3d41, `requirement_name()` no nombraba un wheel o
-sdist local sin prefijo de ruta—, y el ciclo 407 sólo corrigió un bug
-reproducible de la
-integración de shell que no cambia el formato, la API pública ni el método de
-compilación —R-8e5a3d17, el icono del `.mexf` canónico no se resolvía contra la
-raíz del proyecto y los lanzadores quedaban con el icono genérico—, y el ciclo
-406 sólo corrigió un bug reproducible de los
-lectores de paquetes que no cambia el formato, la API pública ni el método de
-compilación —R-2f6e4b91, un FIFO o socket en la ruta congelaba
-`--inspect`/`--verify`—, y el ciclo 405 sólo corrigió un bug reproducible del
-editor `.mexf` que no cambia el formato, la API pública ni el método de
-compilación —R-6d4a8f31, el editor exigía PyYAML para verificar y compilar el
-documento JSON canónico—, y el ciclo 404 sólo corrigió un bug reproducible del
-arranque del updater que no cambia el formato, la API pública ni el método de
-compilación —R-6f3d1a84, sin pantalla el updater abortaba con Qt en vez de pedir
-`--silent`—, y el ciclo 403 sólo corrigió un bug reproducible del
-lector de `.mexf` que no cambia el formato, la API pública ni el método de
-compilación —R-5c9a1f74, un `main.mexf` canónico (JSON) reventaba con
-`AttributeError` si faltaba PyYAML—, y el ciclo 402 sólo corrigió un bug reproducible del
-updater que viaja en cada proyecto que no cambia el formato, la API pública ni
-el método de compilación —R-3e7c9a21, `--target` no válido imprimía el
-traceback—, y el ciclo 401 sólo corrigió un bug reproducible del
-camino de actualización por diferencias que no cambia el formato, la API
-pública ni el método de compilación —R-7b4e1c93, `apply_tree()` dejaba
-escapar `OSError` al crear el respaldo—, y el ciclo 400 sólo corrigió dos bugs reproducibles del
-camino de actualización por diferencias que no cambian el formato, la API
-pública ni el método de compilación —R-4b7f2c68, `--apply-update` vaciaba la
-app instalada, y R-8c1d3e75, el respaldo no se revertía en UTF-16—, y el ciclo 399 sólo corrigió dos bugs reproducibles de
-la lectura de cabecera del `.asksome` que no cambian el formato, la API pública
-ni el método de compilación —R-6b9e2d47, la cabecera cargaba el paquete entero,
-y R-3d8c5a11, la identidad perdía el autor—, y el ciclo 398 sólo corrigió un bug reproducible de la
-integración de shell que no cambia el formato, el motor ni el método de
-compilación —R-4f7b2e93, los lanzadores del `.mexf` ejecutaban `packagemaker`,
-que no existe—, y el ciclo 397 sólo corrigió un bug reproducible de la
-integración de shell que no cambia el formato, el motor ni el método de
-compilación —R-2a7c9d54, el `.desktop` entregaba el paquete suelto y `argparse`
-lo tomaba por un subcomando, así que el doble clic no abría nada—, y el
-ciclo 396 sólo corrigió un bug reproducible de la
-integración de shell que no cambia el formato, el motor ni el método de
-compilación —R-4a9c7e35, el `.desktop` y el lanzador de miniaturas no
-arrancaban la aplicación compilada y `--thumbnail` no estaba atendido—, y el
-ciclo 395 sólo corrigió dos hallazgos de auditoría
-interna que no cambian el formato, el motor ni el método de compilación
-—R-5f8a2c36, la integración de shell no publicaba el icono del `.mexf`, y
-R-5c7e9a14, un fallo de lectura del catálogo de idioma dejaba la interfaz con
-la clave cruda—, el ciclo 394 un bug reproducible del
-contexto de AIDE que no cambia el formato, el motor ni el método de
-compilación —R-9f2b6a31, un FIFO con sufijo de texto congelaba el envío— y
-el ciclo 393 un bug reproducible del instalador `.asksome` que no cambia el
-formato, el motor ni el método de compilación —R-7d4b3e91, extraer antes de
-sustituir la instalación anterior—, y
-el ciclo 392 dos hallazgos de auditoría
-interna que no cambian el formato ni el método de compilación —R-2b7f4c19,
-verificación de la cola del `.iflapp`, y R-5d3a8e62, diagnóstico de `metadata`
-del `.mexf`—, y el ciclo 391 el bug reproducible R-8d4a1c62, issue #133).
-El ciclo 412 sólo corrigió dos bugs reproducibles del compilador `.mexf`
-que no cambian el formato, la API pública ni el método de compilación
-—R-4a6c2e71, el artefacto por defecto se escribía fuera del proyecto, y
-R-9b3f5c82, un asset con caracteres de control reventaba `--shell-plan`—,
-así que tampoco hay nada nuevo que aprobar.
+Última revisión: 2026-12-31 (ciclo 414).
+Último commit procesado: `5ac47dc` (no hay respuestas nuevas: Q-046, Q-047 y
+Q-048 siguen pendientes).
 
-El ciclo 413 sólo corrigió un bug reproducible del paso `.mexf` del build que
-no cambia el formato, la API pública ni el método de compilación
-—R-7d5a2c18, las ramas headless del CLI no generaban el `.asksome`—, así que
-tampoco hay nada nuevo que aprobar.
-Los ciclos 378 (R-2f8d5a34,
-issue #201), 379 (R-3a4d9f61, issue #202), 380 (R-7f4d2a68, issue #203), 381
-(R-4d2b9e71, issue #204), 382 (R-9b7e2c14, issue #205), 383 (R-2f8d4a63,
-issue #206), 384 (R-4c8b9e72, issue #207), 385 (R-5b8e3a72, issue #208), 386
-(R-2c6f1a84, issue #209), 387 (R-4e7c1a95, issue #210), 388 (R-7a3f9c26,
-issue #211) y 389 (R-6e4a1c87, issue #212) sólo corrigieron bugs reproducibles
-que no pasan por aquí. Los
-ciclos 347 (R-5b9c3e74,
-issue #168), 348 (R-7f2a9c41, issue #169), 349 (R-6b8f1c93, issue #133), 350
-(R-3a9f6d21, issue #170; R-4b7e2a93, issue #171), 351 (R-9a4c7b28, issue
-#172), 352 (R-2a7f5c93, issue #173), 353 (R-7c1e5b42, issue #174), 354
-(R-4f8c2e91, issue #175), 355 (R-5c7e2b94, auditoría interna), 356
-(R-4e7b9a13, issue #177), 357 (R-3f9c7a52, issue #178), 358 (R-8c1d4f72,
-issue #179), 359 (R-5d9b3e71, issue #180; R-1f7c4a28, issue #181), 360
-(R-4d7b1a96, issue #182), 361 (R-6e4c1a92, issue #183), 362 (R-2e9a7c41,
-issue #184), 363 (R-3b8e5d14, issue #185), 364 (R-7a2c9f53, issue #186) y 365
-(R-8f4d2a71, issue #187) y 366 (R-4b8e1d37, issue #188) sólo corrigieron bugs
-reproducibles que no pasan por aquí; también los ciclos 367 (R-5f2a7b91,
-issue #189), 368 (R-9a7d3e61, issue #190) y 369 (R-8c3a7f12, issue #191), 370
-(R-4a8d2e93, issue #192), 371 (R-2b7e4c18, issue #193), 372
-(R-3c7f9a24, issue #194; R-7d4c1a85, issue #195), 373 (R-5a8d3e72,
-issue #196), 374 (R-4d9f7a23, issue #197), 375 (R-5e9d1c42, issue #198), 376
-(R-7b3e9d14, issue #199) y 377 (R-3e9a7c15, auditoría interna del editor,
-issue #200).
+El ciclo 414 sólo corrigió un bug reproducible de la desinstalación de
+`.asksome` que no cambia el formato, la API pública ni el método de compilación
+—R-9c4b1e72, la desinstalación borraba cualquier archivo listado en
+`install.json`, no sólo el acceso directo que publicó la instalación—, así que
+tampoco hay nada nuevo que aprobar. Lo mismo vale para los ciclos 391–413: sus
+entradas son bugs reproducibles o hallazgos de auditoría interna, y su detalle
+vive en `CHANGELOG.md`, que es donde se conserva el historial.
 
 Este archivo sólo acumula **cambios de comportamiento del engine** y acciones
 irreversibles fuera de `main` que necesitan la respuesta del propietario. Los
