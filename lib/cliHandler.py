@@ -2171,6 +2171,7 @@ def handle_cli_action(action, data, gui_class, compact=False, shell_mode=False, 
         if not compiler.find_scripts():
             sys.exit(1)
         try:
+            compiler.compile_mexf_artifacts()
             if not compiler.compile_binaries(target_platform):
                 sys.exit(1)
             if not compiler.create_package(target_platform):
@@ -2283,6 +2284,7 @@ def handle_cli_action(action, data, gui_class, compact=False, shell_mode=False, 
         if not compiler.find_scripts():
             sys.exit(1)
         try:
+            compiler.compile_mexf_artifacts()
             if not compiler.compile_binaries(target_platform):
                 sys.exit(1)
             if not compiler.create_package(target_platform):

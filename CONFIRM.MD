@@ -1,6 +1,6 @@
 # Confirmaciones pendientes — PackageMaker
 
-Última revisión: 2026-12-31 (ciclo 412).
+Última revisión: 2026-12-31 (ciclo 413).
 Último commit procesado: `465caff` (no hay respuestas nuevas: Q-046, Q-047 y
 Q-048 siguen pendientes; el ciclo 411 sólo corrigió un bug reproducible del
 instalador de `.asksome` que no cambia el formato, la API pública ni el método
@@ -74,6 +74,11 @@ que no cambian el formato, la API pública ni el método de compilación
 —R-4a6c2e71, el artefacto por defecto se escribía fuera del proyecto, y
 R-9b3f5c82, un asset con caracteres de control reventaba `--shell-plan`—,
 así que tampoco hay nada nuevo que aprobar.
+
+El ciclo 413 sólo corrigió un bug reproducible del paso `.mexf` del build que
+no cambia el formato, la API pública ni el método de compilación
+—R-7d5a2c18, las ramas headless del CLI no generaban el `.asksome`—, así que
+tampoco hay nada nuevo que aprobar.
 Los ciclos 378 (R-2f8d5a34,
 issue #201), 379 (R-3a4d9f61, issue #202), 380 (R-7f4d2a68, issue #203), 381
 (R-4d2b9e71, issue #204), 382 (R-9b7e2c14, issue #205), 383 (R-2f8d4a63,
@@ -184,6 +189,16 @@ cambios de engine aprobados o pendientes siguen su curso en los issues
   que no cumple las restricciones duras de la sección 21.
 
 ## Historial
+
+- **Ciclo 413 (2026-12-31).** Sin respuestas nuevas ni preguntas nuevas.
+  R-7d5a2c18 (issue #234) corrigió el paso `.mexf` del build: las dos ramas
+  headless de `lib/cliHandler.py` (`compile_project` y `buildthis`) reproducen
+  los pasos a mano y se saltaban la compilación del `.asksome`, así que un build
+  de CI nunca generaba el artefacto que instala `--install-asksome`. Ahora
+  `FlangCompiler.compile_mexf_artifacts()` es la entrada pública del paso y la
+  llaman las tres vías. Es un bug reproducible del build: no cambia el motor, el
+  formato de paquete, la API pública, la ley de nombres ni el método de
+  compilación, así que no pasa por aquí. Q-046, Q-047 y Q-048 siguen pendientes.
 
 - **Ciclo 411 (2026-12-30).** Sin respuestas nuevas ni preguntas nuevas.
   R-6a1c9d38 (issue #232) corrigió el instalador de `.asksome`: no leía el

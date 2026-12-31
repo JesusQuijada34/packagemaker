@@ -1,12 +1,29 @@
 # Bugs en observación
 
-Última revisión: 2026-12-31 (ciclo 412).
+Última revisión: 2026-12-31 (ciclo 413).
 
 Aquí se sigue lo que ya está corregido y probado pero necesita un periodo de
 observación antes de darse por cerrado. Los pendientes activos viven en
 `bugs.md`; la fuente de verdad y el detalle están en GitHub Issues.
 
 ## Entradas
+
+**R-7d5a2c18** (auditoría interna del paso `.mexf` del build, ciclo 413,
+issue #234, sin reporte externo). `FlangCompiler.run()` llamaba al paso `.mexf`
+antes de compilar los `.iflapp`, pero las dos ramas headless de
+`lib/cliHandler.py` (`compile_project` y `buildthis`) reproducen los pasos a
+mano y se saltaban justo ese: el mismo proyecto con `.mexf` dejaba el `.iflapp`
+y el `.asksome` desde la ventana, y sólo el `.iflapp` desde el CLI o la TUI, así
+que un build de CI nunca generaba el artefacto que instala `--install-asksome`.
+Ahora `FlangCompiler.compile_mexf_artifacts()` es la entrada pública del paso y
+la llaman las tres vías; un proyecto sin `.mexf` lo omite sin error y un `.mexf`
+inválido sigue siendo un aviso que no aborta el `.iflapp`. Además
+`MexfCompiler.run()` nombra el artefacto con `_safe_app_segment()`, así que un
+`<app>` con separadores o `..` ya no puede escribir fuera de la carpeta de
+salida. Observación: con un proyecto con `.mexf`, `--buildthis` y `compile
+--headless` deben dejar `.asksome` + `.iflapp` en la carpeta de salida y mostrar
+«Empaquetar .asksome firmado» en el registro. Pruebas:
+`tests/test_cli_build_mexf_artifact.py` y `tests/test_mexf_artifact_paths.py`.
 
 **R-4a6c2e71 y R-9b3f5c82** (auditoría interna del compilador `.mexf`, ciclo
 412, issue #233, sin reporte externo). `compile_mexf_project()` construía el

@@ -152,12 +152,14 @@ class FlangCompiler:
         self.procedure.append(step)
         self.log(f"[STEP] {step}")
 
-    def _compile_mexf_if_present(self) -> Optional[Path]:
+    def compile_mexf_artifacts(self) -> Optional[Path]:
         """Compila ``.mexf`` → ``.asksome`` antes del ``.iflapp`` si hay módulos.
 
         El artefacto ``.asksome`` (shell moderno) se genera y queda junto al
         ``.iflapp`` en la carpeta de releases. Si el proyecto no usa ``.mexf``,
-        el paso se omite sin error.
+        el paso se omite sin error. Es la entrada pública del paso: la usan
+        ``run()`` y las dos ramas headless del CLI, que reproducen los pasos del
+        build a mano y antes se saltaban justo este.
         """
         try:
             if not (self.repo_path / ".mexf").is_dir():
@@ -1754,7 +1756,7 @@ class FlangCompiler:
             return None
         final_iflapp = None
         try:
-            self._compile_mexf_if_present()
+            self.compile_mexf_artifacts()
             for platform_name in platforms_to_compile:
                 self._record_procedure(
                     tr("build_log.proc_compile").format(

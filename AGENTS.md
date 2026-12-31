@@ -210,6 +210,10 @@ Repo: `https://github.com/JesusQuijada34/packagemaker.git`, rama de trabajo `mai
   el punto de entrada probando `app`/`main`/`app`/`run`/`__main__`/`start` en
   raíz y `bin/`; sin esto sólo extraía e imprimía la ruta.
 - `lib/blindcubeEngine/BuildThread.py` — orquesta build + `verify_in_sandbox()`.
+  `compile_mexf_artifacts()` es la entrada pública del paso `.mexf` → `.asksome`:
+  la llaman `run()` y las dos ramas headless del CLI antes de
+  `compile_binaries()`. Las ramas del CLI reproducen los pasos a mano, así que
+  cualquier paso nuevo del build hay que añadirlo también allí (R-7d5a2c18).
 - `lib/blindcubeEngine/splash_bootloader.py` — bootloader de splash **autocontenido** (sólo
   stdlib + PyQt6 opcional; nunca importa módulos de PackageMaker). `arm()` lee
   el acento del SO y resuelve el icono del proyecto; `start()`/`finish()` crean

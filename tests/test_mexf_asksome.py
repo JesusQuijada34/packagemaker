@@ -378,7 +378,7 @@ def test_buildthread_compiles_mexf_before_iflapp(tmp_path):
     output = tmp_path / "releases"
     logs = []
     compiler = FlangCompiler(root, output, log_callback=logs.append, sandbox=False)
-    artifact = compiler._compile_mexf_if_present()
+    artifact = compiler.compile_mexf_artifacts()
     assert artifact is not None
     assert artifact.parent == output
     assert artifact.suffix == ".asksome"
@@ -393,7 +393,7 @@ def test_buildthread_skips_mexf_when_absent(tmp_path):
     root.mkdir()
     (root / "details.xml").write_text(DETAILS_XML, encoding="utf-8")
     compiler = FlangCompiler(root, tmp_path / "releases", log_callback=lambda _m: None, sandbox=False)
-    assert compiler._compile_mexf_if_present() is None
+    assert compiler.compile_mexf_artifacts() is None
     assert compiler.procedure == []
 
 

@@ -1,3 +1,44 @@
+## 2026-12-31 — El build headless también genera el `.asksome` del `.mexf` (R-7d5a2c18, ciclo 413)
+
+Corrección **R-7d5a2c18** (auditoría interna del paso `.mexf` del build, issue
+#234, sin reporte externo). No cambia el formato `.asksome`, la API pública, el
+motor ni el método de compilación.
+
+- **Síntoma.** El mismo proyecto con `.mexf` producía dos juegos de artefactos
+  según cómo se compilara: desde la ventana (o la TUI, que usa `BuildThread`)
+  salían el `.iflapp` **y** el `.asksome`, pero `python packagemaker.py compile
+  --shortname app` y `python packagemaker.py --buildthis <proyecto>` sólo dejaban
+  el `.iflapp` y el registro del build no mostraba el paso «Empaquetar
+  .asksome firmado». En un build de CI el artefacto que instala
+  `--install-asksome` y que describe la integración de shell nunca existía.
+- **Causa.** `FlangCompiler.run()` —el camino de la ventana— llamaba al paso
+  `.mexf` antes de compilar los `.iflapp`, como pide la Fase 2 de
+  `docs/plan_mexf_asksome.md`. Las dos ramas headless de `lib/cliHandler.py`
+  (`compile_project` y `buildthis`) no usan `run()`: reproducen sus pasos a mano
+  (`compile_binaries` → `create_package` → `compress_to_iflapp`) y se saltaban
+  justo ese. Además, el envoltorio del build (`MexfCompiler.run()`) componía el
+  nombre del artefacto con el `<app>` crudo de `details.xml`, sin la reducción a
+  un único componente que `compile_mexf_project()` ya aplicaba desde
+  R-4a6c2e71.
+- **Solución.** `FlangCompiler.compile_mexf_artifacts()` es la entrada pública
+  del paso `.mexf` (antes privada, `_compile_mexf_if_present`); la llaman `run()`
+  y las dos ramas headless del CLI antes de `compile_binaries()`. Si el proyecto
+  no tiene `.mexf` el paso se omite sin error y un `.mexf` inválido sigue siendo
+  un aviso que no aborta el `.iflapp`. `MexfCompiler.run()` usa
+  `mexf_compiler._safe_app_segment()` para el nombre del artefacto; para
+  cualquier `<app>` que pase la ley de nombres el nombre no cambia.
+- **Pruebas.** `tests/test_cli_build_mexf_artifact.py` (3 casos: las dos ramas
+  headless llaman al paso antes de `compile_binaries`, y el paso es opcional sin
+  `.mexf` y escribe el artefacto cuando lo hay). Los dos primeros fallan sin la
+  corrección. `tests/test_mexf_artifact_paths.py`: 2 casos nuevos para el
+  envoltorio del build (`../../escaped`, `sub/demo`), fallan sin la reducción.
+  Comprobado con el CLI real: `--buildthis` y `compile` dejan `.asksome` +
+  `.iflapp` en la carpeta de salida, `--shell-info` lee el `.asksome` (firma,
+  icono, 3 archivos) y `--verify` valida el `.iflapp` (19 archivos). Suite
+  completa y `pyflakes` en verde.
+- **Cierre.** Publicado en `main`; la observación sigue en
+  `docs/bugs_en_observacion.md` y en el issue #234.
+
 ## 2026-12-31 — El `.asksome` ya no se escribe fuera del proyecto (R-4a6c2e71 y R-9b3f5c82, ciclo 412)
 
 Corrección **R-4a6c2e71** y **R-9b3f5c82** (auditoría interna del compilador

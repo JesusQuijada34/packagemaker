@@ -141,3 +141,22 @@ def test_compile_reports_control_characters_instead_of_raising_value_error(tmp_p
         compile_mexf_project(root)
 
     assert "caracteres de control" in str(error.value)
+
+
+@pytest.mark.parametrize(
+    ("app", "expected"),
+    [("../../escaped", "escaped.asksome"), ("sub/demo", "demo.asksome")],
+)
+def test_build_wrapper_names_the_artifact_with_a_single_component(
+    tmp_path, app, expected
+):
+    from lib.mexf_compiler import MexfCompiler
+
+    root = _make_project(tmp_path, app)
+    output = tmp_path / "releases"
+
+    artifact = MexfCompiler(root, output).run()
+
+    assert artifact == output / expected
+    assert artifact.parent == output.resolve()
+    assert artifact.is_file()

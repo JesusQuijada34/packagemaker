@@ -398,7 +398,7 @@ def test_buildthread_mexf_step_skips_unreadable_dir(tmp_path):
     fake.last_error = ""
     fake.log = logs.append
     try:
-        result = FlangCompiler._compile_mexf_if_present(fake)
+        result = FlangCompiler.compile_mexf_artifacts(fake)
     finally:
         project.chmod(0o755)
 

@@ -1,11 +1,25 @@
 # Cola de trabajo — PackageMaker
 
-Última revisión: 2026-12-31 (ciclo 412).
+Última revisión: 2026-12-31 (ciclo 413).
 
 Este archivo contiene sólo lo pendiente. El historial de los ciclos cerrados
 vive en `CHANGELOG.md`, `docs/bugs_en_observacion.md` y el issue
 correspondiente; el de los ciclos 349–386 está en
 `docs/archive/ciclos_mantenimiento.md`.
+
+El ciclo 413 corrigió un hallazgo de auditoría interna del paso `.mexf` del
+build (issue #234, sin reporte externo): `FlangCompiler.run()` llamaba al paso
+`.mexf` antes de compilar los `.iflapp`, pero las dos ramas headless de
+`lib/cliHandler.py` (`compile_project` y `buildthis`) reproducen los pasos a
+mano y se saltaban justo ese, así que el mismo proyecto con `.mexf` dejaba
+`.iflapp` y `.asksome` desde la ventana y sólo el `.iflapp` desde el CLI o la TUI
+(R-7d5a2c18). Ahora `FlangCompiler.compile_mexf_artifacts()` es la entrada
+pública del paso y la llaman las tres vías, y `MexfCompiler.run()` nombra el
+artefacto con `_safe_app_segment()`. Publicado y registrado en `CHANGELOG.md`,
+con la observación en `docs/bugs_en_observacion.md`. Siguen bloqueados #86, #87,
+#88 y el `WIN32: ACCESO DENEGADO` de #133, #131/#134 esperan perfilado en el
+equipo del reporte y Q-046, Q-047 y Q-048 siguen pendientes de la decisión del
+propietario.
 
 El ciclo 412 corrigió dos hallazgos de auditoría interna del compilador `.mexf`
 (issue #233, sin reporte externo): `compile_mexf_project()` usaba el `<app>` de

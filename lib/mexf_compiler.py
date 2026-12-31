@@ -483,7 +483,9 @@ class MexfCompiler:
             )
             output = None
             if self.output_path is not None:
-                output = self.output_path / f"{details['app']}.asksome"
+                # Mismo componente seguro que ``compile_mexf_project()``: el
+                # ``<app>`` de ``details.xml`` lo edita una persona.
+                output = self.output_path / f"{_safe_app_segment(details['app'])}.asksome"
             result = compile_mexf_project(
                 self.project_root,
                 output,
